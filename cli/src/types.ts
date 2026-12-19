@@ -4,6 +4,186 @@ export type ReviewStatus = "queued" | "running" | "completed" | "failed" | "canc
 export type ReviewMode = "review" | "security" | "qa";
 export type BugReportCategory = "missed-bug" | "false-positive" | "product-bug" | "other";
 export type FindingOutcome = "accepted" | "fixed" | "rejected" | "false_positive" | "ignored";
+export type AuditEcosystem = "auto" | "wordpress" | "php" | "go" | "typescript" | "javascript" | "python" | "rust" | "generic";
+export type ProveLanguage = "auto" | "python" | "node";
+export type AdvisoryEcosystem = "npm" | "PyPI" | "Go" | "crates.io" | "Maven" | "Packagist" | "NuGet" | "RubyGems" | "WordPress";
+
+export const AUDIT_ECOSYSTEMS: readonly AuditEcosystem[] = [
+  "auto",
+  "wordpress",
+  "php",
+  "go",
+  "typescript",
+  "javascript",
+  "python",
+  "rust",
+  "generic",
+];
+
+export const PROVE_LANGUAGES: readonly ProveLanguage[] = [
+  "auto",
+  "python",
+  "node",
+];
+
+export const ADVISORY_ECOSYSTEMS: readonly AdvisoryEcosystem[] = [
+  "npm",
+  "PyPI",
+  "Go",
+  "crates.io",
+  "Maven",
+  "Packagist",
+  "NuGet",
+  "RubyGems",
+  "WordPress",
+];
+
+export interface AuditFileInput {
+  path: string;
+  content: string;
+}
+
+export interface AuditEntryPoint {
+  kind: string;
+  ecosystem: string;
+  file: string;
+  line: number;
+  symbol: string;
+  handler?: string;
+  exposure: string;
+  capability_checks?: string[];
+  nonce_checks?: string[];
+  auth_guards?: string[];
+  missing_guards?: string[];
+  evidence_snippet: string;
+}
+
+export interface AuditSurfaceMap {
+  ecosystems_detected: string[];
+  files_scanned: number;
+  entry_points: AuditEntryPoint[];
+  access_control: {
+    capability_checks: Array<{ kind: string; file: string; line: number; expression: string }>;
+    nonce_checks: Array<{ kind: string; file: string; line: number; expression: string }>;
+    auth_guards: Array<{ kind: string; file: string; line: number; expression: string }>;
+  };
+  summary: {
+    total_entry_points: number;
+    unauthenticated_count: number;
+    authenticated_count: number;
+    admin_count: number;
+    unknown_exposure_count: number;
+    unguarded_entry_points: number;
+    capability_check_count: number;
+    nonce_check_count: number;
+    auth_guard_count: number;
+  };
+}
+
+export interface AuditFinding {
+  finding_id: string;
+  rank: number;
+  risk_score: number;
+  severity: string;
+  exposure: string;
+  file: string;
+  line: number;
+  category: string;
+  title: string;
+  evidence: string;
+  evidence_ref: string;
+  pattern_hint_ids: string[];
+  surface_entry?: string;
+  source: string;
+  validated: boolean;
+  citation_verified: boolean;
+}
+
+export interface AuditResult {
+  job_id?: string;
+  status?: ReviewStatus;
+  repository?: string;
+  ref?: string;
+  mode?: string;
+  surface_map?: AuditSurfaceMap;
+  findings?: AuditFinding[];
+  truncation?: OpenReviewTruncation;
+  warnings?: string[];
+  model_status?: "reviewed" | "skipped" | "failed";
+  citations_verified?: number;
+  citations_dropped?: number;
+  bank_context?: {
+    bug_bank_available: boolean;
+    bug_bank_total: number;
+    bug_bank_security_total: number;
+    security_bank_available: boolean;
+    security_bank_total: number;
+    injected_hint_ids: string[];
+  };
+  rate_limit?: OpenRateLimit;
+  created_at?: string;
+  [key: string]: unknown;
+}
+
+export interface ProveResult {
+  proof_id?: string;
+  job_id?: string;
+  finding_id?: string;
+  verdict?: "proven" | "unproven" | "inconclusive" | string;
+  verdict_reason?: string;
+  sandbox?: {
+    runtime: string;
+    language: string;
+    entrypoint: string;
+    internet_access: boolean;
+    exit_code: number | null;
+    timed_out: boolean;
+    truncated: boolean;
+    duration_ms: number;
+  };
+  evidence?: {
+    stdout: string;
+    stderr: string;
+    marker_matched: boolean;
+    evidence_hash: string;
+  };
+  poc?: {
+    generator: string;
+    execution_mode: string;
+    entrypoint: string;
+    script: string;
+    script_hash: string;
+  };
+  rate_limit?: OpenRateLimit;
+  created_at?: string;
+  [key: string]: unknown;
+}
+
+export interface AdvisoryDedupeMatch {
+  id: string;
+  aliases: string[];
+  summary: string;
+  advisory_url: string;
+  cwe_ids?: string[];
+  matched_signals: string[];
+  score: number;
+}
+
+export interface AdvisoryDedupeResult {
+  read_only?: boolean;
+  source?: string;
+  ecosystem?: string;
+  package?: string;
+  version?: string;
+  advisories_checked?: number;
+  likely_duplicate?: boolean;
+  confidence?: "high" | "medium" | "low" | "none" | string;
+  matches?: AdvisoryDedupeMatch[];
+  note?: string;
+  rate_limit?: OpenRateLimit;
+  checked_at?: string;
+  [key: string]: unknown;
+}
 
 export const BUG_REPORT_CATEGORIES: readonly BugReportCategory[] = [
   "missed-bug",

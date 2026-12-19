@@ -1,5 +1,18 @@
 import type { RepoContextFile } from "./git.js";
-import type { BugReportCategory, BugReportResult, FindingOutcome, OpenReviewResult, OutcomeRecordResult } from "./types.js";
+import type {
+  AdvisoryDedupeResult,
+  AdvisoryEcosystem,
+  AuditEcosystem,
+  AuditFileInput,
+  AuditResult,
+  BugReportCategory,
+  BugReportResult,
+  FindingOutcome,
+  OpenReviewResult,
+  OutcomeRecordResult,
+  ProveLanguage,
+  ProveResult,
+} from "./types.js";
 
 export const DEFAULT_BASE_URL = "https://veriforge.sieralabs.com";
 export const DEFAULT_POLL_INTERVAL_MS = 3_000;
@@ -291,6 +304,231 @@ export async function submitOutcomeFeedback(options: SubmitOutcomeOptions): Prom
     body.repo = options.repo;
   }
   return requestJson<OutcomeRecordResult>(options, "/v1/outcomes", {
+    method: "POST",
+    body: JSON.stringify(body),
+    headers: {
+      "content-type": "application/json",
+      authorization: `Bearer ${options.apiKey}`,
+    },
+    signal: AbortSignal.timeout(BUG_REPORT_TIMEOUT_MS),
+  });
+}
+
+const PROVE_TIMEOUT_MS = 120_000;
+
+export interface SubmitAuditOptions {
+  baseUrl: string;
+  apiKey: string;
+  repository: string;
+  ref?: string;
+  ecosystem?: AuditEcosystem;
+  files: AuditFileInput[];
+  wait?: boolean;
+  waitSeconds?: number;
+  fetchImpl: typeof fetch;
+  pollIntervalMs: number;
+  overallTimeoutMs: number;
+  now?: () => number;
+}
+
+export async function submitAudit(options: SubmitAuditOptions): Promise<AuditResult> {
+  const now = options.now ?? (() => Date.now());
+  const deadline = now() + options.overallTimeoutMs;
+  const shouldWait = options.wait === true;
+  const requestedWaitSeconds = options.waitSeconds ?? Math.max(1, Math.min(SERVER_WAIT_SECONDS, Math.floor(options.overallTimeoutMs / 1000)));
+  const serverWaitSeconds = Math.max(1, Math.min(SERVER_WAIT_SECONDS, requestedWaitSeconds));
+
+  const body: Record<string, unknown> = {
+    repository: options.repository,
+    files: options.files,
+    wait: shouldWait,
+  };
+  if (options.ref) {
+    body.ref = options.ref;
+  }
+  if (options.ecosystem) {
+    body.ecosystem = options.ecosystem;
+  }
+  if (shouldWait || options.waitSeconds !== undefined) {
+    body.wait_seconds = serverWaitSeconds;
+  }
+
+  const timeoutMs = shouldWait
+    ? Math.min(serverWaitSeconds * 1000 + REQUEST_TIMEOUT_MARGIN_MS, options.overallTimeoutMs)
+    : Math.min(POLL_REQUEST_TIMEOUT_MS, options.overallTimeoutMs);
+
+  let result = await requestJson<AuditResult>(options, "/v1/audits", {
+    method: "POST",
+    body: JSON.stringify(body),
+    headers: {
+      "content-type": "application/json",
+      authorization: `Bearer ${options.apiKey}`,
+    },
+    signal: AbortSignal.timeout(Math.max(1, timeoutMs)),
+  });
+
+  if (!shouldWait) {
+    return result;
+  }
+
+  return pollAuditUntilTerminal({
+    initial: result,
+    baseUrl: options.baseUrl,
+    apiKey: options.apiKey,
+    fetchImpl: options.fetchImpl,
+    pollIntervalMs: options.pollIntervalMs,
+    overallTimeoutMs: options.overallTimeoutMs,
+    deadline,
+    now,
+  });
+}
+
+export interface GetAuditOptions {
+  baseUrl: string;
+  apiKey: string;
+  jobId: string;
+  wait?: boolean;
+  fetchImpl: typeof fetch;
+  pollIntervalMs: number;
+  overallTimeoutMs: number;
+  now?: () => number;
+}
+
+export async function getAudit(options: GetAuditOptions): Promise<AuditResult> {
+  const now = options.now ?? (() => Date.now());
+  const deadline = now() + options.overallTimeoutMs;
+  const initial = await requestJson<AuditResult>(
+    options,
+    `/v1/audits/${encodeURIComponent(options.jobId)}`,
+    {
+      headers: {
+        authorization: `Bearer ${options.apiKey}`,
+      },
+      signal: AbortSignal.timeout(Math.min(POLL_REQUEST_TIMEOUT_MS, Math.max(1, options.overallTimeoutMs))),
+    },
+  );
+  if (!options.wait) {
+    return initial;
+  }
+  return pollAuditUntilTerminal({
+    initial,
+    baseUrl: options.baseUrl,
+    apiKey: options.apiKey,
+    fetchImpl: options.fetchImpl,
+    pollIntervalMs: options.pollIntervalMs,
+    overallTimeoutMs: options.overallTimeoutMs,
+    deadline,
+    now,
+  });
+}
+
+async function pollAuditUntilTerminal(options: {
+  initial: AuditResult;
+  baseUrl: string;
+  apiKey: string;
+  fetchImpl: typeof fetch;
+  pollIntervalMs: number;
+  overallTimeoutMs: number;
+  deadline: number;
+  now: () => number;
+}): Promise<AuditResult> {
+  let result = options.initial;
+  while (!isTerminalStatus(result.status)) {
+    if (result.status !== "queued" && result.status !== "running") {
+      throw new VeriforgeRequestError(
+        `malformed response: unknown audit status "${String(result.status)}" (job ${result.job_id ?? "unknown"})`,
+      );
+    }
+    if (options.now() >= options.deadline) {
+      throw new VeriforgeRequestError(
+        `audit did not reach a terminal status within the ${Math.round(options.overallTimeoutMs / 1000)}s budget (job ${result.job_id ?? "unknown"} is still ${result.status ?? "unknown"})`,
+      );
+    }
+    await sleep(Math.min(options.pollIntervalMs, Math.max(1, options.deadline - options.now())));
+    if (typeof result.job_id !== "string" || result.job_id.length === 0) {
+      throw new VeriforgeRequestError("malformed response: missing job_id");
+    }
+    result = await requestJson<AuditResult>(
+      options,
+      `/v1/audits/${encodeURIComponent(result.job_id)}`,
+      {
+        headers: {
+          authorization: `Bearer ${options.apiKey}`,
+        },
+        signal: AbortSignal.timeout(Math.min(POLL_REQUEST_TIMEOUT_MS, Math.max(1, options.deadline - options.now()))),
+      },
+    );
+  }
+  return result;
+}
+
+export interface ProveFindingOptions {
+  baseUrl: string;
+  apiKey: string;
+  jobId: string;
+  findingId?: string;
+  findingIndex?: number;
+  language?: ProveLanguage;
+  fetchImpl: typeof fetch;
+}
+
+export async function proveAuditFinding(options: ProveFindingOptions): Promise<ProveResult> {
+  const body: Record<string, unknown> = {};
+  if (options.findingId !== undefined) {
+    body.finding_id = options.findingId;
+  } else if (options.findingIndex !== undefined) {
+    body.finding_index = options.findingIndex;
+  }
+  if (options.language !== undefined) {
+    body.language = options.language;
+  }
+  return requestJson<ProveResult>(
+    options,
+    `/v1/audits/${encodeURIComponent(options.jobId)}/prove`,
+    {
+      method: "POST",
+      body: JSON.stringify(body),
+      headers: {
+        "content-type": "application/json",
+        authorization: `Bearer ${options.apiKey}`,
+      },
+      signal: AbortSignal.timeout(PROVE_TIMEOUT_MS),
+    },
+  );
+}
+
+export interface DedupeAdvisoryOptions {
+  baseUrl: string;
+  apiKey: string;
+  ecosystem: AdvisoryEcosystem;
+  packageName: string;
+  version?: string;
+  findingTitle: string;
+  findingCategory?: string;
+  cwe?: string;
+  keywords?: string[];
+  fetchImpl: typeof fetch;
+}
+
+export async function dedupeAdvisory(options: DedupeAdvisoryOptions): Promise<AdvisoryDedupeResult> {
+  const body: Record<string, unknown> = {
+    ecosystem: options.ecosystem,
+    package: options.packageName,
+    finding_title: options.findingTitle,
+  };
+  if (options.version) {
+    body.version = options.version;
+  }
+  if (options.findingCategory) {
+    body.finding_category = options.findingCategory;
+  }
+  if (options.cwe) {
+    body.cwe = options.cwe;
+  }
+  if (options.keywords && options.keywords.length > 0) {
+    body.keywords = options.keywords;
+  }
+  return requestJson<AdvisoryDedupeResult>(options, "/v1/audits/dedupe", {
     method: "POST",
     body: JSON.stringify(body),
     headers: {

@@ -6,12 +6,18 @@ import { z } from "zod";
 
 import {
   VeriforgeClient,
+  type AdvisoryDedupeInput,
+  type AdvisoryDedupeResult,
+  type AuditResult,
   type BugReportInput,
   type BugReportResult,
   type OpenReviewResult,
   type OutcomeBankStats,
+  type ProveFindingInput,
+  type ProveFindingResult,
   type RecordOutcomeInput,
   type RecordOutcomeResult,
+  type SubmitAuditInput,
   type SubmitReviewOptions,
 } from "@sieralabsveriforge/sdk";
 
@@ -22,6 +28,10 @@ export interface VeriforgeReviewClient {
   reportBug(input: BugReportInput): Promise<BugReportResult>;
   recordOutcome?(input: RecordOutcomeInput): Promise<RecordOutcomeResult>;
   getOutcomeStats?(): Promise<OutcomeBankStats>;
+  submitAudit?(input: SubmitAuditInput): Promise<AuditResult>;
+  getAudit?(jobId: string): Promise<AuditResult>;
+  proveFinding?(input: ProveFindingInput): Promise<ProveFindingResult>;
+  dedupeAdvisory?(input: AdvisoryDedupeInput): Promise<AdvisoryDedupeResult>;
 }
 
 export interface VeriforgeMcpServerOptions {
@@ -175,6 +185,123 @@ export function createVeriforgeMcpServer(options: VeriforgeMcpServerOptions = {}
         throw new Error("configured Veriforge client does not support getOutcomeStats");
       }
       return jsonResult(await client.getOutcomeStats());
+    },
+  );
+
+  const auditFileSchema = z.object({
+    path: z.string().min(1).max(512).describe("Clean relative forward-slash file path (no '..', leading '/', or control chars)"),
+    content: z.string().describe("UTF-8 file content"),
+  });
+
+  server.registerTool(
+    "veriforge_submit_audit",
+    {
+      title: "Submit full-codebase audit",
+      description: "Submit a repository or plugin file bundle to POST /v1/audits for surface-map extraction and risk-ranked codebase audit. Requires VERIFORGE_API_KEY. Defaults to wait: false so you can poll with veriforge_get_audit.",
+      inputSchema: {
+        repository: z.string().min(1).max(200).regex(/^[A-Za-z0-9._/@:-]+$/).describe("Repository or bundle identifier, e.g. wordpress/sample-plugin"),
+        ref: z.string().min(1).max(128).regex(/^[A-Za-z0-9._/@:+-]+$/).optional().describe("Optional branch, tag, or commit identifier"),
+        ecosystem: z.enum(["auto", "wordpress", "php", "go", "typescript", "javascript", "python", "rust", "generic"]).optional().describe("Target ecosystem (default auto)"),
+        files: z.array(auditFileSchema).min(1).max(500).describe("Validated source files to audit (1..500 files, total body <= 8 MiB)"),
+        wait: waitSchema,
+        wait_seconds: waitSecondsSchema,
+      },
+    },
+    async ({ repository, ref, ecosystem, files, wait, wait_seconds }) => {
+      if (!client.submitAudit) {
+        throw new Error("configured Veriforge client does not support submitAudit");
+      }
+      return jsonResult(await client.submitAudit({
+        repository,
+        ref,
+        ecosystem,
+        files,
+        wait: wait ?? false,
+        waitSeconds: wait_seconds,
+      }));
+    },
+  );
+
+  server.registerTool(
+    "veriforge_get_audit",
+    {
+      title: "Get codebase audit result",
+      description: "Poll or fetch a full-codebase audit job returned by veriforge_submit_audit (GET /v1/audits/{job_id}). Requires VERIFORGE_API_KEY.",
+      inputSchema: {
+        job_id: z.string().regex(/^audit-[0-9a-f]{24}$/).describe("Audit job id such as audit-0123456789abcdef01234567"),
+      },
+    },
+    async ({ job_id }) => {
+      if (!client.getAudit) {
+        throw new Error("configured Veriforge client does not support getAudit");
+      }
+      return jsonResult(await client.getAudit(job_id));
+    },
+  );
+
+  server.registerTool(
+    "veriforge_prove_finding",
+    {
+      title: "Prove an audit finding in E2B sandbox",
+      description: "Generate and run a PoC harness for one audit finding exclusively inside an isolated E2B cloud sandbox (POST /v1/audits/{job_id}/prove). Requires VERIFORGE_API_KEY. Provide exactly one of finding_id or finding_index.",
+      inputSchema: {
+        job_id: z.string().regex(/^audit-[0-9a-f]{24}$/).describe("Completed audit job id such as audit-0123456789abcdef01234567"),
+        finding_id: z.string().regex(/^audf-[0-9a-f]{16}$/).optional().describe("Finding identifier (audf-<16-hex>); mutually exclusive with finding_index"),
+        finding_index: z.number().int().min(0).max(199).optional().describe("Zero-based index into ranked audit findings; mutually exclusive with finding_id"),
+        language: z.enum(["auto", "python", "node"]).optional().describe("Optional sandbox harness language override (default auto)"),
+        files: z.array(z.object({
+          path: z.string().min(1).max(512),
+          content: z.string().max(100_000),
+        })).max(50).optional().describe("Optional replacement files staged into the isolated sandbox"),
+      },
+    },
+    async ({ job_id, finding_id, finding_index, language, files }) => {
+      if (!client.proveFinding) {
+        throw new Error("configured Veriforge client does not support proveFinding");
+      }
+      const hasId = finding_id !== undefined;
+      const hasIdx = finding_index !== undefined;
+      if (hasId === hasIdx) {
+        throw new Error("provide exactly one of finding_id or finding_index");
+      }
+      return jsonResult(await client.proveFinding({
+        jobId: job_id,
+        findingId: finding_id,
+        findingIndex: finding_index,
+        language,
+        files,
+      }));
+    },
+  );
+
+  server.registerTool(
+    "veriforge_dedupe_advisory",
+    {
+      title: "Check candidate finding against public advisories",
+      description: "Read-only pre-submit duplicate check against public OSV.dev advisories/CVEs (POST /v1/audits/dedupe). Requires VERIFORGE_API_KEY.",
+      inputSchema: {
+        ecosystem: z.enum(["npm", "PyPI", "Go", "crates.io", "Maven", "Packagist", "NuGet", "RubyGems", "WordPress"]).describe("Package ecosystem"),
+        package: z.string().min(1).max(200).regex(/^[A-Za-z0-9._/@:+-]{1,200}$/).describe("Package name or plugin slug"),
+        version: z.string().min(1).max(64).regex(/^[A-Za-z0-9._+:~-]{1,64}$/).optional().describe("Optional target package version"),
+        finding_title: z.string().min(1).max(300).describe("Candidate vulnerability title"),
+        finding_category: z.string().max(64).optional().describe("Optional finding category"),
+        cwe: z.string().regex(/^CWE-[0-9]{1,5}$/).optional().describe("Optional CWE identifier, e.g. CWE-89"),
+        keywords: z.array(z.string().min(1).max(64)).max(20).optional().describe("Optional extra matching keywords"),
+      },
+    },
+    async ({ ecosystem, package: pkg, version, finding_title, finding_category, cwe, keywords }) => {
+      if (!client.dedupeAdvisory) {
+        throw new Error("configured Veriforge client does not support dedupeAdvisory");
+      }
+      return jsonResult(await client.dedupeAdvisory({
+        ecosystem,
+        package: pkg,
+        version,
+        findingTitle: finding_title,
+        findingCategory: finding_category,
+        cwe,
+        keywords,
+      }));
     },
   );
 

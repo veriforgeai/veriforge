@@ -236,21 +236,27 @@ static `/review` page uses these same-origin routes directly.
 ### SDK, MCP, and CLI access
 
 The `sdk/` workspace contains `@sieralabsveriforge/sdk`, a typed TypeScript
-client for the open endpoints. The `mcp/` workspace contains
-`@sieralabsveriforge/mcp`, a stdio MCP server exposing
+client for the open endpoints (`submitPullRequestReview`, `submitDiffReview`,
+`getOpenReview`, `reportBug`, `getOutcomeStats`) and authenticated endpoints
+(`recordOutcome`, `submitAudit`, `getAudit`, `proveFinding`,
+`dedupeAdvisory`, authenticated via `apiKey` / `VERIFORGE_API_KEY`). The
+`mcp/` workspace contains `@sieralabsveriforge/mcp`, a stdio MCP server exposing
 `veriforge_review_pull_request`, `veriforge_review_diff`,
-`veriforge_get_review`, and `veriforge_report_bug` to MCP-capable agents. The
-`cli/` workspace contains `@sieralabsveriforge/cli`, a terminal CLI whose
-`veriforge review` command reviews local uncommitted changes (default), staged
-changes (`--staged`), committed changes (`--committed [ref]`), or the working
-tree against a ref (`--base <ref>`), prints findings, and exits 0/1/2 for
-scripting, and whose `veriforge report-bug` command submits bug reports to
-`/v1/open/bug-reports`. None of the packages uses an API key or account
-credential. All default to the public service at `https://veriforge.sieralabs.com` and
-accept `VERIFORGE_BASE_URL` to target another deployment or reverse proxy (the
-CLI's `--base-url` flag wins over the environment). Remote base URLs must use
-HTTPS; plaintext HTTP is loopback-only. See `sdk/README.md`,
-`mcp/README.md`, and `cli/README.md` for client configuration.
+`veriforge_get_review`, `veriforge_report_bug`, `veriforge_outcome_stats`,
+`veriforge_record_outcome`, `veriforge_submit_audit`, `veriforge_get_audit`,
+`veriforge_prove_finding`, and `veriforge_dedupe_advisory` to MCP-capable
+agents. The `cli/` workspace contains `@sieralabsveriforge/cli`, a terminal CLI
+with `veriforge review` (uncommitted/staged/committed/branch-relative local
+diffs, exit 0/1/2), `veriforge report-bug` (`/v1/open/bug-reports`), plus
+authenticated `veriforge audit submit`, `veriforge audit status`,
+`veriforge prove`, `veriforge dedupe`, and `veriforge feedback` commands
+(using `--api-key` or `VERIFORGE_API_KEY`). Open endpoints require no API key
+or account credential. All default to the public service at
+`https://veriforge.sieralabs.com` and accept `VERIFORGE_BASE_URL` to target
+another deployment or reverse proxy (the CLI's `--base-url` flag wins over the
+environment). Remote base URLs must use HTTPS; plaintext HTTP is loopback-only.
+See `sdk/README.md`, `mcp/README.md`, and `cli/README.md` for client
+configuration.
 
 ## Open bug reports
 

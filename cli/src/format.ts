@@ -1,5 +1,5 @@
 import { severityRank } from "./types.js";
-import type { CliSummary, OpenReviewResult, ReviewFinding, Severity } from "./types.js";
+import type { AdvisoryDedupeResult, AuditResult, CliSummary, OpenReviewResult, ProveResult, ReviewFinding, Severity } from "./types.js";
 
 export const FAIL_ON_VALUES: readonly string[] = ["critical", "high", "medium", "low", "info", "never"];
 
@@ -309,4 +309,105 @@ export function reviewWarnings(result: OpenReviewResult): string[] {
     warnings.push(`warning: ${sanitizeLine(String(warning ?? ""))}`);
   }
   return warnings;
+}
+
+export function formatAuditHuman(result: AuditResult): string {
+  const lines: string[] = [];
+  if (result.truncation?.partial || result.truncation?.truncated) {
+    lines.push("PARTIAL AUDIT \u2014 input exceeded review limits; findings cover only the reviewed portion.");
+    if (result.truncation.summary) {
+      lines.push(sanitizeLine(result.truncation.summary));
+    }
+    lines.push("");
+  }
+  lines.push(`Job: ${sanitizeLine(String(result.job_id ?? "unknown"))}`);
+  lines.push(`Status: ${sanitizeLine(String(result.status ?? "unknown"))}`);
+  if (result.repository) {
+    lines.push(`Repository: ${sanitizeLine(String(result.repository))}${result.ref ? ` (${sanitizeLine(String(result.ref))})` : ""}`);
+  }
+  if (result.surface_map?.summary) {
+    const s = result.surface_map.summary;
+    lines.push(
+      `Surface map: ${sanitizeLine(String(result.surface_map.files_scanned ?? 0))} file(s) scanned, ${sanitizeLine(String(s.total_entry_points ?? 0))} entry point(s) (${sanitizeLine(String(s.unauthenticated_count ?? 0))} unauthenticated, ${sanitizeLine(String(s.unguarded_entry_points ?? 0))} unguarded)`,
+    );
+  }
+  const findings = Array.isArray(result.findings) ? result.findings : [];
+  if (findings.length === 0) {
+    lines.push("Findings: none");
+  } else {
+    lines.push(`Findings (${findings.length}):`);
+    for (const f of findings) {
+      if (!f || typeof f !== "object") {
+        lines.push("  <malformed finding>");
+        continue;
+      }
+      const file = f.file !== undefined && f.file !== null ? sanitizeLine(String(f.file)) : "<no file>";
+      const line = typeof f.line === "number" ? f.line : 0;
+      const loc = `${file || "<no file>"}:${line}`;
+      lines.push(
+        `  #${sanitizeLine(String(f.rank ?? "?"))} [${formatSeverityLabel(String(f.severity ?? ""))} | ${sanitizeLine(String(f.exposure ?? "unknown"))} | risk ${sanitizeLine(String(f.risk_score ?? "?"))}] ${loc}  ${sanitizeLine(String(f.title ?? ""))} (${sanitizeLine(String(f.finding_id ?? ""))})`,
+      );
+      const evidence = typeof f.evidence === "string" ? f.evidence : "";
+      if (evidence.trim().length > 0) {
+        lines.push(`      ${sanitizeLine(evidence.split("\n")[0] ?? "")}`);
+      }
+    }
+  }
+  if (result.model_status) {
+    lines.push(`Model status: ${sanitizeLine(String(result.model_status))}`);
+  }
+  return sanitize(lines.join("\n"));
+}
+
+export function formatProveHuman(result: ProveResult): string {
+  const lines: string[] = [
+    `Proof: ${sanitizeLine(String(result.proof_id ?? "unknown"))}`,
+    `Job: ${sanitizeLine(String(result.job_id ?? "unknown"))}`,
+    `Finding: ${sanitizeLine(String(result.finding_id ?? "unknown"))}`,
+    `Verdict: ${sanitizeLine(String(result.verdict ?? "unknown"))}`,
+  ];
+  if (result.verdict_reason) {
+    lines.push(`Reason: ${sanitizeLine(String(result.verdict_reason))}`);
+  }
+  if (result.poc) {
+    lines.push(`Execution mode: ${sanitizeLine(String(result.poc.execution_mode))}`);
+  }
+  if (result.sandbox) {
+    lines.push(
+      `Sandbox: ${sanitizeLine(String(result.sandbox.runtime ?? "unknown"))}/${sanitizeLine(String(result.sandbox.language ?? "unknown"))} (exit=${sanitizeLine(String(result.sandbox.exit_code))}, internet=${sanitizeLine(String(result.sandbox.internet_access))}, duration=${sanitizeLine(String(result.sandbox.duration_ms ?? 0))}ms)`,
+    );
+  }
+  if (result.evidence) {
+    lines.push(`Canary matched: ${sanitizeLine(String(result.evidence.marker_matched))}`);
+  }
+  return sanitize(lines.join("\n"));
+}
+
+export function formatDedupeHuman(result: AdvisoryDedupeResult): string {
+  const ver = result.version ? `@${sanitizeLine(String(result.version))}` : "";
+  const lines: string[] = [
+    `Package: ${sanitizeLine(String(result.ecosystem ?? "unknown"))} ${sanitizeLine(String(result.package ?? "unknown"))}${ver}`,
+    `Advisories checked: ${sanitizeLine(String(result.advisories_checked ?? 0))}`,
+    `Likely duplicate: ${result.likely_duplicate ? "yes" : "no"} (confidence: ${sanitizeLine(String(result.confidence ?? "none"))})`,
+  ];
+  const matches = Array.isArray(result.matches) ? result.matches : [];
+  if (matches.length > 0) {
+    lines.push(`Matches (${matches.length}):`);
+    for (const m of matches) {
+      if (!m || typeof m !== "object") {
+        lines.push("  - <malformed match>");
+        continue;
+      }
+      const aliases = Array.isArray(m.aliases) && m.aliases.length > 0 ? ` (${m.aliases.map((a) => sanitizeLine(String(a ?? ""))).join(", ")})` : "";
+      const scoreText = typeof m.score === "number" && Number.isFinite(m.score) ? m.score.toFixed(2) : "n/a";
+      lines.push(`  - ${sanitizeLine(String(m.id ?? "unknown"))}${aliases} [score ${scoreText}] ${sanitizeLine(String(m.summary ?? ""))}`);
+      if (typeof m.advisory_url === "string" && m.advisory_url.length > 0) {
+        lines.push(`    ${sanitizeLine(m.advisory_url)}`);
+      }
+    }
+  }
+  if (result.note) {
+    lines.push(`Note: ${sanitizeLine(String(result.note))}`);
+  }
+  return sanitize(lines.join("\n"));
 }
