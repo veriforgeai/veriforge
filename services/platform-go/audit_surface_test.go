@@ -364,16 +364,18 @@ function var_dynamic_handler() {
 		}
 	}
 
-	// Verify unguarded state-changing dynamic nopriv handler produces a critical finding.
-	sawCritical := false
+	// Verify unguarded state-changing dynamic nopriv handler produces a critical finding
+	// specifically for the dyn_nopriv_handler registration line and dynamic surface entry.
+	dynEp := byHandler["dyn_nopriv_handler"]
+	sawDynCritical := false
 	for _, f := range det {
-		if f.Severity == "critical" && f.Exposure == AuditExposureUnauthenticated {
-			sawCritical = true
+		if f.Severity == "critical" && f.Exposure == AuditExposureUnauthenticated && f.Line == dynEp.Line && f.SurfaceEntry == "wp_ajax_nopriv_{dynamic}" {
+			sawDynCritical = true
 			break
 		}
 	}
-	if !sawCritical {
-		t.Fatalf("expected critical unauthenticated finding for dynamic nopriv handler, got %+v", det)
+	if !sawDynCritical {
+		t.Fatalf("expected critical unauthenticated finding at line %d with SurfaceEntry=wp_ajax_nopriv_{dynamic}, got %+v", dynEp.Line, det)
 	}
 }
 
@@ -435,5 +437,91 @@ func TestBuildAuditSurfaceMapHeredocAndNowdocIgnoredWithExactLineNumbers(t *test
 	}
 	if !sawLine21 {
 		t.Fatalf("expected real SQLi sink after heredoc at exact line 21, got %+v", det)
+	}
+}
+
+func TestBuildAuditSurfaceMapLexicalEdgeCases(t *testing.T) {
+	php := `<div>User's note: don't break PHP quote state!</div>
+<?php
+/* Plugin Name: Lexical Edge Cases */
+$empty = '';
+$file_prefix = 'wp_ajax_nopriv_';
+define('DEF_SPRINTF', sprintf('wp_ajax_nopriv_%s', 'from_define'));
+
+function helper_scope() {
+    $file_prefix = 'unrelated_local_';
+    return $file_prefix;
+}
+
+class ClassA {
+    const HOOK = 'wp_ajax_nopriv_class_a';
+}
+class ClassB {
+    const HOOK = 'admin_post_class_b';
+    public function register() {
+        add_action(self::HOOK, 'class_b_handler');
+    }
+}
+
+add_action('init', 'boot'); add_action('wp_ajax_nopriv_second_on_line', 'second_handler');
+add_action(
+    'wp_ajax_nopriv_' . $multiline_slug,
+    'multiline_handler'
+);
+add_action($empty . 'wp_ajax_nopriv_after_empty', 'after_empty_handler');
+add_action($file_prefix . $after_func, 'file_scope_handler');
+add_action(DEF_SPRINTF, 'define_handler');
+add_action(ClassA::HOOK, 'class_a_handler');
+add_action(sprintf('%s', 'wp_ajax_nopriv_' . $inner_dyn), 'sprintf_dyn_handler');
+add_action("wp_ajax_nopriv_${brace_var}", 'dollar_brace_handler');
+
+// Must NOT match: method call, precision-formatted sprintf, or quoted string.
+$obj->add_action('wp_ajax_nopriv_method_call', 'not_global');
+add_action(sprintf('%.8s%s', 'wp_ajax_nopriv_', 'ping'), 'precision_truncated');
+$str = "add_action('wp_ajax_nopriv_in_string', 'fake_string_cb'); current_user_can('manage_options');";
+
+$mixed = <<<EOT
+EOTé
+add_action('wp_ajax_nopriv_after_non_ascii_false_end', 'still_in_heredoc');
+EOT;
+`
+	surface, _ := buildAuditSurfaceMap([]ReviewContentItem{
+		{Path: "edge.php", Content: php},
+	}, "wordpress")
+
+	byHandler := make(map[string]AuditSurfaceEntry)
+	for _, ep := range surface.EntryPoints {
+		byHandler[ep.Handler] = ep
+	}
+
+	want := map[string]struct {
+		symbol   string
+		exposure string
+	}{
+		"class_b_handler":      {"admin_post_class_b", AuditExposureAuthenticated},
+		"second_handler":       {"wp_ajax_nopriv_second_on_line", AuditExposureUnauthenticated},
+		"multiline_handler":    {"wp_ajax_nopriv_{dynamic}", AuditExposureUnauthenticated},
+		"after_empty_handler":  {"wp_ajax_nopriv_after_empty", AuditExposureUnauthenticated},
+		"file_scope_handler":   {"wp_ajax_nopriv_{dynamic}", AuditExposureUnauthenticated},
+		"define_handler":       {"wp_ajax_nopriv_from_define", AuditExposureUnauthenticated},
+		"class_a_handler":      {"wp_ajax_nopriv_class_a", AuditExposureUnauthenticated},
+		"sprintf_dyn_handler":  {"wp_ajax_nopriv_{dynamic}", AuditExposureUnauthenticated},
+		"dollar_brace_handler": {"wp_ajax_nopriv_{dynamic}", AuditExposureUnauthenticated},
+	}
+
+	if len(surface.EntryPoints) != len(want) {
+		t.Fatalf("expected %d entry points, got %d: %+v", len(want), len(surface.EntryPoints), surface.EntryPoints)
+	}
+	for handler, w := range want {
+		got, ok := byHandler[handler]
+		if !ok {
+			t.Fatalf("missing handler %q (got %+v)", handler, surface.EntryPoints)
+		}
+		if got.Symbol != w.symbol || got.Exposure != w.exposure {
+			t.Errorf("handler %q: got (%q, %q), want (%q, %q)", handler, got.Symbol, got.Exposure, w.symbol, w.exposure)
+		}
+	}
+	if surface.Summary.CapabilityCheckCount != 0 {
+		t.Fatalf("quoted string spoofed capability check: %+v", surface.AccessControl.CapabilityChecks)
 	}
 }
