@@ -858,3 +858,109 @@ func TestAuditExternalLinksOptInResolution(t *testing.T) {
 		t.Fatal("operator on must enable every audit")
 	}
 }
+
+func TestStructureSchemaDiscoveryBeyondSchemaJSON(t *testing.T) {
+	doc := func(example string) ReviewContentItem {
+		return ReviewContentItem{Path: "README.md", Content: "# API\n\n```json\n" + example + "\n```\n"}
+	}
+	contract := ReviewContentItem{Path: "contracts/widget.json", Content: `{
+		"type": "object", "additionalProperties": false,
+		"properties": {"id": {"type": "string"}, "name": {"type": "string"}, "count": {"type": "integer"}},
+		"required": ["id", "name", "count"]
+	}`}
+	// Defect: unknown field + wrong type + missing required vs a
+	// contract JSON that is not named *.schema.json.
+	findings, _ := structureFindings([]ReviewContentItem{
+		doc(`{"id": "w1", "name": "gear", "count": "three", "surprise": true}`), contract,
+	}, nil, true)
+	if len(findings) != 1 {
+		t.Fatalf("contract defect findings = %+v", findings)
+	}
+	// Trap: exact valid example stays clean.
+	findings, _ = structureFindings([]ReviewContentItem{
+		doc(`{"id": "w1", "name": "gear", "count": 3}`), contract,
+	}, nil, true)
+	if len(findings) != 0 {
+		t.Fatalf("contract trap findings = %+v", findings)
+	}
+	// Trap: abbreviated example does not trigger missing-required.
+	findings, _ = structureFindings([]ReviewContentItem{
+		doc(`{"id": "w1"}`), contract,
+	}, nil, true)
+	if len(findings) != 0 {
+		t.Fatalf("abbreviated trap findings = %+v", findings)
+	}
+
+	openAPI := ReviewContentItem{Path: "openapi.json", Content: `{
+		"openapi": "3.0.0",
+		"paths": {"/widgets": {"get": {"responses": {"200": {"content": {
+			"application/json": {"schema": {"$ref": "#/components/schemas/Widget"}}}}}}}},
+		"components": {"schemas": {
+			"Base": {"type": "object", "properties": {"id": {"type": "string"}}, "required": ["id"]},
+			"Widget": {"allOf": [{"$ref": "#/components/schemas/Base"},
+				{"type": "object", "additionalProperties": false,
+				 "properties": {"name": {"type": "string"}, "count": {"type": "integer"}},
+				 "required": ["name", "count"]}]}
+		}}
+	}`}
+	findings, _ = structureFindings([]ReviewContentItem{
+		doc(`{"id": "w1", "name": "gear", "count": "three"}`), openAPI,
+	}, nil, true)
+	if len(findings) != 1 {
+		t.Fatalf("openapi allOf/ref defect findings = %+v", findings)
+	}
+	findings, _ = structureFindings([]ReviewContentItem{
+		doc(`{"id": "w1", "name": "gear", "count": 3}`), openAPI,
+	}, nil, true)
+	if len(findings) != 0 {
+		t.Fatalf("openapi trap findings = %+v", findings)
+	}
+
+	openAPIYAML := ReviewContentItem{Path: "openapi.yaml", Content: "openapi: 3.0.0\n" +
+		"info:\n  title: Widgets\n  version: '1'\n" +
+		"paths:\n  /widgets:\n    get:\n      responses:\n        '200':\n          description: ok\n" +
+		"components:\n  schemas:\n    Widget:\n      type: object\n      additionalProperties: false\n" +
+		"      properties:\n        id:\n          type: string\n        name:\n          type: string\n        count:\n          type: integer\n" +
+		"      required: [id, name, count]\n"}
+	findings, _ = structureFindings([]ReviewContentItem{
+		doc(`{"id": "w1", "name": "gear", "count": "three", "extra": 1}`), openAPIYAML,
+	}, nil, true)
+	if len(findings) != 1 {
+		t.Fatalf("openapi yaml defect findings = %+v", findings)
+	}
+	findings, _ = structureFindings([]ReviewContentItem{
+		doc(`{"id": "w1", "name": "gear", "count": 3}`), openAPIYAML,
+	}, nil, true)
+	if len(findings) != 0 {
+		t.Fatalf("openapi yaml trap findings = %+v", findings)
+	}
+
+	// Ambiguous tie: two different contracts match equally, so the
+	// checker stays silent instead of picking by file order.
+	other := ReviewContentItem{Path: "contracts/gadget.json", Content: `{
+		"type": "object", "additionalProperties": false,
+		"properties": {"id": {"type": "string"}, "name": {"type": "string"}, "size": {"type": "integer"}},
+		"required": ["id", "name", "size"]
+	}`}
+	findings, _ = structureFindings([]ReviewContentItem{
+		doc(`{"id": "w1", "name": "gear", "count": "three"}`), contract, other,
+	}, nil, true)
+	// Widget matches 3 fields, Gadget matches 2: not a tie, defect stands.
+	if len(findings) != 1 {
+		t.Fatalf("best-match findings = %+v", findings)
+	}
+	tieA := ReviewContentItem{Path: "contracts/a.json", Content: `{
+		"type": "object", "additionalProperties": false,
+		"properties": {"id": {"type": "string"}, "name": {"type": "string"}, "count": {"type": "integer"}},
+		"required": ["id", "name", "count"]}`}
+	tieB := ReviewContentItem{Path: "contracts/b.json", Content: `{
+		"type": "object", "additionalProperties": false,
+		"properties": {"id": {"type": "integer"}, "name": {"type": "string"}, "count": {"type": "integer"}},
+		"required": ["id", "name", "count"]}`}
+	findings, _ = structureFindings([]ReviewContentItem{
+		doc(`{"id": "w1", "name": "gear", "count": 3}`), tieA, tieB,
+	}, nil, true)
+	if len(findings) != 0 {
+		t.Fatalf("ambiguous tie must stay silent, got %+v", findings)
+	}
+}

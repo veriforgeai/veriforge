@@ -136,9 +136,15 @@ connections are pinned to validated addresses. Only a definitive
 reported as a low-severity broken link; blocked, rate-limited,
 unreachable, or timed-out links are inconclusive warnings, never
 broken-link findings. Illustrative example/local/internal hosts are
-never fetched. JSON examples are
-validated only against `*.schema.json` contracts present in the
-submission, and only when the example clearly instances that schema.
+never fetched. JSON examples are validated against discovered
+contracts present in the submission (JSON Schema, contract JSON,
+OpenAPI JSON/YAML with local `$ref`/`allOf`), and only when the
+example clearly instances one schema: ambiguous equal matches are
+skipped, abbreviated examples never trigger missing-required, and
+complex composition (`anyOf`/`oneOf`, pattern properties, nested
+validation) is not evaluated. OpenAPI YAML support covers the
+common indentation-map/list subset; anchors, tags, and block
+scalars are not guessed.
 Measured claims need a measurement evidence pointer (eval or
 result artifact, benchmark report link, or PR reference) in the
 same paragraph; an unrelated link does not count. Architecture

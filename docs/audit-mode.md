@@ -164,8 +164,11 @@ Returns the current `AuditResult` with `surface_map`, risk-ranked `findings`
   audit opt-in (`check_external_links`, default off; see
   Configuration), with SSRF-hardened bounded fetching where only a
   definitive 404/410 is a broken-link finding and everything else is
-  an inconclusive warning. JSON examples are validated only against
-  `*.schema.json` contracts present in the bundle.
+  an inconclusive warning. JSON examples are validated against
+  discovered contracts in the bundle (JSON Schema, contract JSON,
+  OpenAPI JSON/YAML with local `$ref`/`allOf`); ambiguous matches
+  are skipped and abbreviated examples never trigger
+  missing-required.
 - Bundles larger than 50 files, 2,000,000 characters, or 20 chunks are
   partially reviewed by the AI pipeline even though the deterministic surface
   map covers up to 500 validated files; inspect `truncation.partial` and
