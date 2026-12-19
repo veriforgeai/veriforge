@@ -216,6 +216,13 @@ services:
       VERIFORGE_AI_FALLBACK_MODEL_BASE_URL: "${VERIFORGE_AI_FALLBACK_MODEL_BASE_URL:-}"
       VERIFORGE_AI_FALLBACK_MODEL_API_KEY: "${VERIFORGE_AI_FALLBACK_MODEL_API_KEY:-}"
       VERIFORGE_AI_FALLBACK_MODEL_TIMEOUT_SECONDS: "${VERIFORGE_AI_FALLBACK_MODEL_TIMEOUT_SECONDS:-}"
+      # Ember capabilities: reasoning effort per task weight and strict
+      # structured findings output. Effort values: minimal|low|medium|
+      # high|xhigh|max, or none/off to omit the field. Optional fields
+      # are stripped and retried once if a provider rejects them.
+      VERIFORGE_AI_REASONING_EFFORT_LIGHT: "${VERIFORGE_AI_REASONING_EFFORT_LIGHT:-low}"
+      VERIFORGE_AI_REASONING_EFFORT_HEAVY: "${VERIFORGE_AI_REASONING_EFFORT_HEAVY:-high}"
+      VERIFORGE_AI_STRUCTURED_OUTPUT: "${VERIFORGE_AI_STRUCTURED_OUTPUT:-1}"
     expose: ["8090"]
     networks: [ai_net, egress_net]
     healthcheck:

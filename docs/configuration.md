@@ -153,6 +153,9 @@ trusted network or block the port at the firewall.
 | `VERIFORGE_AI_FALLBACK_MODEL_API_KEY` | For fallback model | empty | Fallback provider key. Never passed to the platform container |
 | `VERIFORGE_AI_FALLBACK_MODEL_BASE_URL` | No | primary base URL | Fallback provider base URL; must pass the same HTTPS/origin validation as the primary |
 | `VERIFORGE_AI_FALLBACK_MODEL_TIMEOUT_SECONDS` | No | primary timeout | Fallback provider socket timeout (same grammar and clamp as the primary) |
+| `VERIFORGE_AI_REASONING_EFFORT_LIGHT` | No | `low` | Reasoning effort for light reviews (at most 5 files and 20,000 chars, non-security mode). One of `minimal`, `low`, `medium`, `high`, `xhigh`, `max`; `none`/`off` omits the field; an invalid value falls back to the default |
+| `VERIFORGE_AI_REASONING_EFFORT_HEAVY` | No | `high` | Reasoning effort for security/audit and larger reviews, and for workspace coding chat. Same value grammar as above |
+| `VERIFORGE_AI_STRUCTURED_OUTPUT` | No | `1` | Request strict JSON-schema findings output. Set `0`/`off` to disable. If the provider rejects the schema or the payload fails contract validation, the adapter retries once with the plain prompt and parser |
 
 The fallback model runs only after primary timeout exhaustion (adapter
 `model_timeout` classification or the pipeline queue timeout), never on
@@ -160,6 +163,15 @@ other model errors, and never as the default review path. When it is
 configured, the platform also learns of it through
 `VERIFORGE_AI_FALLBACK_MODEL_NAME` (name and timeout only — never the key)
 so its derived analyze deadline covers the extra attempt.
+
+Model prompts put the stable prefix first (system instructions, mode
+guidance, advisory pattern hints) and per-job material after it, so the
+provider prompt cache can reuse the prefix across reviews. Each model
+call logs `cached_tokens`, `reasoning_tokens`, the effort used, and a
+`cost_usd` estimate at Ember list prices (input $0.07/MTok, cached input
+$0.002/MTok, output $0.35/MTok). The fallback model inherits the effort
+and structured-output settings; a provider that rejects either optional
+field with HTTP 400 is retried once without them.
 
 The AI service has no built-in authentication. Keep it on loopback or an
 internal network, as the Compose file does.
