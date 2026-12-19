@@ -40,6 +40,17 @@ class ClaimVsEvidenceTest(unittest.TestCase):
         findings = check_text("fixture.md", UNPOINTERED)
         self.assertEqual(len(findings), 1, findings)
 
+    def test_tandem_regression_cases(self):
+        for text in (
+            "Benchmark latency is 25 ms.\n",
+            "Our measured precision is 97%; snapshot pending.\n",
+            "Measured precision is 97% (RESULT-missing.md).\n",
+            "Benchmark: 8/8 planted bugs caught (/eval).\n",
+            "Measured precision on planted bugs.\n",
+            "Benchmarks show 9 out of 10 caught.\n",
+        ):
+            self.assertEqual(len(check_text("fixture.md", text)), 1, text)
+
     def test_repository_claims_point_at_evidence(self):
         self.assertEqual(check_repo(), [])
 
