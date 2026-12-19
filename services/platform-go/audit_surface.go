@@ -412,8 +412,8 @@ func lexPHPLines(lines []string) (bareLines []string, activeLines []string) {
 				continue
 			}
 
-			// Single-line comments (terminated by ?> or end of line).
-			if (ch == '/' && i+1 < len(line) && line[i+1] == '/') || ch == '#' {
+			// Single-line comments (terminated by ?> or end of line). Do not treat PHP 8 #[...] attributes as comments.
+			if (ch == '/' && i+1 < len(line) && line[i+1] == '/') || (ch == '#' && !(i+1 < len(line) && line[i+1] == '[')) {
 				closeRel := strings.Index(line[i:], "?>")
 				if closeRel != -1 {
 					for k := 0; k < closeRel+2; k++ {
@@ -1262,17 +1262,20 @@ func resolveWPHookRegistrations(
 // per line, balanced define() value arguments, empty literal bindings, and
 // class-qualified constants.
 func trackPHPSameFileSymbols(
-	bareLine, activeLine string,
+	bareLines, activeLines []string,
+	lineIdx int,
 	vars, consts map[string]string,
 	currentClass string,
 	allowVarTrack bool,
 ) {
-	// Track balanced define('CONST', expr) calls starting in executable PHP.
+	bareLine := bareLines[lineIdx]
+	activeLine := activeLines[lineIdx]
+	// Track balanced define('CONST', expr) calls starting in executable PHP (including multiline define()).
 	for _, loc := range phpDefineCallStartRe.FindAllStringIndex(bareLine, -1) {
 		if !isDirectPHPFunctionCall(bareLine, loc[0]) {
 			continue
 		}
-		inner, ok := extractBalancedCallInner([]string{activeLine}, 0, loc[1], 1)
+		inner, ok := extractBalancedCallInner(activeLines, lineIdx, loc[1], 6)
 		if !ok {
 			continue
 		}
@@ -1691,10 +1694,12 @@ func buildAuditSurfaceMap(files []ReviewContentItem, requestedEcosystem string) 
 			currentClass := ""
 			classDepth := -1
 			pendingClass := ""
-			inFunction := false
-			funcDepth := -1
+			type funcScope struct {
+				depth int
+				vars  map[string]string
+			}
+			var funcStack []funcScope
 			pendingFunc := false
-			localVars := make(map[string]string)
 
 			for i, line := range lines {
 				lineNo := i + 1
@@ -1713,12 +1718,12 @@ func buildAuditSurfaceMap(files []ReviewContentItem, requestedEcosystem string) 
 				}
 
 				activeVars := fileVars
-				if inFunction {
-					activeVars = localVars
+				if len(funcStack) > 0 {
+					activeVars = funcStack[len(funcStack)-1].vars
 				}
-				// Track file-scope variables at depth 0, or function-local variables
-				// inside functions without polluting file-scope bindings.
-				trackPHPSameFileSymbols(bareCode, activeCode, activeVars, consts, currentClass, !inFunction || braceDepth >= funcDepth)
+				// Track file-scope variables at depth 0, or function/closure-local
+				// variables inside a scope stack without polluting outer scopes.
+				trackPHPSameFileSymbols(bareLines, activeLines, i, activeVars, consts, currentClass, true)
 
 				// Access control checks (must start in executable PHP, never inside quoted strings).
 				if loc := wpCapabilityCheckRe.FindStringIndex(bareCode); loc != nil {
@@ -1813,7 +1818,10 @@ func buildAuditSurfaceMap(files []ReviewContentItem, requestedEcosystem string) 
 				}
 
 				// register_rest_route (must start in executable PHP).
-				if loc := wpRegisterRestRouteStartRe.FindStringIndex(bareCode); loc != nil && isDirectPHPFunctionCall(bareCode, loc[0]) {
+				for _, loc := range wpRegisterRestRouteStartRe.FindAllStringIndex(bareCode, -1) {
+					if !isDirectPHPFunctionCall(bareCode, loc[0]) {
+						continue
+					}
 					if m := wpRegisterRestRouteRe.FindStringSubmatch(activeCode[loc[0]:]); m != nil {
 						ns := cleanQuotedArg(m[1])
 						route := cleanQuotedArg(m[2])
@@ -1896,7 +1904,10 @@ func buildAuditSurfaceMap(files []ReviewContentItem, requestedEcosystem string) 
 				}
 
 				// add_shortcode (must start in executable PHP).
-				if loc := wpAddShortcodeStartRe.FindStringIndex(bareCode); loc != nil && isDirectPHPFunctionCall(bareCode, loc[0]) {
+				for _, loc := range wpAddShortcodeStartRe.FindAllStringIndex(bareCode, -1) {
+					if !isDirectPHPFunctionCall(bareCode, loc[0]) {
+						continue
+					}
 					if m := wpAddShortcodeRe.FindStringSubmatch(activeCode[loc[0]:]); m != nil {
 						tag := m[1]
 						handler := extractPHPHandlerName(m[2])
@@ -1932,16 +1943,15 @@ func buildAuditSurfaceMap(files []ReviewContentItem, requestedEcosystem string) 
 							pendingClass = ""
 						}
 						if pendingFunc {
-							inFunction = true
-							funcDepth = braceDepth
-							localVars = make(map[string]string)
+							funcStack = append(funcStack, funcScope{
+								depth: braceDepth,
+								vars:  make(map[string]string),
+							})
 							pendingFunc = false
 						}
 					} else if ch == '}' {
-						if inFunction && braceDepth == funcDepth {
-							inFunction = false
-							funcDepth = -1
-							localVars = make(map[string]string)
+						if len(funcStack) > 0 && braceDepth == funcStack[len(funcStack)-1].depth {
+							funcStack = funcStack[:len(funcStack)-1]
 						}
 						if currentClass != "" && braceDepth == classDepth {
 							currentClass = ""
