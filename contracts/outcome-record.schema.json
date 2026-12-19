@@ -93,6 +93,7 @@
       "type": "string",
       "enum": [
         "github_app",
+        "github_app_inferred",
         "cli",
         "mcp",
         "dashboard",

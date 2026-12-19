@@ -5,6 +5,7 @@ import {
   formatBankCount,
   categoriesWithRemainder,
   outcomeDispositionRows,
+  outcomeLanguageRow,
   topBreakdownEntries,
   type BankAggregate,
   type OutcomeBankAggregate,
@@ -1618,13 +1619,8 @@ function outcomeBankStatCard(): {
         items.push([cat, formatBankCount(n)])
       }
     }
-    const topLangs = topBreakdownEntries(agg.by_language, 3)
-    if (topLangs.length > 0) {
-      items.push([
-        'Languages',
-        topLangs.map(([lang, n]) => `${lang} ${formatBankCount(n)}`).join(' · '),
-      ])
-    }
+    const langRow = outcomeLanguageRow(agg)
+    if (langRow) items.push(langRow)
     if (typeof agg.updated_at === 'string' && agg.updated_at.length > 0) {
       items.push(['Updated', agg.updated_at.slice(0, 10)])
     }

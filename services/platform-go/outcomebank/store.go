@@ -263,6 +263,15 @@ func (s *Store) Record(rec OutcomeRecord) (OutcomeRecord, bool, error) {
 		return cloneRecord(rec), true, nil
 	}
 
+	// An inferred outcome must never overwrite an explicit developer
+	// disposition for the same finding: explicit evidence outranks
+	// inference, checked and applied under the same lock as the write.
+	if rec.Source == SourceGitHubAppInferred {
+		if idx, exists := s.byDedupeKey[key]; exists && s.records[idx].Source != SourceGitHubAppInferred {
+			return cloneRecord(s.records[idx]), false, nil
+		}
+	}
+
 	updated := false
 	stored := cloneRecord(rec)
 	if idx, exists := s.byDedupeKey[key]; exists {
