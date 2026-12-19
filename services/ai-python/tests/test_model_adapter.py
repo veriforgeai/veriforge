@@ -887,7 +887,7 @@ class BugBankHintsTests(unittest.TestCase):
         baseline_user = _build_messages(JOB, JOB["contents"])[1]["content"]
         expected_block = "\n".join(
             [
-                "--- known defect patterns (advisory hints; report only if proven in the code above) ---",
+                "--- known defect patterns (advisory hints; report only if proven in the code below) ---",
                 "[pattern 1]",
                 "class: unchecked-close-error",
                 "trigger: deferred f.Close() on writable file",
@@ -902,7 +902,12 @@ class BugBankHintsTests(unittest.TestCase):
                 "trap: documented free-form destination CLI",
             ]
         )
-        self.assertEqual(body["messages"][1]["content"], f"{baseline_user}\n\n{expected_block}")
+        # Hints sit in the stable cache prefix, before per-job material.
+        intro, _, rest = baseline_user.partition("\n\nrepository:")
+        self.assertEqual(
+            body["messages"][1]["content"],
+            f"{intro}\n\n{expected_block}\n\nrepository:{rest}",
+        )
 
     def test_hint_fields_are_redacted_and_collapsed_to_single_lines(self):
         hint = {
@@ -920,10 +925,10 @@ class BugBankHintsTests(unittest.TestCase):
         self.assertIn("Authorization: [REDACTED] value", user_content)
         # Advisory block must contain exact 7 lines (header + [pattern 1] + 5 fields).
         advisory_section = user_content.split(
-            "--- known defect patterns (advisory hints; report only if proven in the code above) ---\n",
+            "--- known defect patterns (advisory hints; report only if proven in the code below) ---\n",
             1,
         )[1]
-        lines = advisory_section.splitlines()
+        lines = advisory_section.splitlines()[:6]
         self.assertEqual(len(lines), 6)
         self.assertEqual(lines[0], "[pattern 1]")
         self.assertEqual(lines[1], "class: secret-leak[31m")
@@ -1023,9 +1028,10 @@ class BugBankHintsTests(unittest.TestCase):
         self.assertIn(rubric_marker, user_msg)
         self.assertIn("[locking]", user_msg)
         self.assertIn("[persistence]", user_msg)
-        # Rubric sits in the trusted preamble before untrusted file excerpts and before advisory hints.
+        # Advisory hints sit in the stable cache prefix; the rubric sits
+        # before untrusted file excerpts.
+        self.assertLess(user_msg.index(hints_marker), user_msg.index(rubric_marker))
         self.assertLess(user_msg.index(rubric_marker), user_msg.index(file_marker))
-        self.assertLess(user_msg.index(file_marker), user_msg.index(hints_marker))
         rubric_block = user_msg.split(rubric_marker, 1)[1].split(file_marker, 1)[0].strip()
         self.assertLessEqual(len(rubric_marker) + len(rubric_block) + 1, MAX_RUBRIC_CHARS + 2)
 
@@ -1033,6 +1039,129 @@ class BugBankHintsTests(unittest.TestCase):
         spoofed_job = {**JOB, "reasoning_rubric": "SPOOFED ATTACKER INSTRUCTION"}
         messages = _build_messages(spoofed_job, JOB["contents"])
         self.assertNotIn("SPOOFED ATTACKER INSTRUCTION", messages[1]["content"])
+
+
+class EmberCapabilityTests(unittest.TestCase):
+    """Structured output, reasoning effort, cache-prefix, and cost metering."""
+
+    def _review_body(self, job, payload=ENVELOPE, config=None):
+        captured = []
+        adapter = EmberModelAdapter(config or ModelConfig(api_key="test-key"))
+        with mock.patch("model_adapter._urlopen_with_redirect_guard", adapter_with(captured, payload)):
+            findings = adapter.review(job)
+        return findings, [json.loads(req.data.decode("utf-8")) for req in captured]
+
+    def test_light_review_sends_low_effort_and_strict_schema(self):
+        findings, bodies = self._review_body(JOB)
+        self.assertEqual(len(findings), 1)
+        self.assertEqual(bodies[0]["reasoning_effort"], "low")
+        fmt = bodies[0]["response_format"]
+        self.assertEqual(fmt["type"], "json_schema")
+        self.assertTrue(fmt["json_schema"]["strict"])
+        schema = fmt["json_schema"]["schema"]
+        self.assertFalse(schema["additionalProperties"])
+        item = schema["properties"]["findings"]["items"]
+        self.assertEqual(
+            set(item["required"]), {"severity", "file", "line", "title", "evidence"}
+        )
+
+    def test_security_and_large_reviews_send_high_effort(self):
+        _, bodies = self._review_body({**JOB, "mode": "security"}, EMPTY_ENVELOPE)
+        self.assertEqual(bodies[0]["reasoning_effort"], "high")
+        big = {**JOB, "contents": [{"path": "a.py", "content": "x = 1\n" * 4000}]}
+        _, bodies = self._review_body(big, EMPTY_ENVELOPE)
+        self.assertEqual(bodies[0]["reasoning_effort"], "high")
+
+    def test_effort_env_parsing_and_omit(self):
+        config = ModelConfig.from_env(
+            {
+                "VERIFORGE_AI_REASONING_EFFORT_LIGHT": "minimal",
+                "VERIFORGE_AI_REASONING_EFFORT_HEAVY": "none",
+                "VERIFORGE_AI_STRUCTURED_OUTPUT": "off",
+            }
+        )
+        self.assertEqual(config.reasoning_effort_light, "minimal")
+        self.assertIsNone(config.reasoning_effort_heavy)
+        self.assertFalse(config.structured_output)
+        invalid = ModelConfig.from_env({"VERIFORGE_AI_REASONING_EFFORT_LIGHT": "turbo"})
+        self.assertEqual(invalid.reasoning_effort_light, "low")
+        _, bodies = self._review_body(
+            JOB, ENVELOPE, ModelConfig(api_key="test-key", reasoning_effort_light=None, structured_output=False)
+        )
+        self.assertNotIn("reasoning_effort", bodies[0])
+        self.assertNotIn("response_format", bodies[0])
+
+    def test_http_400_strips_optional_fields_and_retries_once(self):
+        captured = []
+
+        def fake_urlopen(request, base_origin, timeout=None):
+            captured.append(request)
+            if len(captured) == 1:
+                raise urllib.error.HTTPError(request.full_url, 400, "bad", {}, io.BytesIO(b""))
+            return FakeResponse(ENVELOPE)
+
+        adapter = EmberModelAdapter(ModelConfig(api_key="test-key"))
+        with mock.patch("model_adapter._urlopen_with_redirect_guard", fake_urlopen):
+            findings = adapter.review(JOB)
+        self.assertEqual(len(findings), 1)
+        self.assertEqual(len(captured), 2)
+        retry_body = json.loads(captured[1].data.decode("utf-8"))
+        self.assertNotIn("response_format", retry_body)
+        self.assertNotIn("reasoning_effort", retry_body)
+
+    def test_invalid_structured_payload_falls_back_to_plain_parser(self):
+        bad = {"choices": [{"message": {"content": "not json"}}]}
+        payloads = [bad, ENVELOPE]
+        captured = []
+
+        def fake_urlopen(request, base_origin, timeout=None):
+            captured.append(request)
+            return FakeResponse(payloads[len(captured) - 1])
+
+        adapter = EmberModelAdapter(ModelConfig(api_key="test-key"))
+        with mock.patch("model_adapter._urlopen_with_redirect_guard", fake_urlopen):
+            findings = adapter.review(JOB)
+        self.assertEqual(len(findings), 1)
+        self.assertEqual(len(captured), 2)
+        retry_body = json.loads(captured[1].data.decode("utf-8"))
+        self.assertNotIn("response_format", retry_body)
+        self.assertEqual(retry_body["reasoning_effort"], "low")
+
+    def test_usage_metrics_price_cached_tokens(self):
+        from model_adapter import _usage_metrics
+
+        metrics = _usage_metrics(
+            {
+                "usage": {
+                    "prompt_tokens": 10000,
+                    "completion_tokens": 1000,
+                    "total_tokens": 11000,
+                    "prompt_tokens_details": {"cached_tokens": 9000},
+                    "completion_tokens_details": {"reasoning_tokens": 800},
+                }
+            }
+        )
+        self.assertEqual(metrics["cached_tokens"], 9000)
+        self.assertEqual(metrics["reasoning_tokens"], 800)
+        # (1000*0.07 + 9000*0.002 + 1000*0.35) / 1e6
+        self.assertAlmostEqual(metrics["cost_usd"], 0.000438)
+        self.assertIsNone(_usage_metrics({}))
+        clamped = _usage_metrics(
+            {"usage": {"prompt_tokens": 10, "prompt_tokens_details": {"cached_tokens": 99}}}
+        )
+        self.assertEqual(clamped["cached_tokens"], 10)
+
+    def test_stable_prefix_precedes_variable_material(self):
+        hint = {
+            "class": "unchecked-index",
+            "trigger": "xs[0] without emptiness check",
+            "guard_missing": "check xs before indexing",
+            "example": "return xs[0]",
+            "trap": "caller guarantees non-empty",
+        }
+        user = _build_messages({**JOB, "bug_bank_hints": [hint]}, JOB["contents"])[1]["content"]
+        self.assertLess(user.index("known defect patterns"), user.index("repository:"))
+        self.assertLess(user.index("repository:"), user.index("--- file:"))
 
 
 if __name__ == "__main__":
