@@ -153,11 +153,15 @@ Returns the current `AuditResult` with `surface_map`, risk-ranked `findings`
     `add_action(get_hook_name(), ...)`), multi-hop indirect dispatch, `eval()`,
     and variable function calls (`$fn($hook, $cb)`). Those still rely on the AI
     review pass for exposure classification.
-- Architecture structure checks resolve literal route definitions
-  (Go, Rust, Python, JavaScript/TypeScript, PHP, nginx); dynamic or
-  runtime-built routes are not resolved, external links are not
-  checked, and JSON examples are validated only against
-  `*.schema.json` contracts present in the bundle.
+- Architecture structure checks resolve literal and common dynamic
+  route definitions (Go, Rust, Python, JavaScript/TypeScript, PHP,
+  nginx): same-file constants, concatenation, formatting,
+  interpolation, and a single same-file router prefix. A registration
+  with an unknown runtime prefix skips documented endpoints matching
+  its known suffix and says so in `warnings`; unrelated missing
+  endpoints are still reported. External links are not checked, and
+  JSON examples are validated only against `*.schema.json` contracts
+  present in the bundle.
 - Bundles larger than 50 files, 2,000,000 characters, or 20 chunks are
   partially reviewed by the AI pipeline even though the deterministic surface
   map covers up to 500 validated files; inspect `truncation.partial` and

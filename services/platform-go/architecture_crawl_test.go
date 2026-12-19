@@ -581,3 +581,167 @@ func TestStructureWrappedQualifiedProseStaysClean(t *testing.T) {
 		t.Fatalf("wrapped mandatory prose must be caught, got: %s", structureTitles(findings))
 	}
 }
+
+func TestStructureDynamicRoutesResolveAcrossLanguages(t *testing.T) {
+	cases := []struct {
+		name string
+		doc  string
+		file ReviewContentItem
+	}{
+		{"go const concat and sprintf",
+			"Call `POST /v1/users` and `GET /v1/users/123/profile`.",
+			ReviewContentItem{Path: "main.go", Content: "package main\nconst apiPrefix = \"/v1\"\nfunc routes(mux *http.ServeMux) {\n mux.HandleFunc(\"POST \"+apiPrefix+\"/users\", nil)\n mux.HandleFunc(fmt.Sprintf(\"GET %s/users/%s/profile\", apiPrefix, id), nil)\n}\n"}},
+		{"rust const format and concat",
+			"Call `GET /v1/items` and `POST /v1/items/42`.",
+			ReviewContentItem{Path: "src/main.rs", Content: "const API: &str = \"/v1\";\nfn routes() { Router::new().route(concat!(\"/v1\", \"/items\"), get(list)).route(&format!(\"{}/items/{}\", API, id), post(make)); }\n"}},
+		{"python fstring concat and router prefix",
+			"Call `GET /api/v1/users` and `POST /api/v1/users/7`.",
+			ReviewContentItem{Path: "app.py", Content: "PREFIX = \"/api\"\nrouter = APIRouter(prefix=PREFIX)\n@router.get(f\"/v1/users\")\ndef list_users(): pass\n@router.post(\"/v1/users/\" + user_id)\ndef make_user(): pass\n"}},
+		{"js template concat and const",
+			"Call `GET /v1/widgets` and `POST /v1/widgets/9`.",
+			ReviewContentItem{Path: "server.ts", Content: "const api = '/v1';\napp.get(`${api}/widgets`, list);\napp.post(api + '/widgets/' + id, make);\n"}},
+		{"php interpolation concat and const",
+			"Call `GET /v1/orders` and `POST /v1/orders/3`.",
+			ReviewContentItem{Path: "routes.php", Content: "<?php\nconst API_PREFIX = '/v1';\nRoute::get(API_PREFIX . '/orders', $h);\nRoute::post(\"/v1/orders/$id\", $h);\n"}},
+		{"rust nest prefix",
+			"Call `GET /api/health`.",
+			ReviewContentItem{Path: "src/main.rs", Content: "fn routes() { Router::new().nest(\"/api\", Router::new().route(\"/health\", get(health))); }\n"}},
+		{"js use prefix",
+			"Call `GET /api/health`.",
+			ReviewContentItem{Path: "server.js", Content: "app.use('/api', router);\nrouter.get('/health', health);\n"}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			files := []ReviewContentItem{
+				{Path: "README.md", Content: "# Demo\n\n" + tc.doc + "\n"},
+				tc.file,
+			}
+			findings, warnings := structureFindings(files, nil, true)
+			if len(findings) != 0 {
+				t.Fatalf("dynamic route must resolve, got: %s", structureTitles(findings))
+			}
+			if len(warnings) != 0 {
+				t.Fatalf("resolved dynamic routes must not warn, got %v", warnings)
+			}
+		})
+	}
+}
+
+func TestStructureDynamicUnknownPrefixSkipsSuffixOnly(t *testing.T) {
+	files := []ReviewContentItem{
+		{Path: "README.md", Content: "# Demo\n\nCall `GET /api/v1/users` and `GET /api/v1/missing`.\n"},
+		{Path: "main.go", Content: "package main\nfunc routes(mux *http.ServeMux, prefix string) {\n mux.HandleFunc(\"GET \"+prefix+\"/users\", nil)\n mux.HandleFunc(\"GET /health\", nil)\n}\n"},
+	}
+	findings, warnings := structureFindings(files, nil, true)
+	if len(findings) != 1 || !strings.Contains(findings[0].Title, "/api/v1/missing") {
+		t.Fatalf("only the unrelated missing endpoint must be reported, got: %s", structureTitles(findings))
+	}
+	if len(warnings) != 1 || !strings.Contains(warnings[0], "unknown runtime prefix") ||
+		!strings.Contains(warnings[0], "1 documented endpoint") {
+		t.Fatalf("unknown prefix skip must be warned honestly, got %v", warnings)
+	}
+	// Clean trap: every documented endpoint could be covered.
+	files[0].Content = "# Demo\n\nCall `GET /api/v1/users`.\n"
+	findings, warnings = structureFindings(files, nil, true)
+	if len(findings) != 0 || len(warnings) != 1 {
+		t.Fatalf("covered claim must stay clean with one warning, got findings=%s warnings=%v",
+			structureTitles(findings), warnings)
+	}
+}
+
+func TestStructureDynamicRouteMethodMismatchStillCaught(t *testing.T) {
+	files := []ReviewContentItem{
+		{Path: "README.md", Content: "# Demo\n\nCall `DELETE /v1/users`.\n"},
+		{Path: "server.js", Content: "const api = '/v1';\napp.get(`${api}/users`, list);\n"},
+	}
+	findings, _ := structureFindings(files, nil, true)
+	if len(findings) != 1 || !strings.Contains(findings[0].Title, "DELETE /v1/users") {
+		t.Fatalf("method mismatch on dynamic route must be reported, got: %s", structureTitles(findings))
+	}
+}
+
+func TestStructureDynamicTandemRegressions(t *testing.T) {
+	// Commented-out and string-literal registrations are not routes;
+	// a mount prefix applies only to its router; Flask keeps every
+	// explicit method; Fastify method comes from the same object.
+	files := []ReviewContentItem{
+		{Path: "README.md", Content: "# Demo\n\n" +
+			"Open `GET /health`, `GET /js-health`, `GET /api/users`, `POST /flask/users`, `GET /fast/users`.\n" +
+			"Stale: `GET /retired`, `GET /also-retired`, `GET /unrelated`, `GET /users`, `GET /api/js-health`, `DELETE /flask/users`, `DELETE /fast/users`.\n"},
+		{Path: "main.go", Content: "package main\n// mux.HandleFunc(\"GET /retired\", nil)\nvar doc = \"mux.HandleFunc(\\\"GET /also-retired\\\", nil)\"\nfunc routes(mux *http.ServeMux) { mux.HandleFunc(\"GET /health\", nil) }\n"},
+		{Path: "server.js", Content: "app.use('/api', router);\nrouter.get('/users', list);\napp.get('/js-health', health);\nfastify.route({ method: 'GET', url: '/fast/users', handler });\nconst config = { url: '/unrelated' };\n"},
+		{Path: "app.py", Content: "BASE = '/flask'\n@app.route(BASE + '/users', methods=['GET', 'POST'])\ndef users(): pass\n"},
+	}
+	findings, _ := structureFindings(files, nil, true)
+	joined := structureTitles(findings)
+	for _, want := range []string{"/retired", "/also-retired", "/unrelated", "GET /users", "/api/js-health", "DELETE /flask/users", "DELETE /fast/users"} {
+		if !strings.Contains(joined, want) {
+			t.Fatalf("expected %q reported, got: %s", want, joined)
+		}
+	}
+	for _, unwanted := range []string{"GET /api/users", "POST /flask/users", "GET /fast/users", "GET /health", "GET /js-health"} {
+		if strings.Contains(joined, unwanted) {
+			t.Fatalf("resolved claim %q must stay clean, got: %s", unwanted, joined)
+		}
+	}
+	// Indexed Sprintf verbs, Python format placeholders, trailing
+	// commas, stale bindings, and wildcard literal fragments.
+	files = []ReviewContentItem{
+		{Path: "README.md", Content: "# Demo\n\nCall `GET /v1/users`, `GET /v1/public/users`, `GET /v1/items`, `GET /files/report-12/archive`.\n"},
+		{Path: "main.go", Content: "package main\nfunc routes(mux *http.ServeMux) {\n mux.HandleFunc(fmt.Sprintf(\"GET %[2]s/%[1]s\", \"users\", \"/v1\"), nil)\n}\n"},
+		{Path: "app.py", Content: "@app.get(\"/v1/{}/users\".format(\"public\"))\ndef users(): pass\n"},
+		{Path: "src/main.rs", Content: "fn routes() { Router::new().route(concat!(\"/v1\", \"/items\",), get(list)); }\n"},
+		{Path: "server.js", Content: "app.get('/files/report-' + name, file);\n"},
+	}
+	findings, _ = structureFindings(files, nil, true)
+	if len(findings) != 0 {
+		t.Fatalf("indexed/format/trailing-comma/wildcard traps must stay clean, got: %s", structureTitles(findings))
+	}
+	files[0].Content = "# Demo\n\nCall `GET /files/invoice-12`.\n"
+	findings, _ = structureFindings(files, nil, true)
+	if len(findings) != 1 {
+		t.Fatalf("wildcard literal fragment mismatch must be reported, got: %s", structureTitles(findings))
+	}
+	// A reassigned binding is unknown, not stale.
+	files = []ReviewContentItem{
+		{Path: "README.md", Content: "# Demo\n\nCall `GET /v2/users`.\n"},
+		{Path: "server.js", Content: "let base = '/v1';\nbase = '/v2';\napp.get(base + '/users', list);\n"},
+	}
+	findings, warnings := structureFindings(files, nil, true)
+	if len(findings) != 0 || len(warnings) != 1 {
+		t.Fatalf("reassigned binding must skip with warning, got findings=%s warnings=%v", structureTitles(findings), warnings)
+	}
+}
+
+func TestStructureDynamicMountCompositionAndConstraints(t *testing.T) {
+	// FastAPI constructor prefix composes inside the include prefix.
+	files := []ReviewContentItem{
+		{Path: "README.md", Content: "# Demo\n\nCall `GET /api/v1/users`.\n"},
+		{Path: "app.py", Content: "router = APIRouter(prefix='/v1')\n@router.get('/users')\ndef users(): pass\napp.include_router(router, prefix='/api')\n"},
+	}
+	findings, _ := structureFindings(files, nil, true)
+	if len(findings) != 0 {
+		t.Fatalf("composed mount+constructor prefix must resolve, got: %s", structureTitles(findings))
+	}
+	// A known mount constrains an unknown router-relative prefix.
+	files = []ReviewContentItem{
+		{Path: "README.md", Content: "# Demo\n\nCall `GET /api/v1/users` and `GET /outside/users`.\n"},
+		{Path: "server.js", Content: "app.use('/api', router);\nrouter.get(base + '/users', list);\n"},
+	}
+	findings, warnings := structureFindings(files, nil, true)
+	if len(findings) != 1 || !strings.Contains(findings[0].Title, "/outside/users") || len(warnings) != 1 {
+		t.Fatalf("mount constraint must catch outside claim only, got findings=%s warnings=%v",
+			structureTitles(findings), warnings)
+	}
+	// Laravel group prefix scopes to the group; Fastify register
+	// prefix scopes to the plugin receiver; middleware is not a mount.
+	files = []ReviewContentItem{
+		{Path: "README.md", Content: "# Demo\n\nCall `GET /health`, `GET /admin/users`, `GET /api/widgets`, `GET /fast-health`.\n"},
+		{Path: "routes.php", Content: "<?php\nRoute::get('/health', $h);\nRoute::prefix('admin')->group(function () { Route::get('/users', $h); });\n"},
+		{Path: "server.js", Content: "app.use(express.json());\nfastify.register(async function (instance) { instance.get('/widgets', list); }, { prefix: '/api' });\nfastify.get('/fast-health', health);\n"},
+	}
+	findings, _ = structureFindings(files, nil, true)
+	if len(findings) != 0 {
+		t.Fatalf("group/register scoped prefixes must resolve, got: %s", structureTitles(findings))
+	}
+}

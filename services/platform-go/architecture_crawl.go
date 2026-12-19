@@ -28,6 +28,9 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"go/ast"
+	"go/parser"
+	"go/token"
 	"math"
 	"net/url"
 	"path"
@@ -220,8 +223,25 @@ func isStructureTestFile(filePath string) bool {
 // ---------------------------------------------------------------------
 
 type structureRoute struct {
-	method string // "" means any method
-	path   string // normalized
+	method       string // "" means any method
+	path         string // normalized
+	wildcardTail bool   // final segment came from an unknown runtime value
+	owner        string // receiver/router variable that registered it
+	pos          int    // registration offset in its file
+}
+
+// structureDynamicRoute is a registration whose runtime prefix is
+// unknown but whose literal suffix is known, for example
+// prefix + "/users". A documented endpoint ending in that suffix
+// could be backed by the registration, so it is skipped with a
+// warning instead of reported; unrelated endpoints are still caught.
+type structureDynamicRoute struct {
+	method       string
+	suffix       string
+	owner        string
+	mountPrefix  string // known mount the claim must sit under
+	wildcardTail bool
+	pos          int
 }
 
 var (
@@ -263,6 +283,21 @@ var structureAssetExtensions = map[string]bool{
 	".log": true, ".db": true, ".sqlite": true, ".pem": true, ".key": true,
 }
 
+// normalizeStructureCodePath normalizes a route from code without
+// stripping literal punctuation the way prose claims are cleaned.
+func normalizeStructureCodePath(raw string) string {
+	raw = strings.Split(raw, "?")[0]
+	raw = strings.Split(raw, "#")[0]
+	raw = structureParamRe.ReplaceAllString(raw, "{}")
+	if len(raw) > 1 {
+		raw = strings.TrimRight(raw, "/")
+	}
+	if raw == "" {
+		return "/"
+	}
+	return raw
+}
+
 func normalizeStructurePath(raw string) string {
 	raw = strings.Split(raw, "?")[0]
 	raw = strings.Split(raw, "#")[0]
@@ -277,6 +312,38 @@ func normalizeStructurePath(raw string) string {
 	return raw
 }
 
+// structureSegmentPatternMatch matches a claim segment against a
+// route segment containing {} placeholders, checking every literal
+// fragment around each placeholder in order.
+func structureSegmentPatternMatch(pattern, claim string) bool {
+	if !strings.Contains(pattern, "{}") {
+		return pattern == claim || pattern == "*"
+	}
+	fragments := strings.Split(pattern, "{}")
+	rest := claim
+	for i, fragment := range fragments {
+		if fragment == "" {
+			continue
+		}
+		if i == 0 {
+			if !strings.HasPrefix(rest, fragment) {
+				return false
+			}
+			rest = rest[len(fragment):]
+			continue
+		}
+		if i == len(fragments)-1 {
+			return strings.HasSuffix(rest, fragment) && len(rest) >= len(fragment)
+		}
+		idx := strings.Index(rest, fragment)
+		if idx < 0 {
+			return false
+		}
+		rest = rest[idx+len(fragment):]
+	}
+	return true
+}
+
 func structureSegmentsMatch(claim, route string) bool {
 	claimParts := strings.FieldsFunc(claim, func(r rune) bool { return r == '/' })
 	routeParts := strings.FieldsFunc(route, func(r rune) bool { return r == '/' })
@@ -286,7 +353,7 @@ func structureSegmentsMatch(claim, route string) bool {
 			return false
 		}
 		for i, part := range prefix {
-			if routeParts[i] == "{}" || routeParts[i] == "*" || part == "{}" || part == "*" || part == routeParts[i] {
+			if part == "{}" || part == "*" || structureSegmentPatternMatch(routeParts[i], part) {
 				continue
 			}
 			return false
@@ -309,121 +376,1942 @@ func structureSegmentsMatch(claim, route string) bool {
 		if strings.HasSuffix(part, "*") && strings.HasPrefix(routeParts[i], strings.TrimSuffix(part, "*")) {
 			continue
 		}
+		if structureSegmentPatternMatch(routeParts[i], part) {
+			continue
+		}
 		return false
 	}
 	return true
 }
 
-func (c *structureChecker) collectRoutes() ([]structureRoute, int) {
-	seen := make(map[structureRoute]bool)
-	var routes []structureRoute
-	routeFiles := 0
-	add := func(method, raw string) {
-		if !strings.HasPrefix(raw, "/") {
-			raw = "/" + raw
+// ---------------------------------------------------------------------
+// Dynamic route expression resolution
+//
+// Route registrations are often built at runtime from same-file
+// constants, concatenation, formatting, or interpolation. The helpers
+// below evaluate those expressions deterministically without running
+// any submitted code. A value that cannot be resolved becomes a {}
+// segment; an unknown leading value becomes an unknown-prefix dynamic
+// route carrying only its known literal suffix.
+// ---------------------------------------------------------------------
+
+type structureExprValue struct {
+	value         string
+	known         bool
+	unknownPrefix bool
+	wildcardTail  bool
+}
+
+// structureExprText renders a value for substitution into a larger
+// expression, restoring the unknown-prefix marker.
+func structureExprText(value structureExprValue) string {
+	if value.unknownPrefix {
+		return "{}" + value.value
+	}
+	return value.value
+}
+
+func structureBindings(ext, content string) map[string]string {
+	patterns := map[string][]*regexp.Regexp{
+		".go": {
+			regexp.MustCompile("(?m)\\b(?:const|var)\\s+([A-Za-z_]\\w*)\\s*(?:string\\s*)?=\\s*([^;\\n]+)"),
+			regexp.MustCompile("(?m)^\\s*([A-Za-z_]\\w*)\\s*=\\s*([^=\\s][^;\\n]*)"),
+			regexp.MustCompile("(?m)^\\s*([A-Za-z_]\\w*)\\s*(?:string\\s*)?=\\s*(\"[^\"]*\"|`[^`]*`)\\s*$"),
+			regexp.MustCompile("\\b([A-Za-z_]\\w*)\\s*:=\\s*([^;\\n]+)"),
+		},
+		".rs": {
+			regexp.MustCompile("\\b(?:const|static)\\s+([A-Za-z_]\\w*)\\s*:\\s*[^=]+?=\\s*([^;\\n]+)"),
+			regexp.MustCompile("(?m)^\\s*([A-Za-z_]\\w*)\\s*=\\s*([^=\\s][^;\\n]*)"),
+			regexp.MustCompile("\\blet\\s+(?:mut\\s+)?([A-Za-z_]\\w*)\\s*(?::[^=]+)?=\\s*([^;\\n]+)"),
+		},
+		".py": {
+			regexp.MustCompile("(?m)^[ \\t]*([A-Za-z_]\\w*)\\s*=\\s*(.+)$"),
+		},
+		".js": {
+			regexp.MustCompile("\\b(?:const|let|var)\\s+([A-Za-z_$][\\w$]*)\\s*=\\s*([^;\\n]+)"),
+			regexp.MustCompile("(?m)^\\s*([A-Za-z_$][\\w$]*)\\s*=\\s*([^=\\s][^;\\n]*)"),
+		},
+		".php": {
+			regexp.MustCompile("\\bconst\\s+([A-Za-z_]\\w*)\\s*=\\s*([^;\\n]+)"),
+			regexp.MustCompile("\\bdefine\\s*\\(\\s*['\"]([A-Za-z_]\\w*)['\"]\\s*,\\s*([^)\\n]+)\\)"),
+			regexp.MustCompile("\\$([A-Za-z_]\\w*)\\s*=\\s*([^;\\n]+)"),
+		},
+	}
+	if ext == ".jsx" || ext == ".ts" || ext == ".tsx" || ext == ".mjs" || ext == ".cjs" {
+		ext = ".js"
+	}
+	bindings := make(map[string]string)
+	ambiguous := make(map[string]bool)
+	for _, re := range patterns[ext] {
+		for _, m := range re.FindAllStringSubmatch(content, -1) {
+			name := m[1]
+			expr := strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(m[2]), ","))
+			if ambiguous[name] {
+				continue
+			}
+			if existing, ok := bindings[name]; ok && existing != expr {
+				// Reassigned or branch-dependent bindings cannot be
+				// resolved deterministically; treat them as unknown.
+				delete(bindings, name)
+				ambiguous[name] = true
+				continue
+			}
+			bindings[name] = expr
 		}
-		route := structureRoute{method: strings.ToUpper(method), path: normalizeStructurePath(raw)}
-		if route.path == "" || seen[route] {
+	}
+	return bindings
+}
+
+// structureSplitTopLevel splits expr on separator bytes that sit at
+// nesting depth zero, outside string and template literals.
+func structureSplitTopLevel(expr string, separators string) []string {
+	var parts []string
+	depth := 0
+	var quote byte
+	start := 0
+	for i := 0; i < len(expr); i++ {
+		ch := expr[i]
+		if quote != 0 {
+			if ch == '\\' && quote != '`' {
+				i++
+				continue
+			}
+			if ch == quote {
+				quote = 0
+			}
+			continue
+		}
+		switch ch {
+		case '\'', '"', '`':
+			quote = ch
+		case '(', '[', '{':
+			depth++
+		case ')', ']', '}':
+			depth--
+		default:
+			if depth == 0 && strings.IndexByte(separators, ch) >= 0 {
+				if ch == '.' {
+					// PHP concatenation only: not ->, ::, or decimals.
+					if i+1 < len(expr) && (expr[i+1] >= '0' && expr[i+1] <= '9') {
+						continue
+					}
+					if i > 0 && (expr[i-1] == '-' || expr[i-1] == ':') {
+						continue
+					}
+				}
+				if ch == '+' && i+1 < len(expr) && expr[i+1] == '+' {
+					continue
+				}
+				parts = append(parts, expr[start:i])
+				start = i + 1
+			}
+		}
+	}
+	parts = append(parts, expr[start:])
+	return parts
+}
+
+// structureCallArgs parses the argument list whose opening parenthesis
+// is at openIdx, returning top-level comma-separated arguments.
+func structureCallArgs(content string, openIdx int) []string {
+	if openIdx < 0 || openIdx >= len(content) || content[openIdx] != '(' {
+		return nil
+	}
+	depth := 0
+	var quote byte
+	for i := openIdx; i < len(content); i++ {
+		ch := content[i]
+		if quote != 0 {
+			if ch == '\\' && quote != '`' {
+				i++
+				continue
+			}
+			if ch == quote {
+				quote = 0
+			}
+			continue
+		}
+		switch ch {
+		case '\'', '"', '`':
+			quote = ch
+		case '(', '[', '{':
+			depth++
+		case ')', ']', '}':
+			depth--
+			if depth == 0 {
+				inner := content[openIdx+1 : i]
+				if strings.TrimSpace(inner) == "" {
+					return nil
+				}
+				args := structureSplitTopLevel(inner, ",")
+				// A trailing comma does not create an empty argument;
+				// an explicitly quoted empty string is preserved.
+				if len(args) > 1 && strings.TrimSpace(args[len(args)-1]) == "" {
+					args = args[:len(args)-1]
+				}
+				return args
+			}
+		}
+	}
+	return nil
+}
+
+// structureCallEnd returns the index just past the closing
+// parenthesis of the call whose opening parenthesis is at openIdx.
+func structureCallEnd(content string, openIdx int) int {
+	depth := 0
+	var quote byte
+	for i := openIdx; i < len(content); i++ {
+		ch := content[i]
+		if quote != 0 {
+			if ch == '\\' && quote != '`' {
+				i++
+				continue
+			}
+			if ch == quote {
+				quote = 0
+			}
+			continue
+		}
+		switch ch {
+		case '\'', '"', '`':
+			quote = ch
+		case '(', '[', '{':
+			depth++
+		case ')', ']', '}':
+			depth--
+			if depth == 0 {
+				return i + 1
+			}
+		}
+	}
+	return len(content)
+}
+
+func structureUnescape(raw string) string {
+	var b strings.Builder
+	for i := 0; i < len(raw); i++ {
+		if raw[i] == '\\' && i+1 < len(raw) {
+			i++
+			if (raw[i] == 'x' || raw[i] == 'u' || raw[i] == 'U') && i+1 < len(raw) {
+				width := map[byte]int{'x': 2, 'u': 4, 'U': 8}[raw[i]]
+				if i+width < len(raw)+1 && i+1+width <= len(raw) {
+					if code, err := strconv.ParseInt(raw[i+1:i+1+width], 16, 32); err == nil {
+						b.WriteRune(rune(code))
+						i += width
+						continue
+					}
+				}
+			}
+			switch raw[i] {
+			case 'n':
+				b.WriteByte('\n')
+			case 't':
+				b.WriteByte('\t')
+			case 'r':
+				b.WriteByte('\r')
+			default:
+				b.WriteByte(raw[i])
+			}
+			continue
+		}
+		b.WriteByte(raw[i])
+	}
+	return b.String()
+}
+
+var (
+	structureJSInterpRe  = regexp.MustCompile(`\$\{([^}]*)\}`)
+	structurePHPInterpRe = regexp.MustCompile(`\{\$[^}]*\}|\$\{[^}]*\}|\$([A-Za-z_]\w*)(?:\[[^\]]*\]|->[A-Za-z_]\w*)?`)
+	structurePyInterpRe  = regexp.MustCompile(`\{([^{}]*)\}`)
+	structureIdentRe     = regexp.MustCompile(`^\$?([A-Za-z_]\w*)(?:(?:::|\.|->)([A-Za-z_]\w*))*$`)
+)
+
+// structureLiteralValue evaluates a quoted literal, resolving simple
+// interpolation of same-file bindings and marking the rest unknown.
+func structureLiteralValue(expr, ext string, bindings map[string]string, depth int) (structureExprValue, bool) {
+	trimmed := strings.TrimSpace(expr)
+	prefix := ""
+	rest := trimmed
+	for len(rest) > 0 && strings.IndexByte("fFrRbB", rest[0]) >= 0 && len(rest) > 1 &&
+		(rest[1] == '\'' || rest[1] == '"' || (len(rest) > 2 && strings.IndexByte("fFrRbB", rest[1]) >= 0)) {
+		prefix += strings.ToLower(rest[:1])
+		rest = rest[1:]
+		if len(prefix) > 2 {
+			break
+		}
+	}
+	if len(rest) < 2 {
+		return structureExprValue{}, false
+	}
+	quote := rest[0]
+	if quote != '\'' && quote != '"' && quote != '`' {
+		return structureExprValue{}, false
+	}
+	if rest[len(rest)-1] != quote {
+		return structureExprValue{}, false
+	}
+	inner := rest[1 : len(rest)-1]
+	known := true
+	lookup := func(name string) string {
+		name = strings.TrimSpace(name)
+		if v, ok := bindings[name]; ok && depth < 8 {
+			evaluated := structureEvalExpr(v, ext, bindings, depth+1)
+			if evaluated.known {
+				return evaluated.value
+			}
+			known = false
+			return structureExprText(evaluated)
+		}
+		known = false
+		return "{}"
+	}
+	switch {
+	case ext == ".php" && quote == '"':
+		inner = structurePHPInterpRe.ReplaceAllStringFunc(inner, func(match string) string {
+			m := structurePHPInterpRe.FindStringSubmatch(match)
+			for _, group := range m[1:] {
+				if group != "" {
+					return lookup(group)
+				}
+			}
+			return "{}"
+		})
+	case (ext == ".js" || ext == ".jsx" || ext == ".ts" || ext == ".tsx" || ext == ".mjs" || ext == ".cjs") && quote == '`':
+		inner = structureJSInterpRe.ReplaceAllStringFunc(inner, func(match string) string {
+			m := structureJSInterpRe.FindStringSubmatch(match)
+			return lookup(m[1])
+		})
+	case ext == ".py" && strings.Contains(prefix, "f"):
+		inner = strings.ReplaceAll(inner, "{{", "\x00")
+		inner = strings.ReplaceAll(inner, "}}", "\x01")
+		inner = structurePyInterpRe.ReplaceAllStringFunc(inner, func(match string) string {
+			m := structurePyInterpRe.FindStringSubmatch(match)
+			name := strings.TrimSpace(strings.Split(strings.Split(m[1], "!")[0], ":")[0])
+			return lookup(name)
+		})
+		inner = strings.ReplaceAll(inner, "\x00", "{")
+		inner = strings.ReplaceAll(inner, "\x01", "}")
+	}
+	interpolated := !known
+	value := structureUnescape(inner)
+	if ext == ".go" && (quote == '"' || quote == '`') {
+		if unquoted, err := strconv.Unquote(rest); err == nil {
+			value = unquoted
+		} else {
+			known = false
+			value = "{}"
+		}
+	}
+	result := structureExprValue{value: value, known: known && !strings.Contains(value, "{}")}
+	if interpolated && strings.HasPrefix(value, "{}/") {
+		result.unknownPrefix = true
+		result.value = strings.TrimPrefix(value, "{}")
+		result.known = false
+	}
+	if strings.HasSuffix(value, "{}") {
+		result.wildcardTail = true
+	}
+	return result, true
+}
+
+var (
+	structureFormatCallRe = regexp.MustCompile(`^(?:fmt\.|std::)?(Sprintf|sprintf|format!|concat!)\s*\(`)
+	structureJoinCallRe   = regexp.MustCompile(`^(?:path|filepath|os\.path)\.Join\s*\(|^(?:path|filepath)\.join\s*\(|^os\.path\.join\s*\(`)
+	structureVerbRe       = regexp.MustCompile(`%(\[[0-9]+\])?[#0\- +]*[0-9]*(?:\.[0-9]+)?[a-zA-Z%]`)
+	structureBraceRe      = regexp.MustCompile(`\{([A-Za-z_]\w*|[0-9]*)\}`)
+)
+
+// structureEvalExpr evaluates a route expression deterministically.
+func structureEvalExpr(expr, ext string, bindings map[string]string, depth int) structureExprValue {
+	unknown := structureExprValue{value: "{}", known: false, wildcardTail: true}
+	if depth > 8 {
+		return unknown
+	}
+	expr = strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(expr), ","))
+	expr = strings.TrimPrefix(expr, "&")
+	expr = strings.TrimPrefix(expr, "*")
+	for _, suffix := range []string{".as_str()", ".to_string()", ".to_owned()", ".clone()"} {
+		expr = strings.TrimSuffix(expr, suffix)
+	}
+	if strings.HasPrefix(expr, "(") && strings.HasSuffix(expr, ")") {
+		// Strip only when the opening parenthesis closes at the very
+		// end, so (a) + (b) stays a concatenation.
+		depthParen := 0
+		var quote byte
+		closesAtEnd := false
+	parenScan:
+		for i := 0; i < len(expr); i++ {
+			ch := expr[i]
+			if quote != 0 {
+				if ch == '\\' && quote != '`' {
+					i++
+					continue
+				}
+				if ch == quote {
+					quote = 0
+				}
+				continue
+			}
+			switch ch {
+			case '\'', '"', '`':
+				quote = ch
+			case '(':
+				depthParen++
+			case ')':
+				depthParen--
+				if depthParen == 0 {
+					closesAtEnd = i == len(expr)-1
+					break parenScan
+				}
+			}
+		}
+		if closesAtEnd {
+			return structureEvalExpr(expr[1:len(expr)-1], ext, bindings, depth+1)
+		}
+	}
+	// Concatenation: + everywhere, . in PHP.
+	separators := "+"
+	if ext == ".php" {
+		separators = "."
+	}
+	if parts := structureSplitTopLevel(expr, separators); len(parts) > 1 {
+		result := structureExprValue{known: true}
+		for _, part := range parts {
+			value := structureEvalExpr(part, ext, bindings, depth+1)
+			if !value.known {
+				result.known = false
+			}
+			if value.unknownPrefix {
+				value.value = "{}" + value.value
+			}
+			result.value += value.value
+			result.wildcardTail = value.wildcardTail
+		}
+		// Leading unknown values make the prefix unknown; the known
+		// literal suffix after them is preserved.
+		if strings.HasPrefix(result.value, "{}") {
+			rest := result.value
+			for strings.HasPrefix(rest, "{}") {
+				rest = rest[2:]
+			}
+			if rest != "" {
+				result.unknownPrefix = true
+				result.value = rest
+				result.known = false
+			}
+		}
+		if result.value == "" {
+			result.value = "{}"
+		}
+		result.wildcardTail = result.wildcardTail || strings.HasSuffix(result.value, "{}")
+		return result
+	}
+	// Formatting and joining calls.
+	if m := structureFormatCallRe.FindStringSubmatchIndex(expr); m != nil {
+		openIdx := strings.Index(expr, "(")
+		args := structureCallArgs(expr, openIdx)
+		if len(args) == 0 {
+			return unknown
+		}
+		kind := expr[m[2]:m[3]]
+		if kind == "concat!" {
+			result := structureExprValue{known: true}
+			for _, arg := range args {
+				value := structureEvalExpr(arg, ext, bindings, depth+1)
+				if !value.known {
+					result.known = false
+				}
+				result.value += structureExprText(value)
+				result.wildcardTail = value.wildcardTail
+			}
+			if strings.HasPrefix(result.value, "{}/") {
+				result.unknownPrefix = true
+				result.value = strings.TrimPrefix(result.value, "{}")
+				result.known = false
+			}
+			return result
+		}
+		format := structureEvalExpr(args[0], ext, bindings, depth+1)
+		if format.unknownPrefix {
+			// The leading placeholder is a format argument, not an
+			// unknown prefix yet; substitution below decides.
+			format.value = "{}" + format.value
+			format.unknownPrefix = false
+		}
+		argValues := make([]structureExprValue, 0, len(args)-1)
+		named := make(map[string]structureExprValue)
+		for _, arg := range args[1:] {
+			if name, valueExpr, ok := strings.Cut(arg, "="); ok && structureIdentRe.MatchString(strings.TrimSpace(name)) &&
+				!strings.Contains(arg, "==") {
+				named[strings.TrimSpace(name)] = structureEvalExpr(valueExpr, ext, bindings, depth+1)
+				continue
+			}
+			argValues = append(argValues, structureEvalExpr(arg, ext, bindings, depth+1))
+		}
+		known := true
+		next := 0
+		value := format.value
+		if kind != "format!" {
+			value = structureVerbRe.ReplaceAllStringFunc(value, func(match string) string {
+				if match == "%%" {
+					return "%"
+				}
+				argIndex := next
+				if m := regexp.MustCompile(`^%\[([0-9]+)\]`).FindStringSubmatch(match); m != nil {
+					if explicit, err := strconv.Atoi(m[1]); err == nil {
+						argIndex = explicit - 1
+					}
+				}
+				if argIndex < 0 || argIndex >= len(argValues) {
+					known = false
+					return "{}"
+				}
+				arg := argValues[argIndex]
+				next = argIndex + 1
+				if !arg.known {
+					known = false
+				}
+				text := structureExprText(arg)
+				if prec := regexp.MustCompile(`\.([0-9]+)s$`).FindStringSubmatch(match); prec != nil && arg.known {
+					if width, err := strconv.Atoi(prec[1]); err == nil && len(text) > width {
+						text = text[:width]
+					}
+				}
+				return text
+			})
+		}
+		next = 0
+		if kind == "format!" {
+			value = structureBraceRe.ReplaceAllStringFunc(value, func(match string) string {
+				inner := structureBraceRe.FindStringSubmatch(match)[1]
+				if inner == "" {
+					if next >= len(argValues) {
+						known = false
+						return "{}"
+					}
+					arg := argValues[next]
+					next++
+					if !arg.known {
+						known = false
+					}
+					return structureExprText(arg)
+				}
+				if arg, ok := named[inner]; ok {
+					if !arg.known {
+						known = false
+					}
+					return structureExprText(arg)
+				}
+				if idx, err := strconv.Atoi(inner); err == nil && idx >= 0 && idx < len(argValues) {
+					if !argValues[idx].known {
+						known = false
+					}
+					return structureExprText(argValues[idx])
+				}
+				// A named placeholder may reference a same-file binding.
+				if bound, ok := bindings[inner]; ok {
+					arg := structureEvalExpr(bound, ext, bindings, depth+1)
+					if arg.known {
+						return arg.value
+					}
+				}
+				known = false
+				return "{}"
+			})
+		}
+		result := structureExprValue{value: value, known: known && !strings.Contains(value, "{}")}
+		if strings.HasPrefix(value, "{}/") {
+			result.unknownPrefix = true
+			result.value = strings.TrimPrefix(value, "{}")
+			result.known = false
+		}
+		result.wildcardTail = strings.HasSuffix(result.value, "{}")
+		return result
+	}
+	if structureJoinCallRe.MatchString(expr) {
+		args := structureCallArgs(expr, strings.Index(expr, "("))
+		result := structureExprValue{known: true}
+		for _, arg := range args {
+			value := structureEvalExpr(arg, ext, bindings, depth+1)
+			if !value.known {
+				result.known = false
+			}
+			if result.value == "" {
+				result.value = structureExprText(value)
+			} else {
+				if ext == ".py" && strings.HasPrefix(value.value, "/") {
+					// POSIX os.path.join: an absolute component replaces
+					// everything before it.
+					result.value = value.value
+				} else {
+					result.value = strings.TrimSuffix(result.value, "/") + "/" + strings.TrimPrefix(structureExprText(value), "/")
+				}
+			}
+			result.wildcardTail = value.wildcardTail
+		}
+		if result.known && ext == ".go" {
+			result.value = path.Join(result.value)
+		}
+		return result
+	}
+	// Python "...".format(...) and JS String.raw`...`.
+	if idx := strings.LastIndex(expr, ".format("); idx > 0 {
+		base := structureEvalExpr(expr[:idx], ext, bindings, depth+1)
+		// An unknown runtime prefix stays separate: only the format
+		// fields in the known suffix are substituted.
+		if base.value != "" && base.value != "{}" {
+			args := structureCallArgs(expr, idx+len(".format"))
+			var positional []string
+			namedArgs := make(map[string]string)
+			for _, arg := range args {
+				if name, valueExpr, ok := strings.Cut(arg, "="); ok &&
+					structureIdentRe.MatchString(strings.TrimSpace(name)) && !strings.Contains(arg, "==") {
+					namedArgs[strings.TrimSpace(name)] = valueExpr
+					continue
+				}
+				positional = append(positional, arg)
+			}
+			known := true
+			next := 0
+			value := structureBraceRe.ReplaceAllStringFunc(base.value, func(match string) string {
+				inner := structureBraceRe.FindStringSubmatch(match)[1]
+				var argExpr string
+				switch {
+				case inner == "":
+					if next >= len(positional) {
+						known = false
+						return "{}"
+					}
+					argExpr = positional[next]
+					next++
+				case namedArgs[inner] != "":
+					argExpr = namedArgs[inner]
+				default:
+					if pos, err := strconv.Atoi(inner); err == nil && pos >= 0 && pos < len(positional) {
+						argExpr = positional[pos]
+					} else {
+						known = false
+						return "{}"
+					}
+				}
+				arg := structureEvalExpr(argExpr, ext, bindings, depth+1)
+				if !arg.known {
+					known = false
+				}
+				return structureExprText(arg)
+			})
+			result := structureExprValue{value: value, known: known && !strings.Contains(value, "{}"),
+				wildcardTail: strings.HasSuffix(value, "{}"), unknownPrefix: base.unknownPrefix}
+			if result.unknownPrefix {
+				result.known = false
+			}
+			if strings.HasPrefix(value, "{}/") {
+				result.unknownPrefix = true
+				result.value = strings.TrimPrefix(value, "{}")
+				result.known = false
+			}
+			return result
+		}
+	}
+	if ext == ".rs" && strings.HasPrefix(expr, "r") {
+		rest := expr[1:]
+		hashes := 0
+		for hashes < len(rest) && rest[hashes] == '#' {
+			hashes++
+		}
+		if hashes > 0 && hashes < len(rest) && rest[hashes] == '"' {
+			closing := `"` + strings.Repeat("#", hashes)
+			if strings.HasSuffix(rest, closing) && len(rest) > hashes+1+len(closing) {
+				return structureExprValue{value: rest[hashes+1 : len(rest)-len(closing)], known: true}
+			}
+		}
+	}
+	expr = strings.TrimPrefix(expr, "String.raw")
+	if value, ok := structureLiteralValue(expr, ext, bindings, depth); ok {
+		return value
+	}
+	if m := structureIdentRe.FindStringSubmatch(expr); m != nil {
+		name := m[1]
+		if m[2] != "" {
+			name = m[2]
+		}
+		if bound, ok := bindings[name]; ok {
+			return structureEvalExpr(bound, ext, bindings, depth+1)
+		}
+		return unknown
+	}
+	// Type conversions around a resolvable inner expression.
+	for _, wrapper := range []string{"string(", "str(", "String("} {
+		if strings.HasPrefix(expr, wrapper) && strings.HasSuffix(expr, ")") {
+			return structureEvalExpr(expr[len(wrapper):len(expr)-1], ext, bindings, depth+1)
+		}
+	}
+	return unknown
+}
+
+var (
+	structureGoDynamicRe   = regexp.MustCompile(`(?:\.(HandleFunc|Handle|GET|POST|PUT|DELETE|PATCH|Get|Post|Put|Delete|Patch)|\b(HandleFunc))\s*\(`)
+	structureRustDynamicRe = regexp.MustCompile(`\.route\s*\(`)
+	structureRustMethodRe  = regexp.MustCompile(`\b(get|post|put|patch|delete)\s*\(`)
+	structurePyDynamicRe   = regexp.MustCompile(`@([A-Za-z_]\w*)\.(route|get|post|put|delete|patch)\s*\(|\b(add_url_rule|path|re_path)\s*\(`)
+	structureJSDynamicRe   = regexp.MustCompile(`\b([A-Za-z_$][\w$]*)\.(get|post|put|delete|patch|all)\s*\(`)
+	structurePHPDynamicRe  = regexp.MustCompile(`Route::(get|post|put|patch|delete|any)\s*\(|register_rest_route\s*\(`)
+	structurePrefixCallRes = []*regexp.Regexp{
+		regexp.MustCompile(`\.nest\s*\(`),
+		regexp.MustCompile(`\bAPIRouter\s*\(`),
+		regexp.MustCompile(`\binclude_router\s*\(`),
+		regexp.MustCompile(`\bregister_blueprint\s*\(`),
+		regexp.MustCompile(`\bBlueprint\s*\(`),
+		regexp.MustCompile(`\b(?:app|server|fastify|api)\.use\s*\(`),
+		regexp.MustCompile(`Route::prefix\s*\(`),
+	}
+	structurePrefixArgRe = regexp.MustCompile(`(?:prefix|url_prefix)\s*[:=]\s*([^,}\)\n]+)`)
+	structureJSURLArgRe  = regexp.MustCompile(`\burl\s*:\s*([^,}\n]+)`)
+)
+
+type structureRouterPrefix struct {
+	prefix    string
+	suffix    string // known suffix of an unknown prefix expression
+	unknown   bool
+	root      bool   // explicit "/" mount: a zero-length known prefix
+	own       bool   // router constructor prefix, composed inside mounts
+	override  bool   // Flask registration prefix overrides the blueprint default
+	owner     string // router variable the prefix mounts; "" when unknown
+	spanStart int    // enclosing group/nest/register span, when scoped
+	spanEnd   int
+}
+
+// structureRouterPrefixes returns same-file router prefixes with the
+// router variable each one mounts, so a prefix applies only to that
+// router's routes and never to direct app routes in the same file.
+func structureRouterPrefixes(ext, content string, bindings map[string]string, spans [][2]int) []structureRouterPrefix {
+	var prefixes []structureRouterPrefix
+	seen := make(map[structureRouterPrefix]bool)
+	addOverride := func(expr, owner string, own, override bool, spanStart, spanEnd int) {
+		value := structureEvalExpr(expr, ext, bindings, 0)
+		entry := structureRouterPrefix{owner: owner, own: own, override: override, spanStart: spanStart, spanEnd: spanEnd}
+		if value.known && value.value == "/" {
+			entry.root = true
+		} else if value.known && value.value != "" {
+			prefix := value.value
+			if !strings.HasPrefix(prefix, "/") {
+				prefix = "/" + prefix
+			}
+			entry.prefix = strings.TrimSuffix(prefix, "/")
+		} else if !value.known {
+			entry.unknown = true
+			if value.unknownPrefix {
+				entry.suffix = value.value
+			}
+		} else {
 			return
 		}
-		seen[route] = true
-		routes = append(routes, route)
+		if !seen[entry] {
+			seen[entry] = true
+			prefixes = append(prefixes, entry)
+		}
 	}
+	add := func(expr, owner string, own bool, spanStart, spanEnd int) {
+		addOverride(expr, owner, own, false, spanStart, spanEnd)
+	}
+	identOf := func(expr string) string {
+		expr = strings.TrimSpace(expr)
+		if structureIdentRe.MatchString(expr) {
+			parts := strings.FieldsFunc(expr, func(r rune) bool { return r == '.' || r == ':' || r == '-' || r == '>' })
+			return parts[len(parts)-1]
+		}
+		return ""
+	}
+	type openerSpec struct {
+		re    *regexp.Regexp
+		owner func(args []string, match []int) string
+		first bool // prefix is the first argument
+		own   bool // constructor prefix composed inside mounts
+		use   bool // Express-style mount: needs path + router arguments
+		nest  bool // scoped to routes inside the call span
+		group bool // Laravel group: scoped to the group closure span
+	}
+	specs := []openerSpec{
+		{regexp.MustCompile(`\.nest\s*\(`), func([]string, []int) string { return "" }, true, false, false, true, false},
+		{regexp.MustCompile(`([A-Za-z_]\w*)\s*=\s*APIRouter\s*\(`), func(_ []string, m []int) string {
+			return content[m[2]:m[3]]
+		}, false, true, false, false, false},
+		{regexp.MustCompile(`\bAPIRouter\s*\(`), func([]string, []int) string { return "" }, false, true, false, false, false},
+		{regexp.MustCompile(`\binclude_router\s*\(`), func(args []string, _ []int) string {
+			if len(args) > 0 {
+				return identOf(args[0])
+			}
+			return ""
+		}, false, false, false, false, false},
+		{regexp.MustCompile(`\bregister_blueprint\s*\(`), func(args []string, _ []int) string {
+			if len(args) > 0 {
+				return identOf(args[0])
+			}
+			return ""
+		}, false, false, false, false, false},
+		{regexp.MustCompile(`([A-Za-z_]\w*)\s*=\s*Blueprint\s*\(`), func(_ []string, m []int) string {
+			return content[m[2]:m[3]]
+		}, false, true, false, false, false},
+		{regexp.MustCompile(`\b(?:app|server|fastify|api)\.use\s*\(`), func(args []string, _ []int) string {
+			if len(args) > 1 {
+				return identOf(args[1])
+			}
+			return ""
+		}, true, false, false, false, false},
+		{regexp.MustCompile(`Route::prefix\s*\(`), func([]string, []int) string { return "Route" }, true, false, false, false, true},
+	}
+	for _, spec := range specs {
+		for _, loc := range spec.re.FindAllStringSubmatchIndex(content, -1) {
+			if structureInsideString(spans, loc[0]) {
+				continue
+			}
+			args := structureCallArgs(content, loc[1]-1)
+			if len(args) == 0 {
+				continue
+			}
+			opener := content[loc[0]:loc[1]]
+			if strings.Contains(opener, ".use") && len(args) < 2 {
+				continue // middleware or bare router, not a mount
+			}
+			owner := spec.owner(args, loc)
+			spanStart, spanEnd := 0, 0
+			if strings.Contains(opener, ".nest") {
+				if len(args) > 1 {
+					if named := identOf(args[1]); named != "" {
+						owner = named // previously declared router
+					} else {
+						spanStart, spanEnd = loc[0], structureCallEnd(content, loc[1]-1)
+					}
+				}
+			}
+			if strings.Contains(opener, "Route::prefix") {
+				// Walk the call chain to ->group(...) through any
+				// intervening chained calls; stop at statement end.
+				end := structureCallEnd(content, loc[1]-1)
+				rest := content[end:]
+				chainRe := regexp.MustCompile(`^\s*->([A-Za-z_]\w*)\s*\(`)
+				offset := 0
+				for {
+					m := chainRe.FindStringSubmatchIndex(rest[offset:])
+					if m == nil {
+						break
+					}
+					callEnd := structureCallEnd(rest, offset+m[1]-1)
+					if rest[offset+m[2]:offset+m[3]] == "group" {
+						spanStart = end + offset
+						spanEnd = end + callEnd
+						break
+					}
+					offset = callEnd
+				}
+				if spanEnd == 0 {
+					spanStart = loc[0]
+					spanEnd = end + offset
+					if semi := strings.Index(content[spanEnd:], ";"); semi >= 0 {
+						spanEnd += semi
+					}
+				}
+			}
+			keywordValue := ""
+			for _, arg := range args {
+				trimmed := strings.TrimSpace(arg)
+				for _, key := range []string{"prefix", "url_prefix"} {
+					if strings.HasPrefix(trimmed, key) {
+						rest := strings.TrimSpace(trimmed[len(key):])
+						if strings.HasPrefix(rest, "=") || strings.HasPrefix(rest, ":") {
+							keywordValue = strings.TrimSpace(rest[1:])
+						}
+					}
+				}
+			}
+			if keywordValue != "" {
+				addOverride(keywordValue, owner, spec.own, strings.Contains(opener, "register_blueprint"), spanStart, spanEnd)
+				continue
+			}
+			if spec.first {
+				add(args[0], owner, spec.own, spanStart, spanEnd)
+			}
+		}
+	}
+	if ext == ".php" {
+		for _, loc := range regexp.MustCompile(`Route::group\s*\(`).FindAllStringIndex(content, -1) {
+			args := structureCallArgs(content, loc[1]-1)
+			if len(args) == 0 {
+				continue
+			}
+			if m := regexp.MustCompile(`['"]prefix['"]\s*=>\s*([^,\]\)\n]+)`).FindStringSubmatch(args[0]); m != nil {
+				add(m[1], "Route", false, loc[0], structureCallEnd(content, loc[1]-1))
+			}
+		}
+	}
+	if ext == ".js" || ext == ".ts" || ext == ".tsx" || ext == ".mjs" || ext == ".cjs" {
+		for _, loc := range regexp.MustCompile(`\.register\s*\(`).FindAllStringIndex(content, -1) {
+			args := structureCallArgs(content, loc[1]-1)
+			if len(args) < 2 {
+				continue
+			}
+			owner := ""
+			spanStart, spanEnd := loc[0], structureCallEnd(content, loc[1]-1)
+			if named := identOf(args[0]); named != "" {
+				// Same-file named plugin: use its first parameter and
+				// declaration body span.
+				declRe := regexp.MustCompile(`(?:function\s+` + regexp.QuoteMeta(named) + `\s*\(\s*([A-Za-z_$][\w$]*)|(?:const|let|var)\s+` + regexp.QuoteMeta(named) + `\s*=\s*(?:async\s*)?\(?\s*([A-Za-z_$][\w$]*))`)
+				if m := declRe.FindStringSubmatchIndex(content); m != nil {
+					for _, group := range []int{2, 4} {
+						if m[group] >= 0 {
+							owner = content[m[group]:m[group+1]]
+						}
+					}
+					if brace := strings.Index(content[m[1]:], "{"); brace >= 0 {
+						spanStart = m[0]
+						spanEnd = structureCallEnd(content, m[1]+brace)
+					}
+				}
+			} else if m := regexp.MustCompile(`(?:function\s*\*?\s*(?:[A-Za-z_$][\w$]*)?\s*\(\s*|\(\s*)([A-Za-z_$][\w$]*)`).FindStringSubmatch(args[0]); m != nil {
+				owner = m[1]
+			}
+			for _, entry := range structureSplitTopLevel(strings.Trim(strings.TrimSpace(args[1]), "{}"), ",") {
+				key, valueExpr, ok := strings.Cut(entry, ":")
+				if ok && strings.TrimSpace(key) == "prefix" {
+					add(valueExpr, owner, false, spanStart, spanEnd)
+				}
+			}
+		}
+	}
+	return prefixes
+}
+
+// structureMaskComments blanks comment text (preserving offsets and
+// newlines) so commented-out registrations never collect as live
+// routes. String and template literals are preserved.
+func structureMaskComments(ext, content string) string {
+	out := []byte(content)
+	lineMarkers := []string{"//"}
+	switch ext {
+	case ".py", ".conf":
+		lineMarkers = []string{"#"}
+	case ".php":
+		lineMarkers = []string{"//", "#"}
+	}
+	block := ext != ".py"
+	i := 0
+	for i < len(content) {
+		ch := content[i]
+		// String literals: copy through untouched.
+		if ch == '\'' && ext == ".rs" && i+2 < len(content) &&
+			((content[i+1] >= 'a' && content[i+1] <= 'z') || content[i+1] == '_') && content[i+2] != '\'' {
+			i++ // Rust lifetime, not a char literal
+			continue
+		}
+		if ch == '\'' || ch == '"' || ch == '`' {
+			quote := ch
+			// Python triple-quoted strings.
+			if ext == ".py" && i+2 < len(content) && content[i+1] == quote && content[i+2] == quote {
+				end := strings.Index(content[i+3:], strings.Repeat(string(quote), 3))
+				if end < 0 {
+					return string(out)
+				}
+				i += 3 + end + 3
+				continue
+			}
+			i++
+			for i < len(content) {
+				if content[i] == '\\' && quote != '`' {
+					i += 2
+					continue
+				}
+				if content[i] == quote {
+					i++
+					break
+				}
+				if content[i] == '\n' && quote != '`' {
+					break
+				}
+				i++
+			}
+			continue
+		}
+		if block && ch == '/' && i+1 < len(content) && content[i+1] == '*' {
+			stop := len(content)
+			if ext == ".rs" {
+				// Rust block comments nest.
+				depth := 0
+				for j := i; j+1 < len(content); j++ {
+					if content[j] == '/' && content[j+1] == '*' {
+						depth++
+						j++
+					} else if content[j] == '*' && content[j+1] == '/' {
+						depth--
+						j++
+						if depth == 0 {
+							stop = j + 1
+							break
+						}
+					}
+				}
+			} else if end := strings.Index(content[i+2:], "*/"); end >= 0 {
+				stop = i + 2 + end + 2
+			}
+			for ; i < stop; i++ {
+				if out[i] != '\n' {
+					out[i] = ' '
+				}
+			}
+			continue
+		}
+		matched := false
+		for _, marker := range lineMarkers {
+			if strings.HasPrefix(content[i:], marker) {
+				if marker == "#" && ext == ".php" && i+1 < len(content) && content[i+1] == '[' {
+					continue // PHP attribute, not a comment
+				}
+				for i < len(content) && content[i] != '\n' {
+					out[i] = ' '
+					i++
+				}
+				matched = true
+				break
+			}
+		}
+		if matched {
+			continue
+		}
+		i++
+	}
+	return string(out)
+}
+
+// structureStringSpans returns byte spans of string/template
+// literals so text registration scans can ignore matches that start
+// inside a literal while still evaluating genuine call arguments.
+func structureStringSpans(ext, content string) [][2]int {
+	var spans [][2]int
+	i := 0
+	for i < len(content) {
+		ch := content[i]
+		if ch == '\'' && ext == ".rs" && i+2 < len(content) &&
+			((content[i+1] >= 'a' && content[i+1] <= 'z') || content[i+1] == '_') && content[i+2] != '\'' {
+			i++
+			continue
+		}
+		if ch != '\'' && ch != '"' && ch != '`' {
+			i++
+			continue
+		}
+		quote := ch
+		start := i
+		if ext == ".py" && i+2 < len(content) && content[i+1] == quote && content[i+2] == quote {
+			end := strings.Index(content[i+3:], strings.Repeat(string(quote), 3))
+			if end < 0 {
+				spans = append(spans, [2]int{start, len(content)})
+				break
+			}
+			i += 3 + end + 3
+			spans = append(spans, [2]int{start, i})
+			continue
+		}
+		i++
+		for i < len(content) {
+			if content[i] == '\\' && quote != '`' {
+				i += 2
+				continue
+			}
+			if content[i] == quote {
+				i++
+				break
+			}
+			if content[i] == '\n' && quote != '`' {
+				break
+			}
+			i++
+		}
+		spans = append(spans, [2]int{start, i})
+	}
+	return spans
+}
+
+func structureInsideString(spans [][2]int, pos int) bool {
+	for _, span := range spans {
+		if pos > span[0] && pos < span[1] {
+			return true
+		}
+		if span[0] > pos {
+			break
+		}
+	}
+	return false
+}
+
+// structureGoASTRoutes extracts Go registrations and bindings from
+// the AST so calls inside comments and string literals never count.
+// It returns false when the file does not parse, leaving the caller
+// to fall back to masked-text extraction.
+func structureGoASTRoutes(content string, add func(method, owner string, value structureExprValue)) bool {
+	fset := token.NewFileSet()
+	file, err := parser.ParseFile(fset, "routes.go", content, 0)
+	if err != nil {
+		return false
+	}
+	tokFile := fset.File(file.Pos())
+	source := func(node ast.Node) string {
+		start := tokFile.Offset(node.Pos())
+		end := tokFile.Offset(node.End())
+		if start < 0 || end > len(content) || start > end {
+			return ""
+		}
+		return content[start:end]
+	}
+	type bindingEvent struct {
+		pos         int
+		name        string
+		expr        string
+		pkg         bool // package-level declaration or write
+		isConst     bool
+		scopeStart  int // enclosing function body span for locals
+		scopeEnd    int
+		conditional bool // write inside a nested block
+		appendOp    bool // += write
+	}
+	var events []bindingEvent
+	type funcScope struct{ start, end int }
+	var scopes []funcScope
+	directStmts := make(map[ast.Stmt]bool)
+	ast.Inspect(file, func(node ast.Node) bool {
+		var body *ast.BlockStmt
+		switch fn := node.(type) {
+		case *ast.FuncDecl:
+			body = fn.Body
+		case *ast.FuncLit:
+			body = fn.Body
+		}
+		if body != nil {
+			scopes = append(scopes, funcScope{tokFile.Offset(body.Pos()), tokFile.Offset(body.End())})
+			for _, stmt := range body.List {
+				directStmts[stmt] = true
+			}
+		}
+		return true
+	})
+	scopeAt := func(pos int) (int, int) {
+		start, end := 0, 0
+		for _, scope := range scopes {
+			if pos >= scope.start && pos <= scope.end && (end == 0 || scope.end-scope.start < end-start) {
+				start, end = scope.start, scope.end
+			}
+		}
+		return start, end
+	}
+	packageSpecs := make(map[*ast.ValueSpec]bool)
+	for _, decl := range file.Decls {
+		gen, ok := decl.(*ast.GenDecl)
+		if !ok || (gen.Tok != token.CONST && gen.Tok != token.VAR) {
+			continue
+		}
+		var previous []ast.Expr
+		for _, spec := range gen.Specs {
+			valueSpec, ok := spec.(*ast.ValueSpec)
+			if !ok {
+				continue
+			}
+			packageSpecs[valueSpec] = true
+			values := valueSpec.Values
+			if len(values) == 0 && gen.Tok == token.CONST {
+				values = previous // grouped const inherits the expression list
+			}
+			if len(valueSpec.Values) > 0 {
+				previous = valueSpec.Values
+			}
+			for idx, name := range valueSpec.Names {
+				expr := `""` // var p string: the zero value
+				if len(values) > 0 && idx >= len(values) {
+					expr = "__unknown__" // multi-result initializer
+				} else if idx < len(values) {
+					expr = source(values[idx])
+				}
+				events = append(events, bindingEvent{pos: tokFile.Offset(valueSpec.Pos()), name: name.Name, expr: expr, pkg: true, isConst: gen.Tok == token.CONST})
+			}
+		}
+	}
+	handledSpecs := make(map[*ast.ValueSpec]bool)
+	ast.Inspect(file, func(node ast.Node) bool {
+		switch decl := node.(type) {
+		case *ast.GenDecl:
+			if decl.Tok != token.CONST && decl.Tok != token.VAR {
+				return true
+			}
+			var previous []ast.Expr
+			for _, spec := range decl.Specs {
+				valueSpec, ok := spec.(*ast.ValueSpec)
+				if !ok || packageSpecs[valueSpec] {
+					continue
+				}
+				handledSpecs[valueSpec] = true
+				values := valueSpec.Values
+				if len(values) == 0 && decl.Tok == token.CONST {
+					values = previous
+				}
+				if len(valueSpec.Values) > 0 {
+					previous = valueSpec.Values
+				}
+				for idx, name := range valueSpec.Names {
+					expr := `""`
+					if len(values) > 0 && idx >= len(values) {
+						expr = "__unknown__"
+					} else if idx < len(values) {
+						expr = source(values[idx])
+					}
+					scopeStart, scopeEnd := scopeAt(tokFile.Offset(valueSpec.Pos()))
+					events = append(events, bindingEvent{pos: tokFile.Offset(valueSpec.Pos()), name: name.Name, expr: expr, isConst: decl.Tok == token.CONST, scopeStart: scopeStart, scopeEnd: scopeEnd})
+				}
+			}
+		case *ast.ValueSpec:
+			if packageSpecs[decl] || handledSpecs[decl] {
+				return true
+			}
+			for idx, name := range decl.Names {
+				expr := `""`
+				if len(decl.Values) > 0 && idx >= len(decl.Values) {
+					expr = "__unknown__"
+				} else if idx < len(decl.Values) {
+					expr = source(decl.Values[idx])
+				}
+				scopeStart, scopeEnd := scopeAt(tokFile.Offset(decl.Pos()))
+				events = append(events, bindingEvent{pos: tokFile.Offset(decl.Pos()), name: name.Name, expr: expr, scopeStart: scopeStart, scopeEnd: scopeEnd})
+			}
+		case *ast.AssignStmt:
+			for idx, lhs := range decl.Lhs {
+				if ident, ok := lhs.(*ast.Ident); ok && idx < len(decl.Rhs) {
+					scopeStart, scopeEnd := scopeAt(tokFile.Offset(decl.Pos()))
+					events = append(events, bindingEvent{pos: tokFile.Offset(decl.Pos()), name: ident.Name, expr: source(decl.Rhs[idx]), scopeStart: scopeStart, scopeEnd: scopeEnd, conditional: !directStmts[decl], appendOp: decl.Tok == token.ADD_ASSIGN})
+				}
+			}
+		}
+		return true
+	})
+	// Package variables with conflicting writes anywhere in the file
+	// cannot be resolved by source order: execution order across
+	// functions is unknown. Package constants are always visible.
+	packageWrites := make(map[string]map[string]bool)
+	for _, event := range events {
+		if event.pkg && !event.isConst {
+			if packageWrites[event.name] == nil {
+				packageWrites[event.name] = make(map[string]bool)
+			}
+			packageWrites[event.name][event.expr] = true
+		}
+	}
+	// Local writes to a package variable also conflict.
+	packageNames := make(map[string]bool)
+	for name := range packageWrites {
+		packageNames[name] = true
+	}
+	for _, event := range events {
+		if !event.pkg && packageNames[event.name] {
+			packageWrites[event.name][event.expr] = true
+		}
+	}
+	bindingsAt := func(pos int) map[string]string {
+		bindings := make(map[string]string)
+		// Package constants and single-write package variables first;
+		// locals in scope shadow them below.
+		for _, event := range events {
+			if event.isConst && event.pkg {
+				bindings[event.name] = event.expr
+			} else if event.pkg && len(packageWrites[event.name]) == 1 {
+				bindings[event.name] = event.expr
+			}
+		}
+		// Resolve an expression against the bindings in effect at a
+		// write, so copied values do not change with later writes.
+		resolve := func(expr string, current map[string]string) string {
+			return regexp.MustCompile(`\b([A-Za-z_]\w*)\b`).ReplaceAllStringFunc(expr, func(name string) string {
+				if bound, ok := current[name]; ok {
+					return "(" + bound + ")"
+				}
+				return name
+			})
+		}
+		// Locals whose scope contains the call, in source order;
+		// straight-line writes win, conditional conflicting writes
+		// become unknown.
+		var locals []bindingEvent
+		for _, event := range events {
+			if event.pkg || event.pos >= pos {
+				continue
+			}
+			if event.scopeEnd > 0 && (pos < event.scopeStart || pos > event.scopeEnd) {
+				continue
+			}
+			locals = append(locals, event)
+		}
+		sort.Slice(locals, func(i, j int) bool { return locals[i].pos < locals[j].pos })
+		ambiguous := make(map[string]bool)
+		for _, event := range locals {
+			if ambiguous[event.name] {
+				continue
+			}
+			expr := event.expr
+			if event.appendOp {
+				if previous, ok := bindings[event.name]; ok {
+					expr = "(" + previous + ") + (" + resolve(expr, bindings) + ")"
+				} else {
+					expr = "__unknown__"
+				}
+			} else {
+				expr = resolve(expr, bindings)
+			}
+			if event.conditional {
+				if existing, ok := bindings[event.name]; ok && existing != expr {
+					delete(bindings, event.name)
+					ambiguous[event.name] = true
+					continue
+				}
+			}
+			bindings[event.name] = expr
+		}
+		return bindings
+	}
+	dotImportHTTP := false
+	for _, imp := range file.Imports {
+		if imp.Name != nil && imp.Name.Name == "." && imp.Path.Value == `"net/http"` {
+			dotImportHTTP = true
+		}
+	}
+	verbs := map[string]bool{"HandleFunc": true, "Handle": true,
+		"GET": true, "POST": true, "PUT": true, "DELETE": true, "PATCH": true,
+		"Get": true, "Post": true, "Put": true, "Delete": true, "Patch": true}
+	ast.Inspect(file, func(node ast.Node) bool {
+		call, ok := node.(*ast.CallExpr)
+		if !ok || len(call.Args) == 0 {
+			return true
+		}
+		name, owner := "", ""
+		switch fun := call.Fun.(type) {
+		case *ast.SelectorExpr:
+			name = fun.Sel.Name
+			if ident, ok := fun.X.(*ast.Ident); ok {
+				owner = ident.Name
+			}
+		case *ast.Ident:
+			if fun.Name == "HandleFunc" || (fun.Name == "Handle" && dotImportHTTP) {
+				name = fun.Name
+			}
+		}
+		if !verbs[name] {
+			return true
+		}
+		method := ""
+		switch strings.ToUpper(name) {
+		case "GET", "POST", "PUT", "DELETE", "PATCH":
+			method = strings.ToUpper(name)
+		}
+		add(method, owner, structureEvalExpr(source(call.Args[0]), ".go", bindingsAt(tokFile.Offset(call.Pos())), 0))
+		return true
+	})
+	return true
+}
+
+func (c *structureChecker) collectRoutes() ([]structureRoute, int, []structureDynamicRoute) {
+	seen := make(map[structureRoute]bool)
+	var routes []structureRoute
+	var dynamics []structureDynamicRoute
+	dynamicSeen := make(map[structureDynamicRoute]bool)
+	routeFiles := 0
 	all := append(append([]ReviewContentItem{}, c.primary...), c.supporting...)
 	for _, item := range all {
 		if isStructureDocFile(item.Path) || isStructureTestFile(item.Path) {
 			continue
 		}
 		ext := strings.ToLower(path.Ext(item.Path))
-		before := len(routes)
-		content := item.Content
+		content := structureMaskComments(ext, item.Content)
+		stringSpans := structureStringSpans(ext, content)
+		bindings := structureBindings(ext, content)
+		var fileRoutes []structureRoute
+		var fileDynamics []structureDynamicRoute
+		routePos := 0
+		_ = stringSpans
+		fileSeen := make(map[structureRoute]bool)
+		addValueOwner := func(method, owner string, value structureExprValue) {
+			if routePos > 0 && ext != ".go" && structureInsideString(stringSpans, routePos) {
+				return // registration text inside a string literal
+			}
+			raw := strings.TrimSpace(value.value)
+			// Go 1.22 patterns carry the method inside the string.
+			if fields := strings.Fields(raw); len(fields) == 2 {
+				switch fields[0] {
+				case "GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS":
+					method = fields[0]
+					raw = fields[1]
+				}
+			}
+			if strings.HasPrefix(raw, "{}/") {
+				value.unknownPrefix = true
+				raw = strings.TrimPrefix(raw, "{}")
+			}
+			if value.unknownPrefix {
+				suffix := raw
+				if !strings.HasPrefix(suffix, "/") {
+					suffix = "/" + suffix
+				}
+				suffix = normalizeStructureCodePath(suffix)
+				// A suffix needs a literal segment to prove a
+				// documented endpoint could be covered.
+				literal := false
+				for _, segment := range strings.FieldsFunc(suffix, func(r rune) bool { return r == '/' }) {
+					if segment != "{}" && segment != "*" {
+						literal = true
+					}
+				}
+				if literal {
+					fileDynamics = append(fileDynamics, structureDynamicRoute{
+						method: strings.ToUpper(method), suffix: suffix, owner: owner,
+						wildcardTail: value.wildcardTail, pos: routePos})
+				}
+				return
+			}
+			if raw == "" || raw == "{}" {
+				return
+			}
+			if !strings.HasPrefix(raw, "/") {
+				raw = "/" + raw
+			}
+			route := structureRoute{method: strings.ToUpper(method),
+				path: normalizeStructureCodePath(raw), wildcardTail: value.wildcardTail, owner: owner, pos: routePos}
+			if route.path == "" || fileSeen[route] {
+				return
+			}
+			fileSeen[route] = true
+			fileRoutes = append(fileRoutes, route)
+		}
+		addValue := func(method string, value structureExprValue) {
+			addValueOwner(method, "", value)
+		}
+		// Literal extractors route through addValue so dedupe and
+		// normalization stay shared.
+		addLiteral := func(method, raw string) {
+			addValue(method, structureExprValue{value: raw, known: true})
+		}
 		switch ext {
 		case ".go":
-			if structureGoRegistrationRe.MatchString(content) {
-				for _, m := range structureGoMuxRouteRe.FindAllStringSubmatch(content, -1) {
-					add(m[1], m[2])
+			if !structureGoASTRoutes(content, func(method, owner string, value structureExprValue) {
+				addValueOwner(method, owner, value)
+			}) {
+				if structureGoRegistrationRe.MatchString(content) {
+					for _, m := range structureGoMuxRouteRe.FindAllStringSubmatch(content, -1) {
+						addLiteral(m[1], m[2])
+					}
 				}
-			}
-			for _, m := range structureGoHandleRe.FindAllStringSubmatch(content, -1) {
-				if !strings.HasPrefix(m[2], "/") {
-					continue
+				for _, loc := range structureGoDynamicRe.FindAllStringSubmatchIndex(content, -1) {
+					verb := ""
+					if loc[2] >= 0 {
+						verb = content[loc[2]:loc[3]]
+					}
+					args := structureCallArgs(content, loc[1]-1)
+					if len(args) == 0 {
+						continue
+					}
+					method := ""
+					switch strings.ToUpper(verb) {
+					case "GET", "POST", "PUT", "DELETE", "PATCH":
+						method = strings.ToUpper(verb)
+					}
+					addValue(method, structureEvalExpr(args[0], ext, bindings, 0))
 				}
-				method := ""
-				switch strings.ToUpper(m[1]) {
-				case "GET", "POST", "PUT", "DELETE", "PATCH":
-					method = strings.ToUpper(m[1])
-				}
-				add(method, m[2])
 			}
 		case ".rs":
-			for _, m := range structureRustAxumRe.FindAllStringSubmatch(content, -1) {
-				add(m[2], m[1])
+			for _, loc := range structureRustDynamicRe.FindAllStringIndex(content, -1) {
+				routePos = loc[0]
+				r_owner := ""
+				statementStart := strings.LastIndex(content[:loc[0]], ";") + 1
+				statement := content[statementStart:loc[0]]
+				if m := regexp.MustCompile(`\blet\s+(?:mut\s+)?([A-Za-z_]\w*)\s*(?::[^=]+)?=`).FindStringSubmatch(statement); m != nil {
+					r_owner = m[1]
+				} else if m := regexp.MustCompile(`([A-Za-z_]\w*)\s*$`).FindStringSubmatch(statement); m != nil {
+					r_owner = m[1]
+				}
+				args := structureCallArgs(content, loc[1]-1)
+				if len(args) == 0 {
+					continue
+				}
+				methods := []string{""}
+				if len(args) > 1 {
+					// Read verbs from the method-router chain only,
+					// skipping handler arguments.
+					var explicit []string
+					rest := strings.TrimSpace(args[1])
+					verbRe := regexp.MustCompile(`^(?:\.\s*)?(?:[A-Za-z_]\w*::)*(get|post|put|patch|delete|head|options)\s*\(`)
+					for {
+						m := verbRe.FindStringSubmatchIndex(rest)
+						if m == nil {
+							// Continue past non-verb chained calls such
+							// as .layer(...) after a verb was read.
+							if len(explicit) > 0 {
+								if chain := regexp.MustCompile(`^\.\s*[A-Za-z_]\w*\s*\(`).FindStringIndex(rest); chain != nil {
+									rest = strings.TrimSpace(rest[structureCallEnd(rest, chain[1]-1):])
+									continue
+								}
+							}
+							break
+						}
+						explicit = append(explicit, rest[m[2]:m[3]])
+						rest = strings.TrimSpace(rest[structureCallEnd(rest, m[1]-1):])
+					}
+					if len(explicit) > 0 {
+						methods = explicit
+					}
+				}
+				value := structureEvalExpr(args[0], ext, bindings, 0)
+				for _, method := range methods {
+					addValueOwner(method, r_owner, value)
+				}
 			}
 			for _, m := range structureRustAttrRe.FindAllStringSubmatch(content, -1) {
-				add(m[1], m[2])
+				addLiteral(m[1], m[2])
+			}
+			for _, loc := range regexp.MustCompile(`#\[(?:actix_web::)?(get|post|put|delete|patch)\s*\(`).FindAllStringSubmatchIndex(content, -1) {
+				args := structureCallArgs(content, loc[1]-1)
+				if len(args) > 0 {
+					addValue(content[loc[2]:loc[3]], structureEvalExpr(args[0], ext, bindings, 0))
+				}
 			}
 		case ".py":
-			for _, m := range structurePyDecoratorRe.FindAllStringSubmatch(content, -1) {
-				method := m[1]
-				if method == "route" {
-					method = ""
+			for _, loc := range structurePyDynamicRe.FindAllStringSubmatchIndex(content, -1) {
+				routePos = loc[0]
+				args := structureCallArgs(content, loc[1]-1)
+				if len(args) == 0 {
+					continue
 				}
-				add(method, m[2])
-			}
-			for _, m := range structurePyDjangoRe.FindAllStringSubmatch(content, -1) {
-				if strings.ContainsAny(m[1], "^$()") {
+				owner, verb := "", ""
+				if loc[2] >= 0 {
+					owner = content[loc[2]:loc[3]]
+					verb = content[loc[4]:loc[5]]
+				} else if loc[6] >= 0 {
+					verb = content[loc[6]:loc[7]]
+				}
+				value := structureEvalExpr(args[0], ext, bindings, 0)
+				if verb == "re_path" && strings.ContainsAny(value.value, "^$()") {
 					continue // regex route, not a literal path
 				}
-				add("", m[1])
+				methods := []string{verb}
+				if verb == "route" || verb == "path" || verb == "re_path" || verb == "add_url_rule" {
+					methods = []string{""}
+					if len(args) > 1 {
+						if m := regexp.MustCompile(`(?i)methods\s*=\s*[\[({]([^\])}]*)[\])}]`).FindStringSubmatch(strings.Join(args[1:], ",")); m != nil {
+							var explicit []string
+							for _, verbMatch := range regexp.MustCompile(`(?i)['"](get|post|put|patch|delete|head|options)['"]`).FindAllStringSubmatch(m[1], -1) {
+								explicit = append(explicit, verbMatch[1])
+							}
+							if len(explicit) > 0 {
+								methods = explicit
+							}
+						}
+					}
+				}
+				for _, method := range methods {
+					addValueOwner(method, owner, value)
+				}
 			}
 			for _, m := range structurePySelfPathRe.FindAllStringSubmatch(content, -1) {
-				add("", m[1])
+				addLiteral("", m[1])
 			}
 		case ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs":
-			for _, m := range structureJSRouteRe.FindAllStringSubmatch(content, -1) {
-				method := m[1]
+			for _, loc := range structureJSDynamicRe.FindAllStringSubmatchIndex(content, -1) {
+				routePos = loc[0]
+				receiver := content[loc[2]:loc[3]]
+				lowerReceiver := strings.ToLower(receiver)
+				_ = lowerReceiver // non-router receivers are filtered by mount ownership below
+				args := structureCallArgs(content, loc[1]-1)
+				if len(args) == 0 {
+					continue
+				}
+				method := content[loc[4]:loc[5]]
 				if method == "all" {
 					method = ""
 				}
-				add(method, m[2])
+				addValueOwner(method, receiver, structureEvalExpr(args[0], ext, bindings, 0))
+			}
+			// Fastify-style route objects: method and url come from
+			// the same registration object's top-level properties.
+			// Express-style chains read their chained method calls.
+			for _, loc := range regexp.MustCompile(`\b([A-Za-z_$][\w$]*)\.route\s*\(`).FindAllStringSubmatchIndex(content, -1) {
+				routePos = loc[0]
+				args := structureCallArgs(content, loc[1]-1)
+				if len(args) == 0 {
+					continue
+				}
+				owner := content[loc[2]:loc[3]]
+				object := strings.TrimSpace(args[0])
+				if !strings.HasPrefix(object, "{") {
+					value := structureEvalExpr(object, ext, bindings, 0)
+					// Only consecutive chained method calls register;
+					// skip each call's balanced arguments.
+					rest := content[structureCallEnd(content, loc[1]-1):]
+					var methods []string
+					chainRe := regexp.MustCompile(`^\s*\.(get|post|put|patch|delete|head|options|all)\s*\(`)
+					for {
+						m := chainRe.FindStringSubmatchIndex(rest)
+						if m == nil {
+							break
+						}
+						method := rest[m[2]:m[3]]
+						if method == "all" {
+							method = ""
+						}
+						methods = append(methods, method)
+						rest = rest[structureCallEnd(rest, m[1]-1):]
+					}
+					if len(methods) == 0 {
+						continue // bare .route(path) registers nothing yet
+					}
+					for _, method := range methods {
+						addValueOwner(method, owner, value)
+					}
+					continue
+				}
+				var urlExpr, methodExpr string
+				for _, entry := range structureSplitTopLevel(strings.TrimSuffix(strings.TrimPrefix(object, "{"), "}"), ",") {
+					key, valueExpr, ok := strings.Cut(entry, ":")
+					if !ok {
+						continue
+					}
+					switch strings.Trim(strings.TrimSpace(key), `'"`) {
+					case "url", "path":
+						urlExpr = valueExpr
+					case "method":
+						methodExpr = valueExpr
+					}
+				}
+				if urlExpr == "" {
+					continue
+				}
+				value := structureEvalExpr(urlExpr, ext, bindings, 0)
+				methods := []string{""}
+				if methodExpr != "" {
+					var explicit []string
+					evaluated := structureEvalExpr(strings.TrimSpace(methodExpr), ext, bindings, 0)
+					candidates := []string{evaluated.value}
+					if strings.HasPrefix(strings.TrimSpace(methodExpr), "[") {
+						candidates = nil
+						for _, entry := range structureSplitTopLevel(strings.Trim(strings.TrimSpace(methodExpr), "[]"), ",") {
+							candidates = append(candidates, structureEvalExpr(entry, ext, bindings, 0).value)
+						}
+					}
+					for _, candidate := range candidates {
+						switch strings.ToLower(strings.TrimSpace(candidate)) {
+						case "get", "post", "put", "patch", "delete", "head", "options":
+							explicit = append(explicit, strings.ToLower(strings.TrimSpace(candidate)))
+						}
+					}
+					if len(explicit) > 0 {
+						methods = explicit
+					} else {
+						continue // explicit method we cannot read: do not widen
+					}
+				}
+				for _, method := range methods {
+					addValueOwner(method, owner, value)
+				}
 			}
 			for _, m := range structureJSSpaPathnameRe.FindAllStringSubmatch(content, -1) {
-				add("", m[1])
+				addLiteral("", m[1])
 			}
 			for _, m := range structureJSRouteElemRe.FindAllStringSubmatch(content, -1) {
-				add("", m[1])
+				addLiteral("", m[1])
 			}
 			for _, m := range structureJSRouteObjectRe.FindAllStringSubmatch(content, -1) {
-				add("", m[1])
+				addLiteral("", m[1])
 			}
 			if route := structureFileBasedRoute(item.Path); route != "" {
-				add("", route)
+				addLiteral("", route)
 			}
 		case ".php":
-			for _, m := range structurePHPRouteRe.FindAllStringSubmatch(content, -1) {
-				add("", "/wp-json/"+strings.Trim(m[1], "/")+"/"+strings.Trim(m[2], "/"))
-			}
-			for _, m := range structureLaravelRe.FindAllStringSubmatch(content, -1) {
-				method := m[1]
-				if method == "any" {
-					method = ""
+			for _, loc := range structurePHPDynamicRe.FindAllStringSubmatchIndex(content, -1) {
+				routePos = loc[0]
+				args := structureCallArgs(content, loc[1]-1)
+				if len(args) == 0 {
+					continue
 				}
-				add(method, m[2])
+				opener := content[loc[0]:loc[1]]
+				if strings.HasPrefix(opener, "register_rest_route") {
+					if len(args) < 2 {
+						continue
+					}
+					ns := structureEvalExpr(args[0], ext, bindings, 0)
+					route := structureEvalExpr(args[1], ext, bindings, 0)
+					combined := structureExprValue{known: ns.known && route.known,
+						value:        "/wp-json/" + strings.Trim(structureExprText(ns), "/") + "/" + strings.Trim(structureExprText(route), "/"),
+						wildcardTail: route.wildcardTail}
+					addValue("", combined)
+					continue
+				}
+				method := ""
+				if loc[2] >= 0 {
+					method = content[loc[2]:loc[3]]
+					if method == "any" {
+						method = ""
+					}
+				}
+				addValueOwner(method, "Route", structureEvalExpr(args[0], ext, bindings, 0))
 			}
 		case ".conf":
 			for _, m := range structureNginxRe.FindAllStringSubmatch(content, -1) {
 				if strings.HasPrefix(m[1], "@") {
 					continue
 				}
-				add("", m[1])
+				addLiteral("", m[1])
 			}
 		}
-		if len(routes) > before {
+		// Same-file router prefixes apply only to the mounted
+		// router's routes: direct app routes stay unprefixed, mounted
+		// routes move to their public prefixed path (the router-relative
+		// path is not itself public), and the mount point alone is not
+		// an endpoint. A router constructor prefix composes inside
+		// each mount prefix. Group/nest/register prefixes apply only
+		// inside their span. A prefix whose owner is unknown applies
+		// only when the file has a single route owner.
+		if len(fileRoutes) > 0 || len(fileDynamics) > 0 {
+			prefixes := structureRouterPrefixes(ext, content, bindings, stringSpans)
+			// Drop JS registrations on receivers that are neither
+			// router-like nor a mounted plugin receiver.
+			if ext == ".js" || ext == ".jsx" || ext == ".ts" || ext == ".tsx" || ext == ".mjs" || ext == ".cjs" {
+				mounted := make(map[string]bool)
+				for _, prefix := range prefixes {
+					mounted[prefix.owner] = true
+				}
+				routerLike := func(owner string) bool {
+					if owner != "" && regexp.MustCompile(`\b`+regexp.QuoteMeta(owner)+`\s*=\s*(?:express\s*\(|express\.Router\s*\(|fastify\s*\(|Router\s*\(|createServer\s*\()`).MatchString(content) {
+						return true
+					}
+					lower := strings.ToLower(owner)
+					for _, marker := range []string{"router", "app", "server", "fastify", "api", "hono", "instance"} {
+						if strings.Contains(lower, marker) {
+							return true
+						}
+					}
+					return owner == "" || mounted[owner]
+				}
+				var filtered []structureRoute
+				for _, route := range fileRoutes {
+					if routerLike(route.owner) {
+						filtered = append(filtered, route)
+					}
+				}
+				fileRoutes = filtered
+				var filteredDyn []structureDynamicRoute
+				for _, dynamic := range fileDynamics {
+					if routerLike(dynamic.owner) {
+						filteredDyn = append(filteredDyn, dynamic)
+					}
+				}
+				fileDynamics = filteredDyn
+			}
+			owners := make(map[string]bool)
+			for _, route := range fileRoutes {
+				owners[route.owner] = true
+			}
+			for _, dynamic := range fileDynamics {
+				owners[dynamic.owner] = true
+			}
+			applies := func(prefix structureRouterPrefix, owner string, pos int) bool {
+				if prefix.spanEnd > 0 && (pos < prefix.spanStart || pos > prefix.spanEnd) {
+					return false
+				}
+				if prefix.owner != "" {
+					return prefix.owner == owner
+				}
+				return len(owners) <= 1
+			}
+			type composition struct {
+				known        []string
+				unknownMount []string
+				unknownOwn   []string
+				hasUnknown   bool
+			}
+			compose := func(owner string, pos int) composition {
+				var ownKnown []string
+				var mountKnown, overrideKnown []string
+				var unknownOwnSuffixes, unknownMountSuffixes []string
+				var spanChain []structureRouterPrefix
+				for _, prefix := range prefixes {
+					if !applies(prefix, owner, pos) {
+						continue
+					}
+					if prefix.spanEnd > 0 && !prefix.own {
+						spanChain = append(spanChain, prefix)
+						continue
+					}
+					switch {
+					case prefix.unknown && prefix.own:
+						unknownOwnSuffixes = append(unknownOwnSuffixes, prefix.suffix)
+					case prefix.unknown:
+						unknownMountSuffixes = append(unknownMountSuffixes, prefix.suffix)
+					case prefix.own:
+						ownKnown = append(ownKnown, prefix.prefix)
+					case prefix.override:
+						overrideKnown = append(overrideKnown, prefix.prefix)
+					default:
+						mountKnown = append(mountKnown, prefix.prefix)
+					}
+				}
+				// Enclosing group/nest/register spans compose
+				// outermost to innermost, not as alternatives.
+				sort.Slice(spanChain, func(i, j int) bool {
+					return spanChain[i].spanStart < spanChain[j].spanStart
+				})
+				chainKnown := ""
+				chainUnknown := false
+				for _, prefix := range spanChain {
+					if prefix.unknown {
+						chainUnknown = true
+						unknownMountSuffixes = append(unknownMountSuffixes, chainKnown+prefix.suffix)
+						chainKnown = ""
+					} else {
+						chainKnown += prefix.prefix
+					}
+				}
+				_ = chainUnknown
+				if len(unknownOwnSuffixes) > 0 {
+					ownKnown = nil
+				} else if len(ownKnown) == 0 {
+					ownKnown = []string{""}
+				}
+				var result composition
+				result.hasUnknown = len(unknownOwnSuffixes) > 0 || len(unknownMountSuffixes) > 0
+				mounts := mountKnown
+				if len(mounts) == 0 && len(overrideKnown) == 0 && !result.hasUnknown {
+					mounts = []string{""}
+				}
+				for _, mount := range mounts {
+					for _, own := range ownKnown {
+						result.known = append(result.known, mount+chainKnown+own)
+					}
+				}
+				// Flask registration prefix overrides the blueprint
+				// default instead of composing with it.
+				for _, mount := range overrideKnown {
+					result.known = append(result.known, mount+chainKnown)
+				}
+				for _, suffix := range unknownMountSuffixes {
+					if len(unknownOwnSuffixes) > 0 {
+						for _, ownSuffix := range unknownOwnSuffixes {
+							result.unknownMount = append(result.unknownMount, suffix+"/{}"+ownSuffix)
+						}
+						continue
+					}
+					for _, own := range ownKnown {
+						result.unknownMount = append(result.unknownMount, suffix+chainKnown+own)
+					}
+				}
+				for _, suffix := range unknownOwnSuffixes {
+					if len(mountKnown) == 0 && len(overrideKnown) == 0 {
+						result.unknownOwn = append(result.unknownOwn, "\x00"+suffix)
+					}
+					for _, mount := range append(append([]string{}, mountKnown...), overrideKnown...) {
+						result.unknownOwn = append(result.unknownOwn, mount+chainKnown+"\x00"+suffix)
+					}
+				}
+				return result
+			}
+			var kept []structureRoute
+			keptSeen := make(map[structureRoute]bool)
+			keep := func(route structureRoute) {
+				if !keptSeen[route] {
+					keptSeen[route] = true
+					kept = append(kept, route)
+				}
+			}
+			var dynamics []structureDynamicRoute
+			addDynamic := func(dynamic structureDynamicRoute) {
+				literal := false
+				for _, segment := range strings.FieldsFunc(dynamic.suffix, func(r rune) bool { return r == '/' }) {
+					if segment != "{}" && segment != "*" {
+						literal = true
+					}
+				}
+				if literal {
+					dynamics = append(dynamics, dynamic)
+				}
+			}
+			for _, route := range fileRoutes {
+				comp := compose(route.owner, route.pos)
+				if len(comp.known) == 0 && !comp.hasUnknown {
+					keep(route)
+					continue
+				}
+				for _, prefix := range comp.known {
+					mounted := route
+					mounted.path = normalizeStructureCodePath(prefix + route.path)
+					keep(mounted)
+				}
+				for _, suffix := range comp.unknownMount {
+					addDynamic(structureDynamicRoute{method: route.method,
+						suffix: normalizeStructureCodePath(suffix + route.path), owner: route.owner,
+						wildcardTail: route.wildcardTail, pos: route.pos})
+				}
+				for _, mountSuffix := range comp.unknownOwn {
+					mount, suffix, _ := strings.Cut(mountSuffix, "\x00")
+					addDynamic(structureDynamicRoute{method: route.method,
+						suffix: normalizeStructureCodePath(suffix + route.path), owner: route.owner, mountPrefix: normalizeStructureCodePath(mount),
+						wildcardTail: route.wildcardTail, pos: route.pos})
+				}
+			}
+			fileRoutes = kept
+			// Dynamic router-relative routes keep their mount
+			// constraint: a known mount bounds where the unknown
+			// prefix can sit.
+			for _, dynamic := range fileDynamics {
+				comp := compose(dynamic.owner, dynamic.pos)
+				if len(comp.known) == 0 && !comp.hasUnknown {
+					addDynamic(dynamic)
+					continue
+				}
+				for _, prefix := range comp.known {
+					if prefix == "" {
+						addDynamic(dynamic)
+					} else {
+						constrainedDynamic := dynamic
+						constrainedDynamic.mountPrefix = normalizeStructureCodePath(prefix)
+						addDynamic(constrainedDynamic)
+					}
+				}
+				for _, suffix := range comp.unknownMount {
+					unconstrained := dynamic
+					unconstrained.suffix = normalizeStructureCodePath(suffix + "/{}" + dynamic.suffix)
+					unconstrained.mountPrefix = ""
+					addDynamic(unconstrained)
+				}
+				for _, mountSuffix := range comp.unknownOwn {
+					mount, suffix, _ := strings.Cut(mountSuffix, "\x00")
+					constrainedDynamic := dynamic
+					constrainedDynamic.suffix = normalizeStructureCodePath(suffix + "/{}" + dynamic.suffix)
+					constrainedDynamic.mountPrefix = normalizeStructureCodePath(mount)
+					addDynamic(constrainedDynamic)
+				}
+			}
+			fileDynamics = dynamics
+		}
+		if len(fileRoutes) > 0 || len(fileDynamics) > 0 {
 			routeFiles++
 		}
+		for _, route := range fileRoutes {
+			if !seen[route] {
+				seen[route] = true
+				routes = append(routes, route)
+			}
+		}
+		for _, dynamic := range fileDynamics {
+			if !dynamicSeen[dynamic] {
+				dynamicSeen[dynamic] = true
+				dynamics = append(dynamics, dynamic)
+			}
+		}
 	}
-	add("", "/")
-	return routes, routeFiles
+	root := structureRoute{path: "/"}
+	if !seen[root] {
+		routes = append(routes, root)
+	}
+	return routes, routeFiles, dynamics
 }
 
 // structureFileBasedRoute derives a Next.js-style file route, or ""
@@ -455,12 +2343,129 @@ func structureFileBasedRoute(filePath string) string {
 }
 
 func structureClaimResolves(method, claim string, routes []structureRoute) bool {
-	normalized := normalizeStructurePath(claim)
+	if structureClaimResolvesNormalized(method, normalizeStructurePath(claim), routes) {
+		return true
+	}
+	// Exact claims keep literal punctuation a route may carry.
+	return structureClaimResolvesNormalized(method, normalizeStructureCodePath(claim), routes)
+}
+
+func structureClaimResolvesNormalized(method, normalized string, routes []structureRoute) bool {
 	for _, route := range routes {
 		if method != "" && route.method != "" && route.method != method {
 			continue
 		}
 		if structureSegmentsMatch(normalized, route.path) {
+			return true
+		}
+		if route.wildcardTail {
+			claimParts := strings.FieldsFunc(normalized, func(r rune) bool { return r == '/' })
+			routeParts := strings.FieldsFunc(route.path, func(r rune) bool { return r == '/' })
+			// The unknown final value may itself contain slashes, so
+			// any claim under the known prefix whose tail carries the
+			// literal fragments around the placeholder resolves.
+			if len(routeParts) > 0 && len(claimParts) >= len(routeParts) {
+				matched := true
+				for i := 0; i < len(routeParts)-1; i++ {
+					if !structureSegmentPatternMatch(routeParts[i], claimParts[i]) {
+						matched = false
+						break
+					}
+				}
+				if matched {
+					tailPattern := routeParts[len(routeParts)-1]
+					tailClaim := strings.Join(claimParts[len(routeParts)-1:], "/")
+					if structureSegmentPatternMatch(tailPattern, tailClaim) {
+						return true
+					}
+				}
+			}
+		}
+	}
+	return false
+}
+
+// structureClaimCoveredByDynamic reports whether an unknown-prefix
+// registration could back the claim: the claim must end with the
+// registration's known literal suffix and carry at least one prefix
+// segment of its own.
+func structureClaimCoveredByDynamic(method, claim string, dynamics []structureDynamicRoute) bool {
+	if structureClaimCoveredByDynamicNormalized(method, normalizeStructurePath(claim), dynamics) {
+		return true
+	}
+	return structureClaimCoveredByDynamicNormalized(method, normalizeStructureCodePath(claim), dynamics)
+}
+
+func structureClaimCoveredByDynamicNormalized(method, normalized string, dynamics []structureDynamicRoute) bool {
+	claimParts := strings.FieldsFunc(normalized, func(r rune) bool { return r == '/' })
+	for _, dynamic := range dynamics {
+		if dynamic.suffix != "" && !strings.HasPrefix(dynamic.suffix, "/") &&
+			(method == "" || dynamic.method == "" || dynamic.method == method) &&
+			strings.HasSuffix(normalized, dynamic.suffix) && len(normalized) > len(dynamic.suffix) {
+			return true
+		}
+	}
+	for _, dynamic := range dynamics {
+		if method != "" && dynamic.method != "" && dynamic.method != method {
+			continue
+		}
+		parts := claimParts
+		if dynamic.mountPrefix != "" {
+			mountParts := strings.FieldsFunc(dynamic.mountPrefix, func(r rune) bool { return r == '/' })
+			if len(parts) < len(mountParts) {
+				continue
+			}
+			matched := true
+			for i, part := range mountParts {
+				if !structureSegmentPatternMatch(part, parts[i]) {
+					matched = false
+					break
+				}
+			}
+			if !matched {
+				continue
+			}
+			parts = parts[len(mountParts):]
+		}
+		suffixParts := strings.FieldsFunc(dynamic.suffix, func(r rune) bool { return r == '/' })
+		if len(suffixParts) == 0 {
+			continue
+		}
+		if dynamic.wildcardTail {
+			// The final unknown value may span segments; the known
+			// suffix before it must appear in order.
+			if len(parts) < len(suffixParts) {
+				continue
+			}
+			for start := 0; start+len(suffixParts)-1 < len(parts); start++ {
+				matched := true
+				for i := 0; i < len(suffixParts)-1; i++ {
+					if !structureSegmentPatternMatch(suffixParts[i], parts[start+i]) {
+						matched = false
+						break
+					}
+				}
+				if matched && structureSegmentPatternMatch(suffixParts[len(suffixParts)-1],
+					strings.Join(parts[start+len(suffixParts)-1:], "/")) {
+					return true
+				}
+			}
+			continue
+		}
+		// The runtime prefix may be empty, so a claim equal to the
+		// known suffix can also be covered.
+		if len(parts) < len(suffixParts) {
+			continue
+		}
+		tail := parts[len(parts)-len(suffixParts):]
+		matched := true
+		for i, part := range suffixParts {
+			if !structureSegmentPatternMatch(part, tail[i]) {
+				matched = false
+				break
+			}
+		}
+		if matched {
 			return true
 		}
 	}
@@ -545,7 +2550,7 @@ func (c *structureChecker) checkDocsVsCode() {
 	if len(docs) == 0 {
 		return
 	}
-	routes, routeFiles := c.collectRoutes()
+	routes, routeFiles, dynamics := c.collectRoutes()
 	// A bundle with no route-defining files (docs-only submission)
 	// cannot prove absence. A project defining only the root route
 	// still counts: routeFiles tracks definition files, not the
@@ -555,6 +2560,7 @@ func (c *structureChecker) checkDocsVsCode() {
 			"Structure check docs-vs-code skipped: the submitted bundle contains documentation but no route definitions to check endpoint claims against.")
 		return
 	}
+	skippedDynamic := 0
 	routePaths := make(map[string]bool)
 	for _, route := range routes {
 		routePaths[route.path] = true
@@ -575,7 +2581,14 @@ func (c *structureChecker) checkDocsVsCode() {
 			}
 			lowerLine := strings.ToLower(line)
 			for _, cl := range claims {
-				claimPath := strings.TrimRight(cl.path, ".,;:)")
+				claimPath := cl.path
+				label0 := claimPath
+				if cl.method != "" {
+					label0 = cl.method + " " + claimPath
+				}
+				if !strings.Contains(line, "`"+label0+"`") && !strings.Contains(line, "`"+claimPath+"`") {
+					claimPath = strings.TrimRight(claimPath, ".,;:)") // sentence punctuation
+				}
 				if structureClaimSkippable(claimPath) {
 					continue
 				}
@@ -616,6 +2629,10 @@ func (c *structureChecker) checkDocsVsCode() {
 				if structureClaimResolves(cl.method, claimPath, routes) {
 					continue
 				}
+				if structureClaimCoveredByDynamic(cl.method, claimPath, dynamics) {
+					skippedDynamic++
+					continue
+				}
 				label := claimPath
 				if cl.method != "" {
 					label = cl.method + " " + claimPath
@@ -625,6 +2642,11 @@ func (c *structureChecker) checkDocsVsCode() {
 					line)
 			}
 		}
+	}
+	if len(dynamics) > 0 {
+		c.warnings = append(c.warnings, fmt.Sprintf(
+			"Structure check docs-vs-code: %d dynamic route registration(s) use an unknown runtime prefix and could not be fully resolved; %d documented endpoint(s) matching their known suffix were skipped rather than reported.",
+			len(dynamics), skippedDynamic))
 	}
 }
 

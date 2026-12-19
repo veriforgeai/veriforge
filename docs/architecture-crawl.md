@@ -108,11 +108,22 @@ only; they are not product findings.
   (docs-vs-code, missing link targets, dashboard card anchors) need
   the complete project and run in audit mode only.
 
-Product limits, honestly: routes are collected from literal route
-definitions in Go, Rust, Python, JavaScript/TypeScript (including
-Next.js-style file routes), PHP, and nginx configuration; dynamic or
-runtime-built routes are not resolved, so a documented endpoint
-backed only by dynamic routing can be reported in audit mode.
+Product limits, honestly: routes are collected from literal and
+common dynamic route definitions in Go, Rust, Python,
+JavaScript/TypeScript (including Next.js-style file routes), PHP, and
+nginx configuration. Same-file constants and variables, string
+concatenation, `fmt.Sprintf` / `format!` / `concat!` / `sprintf`
+formatting, f-string, template-literal, and PHP interpolation, and a
+single same-file router prefix (`nest`, `APIRouter(prefix=...)`,
+`app.use`, `Route::prefix`, and similar) are resolved
+deterministically without running submitted code. A registration
+whose runtime prefix is unknown (for example `prefix + "/users"`)
+cannot prove a documented endpoint exists, so documented endpoints
+ending in its known literal suffix are skipped with an explicit
+warning instead of reported, while unrelated missing endpoints are
+still caught. Cross-file constants, multiple router prefixes in one
+file, and fully runtime-built route strings with no literal suffix
+remain unresolved.
 External links are never fetched or checked. JSON examples are
 validated only against `*.schema.json` contracts present in the
 submission, and only when the example clearly instances that schema.
