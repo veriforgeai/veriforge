@@ -79,20 +79,34 @@ function isRealPathStrictlyInside(realRoot: string, realTarget: string): boolean
   return rel.length > 0 && rel !== ".." && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel);
 }
 
-async function isOpenHandleInsideRoot(realRoot: string, handle: FileHandle): Promise<boolean> {
-  let realFile: string | undefined;
-  for (const fdPath of [`/proc/self/fd/${handle.fd}`, `/dev/fd/${handle.fd}`]) {
-    try {
-      realFile = await realpath(fdPath);
-      break;
-    } catch {
-      // Try next descriptor path; fail closed if none resolves.
-    }
+const UTF8_STRICT_DECODER = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
+
+async function isOpenHandleInsideRoot(
+  realRoot: string,
+  absPath: string,
+  handle: FileHandle,
+  handleStat: { dev: number; ino: number },
+): Promise<boolean> {
+  // Prefer direct kernel fd-to-path resolution on Linux (/proc/self/fd).
+  try {
+    const procReal = await realpath(`/proc/self/fd/${handle.fd}`);
+    return isRealPathStrictlyInside(realRoot, procReal);
+  } catch {
+    // Non-Linux (e.g. macOS): verify canonical path is inside realRoot AND
+    // matches the already-opened O_NOFOLLOW handle's (dev, ino) identity.
   }
-  if (realFile === undefined) {
+  try {
+    const [realTarget, pathStat] = await Promise.all([realpath(absPath), lstat(absPath)]);
+    if (!pathStat.isFile() || pathStat.isSymbolicLink()) {
+      return false;
+    }
+    if (pathStat.dev !== handleStat.dev || pathStat.ino !== handleStat.ino) {
+      return false;
+    }
+    return isRealPathStrictlyInside(realRoot, realTarget);
+  } catch {
     return false;
   }
-  return isRealPathStrictlyInside(realRoot, realFile);
 }
 
 async function readRegularFileSafely(
@@ -126,7 +140,7 @@ async function readRegularFileSafely(
     if (st.size > maxBytes) {
       return { kind: "oversize" };
     }
-    if (!(await isOpenHandleInsideRoot(realRoot, handle))) {
+    if (!(await isOpenHandleInsideRoot(realRoot, absPath, handle, st))) {
       return { kind: "outside" };
     }
     const chunks: Buffer[] = [];
@@ -273,7 +287,13 @@ export async function collectAuditBundle(
         continue;
       }
 
-      const content = readRes.buffer.toString("utf8");
+      let content: string;
+      try {
+        content = UTF8_STRICT_DECODER.decode(readRes.buffer);
+      } catch {
+        result.skippedBinary += 1;
+        continue;
+      }
       const entryBytes = Buffer.byteLength(JSON.stringify({ path: relPath, content }), "utf8") + 1;
       if (result.totalBodyBytes + entryBytes > maxBodyBytes) {
         result.skippedBodyCap += 1;
@@ -299,7 +319,7 @@ export function formatAuditBundleWarnings(collection: AuditBundleCollection): st
     warnings.push(`skipped ${collection.skippedIgnoredDirs} ignored directory/directories (.git, node_modules)`);
   }
   if (collection.skippedBinary > 0) {
-    warnings.push(`skipped ${collection.skippedBinary} binary file(s); binary content is not sent for audit`);
+    warnings.push(`skipped ${collection.skippedBinary} binary or invalid UTF-8 file(s); non-UTF-8 content is not sent for audit`);
   }
   if (collection.skippedOversize > 0) {
     warnings.push(`skipped ${collection.skippedOversize} oversized file(s) larger than ${MAX_AUDIT_SINGLE_FILE_BYTES} bytes`);

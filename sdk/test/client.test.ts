@@ -559,10 +559,10 @@ test("submitAudit, getAudit, proveFinding, and dedupeAdvisory authenticate and v
     repository: "wp/sample",
     ecosystem: "wordpress",
     files: [{ path: "plugin.php", content: "<?php echo 1;" }],
-    wait: false,
   });
   assert.equal(submitted.job_id, "audit-0123456789abcdef01234567");
   assert.equal(calls[0]?.auth, "Bearer vf_live_test");
+  assert.equal((calls[0]?.body as { wait?: boolean }).wait, false);
 
   const fetchedAudit = await client.getAudit("audit-0123456789abcdef01234567");
   assert.equal(fetchedAudit.status, "completed");
@@ -582,4 +582,28 @@ test("submitAudit, getAudit, proveFinding, and dedupeAdvisory authenticate and v
   });
   assert.equal(deduped.likely_duplicate, true);
   assert.equal(calls.length, 4);
+
+  // Polling error in submitAudit(wait: true) preserves accepted job_id
+  let pollAttempt = 0;
+  const pollFailClient = new VeriforgeClient({
+    baseUrl: "https://platform.example.test",
+    apiKey: "vf_live_test",
+    fetch: async (input) => {
+      const url = String(input);
+      if (url.endsWith("/v1/audits")) {
+        return new Response(JSON.stringify({ ...submitted, status: "queued" }), { status: 202 });
+      }
+      pollAttempt += 1;
+      return new Response(JSON.stringify({ error: { code: "unavailable", message: "retry" } }), { status: 503 });
+    },
+  });
+  const preserved = await pollFailClient.submitAudit({
+    repository: "wp/sample",
+    files: [{ path: "plugin.php", content: "<?php echo 1;" }],
+    wait: true,
+    waitSeconds: 5,
+  });
+  assert.equal(preserved.job_id, "audit-0123456789abcdef01234567");
+  assert.equal(preserved.status, "queued");
+  assert.equal(pollAttempt, 1);
 });

@@ -337,12 +337,19 @@ export function formatAuditHuman(result: AuditResult): string {
   } else {
     lines.push(`Findings (${findings.length}):`);
     for (const f of findings) {
-      const loc = `${sanitizeLine(String(f.file ?? "<no file>"))}:${f.line ?? 0}`;
+      if (!f || typeof f !== "object") {
+        lines.push("  <malformed finding>");
+        continue;
+      }
+      const file = f.file !== undefined && f.file !== null ? sanitizeLine(String(f.file)) : "<no file>";
+      const line = typeof f.line === "number" ? f.line : 0;
+      const loc = `${file || "<no file>"}:${line}`;
       lines.push(
-        `  #${f.rank} [${formatSeverityLabel(String(f.severity ?? ""))} | ${sanitizeLine(String(f.exposure ?? "unknown"))} | risk ${f.risk_score}] ${loc}  ${sanitizeLine(String(f.title ?? ""))} (${sanitizeLine(String(f.finding_id ?? ""))})`,
+        `  #${f.rank ?? "?"} [${formatSeverityLabel(String(f.severity ?? ""))} | ${sanitizeLine(String(f.exposure ?? "unknown"))} | risk ${f.risk_score ?? "?"}] ${loc}  ${sanitizeLine(String(f.title ?? ""))} (${sanitizeLine(String(f.finding_id ?? ""))})`,
       );
-      if (f.evidence && f.evidence.trim().length > 0) {
-        lines.push(`      ${sanitizeLine(f.evidence.split("\n")[0] ?? "")}`);
+      const evidence = typeof f.evidence === "string" ? f.evidence : "";
+      if (evidence.trim().length > 0) {
+        lines.push(`      ${sanitizeLine(evidence.split("\n")[0] ?? "")}`);
       }
     }
   }
@@ -387,9 +394,16 @@ export function formatDedupeHuman(result: AdvisoryDedupeResult): string {
   if (matches.length > 0) {
     lines.push(`Matches (${matches.length}):`);
     for (const m of matches) {
-      const aliases = Array.isArray(m.aliases) && m.aliases.length > 0 ? ` (${m.aliases.map(sanitizeLine).join(", ")})` : "";
-      lines.push(`  - ${sanitizeLine(m.id)}${aliases} [score ${m.score.toFixed(2)}] ${sanitizeLine(m.summary)}`);
-      lines.push(`    ${sanitizeLine(m.advisory_url)}`);
+      if (!m || typeof m !== "object") {
+        lines.push("  - <malformed match>");
+        continue;
+      }
+      const aliases = Array.isArray(m.aliases) && m.aliases.length > 0 ? ` (${m.aliases.map((a) => sanitizeLine(String(a ?? ""))).join(", ")})` : "";
+      const scoreText = typeof m.score === "number" && Number.isFinite(m.score) ? m.score.toFixed(2) : "n/a";
+      lines.push(`  - ${sanitizeLine(String(m.id ?? "unknown"))}${aliases} [score ${scoreText}] ${sanitizeLine(String(m.summary ?? ""))}`);
+      if (typeof m.advisory_url === "string" && m.advisory_url.length > 0) {
+        lines.push(`    ${sanitizeLine(m.advisory_url)}`);
+      }
     }
   }
   if (result.note) {

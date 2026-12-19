@@ -141,7 +141,7 @@ Submit options:
   --ref <ref>              Optional branch, tag, or commit identifier
   --ecosystem <name>       auto|wordpress|php|go|typescript|javascript|python|rust|generic (default auto)
   --wait                   Wait and poll until the audit reaches a terminal status
-  --wait-seconds <n>       Server wait window in seconds (1..900)
+  --wait-seconds <n>       Server wait window in seconds (1..180)
   --api-key <key>          Veriforge API key (or set VERIFORGE_API_KEY)
   --json                   Print the machine-readable response to stdout
   --base-url <url>         Veriforge base URL (default https://veriforge.sieralabs.com, env VERIFORGE_BASE_URL; flag wins)
@@ -889,6 +889,12 @@ function emitAuditResult(
     stderr(`veriforge: audit job ${result.status} (job ${result.job_id})`);
     return 2;
   }
+  if (result.status === "completed" && (result.model_status === "skipped" || result.model_status === "failed")) {
+    stderr(
+      `veriforge: audit completed without a model review (model_status: ${String(result.model_status)}; job ${result.job_id}); the result above contains only fallback/deterministic output`,
+    );
+    return 2;
+  }
   return 0;
 }
 
@@ -1045,9 +1051,12 @@ export async function runCli(argv: string[], io: CliIo = {}): Promise<number> {
       if (parsed.baseUrl !== undefined && parsed.baseUrl.trim().length === 0) {
         throw new UsageError("option --base-url requires a URL");
       }
+      if (parsed.dir !== undefined && parsed.dir.trim().length === 0) {
+        throw new UsageError("option --dir requires a directory path");
+      }
       const apiKey = requireApiKey(parsed.apiKey, env);
       const baseUrl = resolveBaseUrl(parsed.baseUrl, env);
-      const targetDir = path.resolve(cwd, parsed.dir ?? ".");
+      const targetDir = path.resolve(cwd, parsed.dir?.trim() ?? ".");
       const repo = parsed.repo?.trim() || deriveDefaultRepositoryName(targetDir);
       if (!AUDIT_REPO_RE.test(repo) || repo.length > 200) {
         throw new UsageError("option --repo must match ^[A-Za-z0-9._/@:-]+$ (max 200 chars)");
@@ -1071,11 +1080,11 @@ export async function runCli(argv: string[], io: CliIo = {}): Promise<number> {
       if (parsed.waitSeconds !== undefined) {
         const trimmed = parsed.waitSeconds.trim();
         if (!/^[0-9]+$/.test(trimmed)) {
-          throw new UsageError("option --wait-seconds must be an integer between 1 and 900");
+          throw new UsageError("option --wait-seconds must be an integer between 1 and 180");
         }
         const n = Number(trimmed);
-        if (!Number.isSafeInteger(n) || n < 1 || n > 900) {
-          throw new UsageError("option --wait-seconds must be an integer between 1 and 900");
+        if (!Number.isSafeInteger(n) || n < 1 || n > 180) {
+          throw new UsageError("option --wait-seconds must be an integer between 1 and 180");
         }
         waitSeconds = n;
       }

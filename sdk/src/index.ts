@@ -603,9 +603,8 @@ export class VeriforgeClient {
       }
       body.ecosystem = input.ecosystem;
     }
-    if (input.wait !== undefined) {
-      body.wait = input.wait;
-    }
+    const shouldWait = input.wait === true;
+    body.wait = shouldWait;
     const waitSeconds = input.waitSeconds ?? MAX_SERVER_WAIT_SECONDS;
     if (input.waitSeconds !== undefined) {
       if (!Number.isInteger(input.waitSeconds) || input.waitSeconds < 1 || input.waitSeconds > MAX_SERVER_WAIT_SECONDS) {
@@ -613,16 +612,14 @@ export class VeriforgeClient {
       }
     }
     const serverWaitSeconds = Math.min(waitSeconds, MAX_NATIVE_FETCH_WAIT_SECONDS);
-    if (input.wait === true) {
-      body.wait_seconds = serverWaitSeconds;
-    } else if (input.waitSeconds !== undefined) {
+    if (shouldWait) {
       body.wait_seconds = serverWaitSeconds;
     }
     const payload = JSON.stringify(body);
     if (new TextEncoder().encode(payload).byteLength > MAX_AUDIT_BODY_BYTES) {
       throw new TypeError(`audit request body exceeds the ${MAX_AUDIT_BODY_BYTES}-byte limit`);
     }
-    const waitMs = input.wait === true ? serverWaitSeconds * 1000 : 0;
+    const waitMs = shouldWait ? serverWaitSeconds * 1000 : 0;
     const deadline = Date.now() + waitSeconds * 1000;
     let result = await this.request<AuditResult>("/v1/audits", {
       method: "POST",
@@ -630,12 +627,16 @@ export class VeriforgeClient {
       body: payload,
       signal: AbortSignal.timeout(waitMs + SUBMISSION_TIMEOUT_MARGIN_MS),
     });
-    if (input.wait !== true || isTerminalStatus(result.status)) {
+    if (!shouldWait || isTerminalStatus(result.status)) {
       return result;
     }
     while (!isTerminalStatus(result.status) && Date.now() < deadline) {
       await sleep(Math.min(POLL_INTERVAL_MS, Math.max(0, deadline - Date.now())));
-      result = await this.getAudit(result.job_id);
+      try {
+        result = await this.getAudit(result.job_id);
+      } catch {
+        return result;
+      }
     }
     return result;
   }

@@ -111,7 +111,7 @@ current directory) while mirroring server limits and path safety:
 
 - Enforces the server bundle caps (**max 500 files**, **8 MiB serialized body**,
   2 MiB per file).
-- Skips `.git`, `node_modules`, symlinks/special files, binary files (NUL byte),
+- Skips `.git`, `node_modules`, symlinks/special files, binary or invalid UTF-8 files,
   oversized files, and paths failing server path validation, printing counted
   warnings to stderr.
 
@@ -122,7 +122,7 @@ current directory) while mirroring server limits and path safety:
 | `--ref <ref>` | Optional branch, tag, or commit identifier |
 | `--ecosystem <name>` | `auto`, `wordpress`, `php`, `go`, `typescript`, `javascript`, `python`, `rust`, or `generic` |
 | `--wait` | Wait and poll until the audit reaches a terminal status |
-| `--wait-seconds <n>` | Server wait window in seconds (`1..900`) |
+| `--wait-seconds <n>` | Server wait window in seconds (`1..180`) |
 | `--api-key <key>` | Veriforge API key (or set `VERIFORGE_API_KEY`) |
 | `--json` | Print the machine-readable audit JSON to stdout |
 | `--base-url <url>` | Veriforge base URL (same rules as `veriforge review`) |

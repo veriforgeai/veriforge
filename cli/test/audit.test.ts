@@ -192,6 +192,8 @@ test("collectAuditBundle skips .git, node_modules, symlinks, binary, oversize, a
     await mkdir(path.join(dir, "node_modules", "pkg"), { recursive: true });
     await writeFile(path.join(dir, "node_modules", "pkg", "index.js"), "ignored");
     await writeFile(path.join(dir, "good.php"), "<?php echo 'ok';\n");
+    await writeFile(path.join(dir, "bom.php"), Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), Buffer.from("<?php echo 'bom';\n")]));
+    await writeFile(path.join(dir, "bad-utf8.txt"), Buffer.from([0xff, 0xfe, 0x80]));
     await writeFile(path.join(dir, "binary.bin"), Buffer.from([0x89, 0x50, 0x4e, 0x00, 0x01]));
     await writeFile(path.join(dir, "big.txt"), "x".repeat(4096));
     await symlink(path.join(dir, "good.php"), path.join(dir, "link.php"));
@@ -203,9 +205,10 @@ test("collectAuditBundle skips .git, node_modules, symlinks, binary, oversize, a
       maxBodyBytes: MAX_AUDIT_BODY_BYTES,
     });
 
-    assert.deepEqual(bundle.files.map((f) => f.path), ["good.php"]);
+    assert.deepEqual(bundle.files.map((f) => f.path), ["bom.php", "good.php"]);
+    assert.equal(bundle.files[0]?.content.charCodeAt(0), 0xfeff);
     assert.equal(bundle.skippedIgnoredDirs, 2);
-    assert.equal(bundle.skippedBinary, 1);
+    assert.equal(bundle.skippedBinary, 2);
     assert.equal(bundle.skippedOversize, 1);
     assert.equal(bundle.skippedSpecial, 1);
     assert.equal(bundle.skippedInvalidPath, 1);
@@ -266,7 +269,7 @@ test("veriforge audit submit and status with --wait work with mocked fetch and e
       cap.io,
     );
     assert.equal(code, 0, cap.stderr);
-    assert.match(cap.stderr, /skipped 1 binary file/i);
+    assert.match(cap.stderr, /skipped 1 binary or invalid UTF-8 file/i);
     assert.equal(calls.length, 3);
     assert.equal(calls[0]?.auth, "Bearer vf_live_secret");
     assert.equal((calls[0]?.body as { repository: string }).repository, "wp/sample");
@@ -379,4 +382,40 @@ test("veriforge prove and dedupe succeed and handle 401, 404, 503, and validatio
     assert.equal(await runCli(args, hCap.io), 0);
     assert.match(hCap.stdout, /Usage:/);
   }
+
+  // Empty --dir exits 2
+  const emptyDirCap = captureIo({ env: { VERIFORGE_API_KEY: "vf_live_key" }, fetchImpl });
+  assert.equal(await runCli(["audit", "submit", "--dir="], emptyDirCap.io), 2);
+  assert.match(emptyDirCap.stderr, /--dir/);
+
+  // Completed audit with model_status skipped prints result and exits 2
+  const skippedFetch: typeof fetch = async () =>
+    new Response(
+      JSON.stringify({
+        ...sampleAuditResult("completed"),
+        model_status: "skipped",
+        findings: [null, { ...sampleAuditResult().findings![0], evidence: 123 as unknown as string }],
+      }),
+      { status: 200 },
+    );
+  const skippedCap = captureIo({ env: { VERIFORGE_API_KEY: "vf_live_key" }, fetchImpl: skippedFetch });
+  assert.equal(await runCli(["audit", "status", "audit-0123456789abcdef01234567"], skippedCap.io), 2);
+  assert.match(skippedCap.stdout, /<malformed finding>/);
+  assert.match(skippedCap.stderr, /model_status: skipped/);
+
+  // Dedupe formatter tolerates null match and missing score
+  const weirdDedupeFetch: typeof fetch = async () =>
+    new Response(
+      JSON.stringify({
+        ...sampleDedupeResult(),
+        matches: [null, { id: "GHSA-1", aliases: [], summary: "Test", advisory_url: "https://osv.dev/vulnerability/GHSA-1", matched_signals: [], score: undefined }],
+      }),
+      { status: 200 },
+    );
+  const weirdDedupeCap = captureIo({ env: { VERIFORGE_API_KEY: "vf_live_key" }, fetchImpl: weirdDedupeFetch });
+  assert.equal(
+    await runCli(["dedupe", "--ecosystem", "npm", "--package", "lodash", "--title", "Test"], weirdDedupeCap.io),
+    0,
+  );
+  assert.match(weirdDedupeCap.stdout, /score n\/a/);
 });
