@@ -61,6 +61,19 @@ class AnchorsLinksTest(unittest.TestCase):
         self.assertIn("setup", slugs)
         self.assertIn("setup-1", slugs)
 
+    def test_code_examples_and_slug_collisions_are_traps(self):
+        text = (
+            "# A\n\n## A\n\n## A-1\n\n## _Setup_\n\n"
+            "[ok](#a-1-1) [setup](#setup)\n\n"
+            "```markdown\n[example](#missing)\n## Not a heading\n```\n\n"
+            "Inline `[example](#also-missing)` is literal.\n"
+        )
+        self.assertEqual(
+            check_markdown_text("fixture.md", text, REPO_ROOT), []
+        )
+        slugs = heading_slugs(text)
+        self.assertNotIn("not-a-heading", slugs)
+
     def test_repository_anchors_resolve(self):
         self.assertEqual(check_repo(), [])
 
