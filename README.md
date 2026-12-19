@@ -576,6 +576,10 @@ python3 -m venv .venv
 .venv/bin/python -m json.tool contracts/review-result.schema.json >/dev/null && \
 .venv/bin/python -m json.tool contracts/eval-dataset-entry.schema.json >/dev/null && \
 VERIFORGE_INTEGRATION_TIMEOUT=120 .venv/bin/python -m unittest tests.test_contracts tests.test_contract_fixtures tests.test_integration
+
+# Architecture crawl: deterministic cross-artifact consistency checks
+# (docs vs code; see docs/architecture-crawl.md)
+python3 -m unittest discover -s tests/archcrawl -v
 ```
 
 ## Project layout
@@ -715,6 +719,7 @@ docker-compose.public.yml  Optional Coolify/Traefik public HTTPS overlay
 - [Configuration](docs/configuration.md) — every environment variable, its
   default, and the staging secret procedure
 - [API reference](docs/api.md) — endpoints, contracts, allowlist, and examples
+- [Architecture crawl](docs/architecture-crawl.md) — deterministic cross-artifact consistency checks
 - [Architecture](docs/architecture.md) — service boundaries and data flow
 - [Authorization and tenancy](docs/authz-tenancy.md)
 - [Dashboard adapter](docs/dashboard-adapter.md)

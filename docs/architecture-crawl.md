@@ -1,0 +1,30 @@
+# Architecture crawl
+
+Deterministic cross-artifact consistency checks. Pattern banks catch
+bug shapes inside one file; these checkers catch claims that disagree
+across files — copy versus routes, examples versus schemas, anchors
+versus targets, and measured claims versus evidence. No model is in
+the loop: every checker is a plain rule with a regression fixture that
+reconstructs a real miss, a fixed version that must stay clean, and
+clean traps that must stay silent.
+
+Run them from the repository root:
+
+```bash
+python3 -m unittest discover -s tests/archcrawl -v
+```
+
+CI runs the same command in the shared-contracts job.
+
+## Checkers
+
+1. **Docs vs code** (`tests/archcrawl/docs_vs_code.py`) — every
+   endpoint or page claim in `README.md`, `docs/*.md`, and the landing,
+   docs, and pricing copy must resolve to a real route: Go platform
+   handlers, Rust gateway routes, Python AI service paths, dashboard
+   SPA routes, or nginx locations. External URLs the browser calls
+   (for example OSV.dev) are ignored. Regression fixture: copy
+   claiming a workspace binding endpoint and page that no route backs
+   is caught; the fixed `/workspace` plus `POST /v1/open/reviews`
+   copy, wildcard account routes, concrete job IDs, and external API
+   URLs stay silent.
