@@ -42,6 +42,30 @@ class DocsVsCodeTest(unittest.TestCase):
     def test_clean_traps_are_silent(self):
         self.assertEqual(check_text("fixture.md", TRAPS, ROUTES), [])
 
+    def test_nested_missing_page_and_placeholder_claims(self):
+        findings = check_text(
+            "fixture.md",
+            "Open `/workspace/missing` or "
+            "https://veriforge.sieralabs.com/workspace/missing today.",
+            ROUTES,
+        )
+        self.assertEqual(len(findings), 1, findings)
+        self.assertIn("/workspace/missing", findings[0])
+        self.assertEqual(
+            check_text("fixture.md", "Poll `GET /v1/reviews/{job_id}`.", ROUTES),
+            [],
+        )
+
+    def test_negative_example_does_not_suppress_positive_claim(self):
+        findings = check_text(
+            "fixture.md",
+            "`/workspace-binding` is available. Relative bases such as "
+            "`/api` are not supported.",
+            ROUTES,
+        )
+        self.assertEqual(len(findings), 1, findings)
+        self.assertIn("/workspace-binding", findings[0])
+
     def test_repository_copy_resolves(self):
         self.assertEqual(check_repo(), [])
 

@@ -25,11 +25,14 @@ PUBLIC_SURFACES = (
 def public_surface_paths(root: Path = REPO_ROOT) -> list[Path]:
     paths = [root / name for name in PUBLIC_SURFACES]
     paths.extend(sorted((root / "docs").glob("*.md")))
-    return [p for p in paths if p.is_file()]
+    missing = [str(p) for p in paths if not p.is_file()]
+    if missing:
+        raise FileNotFoundError(f"public surfaces missing: {missing}")
+    return paths
 
 
 def read(path: Path) -> str:
-    return path.read_text(encoding="utf-8", errors="replace")
+    return path.read_text(encoding="utf-8-sig")
 
 
 def rel(path: Path, root: Path = REPO_ROOT) -> str:

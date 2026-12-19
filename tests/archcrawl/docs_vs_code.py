@@ -16,12 +16,14 @@ from archcrawl_common import REPO_ROOT, public_surface_paths, read, rel
 
 METHODS = ("GET", "POST", "PUT", "PATCH", "DELETE")
 _CLAIM_METHOD = re.compile(
-    r"\b(GET|POST|PUT|PATCH|DELETE)\s+(/v1/[A-Za-z0-9_/{}/.*-]+|/healthz|/readyz|/metrics)\b"
+    r"\b(GET|POST|PUT|PATCH|DELETE)\s+(/v1/[A-Za-z0-9_/{}/.*-]+|/healthz|/readyz|/metrics)"
+    r"(?![A-Za-z0-9_/{}/.*-])"
 )
 _CLAIM_BARE_API = re.compile(r"`(/v1/[A-Za-z0-9_/{}/.*-]+)`|href:\s*'(/v1/[^']+)'")
 _CLAIM_PAGE = re.compile(
-    r"`(/[a-z][a-z0-9-]*)`|href:\s*'(/[a-z][a-z0-9-]*)'"
-    r"|https://veriforge\.sieralabs\.com(/[a-z][a-z0-9-]*)"
+    r"`(/[a-z][a-z0-9-]*(?:/[a-z0-9][a-z0-9-]*)*)`"
+    r"|href:\s*'(/[a-z][a-z0-9-]*(?:/[a-z0-9][a-z0-9-]*)*)'"
+    r"|https://veriforge\.sieralabs\.com(/[A-Za-z0-9_/{}/.-]+)"
 )
 _GO_ROUTE = re.compile(r'"(GET|POST|PUT|PATCH|DELETE) (/[^"]*)"')
 _RUST_ROUTE = re.compile(r'\.route\("(/[^"]+)",\s*(get|post|put|patch|delete)\(')
@@ -77,10 +79,13 @@ def _segments_match(claim: str, route: str) -> bool:
     route_parts = [p for p in route.split("/") if p]
     if claim.endswith("/*"):
         prefix = claim_parts[:-1]
-        return route_parts[: len(prefix)] == prefix and len(route_parts) > len(prefix)
+        return len(route_parts) > len(prefix) and all(
+            r == "{}" or c == "{}" or c == r
+            for c, r in zip(prefix, route_parts)
+        )
     if len(claim_parts) != len(route_parts):
         return False
-    return all(r == "{}" or c == "{}" or c == r for c, r in zip(claim_parts, route_parts))
+    return all(r in ("{}", "*") or c in ("{}", "*") or c == r for c, r in zip(claim_parts, route_parts))
 
 
 def resolves(method: str, claim: str, routes: set[tuple[str, str]]) -> bool:
@@ -99,23 +104,39 @@ def check_text(name: str, text: str, routes: set[tuple[str, str]]) -> list[str]:
     claims.extend((m, p) for m, p in _CLAIM_METHOD.findall(text))
     for bare, href in _CLAIM_BARE_API.findall(text):
         claims.append(("", bare or href))
-    route_suffixes = {"/" + route.rsplit("/", 1)[-1] for _, route in routes}
+    route_paths = {route for _, route in routes}
     for match in _CLAIM_PAGE.finditer(text):
-        page = next(g for g in match.groups() if g)
+        page = next((g for g in match.groups() if g), None)
+        if not page:
+            continue
+        if page.startswith("/v1/"):
+            continue  # endpoint claims are collected above
+        if re.fullmatch(r"/v\d+", page) or page.split("/")[1] in {
+            "tmp", "root", "etc", "usr", "var", "home", "opt",
+        }:
+            continue  # API version prefix or filesystem path
+        if "/" in page[1:]:
+            # Full-path page claim: check the whole path, not its parent.
+            claims.append(("", page))
+            continue
         # Not page claims: API version prefixes, filesystem roots, route
         # suffix shorthand after a full route on the same line (for
         # example "`POST /v1/admin/token/rotate`, `/revoke`"), and
         # negative examples ("relative bases such as `/api` are not
         # supported").
-        if re.fullmatch(r"/v\d+", page) or page in {
-            "/tmp", "/root", "/etc", "/usr", "/var", "/home", "/opt",
-        }:
-            continue
         line_start = text.rfind("\n", 0, match.start()) + 1
-        if page in route_suffixes and "/v1/" in text[line_start : match.start()]:
+        before_on_line = text[line_start : match.start()]
+        shorthand = any(
+            normalize(full.rsplit("/", 1)[0] + page) in route_paths
+            for full in re.findall(r"/v1/[A-Za-z0-9_/{}/.-]+", before_on_line)
+        )
+        if shorthand and before_on_line.rstrip().endswith(","):
             continue
-        after = text[match.end() : match.end() + 80].lower()
-        if "not supported" in after or "does not exist" in after:
+        after = text[match.end() : match.end() + 60].lower().split(".")[0]
+        before = text[max(0, match.start() - 40) : match.start()].lower()
+        if "such as" in before and (
+            "not supported" in after or "does not exist" in after
+        ):
             continue
         claims.append(("", page))
     for method, claim in claims:
