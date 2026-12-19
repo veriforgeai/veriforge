@@ -38,3 +38,12 @@ CI runs the same command in the shared-contracts job.
    carries file, line, and evidence is caught; the fixed "when the
    result provides them" wording and scan-endpoint examples with
    their own finding shape stay silent.
+
+3. **Internal anchors and links** (`tests/archcrawl/anchors_links.py`) —
+   markdown links in README and docs must point at existing files,
+   `#anchors` must match a heading slug in the target file (GitHub
+   slug rules, duplicate headings get `-1` suffixes), and dashboard
+   `/docs#anchor` hrefs must name an id the dashboard code defines.
+   Regression fixture: a card anchor to a nonexistent section id and
+   a markdown anchor with no matching heading are caught; valid
+   anchors and duplicate-heading suffixes stay silent.
