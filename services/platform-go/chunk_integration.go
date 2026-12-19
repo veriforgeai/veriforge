@@ -1264,6 +1264,9 @@ func (w *reviewWorker) analyzeChunked(ctx context.Context, job ReviewJob, cancel
 	if summary.ChunksReviewed > 0 {
 		var detErr error
 		findings, citations, detErr = applyDeterministicCSSFindings(jobCtx, findings, citations, job.Contents, maskedReviewContents(job.ContextFiles))
+		if detErr == nil {
+			findings, citations, detErr = applyDeterministicStructureFindings(jobCtx, findings, citations, job.JobID, job.Contents, maskedReviewContents(job.ContextFiles))
+		}
 		if detErr != nil {
 			if jobCtx.Err() != nil {
 				return analysisOutcome{coverage: &coverage}, fmt.Errorf("chunked analyze canceled: %w", detErr)
@@ -1378,6 +1381,12 @@ func (w *reviewWorker) analyze(ctx context.Context, job ReviewJob) (analysisOutc
 			if err != nil {
 				return analysisOutcome{}, err
 			}
+			outcome.findings, outcome.citations, err = applyDeterministicStructureFindings(
+				ctx, outcome.findings, outcome.citations, job.JobID, job.Contents, maskedReviewContents(job.ContextFiles),
+			)
+			if err != nil {
+				return analysisOutcome{}, err
+			}
 		}
 		outcome.findings = calibrateAndSortFindings(outcome.findings, job.Contents, outcome.bugBankEntries)
 		return outcome, nil
@@ -1429,6 +1438,11 @@ func (w *reviewWorker) analyzeClaimed(ctx context.Context, claimed claimedJob) (
 			outcome.findings, outcome.citations, err = applyDeterministicCSSFindings(
 				jobCtx, outcome.findings, outcome.citations, job.Contents, maskedReviewContents(job.ContextFiles),
 			)
+			if err == nil {
+				outcome.findings, outcome.citations, err = applyDeterministicStructureFindings(
+					jobCtx, outcome.findings, outcome.citations, job.JobID, job.Contents, maskedReviewContents(job.ContextFiles),
+				)
+			}
 			if ctxErr := jobCtx.Err(); ctxErr != nil && ctx.Err() == nil {
 				return analysisOutcome{}, fmt.Errorf("analyze canceled: %w", ctxErr)
 			}

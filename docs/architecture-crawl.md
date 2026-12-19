@@ -98,7 +98,13 @@ only; they are not product findings.
   surface-map and review-pipeline findings. A docs-only bundle with
   no route definitions skips docs-vs-code and says so in `warnings`
   instead of guessing.
-- **Review diffs** are partial, so absence-based checks
+- **Review** (open review, GitHub App, authenticated review): a
+  review diff is partial, so only self-contained checks run —
+  same-file and submitted-target anchors, example-vs-schema when the
+  schema is in the submission, and claim-vs-evidence labeling.
+  Structure findings merge after citation verification with the
+  deterministic CSS findings; titles start with `Structure:` because
+  review results carry no category field. Absence-based checks
   (docs-vs-code, missing link targets, dashboard card anchors) need
   the complete project and run in audit mode only.
 
