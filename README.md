@@ -235,8 +235,8 @@ Design rules enforced in code:
 4. Every service exposes `/healthz` and returns structured JSON errors.
 5. Resources are bounded: request-size caps, content limits (at most 50
    files and 2,000,000 characters in total; inputs above the single-call
-   review budget of 200,000 characters per file and 400,000 in total are
-   split automatically into review chunks of at most 400,000 characters
+   review budget of 200,000 characters per file and 800,000 in total are
+   split automatically into review chunks of at most 800,000 characters
    each, and the split must fit at most 20 chunks — both limits are checked
    independently, and submissions that exceed either are rejected while
    public PR/diff inputs are truncated until both hold), timeouts, and a
@@ -479,7 +479,7 @@ never covers the dropped portion, and no findings in the reviewed portion is
 not proof the dropped portion is clean. Under the limits `truncation.partial`
 is false and no truncation warning is shown. The chunk and file counts describe the review
 input, not the model outcome: large inputs really are split into multiple
-review chunks (at most 400,000 characters each, at most 20 chunks), and
+review chunks (at most 800,000 characters each, at most 20 chunks), and
 `chunks_reviewed` / `chunks_failed` / `failed_chunks` report how each chunk
 actually fared. The `/review` dashboard page shows this coverage line next to
 the result summary.

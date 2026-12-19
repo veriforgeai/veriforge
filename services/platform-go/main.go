@@ -31,10 +31,11 @@ const maxReviewBodyBytes int64 = 8 << 20
 
 const (
 	// maxReviewContents / maxReviewContentChars / maxReviewTotalContentChars
-	// are the per-call caps sized for the Ember 500k-token context window:
-	// 400,000 characters of code is roughly 100-130k tokens, and with the
-	// system prompt plus the 130k max_tokens output budget the worst-case
-	// call stays well inside 500k tokens. Mirrored in the AI service
+	// are the per-call caps sized for the Ember 1M-token context window:
+	// 800,000 characters of reviewed code plus 400,000 of read-only context
+	// is roughly 300-390k tokens, and with the system prompt plus the 130k
+	// max_tokens output budget the worst-case call stays well inside 1M
+	// tokens. Mirrored in the AI service
 	// (MAX_FILES / MAX_FILE_CHARS / MAX_TOTAL_CHARS in
 	// ai-python/model_adapter.py and MAX_CONTENT_FILES /
 	// MAX_CONTENT_CHARS_PER_FILE / MAX_CONTENT_CHARS_TOTAL in server.py).
@@ -44,13 +45,13 @@ const (
 	maxReviewContentPathChars = 512
 	maxReviewContentChars     = 200000
 	// maxReviewTotalContentChars is the aggregate budget shared with the AI
-	// service (400,000 on both sides).
+	// service (800,000 on both sides).
 	// Enforcing it at admission prevents accepted jobs that the model
 	// adapter would reject before analysis.
-	maxReviewTotalContentChars = 400000
-	maxReviewContextFiles      = 20
+	maxReviewTotalContentChars = 800000
+	maxReviewContextFiles      = 40
 	maxReviewContextFileChars  = 100000
-	maxReviewContextTotalChars = 200000
+	maxReviewContextTotalChars = 400000
 	maxReviewDiffContextChars  = 65536
 )
 
@@ -841,9 +842,14 @@ func validateReviewJob(job ReviewJob) error {
 	// replace, and standalone PEM blocks are only removed worker-side),
 	// so an admitted job must not fail encode at dispatch. The stored job
 	// keeps the raw contents.
-	if isSinglePassContents(job.Contents) {
+	// Single-pass eligibility is decided on the masked contents: masking
+	// can grow content past the per-call caps the AI service enforces, and
+	// such a job must route to chunked analysis instead of failing at
+	// dispatch.
+	maskedContents := maskedReviewContents(job.Contents)
+	if isSinglePassContents(maskedContents) {
 		masked := job
-		masked.Contents = maskedReviewContents(job.Contents)
+		masked.Contents = maskedContents
 		masked.ContextFiles = maskedReviewContents(job.ContextFiles)
 		masked.DiffContext = maskMultilineCredentials(job.DiffContext)
 		if _, err := encodeReviewJobForAI(masked); err != nil {
@@ -865,9 +871,7 @@ func validateReviewJob(job ReviewJob) error {
 	// review and admit a job the worker then reviews only partially.
 	// Masking is idempotent, so masking the dispatched contents again
 	// changes nothing, and the raw contents are never mutated or stored.
-	// The single-pass checks above stay on the raw input: a single-pass
-	// job is forwarded whole and unmasked.
-	masked := maskedReviewContents(job.Contents)
+	masked := maskedContents
 	plan := planJobChunks(masked)
 	if len(plan) > maxChunkedReviewChunks {
 		return fmt.Errorf("contents total must split into at most %d chunks; this input would need %d chunks", maxChunkedReviewChunks, len(plan))

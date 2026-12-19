@@ -46,19 +46,22 @@ LOGGER = logging.getLogger("veriforge.ai.model")
 DEFAULT_BASE_URL = "https://api.meta.ai/v1"
 DEFAULT_MODEL = "muse-ember-1.1"
 DEFAULT_TIMEOUT_SECONDS = 300.0
-# Per-call caps sized for the Ember 500k-token context window: 400,000
-# characters of code is roughly 100-130k tokens, and with the system
-# prompt plus the 130k max_tokens output budget the worst-case call stays
-# well inside 500k tokens. Mirrored in the Go platform (maxReviewContents /
+# Per-call caps sized for the Ember 1M-token context window: 800,000
+# characters of reviewed code plus 400,000 characters of read-only context
+# is roughly 300-390k tokens, and with the system prompt plus the 130k
+# max_tokens output budget the worst-case call stays well inside 1M
+# tokens. Larger single calls mean fewer chunks and more cross-file
+# evidence in one review. Mirrored in the Go platform (maxReviewContents /
 # maxReviewContentChars / maxReviewTotalContentChars in
 # services/platform-go/main.go) and server.py (MAX_CONTENT_CHARS_PER_FILE /
-# MAX_CONTENT_CHARS_TOTAL); the chunked admission caps stay 2,000,000 / 20.
+# MAX_CONTENT_CHARS_TOTAL); the chunked admission caps stay 2,000,000 / 20,
+# and inputs beyond them still report explicit truncation.
 MAX_FILES = 50
 MAX_FILE_CHARS = 200_000
-MAX_TOTAL_CHARS = 400_000
-MAX_CONTEXT_FILES = 20
+MAX_TOTAL_CHARS = 800_000
+MAX_CONTEXT_FILES = 40
 MAX_CONTEXT_FILE_CHARS = 100_000
-MAX_CONTEXT_TOTAL_CHARS = 200_000
+MAX_CONTEXT_TOTAL_CHARS = 400_000
 MAX_DIFF_CONTEXT_CHARS = 65_536
 MAX_BUG_BANK_HINTS = 5
 MAX_BUG_BANK_HINT_CHARS_TOTAL = 4_500
@@ -730,6 +733,16 @@ def _build_messages(
         parts.append("\n".join(hint_lines))
     parts.append(f"repository: {repository}")
     parts.append(f"mode: {mode}")
+    if len(contents) + len(validated_context) > 1:
+        map_lines = ["--- project map (this call) ---"]
+        map_lines.extend(
+            f"reviewed: {_sanitize_header_path(item['path'])}" for item in contents
+        )
+        map_lines.extend(
+            f"context (read-only): {_sanitize_header_path(item['path'])}"
+            for item in validated_context
+        )
+        parts.append("\n".join(map_lines))
     rubric_inputs = [item["content"] for item in contents]
     if validated_diff_context:
         rubric_inputs.append(validated_diff_context)

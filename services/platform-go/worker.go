@@ -44,12 +44,12 @@ const (
 	// characters roughly threefold, so keep a bounded 4 MiB consumer budget.
 	maxAIResponseBytes = 4 << 20
 	// maxAIForwardedBytes mirrors MAX_BODY_BYTES in the AI service
-	// (services/ai-python/server.py: 4 MiB). The forwarded job must fit
+	// (services/ai-python/server.py: 8 MiB). The forwarded job must fit
 	// this limit after JSON encoding, using the same encoder at admission
-	// and at dispatch; see encodeReviewJobForAI. 4 MiB covers the raised
-	// per-call content caps (400,000 runes JSON-encoded, with HTML
-	// escaping and Unicode expansion headroom).
-	maxAIForwardedBytes = 4 << 20
+	// and at dispatch; see encodeReviewJobForAI. 8 MiB covers the raised
+	// per-call caps (800,000 reviewed runes plus 400,000 context runes
+	// JSON-encoded, with HTML escaping and Unicode expansion headroom).
+	maxAIForwardedBytes = 8 << 20
 )
 
 // encodeReviewJobForAI encodes a job exactly as the worker forwards it to

@@ -181,13 +181,13 @@ class HTTPTests(unittest.TestCase):
         )
 
     def test_aggregate_content_limit_is_rejected_at_acceptance(self):
-        # Three individually valid 140000-char excerpts (420000 total)
-        # exceed the shared 400000 aggregate limit: HTTP 400, no provider
+        # Individually valid 140000-char excerpts (840000 total)
+        # exceed the shared 800000 aggregate limit: HTTP 400, no provider
         # request.
         job = {
             **VALID_JOB,
             "contents": [
-                {"path": f"f{i}.py", "content": "x" * 140_000} for i in range(3)
+                {"path": f"f{i}.py", "content": "x" * 140_000} for i in range(6)
             ],
         }
         body = json.dumps(job).encode()
@@ -225,17 +225,17 @@ class HTTPTests(unittest.TestCase):
         self.assertEqual(payload, {"error": "invalid review job"})
 
     def test_aggregate_content_limit_boundary_is_accepted(self):
-        # Exactly 400000 total chars (two files at the 200000 per-file cap)
+        # Exactly 800000 total chars (four files at the 200000 per-file cap)
         # stays valid.
         job = {
             **VALID_JOB,
             "contents": [
-                {"path": "a.py", "content": "x" * 200_000},
-                {"path": "b.py", "content": "y" * 200_000},
+                {"path": f"{name}.py", "content": name * 200_000}
+                for name in ("a", "b", "c", "d")
             ],
         }
         validated = validate_review_job(job)
-        self.assertEqual(sum(len(c["content"]) for c in validated["contents"]), 400_000)
+        self.assertEqual(sum(len(c["content"]) for c in validated["contents"]), 800_000)
 
     def test_contents_file_count_boundary(self):
         # Exactly 50 files stay valid; one more is rejected at acceptance.

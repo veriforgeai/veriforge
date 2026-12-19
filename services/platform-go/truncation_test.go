@@ -91,11 +91,11 @@ func TestTruncationOverCharacterLimit(t *testing.T) {
 }
 
 func TestTruncationOverChunkLimit(t *testing.T) {
-	// Fifty ~199k files plan 25 chunks before trimming; the admitted
+	// Fifty ~398k files plan 25 chunks before trimming; the admitted
 	// input must report chunks received versus reviewed and stay partial.
 	overPlan := make([]ReviewContentItem, 0, maxReviewContents)
 	for i := 0; i < maxReviewContents; i++ {
-		overPlan = append(overPlan, ReviewContentItem{Path: fmt.Sprintf("f%d.go", i), Content: strings.Repeat(strings.Repeat("x", 19900)+"\n", 10)})
+		overPlan = append(overPlan, ReviewContentItem{Path: fmt.Sprintf("f%d.go", i), Content: strings.Repeat(strings.Repeat("x", 19900)+"\n", 20)})
 	}
 	tracker := newTruncationTracker()
 	for _, item := range overPlan {
