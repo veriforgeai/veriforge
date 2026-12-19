@@ -24,7 +24,10 @@ PUBLIC_SURFACES = (
 
 def public_surface_paths(root: Path = REPO_ROOT) -> list[Path]:
     paths = [root / name for name in PUBLIC_SURFACES]
-    paths.extend(sorted((root / "docs").glob("*.md")))
+    docs_dir = root / "docs"
+    if not docs_dir.is_dir():
+        raise FileNotFoundError(f"docs directory missing: {docs_dir}")
+    paths.extend(sorted(docs_dir.glob("*.md")))
     missing = [str(p) for p in paths if not p.is_file()]
     if missing:
         raise FileNotFoundError(f"public surfaces missing: {missing}")

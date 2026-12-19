@@ -21,8 +21,8 @@ _CLAIM_METHOD = re.compile(
 )
 _CLAIM_BARE_API = re.compile(r"`(/v1/[A-Za-z0-9_/{}/.*-]+)`|href:\s*'(/v1/[^']+)'")
 _CLAIM_PAGE = re.compile(
-    r"`(/[a-z][a-z0-9-]*(?:/[a-z0-9][a-z0-9-]*)*)`"
-    r"|href:\s*'(/[a-z][a-z0-9-]*(?:/[a-z0-9][a-z0-9-]*)*)'"
+    r"`(/[A-Za-z][A-Za-z0-9_-]*(?:/[A-Za-z0-9][A-Za-z0-9_-]*)*)`"
+    r"|href:\s*'(/[A-Za-z][A-Za-z0-9_-]*(?:/[A-Za-z0-9][A-Za-z0-9_-]*)*)'"
     r"|https://veriforge\.sieralabs\.com(/[A-Za-z0-9_/{}/.-]+)"
 )
 _GO_ROUTE = re.compile(r'"(GET|POST|PUT|PATCH|DELETE) (/[^"]*)"')
@@ -46,7 +46,7 @@ def collect_routes(root: Path = REPO_ROOT) -> set[tuple[str, str]]:
     routes: set[tuple[str, str]] = set()
     go_dir = root / "services/platform-go"
     for path in go_dir.rglob("*.go"):
-        if path.name.endswith("_test.go") or "seed" in path.parts:
+        if path.name.endswith("_test.go") or "seed" in path.relative_to(go_dir).parts:
             continue
         for method, route in _GO_ROUTE.findall(read(path)):
             routes.add((method, normalize(route)))
@@ -80,7 +80,7 @@ def _segments_match(claim: str, route: str) -> bool:
     if claim.endswith("/*"):
         prefix = claim_parts[:-1]
         return len(route_parts) > len(prefix) and all(
-            r == "{}" or c == "{}" or c == r
+            r in ("{}", "*") or c in ("{}", "*") or c == r
             for c, r in zip(prefix, route_parts)
         )
     if len(claim_parts) != len(route_parts):
@@ -109,8 +109,16 @@ def check_text(name: str, text: str, routes: set[tuple[str, str]]) -> list[str]:
         page = next((g for g in match.groups() if g), None)
         if not page:
             continue
+        after = text[match.end() : match.end() + 60].lower().split(".")[0]
+        before = text[max(0, match.start() - 40) : match.start()].lower()
+        if "such as" in before and (
+            "not supported" in after or "does not exist" in after
+        ):
+            continue  # intentional negative example, not a claim
         if page.startswith("/v1/"):
-            continue  # endpoint claims are collected above
+            # Hosted API URL claim; backtick/method duplicates dedupe.
+            claims.append(("", page))
+            continue
         if re.fullmatch(r"/v\d+", page) or page.split("/")[1] in {
             "tmp", "root", "etc", "usr", "var", "home", "opt",
         }:
@@ -131,12 +139,6 @@ def check_text(name: str, text: str, routes: set[tuple[str, str]]) -> list[str]:
             for full in re.findall(r"/v1/[A-Za-z0-9_/{}/.-]+", before_on_line)
         )
         if shorthand and before_on_line.rstrip().endswith(","):
-            continue
-        after = text[match.end() : match.end() + 60].lower().split(".")[0]
-        before = text[max(0, match.start() - 40) : match.start()].lower()
-        if "such as" in before and (
-            "not supported" in after or "does not exist" in after
-        ):
             continue
         claims.append(("", page))
     for method, claim in claims:

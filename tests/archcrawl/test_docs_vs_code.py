@@ -66,6 +66,16 @@ class DocsVsCodeTest(unittest.TestCase):
         self.assertEqual(len(findings), 1, findings)
         self.assertIn("/workspace-binding", findings[0])
 
+    def test_hosted_api_url_and_nested_negative_example(self):
+        findings = check_text(
+            "fixture.md",
+            "Call https://veriforge.sieralabs.com/v1/missing now. "
+            "Relative bases such as `/api/custom` are not supported.",
+            ROUTES,
+        )
+        self.assertEqual(len(findings), 1, findings)
+        self.assertIn("/v1/missing", findings[0])
+
     def test_repository_copy_resolves(self):
         self.assertEqual(check_repo(), [])
 
