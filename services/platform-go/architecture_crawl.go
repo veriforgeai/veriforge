@@ -1133,18 +1133,40 @@ func (c *structureChecker) checkExampleVsSchema() {
 		lines := structureLines(doc.Content)
 		if findingSchema != nil {
 			for idx, line := range lines {
-				for _, m := range structureMandatoryRe.FindAllStringSubmatchIndex(line, -1) {
-					before := line[:m[0]]
-					if len(before) > 16 {
-						before = before[len(before)-16:]
+				// Prose wraps: a qualifier on the next line ("plus
+				// file, / line, and evidence when provided") belongs
+				// to the same clause. Join one continuation line so
+				// wrapped honest wording stays clean, while the
+				// finding still cites the starting line.
+				if strings.TrimSpace(line) == "" {
+					continue
+				}
+				joined := line
+				for next := idx + 1; next < len(lines) && next <= idx+2; next++ {
+					continuation := strings.TrimSpace(lines[next])
+					if continuation == "" || strings.HasPrefix(continuation, "#") {
+						break
+					}
+					joined += " " + continuation
+				}
+				for _, m := range structureMandatoryRe.FindAllStringSubmatchIndex(joined, -1) {
+					if m[0] >= len(line) {
+						continue // starts on a continuation line; its own iteration reports it
+					}
+					before := joined[:m[0]]
+					if runes := []rune(before); len(runes) > 16 {
+						before = string(runes[len(runes)-16:])
 					}
 					if structureNegatedRe.MatchString(before) {
 						continue
 					}
-					c.checkOptionalPresentedMandatory(doc, idx+1, line, line[m[2]:m[3]], findingSchema)
+					c.checkOptionalPresentedMandatory(doc, idx+1, line, joined[m[2]:m[3]], findingSchema)
 				}
-				for _, m := range structureExampleIntroRe.FindAllStringSubmatch(line, -1) {
-					c.checkOptionalPresentedMandatory(doc, idx+1, line, m[1], findingSchema)
+				for _, m := range structureExampleIntroRe.FindAllStringSubmatchIndex(joined, -1) {
+					if m[0] >= len(line) {
+						continue
+					}
+					c.checkOptionalPresentedMandatory(doc, idx+1, line, joined[m[2]:m[3]], findingSchema)
 				}
 			}
 		}
