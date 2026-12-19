@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-raw-encode-bypasses-serialization-wrapper",
+  "bank": "production",
+  "language": "Go",
+  "class": "raw-encode-bypasses-serialization-wrapper",
+  "category": "api-contract",
+  "trigger": "Encoding a raw map directly with a standard YAML encoder when special strings exist.",
+  "guard_missing": "Wrapping the raw value in the exact-serialization wrapper before encoding.",
+  "root_cause": "Encoding raw maps directly with a standard YAML encoder bypasses special-string preservation.",
+  "example": "Calling yaml.NewEncoder().Encode(rawMap) instead of wrapping in ExactYAML corrupts multiline strings.",
+  "fix_example": "Wrap the raw map in the exact-serialization wrapper before passing it to yaml.Encoder.Encode.",
+  "trap": "The underlying data contains no strings requiring custom serialization preservation.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "sandialabs/sceptre-phenix",
+    "pr_number": 661,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (GPL-3.0); verbatim comment not stored. Source: https://github.com/sandialabs/sceptre-phenix/pull/661#discussion_r4881997167 at src/go/cmd/workflow_render.go:134.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

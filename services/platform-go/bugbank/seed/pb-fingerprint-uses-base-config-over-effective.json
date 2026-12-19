@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-fingerprint-uses-base-config-over-effective",
+  "bank": "production",
+  "language": "Go",
+  "class": "fingerprint-uses-base-config-over-effective",
+  "category": "data-integrity",
+  "trigger": "Cache or resume identity is hashed from base config rather than effective CLI-overridden settings.",
+  "guard_missing": "Deriving the execution fingerprint from resolved effective settings after flag overrides.",
+  "root_cause": "Execution fingerprint hashes base configuration instead of effective settings after CLI flag overrides.",
+  "example": "Narrowed run publishes full-config fingerprint, causing full resume to skip unrun checks.",
+  "fix_example": "Compute the execution fingerprint from resolved effective settings after applying CLI overrides.",
+  "trap": "Not a bug when CLI flags cannot alter the execution contract.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "carlosboeing/crossrev",
+    "pr_number": 333,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by carlosboeing (MIT); verbatim comment not stored. Source: https://github.com/carlosboeing/crossrev/pull/333#discussion_r4162621562 at internal/review/invoke.go:204.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

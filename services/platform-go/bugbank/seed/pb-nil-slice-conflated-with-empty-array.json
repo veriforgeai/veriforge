@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-nil-slice-conflated-with-empty-array",
+  "bank": "production",
+  "language": "Go",
+  "class": "nil-slice-conflated-with-empty-array",
+  "category": "api-contract",
+  "trigger": "JSON unmarshaler decodes missing or null array as nil slice, passing length-zero checks.",
+  "guard_missing": "Explicit nil slice check to distinguish missing or null from empty array.",
+  "root_cause": "JSON unmarshaling decodes missing or null arrays as nil slices, passing length-zero checks.",
+  "example": "A script parser treats missing or null scripts field as valid empty all-script.",
+  "fix_example": "if s.Items == nil { return errors.New(\"missing required array\") }",
+  "trap": "When missing, null, and empty array are intentionally equivalent in the schema.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Salvionied/apollo",
+    "pr_number": 459,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by MIxAxIM (MIT); verbatim comment not stored. Source: https://github.com/Salvionied/apollo/pull/459#discussion_r4654483777 at internal/scriptutil/native_json.go:75.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

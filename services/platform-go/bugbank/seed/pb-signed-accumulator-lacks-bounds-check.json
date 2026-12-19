@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-signed-accumulator-lacks-bounds-check",
+  "bank": "production",
+  "language": "Go",
+  "class": "signed-accumulator-lacks-bounds-check",
+  "category": "api-contract",
+  "trigger": "Signed integer setter or accumulator accepts negative values or overflows on addition.",
+  "guard_missing": "Non-negative input validation and integer overflow check before accumulating.",
+  "root_cause": "Accepting signed int64 values without bounds checks allows negative amounts and addition overflow.",
+  "example": "A builder accepts negative coin amounts or overflows int64 when summing donations.",
+  "fix_example": "if amount < 0 || b.total > math.MaxInt64-amount { b.err = errInvalidAmount; return b }",
+  "trap": "When negative values are valid domain inputs or inputs are bounded upstream.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Salvionied/apollo",
+    "pr_number": 202,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/Salvionied/apollo/pull/202#discussion_r3030018562 at ApolloBuilder.go:3962.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

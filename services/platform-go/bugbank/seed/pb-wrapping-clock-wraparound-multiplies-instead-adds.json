@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-wrapping-clock-wraparound-multiplies-instead-adds",
+  "bank": "production",
+  "language": "Go",
+  "class": "wrapping-clock-wraparound-multiplies-instead-adds",
+  "category": "data-integrity",
+  "trigger": "Computing elapsed ticks across a wrapping clock boundary using multiplication.",
+  "guard_missing": "Adding remaining ticks before wrap to the current tick value.",
+  "root_cause": "Computing wrap-around elapsed ticks with multiplication instead of addition produces invalid, overflow-prone idle times.",
+  "example": "Returning (mask - last) * current instead of (mask - last) + current + 1.",
+  "fix_example": "Add remaining ticks before wrap to current ticks: (mask - last) + current + 1.",
+  "trap": "When the clock is monotonic and never wraps around.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "sharpsalt/Velox-In-Memory-Database",
+    "pr_number": 11,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (unknown); verbatim comment not stored. Source: https://github.com/sharpsalt/Velox-In-Memory-Database/pull/11#discussion_r3127662686 at core/eviction.go:36.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

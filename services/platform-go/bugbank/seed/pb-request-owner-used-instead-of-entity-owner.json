@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-request-owner-used-instead-of-entity-owner",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "request-owner-used-instead-of-entity-owner",
+  "category": "data-integrity",
+  "trigger": "Multi-owner read query passes request write-target owner ID instead of entity owner ID.",
+  "guard_missing": "Resolve and pass target entity's own owner_id when querying associated records.",
+  "root_cause": "Passing request `ownerId` instead of entity `owner_id` pairs cross-owner securities with wrong transactions.",
+  "example": "Querying entity B's history using owner A's context ID returns null associations.",
+  "fix_example": "Resolve `securityBusiness.owner_id` inside history helper instead of accepting `ownerId` from request context.",
+  "trap": "Not a bug when request context owner matches every entity in scope.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Urigo/accounter-fullstack",
+    "pr_number": 5558,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by gilgardosh (MIT); verbatim comment not stored. Source: https://github.com/Urigo/accounter-fullstack/pull/5558#discussion_r4879463076 at packages/server/src/modules/foreign-securities/resolvers/security-businesses.resolver.ts:178.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

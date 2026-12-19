@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-truncation-toward-zero-misaligns-grid-index",
+  "bank": "production",
+  "language": "Python",
+  "class": "truncation-toward-zero-misaligns-grid-index",
+  "category": "data-integrity",
+  "trigger": "Time-grid index uses integer truncation on unaligned timestamps",
+  "guard_missing": "Validate grid alignment or use ceiling division for start boundaries",
+  "root_cause": "Integer truncation toward zero on unaligned timestamps pulls pre-window bars into the evaluation slice.",
+  "example": "Truncating a sub-minute offset with int() pulls a pre-window bar into the evaluation slice.",
+  "fix_example": "Reject unaligned timestamps or use ceiling division when computing the start grid index.",
+  "trap": "All input timestamps are guaranteed to be exact multiples of the grid step.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "allora-network/allora-forge-builder-kit",
+    "pr_number": 48,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by germashevanton (Apache-2.0); verbatim comment not stored. Source: https://github.com/allora-network/allora-forge-builder-kit/pull/48#discussion_r4944278398 at allora_forge_builder_kit/workflow.py:652.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-schema-load-error-classified-as-rejection",
+  "bank": "production",
+  "language": "Go",
+  "class": "schema-load-error-classified-as-rejection",
+  "category": "error-handling",
+  "trigger": "A schema validator fails due to unmarshal, compile, or remote ref fetch errors.",
+  "guard_missing": "Missing separation between schema compilation errors and actual input validation failures.",
+  "root_cause": "Schema compilation and remote ref fetch errors are misclassified as user value validation rejections.",
+  "example": "An offline host cannot fetch a remote schema ref and aborts blaming user values.",
+  "fix_example": "Compile the schema first and only classify post-compile validation failures as value rejections.",
+  "trap": "When the schema is compiled ahead of time and has no external refs.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "giantswarm/agentlab",
+    "pr_number": 179,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by marians (Apache-2.0); verbatim comment not stored. Source: https://github.com/giantswarm/agentlab/pull/179#discussion_r4012194557 at internal/lab/helm.go:500.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

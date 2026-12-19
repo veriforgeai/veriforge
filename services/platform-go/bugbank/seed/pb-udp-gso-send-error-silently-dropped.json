@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-udp-gso-send-error-silently-dropped",
+  "bank": "production",
+  "language": "Rust",
+  "class": "udp-gso-send-error-silently-dropped",
+  "category": "error-handling",
+  "trigger": "A batched UDP_SEGMENT send fails with EIO on a route lacking TX offload.",
+  "guard_missing": "Missing error check to disable GSO and resend datagrams individually on EIO or EINVAL.",
+  "root_cause": "Silently dropping UDP_SEGMENT send errors on unsupported routes causes batched transmits to fail until timeout.",
+  "example": "Single-packet handshakes succeed, then all batched 1-RTT sends fail silently until connections time out.",
+  "fix_example": "On EIO or EINVAL with GSO, disable segmentation and resend datagrams individually.",
+  "trap": "When the socket never enables UDP_SEGMENT batching.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "giong-run/Giong",
+    "pr_number": 172,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by thekivashyn (Apache-2.0); verbatim comment not stored. Source: https://github.com/giong-run/Giong/pull/172#discussion_r4651632963 at giong-quic/src/proto.rs:509.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

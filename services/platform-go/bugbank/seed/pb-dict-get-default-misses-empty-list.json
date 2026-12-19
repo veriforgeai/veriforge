@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-dict-get-default-misses-empty-list",
+  "bank": "production",
+  "language": "Python",
+  "class": "dict-get-default-misses-empty-list",
+  "category": "error-handling",
+  "trigger": "Indexing zero on a dict.get call whose default is a non-empty list.",
+  "guard_missing": "Missing non-empty check before indexing the returned list.",
+  "root_cause": "Indexing zero on dict.get with a non-empty default raises IndexError when the key exists with an empty list.",
+  "example": "Calling d.get(\"items\", [{}])[0] raises IndexError when \"items\" maps to an empty list.",
+  "fix_example": "Check that the returned list is non-empty before indexing element zero.",
+  "trap": "Not a bug if the schema guarantees non-empty lists whenever the key is present.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "protostatis/unbrowser",
+    "pr_number": 48,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by protostatis (Apache-2.0); verbatim comment not stored. Source: https://github.com/protostatis/unbrowser/pull/48#discussion_r3826563811 at python/unbrowser/smart.py:587.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

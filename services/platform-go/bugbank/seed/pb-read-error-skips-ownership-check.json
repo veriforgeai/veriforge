@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-read-error-skips-ownership-check",
+  "bank": "production",
+  "language": "Rust",
+  "class": "read-error-skips-ownership-check",
+  "category": "error-handling",
+  "trigger": "File read fails before a destructive operation checks for an ownership sentinel.",
+  "guard_missing": "Propagate or handle read errors before deciding to delete the target file.",
+  "root_cause": "Using if let Ok(...) silently skips the ownership sentinel check on read failure, risking unintended deletion.",
+  "example": "Using if let Ok(content) = read_to_string(path) skips the sentinel check and deletes anyway.",
+  "fix_example": "Propagate or handle the file read error before checking the sentinel so unreadable files are never deleted.",
+  "trap": "File is known to be disposable regardless of its contents or ownership.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Meru143/argus",
+    "pr_number": 49,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/Meru143/argus/pull/49#discussion_r2847279382 at src/main.rs:1849.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

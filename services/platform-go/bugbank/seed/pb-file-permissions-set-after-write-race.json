@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-file-permissions-set-after-write-race",
+  "bank": "production",
+  "language": "Rust",
+  "class": "file-permissions-set-after-write-race",
+  "category": "security",
+  "trigger": "Sensitive data is written to disk before restricting file permissions",
+  "guard_missing": "Restrictive mode is not set atomically at file creation time",
+  "root_cause": "File is written with default umask permissions before restricting mode to 0600, exposing a race window.",
+  "example": "Write registry file with default umask, then call set_permissions(0o600) afterwards",
+  "fix_example": "Create the file with restrictive 0600 permissions atomically via OpenOptions before writing sensitive data.",
+  "trap": "File is created in a private directory or via OpenOptions mode.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "chainwayxyz/clementine-cli",
+    "pr_number": 222,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (GPL-3.0); verbatim comment not stored. Source: https://github.com/chainwayxyz/clementine-cli/pull/222#discussion_r2640188447 at src/wallet/wallet_storage.rs:188.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

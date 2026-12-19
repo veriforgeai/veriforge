@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cached-partial-map-pins-missing-entries",
+  "bank": "production",
+  "language": "Go",
+  "class": "cached-partial-map-pins-missing-entries",
+  "category": "data-integrity",
+  "trigger": "Process-wide cache stores a map from a best-effort lookup returning nil on item failures.",
+  "guard_missing": "Missing check for requested keys or cache-miss refetch when an entry is absent.",
+  "root_cause": "Process-wide cache stores a partial map from a best-effort lookup and never retries missing keys.",
+  "example": "Hardware lookup skips failed devices, returning a partial map that permanently pins missing names.",
+  "fix_example": "Refetch when a requested key is absent or avoid caching incomplete lookup results.",
+  "trap": "Missing keys are permanently nonexistent rather than transient startup failures.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ROCm/k8s-gpu-dra-driver",
+    "pr_number": 151,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by yansun1996 (Apache-2.0); verbatim comment not stored. Source: https://github.com/ROCm/k8s-gpu-dra-driver/pull/151#discussion_r4937176637 at pkg/amdgpu/amdgpu.go:74.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

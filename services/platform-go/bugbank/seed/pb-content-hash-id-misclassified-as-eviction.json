@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-content-hash-id-misclassified-as-eviction",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "content-hash-id-misclassified-as-eviction",
+  "category": "data-integrity",
+  "trigger": "An existence anchor uses content-derived IDs, so editing content looks like deletion.",
+  "guard_missing": "Distinguish in-place content edits from front-trimming before latching eviction state.",
+  "root_cause": "Eviction detection uses a content-derived message ID as anchor, misclassifying in-place edits as history loss.",
+  "example": "Editing the first message changes its hash ID, triggering stale summary injection.",
+  "fix_example": "if isContentEdit(messages, sessState) { updateAnchor(messages[0].id) }",
+  "trap": "IDs are immutable across edits or historical edits are disallowed.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "BYK/loreai",
+    "pr_number": 2140,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (NOASSERTION); verbatim comment not stored. Source: https://github.com/BYK/loreai/pull/2140#discussion_r4841049579 at packages/core/src/gradient.ts:3132.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

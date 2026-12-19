@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unconditional-struct-overwrite-drops-fields",
+  "bank": "production",
+  "language": "Go",
+  "class": "unconditional-struct-overwrite-drops-fields",
+  "category": "data-integrity",
+  "trigger": "Code unconditionally replaces a nested config struct with a newly constructed partial struct.",
+  "guard_missing": "Preserve existing nested struct when unconfigured or copy existing fields before updating.",
+  "root_cause": "Unconditionally replacing a nested struct with a partial one erases existing user-configured fields.",
+  "example": "Assigning a new struct with one field set erases other user-configured fields.",
+  "fix_example": "Leave nested struct untouched when unconfigured, or copy existing fields before updating.",
+  "trap": "Full replacement is intentional when caller owns the entire nested struct.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "grafana/sigma-rule-deployment",
+    "pr_number": 485,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by kelnage (Apache-2.0); verbatim comment not stored. Source: https://github.com/grafana/sigma-rule-deployment/pull/485#discussion_r4913950393 at internal/integrate/integrator.go:829.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

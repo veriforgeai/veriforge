@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-async-map-returns-undefined-unfiltered",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "async-map-returns-undefined-unfiltered",
+  "category": "api-contract",
+  "trigger": "Mapping an async callback that returns undefined on error branches, then joining results.",
+  "guard_missing": "Missing filter to remove undefined entries before joining the mapped array.",
+  "root_cause": "Async map callback returns undefined on error branches, leaving undefined entries in the array before joining.",
+  "example": "Promise.all(items.map(async x => { if (ok) return x.ddl; })) leaves undefined elements before .join().",
+  "fix_example": "Filter out undefined entries with .filter(Boolean) before joining the mapped results.",
+  "trap": "Not a bug if every branch returns a string or throws an exception.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "questdb/ui",
+    "pr_number": 512,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (unknown); verbatim comment not stored. Source: https://github.com/questdb/ui/pull/512#discussion_r2640548255 at src/scenes/Schema/index.tsx:259.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

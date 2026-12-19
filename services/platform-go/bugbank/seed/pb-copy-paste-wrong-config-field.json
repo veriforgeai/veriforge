@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-copy-paste-wrong-config-field",
+  "bank": "production",
+  "language": "Rust",
+  "class": "copy-paste-wrong-config-field",
+  "category": "api-contract",
+  "trigger": "A sibling function copies a configuration lookup from another function without updating the field",
+  "guard_missing": "No check or distinct helper ensures each function reads its own configuration field",
+  "root_cause": "Copy-pasted gas cost lookup reads assembly_script_deferred_call_cancel instead of assembly_script_console_log.",
+  "example": "A handler deducts gas using another operation field copied from an adjacent function",
+  "fix_example": "sub_remaining_gas(&env, &mut ctx, env.get_gas_costs().assembly_script_console_log, ...)",
+  "trap": "Not a bug when the shared configuration field is intentionally reused across both operations.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "massalabs/massa-sc-runtime",
+    "pr_number": 354,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (unknown); verbatim comment not stored. Source: https://github.com/massalabs/massa-sc-runtime/pull/354#discussion_r2414918548 at src/as_execution/abi.rs:1926. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (unknown); verbatim comment not stored. Source: https://github.com/massalabs/massa-sc-runtime/pull/354#discussion_r2414918528 at src/as_execution/abi.rs:1898. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (unknown); verbatim comment not stored. Source: https://github.com/massalabs/massa-sc-runtime/pull/354#discussion_r2414918514 at src/as_execution/abi.rs:1874. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (unknown); verbatim comment not stored. Source: https://github.com/massalabs/massa-sc-runtime/pull/354#discussion_r2414918596 at src/as_execution/abi.rs:2048.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

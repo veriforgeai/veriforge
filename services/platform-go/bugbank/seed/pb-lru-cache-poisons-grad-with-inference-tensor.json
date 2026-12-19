@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-lru-cache-poisons-grad-with-inference-tensor",
+  "bank": "production",
+  "language": "Python",
+  "class": "lru-cache-poisons-grad-with-inference-tensor",
+  "category": "data-integrity",
+  "trigger": "Cached tensor from inference_mode is reused in grad-mode training",
+  "guard_missing": "Allocate tensor per call or exclude inference_mode from cache",
+  "root_cause": "Caching zero-bias under inference_mode reuses it in training, breaking backward",
+  "example": "lru_cache zero-bias built in inference_mode fails backward during training",
+  "fix_example": "Allocate the zero-bias tensor per call instead of caching it globally",
+  "trap": "Cached tensor is never saved for backward or autograd",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "NVIDIA-BioNeMo/nvSubquadratic",
+    "pr_number": 150,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by farhadrgh (Apache-2.0); verbatim comment not stored. Source: https://github.com/NVIDIA-BioNeMo/nvSubquadratic/pull/150#discussion_r4498423844 at nvsubquadratic/ops/causal_conv1d_custom.py:166.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

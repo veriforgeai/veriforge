@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-changed-file-filter-misses-unlinked-targets",
+  "bank": "production",
+  "language": "Python",
+  "class": "changed-file-filter-misses-unlinked-targets",
+  "category": "data-integrity",
+  "trigger": "A changed-files validation mode filters orphan or reachability results to modified files.",
+  "guard_missing": "Checking reachability across all repository files instead of filtering to changed files.",
+  "root_cause": "Filtering orphan results to changed files hides regressions when PRs unlink unchanged pages.",
+  "example": "A PR removes the last link to an unchanged page and passes changed-only checks.",
+  "fix_example": "Check reachability across all repository files without filtering orphan results to changed files.",
+  "trap": "Changed-only mode intentionally reports only newly added unlinked pages against a baseline.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pinot-contrib/pinot-docs",
+    "pr_number": 585,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (unknown); verbatim comment not stored. Source: https://github.com/pinot-contrib/pinot-docs/pull/585#discussion_r3004703945 at scripts/validate-docs.py:426.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-login-short-circuit-leaks-username-timing",
+  "bank": "production",
+  "language": "Python",
+  "class": "login-short-circuit-leaks-username-timing",
+  "category": "security",
+  "trigger": "Login handler short-circuits on username mismatch before password hash verification",
+  "guard_missing": "Use constant-time username comparison and always verify against dummy hash",
+  "root_cause": "Short-circuiting on username mismatch skips password hashing, leaking valid usernames via response timing.",
+  "example": "Checking username equality before bcrypt.checkpw leaks valid usernames via timing",
+  "fix_example": "Use constant-time username comparison and always run password verification against a dummy hash.",
+  "trap": "When username enumeration is non-sensitive or handled by uniform rate-limiting.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "elisiariocouto/leggen",
+    "pr_number": 61,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/elisiariocouto/leggen/pull/61#discussion_r2908530973 at leggen/api/routes/auth.py:31.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

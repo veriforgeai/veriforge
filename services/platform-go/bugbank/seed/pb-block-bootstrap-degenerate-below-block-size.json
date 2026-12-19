@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-block-bootstrap-degenerate-below-block-size",
+  "bank": "production",
+  "language": "Python",
+  "class": "block-bootstrap-degenerate-below-block-size",
+  "category": "data-integrity",
+  "trigger": "Block bootstrap samples fewer total items than one block length",
+  "guard_missing": "Enforce minimum sample size or disable confidence interval gates below block length",
+  "root_cause": "Block bootstrap with sample size below block length wraps one block, making every replicate a cyclic shift.",
+  "example": "With n < 10 and block size 10, every replicate is a cyclic shift of all items.",
+  "fix_example": "if n < block_size: raise ValueError(\"sample too small\")",
+  "trap": "The caller rejects or skips bootstrap evaluation whenever n is below block length.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "allora-network/allora-forge-builder-kit",
+    "pr_number": 43,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by clementupshot (Apache-2.0); verbatim comment not stored. Source: https://github.com/allora-network/allora-forge-builder-kit/pull/43#discussion_r4164175459 at allora_forge_builder_kit/evaluation.py:654.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

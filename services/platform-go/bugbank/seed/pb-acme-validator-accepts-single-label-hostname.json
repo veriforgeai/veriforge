@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-acme-validator-accepts-single-label-hostname",
+  "bank": "production",
+  "language": "Rust",
+  "class": "acme-validator-accepts-single-label-hostname",
+  "category": "api-contract",
+  "trigger": "An ACME domain validator accepts a dotless single-label hostname during preflight checks.",
+  "guard_missing": "Requiring at least one dot to enforce a multi-label public DNS name.",
+  "root_cause": "ACME validator omits a dot check, allowing single-label hostnames that public CAs reject.",
+  "example": "Config check passes localhost through validate_acme_domain, causing ACME issuance to fail later.",
+  "fix_example": "Require at least one dot in the domain name before accepting it for ACME issuance.",
+  "trap": "The validator targets an internal private CA that issues single-label certificates.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "wiresock/alighieri",
+    "pr_number": 105,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (AGPL-3.0); verbatim comment not stored. Source: https://github.com/wiresock/alighieri/pull/105#discussion_r3486573066 at src/net.rs:232.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

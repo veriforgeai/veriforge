@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-positional-index-match-misbinds-shifted-devices",
+  "bank": "production",
+  "language": "Go",
+  "class": "positional-index-match-misbinds-shifted-devices",
+  "category": "data-integrity",
+  "trigger": "Persisted device state matches hardware using positional indices",
+  "guard_missing": "Match persisted records by stable hardware ID like PCI address",
+  "root_cause": "Checkpoint matches GPUs by index, misbinding reservations when lower devices vanish",
+  "example": "GPU plugin matches checkpointed indices after a device vanishes, binding wrong GPUs",
+  "fix_example": "Persist each device's PCI address and match by PCI address instead of index",
+  "trap": "Hardware enumeration order is guaranteed immutable across restarts",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ROCm/k8s-gpu-dra-driver",
+    "pr_number": 170,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by yansun1996 (Apache-2.0); verbatim comment not stored. Source: https://github.com/ROCm/k8s-gpu-dra-driver/pull/170#discussion_r4980565733 at cmd/gpu-kubeletplugin/discovery.go:458.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

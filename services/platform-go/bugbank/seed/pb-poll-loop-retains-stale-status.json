@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-poll-loop-retains-stale-status",
+  "bank": "production",
+  "language": "Go",
+  "class": "poll-loop-retains-stale-status",
+  "category": "ui-state",
+  "trigger": "A polling loop updates lastStatus only when err is nil, keeping prior status on error",
+  "guard_missing": "Reset lastStatus to zero on request failure or track the error separately",
+  "root_cause": "Polling loop only updates lastStatus on nil error, displaying stale HTTP status after request failures.",
+  "example": "if err == nil { lastStatus = resp.StatusCode }; log(lastStatus) prints old status on timeout",
+  "fix_example": "if err != nil { lastStatus = 0 } else { lastStatus = resp.StatusCode }",
+  "trap": "Not a bug when the UI intentionally displays the last known HTTP status alongside error state.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "DevExpGbb/gh-devlake",
+    "pr_number": 148,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/DevExpGbb/gh-devlake/pull/148#discussion_r3011203355 at cmd/helpers.go:246. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/DevExpGbb/gh-devlake/pull/148#discussion_r3288042051 at cmd/helpers.go:246.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

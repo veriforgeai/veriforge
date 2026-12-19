@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-json-parse-error-fallback-empty-object",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "json-parse-error-fallback-empty-object",
+  "category": "error-handling",
+  "trigger": "Response helper catches JSON parse errors and returns an empty object for ok responses.",
+  "guard_missing": "No check throwing on invalid JSON when response.ok is true.",
+  "root_cause": "Catching JSON parse errors and returning an empty object hides malformed payloads on successful HTTP responses.",
+  "example": "An empty 200 OK body parses to {}, causing UI to render a false success.",
+  "fix_example": "if (!response.ok) { return handleError(response); } return await response.json();",
+  "trap": "Not a bug when empty 204 or 200 bodies are explicitly expected.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ringecosystem/degov",
+    "pr_number": 1094,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (NOASSERTION); verbatim comment not stored. Source: https://github.com/ringecosystem/degov/pull/1094#discussion_r3782281519 at apps/web/src/services/proposal-simulation.ts:59.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

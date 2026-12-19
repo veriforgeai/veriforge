@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unguarded-finalizer-fails-during-interpreter-shutdown",
+  "bank": "production",
+  "language": "Python",
+  "class": "unguarded-finalizer-fails-during-interpreter-shutdown",
+  "category": "resource-lifecycle",
+  "trigger": "Python __del__ finalizer accesses attributes or globals without teardown guards",
+  "guard_missing": "Use getattr for attributes and wrap warnings in broad try-except",
+  "root_cause": "Accessing attributes or globals in Python finalizer during interpreter teardown raises ignored exceptions.",
+  "example": "During shutdown, __del__ calls warn() or reads self.source and raises ignored exception",
+  "fix_example": "Use getattr for instance attributes and wrap finalizer warnings in a broad try-except block.",
+  "trap": "When object is only used with context managers and never GC'd during shutdown.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "hdmf-dev/hdmf",
+    "pr_number": 1547,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (NOASSERTION); verbatim comment not stored. Source: https://github.com/hdmf-dev/hdmf/pull/1547#discussion_r3641044412 at src/hdmf/backends/io.py:283.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

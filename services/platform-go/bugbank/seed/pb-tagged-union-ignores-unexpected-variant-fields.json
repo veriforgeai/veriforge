@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-tagged-union-ignores-unexpected-variant-fields",
+  "bank": "production",
+  "language": "Go",
+  "class": "tagged-union-ignores-unexpected-variant-fields",
+  "category": "api-contract",
+  "trigger": "Tagged union JSON decoder inspects only fields belonging to active type.",
+  "guard_missing": "No validation rejecting non-nil fields belonging to other union variants.",
+  "root_cause": "Decoder inspects only active variant fields, silently dropping misplaced fields and altering authorization.",
+  "example": "Sig script with slot field silently drops slot, changing authorization without error.",
+  "fix_example": "Reject non-nil fields not belonging to active union variant during JSON decoding.",
+  "trap": "Extra fields from other variants are intentionally ignored for forward compatibility.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Salvionied/apollo",
+    "pr_number": 459,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by MIxAxIM (MIT); verbatim comment not stored. Source: https://github.com/Salvionied/apollo/pull/459#discussion_r4654483795 at internal/scriptutil/native_json.go:143.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

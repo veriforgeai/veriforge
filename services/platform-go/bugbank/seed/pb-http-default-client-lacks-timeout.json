@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-http-default-client-lacks-timeout",
+  "bank": "production",
+  "language": "Go",
+  "class": "http-default-client-lacks-timeout",
+  "category": "resource-lifecycle",
+  "trigger": "A CLI or service uses http.DefaultClient, which has no request timeout.",
+  "guard_missing": "No dedicated http.Client with an explicit Timeout configured.",
+  "root_cause": "Using http.DefaultClient leaves requests without a timeout, allowing stalled connections to hang indefinitely.",
+  "example": "Using http.DefaultClient for an HTTP upload causes the command to hang indefinitely on stalled connections.",
+  "fix_example": "var client httpDoer = &http.Client{Timeout: 30 * time.Second}",
+  "trap": "Not a bug if the caller already enforces a context deadline on every request.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "codacy/codacy-cli-v2",
+    "pr_number": 200,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/codacy/codacy-cli-v2/pull/200#discussion_r3050526373 at cmd/upload_sbom.go:32. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/codacy/codacy-cli-v2/pull/200#discussion_r3046380138 at cmd/upload_sbom.go:255.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

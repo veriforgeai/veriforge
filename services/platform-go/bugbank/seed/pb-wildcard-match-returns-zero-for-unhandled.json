@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-wildcard-match-returns-zero-for-unhandled",
+  "bank": "production",
+  "language": "Rust",
+  "class": "wildcard-match-returns-zero-for-unhandled",
+  "category": "data-integrity",
+  "trigger": "A multiplication helper matches only small constants and returns zero in its wildcard arm.",
+  "guard_missing": "Implementing a general fallback multiplication or panicking on unsupported values.",
+  "root_cause": "A wildcard match arm returns zero for arbitrary inputs outside the small handled constant set.",
+  "example": "Returning zero for any multiplier outside -2..2 silently produces wrong results for arbitrary inputs.",
+  "fix_example": "Implement a general fallback for all inputs or return an error on unsupported values.",
+  "trap": "Callers are statically constrained to pass only values within the handled constant set.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "UOR-Foundation/uor-r4",
+    "pr_number": 164,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/UOR-Foundation/uor-r4/pull/164#discussion_r3647538425 at crates/uor-r4-graph-runtime/src/cayley_dickson.rs:90.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

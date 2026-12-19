@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-commented-return-element-breaks-tuple-arity",
+  "bank": "production",
+  "language": "Python",
+  "class": "commented-return-element-breaks-tuple-arity",
+  "category": "api-contract",
+  "trigger": "A refactor comments out one element of a returned tuple without updating callers",
+  "guard_missing": "No matching caller update or deprecation preserves the expected return tuple arity",
+  "root_cause": "Commenting out the seventh return tuple element silently changes arity and breaks unpacking callers.",
+  "example": "Commenting out the last tuple item in a return statement breaks callers unpacking seven values",
+  "fix_example": "Restore the seventh tuple element or update all callers and docstring to match 6-tuple.",
+  "trap": "Not a bug when all callers are updated in the same change.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "minnelab/MAIA",
+    "pr_number": 149,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (GPL-3.0); verbatim comment not stored. Source: https://github.com/minnelab/MAIA/pull/149#discussion_r3176471195 at MAIA/kubernetes_utils.py:843.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

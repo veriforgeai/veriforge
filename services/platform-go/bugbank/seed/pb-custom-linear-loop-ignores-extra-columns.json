@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-custom-linear-loop-ignores-extra-columns",
+  "bank": "production",
+  "language": "Python",
+  "class": "custom-linear-loop-ignores-extra-columns",
+  "category": "api-contract",
+  "trigger": "Custom linear projection iterates over weight columns without checking input last-dimension size.",
+  "guard_missing": "Assert or check that input last dimension equals expected in_features.",
+  "root_cause": "Looping over weight.shape[1] without checking input last dimension silently drops extra input features.",
+  "example": "Loop over weight.shape[1] silently drops trailing input columns when input has more features.",
+  "fix_example": "Assert that the input last dimension equals linear.in_features before running the projection loop.",
+  "trap": "Callers are guaranteed to pass exact-dimension tensors or slice intentionally.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "NVIDIA-BioNeMo/nvSubquadratic",
+    "pr_number": 155,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by moradza (Apache-2.0); verbatim comment not stored. Source: https://github.com/NVIDIA-BioNeMo/nvSubquadratic/pull/155#discussion_r4634386748 at nvsubquadratic/modules/kernels_nd.py:208.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

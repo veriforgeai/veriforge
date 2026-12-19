@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unscoped-read-paired-with-scoped-update",
+  "bank": "production",
+  "language": "Go",
+  "class": "unscoped-read-paired-with-scoped-update",
+  "category": "data-integrity",
+  "trigger": "Query loads soft-deleted rows unscoped, but subsequent update omits unscoped and skips them.",
+  "guard_missing": "No Unscoped() modifier on the update statement matching the read.",
+  "root_cause": "Query loads soft-deleted rows with Unscoped, but the subsequent update omits Unscoped and silently skips them.",
+  "example": "db.Unscoped().Find(&rows); db.Model(&row).Updates(vals)",
+  "fix_example": "db.Unscoped().Find(&rows); db.Unscoped().Model(&row).Updates(vals)",
+  "trap": "Not a bug when soft-deleted rows are intentionally excluded from being updated.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "vexgo-org/vexgo",
+    "pr_number": 90,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by FovirDev (AGPL-3.0); verbatim comment not stored. Source: https://github.com/vexgo-org/vexgo/pull/90#discussion_r4241624648 at backend/internal/database/asset.go:79.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

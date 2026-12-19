@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-cli-error-leaks-raw-combined-output",
+  "bank": "production",
+  "language": "Go",
+  "class": "cli-error-leaks-raw-combined-output",
+  "category": "security",
+  "trigger": "A CLI wrapper returns raw combined stdout and stderr inside its error on failure.",
+  "guard_missing": "No output redaction or sensitive-mode flag strips credentials from non-zero exit errors.",
+  "root_cause": "Returning raw combined stdout and stderr in CLI errors leaks credentials emitted before failure.",
+  "example": "Command fails after printing a token, embedding the raw secret in logged error messages.",
+  "fix_example": "Add a sensitive-output mode that omits raw CLI output from errors while preserving exit status.",
+  "trap": "Not a bug when the invoked CLI never emits secrets to stdout or stderr.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "SAP/crossplane-provider-btp",
+    "pr_number": 1303,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by gergely-szabo-kubermatic (Apache-2.0); verbatim comment not stored. Source: https://github.com/SAP/crossplane-provider-btp/pull/1303#discussion_r4977476331 at cmd/exporter/btpcli/apicredential.go:11.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go",
+      "token-redaction"
+    ]
+  }
+}

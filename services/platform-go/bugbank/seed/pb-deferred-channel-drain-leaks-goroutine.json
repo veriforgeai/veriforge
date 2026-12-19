@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-deferred-channel-drain-leaks-goroutine",
+  "bank": "production",
+  "language": "Go",
+  "class": "deferred-channel-drain-leaks-goroutine",
+  "category": "concurrency",
+  "trigger": "Deferred goroutine drains result channel unconditionally even when normal path already read it.",
+  "guard_missing": "Flag tracking whether channel was already consumed before spawning drain goroutine.",
+  "root_cause": "Deferred goroutine drains buffered channel unconditionally after posting, blocking forever when normal path read it.",
+  "example": "defer func() { go func() { <-ch }() }() blocks forever after normal case <-ch returns.",
+  "fix_example": "Track consumed := false on normal read and only spawn drain goroutine when !consumed.",
+  "trap": "Not a bug if channel is buffered and always receives an extra value.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "juju/worker",
+    "pr_number": 46,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (NOASSERTION); verbatim comment not stored. Source: https://github.com/juju/worker/pull/46#discussion_r2980763520 at dependency/engine.go:257.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

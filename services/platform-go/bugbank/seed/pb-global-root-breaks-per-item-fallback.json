@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-global-root-breaks-per-item-fallback",
+  "bank": "production",
+  "language": "Go",
+  "class": "global-root-breaks-per-item-fallback",
+  "category": "resource-lifecycle",
+  "trigger": "A shared root directory is chosen once globally instead of resolving per-item fallback paths.",
+  "guard_missing": "Resolve the primary or fallback directory path individually for each item.",
+  "root_cause": "Selecting a single global root directory breaks per-device fallback when items reside under different roots.",
+  "example": "Host has legacy mdev root, so PCI-only devices are watched under mdev instead of PCI sysfs.",
+  "fix_example": "Resolve the primary or fallback directory path individually for each managed item.",
+  "trap": "When all managed items are guaranteed to reside under a single root directory.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "harvester/pcidevices",
+    "pr_number": 399,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/harvester/pcidevices/pull/399#discussion_r4933171167 at pkg/deviceplugins/vgpu_device_manager.go:82.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

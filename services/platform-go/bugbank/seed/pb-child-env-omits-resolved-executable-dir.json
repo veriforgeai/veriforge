@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-child-env-omits-resolved-executable-dir",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "child-env-omits-resolved-executable-dir",
+  "category": "api-contract",
+  "trigger": "A fallback-resolved executable spawns a child process that invokes sibling binaries.",
+  "guard_missing": "Child environment inherits server PATH without prepending the resolved executable's parent directory.",
+  "root_cause": "Child inherits server PATH without the resolved executable's directory, so sibling binaries are not found.",
+  "example": "Spawning a CLI resolved from a non-PATH directory fails when it invokes a sibling binary.",
+  "fix_example": "Prepend dirname(exe.file) to child PATH when the executable was resolved from fallback locations.",
+  "trap": "Executable is already on PATH or spawns no sibling binaries.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "localstack/localstack-mcp-server",
+    "pr_number": 86,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by HarshCasper (Apache-2.0); verbatim comment not stored. Source: https://github.com/localstack/localstack-mcp-server/pull/86#discussion_r4247202013 at src/lib/azure/child-env.ts:16.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

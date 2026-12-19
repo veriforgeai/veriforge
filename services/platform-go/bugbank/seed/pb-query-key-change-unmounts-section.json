@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-query-key-change-unmounts-section",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "query-key-change-unmounts-section",
+  "category": "ui-state",
+  "trigger": "A mutation updates the query key, flipping isLoading to true on the new key.",
+  "guard_missing": "Missing latch keeping the section mounted while the updated query key refetches.",
+  "root_cause": "Changing `sourceIds` updates the query key, flipping `isLoading` true and unmounting the section with in-progress state.",
+  "example": "Adding an item changes the query key, unmounting the section and losing in-progress UI state.",
+  "fix_example": "Latch each section's settled flag per entity once true so refetches keep it mounted.",
+  "trap": "When the entire section must reset to a loading skeleton on key change.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "geobrowser/geogenesis",
+    "pr_number": 3304,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jwalkingjew (unknown); verbatim comment not stored. Source: https://github.com/geobrowser/geogenesis/pull/3304#discussion_r4863621550 at apps/web/core/claims/page/claim-page-sections.tsx:55.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

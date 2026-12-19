@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-decimal-guard-suppresses-valid-pii-match",
+  "bank": "production",
+  "language": "Rust",
+  "class": "decimal-guard-suppresses-valid-pii-match",
+  "category": "security",
+  "trigger": "Valid credit card or PII token is immediately followed by a dot and digits",
+  "guard_missing": "Exclude valid formatted or checksum-verified PII tokens from decimal-fragment suppression",
+  "root_cause": "Decimal-fragment suppression treats any all-digit PII match followed by a dot and digits as a decimal number.",
+  "example": "Card number 4111111111111111.12/29 is skipped because trailing .12 looks like a decimal fraction",
+  "fix_example": "Exclude checksum-verified or formatted PII tokens from decimal-fragment suppression before skipping redaction.",
+  "trap": "Input is an unformatted floating-point number with no PII structure.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "IBM/cpex-plugins",
+    "pr_number": 221,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by lucarlig (Apache-2.0); verbatim comment not stored. Source: https://github.com/IBM/cpex-plugins/pull/221#discussion_r4722973453 at plugins/rust/python-package/pii_filter/src/detector.rs:810.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

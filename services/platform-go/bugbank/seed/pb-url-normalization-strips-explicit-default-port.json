@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-url-normalization-strips-explicit-default-port",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "url-normalization-strips-explicit-default-port",
+  "category": "api-contract",
+  "trigger": "A URL parser with hardcoded https scheme normalizes hostnames from other schemes",
+  "guard_missing": "Explicit port is not preserved separately from punycode hostname conversion",
+  "root_cause": "Normalizing non-HTTPS URLs by prepending https:// causes URL.host to strip explicit port 443.",
+  "example": "Parse http://host:443 via new URL(\"https://\" + host).host, dropping port 443",
+  "fix_example": "Convert only the hostname to ASCII punycode while preserving any explicitly specified port.",
+  "trap": "The normalized URL is guaranteed to use the https scheme.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cloud-ru-tech/cloudhood",
+    "pr_number": 197,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Kirrrusha (Apache-2.0); verbatim comment not stored. Source: https://github.com/cloud-ru-tech/cloudhood/pull/197#discussion_r4905718248 at src/shared/utils/createUrlCondition.ts:9.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

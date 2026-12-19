@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-lock-released-before-unsynchronized-read",
+  "bank": "production",
+  "language": "Go",
+  "class": "lock-released-before-unsynchronized-read",
+  "category": "concurrency",
+  "trigger": "A helper calls a locking method, releases the mutex, then reads shared state unsynchronized.",
+  "guard_missing": "Read the shared state while holding the mutex or use a synchronized snapshot.",
+  "root_cause": "Reading reflected waiter slice length after Stats() releases the pool mutex causes a data race.",
+  "example": "Calling db.Stats() releases the pool lock before reading internal slice length, causing a data race.",
+  "fix_example": "Read the waiter count while holding the pool mutex or use a synchronized snapshot.",
+  "trap": "When the returned value is an immutable snapshot copied under the lock.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "k1LoW/detest",
+    "pr_number": 271,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/k1LoW/detest/pull/271#discussion_r4898673510 at sqldriver.go:100.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

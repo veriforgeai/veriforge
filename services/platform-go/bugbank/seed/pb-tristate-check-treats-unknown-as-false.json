@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-tristate-check-treats-unknown-as-false",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "tristate-check-treats-unknown-as-false",
+  "category": "error-handling",
+  "trigger": "A tri-state match check returns unknown when an input is unreadable",
+  "guard_missing": "Equality check only bails on true instead of requiring explicit false",
+  "root_cause": "Only bailing out when a tri-state match equals true treats unknown results the same as false.",
+  "example": "Checking result === true before retrying treats an unknown state the same as false",
+  "fix_example": "Bail out unless the tri-state match result is explicitly false: if (matches !== false) throw error.",
+  "trap": "Not a bug if unknown is intentionally treated as a mismatch.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "valbuild/val",
+    "pr_number": 1182,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/valbuild/val/pull/1182#discussion_r4811673759 at packages/shared/src/typecheck/proposalTypecheck.ts:199.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

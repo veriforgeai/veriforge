@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-path-dir-used-for-filesystem-path",
+  "bank": "production",
+  "language": "Go",
+  "class": "path-dir-used-for-filesystem-path",
+  "category": "api-contract",
+  "trigger": "OS filesystem path is passed to slash-only path.Dir before directory walking.",
+  "guard_missing": "Use filepath.Dir instead of path.Dir for host filesystem paths.",
+  "root_cause": "Using slash-only path.Dir on OS filesystem paths returns wrong roots on Windows.",
+  "example": "Calling path.Dir on a Windows backslash path returns dot and scans the wrong directory.",
+  "fix_example": "Use filepath.Dir instead of path.Dir for OS filesystem paths.",
+  "trap": "When the input is a URL or POSIX-only virtual path.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "sandialabs/sceptre-phenix",
+    "pr_number": 629,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (GPL-3.0); verbatim comment not stored. Source: https://github.com/sandialabs/sceptre-phenix/pull/629#discussion_r4806615505 at src/go/util/plog/file.go:832.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

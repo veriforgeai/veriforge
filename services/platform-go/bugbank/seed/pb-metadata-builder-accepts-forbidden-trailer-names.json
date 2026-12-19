@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-metadata-builder-accepts-forbidden-trailer-names",
+  "bank": "production",
+  "language": "Rust",
+  "class": "metadata-builder-accepts-forbidden-trailer-names",
+  "category": "api-contract",
+  "trigger": "Metadata builder accepts header names that HTTP trailer serializer later rejects.",
+  "guard_missing": "Reject forbidden trailer names at insertion or skip before serialization.",
+  "root_cause": "Metadata builder accepts forbidden trailer names, causing trailer serialization to fail INTERNAL after body.",
+  "example": "Caller attaches authorization metadata as trailers, failing INTERNAL after body is sent.",
+  "fix_example": "Reject forbidden trailer names when building trailer metadata, or skip them before encoding.",
+  "trap": "Metadata is only sent as initial headers or filtered before trailer encoding.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "giong-run/Giong",
+    "pr_number": 119,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by thekivashyn (Apache-2.0); verbatim comment not stored. Source: https://github.com/giong-run/Giong/pull/119#discussion_r4651511559 at giong-grpc/src/server.rs:270.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

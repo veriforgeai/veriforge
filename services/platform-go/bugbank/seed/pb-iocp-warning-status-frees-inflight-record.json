@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-iocp-warning-status-frees-inflight-record",
+  "bank": "production",
+  "language": "Rust",
+  "class": "iocp-warning-status-frees-inflight-record",
+  "category": "resource-lifecycle",
+  "trigger": "Overlapped I/O with skip-on-success returns immediate warning status like WSAEMSGSIZE.",
+  "guard_missing": "Missing check keeping record alive because IOCP still queues completion packet.",
+  "root_cause": "Immediate warning statuses still queue IOCP completion, so freeing record causes use-after-free.",
+  "example": "Oversized datagram returns WSAEMSGSIZE, frees record early, causing use-after-free on completion.",
+  "fix_example": "Treat immediate warning statuses like ERROR_MORE_DATA as pending and free on completion.",
+  "trap": "Operation returns an immediate non-warning error that queues no completion.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "giong-run/Giong",
+    "pr_number": 174,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by thekivashyn (Apache-2.0); verbatim comment not stored. Source: https://github.com/giong-run/Giong/pull/174#discussion_r4651681622 at src/driver/iocp.rs:794.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-config-error-fails-open-opt-out",
+  "bank": "production",
+  "language": "Go",
+  "class": "config-error-fails-open-opt-out",
+  "category": "error-handling",
+  "trigger": "Reading a config file fails with a parse or permission error.",
+  "guard_missing": "Missing os.ErrNotExist check before defaulting an opt-out setting to enabled.",
+  "root_cause": "Checking `err != nil || cfg.Telemetry` treats parse or permission errors as telemetry enabled, overriding opt-out.",
+  "example": "An unreadable config file with telemetry disabled causes err != nil to enable telemetry.",
+  "fix_example": "Only default telemetry to enabled when `errors.Is(err, os.ErrNotExist)`, not on other read errors.",
+  "trap": "When the setting is strictly opt-in and defaults to disabled.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "giantswarm/agentlab",
+    "pr_number": 1110,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by marians (Apache-2.0); verbatim comment not stored. Source: https://github.com/giantswarm/agentlab/pull/1110#discussion_r4399997966 at internal/lab/telemetrydeployment.go:40.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

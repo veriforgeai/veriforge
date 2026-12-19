@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-revoke-object-url-before-download-starts",
+  "bank": "production",
+  "language": "Rust",
+  "class": "revoke-object-url-before-download-starts",
+  "category": "ui-state",
+  "trigger": "Code revokes blob object URL synchronously immediately after anchor download click.",
+  "guard_missing": "No deferred timer or next-tick callback delays revocation until download starts.",
+  "root_cause": "Revoking blob object URL synchronously after a.click() cancels asynchronous file downloads in some browsers.",
+  "example": "Calling revokeObjectURL right after anchor click cancels asynchronous file downloads in some browsers.",
+  "fix_example": "Defer Url::revoke_object_url(&url) with setTimeout callback after triggering a.click().",
+  "trap": "Object URL is only used synchronously for immediate image decoding.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "mbilling/fss-mqtt",
+    "pr_number": 58,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by mbilling (Apache-2.0); verbatim comment not stored. Source: https://github.com/mbilling/fss-mqtt/pull/58#discussion_r4473738630 at src/web.rs:382.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

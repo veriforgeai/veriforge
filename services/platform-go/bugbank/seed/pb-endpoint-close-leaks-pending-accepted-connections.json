@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-endpoint-close-leaks-pending-accepted-connections",
+  "bank": "production",
+  "language": "Rust",
+  "class": "endpoint-close-leaks-pending-accepted-connections",
+  "category": "resource-lifecycle",
+  "trigger": "An endpoint closes while handshakes are in flight or queued in accepted.",
+  "guard_missing": "Missing drain of accepted connections and rejection of newly completed handshakes after close.",
+  "root_cause": "Closing an endpoint leaves queued accepted connections and in-flight handshakes open until idle timeout.",
+  "example": "Closing a server leaves queued connections open, keeping sockets alive until idle timeout.",
+  "fix_example": "Drain and close accepted connections on close, and immediately close newly completed handshakes.",
+  "trap": "When the accept loop continues draining the queue after close is signalled.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "giong-run/Giong",
+    "pr_number": 172,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by thekivashyn (Apache-2.0); verbatim comment not stored. Source: https://github.com/giong-run/Giong/pull/172#discussion_r4651633517 at giong-quic/src/proto.rs:855.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

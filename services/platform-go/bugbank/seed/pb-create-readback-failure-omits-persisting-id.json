@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-create-readback-failure-omits-persisting-id",
+  "bank": "production",
+  "language": "Go",
+  "class": "create-readback-failure-omits-persisting-id",
+  "category": "data-integrity",
+  "trigger": "Performing follow-up GET after resource creation without first saving created ID to state.",
+  "guard_missing": "Persisting the returned resource ID in state before executing the follow-up GET.",
+  "root_cause": "Failing post-create GET before saving created ID leaves empty state while resource exists.",
+  "example": "If post-Create GET fails, Terraform keeps empty state and retries Create on next apply.",
+  "fix_example": "Persist the returned resource ID to state immediately after creation before executing the readback GET.",
+  "trap": "Creation is atomic and returns the full resource without needing a follow-up GET.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "astronomer/terraform-provider-astro",
+    "pr_number": 318,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by bote795 (NOASSERTION); verbatim comment not stored. Source: https://github.com/astronomer/terraform-provider-astro/pull/318#discussion_r3390751171 at internal/provider/resources/resource_environment_object.go:130.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

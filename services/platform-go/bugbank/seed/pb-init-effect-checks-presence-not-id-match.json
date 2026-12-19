@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-init-effect-checks-presence-not-id-match",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "init-effect-checks-presence-not-id-match",
+  "category": "ui-state",
+  "trigger": "Initialization effect bails out if any entity is set without checking its ID.",
+  "guard_missing": "Compare stored entity address against the expected prop address before skipping.",
+  "root_cause": "Initialization effect returns early whenever any market exists without verifying its address matches props.",
+  "example": "Returning early on if (market) leaves stale market config from a prior route.",
+  "fix_example": "Compare market?.address === info.market before skipping initialization; reset state when they differ.",
+  "trap": "Not a bug if the global store holds a single unchanging entity.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "DASMAC-com/dropset-alpha",
+    "pr_number": 103,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (NOASSERTION); verbatim comment not stored. Source: https://github.com/DASMAC-com/dropset-alpha/pull/103#discussion_r3061514749 at frontend/src/app/faucet/FaucetProvider.tsx:34.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

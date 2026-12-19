@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-non-null-assertion-on-transient-null",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "non-null-assertion-on-transient-null",
+  "category": "error-handling",
+  "trigger": "Code dereferences nullable singleton state with non-null assertion during a valid null lifecycle phase.",
+  "guard_missing": "Null check or fallback value before dereferencing the nullable state.",
+  "root_cause": "Non-null assertion dereferences PartialMapRun.current without checking for null during intermission phase.",
+  "example": "Using `Session.current!.duration()` in a command handler crashes when `Session.current` is null between sessions.",
+  "fix_example": "PartialMapRun.current ? formatTime(PartialMapRun.current.duration()) : \"N/A\"",
+  "trap": "When an earlier invariant guarantees the state is non-null on this code path.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Fish-Community/fish-commands",
+    "pr_number": 162,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by BalaM314 (unknown); verbatim comment not stored. Source: https://github.com/Fish-Community/fish-commands/pull/162#discussion_r2681530476 at src/commands/general.ts:904.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

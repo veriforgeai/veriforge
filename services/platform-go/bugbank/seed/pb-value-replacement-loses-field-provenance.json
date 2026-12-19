@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-value-replacement-loses-field-provenance",
+  "bank": "production",
+  "language": "Rust",
+  "class": "value-replacement-loses-field-provenance",
+  "category": "data-integrity",
+  "trigger": "Two distinct env-var references resolve to the same secret string",
+  "guard_missing": "Tracking original field paths instead of globally replacing resolved values",
+  "root_cause": "Globally replacing resolved secret values with env-var names conflates distinct variables that share the same value.",
+  "example": "Saving config replaces every occurrence of a resolved value with the first matching variable",
+  "fix_example": "Restore env-var references by original field path, only when the field still matches its resolved value.",
+  "trap": "Each reference resolves to a globally unique value across all fields.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "redis/redisctl",
+    "pr_number": 1144,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ArtemHoruzhenko (Apache-2.0); verbatim comment not stored. Source: https://github.com/redis/redisctl/pull/1144#discussion_r4044597149 at crates/redisctl-core/src/config/config.rs:663.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

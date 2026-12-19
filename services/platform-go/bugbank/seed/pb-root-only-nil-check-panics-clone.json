@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-root-only-nil-check-panics-clone",
+  "bank": "production",
+  "language": "Go",
+  "class": "root-only-nil-check-panics-clone",
+  "category": "error-handling",
+  "trigger": "Validation checks only root for nil before recursive clone, panicking on nil descendants.",
+  "guard_missing": "Recursive tree validation for nil or typed-nil children before cloning.",
+  "root_cause": "Checking only the root for nil before recursive cloning panics on nil descendants or value containers.",
+  "example": "Passing a list containing a nil element passes root check and panics inside Clone.",
+  "fix_example": "Recursively validate all child elements for nil or invalid values before cloning.",
+  "trap": "When container constructors already reject nil or invalid child elements.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Salvionied/apollo",
+    "pr_number": 402,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by wolf31o2 (MIT); verbatim comment not stored. Source: https://github.com/Salvionied/apollo/pull/402#discussion_r4413801127 at apollo.go:1755. Merged near-duplicate pattern: Generalized pattern from public PR review comment by wolf31o2 (MIT); verbatim comment not stored. Source: https://github.com/Salvionied/apollo/pull/402#discussion_r4413621878 at apollo.go:1827. Merged near-duplicate pattern: Generalized pattern from public PR review comment by wolf31o2 (MIT); verbatim comment not stored. Source: https://github.com/Salvionied/apollo/pull/399#discussion_r4407472326 at blueprint/codec.go:333.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

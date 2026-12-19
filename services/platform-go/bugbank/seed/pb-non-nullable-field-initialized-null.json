@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-non-nullable-field-initialized-null",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "non-nullable-field-initialized-null",
+  "category": "api-contract",
+  "trigger": "A class field typed as a non-nullable object is initialized to null under strictNullChecks",
+  "guard_missing": "Union type | null is missing from the field type annotation",
+  "root_cause": "Field typed as non-nullable NodeJS.Timeout is initialized to null, failing strictNullChecks compilation.",
+  "example": "private timer: NodeJS.Timeout = null; fails TypeScript compilation when strictNullChecks is enabled",
+  "fix_example": "private timer: NodeJS.Timeout | null = null;",
+  "trap": "Not a bug when strictNullChecks is disabled or the type already includes null.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "homebridge-plugins/homebridge-gsh",
+    "pr_number": 26,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (GPL-3.0); verbatim comment not stored. Source: https://github.com/homebridge-plugins/homebridge-gsh/pull/26#discussion_r2148906745 at src/platform.ts:17.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-shlex-split-strips-windows-backslashes",
+  "bank": "production",
+  "language": "Python",
+  "class": "shlex-split-strips-windows-backslashes",
+  "category": "api-contract",
+  "trigger": "Splitting a Windows command string containing backslash paths with shlex.split in POSIX mode",
+  "guard_missing": "Checking os.name or passing posix=False when splitting Windows command strings",
+  "root_cause": "Calling shlex.split in default POSIX mode treats Windows path backslashes as escape characters and strips them.",
+  "example": "shlex.split(\"C:\\tools\\7z.exe a out.zip\") strips backslashes and produces \"C:tools7z.exe\"",
+  "fix_example": "Pass posix=False to shlex.split on Windows or branch on os.name when splitting command strings.",
+  "trap": "Not a bug on POSIX-only systems or when posix=False is passed.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "nokia-steward/moler",
+    "pr_number": 609,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by marcin-usielski (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/nokia-steward/moler/pull/609#discussion_r4181347188 at moler/util/compressed_rotating_file_handler.py:38.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

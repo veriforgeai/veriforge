@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-u32-byte-count-cast-to-i32",
+  "bank": "production",
+  "language": "Rust",
+  "class": "u32-byte-count-cast-to-i32",
+  "category": "api-contract",
+  "trigger": "A single I/O operation transfers between 2 GiB and 4 GiB of data.",
+  "guard_missing": "Missing i32::MAX length cap before casting u32 byte counts to i32.",
+  "root_cause": "Casting `u32` transfer counts above `i32::MAX` to `i32` turns 2-4 GiB transfers into negative errors.",
+  "example": "Casting a 3 GiB transfer count to i32 produces a negative value treated as an error.",
+  "fix_example": "Cap single overlapped transfer lengths and vectored totals at `i32::MAX` before submitting to IOCP.",
+  "trap": "When all callers already cap transfer lengths at i32::MAX.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "giong-run/Giong",
+    "pr_number": 174,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by thekivashyn (Apache-2.0); verbatim comment not stored. Source: https://github.com/giong-run/Giong/pull/174#discussion_r4651858823 at src/driver/iocp.rs:801.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

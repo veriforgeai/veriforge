@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-backfill-null-guard-resurrects-deleted-value",
+  "bank": "production",
+  "language": "Go",
+  "class": "backfill-null-guard-resurrects-deleted-value",
+  "category": "data-integrity",
+  "trigger": "Startup backfill runs on boot while legacy column still holds old value",
+  "guard_missing": "Backfill checks new column IS NULL without clearing legacy column or recording completion",
+  "root_cause": "Startup backfill checks new column IS NULL without clearing the legacy column, resurrecting admin-deleted values.",
+  "example": "Admin clears new column to NULL, then next boot re-runs backfill and restores legacy value",
+  "fix_example": "Clear the legacy column or record a migration marker after backfilling so it runs only once.",
+  "trap": "Not a bug if the new column is non-nullable or never cleared.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "vexgo-org/vexgo",
+    "pr_number": 93,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by FovirDev (AGPL-3.0); verbatim comment not stored. Source: https://github.com/vexgo-org/vexgo/pull/93#discussion_r4241872975 at backend/internal/database/asset.go:135.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

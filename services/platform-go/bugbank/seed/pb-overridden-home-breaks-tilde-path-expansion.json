@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-overridden-home-breaks-tilde-path-expansion",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "overridden-home-breaks-tilde-path-expansion",
+  "category": "api-contract",
+  "trigger": "Child process receives an isolated HOME directory while user arguments contain tilde paths.",
+  "guard_missing": "Expand tilde against the original home directory before spawning the child.",
+  "root_cause": "Overriding HOME for child isolation causes tilde-prefixed arguments to resolve inside private directory.",
+  "example": "Passing a tilde template path fails because child resolves it inside temp home.",
+  "fix_example": "args = args.map(arg => arg.startsWith('~/') ? path.join(realHome, arg.slice(2)) : arg);",
+  "trap": "When user-supplied paths are never expected to use tilde.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "localstack/localstack-mcp-server",
+    "pr_number": 86,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by HarshCasper (Apache-2.0); verbatim comment not stored. Source: https://github.com/localstack/localstack-mcp-server/pull/86#discussion_r4247202003 at src/lib/azure/child-env.ts:63.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-nullish-check-renders-wrapper-for-false",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "nullish-check-renders-wrapper-for-false",
+  "category": "ui-state",
+  "trigger": "A component checks a ReactNode prop with isNotNullish before rendering surrounding spacing or wrappers",
+  "guard_missing": "Exclude boolean false alongside null and undefined when checking whether a slot prop will render",
+  "root_cause": "Checking a ReactNode prop only for nullishness renders wrapper spacing when callers pass boolean false.",
+  "example": "Passing cond && <Button /> when cond is false passes false, which renders an empty spacer",
+  "fix_example": "Check both isNotNullish(prop) and prop !== false before rendering the slot wrapper or spacer.",
+  "trap": "Not a bug if the prop type forbids booleans or callers never use &&.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "swan-io/lake",
+    "pr_number": 1176,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ThomasGilb (MIT); verbatim comment not stored. Source: https://github.com/swan-io/lake/pull/1176#discussion_r4874249093 at packages/lake/src/components/Tile.tsx:207.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

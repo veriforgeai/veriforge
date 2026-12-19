@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-inconsistent-unknown-attribute-validation-by-path",
+  "bank": "production",
+  "language": "Python",
+  "class": "inconsistent-unknown-attribute-validation-by-path",
+  "category": "api-contract",
+  "trigger": "Whole-object payloads silently drop unknown attributes while path-based updates reject them.",
+  "guard_missing": "Enforce the same schema validation for unknown attributes across all update paths.",
+  "root_cause": "Whole-object updates silently drop unknown attributes while path-based updates reject them.",
+  "example": "POST and PUT drop an unknown extension field, whereas PATCH by path returns 400.",
+  "fix_example": "Enforce the same schema validation for unknown attributes across all update paths.",
+  "trap": "Whole-object ingestion intentionally ignores unknown fields per protocol specification.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "eneo-ai/eneo",
+    "pr_number": 1032,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by MangeAtOrebroKommun (AGPL-3.0); verbatim comment not stored. Source: https://github.com/eneo-ai/eneo/pull/1032#discussion_r4195086411 at backend/src/eneo/scim/domain/enterprise_user.py:229.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

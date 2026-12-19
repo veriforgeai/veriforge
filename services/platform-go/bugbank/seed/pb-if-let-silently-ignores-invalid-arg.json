@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-if-let-silently-ignores-invalid-arg",
+  "bank": "production",
+  "language": "Rust",
+  "class": "if-let-silently-ignores-invalid-arg",
+  "category": "api-contract",
+  "trigger": "Optional argument is matched with if-let, silently ignoring non-matching types.",
+  "guard_missing": "Add else branch returning an error when optional argument has wrong type.",
+  "root_cause": "Nested if-let on optional argument silently ignores non-matching types and falls back to default.",
+  "example": "if let Some(arg) = args.get(1) { if let Literal(List(v)) = arg { ... } } ignores non-list.",
+  "fix_example": "match args.get(1) { Some(Expr::Literal(List(v), _)) => ..., Some(_) => return Err(...), None => {} }",
+  "trap": "Non-matching argument forms are intentionally handled by a later fallback branch.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "maris-development/beacon",
+    "pr_number": 310,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (AGPL-3.0); verbatim comment not stored. Source: https://github.com/maris-development/beacon/pull/310#discussion_r3467523317 at beacon-file-formats/beacon-arrow-zarr/src/datafusion/table_function.rs:94.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

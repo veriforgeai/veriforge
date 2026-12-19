@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-fixed-requeue-disables-exponential-backoff",
+  "bank": "production",
+  "language": "Go",
+  "class": "fixed-requeue-disables-exponential-backoff",
+  "category": "error-handling",
+  "trigger": "Unhandled controller error returns fixed requeue result with nil error",
+  "guard_missing": "Return unhandled errors to controller runtime for exponential backoff",
+  "root_cause": "Setting `err = nil` with `RetryTransientError` suppresses exponential backoff and forces fixed-interval requeues.",
+  "example": "Returning nil error with fixed requeue replaces exponential backoff with constant polling",
+  "fix_example": "Return unhandled `err` to controller-runtime instead of `nil` so exponential backoff applies.",
+  "trap": "Not a bug if fixed-interval polling is intentionally desired.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Wind-River/cloud-platform-deployment-manager",
+    "pr_number": 580,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by wasnio (NOASSERTION); verbatim comment not stored. Source: https://github.com/Wind-River/cloud-platform-deployment-manager/pull/580#discussion_r4722403325 at internal/controller/common/common.go:426.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

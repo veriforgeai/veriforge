@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-math-rand-v1-truncates-64bit-seed",
+  "bank": "production",
+  "language": "Go",
+  "class": "math-rand-v1-truncates-64bit-seed",
+  "category": "data-integrity",
+  "trigger": "A 64-bit seed or salt is passed to Go math/rand.NewSource.",
+  "guard_missing": "Using math/rand/v2 NewPCG for full 64-bit seeds and independent stream salts.",
+  "root_cause": "Go math/rand.NewSource reduces 64-bit seeds and salts modulo 2^31-1, causing distinct seeds and salts to collide.",
+  "example": "Passing 64-bit cover and improve salts to NewSource reduces them modulo 2^31-1, causing collisions.",
+  "fix_example": "Use math/rand/v2 NewPCG(uint64(seed), salt) to preserve the full 64-bit seed and stream salt.",
+  "trap": "Not a bug when 31-bit entropy is sufficient and salt collisions are impossible.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Salvionied/apollo",
+    "pr_number": 458,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by MIxAxIM (MIT); verbatim comment not stored. Source: https://github.com/Salvionied/apollo/pull/458#discussion_r4644375582 at random_improve.go:378.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

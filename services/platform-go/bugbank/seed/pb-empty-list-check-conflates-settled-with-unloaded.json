@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-empty-list-check-conflates-settled-with-unloaded",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "empty-list-check-conflates-settled-with-unloaded",
+  "category": "ui-state",
+  "trigger": "Using heldList.length === 0 with fetching flag to distinguish initial load from refetch.",
+  "guard_missing": "Track whether query has ever settled separately from whether held list is empty.",
+  "root_cause": "Using heldList.length === 0 with lobbyClaimsSettling treats settled empty list as unsettled, flickering skeletons.",
+  "example": "Tab that settled to zero usable items flickers back to loading skeleton on every refetch.",
+  "fix_example": "Track initial settlement with dedicated boolean latch separate from whether rendered list is empty.",
+  "trap": "When an empty list is impossible after the initial load succeeds.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "geobrowser/geogenesis",
+    "pr_number": 3306,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jwalkingjew (unknown); verbatim comment not stored. Source: https://github.com/geobrowser/geogenesis/pull/3306#discussion_r4867815796 at apps/web/app/space/[id]/(space)/debates/rematches/[sessionId]/rematch-page-client.tsx:1772.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

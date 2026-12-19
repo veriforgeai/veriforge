@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-retry-reset-retains-stale-verification-field",
+  "bank": "production",
+  "language": "Go",
+  "class": "retry-reset-retains-stale-verification-field",
+  "category": "data-integrity",
+  "trigger": "Retry reset helper clears most state fields but leaves previous verification result intact.",
+  "guard_missing": "Reset the verification field when preparing a record for re-execution.",
+  "root_cause": "Retry reset helper clears other fields but leaves prior verification record, causing stale reuse.",
+  "example": "Redriven job reads prior attempt failed verification and halts without waiting.",
+  "fix_example": "Clear the verification field inside retry reset helper or overwrite it unconditionally before evaluating state.",
+  "trap": "Not a bug when previous verification result is intentionally preserved across retries.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "carlosboeing/crossrev",
+    "pr_number": 335,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by carlosboeing (MIT); verbatim comment not stored. Source: https://github.com/carlosboeing/crossrev/pull/335#discussion_r4162767274 at internal/resolve/mutate.go:195.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

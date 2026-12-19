@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-generator-validation-deferred-until-first-next",
+  "bank": "production",
+  "language": "Python",
+  "class": "generator-validation-deferred-until-first-next",
+  "category": "api-contract",
+  "trigger": "Placing argument validation inside a Python generator function containing yield.",
+  "guard_missing": "Validate arguments in synchronous wrapper function before returning generator.",
+  "root_cause": "Python generator functions defer executing their body, including validation, until first next() call.",
+  "example": "get_items(client=None) returns a generator object instead of raising TypeError immediately.",
+  "fix_example": "Validate arguments in a synchronous wrapper, then return inner generator function.",
+  "trap": "Callers always iterate generator immediately and do not expect eager validation.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "RedHatQE/openshift-python-wrapper",
+    "pr_number": 2798,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by myakove (Apache-2.0); verbatim comment not stored. Source: https://github.com/RedHatQE/openshift-python-wrapper/pull/2798#discussion_r4465593185 at ocp_resources/resource.py:1466.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

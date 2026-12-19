@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-async-iterator-discards-result-errors",
+  "bank": "production",
+  "language": "Python",
+  "class": "async-iterator-discards-result-errors",
+  "category": "error-handling",
+  "trigger": "Consumer iterates async result stream with pass, ignoring returned exception objects.",
+  "guard_missing": "Inspect yielded results for errors or validate configuration before loop.",
+  "root_cause": "Async loop discards yielded result objects wrapping validation exceptions, hiding deterministic failures.",
+  "example": "Async loop discards WorkerResult errors, hiding deterministic validation failures every cycle.",
+  "fix_example": "Validate artifact output at load time and log validation errors before returning/raising.",
+  "trap": "Stream raises exceptions directly instead of wrapping them in result objects.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "allora-network/allora-forge-builder-kit",
+    "pr_number": 43,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by clementupshot (Apache-2.0); verbatim comment not stored. Source: https://github.com/allora-network/allora-forge-builder-kit/pull/43#discussion_r4164175440 at allora_forge_builder_kit/worker_runtime.py:216.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

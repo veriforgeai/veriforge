@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-clone-empty-destination-instead-of-source",
+  "bank": "production",
+  "language": "Go",
+  "class": "clone-empty-destination-instead-of-source",
+  "category": "data-integrity",
+  "trigger": "Cloning the newly initialized destination slice instead of the populated source slice.",
+  "guard_missing": "Clone the source field rather than the empty destination field.",
+  "root_cause": "slices.Clone is called on the empty destination slice resp.Transactions instead of the populated source slice.",
+  "example": "Assigning resp.Items = slices.Clone(resp.Items) leaves the response empty instead of copying req.Items.",
+  "fix_example": "Clone the source slice: dest.Items = slices.Clone(src.Items) instead of cloning dest.Items.",
+  "trap": "Not a bug if the destination slice was already populated before cloning.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "SiaFoundation/walletd",
+    "pr_number": 288,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/SiaFoundation/walletd/pull/288#discussion_r2089621628 at api/server.go:373.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

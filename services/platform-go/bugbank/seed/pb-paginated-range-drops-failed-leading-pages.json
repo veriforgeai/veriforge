@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-paginated-range-drops-failed-leading-pages",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "paginated-range-drops-failed-leading-pages",
+  "category": "error-handling",
+  "trigger": "A paginated range fetch discards failed leading pages and resolves a partial suffix.",
+  "guard_missing": "Rejecting the entire range request when any required page fails after retries.",
+  "root_cause": "Discarding failed leading pages resolves a partial suffix, violating the full-window contract.",
+  "example": "An empty newer page succeeds after an older page fails, hiding historical chart bars.",
+  "fix_example": "Reject the entire paginated range request if any required page fails after exhausting retries.",
+  "trap": "The API contract explicitly allows best-effort partial results with gap metadata.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "podnetwork/pod-sdk",
+    "pr_number": 277,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by 0zzy-o (unknown); verbatim comment not stored. Source: https://github.com/podnetwork/pod-sdk/pull/277#discussion_r3831245480 at ts-sdk/src/sync/candles.ts:281.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

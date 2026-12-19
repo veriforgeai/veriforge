@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-item-key-trusts-payload-over-scope",
+  "bank": "production",
+  "language": "Python",
+  "class": "item-key-trusts-payload-over-scope",
+  "category": "data-integrity",
+  "trigger": "A scoped persist method accepts a target ID parameter but keys rows by payload",
+  "guard_missing": "Validating that each item's embedded scope ID matches the method's scope parameter",
+  "root_cause": "Persist method accepts an account_id scope parameter but keys rows by each item's payload accountId without validating.",
+  "example": "Passing items from another account writes rows under the wrong key while logging success",
+  "fix_example": "Validate that every item's accountId matches the method's account_id parameter before persisting the batch.",
+  "trap": "Not a bug when the method is explicitly documented as multi-tenant batching.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "elisiariocouto/leggen",
+    "pr_number": 65,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/elisiariocouto/leggen/pull/65#discussion_r3748196495 at leggen/repositories/transaction_repository.py:130.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

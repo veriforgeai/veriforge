@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-nonzero-watermark-guard-blocks-initial-retry",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "nonzero-watermark-guard-blocks-initial-retry",
+  "category": "error-handling",
+  "trigger": "Initial backfill fails, leaving served watermark at zero when periodic reconciliation runs.",
+  "guard_missing": "Allow reconciliation from zero when no successful watermark was recorded.",
+  "root_cause": "Guarding periodic reconciliation with servedUs > 0 permanently disables retries if initial backfill fails.",
+  "example": "Guarding reconciliation with if (servedUs > 0) permanently disables retries after initial failure.",
+  "fix_example": "const reconcile = () => { void walk(servedUs, undefined); }; allowing reconciliation from zero.",
+  "trap": "A separate mechanism retries the initial backfill from zero.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "podnetwork/pod-sdk",
+    "pr_number": 343,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (unknown); verbatim comment not stored. Source: https://github.com/podnetwork/pod-sdk/pull/343#discussion_r4527036140 at ts-sdk/src/sync/withdrawals.ts:74.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

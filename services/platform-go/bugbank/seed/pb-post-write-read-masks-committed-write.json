@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-post-write-read-masks-committed-write",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "post-write-read-masks-committed-write",
+  "category": "error-handling",
+  "trigger": "A follow-up read request after a committed write fails inside the same try-catch block.",
+  "guard_missing": "No separate error handling isolates the post-commit read from the write mutation.",
+  "root_cause": "Awaiting a follow-up read inside the write try-catch block reports save-failed when only the read fails.",
+  "example": "Client awaits updatePost then getPostById in one try block; a transient read failure displays save-failed.",
+  "fix_example": "Use the write response directly or isolate the follow-up read in its own try-catch block.",
+  "trap": "Not a bug if the write itself is rolled back when the follow-up read fails.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "vexgo-org/vexgo",
+    "pr_number": 21,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by atp-gh (AGPL-3.0); verbatim comment not stored. Source: https://github.com/vexgo-org/vexgo/pull/21#discussion_r3840349387 at frontend/src/pages/WritePostPage.tsx:316.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

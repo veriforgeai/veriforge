@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-reload-noop-assumes-uncached-backend",
+  "bank": "production",
+  "language": "Python",
+  "class": "reload-noop-assumes-uncached-backend",
+  "category": "data-integrity",
+  "trigger": "State reload method becomes a no-op assuming the backend reads disk every call",
+  "guard_missing": "No cache invalidation or state re-read when the backend caches instances in thread-local storage",
+  "root_cause": "Making reload_state a no-op leaves thread-local cached planner instances holding stale in-memory state after clean.",
+  "example": "After cleaning state files on disk, a no-op reload leaves the cached planner using stale state",
+  "fix_example": "Invalidate the thread-local cache or re-read state from disk when reload_state is called.",
+  "trap": "Not a bug when the backend truly reloads all state from disk per call.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "canonical/craft-parts",
+    "pr_number": 1858,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by LoweRAM (LGPL-3.0); verbatim comment not stored. Source: https://github.com/canonical/craft-parts/pull/1858#discussion_r4894107020 at craft_parts/lifecycle_manager.py:331. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (LGPL-3.0); verbatim comment not stored. Source: https://github.com/canonical/craft-parts/pull/1858#discussion_r4894048216 at craft_parts/lifecycle_manager.py:320.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-deletion-observe-runs-fallible-drift-check",
+  "bank": "production",
+  "language": "Go",
+  "class": "deletion-observe-runs-fallible-drift-check",
+  "category": "resource-lifecycle",
+  "trigger": "Controller runs external drift or schema checks during Observe on deleting resource.",
+  "guard_missing": "Early return in Observe when deletion timestamp is already set.",
+  "root_cause": "Observe runs fallible drift checks on deleted CRs, blocking Delete and stranding finalizers.",
+  "example": "Reconciler fetches remote schemas for deleted resource, failing Observe and stranding finalizer.",
+  "fix_example": "Return ResourceExists=true and ResourceUpToDate=true early when WasDeleted(cr) is true.",
+  "trap": "Not a bug when drift detection determines finalizer cleanup steps.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "SAP/crossplane-provider-btp",
+    "pr_number": 828,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Kukkerem (Apache-2.0); verbatim comment not stored. Source: https://github.com/SAP/crossplane-provider-btp/pull/828#discussion_r4494009483 at internal/controller/environment/kyma/kymaenvironment.go:202.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

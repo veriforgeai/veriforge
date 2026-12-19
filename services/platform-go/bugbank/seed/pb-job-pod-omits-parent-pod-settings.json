@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-job-pod-omits-parent-pod-settings",
+  "bank": "production",
+  "language": "Go",
+  "class": "job-pod-omits-parent-pod-settings",
+  "category": "security",
+  "trigger": "Kubernetes operator spawns a job pod in a restricted namespace",
+  "guard_missing": "Inherit parent imagePullSecrets, service account, security context, and tolerations",
+  "root_cause": "Helper job pod omits parent imagePullSecrets, service account, security context, and disables automounted tokens.",
+  "example": "Job pod without parent pod settings fails image pulls in private registries",
+  "fix_example": "Inherit imagePullSecrets, serviceAccountName, securityContext, nodeSelector, tolerations; set automountServiceAccountToken=false.",
+  "trap": "Job pod intentionally uses a separate service account and isolated security settings.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "apache/superset-kubernetes-operator",
+    "pr_number": 569,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by younsl (Apache-2.0); verbatim comment not stored. Source: https://github.com/apache/superset-kubernetes-operator/pull/569#discussion_r4890814157 at internal/controller/import_job.go:180.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

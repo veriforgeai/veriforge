@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-create-or-patch-fails-on-immutable-resource",
+  "bank": "production",
+  "language": "Go",
+  "class": "create-or-patch-fails-on-immutable-resource",
+  "category": "api-contract",
+  "trigger": "A controller uses CreateOrPatch on an immutable resource and retries after a crash.",
+  "guard_missing": "Plain Create with IsAlreadyExists handling is missing instead of CreateOrPatch.",
+  "root_cause": "Using CreateOrPatch on an immutable resource attempts a Patch on retry after crash, failing to update immutable fields.",
+  "example": "Rotating an immutable Secret with CreateOrPatch fails on retry when patching data after creation.",
+  "fix_example": "Use plain Create and treat IsAlreadyExists errors as an already-completed creation on retry.",
+  "trap": "Not a bug when the resource is mutable or never retried.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "openstack-k8s-operators/keystone-operator",
+    "pr_number": 685,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by mauricioharley (Apache-2.0); verbatim comment not stored. Source: https://github.com/openstack-k8s-operators/keystone-operator/pull/685#discussion_r3021114017 at internal/controller/keystoneapplicationcredential_controller.go:729.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

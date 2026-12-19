@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stale-mutation-error-shown-after-recovery",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "stale-mutation-error-shown-after-recovery",
+  "category": "ui-state",
+  "trigger": "Mutation error is displayed without checking whether the causing condition still holds.",
+  "guard_missing": "Gating displayed mutation error on the active state that makes action valid.",
+  "root_cause": "Falling back to cached mutation error without checking if invalid state holds displays stale errors.",
+  "example": "Failed restore error persists in UI after item becomes available through another action.",
+  "fix_example": "Gate displayed mutation errors on the active state condition that makes the action valid.",
+  "trap": "When mutation error is explicitly reset on state transition or component unmount.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "geobrowser/geogenesis",
+    "pr_number": 3311,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jwalkingjew (unknown); verbatim comment not stored. Source: https://github.com/geobrowser/geogenesis/pull/3311#discussion_r4882784587 at apps/web/core/debates/rematch-claim-end-slot.tsx:67.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

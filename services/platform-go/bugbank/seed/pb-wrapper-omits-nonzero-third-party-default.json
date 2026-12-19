@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-wrapper-omits-nonzero-third-party-default",
+  "bank": "production",
+  "language": "Python",
+  "class": "wrapper-omits-nonzero-third-party-default",
+  "category": "api-contract",
+  "trigger": "Wrapper constructs a third-party helper without forwarding a parameter with a nonzero default.",
+  "guard_missing": "Explicitly forward or expose configuration to override the library default.",
+  "root_cause": "Wrapper constructs third-party Mixup without label_smoothing, silently inheriting library's nonzero 0.1 default.",
+  "example": "Constructing timm Mixup without label_smoothing silently applies 0.1 smoothing to all training targets.",
+  "fix_example": "Expose label_smoothing on the wrapper and forward it explicitly to the third-party helper.",
+  "trap": "Not a bug when the third-party default is intentional and documented.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "NVIDIA-BioNeMo/nvSubquadratic",
+    "pr_number": 141,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by farhadrgh (Apache-2.0); verbatim comment not stored. Source: https://github.com/NVIDIA-BioNeMo/nvSubquadratic/pull/141#discussion_r4008340602 at experiments/datamodules/cifar10.py:109.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

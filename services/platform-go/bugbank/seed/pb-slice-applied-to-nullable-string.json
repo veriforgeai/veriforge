@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-slice-applied-to-nullable-string",
+  "bank": "production",
+  "language": "Python",
+  "class": "slice-applied-to-nullable-string",
+  "category": "error-handling",
+  "trigger": "Slicing a string field that can be None or null at runtime.",
+  "guard_missing": "Missing fallback to empty string before applying the slice.",
+  "root_cause": "Applying slice notation directly to a nullable string field raises TypeError when the runtime value is None.",
+  "example": "Evaluating record[\"title\"][:120] raises TypeError when title is None instead of an empty string.",
+  "fix_example": "Default the nullable field to an empty string before slicing, such as (value or '')[:120].",
+  "trap": "Not a bug if the field is guaranteed non-null by prior validation.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "protostatis/unbrowser",
+    "pr_number": 48,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by protostatis (Apache-2.0); verbatim comment not stored. Source: https://github.com/protostatis/unbrowser/pull/48#discussion_r3824253591 at python/unbrowser/smart.py:300.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

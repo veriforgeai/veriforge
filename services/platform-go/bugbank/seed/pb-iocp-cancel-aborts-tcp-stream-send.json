@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-iocp-cancel-aborts-tcp-stream-send",
+  "bank": "production",
+  "language": "Rust",
+  "class": "iocp-cancel-aborts-tcp-stream-send",
+  "category": "resource-lifecycle",
+  "trigger": "Dropping a TCP write future calls CancelIoEx on an in-flight overlapped send.",
+  "guard_missing": "Missing suppression of CancelIoEx for stream sends so the socket stays usable.",
+  "root_cause": "Calling CancelIoEx on an in-flight Windows TCP send aborts the entire connection instead of cancelling.",
+  "example": "A write timeout cancels WSASend via CancelIoEx, causing Windows to abort the TCP connection.",
+  "fix_example": "Skip CancelIoEx for stream sends and free the operation record upon completion.",
+  "trap": "When cancelling a datagram or accept operation rather than a connected TCP stream send.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "giong-run/Giong",
+    "pr_number": 174,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by thekivashyn (Apache-2.0); verbatim comment not stored. Source: https://github.com/giong-run/Giong/pull/174#discussion_r4651682392 at src/driver/iocp.rs:984.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

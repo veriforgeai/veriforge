@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-writefile-replaces-fsync-durability",
+  "bank": "production",
+  "language": "Go",
+  "class": "writefile-replaces-fsync-durability",
+  "category": "data-integrity",
+  "trigger": "Replacing an explicit file handle sync with os.WriteFile for state persistence.",
+  "guard_missing": "Sync the file handle and atomically rename before returning success to the caller.",
+  "root_cause": "os.WriteFile writes without fsync, allowing success return before state is durable on disk.",
+  "example": "Recording an index update returns before flushing to disk, leaving stale state after crash.",
+  "fix_example": "Open file, write bytes, call file.Sync(), close, and atomically rename before returning success.",
+  "trap": "When the file is ephemeral cache data that can be safely regenerated on restart.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Open-CMSIS-Pack/cpackget",
+    "pr_number": 842,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/Open-CMSIS-Pack/cpackget/pull/842#discussion_r4014205277 at cmd/installer/root.go:1898.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

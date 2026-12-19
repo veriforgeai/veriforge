@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-placeholder-replacement-collides-with-literal-token",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "placeholder-replacement-collides-with-literal-token",
+  "category": "api-contract",
+  "trigger": "Placeholder replacement scans a pattern that already contains literal placeholder tokens.",
+  "guard_missing": "Rebuild from original matched string instead of placeholder pattern.",
+  "root_cause": "Rebuilding from `pattern` mismatches `atPosition` indices when lines contain literal `[*]`, causing `undefined.length`.",
+  "example": "Line containing literal [*] shifts replacement positions and dereferences undefined.",
+  "fix_example": "Rebuild from `group[0]` via `group[0].replace(/\\[\\d+\\]/g, ...)` so positions match `atPosition`.",
+  "trap": "Not a bug if the placeholder token is guaranteed escaped or forbidden.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Urigo/accounter-fullstack",
+    "pr_number": 5559,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by gilgardosh (MIT); verbatim comment not stored. Source: https://github.com/Urigo/accounter-fullstack/pull/5559#discussion_r4879836113 at packages/modern-poalim-scraper/src/zod-schemas/two-tier.ts:104.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

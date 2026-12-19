@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unkeyed-component-replacement-retains-state",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "unkeyed-component-replacement-retains-state",
+  "category": "ui-state",
+  "trigger": "Rendering a new component instance in an unkeyed slot reuses the previous instance.",
+  "guard_missing": "Pass a unique React key prop so replacement mounts a fresh component instance.",
+  "root_cause": "Rendering a new component in an unkeyed slot reuses the previous instance and its state.",
+  "example": "Replacing a toast in an unkeyed container carries over refs, mutation state, and timers.",
+  "fix_example": "Pass a unique React key prop so replacement mounts a fresh component instance.",
+  "trap": "The component is stateless or intentionally preserves state across prop updates.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "geobrowser/geogenesis",
+    "pr_number": 3311,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jwalkingjew (unknown); verbatim comment not stored. Source: https://github.com/geobrowser/geogenesis/pull/3311#discussion_r4882675810 at apps/web/core/debates/matchmaking/hooks.ts:447.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

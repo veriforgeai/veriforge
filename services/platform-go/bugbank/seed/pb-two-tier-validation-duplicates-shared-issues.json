@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-two-tier-validation-duplicates-shared-issues",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "two-tier-validation-duplicates-shared-issues",
+  "category": "api-contract",
+  "trigger": "Two-tier validation concatenates strict and core errors when same field fails.",
+  "guard_missing": "Deduplicate core issues against strict issues before returning combined list.",
+  "root_cause": "Concatenating strict and core lists without deduplication reports identical failures twice.",
+  "example": "Field failing both strict and core schemas appears twice in returned issues.",
+  "fix_example": "Filter core lines against strict lines before concatenating into combined array.",
+  "trap": "Not a bug if callers deduplicate downstream or expect per-tier counts.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Urigo/accounter-fullstack",
+    "pr_number": 5559,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by gilgardosh (MIT); verbatim comment not stored. Source: https://github.com/Urigo/accounter-fullstack/pull/5559#discussion_r4879836078 at packages/modern-poalim-scraper/src/zod-schemas/two-tier.ts:150.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

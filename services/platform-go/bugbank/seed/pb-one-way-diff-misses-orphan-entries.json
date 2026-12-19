@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-one-way-diff-misses-orphan-entries",
+  "bank": "production",
+  "language": "Python",
+  "class": "one-way-diff-misses-orphan-entries",
+  "category": "data-integrity",
+  "trigger": "Reconciliation computes expected minus actual set difference, detecting only missing target entries.",
+  "guard_missing": "Also compute actual minus expected to detect and remove unexpected orphan entries.",
+  "root_cause": "Computing only expected minus actual detects missing entries but never detects unexpected orphan entries.",
+  "example": "Target hardware retains stale schedule slot; one-way diff never triggers cleanup.",
+  "fix_example": "if expected != actual: reconcile_target(expected)",
+  "trap": "When target is append-only or unmanaged entries are intentionally preserved.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "johanzander/bess-manager",
+    "pr_number": 568,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by johanzander (Apache-2.0); verbatim comment not stored. Source: https://github.com/johanzander/bess-manager/pull/568#discussion_r3787253573 at core/bess/growatt_min_controller.py:870.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

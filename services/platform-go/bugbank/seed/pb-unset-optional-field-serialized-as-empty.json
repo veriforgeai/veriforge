@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unset-optional-field-serialized-as-empty",
+  "bank": "production",
+  "language": "Go",
+  "class": "unset-optional-field-serialized-as-empty",
+  "category": "api-contract",
+  "trigger": "Unset optional string read via zero-value getter and serialized without omitempty.",
+  "guard_missing": "Checking field presence with GetOk or omitting empty values before serialization.",
+  "root_cause": "Reading an unset optional string via zero-value getter serializes an empty string without omitempty.",
+  "example": "Reading an unset optional string returns empty string, sending an unintended empty API value.",
+  "fix_example": "Use GetOk to include optional fields only when set, or add omitempty to JSON tags.",
+  "trap": "The API treats empty string identically to omitted or the field is required.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "onelogin/terraform-provider-onelogin",
+    "pr_number": 205,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Subterrane (MIT); verbatim comment not stored. Source: https://github.com/onelogin/terraform-provider-onelogin/pull/205#discussion_r2933823688 at onelogin/resource_onelogin_groups.go:48.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

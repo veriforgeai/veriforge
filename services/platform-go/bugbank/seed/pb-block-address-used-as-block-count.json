@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-block-address-used-as-block-count",
+  "bank": "production",
+  "language": "Go",
+  "class": "block-address-used-as-block-count",
+  "category": "data-integrity",
+  "trigger": "Multiplying starting block address field by block size as if it were block count.",
+  "guard_missing": "Compute head size from file size and block count rather than starting block address.",
+  "root_cause": "Multiplying starting block address ino.inodeData by blockSize as block count produces invalid headSize and tailSize.",
+  "example": "Multi-block inline reader multiplies inodeData by blockSize, producing negative tailSize for non-zero addresses.",
+  "fix_example": "Compute head size from block count (nblocks - 1) * blockSize; use inodeData only for offset.",
+  "trap": "When field actually stores a block count in that layout variant.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "erofs/go-erofs",
+    "pr_number": 30,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/erofs/go-erofs/pull/30#discussion_r3286068382 at erofs.go:1099. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/erofs/go-erofs/pull/30#discussion_r3108262904 at erofs.go:1092.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-destructive-prompt-omits-stdin-tty-check",
+  "bank": "production",
+  "language": "Go",
+  "class": "destructive-prompt-omits-stdin-tty-check",
+  "category": "security",
+  "trigger": "Gating a destructive confirmation prompt only on a CLI flag without checking stdin TTY.",
+  "guard_missing": "Verifying stdin is an interactive terminal and declining on EOF or read error.",
+  "root_cause": "Gating reset only on a JSON flag lets piped stdin confirm reset without a terminal.",
+  "example": "Piped input satisfies fmt.Scanln and runs git reset --hard without an interactive terminal.",
+  "fix_example": "Verify stdin is an interactive terminal before prompting and treat read errors or EOF as declined.",
+  "trap": "Non-interactive piped confirmation is explicitly supported via a dedicated yes flag.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "mgreau/zen",
+    "pr_number": 20,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by mgreau (MIT); verbatim comment not stored. Source: https://github.com/mgreau/zen/pull/20#discussion_r3953792828 at cmd/review.go:228.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

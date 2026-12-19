@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-object-view-exposes-undefined-properties",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "object-view-exposes-undefined-properties",
+  "category": "ui-state",
+  "trigger": "Passing an object literal with undefined properties to a structured viewer instead of JSON.stringify.",
+  "guard_missing": "Omit undefined keys before passing the object to the viewer.",
+  "root_cause": "Object literal unconditionally sets expectedA and expectedB to undefined, causing JsonView to render absent keys.",
+  "example": "Replacing JSON.stringify({ a: optA, b: optB }) with JsonView renders undefined keys as data.",
+  "fix_example": "Include only defined properties in the object or omit the empty reference tree.",
+  "trap": "Not a bug if the viewer component explicitly filters out undefined property values.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "TypeSafeAI/typesafe-playground",
+    "pr_number": 36,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/TypeSafeAI/typesafe-playground/pull/36#discussion_r4056767406 at components/examples.tsx:683.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-decimal-fragment-check-matches-grouped-tokens",
+  "bank": "production",
+  "language": "Rust",
+  "class": "decimal-fragment-check-matches-grouped-tokens",
+  "category": "security",
+  "trigger": "Grouped identifier with hyphens or spaces is adjacent to a decimal point and digits",
+  "guard_missing": "Restrict decimal-fragment suppression to contiguous all-digit tokens without separators",
+  "root_cause": "Decimal-fragment check inspects surrounding bytes without verifying the matched token contains only ASCII digits.",
+  "example": "Hyphenated card 4111-1111-1111-1111.12/29 is treated as a decimal number and left unmasked",
+  "fix_example": "Return false from is_decimal_number_fragment when the matched slice contains non-digit characters like hyphens.",
+  "trap": "Token contains only ASCII digits and no group separators.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "IBM/cpex-plugins",
+    "pr_number": 221,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by lucarlig (Apache-2.0); verbatim comment not stored. Source: https://github.com/IBM/cpex-plugins/pull/221#discussion_r4693228699 at plugins/rust/python-package/pii_filter/src/detector.rs:803.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

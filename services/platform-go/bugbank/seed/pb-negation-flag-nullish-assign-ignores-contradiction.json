@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-negation-flag-nullish-assign-ignores-contradiction",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "negation-flag-nullish-assign-ignores-contradiction",
+  "category": "api-contract",
+  "trigger": "CLI negation flag sets option via nullish assignment after positive flags.",
+  "guard_missing": "Reject contradictory positive and negative flags instead of ignoring negation.",
+  "root_cause": "Nullish assignment silently ignores negation when a positive flag already set the option.",
+  "example": "Passing --without mcp and --mcp leaves mcp enabled while downstream exclusion removes it.",
+  "fix_example": "Record negation flags before conflict checking so contradictory flags fail explicitly.",
+  "trap": "Precedence rules explicitly document that later positive flags override earlier exclusions.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "valbuild/val",
+    "pr_number": 1167,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/valbuild/val/pull/1167#discussion_r4775565118 at packages/create/src/index.ts:420.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-log-builder-mutates-caller-struct",
+  "bank": "production",
+  "language": "Go",
+  "class": "log-builder-mutates-caller-struct",
+  "category": "data-integrity",
+  "trigger": "A logging or formatting helper mutates fields on a caller struct passed by pointer",
+  "guard_missing": "Missing shallow/deep copy before normalizing fields for log output",
+  "root_cause": "Log entry builder mutates caller struct fields through a shared pointer, altering subsequent renderers.",
+  "example": "A telemetry formatter stamps normalization fields onto the caller struct, changing subsequent renderers",
+  "fix_example": "Shallow-copy the struct and clone nested maps inside the log builder before normalizing fields.",
+  "trap": "Not a bug when the caller explicitly passes the struct for in-place normalization.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "carlosboeing/crossrev",
+    "pr_number": 350,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by carlosboeing (MIT); verbatim comment not stored. Source: https://github.com/carlosboeing/crossrev/pull/350#discussion_r4576503090 at internal/harness/telemetry.go:98.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

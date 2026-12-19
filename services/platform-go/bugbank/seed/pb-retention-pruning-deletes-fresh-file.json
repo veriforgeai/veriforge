@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-retention-pruning-deletes-fresh-file",
+  "bank": "production",
+  "language": "Go",
+  "class": "retention-pruning-deletes-fresh-file",
+  "category": "data-integrity",
+  "trigger": "Retention loop sorts files by node-clock timestamp when an older file has a future timestamp.",
+  "guard_missing": "Newly written file is not excluded or counted as kept before pruning.",
+  "root_cause": "Sorting backups by pod clock timestamp lets clock skew rank an older file ahead of fresh.",
+  "example": "Sorting backups by filename timestamp with keepLast=1 prunes the just-written backup under clock skew.",
+  "fix_example": "Count the newly written file as kept up front and skip it during retention pruning.",
+  "trap": "Timestamps use a monotonic or centralized clock so the new file is always newest.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "apache/superset-kubernetes-operator",
+    "pr_number": 392,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by rusackas (Apache-2.0); verbatim comment not stored. Source: https://github.com/apache/superset-kubernetes-operator/pull/392#discussion_r4881146937 at internal/controller/lifecycle_backup.go:128.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

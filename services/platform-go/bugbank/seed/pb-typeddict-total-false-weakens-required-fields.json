@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-typeddict-total-false-weakens-required-fields",
+  "bank": "production",
+  "language": "Python",
+  "class": "typeddict-total-false-weakens-required-fields",
+  "category": "api-contract",
+  "trigger": "Adding total=False to an existing TypedDict to support one new optional field.",
+  "guard_missing": "Splitting required fields into a base TypedDict and optional fields into a subclass.",
+  "root_cause": "Adding total=False to a TypedDict makes all existing required fields optional for type checkers.",
+  "example": "Marking a TypedDict total=False makes all existing required keys optional for type checkers.",
+  "fix_example": "Keep required fields in a base TypedDict and add optional fields in a total=False subclass.",
+  "trap": "Not a bug when every field in the TypedDict is genuinely optional.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "dreadnode/sdk",
+    "pr_number": 196,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/dreadnode/sdk/pull/196#discussion_r2400780513 at dreadnode/tracing/span.py:335.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

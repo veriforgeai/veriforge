@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-error-check-uses-accumulated-error",
+  "bank": "production",
+  "language": "Go",
+  "class": "error-check-uses-accumulated-error",
+  "category": "error-handling",
+  "trigger": "Joining current error into accumulator before classifying checks all prior errors",
+  "guard_missing": "Inspect current iteration error directly instead of joined accumulator",
+  "root_cause": "Checking accumulated joined error instead of current error lets prior errors match later failures.",
+  "example": "errorContained(errors.Join(err, errSendMsg)) lets earlier expected error match later unrelated failures",
+  "fix_example": "Pass current iteration error errSendMsg rather than accumulated error to errorContained.",
+  "trap": "Not a bug if classification should match any error across all attempts.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "babylonlabs-io/finality-provider",
+    "pr_number": 699,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (NOASSERTION); verbatim comment not stored. Source: https://github.com/babylonlabs-io/finality-provider/pull/699#discussion_r2324549344 at bsn/cosmos/clientcontroller/consumer.go:962.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-gate-waiters-skip-breaker-recheck",
+  "bank": "production",
+  "language": "Rust",
+  "class": "gate-waiters-skip-breaker-recheck",
+  "category": "concurrency",
+  "trigger": "Concurrent requests wait on a single-flight gate while the opener fails and sets a breaker.",
+  "guard_missing": "Missing circuit-breaker recheck after passing the gate before starting a new attempt.",
+  "root_cause": "Waiters passing the single-flight gate after an opener fails do not recheck `broken_until`, each attempting 2s connects.",
+  "example": "Waiting requests each attempt their own 2s connection sequentially instead of falling back.",
+  "fix_example": "Recheck `broken_until` after `gate.passed()` or propagate the opener's error to all waiting requests.",
+  "trap": "When each waiter is intended to retry independently.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "giong-run/Giong",
+    "pr_number": 172,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by thekivashyn (Apache-2.0); verbatim comment not stored. Source: https://github.com/giong-run/Giong/pull/172#discussion_r4651633818 at giong-http/src/client/mod.rs:1521.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}
