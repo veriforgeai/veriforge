@@ -26,18 +26,25 @@ package main
 
 import (
 	"context"
+	"crypto/tls"
 	"encoding/json"
 	"fmt"
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"html"
+	"io"
 	"math"
+	"net"
+	"net/http"
 	"net/url"
 	"path"
 	"regexp"
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
+	"time"
 	"unicode"
 )
 
@@ -48,14 +55,73 @@ const structureCategory = "architecture"
 
 const maxStructureFindings = 100
 
+type structureOptions struct {
+	externalLinks   bool
+	externalChecker *externalLinkChecker
+	ctx             context.Context
+}
+
+type structureExternalCandidate struct {
+	doc  string
+	line int
+	raw  string
+	url  string
+}
+
+// structureExternalLinkFindings runs only the external link checker
+// over a complete bundle, so audit queueing never waits on the
+// network: non-waiting submissions check links after the job is
+// durably queued and append the results to the stored record.
+func structureExternalLinkFindings(files []ReviewContentItem, options structureOptions) ([]deterministicAuditFinding, []string) {
+	if !options.externalLinks {
+		return nil, nil
+	}
+	checker := &structureChecker{
+		primary:        files,
+		completeBundle: true,
+		options:        options,
+		byPath:         make(map[string]string),
+		byLocation:     make(map[string]int),
+	}
+	for _, doc := range checker.primary {
+		if !isStructureDocFile(doc.Path) || isStructureTestFile(doc.Path) {
+			continue
+		}
+		var fenceChar byte
+		fenceLen := 0
+		for idx, raw := range structureLines(doc.Content) {
+			isFence, nextChar, nextLen := structureFenceState(raw, fenceChar, fenceLen)
+			fenceChar, fenceLen = nextChar, nextLen
+			if isFence || fenceChar != 0 {
+				continue
+			}
+			line := structureDoubleCodeRe.ReplaceAllString(raw, "")
+			line = structureInlineCodeRe.ReplaceAllString(line, "")
+			for _, target := range structureLinkTargets(line) {
+				checker.collectExternalCandidate(doc, idx+1, raw, target)
+			}
+			for _, m := range structureAutolinkRe.FindAllStringSubmatch(line, -1) {
+				checker.collectExternalCandidate(doc, idx+1, raw, m[1])
+			}
+			for _, m := range structureHrefRe.FindAllStringSubmatch(line, -1) {
+				checker.collectExternalCandidate(doc, idx+1, raw, m[1])
+			}
+		}
+	}
+	checker.checkExternalLinks()
+	return checker.findings, checker.warnings
+}
+
 type structureChecker struct {
 	primary        []ReviewContentItem
 	supporting     []ReviewContentItem
 	completeBundle bool
+	options        structureOptions
 	byPath         map[string]string
 	findings       []deterministicAuditFinding
 	byLocation     map[string]int
 	warnings       []string
+	external       []structureExternalCandidate
 }
 
 // structureFindings runs the four structure checkers over a submission.
@@ -63,10 +129,15 @@ type structureChecker struct {
 // context files) can back a claim (routes, schemas, link targets) but
 // never originate one, so every finding cites a primary file line.
 func structureFindings(primary, supporting []ReviewContentItem, completeBundle bool) ([]deterministicAuditFinding, []string) {
+	return structureFindingsWithOptions(primary, supporting, completeBundle, structureOptions{})
+}
+
+func structureFindingsWithOptions(primary, supporting []ReviewContentItem, completeBundle bool, options structureOptions) ([]deterministicAuditFinding, []string) {
 	c := &structureChecker{
 		primary:        primary,
 		supporting:     supporting,
 		completeBundle: completeBundle,
+		options:        options,
 		byPath:         make(map[string]string),
 		byLocation:     make(map[string]int),
 	}
@@ -2666,6 +2737,7 @@ var (
 	structureDoubleCodeRe     = regexp.MustCompile("``[^`]*``")
 	structureMDLinkLabelRe    = regexp.MustCompile(`\[([^\]]+)\]\([^)]*\)`)
 	structureExplicitAnchorRe = regexp.MustCompile(`<a\s+[^>]*(?:name|id)\s*=\s*["']([^"']+)["']`)
+	structureAutolinkRe       = regexp.MustCompile(`<(https?://[^>\s]+)>`)
 )
 
 func structureSlugify(heading string) string {
@@ -2858,11 +2930,19 @@ func (c *structureChecker) checkAnchorsLinks() {
 			line := structureDoubleCodeRe.ReplaceAllString(raw, "")
 			line = structureInlineCodeRe.ReplaceAllString(line, "")
 			for _, target := range structureLinkTargets(line) {
+				c.collectExternalCandidate(doc, idx+1, raw, target)
 				c.checkLinkTarget(doc, idx+1, raw, target, slugsFor)
+			}
+			for _, m := range structureAutolinkRe.FindAllStringSubmatch(line, -1) {
+				c.collectExternalCandidate(doc, idx+1, raw, m[1])
+			}
+			for _, m := range structureHrefRe.FindAllStringSubmatch(line, -1) {
+				c.collectExternalCandidate(doc, idx+1, raw, m[1])
 			}
 		}
 	}
 	c.checkDashboardAnchors()
+	c.checkExternalLinks()
 }
 
 func (c *structureChecker) checkLinkTarget(doc ReviewContentItem, lineNo int, rawLine, target string, slugsFor func(string, string) map[string]bool) {
@@ -3022,6 +3102,361 @@ func (c *structureChecker) checkDashboardAnchors() {
 				}
 			}
 		}
+	}
+}
+
+// ---------------------------------------------------------------------
+// External link checking (audit opt-in only)
+//
+// External links are fetched only when the audit caller opts in (or
+// the operator enables it); the default is off and review diffs never
+// fetch. The checker is bounded (link cap, concurrency, per-request
+// and total timeouts, redirect and body caps, result cache) and
+// SSRF-hardened: http/https only, no URL credentials, default ports
+// only, DNS answers must all be public addresses, and connections
+// are pinned to the validated addresses so DNS rebinding cannot
+// redirect a fetch to a private or metadata address. Only a
+// definitive 404/410 is reported broken; 403/429/5xx, timeouts, and
+// DNS/TLS failures are inconclusive and never reported as broken.
+// ---------------------------------------------------------------------
+
+type externalLinkStatus int
+
+const (
+	externalLinkOK externalLinkStatus = iota
+	externalLinkBroken
+	externalLinkInconclusive
+)
+
+type externalLinkCacheEntry struct {
+	status  externalLinkStatus
+	code    int
+	expires time.Time
+}
+
+type externalLinkChecker struct {
+	lookup      func(ctx context.Context, host string) ([]net.IP, error)
+	dial        func(ctx context.Context, network, addr string) (net.Conn, error)
+	now         func() time.Time
+	maxLinks    int
+	concurrency int
+	perHost     int
+	timeout     time.Duration
+	ttl         time.Duration
+	mu          sync.Mutex
+	cache       map[string]externalLinkCacheEntry
+}
+
+var structureExternalChecker = newExternalLinkChecker()
+
+func newExternalLinkChecker() *externalLinkChecker {
+	checker := &externalLinkChecker{
+		now:         time.Now,
+		maxLinks:    50,
+		concurrency: 5,
+		perHost:     2,
+		timeout:     5 * time.Second,
+		ttl:         10 * time.Minute,
+		cache:       make(map[string]externalLinkCacheEntry),
+	}
+	checker.lookup = func(ctx context.Context, host string) ([]net.IP, error) {
+		return net.DefaultResolver.LookupIP(ctx, "ip", host)
+	}
+	checker.dial = checker.dialPinned
+	return checker
+}
+
+var structureBlockedCIDRs = func() []*net.IPNet {
+	var nets []*net.IPNet
+	for _, cidr := range []string{
+		"0.0.0.0/8", "10.0.0.0/8", "100.64.0.0/10", "127.0.0.0/8",
+		"169.254.0.0/16", "172.16.0.0/12", "192.0.0.0/24",
+		"192.0.2.0/24", "192.88.99.0/24", "192.168.0.0/16",
+		"198.18.0.0/15", "198.51.100.0/24", "203.0.113.0/24",
+		"224.0.0.0/4", "240.0.0.0/4",
+		"::1/128", "64:ff9b::/96", "64:ff9b:1::/48", "100::/64",
+		"2001::/32", "2001:db8::/32", "2002::/16", "fc00::/7",
+		"fe80::/10", "ff00::/8",
+	} {
+		if _, network, err := net.ParseCIDR(cidr); err == nil {
+			nets = append(nets, network)
+		}
+	}
+	return nets
+}()
+
+func structurePublicIP(ip net.IP) bool {
+	if ip == nil || !ip.IsGlobalUnicast() || ip.IsPrivate() ||
+		ip.IsLoopback() || ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() ||
+		ip.IsMulticast() || ip.IsUnspecified() {
+		return false
+	}
+	for _, network := range structureBlockedCIDRs {
+		if network.Contains(ip) {
+			return false
+		}
+	}
+	return true
+}
+
+// dialPinned resolves the host, requires every answer to be a public
+// address, and dials a validated address directly. The HTTP
+// transport still verifies TLS against the original hostname.
+func (checker *externalLinkChecker) dialPinned(ctx context.Context, network, addr string) (net.Conn, error) {
+	host, port, err := net.SplitHostPort(addr)
+	if err != nil {
+		return nil, err
+	}
+	var ips []net.IP
+	if literal := net.ParseIP(host); literal != nil {
+		ips = []net.IP{literal}
+	} else {
+		ips, err = checker.lookup(ctx, host)
+		if err != nil {
+			return nil, err
+		}
+	}
+	if len(ips) == 0 {
+		return nil, fmt.Errorf("no addresses for host")
+	}
+	for _, ip := range ips {
+		if !structurePublicIP(ip) {
+			return nil, fmt.Errorf("host resolves to a non-public address")
+		}
+	}
+	dialer := &net.Dialer{Timeout: checker.timeout}
+	var lastErr error
+	for _, ip := range ips {
+		conn, dialErr := dialer.DialContext(ctx, network, net.JoinHostPort(ip.String(), port))
+		if dialErr == nil {
+			return conn, nil
+		}
+		lastErr = dialErr
+	}
+	return nil, lastErr
+}
+
+func structureExternalURLAllowed(raw string) (*url.URL, bool) {
+	parsed, err := url.Parse(raw)
+	if err != nil || parsed.Hostname() == "" || parsed.User != nil {
+		return nil, false
+	}
+	if parsed.Scheme != "http" && parsed.Scheme != "https" {
+		return nil, false
+	}
+	if port := parsed.Port(); port != "" &&
+		!((parsed.Scheme == "http" && port == "80") || (parsed.Scheme == "https" && port == "443")) {
+		return nil, false
+	}
+	host := strings.TrimSuffix(strings.ToLower(parsed.Hostname()), ".")
+	if host == "localhost" || strings.HasSuffix(host, ".localhost") ||
+		strings.HasSuffix(host, ".local") || strings.HasSuffix(host, ".internal") ||
+		strings.HasSuffix(host, ".test") || strings.HasSuffix(host, ".invalid") ||
+		strings.HasSuffix(host, ".example") || host == "example.com" ||
+		host == "example.org" || host == "example.net" ||
+		strings.HasSuffix(host, ".example.com") || strings.HasSuffix(host, ".example.org") ||
+		strings.HasSuffix(host, ".example.net") {
+		return nil, false // illustrative or non-public name, never fetched
+	}
+	if literal := net.ParseIP(host); literal != nil && !structurePublicIP(literal) {
+		return nil, false
+	}
+	return parsed, true
+}
+
+func (c *structureChecker) collectExternalCandidate(doc ReviewContentItem, line int, raw, target string) {
+	if !c.options.externalLinks || !c.completeBundle {
+		return
+	}
+	target = html.UnescapeString(strings.TrimSpace(target))
+	if !strings.HasPrefix(target, "http://") && !strings.HasPrefix(target, "https://") {
+		return
+	}
+	if _, ok := structureExternalURLAllowed(target); !ok {
+		return
+	}
+	c.external = append(c.external, structureExternalCandidate{
+		doc: doc.Path, line: line, raw: raw, url: target})
+}
+
+func (checker *externalLinkChecker) client() *http.Client {
+	transport := &http.Transport{
+		Proxy:                  nil,
+		DialContext:            checker.dial,
+		TLSClientConfig:        &tls.Config{MinVersion: tls.VersionTLS12},
+		DisableKeepAlives:      true,
+		ResponseHeaderTimeout:  checker.timeout,
+		TLSHandshakeTimeout:    checker.timeout,
+		MaxResponseHeaderBytes: 64 << 10,
+	}
+	return &http.Client{
+		Transport: transport,
+		Timeout:   checker.timeout,
+		CheckRedirect: func(req *http.Request, via []*http.Request) error {
+			req.Header.Del("Referer")
+			if len(via) >= 5 {
+				return fmt.Errorf("too many redirects")
+			}
+			if _, ok := structureExternalURLAllowed(req.URL.String()); !ok {
+				return fmt.Errorf("redirect to a disallowed URL")
+			}
+			return nil
+		},
+	}
+}
+
+func (checker *externalLinkChecker) checkOne(ctx context.Context, raw string) (externalLinkStatus, int) {
+	checker.mu.Lock()
+	if entry, ok := checker.cache[raw]; ok && checker.now().Before(entry.expires) {
+		checker.mu.Unlock()
+		return entry.status, entry.code
+	}
+	checker.mu.Unlock()
+	status, code := checker.fetch(ctx, raw)
+	if status != externalLinkInconclusive {
+		checker.mu.Lock()
+		if len(checker.cache) >= 512 {
+			checker.cache = make(map[string]externalLinkCacheEntry)
+		}
+		checker.cache[strings.Clone(raw)] = externalLinkCacheEntry{
+			status: status, code: code, expires: checker.now().Add(checker.ttl)}
+		checker.mu.Unlock()
+	}
+	return status, code
+}
+
+func (checker *externalLinkChecker) fetch(ctx context.Context, raw string) (externalLinkStatus, int) {
+	client := checker.client()
+	do := func(method string) (int, error) {
+		reqCtx, cancel := context.WithTimeout(ctx, checker.timeout)
+		defer cancel()
+		req, err := http.NewRequestWithContext(reqCtx, method, raw, nil)
+		if err != nil {
+			return 0, err
+		}
+		req.Header.Set("User-Agent", "Veriforge structure link check")
+		if method == http.MethodGet {
+			req.Header.Set("Range", "bytes=0-0")
+		}
+		resp, err := client.Do(req)
+		if err != nil {
+			return 0, err
+		}
+		defer resp.Body.Close()
+		_, _ = io.CopyN(io.Discard, resp.Body, 64<<10)
+		return resp.StatusCode, nil
+	}
+	code, err := do(http.MethodHead)
+	if err != nil {
+		return externalLinkInconclusive, 0
+	}
+	// HEAD is unreliable on some servers; confirm definitive-looking
+	// and unsupported answers with a bounded GET before judging.
+	if code == http.StatusNotFound || code == http.StatusGone ||
+		code == http.StatusMethodNotAllowed || code == http.StatusNotImplemented {
+		getCode, getErr := do(http.MethodGet)
+		if getErr != nil {
+			return externalLinkInconclusive, 0
+		}
+		code = getCode
+	}
+	switch {
+	case code >= 200 && code < 400:
+		return externalLinkOK, code
+	case code == http.StatusNotFound || code == http.StatusGone:
+		return externalLinkBroken, code
+	default:
+		// 401/403/429/5xx and anything else prove nothing about the
+		// link target's existence.
+		return externalLinkInconclusive, code
+	}
+}
+
+func (c *structureChecker) checkExternalLinks() {
+	if !c.options.externalLinks || !c.completeBundle || len(c.external) == 0 {
+		return
+	}
+	checker := c.options.externalChecker
+	if checker == nil {
+		checker = structureExternalChecker
+	}
+	ctx := c.options.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	// Dedupe by URL, keep the first citing location.
+	seen := make(map[string]bool)
+	var candidates []structureExternalCandidate
+	for _, candidate := range c.external {
+		if seen[candidate.url] {
+			continue
+		}
+		seen[candidate.url] = true
+		candidates = append(candidates, candidate)
+	}
+	if len(candidates) > checker.maxLinks {
+		c.warnings = append(c.warnings, fmt.Sprintf(
+			"Structure check external links capped at %d; %d external link(s) not checked.",
+			checker.maxLinks, len(candidates)-checker.maxLinks))
+		candidates = candidates[:checker.maxLinks]
+	}
+	type result struct {
+		status externalLinkStatus
+		code   int
+	}
+	results := make([]result, len(candidates))
+	semaphore := make(chan struct{}, checker.concurrency)
+	hostSemaphores := make(map[string]chan struct{})
+	var hostMu sync.Mutex
+	hostSemaphore := func(host string) chan struct{} {
+		hostMu.Lock()
+		defer hostMu.Unlock()
+		if hostSemaphores[host] == nil {
+			hostSemaphores[host] = make(chan struct{}, checker.perHost)
+		}
+		return hostSemaphores[host]
+	}
+	var wg sync.WaitGroup
+	for i, candidate := range candidates {
+		wg.Add(1)
+		go func(i int, candidate structureExternalCandidate) {
+			defer wg.Done()
+			parsed, _ := url.Parse(candidate.url)
+			hostSem := hostSemaphore(parsed.Hostname())
+			select {
+			case semaphore <- struct{}{}:
+				defer func() { <-semaphore }()
+			case <-ctx.Done():
+				results[i] = result{externalLinkInconclusive, 0}
+				return
+			}
+			select {
+			case hostSem <- struct{}{}:
+				defer func() { <-hostSem }()
+			case <-ctx.Done():
+				results[i] = result{externalLinkInconclusive, 0}
+				return
+			}
+			status, code := checker.checkOne(ctx, candidate.url)
+			results[i] = result{status, code}
+		}(i, candidate)
+	}
+	wg.Wait()
+	inconclusive := 0
+	for i, candidate := range candidates {
+		switch results[i].status {
+		case externalLinkBroken:
+			c.emit("low", candidate.doc, candidate.line,
+				fmt.Sprintf("Broken external link %s returned HTTP %d", candidate.url, results[i].code),
+				candidate.raw)
+		case externalLinkInconclusive:
+			inconclusive++
+		}
+	}
+	if inconclusive > 0 {
+		c.warnings = append(c.warnings, fmt.Sprintf(
+			"Structure check external links: %d link(s) could not be verified (blocked, rate-limited, unreachable, or timed out) and were not reported as broken.",
+			inconclusive))
 	}
 }
 

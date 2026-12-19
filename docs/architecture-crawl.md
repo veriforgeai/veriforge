@@ -124,7 +124,19 @@ warning instead of reported, while unrelated missing endpoints are
 still caught. Cross-file constants, multiple router prefixes in one
 file, and fully runtime-built route strings with no literal suffix
 remain unresolved.
-External links are never fetched or checked. JSON examples are
+External links are fetched only when an audit opts in
+(`check_external_links: true`, or the operator sets
+`VERIFORGE_AUDIT_EXTERNAL_LINKS=on`; `=off` forces it off, and the
+default is off). Checking is bounded (50 links, limited concurrency,
+per-request and total timeouts, redirect and body caps, a short
+result cache) and SSRF-hardened: http/https on default ports only,
+no URL credentials, every DNS answer must be a public address, and
+connections are pinned to validated addresses. Only a definitive
+404/410 (confirmed with a bounded GET when HEAD is unreliable) is
+reported as a low-severity broken link; blocked, rate-limited,
+unreachable, or timed-out links are inconclusive warnings, never
+broken-link findings. Illustrative example/local/internal hosts are
+never fetched. JSON examples are
 validated only against `*.schema.json` contracts present in the
 submission, and only when the example clearly instances that schema.
 Measured claims need a measurement evidence pointer (eval or

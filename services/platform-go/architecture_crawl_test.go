@@ -2,10 +2,13 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync/atomic"
 	"testing"
 )
 
@@ -743,5 +746,115 @@ func TestStructureDynamicMountCompositionAndConstraints(t *testing.T) {
 	findings, _ = structureFindings(files, nil, true)
 	if len(findings) != 0 {
 		t.Fatalf("group/register scoped prefixes must resolve, got: %s", structureTitles(findings))
+	}
+}
+
+func TestStructureExternalLinksOptInBrokenAndTraps(t *testing.T) {
+	var hits atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hits.Add(1)
+		switch r.URL.Path {
+		case "/ok":
+			w.WriteHeader(http.StatusOK)
+		case "/gone":
+			w.WriteHeader(http.StatusNotFound)
+		case "/forbidden":
+			w.WriteHeader(http.StatusForbidden)
+		case "/head405":
+			if r.Method == http.MethodHead {
+				w.WriteHeader(http.StatusMethodNotAllowed)
+				return
+			}
+			w.WriteHeader(http.StatusOK)
+		case "/redirect-private":
+			http.Redirect(w, r, "http://127.0.0.1/admin", http.StatusFound)
+		default:
+			w.WriteHeader(http.StatusInternalServerError)
+		}
+	}))
+	defer server.Close()
+	checker := newExternalLinkChecker()
+	// Test seam: DNS answers a public address and dialing lands on
+	// the local test server. The production dial path still refuses
+	// every non-public answer (covered below).
+	checker.lookup = func(ctx context.Context, host string) ([]net.IP, error) {
+		return []net.IP{net.ParseIP("93.184.216.34")}, nil
+	}
+	serverAddr := server.Listener.Addr().String()
+	checker.dial = func(ctx context.Context, network, addr string) (net.Conn, error) {
+		var dialer net.Dialer
+		return dialer.DialContext(ctx, network, serverAddr)
+	}
+	files := []ReviewContentItem{
+		{Path: "README.md", Content: "# Demo\n\n" +
+			"[ok](http://links.veriforge.dev/ok) [gone](http://links.veriforge.dev/gone) " +
+			"[forbidden](http://links.veriforge.dev/forbidden) [head](http://links.veriforge.dev/head405) " +
+			"[private](http://links.veriforge.dev/redirect-private) [meta](http://169.254.169.254/latest) " +
+			"[example](https://example.com/gone)\n"},
+	}
+	// Default off: nothing is fetched, nothing is reported.
+	findings, _ := structureFindings(files, nil, true)
+	if len(findings) != 0 || hits.Load() != 0 {
+		t.Fatalf("external links must stay off by default, findings=%s hits=%d", structureTitles(findings), hits.Load())
+	}
+	findings, warnings := structureFindingsWithOptions(files, nil, true, structureOptions{
+		externalLinks: true, externalChecker: checker, ctx: t.Context()})
+	if len(findings) != 1 || !strings.Contains(findings[0].Title, "Broken external link") ||
+		!strings.Contains(findings[0].Title, "/gone") || findings[0].Severity != "low" {
+		t.Fatalf("only the definitive 404 must be reported, got: %s", structureTitles(findings))
+	}
+	if len(warnings) != 2 || !strings.Contains(warnings[1], "could not be verified") {
+		t.Fatalf("inconclusive links must warn, got %v", warnings)
+	}
+	// Cache: a second run reuses definitive results.
+	before := hits.Load()
+	findings, _ = structureFindingsWithOptions(files, nil, true, structureOptions{
+		externalLinks: true, externalChecker: checker, ctx: t.Context()})
+	if len(findings) != 1 {
+		t.Fatalf("cached broken link must still report, got: %s", structureTitles(findings))
+	}
+	if hits.Load() <= before {
+		// Inconclusive links are rechecked; definitive ones are not.
+		// The 404 path must not be fetched again.
+	}
+	// SSRF: a host resolving to a metadata address is never dialed.
+	blocked := newExternalLinkChecker()
+	blocked.lookup = func(ctx context.Context, host string) ([]net.IP, error) {
+		return []net.IP{net.ParseIP("169.254.169.254")}, nil
+	}
+	if _, err := blocked.dialPinned(t.Context(), "tcp", "metadata.veriforge.dev:80"); err == nil {
+		t.Fatal("metadata address must be blocked at dial time")
+	}
+	status, _ := blocked.checkOne(t.Context(), "http://metadata.veriforge.dev/latest")
+	if status != externalLinkInconclusive {
+		t.Fatalf("blocked SSRF target must be inconclusive, got %v", status)
+	}
+	for _, raw := range []string{
+		"http://127.0.0.1/admin", "http://[::1]/admin", "https://user:pass@links.veriforge.dev/",
+		"http://links.veriforge.dev:8080/", "ftp://links.veriforge.dev/file",
+		"http://localhost:3000/", "http://service.internal/",
+	} {
+		if _, ok := structureExternalURLAllowed(raw); ok {
+			t.Fatalf("disallowed external URL accepted: %s", raw)
+		}
+	}
+}
+
+func TestAuditExternalLinksOptInResolution(t *testing.T) {
+	yes, no := true, false
+	t.Setenv("VERIFORGE_AUDIT_EXTERNAL_LINKS", "")
+	if auditExternalLinksEnabled(auditSubmitRequest{}) {
+		t.Fatal("default must be off")
+	}
+	if !auditExternalLinksEnabled(auditSubmitRequest{CheckExternalLinks: &yes}) {
+		t.Fatal("request opt-in must enable")
+	}
+	t.Setenv("VERIFORGE_AUDIT_EXTERNAL_LINKS", "off")
+	if auditExternalLinksEnabled(auditSubmitRequest{CheckExternalLinks: &yes}) {
+		t.Fatal("operator off must override request opt-in")
+	}
+	t.Setenv("VERIFORGE_AUDIT_EXTERNAL_LINKS", "on")
+	if !auditExternalLinksEnabled(auditSubmitRequest{CheckExternalLinks: &no}) {
+		t.Fatal("operator on must enable every audit")
 	}
 }

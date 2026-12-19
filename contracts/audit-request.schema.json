@@ -66,6 +66,10 @@
       "type": "integer",
       "minimum": 1,
       "maximum": 900
+    },
+    "check_external_links": {
+      "type": "boolean",
+      "description": "Opt this audit into bounded external link checking (default off)."
     }
   }
 }
