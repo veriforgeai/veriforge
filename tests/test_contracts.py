@@ -401,7 +401,7 @@ class ContractTests(unittest.TestCase):
         )
         self.assertEqual(
             schema["properties"]["source"]["enum"],
-            ["github_app", "github_app_inferred", "cli", "mcp", "dashboard", "api", "bounty", "seed_dogfood"],
+            ["github_app", "github_app_inferred", "cli", "mcp", "dashboard", "api", "external", "seed_dogfood"],
         )
 
         valid = {

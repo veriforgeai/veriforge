@@ -9,7 +9,7 @@ import (
 func TestBuildAuditSurfaceMapWordPressCoverage(t *testing.T) {
 	wpPlugin := `<?php
 /*
- * Plugin Name: Sample Bounty Fixture
+ * Plugin Name: Sample Audit Fixture
  */
 add_action('wp_ajax_nopriv_export_data', 'sample_export_handler');
 add_action('wp_ajax_save_settings', array($this, 'sample_save_settings'));

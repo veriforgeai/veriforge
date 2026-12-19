@@ -1342,7 +1342,7 @@ func newHandlerWithOrchestratorUsersOutcomesAndRetriever(o *Orchestrator, author
 	mux.HandleFunc("GET /v1/open/bank-stats", bankStatsHandlerWithOutcomes(outcomeBank))
 	mux.HandleFunc("GET /v1/open/outcome-stats", outcomeBank.statsHandler())
 	mux.HandleFunc("POST /v1/outcomes", outcomeBank.submitHandler())
-	mux.HandleFunc("POST /v1/outcomes/bounty", outcomeBank.bountySubmitHandler())
+	mux.HandleFunc("POST /v1/outcomes/external", outcomeBank.externalSubmitHandler())
 	mux.HandleFunc("POST /v1/audits", auditSvc.submitHandler())
 	mux.HandleFunc("POST /v1/audits/dedupe", advisoryDedupe.dedupeHandler())
 	mux.HandleFunc("GET /v1/audits/{job_id}", auditSvc.statusHandler())

@@ -1,38 +1,54 @@
-# Bounty Outcome Recording & Pre-Submit Advisory Dedupe
+# External Program Outcome Recording & Pre-Submit Advisory Dedupe
 
 This document covers two read-only / metadata-only building blocks that pair
 with [Full Codebase Audit Mode](audit-mode.md) and the
 [E2B PoC Prover](poc-prover.md):
 
-1. **Bounty outcome recording hook (`POST /v1/outcomes/bounty` and `POST /v1/outcomes` with `source: "bounty"`)**
+1. **External program disposition recording (`POST /v1/outcomes/external` and `POST /v1/outcomes` with `source: "external"`)**
 2. **Read-only pre-submit advisory dedupe check (`POST /v1/audits/dedupe`)**
 
 Veriforge never submits reports to external programs, never creates accounts,
 and never stores source code in the Outcome Bank.
 
-## Bounty Outcome Recording
+## External Program Outcome Recording
 
-`POST /v1/outcomes/bounty` (authenticated; accepts personal `vf_live_` API key,
+`POST /v1/outcomes/external` (authenticated; accepts personal `vf_live_` API key,
 platform bearer token, or dashboard session cookie with CSRF; `8 KiB`
-metadata-only cap; strict `DisallowUnknownFields`) records bug-bounty
-resolutions with optional `pattern_ids` (`pb-*` / `sb-*`) or auto-enrichment
-from a completed `audit-*` job (`job_id` + `finding_id` or `finding_index`).
+metadata-only cap; strict `DisallowUnknownFields`) records external disclosure
+program dispositions with optional `pattern_ids` (`pb-*` / `sb-*`) or
+auto-enrichment from a completed `audit-*` job (`job_id` + `finding_id` or
+`finding_index`).
 
 ### Honest Mapping to Outcome Bank v1 Schema
 
-| Bounty disposition | Stored `outcome` | Effect on `acceptance_rate` |
+| External disposition | Stored `outcome` | Effect on `acceptance_rate` |
 | --- | --- | --- |
 | `resolved` | `fixed` | Positive (`decided`) |
 | `duplicate` | `ignored` | Neutral (excluded from `decided_total` so valid duplicates are not penalized as false positives) |
 | `rejected` | `rejected` | Negative (`decided`) |
 | `false_positive` | `false_positive` | Negative (`decided`) |
 
-- Stored records carry `source: "bounty"` and support `language: "PHP"` in
-  addition to all existing Veriforge languages.
+- Stored records carry `source: "external"`, response payloads echo the
+  normalized disposition in `external_disposition`, and `language: "PHP"` is
+  supported alongside all existing Veriforge languages.
 - Source code, diffs, file paths, and finding text are never persisted.
 - Public stats (`GET /v1/open/outcome-stats` and `GET /v1/open/bank-stats`)
-  expose aggregate counts only (`by_source.bounty`, `by_outcome`, `by_category`,
-  `by_language`).
+  expose aggregate counts only (`by_source.external`, `by_outcome`,
+  `by_category`, `by_language`).
+
+### Migration Note
+
+The retired external-program outcome endpoint path, source enum value, and
+disposition response field name have been removed without compatibility aliases
+(requests to removed `/v1/outcomes/*` subpaths return `404`). Clients must use:
+
+- Endpoint: `POST /v1/outcomes/external`
+- Source enum value: `"external"`
+- Response field: `external_disposition`
+
+Live Outcome Bank aggregate stats verified prior to removal (`by_source`:
+`api: 1`, `seed_dogfood: 45`) confirmed zero stored records used the retired
+source value.
 
 ## Read-Only Pre-Submit Advisory Dedupe (`POST /v1/audits/dedupe`)
 
