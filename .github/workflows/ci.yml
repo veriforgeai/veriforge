@@ -143,6 +143,8 @@ jobs:
           python -m json.tool contracts/advisory-dedupe-result.schema.json >/dev/null
       - name: Run contract fixtures
         run: python -m unittest tests.test_contracts tests.test_contract_fixtures -v
+      - name: Run architecture crawl checks
+        run: python -m unittest discover -s tests/archcrawl -v
 
   integration:
     name: Integration and QA
