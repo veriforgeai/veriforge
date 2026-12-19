@@ -59,3 +59,16 @@ CI runs the same command in the shared-contracts job.
    are exempt. Regression fixture: fixture results labeled "measured
    precision" are caught; the fixed "Fixture results" label and a
    dated benchmark audit pointing at `/eval` stay silent.
+
+5. **Outcome-inference invariants**
+   (`services/platform-go/outcome_inference_invariants_test.go`) —
+   permanent Go regression tests for inferred fixed outcomes: the
+   touched set is the previous-head to current-head comparison, not
+   the pull request's accumulated diff; truncated, partial, or
+   chunk-incomplete reviews are skipped; explicit records are never
+   overwritten by inference and explicit identity equals inference
+   identity (covered with the existing outcome tests); renamed files
+   are excluded from the compare set; a merge base that is not the
+   previous head yields no touched paths; touched paths match
+   exact-case. The completeness gate is the pure
+   `inferenceCompleteReview` helper so each guard is tested directly.
