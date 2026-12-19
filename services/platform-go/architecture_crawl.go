@@ -3482,23 +3482,342 @@ var (
 
 var structureQualifiers = []string{"optional", "when ", "if ", "may ", "might ", "provided"}
 
+// structureSchemaSource reports whether a file can carry contract
+// schemas: JSON Schema files, contract/OpenAPI JSON, and OpenAPI
+// YAML. Arbitrary JSON (package manifests, fixtures) is excluded
+// unless it is clearly schema-shaped.
+func structureSchemaSource(path string) bool {
+	lower := strings.ToLower(path)
+	base := lower
+	if idx := strings.LastIndex(lower, "/"); idx >= 0 {
+		base = lower[idx+1:]
+	}
+	switch {
+	case strings.HasSuffix(lower, ".schema.json"):
+		return true
+	case strings.HasSuffix(lower, ".json"):
+		return strings.Contains(lower, "contract") ||
+			strings.Contains(base, "openapi") || strings.Contains(base, "swagger") ||
+			strings.HasSuffix(base, "-schema.json") || strings.HasSuffix(base, "_schema.json")
+	case strings.HasSuffix(lower, ".yaml") || strings.HasSuffix(lower, ".yml"):
+		return strings.Contains(base, "openapi") || strings.Contains(base, "swagger") ||
+			strings.Contains(lower, "contract")
+	}
+	return false
+}
+
+// structureResolveLocalRef resolves a same-document JSON Pointer
+// reference ("#/components/schemas/Widget"). External references
+// are never fetched and resolve to nil.
+func structureResolveLocalRef(root any, ref string) any {
+	if !strings.HasPrefix(ref, "#/") {
+		return nil
+	}
+	current := root
+	for _, part := range strings.Split(ref[2:], "/") {
+		part = strings.ReplaceAll(strings.ReplaceAll(part, "~1", "/"), "~0", "~")
+		obj, ok := current.(map[string]any)
+		if !ok {
+			return nil
+		}
+		current, ok = obj[part]
+		if !ok {
+			return nil
+		}
+	}
+	return current
+}
+
+// structureSchemaNodeFrom builds one schema node from an object,
+// merging local $ref and allOf composition (bounded, cycle-safe).
+// Only confident shape facts are recorded: property names, simple
+// declared types, required fields, and closed-object markers.
+func structureSchemaNodeFrom(file, label string, obj map[string]any, root any, depth int, seen map[string]bool, budget *int) (structureSchemaNode, bool) {
+	node := structureSchemaNode{
+		file:     file,
+		label:    label,
+		props:    make(map[string]bool),
+		types:    make(map[string]string),
+		required: make(map[string]bool),
+		optional: make(map[string]bool),
+	}
+	if depth > 8 || *budget <= 0 {
+		return node, false
+	}
+	*budget--
+	var closedSets []map[string]bool
+	merge := func(other map[string]any, nextDepth int) {
+		sub, ok := structureSchemaNodeFrom(file, label, other, root, nextDepth, seen, budget)
+		if !ok {
+			return
+		}
+		for name := range sub.props {
+			node.props[name] = true
+		}
+		for name, typeName := range sub.types {
+			node.types[name] = typeName
+		}
+		for name := range sub.required {
+			node.required[name] = true
+		}
+		if sub.closed {
+			closedSets = append(closedSets, sub.props)
+		}
+	}
+	if ref, ok := obj["$ref"].(string); ok && !seen[ref] {
+		seen[ref] = true
+		if target, ok := structureResolveLocalRef(root, ref).(map[string]any); ok {
+			merge(target, depth+1)
+		}
+		delete(seen, ref)
+	}
+	if allOf, ok := obj["allOf"].([]any); ok {
+		for _, entry := range allOf {
+			if entryObj, ok := entry.(map[string]any); ok {
+				merge(entryObj, depth+1)
+			}
+		}
+	}
+	if propsRaw, ok := obj["properties"].(map[string]any); ok {
+		for name, propRaw := range propsRaw {
+			node.props[name] = true
+			prop, ok := propRaw.(map[string]any)
+			if !ok {
+				continue
+			}
+			if typeName, ok := prop["type"].(string); ok {
+				node.types[name] = typeName
+			} else if ref, ok := prop["$ref"].(string); ok {
+				for hops := 0; hops < 8; hops++ {
+					target, ok := structureResolveLocalRef(root, ref).(map[string]any)
+					if !ok {
+						break
+					}
+					if typeName, ok := target["type"].(string); ok {
+						node.types[name] = typeName
+						break
+					}
+					if _, hasProps := target["properties"]; hasProps {
+						node.types[name] = "object"
+						break
+					}
+					nextRef, ok := target["$ref"].(string)
+					if !ok {
+						break
+					}
+					ref = nextRef
+				}
+			}
+		}
+	}
+	if requiredRaw, ok := obj["required"].([]any); ok {
+		for _, entry := range requiredRaw {
+			if name, ok := entry.(string); ok {
+				node.required[name] = true
+			}
+		}
+	}
+	ownClosed := false
+	if additional, ok := obj["additionalProperties"].(bool); ok && !additional {
+		ownClosed = true
+	}
+	// A closed branch permits only its own declared properties;
+	// the merged node is closed only when one closed set covers
+	// every merged property.
+	if ownClosed {
+		closedSets = append(closedSets, node.props)
+	}
+	for _, set := range closedSets {
+		covers := true
+		for name := range node.props {
+			if !set[name] {
+				covers = false
+				break
+			}
+		}
+		if covers && len(set) > 0 {
+			node.closed = true
+		}
+	}
+	if len(node.props) == 0 && len(node.required) == 0 && !node.closed {
+		return node, false
+	}
+	for name := range node.props {
+		if !node.required[name] {
+			node.optional[name] = true
+		}
+	}
+	return node, true
+}
+
+// structureParseYAMLSubset parses the bounded YAML subset used by
+// OpenAPI documents: indentation maps, dash lists, plain/quoted
+// scalars, and simple flow lists. Anchors, tags, multiline block
+// scalars, and complex flow mappings are unsupported and make the
+// affected subtree unparseable rather than guessed.
+func structureParseYAMLSubset(content string) (any, bool) {
+	type yamlLine struct {
+		indent int
+		text   string
+	}
+	var lines []yamlLine
+	for _, raw := range strings.Split(content, "\n") {
+		raw = strings.TrimSuffix(raw, "\r")
+		trimmed := strings.TrimSpace(raw)
+		if trimmed == "" || strings.HasPrefix(trimmed, "#") || trimmed == "---" {
+			continue
+		}
+		indent := len(raw) - len(strings.TrimLeft(raw, " "))
+		if strings.ContainsRune(raw[:len(raw)-len(strings.TrimLeft(raw, " \t"))], '\t') {
+			return nil, false
+		}
+		lines = append(lines, yamlLine{indent, trimmed})
+	}
+	if len(lines) == 0 {
+		return nil, false
+	}
+	var scalar func(text string) any
+	scalar = func(text string) any {
+		text = strings.TrimSpace(text)
+		// Strip a trailing comment on plain scalars.
+		if !strings.HasPrefix(text, "\"") && !strings.HasPrefix(text, "'") {
+			if idx := strings.Index(text, " #"); idx >= 0 {
+				text = strings.TrimSpace(text[:idx])
+			}
+		}
+		if len(text) >= 2 && text[0] == '"' && text[len(text)-1] == '"' {
+			if unquoted, err := strconv.Unquote(text); err == nil {
+				return unquoted
+			}
+			return text[1 : len(text)-1]
+		}
+		if len(text) >= 2 && text[0] == '\'' && text[len(text)-1] == '\'' {
+			return strings.ReplaceAll(text[1:len(text)-1], "''", "'")
+		}
+		switch text {
+		case "true", "True":
+			return true
+		case "false", "False":
+			return false
+		case "null", "~", "":
+			return nil
+		}
+		if strings.HasPrefix(text, "[") && strings.HasSuffix(text, "]") {
+			inner := strings.TrimSpace(text[1 : len(text)-1])
+			if inner == "" {
+				return []any{}
+			}
+			var items []any
+			for _, part := range strings.Split(inner, ",") {
+				items = append(items, scalar(part))
+			}
+			return items
+		}
+		if number, err := strconv.ParseFloat(text, 64); err == nil {
+			return number
+		}
+		return text
+	}
+	var parse func(pos *int, indent int) any
+	parse = func(pos *int, indent int) any {
+		if *pos >= len(lines) || lines[*pos].indent < indent {
+			return nil
+		}
+		if strings.HasPrefix(lines[*pos].text, "- ") || lines[*pos].text == "-" {
+			var list []any
+			for *pos < len(lines) && lines[*pos].indent == indent &&
+				(strings.HasPrefix(lines[*pos].text, "- ") || lines[*pos].text == "-") {
+				rest := strings.TrimSpace(strings.TrimPrefix(lines[*pos].text, "-"))
+				if rest == "" {
+					(*pos)++
+					list = append(list, parse(pos, indent+1))
+					continue
+				}
+				if !strings.Contains(rest, ": ") && !strings.HasSuffix(rest, ":") {
+					(*pos)++
+					list = append(list, scalar(rest))
+					continue
+				}
+				// Inline first key of a mapping item: rewrite as a
+				// virtual line at the item content indent.
+				lines[*pos] = yamlLine{indent + 2, rest}
+				list = append(list, parse(pos, indent+2))
+			}
+			return list
+		}
+		obj := make(map[string]any)
+		for *pos < len(lines) && lines[*pos].indent == indent {
+			text := lines[*pos].text
+			key, value, found := strings.Cut(text, ":")
+			if !found {
+				(*pos)++
+				continue
+			}
+			key = strings.TrimSpace(key)
+			if unquoted, ok := scalar(key).(string); ok {
+				key = unquoted
+			}
+			value = strings.TrimSpace(value)
+			(*pos)++
+			if value == "" {
+				if *pos < len(lines) && lines[*pos].indent > indent {
+					obj[key] = parse(pos, lines[*pos].indent)
+				} else {
+					obj[key] = nil
+				}
+			} else if value == "|" || value == ">" || strings.HasPrefix(value, "&") || strings.HasPrefix(value, "*") {
+				obj[key] = nil // unsupported construct, not guessed
+				for *pos < len(lines) && lines[*pos].indent > indent {
+					(*pos)++
+				}
+			} else {
+				obj[key] = scalar(value)
+			}
+		}
+		return obj
+	}
+	pos := 0
+	root := parse(&pos, lines[0].indent)
+	return root, root != nil
+}
+
 func (c *structureChecker) collectSchemas() []structureSchemaNode {
 	var nodes []structureSchemaNode
 	all := append(append([]ReviewContentItem{}, c.primary...), c.supporting...)
 	for _, item := range all {
+		if !structureSchemaSource(item.Path) {
+			continue
+		}
 		lower := strings.ToLower(item.Path)
-		if !strings.HasSuffix(lower, ".schema.json") {
-			continue
-		}
 		var root any
-		if err := json.Unmarshal([]byte(strings.TrimPrefix(item.Content, "\ufeff")), &root); err != nil {
+		if strings.HasSuffix(lower, ".yaml") || strings.HasSuffix(lower, ".yml") {
+			parsed, ok := structureParseYAMLSubset(strings.TrimPrefix(item.Content, "\ufeff"))
+			if !ok {
+				continue
+			}
+			root = parsed
+			// YAML is only trusted as an OpenAPI/Swagger document.
+			obj, isObj := root.(map[string]any)
+			if !isObj {
+				continue
+			}
+			if _, hasOpenAPI := obj["openapi"]; !hasOpenAPI {
+				if _, hasSwagger := obj["swagger"]; !hasSwagger {
+					continue
+				}
+			}
+		} else if err := json.Unmarshal([]byte(strings.TrimPrefix(item.Content, "\ufeff")), &root); err != nil {
 			continue
 		}
-		var walk func(node any, label string)
-		walk = func(node any, label string) {
+		schemaBudget := 4096 // per-document expansion bound
+		var walk func(node any, label string, depth int)
+		walk = func(node any, label string, depth int) {
+			if depth > 24 {
+				return
+			}
 			if list, ok := node.([]any); ok {
 				for _, entry := range list {
-					walk(entry, label)
+					walk(entry, label, depth+1)
 				}
 				return
 			}
@@ -3506,39 +3825,8 @@ func (c *structureChecker) collectSchemas() []structureSchemaNode {
 			if !ok {
 				return
 			}
-			if propsRaw, ok := obj["properties"].(map[string]any); ok && len(propsRaw) > 0 {
-				nodeInfo := structureSchemaNode{
-					file:     item.Path,
-					label:    label,
-					props:    make(map[string]bool),
-					types:    make(map[string]string),
-					required: make(map[string]bool),
-					optional: make(map[string]bool),
-				}
-				if additional, ok := obj["additionalProperties"].(bool); ok && !additional {
-					nodeInfo.closed = true
-				}
-				for name, propRaw := range propsRaw {
-					nodeInfo.props[name] = true
-					if prop, ok := propRaw.(map[string]any); ok {
-						if typeName, ok := prop["type"].(string); ok {
-							nodeInfo.types[name] = typeName
-						}
-					}
-				}
-				if requiredRaw, ok := obj["required"].([]any); ok {
-					for _, entry := range requiredRaw {
-						if name, ok := entry.(string); ok {
-							nodeInfo.required[name] = true
-						}
-					}
-				}
-				for name := range nodeInfo.props {
-					if !nodeInfo.required[name] {
-						nodeInfo.optional[name] = true
-					}
-				}
-				nodes = append(nodes, nodeInfo)
+			if schemaNode, isSchema := structureSchemaNodeFrom(item.Path, label, obj, root, 0, make(map[string]bool), &schemaBudget); isSchema && len(schemaNode.props) > 0 {
+				nodes = append(nodes, schemaNode)
 			}
 			keys := make([]string, 0, len(obj))
 			for key := range obj {
@@ -3546,14 +3834,19 @@ func (c *structureChecker) collectSchemas() []structureSchemaNode {
 			}
 			sort.Strings(keys)
 			for _, key := range keys {
+				// Example payloads and enum/default values are
+				// instances, not schemas.
+				if key == "example" || key == "examples" || key == "enum" || key == "default" {
+					continue
+				}
 				childLabel := key
 				if label != "" {
 					childLabel = label + "." + key
 				}
-				walk(obj[key], childLabel)
+				walk(obj[key], childLabel, depth+1)
 			}
 		}
-		walk(root, "")
+		walk(root, "", 0)
 	}
 	return nodes
 }
