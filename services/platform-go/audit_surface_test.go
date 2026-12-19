@@ -274,3 +274,166 @@ function secure_save() {
 		t.Fatalf("expected long UTF-8 snippet to be truncated cleanly with valid UTF-8 and ellipsis, got %q", det[0].Evidence)
 	}
 }
+
+func TestBuildAuditSurfaceMapDynamicHooksAndSameFileSymbols(t *testing.T) {
+	php := `<?php
+/* Plugin Name: Dynamic Hooks Fixture */
+define('NOPRIV_PREFIX', 'wp_ajax_nopriv_');
+const ADMIN_POST_PREFIX = 'admin_post_';
+$static_slug = 'sync_now';
+$dynamic_hook = 'wp_ajax_nopriv_' . $runtime_action;
+
+add_action('wp_ajax_nopriv_' . $action, 'dyn_nopriv_handler');
+add_action("admin_post_" . $slug, 'dyn_admin_post_handler');
+add_action(sprintf('admin_post_nopriv_%s', $op), 'dyn_sprintf_handler');
+add_filter("wp_ajax_{$tab}", 'dyn_interp_handler');
+add_action(NOPRIV_PREFIX . $static_slug, 'const_concat_handler');
+add_action(ADMIN_POST_PREFIX . $unknown_slug, 'const_dynamic_handler');
+add_action($dynamic_hook, 'var_dynamic_handler');
+$static_slug = $_GET['override'];
+add_action($static_slug . '_after_reassign', 'should_not_match');
+add_action($completely_unknown . '_export', 'also_unknown');
+
+function dyn_nopriv_handler() {
+    global $wpdb;
+    $wpdb->query("DELETE FROM {$wpdb->prefix}jobs WHERE id = " . $_POST['id']);
+}
+
+function dyn_admin_post_handler() {
+    if (!current_user_can('manage_options')) {
+        wp_die('no');
+    }
+    check_admin_referer('dyn_admin');
+}
+
+function dyn_sprintf_handler() {
+    echo esc_html('ok');
+}
+
+function dyn_interp_handler() {
+    check_ajax_referer('tab_nonce');
+}
+
+function const_concat_handler() {
+    echo esc_html('ok');
+}
+
+function const_dynamic_handler() {
+    echo esc_html('ok');
+}
+
+function var_dynamic_handler() {
+    echo esc_html('ok');
+}
+`
+	surface, det := buildAuditSurfaceMap([]ReviewContentItem{
+		{Path: "dynamic.php", Content: php},
+	}, "wordpress")
+
+	if len(surface.EntryPoints) != 7 {
+		t.Fatalf("expected 7 resolved dynamic/symbol entry points (excluding unknown prefixes), got %d: %+v", len(surface.EntryPoints), surface.EntryPoints)
+	}
+
+	byHandler := make(map[string]AuditSurfaceEntry)
+	for _, ep := range surface.EntryPoints {
+		byHandler[ep.Handler] = ep
+	}
+
+	checks := []struct {
+		handler  string
+		symbol   string
+		kind     string
+		exposure string
+	}{
+		{"dyn_nopriv_handler", "wp_ajax_nopriv_{dynamic}", "wp_ajax_nopriv", AuditExposureUnauthenticated},
+		{"dyn_admin_post_handler", "admin_post_{dynamic}", "admin_post", AuditExposureAdmin},
+		{"dyn_sprintf_handler", "admin_post_nopriv_{dynamic}", "admin_post_nopriv", AuditExposureUnauthenticated},
+		{"dyn_interp_handler", "wp_ajax_{dynamic}", "wp_ajax", AuditExposureAuthenticated},
+		{"const_concat_handler", "wp_ajax_nopriv_sync_now", "wp_ajax_nopriv", AuditExposureUnauthenticated},
+		{"const_dynamic_handler", "admin_post_{dynamic}", "admin_post", AuditExposureAuthenticated},
+		{"var_dynamic_handler", "wp_ajax_nopriv_{dynamic}", "wp_ajax_nopriv", AuditExposureUnauthenticated},
+	}
+	for _, tc := range checks {
+		got, ok := byHandler[tc.handler]
+		if !ok {
+			t.Fatalf("missing entry point for handler %q (got %+v)", tc.handler, surface.EntryPoints)
+		}
+		if got.Symbol != tc.symbol || got.Kind != tc.kind || got.Exposure != tc.exposure {
+			t.Errorf("handler %q: got symbol=%q kind=%q exposure=%q; want symbol=%q kind=%q exposure=%q",
+				tc.handler, got.Symbol, got.Kind, got.Exposure, tc.symbol, tc.kind, tc.exposure)
+		}
+	}
+
+	// Verify unguarded state-changing dynamic nopriv handler produces a critical finding.
+	sawCritical := false
+	for _, f := range det {
+		if f.Severity == "critical" && f.Exposure == AuditExposureUnauthenticated {
+			sawCritical = true
+			break
+		}
+	}
+	if !sawCritical {
+		t.Fatalf("expected critical unauthenticated finding for dynamic nopriv handler, got %+v", det)
+	}
+}
+
+func TestBuildAuditSurfaceMapHeredocAndNowdocIgnoredWithExactLineNumbers(t *testing.T) {
+	lines := []string{
+		"<?php", // 1
+		"/* Plugin Name: Heredoc Nowdoc Fixture */", // 2
+		"$doc = <<<EOT", // 3
+		"add_action('wp_ajax_nopriv_fake_heredoc', 'fake_cb');",                                // 4
+		"register_rest_route('fake/v1', '/wipe', ['permission_callback' => '__return_true']);", // 5
+		"$wpdb->query(\"DELETE FROM t WHERE id = \" . $_POST['id']);",                          // 6
+		"echo $_GET['xss'];", // 7
+		"EOT;",               // 8
+		"",                   // 9
+		"echo <<<'NOWDOC'",   // 10
+		"add_action('wp_ajax_nopriv_fake_nowdoc', 'fake_nowdoc_cb');", // 11
+		"eval($_POST['code']);", // 12
+		"    NOWDOC;",           // 13 (PHP 7.3+ indented closing marker)
+		"",                      // 14
+		"add_action('wp_ajax_nopriv_' . $slug, 'real_after_heredoc');",    // 15 (exact line 15)
+		"function real_after_heredoc() {",                                 // 16
+		"    $template = <<<\"HTML\"",                                     // 17
+		"    } current_user_can('manage_options'); wp_verify_nonce('x');", // 18 (must not spoof guards or close function)
+		"    HTML;",         // 19
+		"    global $wpdb;", // 20
+		"    $wpdb->query(\"DELETE FROM x WHERE id = \" . $_POST['id']);", // 21 (exact line 21)
+		"}", // 22
+	}
+	php := strings.Join(lines, "\n")
+
+	surface, det := buildAuditSurfaceMap([]ReviewContentItem{
+		{Path: "heredoc.php", Content: php},
+	}, "wordpress")
+
+	if len(surface.EntryPoints) != 1 {
+		t.Fatalf("expected exactly 1 real entry point (ignoring heredoc/nowdoc), got %d: %+v", len(surface.EntryPoints), surface.EntryPoints)
+	}
+	ep := surface.EntryPoints[0]
+	if ep.Symbol != "wp_ajax_nopriv_{dynamic}" || ep.Handler != "real_after_heredoc" || ep.Line != 15 || ep.Exposure != AuditExposureUnauthenticated {
+		t.Fatalf("unexpected entry point after heredoc: %+v", ep)
+	}
+	if len(ep.CapabilityChecks) != 0 || len(ep.NonceChecks) != 0 {
+		t.Fatalf("heredoc inside function spoofed access-control guards: caps=%v nonces=%v", ep.CapabilityChecks, ep.NonceChecks)
+	}
+	if surface.Summary.CapabilityCheckCount != 0 || surface.Summary.NonceCheckCount != 0 {
+		t.Fatalf("heredoc produced false access-control hits: %+v", surface.Summary)
+	}
+
+	// Verify no deterministic sinks came from heredoc/nowdoc lines (lines 4..12)
+	// and that the real SQLi sink is mapped at exact line 21.
+	sawLine21 := false
+	for _, f := range det {
+		if f.Line >= 3 && f.Line <= 13 {
+			t.Fatalf("heredoc/nowdoc line %d produced false finding: %+v", f.Line, f)
+		}
+		if f.Line == 21 && strings.Contains(strings.ToLower(f.Title), "sql") {
+			sawLine21 = true
+		}
+	}
+	if !sawLine21 {
+		t.Fatalf("expected real SQLi sink after heredoc at exact line 21, got %+v", det)
+	}
+}

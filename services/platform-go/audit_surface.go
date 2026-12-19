@@ -98,7 +98,11 @@ const (
 
 var (
 	// WordPress / PHP entry points and access control patterns.
-	wpAddActionHookRe      = regexp.MustCompile(`add_action\s*\(\s*['"](wp_ajax_nopriv_|wp_ajax_|admin_post_nopriv_|admin_post_)([A-Za-z0-9_.:-]+)['"]\s*,\s*(.+)$`)
+	wpHookCallStartRe      = regexp.MustCompile(`\b(?:add_action|add_filter)\s*\(`)
+	phpDefineConstRe       = regexp.MustCompile(`\bdefine\s*\(\s*['"]([A-Za-z_][A-Za-z0-9_]*)['"]\s*,\s*(.+?)\s*\)`)
+	phpConstDeclRe         = regexp.MustCompile(`(?:^|[\s;])(?:(?:public|protected|private)\s+)?const\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+?)\s*;`)
+	phpVarAssignRe         = regexp.MustCompile(`^\s*(\$[A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+?)\s*;`)
+	phpHeredocStartRe      = regexp.MustCompile(`<<<[ \t]*(?:'([A-Za-z_][A-Za-z0-9_]*)'|"([A-Za-z_][A-Za-z0-9_]*)"|([A-Za-z_][A-Za-z0-9_]*))[ \t]*\r?$`)
 	wpRegisterRestRouteRe  = regexp.MustCompile(`register_rest_route\s*\(\s*([^,\)]+)\s*,\s*([^,\)]+)`)
 	wpAddShortcodeRe       = regexp.MustCompile(`add_shortcode\s*\(\s*['"]([A-Za-z0-9_.:-]+)['"]\s*,\s*(.+)$`)
 	wpCapabilityCheckRe    = regexp.MustCompile(`\b(current_user_can|user_can|is_super_admin)\s*\(([^)]{0,120})\)`)
@@ -308,6 +312,583 @@ func stripPHPCommentsAndStringsForBraceScan(line string, inBlockComment bool, qu
 	return bare.String(), withStr.String(), inBlockComment, quote
 }
 
+func isPHPIdentByte(b byte) bool {
+	return (b >= 'a' && b <= 'z') || (b >= 'A' && b <= 'Z') || (b >= '0' && b <= '9') || b == '_'
+}
+
+// findPHPHeredocStartInLine scans one PHP line outside quotes and comments for
+// a heredoc (<<<EOT / <<<"EOT") or nowdoc (<<<'EOT') opener at end-of-line.
+// Returns the byte index of "<<<", the closing label, updated block-comment
+// state, and whether a heredoc/nowdoc opened.
+func findPHPHeredocStartInLine(line string, inBlockComment bool, quote byte) (startIdx int, label string, nextInBlock bool, nextQuote byte, opened bool) {
+	escaped := false
+	for i := 0; i < len(line); i++ {
+		ch := line[i]
+		if inBlockComment {
+			if ch == '*' && i+1 < len(line) && line[i+1] == '/' {
+				inBlockComment = false
+				i++
+			}
+			continue
+		}
+		if quote != 0 {
+			if escaped {
+				escaped = false
+				continue
+			}
+			if ch == '\\' {
+				escaped = true
+				continue
+			}
+			if ch == quote {
+				quote = 0
+			}
+			continue
+		}
+		if ch == '/' && i+1 < len(line) && line[i+1] == '/' {
+			break
+		}
+		if ch == '#' {
+			break
+		}
+		if ch == '/' && i+1 < len(line) && line[i+1] == '*' {
+			inBlockComment = true
+			i++
+			continue
+		}
+		if ch == '\'' || ch == '"' {
+			quote = ch
+			continue
+		}
+		if ch == '<' && i+2 < len(line) && line[i+1] == '<' && line[i+2] == '<' {
+			if m := phpHeredocStartRe.FindStringSubmatch(line[i:]); m != nil {
+				lbl := m[1]
+				if lbl == "" {
+					lbl = m[2]
+				}
+				if lbl == "" {
+					lbl = m[3]
+				}
+				return i, lbl, false, 0, true
+			}
+		}
+	}
+	return -1, "", inBlockComment, quote, false
+}
+
+// matchPHPHeredocEnd checks whether line closes an active heredoc/nowdoc with
+// label (supporting PHP 7.3+ leading indentation). Returns the remainder after
+// the closing label if matched.
+func matchPHPHeredocEnd(line, label string) (rest string, closed bool) {
+	trimmedLeft := strings.TrimLeft(line, " \t")
+	if !strings.HasPrefix(trimmedLeft, label) {
+		return "", false
+	}
+	after := trimmedLeft[len(label):]
+	if after == "" {
+		return "", true
+	}
+	if isPHPIdentByte(after[0]) {
+		return "", false
+	}
+	return after, true
+}
+
+// maskPHPHeredocs returns a line-aligned copy of PHP lines with heredoc and
+// nowdoc bodies blanked out (preserving 1-based line numbers for all code
+// after the heredoc/nowdoc).
+func maskPHPHeredocs(lines []string) []string {
+	masked := make([]string, len(lines))
+	inBlock := false
+	var quote byte
+	heredocLabel := ""
+	for i, line := range lines {
+		if heredocLabel != "" {
+			if rest, closed := matchPHPHeredocEnd(line, heredocLabel); closed {
+				heredocLabel = ""
+				// Re-scan remainder after closing label in case another heredoc opens on the same line.
+				if startIdx, nextLbl, nb, nq, opened := findPHPHeredocStartInLine(rest, false, 0); opened {
+					masked[i] = rest[:startIdx] + `""`
+					heredocLabel = nextLbl
+					inBlock = false
+					quote = 0
+				} else {
+					masked[i] = rest
+					inBlock = nb
+					quote = nq
+				}
+			} else {
+				masked[i] = ""
+			}
+			continue
+		}
+		if startIdx, lbl, nb, nq, opened := findPHPHeredocStartInLine(line, inBlock, quote); opened {
+			masked[i] = line[:startIdx] + `""`
+			heredocLabel = lbl
+			inBlock = false
+			quote = 0
+			continue
+		} else {
+			masked[i] = line
+			inBlock = nb
+			quote = nq
+		}
+	}
+	return masked
+}
+
+var wpKnownHookPrefixes = []string{
+	"wp_ajax_nopriv_",
+	"wp_ajax_",
+	"admin_post_nopriv_",
+	"admin_post_",
+}
+
+// splitPHPTopLevel splits expr on sepByte only at paren/bracket depth 0 and
+// outside single/double-quoted strings.
+func splitPHPTopLevel(expr string, sepByte byte) []string {
+	var parts []string
+	depthParen := 0
+	depthBracket := 0
+	var quote byte
+	escaped := false
+	start := 0
+	for i := 0; i < len(expr); i++ {
+		ch := expr[i]
+		if quote != 0 {
+			if escaped {
+				escaped = false
+				continue
+			}
+			if ch == '\\' {
+				escaped = true
+				continue
+			}
+			if ch == quote {
+				quote = 0
+			}
+			continue
+		}
+		switch ch {
+		case '\'', '"':
+			quote = ch
+		case '(':
+			depthParen++
+		case ')':
+			if depthParen > 0 {
+				depthParen--
+			}
+		case '[':
+			depthBracket++
+		case ']':
+			if depthBracket > 0 {
+				depthBracket--
+			}
+		default:
+			if ch == sepByte && depthParen == 0 && depthBracket == 0 {
+				parts = append(parts, strings.TrimSpace(expr[start:i]))
+				start = i + 1
+			}
+		}
+	}
+	parts = append(parts, strings.TrimSpace(expr[start:]))
+	return parts
+}
+
+// extractFirstPHPCallArg splits the arguments of a call starting right after
+// '(' into (firstArg, remainingAfterFirstComma, ok).
+func extractFirstPHPCallArg(afterOpenParen string) (firstArg string, rest string, ok bool) {
+	depthParen := 0
+	depthBracket := 0
+	var quote byte
+	escaped := false
+	for i := 0; i < len(afterOpenParen); i++ {
+		ch := afterOpenParen[i]
+		if quote != 0 {
+			if escaped {
+				escaped = false
+				continue
+			}
+			if ch == '\\' {
+				escaped = true
+				continue
+			}
+			if ch == quote {
+				quote = 0
+			}
+			continue
+		}
+		switch ch {
+		case '\'', '"':
+			quote = ch
+		case '(':
+			depthParen++
+		case ')':
+			if depthParen == 0 && depthBracket == 0 {
+				return "", "", false
+			}
+			if depthParen > 0 {
+				depthParen--
+			}
+		case '[':
+			depthBracket++
+		case ']':
+			if depthBracket > 0 {
+				depthBracket--
+			}
+		case ',':
+			if depthParen == 0 && depthBracket == 0 {
+				return strings.TrimSpace(afterOpenParen[:i]), strings.TrimSpace(afterOpenParen[i+1:]), true
+			}
+		}
+	}
+	return "", "", false
+}
+
+type resolvedPHPString struct {
+	text      string
+	isDynamic bool
+	known     bool
+}
+
+func resolvePHPDoubleQuoted(inner string, vars map[string]string, consts map[string]string, depth int) resolvedPHPString {
+	var b strings.Builder
+	dynamic := false
+	for i := 0; i < len(inner); i++ {
+		ch := inner[i]
+		if ch == '\\' && i+1 < len(inner) {
+			b.WriteByte(inner[i+1])
+			i++
+			continue
+		}
+		if ch == '{' && i+1 < len(inner) && inner[i+1] == '$' {
+			end := strings.IndexByte(inner[i+1:], '}')
+			if end != -1 {
+				varExpr := inner[i+1 : i+1+end]
+				if val, ok := vars[varExpr]; ok {
+					b.WriteString(val)
+				} else {
+					b.WriteString("{dynamic}")
+					dynamic = true
+				}
+				i = i + 1 + end
+				continue
+			}
+		}
+		if ch == '$' && i+1 < len(inner) && (isPHPIdentByte(inner[i+1]) && !(inner[i+1] >= '0' && inner[i+1] <= '9')) {
+			j := i + 1
+			for j < len(inner) && isPHPIdentByte(inner[j]) {
+				j++
+			}
+			varName := inner[i:j]
+			// If immediately followed by -> or [, treat the complex access as dynamic.
+			if (j+1 < len(inner) && inner[j] == '-' && inner[j+1] == '>') || (j < len(inner) && inner[j] == '[') {
+				b.WriteString("{dynamic}")
+				dynamic = true
+				// Skip simple property/index suffix so it doesn't pollute static text.
+				for j < len(inner) && (isPHPIdentByte(inner[j]) || inner[j] == '-' || inner[j] == '>' || inner[j] == '[' || inner[j] == ']' || inner[j] == '\'' || inner[j] == '"') {
+					j++
+				}
+				i = j - 1
+				continue
+			}
+			if val, ok := vars[varName]; ok {
+				b.WriteString(val)
+			} else {
+				b.WriteString("{dynamic}")
+				dynamic = true
+			}
+			i = j - 1
+			continue
+		}
+		b.WriteByte(ch)
+	}
+	return resolvedPHPString{text: b.String(), isDynamic: dynamic, known: true}
+}
+
+var phpSprintfPlaceholderRe = regexp.MustCompile(`%%|%(?:[1-9][0-9]*\$)?[+-]?(?:0|'.)?-?[0-9]*(?:\.[0-9]+)?[bcdeEfFgGhHosuxX]`)
+
+func resolvePHPStringExpr(expr string, vars map[string]string, consts map[string]string, depth int) resolvedPHPString {
+	if depth > 6 {
+		return resolvedPHPString{isDynamic: true, known: false}
+	}
+	s := strings.TrimSpace(expr)
+	if s == "" {
+		return resolvedPHPString{known: false}
+	}
+	// Strip balanced outer parentheses.
+	for strings.HasPrefix(s, "(") && strings.HasSuffix(s, ")") && isBalancedOuterParens(s) {
+		s = strings.TrimSpace(s[1 : len(s)-1])
+	}
+
+	// Concatenation: a . b . c
+	concatParts := splitPHPTopLevel(s, '.')
+	if len(concatParts) > 1 {
+		var b strings.Builder
+		anyKnownPrefix := false
+		dynamic := false
+		for idx, part := range concatParts {
+			res := resolvePHPStringExpr(part, vars, consts, depth+1)
+			if !res.known {
+				if idx == 0 {
+					return resolvedPHPString{isDynamic: true, known: false}
+				}
+				b.WriteString("{dynamic}")
+				dynamic = true
+				continue
+			}
+			if idx == 0 {
+				anyKnownPrefix = true
+			}
+			b.WriteString(res.text)
+			if res.isDynamic {
+				dynamic = true
+			}
+		}
+		if !anyKnownPrefix {
+			return resolvedPHPString{isDynamic: true, known: false}
+		}
+		return resolvedPHPString{text: collapseDynamicMarkers(b.String()), isDynamic: dynamic, known: true}
+	}
+
+	// Single-quoted literal
+	if len(s) >= 2 && s[0] == '\'' && s[len(s)-1] == '\'' && isSingleClosedPHPString(s, '\'') {
+		raw := s[1 : len(s)-1]
+		raw = strings.ReplaceAll(raw, `\'`, `'`)
+		raw = strings.ReplaceAll(raw, `\\`, `\`)
+		return resolvedPHPString{text: raw, isDynamic: false, known: true}
+	}
+
+	// Double-quoted literal / interpolated string
+	if len(s) >= 2 && s[0] == '"' && s[len(s)-1] == '"' && isSingleClosedPHPString(s, '"') {
+		res := resolvePHPDoubleQuoted(s[1:len(s)-1], vars, consts, depth+1)
+		res.text = collapseDynamicMarkers(res.text)
+		return res
+	}
+
+	// sprintf(format, arg1, ...)
+	lower := strings.ToLower(s)
+	if strings.HasPrefix(lower, "sprintf") && strings.HasSuffix(s, ")") {
+		openIdx := strings.IndexByte(s, '(')
+		if openIdx != -1 && strings.TrimSpace(lower[:openIdx]) == "sprintf" {
+			args := splitPHPTopLevel(s[openIdx+1:len(s)-1], ',')
+			if len(args) >= 1 {
+				fmtRes := resolvePHPStringExpr(args[0], vars, consts, depth+1)
+				if !fmtRes.known {
+					return resolvedPHPString{isDynamic: true, known: false}
+				}
+				dynamic := fmtRes.isDynamic
+				argIdx := 1
+				replaced := phpSprintfPlaceholderRe.ReplaceAllStringFunc(fmtRes.text, func(tok string) string {
+					if tok == "%%" {
+						return "%"
+					}
+					useIdx := argIdx
+					if dollar := strings.IndexByte(tok, '$'); dollar > 1 {
+						var pos int
+						if _, err := fmt.Sscanf(tok[1:dollar], "%d", &pos); err == nil && pos >= 1 {
+							useIdx = pos
+						}
+					} else {
+						argIdx++
+					}
+					if useIdx < len(args) {
+						argRes := resolvePHPStringExpr(args[useIdx], vars, consts, depth+1)
+						if argRes.known && !argRes.isDynamic {
+							return argRes.text
+						}
+					}
+					dynamic = true
+					return "{dynamic}"
+				})
+				return resolvedPHPString{text: collapseDynamicMarkers(replaced), isDynamic: dynamic, known: true}
+			}
+		}
+	}
+
+	// Local variable defined earlier in the same file
+	if strings.HasPrefix(s, "$") && isValidPHPVarName(s) {
+		if val, ok := vars[s]; ok {
+			return resolvedPHPString{
+				text:      val,
+				isDynamic: strings.Contains(val, "{dynamic}"),
+				known:     true,
+			}
+		}
+		return resolvedPHPString{isDynamic: true, known: false}
+	}
+
+	// Same-file constant (MY_CONST or self::MY_CONST or ClassName::MY_CONST)
+	constKey := s
+	if idx := strings.LastIndex(s, "::"); idx != -1 {
+		constKey = s[idx+2:]
+	}
+	if isValidPHPConstName(constKey) {
+		if val, ok := consts[constKey]; ok {
+			return resolvedPHPString{
+				text:      val,
+				isDynamic: strings.Contains(val, "{dynamic}"),
+				known:     true,
+			}
+		}
+	}
+
+	return resolvedPHPString{isDynamic: true, known: false}
+}
+
+func isBalancedOuterParens(s string) bool {
+	if len(s) < 2 || s[0] != '(' || s[len(s)-1] != ')' {
+		return false
+	}
+	depth := 0
+	var quote byte
+	escaped := false
+	for i := 0; i < len(s); i++ {
+		ch := s[i]
+		if quote != 0 {
+			if escaped {
+				escaped = false
+				continue
+			}
+			if ch == '\\' {
+				escaped = true
+				continue
+			}
+			if ch == quote {
+				quote = 0
+			}
+			continue
+		}
+		if ch == '\'' || ch == '"' {
+			quote = ch
+		} else if ch == '(' {
+			depth++
+		} else if ch == ')' {
+			depth--
+			if depth == 0 && i < len(s)-1 {
+				return false
+			}
+		}
+	}
+	return depth == 0
+}
+
+func isSingleClosedPHPString(s string, q byte) bool {
+	escaped := false
+	for i := 1; i < len(s)-1; i++ {
+		ch := s[i]
+		if escaped {
+			escaped = false
+			continue
+		}
+		if ch == '\\' {
+			escaped = true
+			continue
+		}
+		if ch == q {
+			return false
+		}
+	}
+	return !escaped
+}
+
+func isValidPHPVarName(s string) bool {
+	if len(s) < 2 || s[0] != '$' {
+		return false
+	}
+	if s[1] >= '0' && s[1] <= '9' {
+		return false
+	}
+	for i := 1; i < len(s); i++ {
+		if !isPHPIdentByte(s[i]) {
+			return false
+		}
+	}
+	return true
+}
+
+func isValidPHPConstName(s string) bool {
+	if len(s) == 0 || (s[0] >= '0' && s[0] <= '9') {
+		return false
+	}
+	for i := 0; i < len(s); i++ {
+		if !isPHPIdentByte(s[i]) {
+			return false
+		}
+	}
+	return true
+}
+
+func collapseDynamicMarkers(s string) string {
+	for strings.Contains(s, "{dynamic}{dynamic}") {
+		s = strings.ReplaceAll(s, "{dynamic}{dynamic}", "{dynamic}")
+	}
+	return s
+}
+
+func matchKnownWPHookPrefix(resolved string) (prefix, suffix string, ok bool) {
+	for _, p := range wpKnownHookPrefixes {
+		if strings.HasPrefix(resolved, p) {
+			rest := resolved[len(p):]
+			if rest == "" {
+				return "", "", false
+			}
+			return p, rest, true
+		}
+	}
+	return "", "", false
+}
+
+// resolveWPHookRegistration inspects a masked PHP line for add_action(...) or
+// add_filter(...) with either a static or dynamically-constructed WordPress
+// AJAX/admin_post hook name whose prefix is statically known.
+func resolveWPHookRegistration(line string, vars, consts map[string]string) (prefix, suffix, handler string, ok bool) {
+	loc := wpHookCallStartRe.FindStringIndex(line)
+	if loc == nil {
+		return "", "", "", false
+	}
+	afterOpen := line[loc[1]:]
+	arg1, rest, hasArg := extractFirstPHPCallArg(afterOpen)
+	if !hasArg {
+		return "", "", "", false
+	}
+	res := resolvePHPStringExpr(arg1, vars, consts, 0)
+	if !res.known {
+		return "", "", "", false
+	}
+	p, suf, matched := matchKnownWPHookPrefix(res.text)
+	if !matched {
+		return "", "", "", false
+	}
+	return p, suf, extractPHPHandlerName(rest), true
+}
+
+// trackPHPSameFileSymbols updates same-file literal constant and variable maps
+// from simple define()/const/$var assignments on one masked PHP line.
+func trackPHPSameFileSymbols(line string, vars, consts map[string]string) {
+	if m := phpDefineConstRe.FindStringSubmatch(line); m != nil {
+		if res := resolvePHPStringExpr(m[2], vars, consts, 0); res.known && res.text != "" {
+			consts[m[1]] = res.text
+		}
+		return
+	}
+	if m := phpConstDeclRe.FindStringSubmatch(line); m != nil {
+		if res := resolvePHPStringExpr(m[2], vars, consts, 0); res.known && res.text != "" {
+			consts[m[1]] = res.text
+		}
+		return
+	}
+	if m := phpVarAssignRe.FindStringSubmatch(line); m != nil {
+		varName := m[1]
+		if res := resolvePHPStringExpr(m[2], vars, consts, 0); res.known && res.text != "" {
+			vars[varName] = res.text
+		} else {
+			// Clear stale literal value when variable is reassigned dynamically.
+			delete(vars, varName)
+		}
+	}
+}
+
 func indexPHPFunctions(files []ReviewContentItem) map[string][]phpFunctionInfo {
 	index := make(map[string][]phpFunctionInfo)
 	indexedTotal := 0
@@ -319,9 +900,14 @@ func indexPHPFunctions(files []ReviewContentItem) map[string][]phpFunctionInfo {
 		if ext != ".php" && ext != ".phtml" && ext != ".inc" {
 			continue
 		}
-		lines := strings.Split(f.Content, "\n")
+		lines := maskPHPHeredocs(strings.Split(f.Content, "\n"))
+		outerBlock := false
+		var outerQuote byte
 		for i := 0; i < len(lines) && indexedTotal < maxIndexedPHPFunctions; i++ {
-			m := phpFunctionDefRe.FindStringSubmatch(lines[i])
+			_, outerActive, nextOuterBlock, nextOuterQuote := stripPHPCommentsAndStringsForBraceScan(lines[i], outerBlock, outerQuote)
+			outerBlock = nextOuterBlock
+			outerQuote = nextOuterQuote
+			m := phpFunctionDefRe.FindStringSubmatch(outerActive)
 			if m == nil {
 				continue
 			}
@@ -660,29 +1246,36 @@ func buildAuditSurfaceMap(files []ReviewContentItem, requestedEcosystem string) 
 
 		switch eco {
 		case "wordpress", "php":
+			maskedLines := maskPHPHeredocs(lines)
+			vars := make(map[string]string)
+			consts := make(map[string]string)
+			inBlock := false
+			var quote byte
 			for i, line := range lines {
 				lineNo := i + 1
-				trimmed := strings.TrimSpace(line)
-				if trimmed == "" || strings.HasPrefix(trimmed, "//") || strings.HasPrefix(trimmed, "*") || strings.HasPrefix(trimmed, "#") {
+				_, activeCode, nextBlock, nextQuote := stripPHPCommentsAndStringsForBraceScan(maskedLines[i], inBlock, quote)
+				inBlock = nextBlock
+				quote = nextQuote
+				trimmed := strings.TrimSpace(activeCode)
+				if trimmed == "" {
 					continue
 				}
 
+				trackPHPSameFileSymbols(activeCode, vars, consts)
+
 				// Access control checks.
-				if m := wpCapabilityCheckRe.FindString(line); m != "" {
+				if m := wpCapabilityCheckRe.FindString(activeCode); m != "" {
 					addCap(f.Path, lineNo, m)
 				}
-				if m := wpNonceCheckRe.FindString(line); m != "" {
+				if m := wpNonceCheckRe.FindString(activeCode); m != "" {
 					addNonce(f.Path, lineNo, m)
 				}
-				if m := wpAuthFlowRe.FindString(line); m != "" {
-					addGuard("wp_auth_flow", f.Path, lineNo, trimmed)
+				if m := wpAuthFlowRe.FindString(activeCode); m != "" {
+					addGuard("wp_auth_flow", f.Path, lineNo, strings.TrimSpace(line))
 				}
 
-				// wp_ajax_ / wp_ajax_nopriv_ / admin_post_ / admin_post_nopriv_
-				if m := wpAddActionHookRe.FindStringSubmatch(line); m != nil {
-					prefix := m[1]
-					action := m[2]
-					handler := extractPHPHandlerName(m[3])
+				// wp_ajax_ / wp_ajax_nopriv_ / admin_post_ / admin_post_nopriv_ (static and statically-prefix-known dynamic hooks)
+				if prefix, action, handler, ok := resolveWPHookRegistration(activeCode, vars, consts); ok {
 					kind := strings.TrimSuffix(prefix, "_")
 					exposure := AuditExposureAuthenticated
 					if strings.HasSuffix(kind, "nopriv") {
@@ -755,11 +1348,11 @@ func buildAuditSurfaceMap(files []ReviewContentItem, requestedEcosystem string) 
 				}
 
 				// register_rest_route
-				if m := wpRegisterRestRouteRe.FindStringSubmatch(line); m != nil {
+				if m := wpRegisterRestRouteRe.FindStringSubmatch(activeCode); m != nil {
 					ns := cleanQuotedArg(m[1])
 					route := cleanQuotedArg(m[2])
 					symbol := strings.TrimRight(ns, "/") + "/" + strings.TrimLeft(route, "/")
-					block := extractBalancedCallBlock(lines, i, 45)
+					block := extractBalancedCallBlock(maskedLines, i, 45)
 					handler := ""
 					if cb := wpRestCallbackRe.FindStringSubmatch(block); cb != nil {
 						handler = extractPHPHandlerName(cb[1])
@@ -836,7 +1429,7 @@ func buildAuditSurfaceMap(files []ReviewContentItem, requestedEcosystem string) 
 				}
 
 				// add_shortcode
-				if m := wpAddShortcodeRe.FindStringSubmatch(line); m != nil {
+				if m := wpAddShortcodeRe.FindStringSubmatch(activeCode); m != nil {
 					tag := m[1]
 					handler := extractPHPHandlerName(m[2])
 					var capChecks, nonceChecks []string
@@ -1048,15 +1641,20 @@ func buildAuditSurfaceMap(files []ReviewContentItem, requestedEcosystem string) 
 			exp = AuditExposureUnknown
 		}
 		lines := strings.Split(f.Content, "\n")
+		maskedLines := maskPHPHeredocs(lines)
+		inBlock := false
+		var quote byte
 		for i, line := range lines {
 			lineNo := i + 1
-			trimmed := strings.TrimSpace(line)
-			if trimmed == "" || strings.HasPrefix(trimmed, "//") || strings.HasPrefix(trimmed, "*") || strings.HasPrefix(trimmed, "#") {
+			_, activeCode, nextBlock, nextQuote := stripPHPCommentsAndStringsForBraceScan(maskedLines[i], inBlock, quote)
+			inBlock = nextBlock
+			quote = nextQuote
+			if strings.TrimSpace(activeCode) == "" {
 				continue
 			}
 			// 1. Direct $wpdb query with interpolated variable/superglobal and no $wpdb->prepare
-			if phpWpdbSQLSinkRe.MatchString(line) && !phpWpdbPrepareRe.MatchString(line) && phpVarInterpRe.MatchString(line) {
-				if phpSuperglobalRe.MatchString(line) || (strings.Contains(line, "\"") && strings.Contains(line, "$")) || (strings.Contains(line, ".") && strings.Contains(line, "$")) {
+			if phpWpdbSQLSinkRe.MatchString(activeCode) && !phpWpdbPrepareRe.MatchString(activeCode) && phpVarInterpRe.MatchString(activeCode) {
+				if phpSuperglobalRe.MatchString(activeCode) || (strings.Contains(activeCode, "\"") && strings.Contains(activeCode, "$")) || (strings.Contains(activeCode, ".") && strings.Contains(activeCode, "$")) {
 					addDet(deterministicAuditFinding{
 						Severity: "critical",
 						File:     f.Path,
@@ -1069,7 +1667,7 @@ func buildAuditSurfaceMap(files []ReviewContentItem, requestedEcosystem string) 
 				}
 			}
 			// 2. Command execution with user superglobal and no shell escaping
-			if phpExecSinkRe.MatchString(line) && phpSuperglobalRe.MatchString(line) && !phpShellEscapeRe.MatchString(line) {
+			if phpExecSinkRe.MatchString(activeCode) && phpSuperglobalRe.MatchString(activeCode) && !phpShellEscapeRe.MatchString(activeCode) {
 				addDet(deterministicAuditFinding{
 					Severity: "critical",
 					File:     f.Path,
@@ -1081,7 +1679,7 @@ func buildAuditSurfaceMap(files []ReviewContentItem, requestedEcosystem string) 
 				})
 			}
 			// 3. Unsafe PHP unserialize on request input without allowed_classes => false
-			if phpUnserializeSinkRe.MatchString(line) && phpSuperglobalRe.MatchString(line) && !phpAllowedClassesRe.MatchString(line) {
+			if phpUnserializeSinkRe.MatchString(activeCode) && phpSuperglobalRe.MatchString(activeCode) && !phpAllowedClassesRe.MatchString(activeCode) {
 				addDet(deterministicAuditFinding{
 					Severity: "critical",
 					File:     f.Path,
@@ -1093,7 +1691,7 @@ func buildAuditSurfaceMap(files []ReviewContentItem, requestedEcosystem string) 
 				})
 			}
 			// 4. eval() on request input
-			if phpEvalSinkRe.MatchString(line) && phpSuperglobalRe.MatchString(line) {
+			if phpEvalSinkRe.MatchString(activeCode) && phpSuperglobalRe.MatchString(activeCode) {
 				addDet(deterministicAuditFinding{
 					Severity: "critical",
 					File:     f.Path,
@@ -1105,7 +1703,7 @@ func buildAuditSurfaceMap(files []ReviewContentItem, requestedEcosystem string) 
 				})
 			}
 			// 5. Dynamic file inclusion or file write/delete with superglobal without path containment
-			if (phpFileIncludeSinkRe.MatchString(line) || phpFileWriteSinkRe.MatchString(line)) && !phpPathSafeRe.MatchString(line) {
+			if (phpFileIncludeSinkRe.MatchString(activeCode) || phpFileWriteSinkRe.MatchString(activeCode)) && !phpPathSafeRe.MatchString(activeCode) {
 				addDet(deterministicAuditFinding{
 					Severity: "high",
 					File:     f.Path,
@@ -1117,7 +1715,7 @@ func buildAuditSurfaceMap(files []ReviewContentItem, requestedEcosystem string) 
 				})
 			}
 			// 6. Direct echo/print of request superglobal without output escaping
-			if phpEchoSuperglobalRe.MatchString(line) && !phpEscapeOutputRe.MatchString(line) {
+			if phpEchoSuperglobalRe.MatchString(activeCode) && !phpEscapeOutputRe.MatchString(activeCode) {
 				addDet(deterministicAuditFinding{
 					Severity: "high",
 					File:     f.Path,
