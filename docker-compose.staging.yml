@@ -268,6 +268,7 @@ services:
       VERIFORGE_LOG_LEVEL: "INFO"
       E2B_API_KEY: "${E2B_API_KEY:-}"
       VERIFORGE_E2B_TEMPLATE: "${VERIFORGE_E2B_TEMPLATE:-}"
+      VERIFORGE_E2B_PHP_TEMPLATE: "${VERIFORGE_E2B_PHP_TEMPLATE:-veriforge-php}"
     # Broker needs outbound HTTPS egress to reach the E2B API; user code runs
     # inside E2B cloud sandboxes with allow_internet_access=False.
     networks: [egress_net]

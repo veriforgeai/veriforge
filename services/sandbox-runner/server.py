@@ -45,7 +45,8 @@ MAX_STREAMED_BYTES = 1024 * 1024  # 1 MiB combined streamed output ceiling befor
 MAX_CONCURRENT_RUNS = 2
 REQUEST_SOCKET_TIMEOUT = 60.0
 
-VALID_LANGUAGES = frozenset({"python", "node"})
+VALID_LANGUAGES = frozenset({"python", "node", "php"})
+DEFAULT_PHP_TEMPLATE = "veriforge-php"
 PATH_ALLOWED_RE = re.compile(r"^[A-Za-z0-9._/-]+$")
 
 SANDBOX_CMD_ENVS = {
@@ -213,8 +214,11 @@ def validate_entrypoint_extension(language: str, entrypoint: str) -> None:
     elif language == "node":
         if not entrypoint.endswith((".js", ".mjs")):
             raise SandboxValidationError("node entrypoint must end with .js or .mjs")
+    elif language == "php":
+        if not entrypoint.endswith(".php"):
+            raise SandboxValidationError("php entrypoint must end with .php")
     else:
-        raise SandboxValidationError("language must be python or node")
+        raise SandboxValidationError("language must be python, node, or php")
 
 
 def validate_run_request(value: Any) -> dict[str, Any]:
@@ -230,7 +234,7 @@ def validate_run_request(value: Any) -> dict[str, Any]:
 
     language = value["language"]
     if not isinstance(language, str) or language not in VALID_LANGUAGES:
-        raise SandboxValidationError("language must be 'python' or 'node'")
+        raise SandboxValidationError("language must be 'python', 'node', or 'php'")
 
     entrypoint = validate_path(value["entrypoint"], "entrypoint")
     validate_entrypoint_extension(language, entrypoint)
@@ -323,10 +327,12 @@ def _truncate_utf8(value: Any, max_bytes: int) -> tuple[str, bool]:
 
 
 def _build_run_command(language: str, entrypoint: str) -> str:
-    """Build the single fixed command string for Python or Node execution."""
+    """Build the single fixed command string for Python, Node, or PHP execution."""
     quoted_target = shlex.quote("./" + entrypoint)
     if language == "python":
         return f"python3 {quoted_target}"
+    if language == "php":
+        return f"php {quoted_target}"
     return f"node {quoted_target}"
 
 
@@ -685,7 +691,7 @@ class SandboxHandler(BaseHTTPRequestHandler):
             result = execute_sandbox_run(
                 validated,
                 api_key=api_key,
-                template=server.resolve_template(),
+                template=server.resolve_template(validated["language"]),
                 lifecycle_seconds=server.resolve_lifecycle_seconds(),
                 timeout_seconds=server.run_timeout_seconds,
                 max_output_bytes=server.max_output_bytes,
@@ -740,6 +746,7 @@ class SandboxUnixHTTPServer(socketserver.ThreadingMixIn, socketserver.UnixStream
         max_streamed_bytes: int = MAX_STREAMED_BYTES,
         api_key: str | None = None,
         template: str | None = None,
+        php_template: str | None = None,
         lifecycle_seconds: int | None = None,
         sandbox_factory: SandboxFactory | None = None,
     ) -> None:
@@ -750,6 +757,7 @@ class SandboxUnixHTTPServer(socketserver.ThreadingMixIn, socketserver.UnixStream
         self.max_streamed_bytes = max_streamed_bytes
         self.api_key = api_key
         self.template = template
+        self.php_template = php_template
         self.lifecycle_seconds = lifecycle_seconds
         self.sandbox_factory = sandbox_factory
 
@@ -770,7 +778,13 @@ class SandboxUnixHTTPServer(socketserver.ThreadingMixIn, socketserver.UnixStream
             return self.api_key.strip()
         return os.getenv("E2B_API_KEY", "").strip()
 
-    def resolve_template(self) -> str | None:
+    def resolve_template(self, language: str | None = None) -> str | None:
+        if language == "php":
+            if self.php_template is not None:
+                val = self.php_template.strip()
+                return val or DEFAULT_PHP_TEMPLATE
+            val = os.getenv("VERIFORGE_E2B_PHP_TEMPLATE", "").strip()
+            return val or DEFAULT_PHP_TEMPLATE
         if self.template is not None:
             val = self.template.strip()
             return val or None

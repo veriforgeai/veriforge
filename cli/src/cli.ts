@@ -162,7 +162,7 @@ Options:
   --job-id <id>            Completed audit job ID (audit-<24-hex>, required)
   --finding-id <id>        Finding ID (audf-<16-hex>); mutually exclusive with --finding-index
   --finding-index <n>      Zero-based finding index (0..199); mutually exclusive with --finding-id
-  --language <lang>        Optional harness language override: auto|python|node
+  --language <lang>        Optional harness language override: auto|python|node|php
   --api-key <key>          Veriforge API key (or set VERIFORGE_API_KEY)
   --json                   Print the machine-readable proof result to stdout
   --base-url <url>         Veriforge base URL (default https://veriforge.sieralabs.com, env VERIFORGE_BASE_URL; flag wins)

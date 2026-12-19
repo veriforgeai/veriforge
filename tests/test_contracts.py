@@ -587,6 +587,7 @@ class ContractTests(unittest.TestCase):
 
         jsonschema.validate({"finding_id": "audf-0123456789abcdef"}, req_schema)
         jsonschema.validate({"finding_index": 0, "language": "python"}, req_schema)
+        jsonschema.validate({"finding_index": 0, "language": "php"}, req_schema)
         for bad_req in (
             {},
             {"finding_id": "audf-0123456789abcdef", "finding_index": 0},
@@ -604,8 +605,8 @@ class ContractTests(unittest.TestCase):
             "verdict_reason": "Exploit condition reproduced inside isolated E2B sandbox with verified per-run canary",
             "sandbox": {
                 "runtime": "e2b",
-                "language": "python",
-                "entrypoint": "__veriforge_poc__.py",
+                "language": "php",
+                "entrypoint": "__veriforge_poc__.php",
                 "internet_access": False,
                 "exit_code": 0,
                 "timed_out": False,
@@ -620,9 +621,9 @@ class ContractTests(unittest.TestCase):
             },
             "poc": {
                 "generator": "deterministic_harness",
-                "execution_mode": "php_wp_e2b_harness",
-                "entrypoint": "__veriforge_poc__.py",
-                "script": "print('poc')",
+                "execution_mode": "php_e2b_direct_harness",
+                "entrypoint": "__veriforge_poc__.php",
+                "script": "<?php echo 'poc';",
                 "script_hash": "b" * 64,
             },
             "rate_limit": {

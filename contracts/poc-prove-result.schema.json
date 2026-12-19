@@ -53,7 +53,7 @@
       ],
       "properties": {
         "runtime": { "type": "string", "const": "e2b" },
-        "language": { "type": "string", "enum": ["python", "node"] },
+        "language": { "type": "string", "enum": ["python", "node", "php"] },
         "entrypoint": { "type": "string", "minLength": 1 },
         "internet_access": { "type": "boolean", "const": false },
         "exit_code": { "type": ["integer", "null"] },
@@ -84,7 +84,7 @@
         "generator": { "type": "string", "enum": ["deterministic_harness"] },
         "execution_mode": {
           "type": "string",
-          "enum": ["python_e2b_harness", "node_e2b_harness", "php_wp_e2b_harness", "generic_e2b_harness"]
+          "enum": ["python_e2b_harness", "node_e2b_harness", "php_e2b_direct_harness", "php_wp_e2b_harness", "generic_e2b_harness"]
         },
         "entrypoint": { "type": "string", "minLength": 1 },
         "script": { "type": "string" },

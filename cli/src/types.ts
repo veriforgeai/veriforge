@@ -5,7 +5,7 @@ export type ReviewMode = "review" | "security" | "qa";
 export type BugReportCategory = "missed-bug" | "false-positive" | "product-bug" | "other";
 export type FindingOutcome = "accepted" | "fixed" | "rejected" | "false_positive" | "ignored";
 export type AuditEcosystem = "auto" | "wordpress" | "php" | "go" | "typescript" | "javascript" | "python" | "rust" | "generic";
-export type ProveLanguage = "auto" | "python" | "node";
+export type ProveLanguage = "auto" | "python" | "node" | "php";
 export type AdvisoryEcosystem = "npm" | "PyPI" | "Go" | "crates.io" | "Maven" | "Packagist" | "NuGet" | "RubyGems" | "WordPress";
 
 export const AUDIT_ECOSYSTEMS: readonly AuditEcosystem[] = [
@@ -24,6 +24,7 @@ export const PROVE_LANGUAGES: readonly ProveLanguage[] = [
   "auto",
   "python",
   "node",
+  "php",
 ];
 
 export const ADVISORY_ECOSYSTEMS: readonly AdvisoryEcosystem[] = [
