@@ -47,3 +47,15 @@ CI runs the same command in the shared-contracts job.
    Regression fixture: a card anchor to a nonexistent section id and
    a markdown anchor with no matching heading are caught; valid
    anchors and duplicate-heading suffixes stay silent.
+
+4. **Claim vs evidence** (`tests/archcrawl/claim_vs_evidence.py`) —
+   public measured / precision / benchmark wording with numbers must
+   point at a real measurement artifact in the same paragraph (the
+   `/eval` page, a RESULT or eval doc, a dated snapshot, or a PR
+   reference). Planted-bug fixture results must be labeled fixture
+   and must never be dressed up as measured precision or recall.
+   Design terms such as "precision-first rules" carry no numbers and
+   are not claims; files that are themselves measurement artifacts
+   are exempt. Regression fixture: fixture results labeled "measured
+   precision" are caught; the fixed "Fixture results" label and a
+   dated benchmark audit pointing at `/eval` stay silent.

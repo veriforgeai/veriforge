@@ -578,7 +578,8 @@ python3 -m venv .venv
 VERIFORGE_INTEGRATION_TIMEOUT=120 .venv/bin/python -m unittest tests.test_contracts tests.test_contract_fixtures tests.test_integration
 
 # Architecture crawl: deterministic cross-artifact consistency checks
-# (docs vs code, example vs schema, anchors/links; see docs/architecture-crawl.md)
+# (docs vs code, example vs schema, anchors/links, claim vs evidence;
+# see docs/architecture-crawl.md)
 python3 -m unittest discover -s tests/archcrawl -v
 ```
 
