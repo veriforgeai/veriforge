@@ -563,3 +563,21 @@ func TestStructureReviewCleanTrapAndAuditExclusion(t *testing.T) {
 		t.Fatalf("review diff defect must be reported, got %+v", findings)
 	}
 }
+
+func TestStructureWrappedQualifiedProseStaysClean(t *testing.T) {
+	// Live E2E trap: the qualifier wraps onto the next line.
+	files := []ReviewContentItem{
+		{Path: "README.md", Content: "# Demo\n\nEach finding carries severity and title, plus file,\nline, and evidence when the result provides them.\n"},
+		{Path: "contracts/review-result.schema.json", Content: structureFindingSchema},
+	}
+	findings, _ := structureFindings(files, nil, true)
+	if len(findings) != 0 {
+		t.Fatalf("wrapped qualified prose must stay clean, got: %s", structureTitles(findings))
+	}
+	// Wrapped mandatory prose without a qualifier is still caught.
+	files[0].Content = "# Demo\n\nEach finding carries file,\nline, and evidence.\n"
+	findings, _ = structureFindings(files, nil, true)
+	if len(findings) != 1 {
+		t.Fatalf("wrapped mandatory prose must be caught, got: %s", structureTitles(findings))
+	}
+}
