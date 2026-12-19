@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-ec-key-parameters-oid-rejects-explicit",
+  "bank": "production",
+  "language": "Rust",
+  "class": "ec-key-parameters-oid-rejects-explicit",
+  "category": "api-contract",
+  "trigger": "Loading an EC private key with explicit domain parameters instead of named curve OID.",
+  "guard_missing": "Validate explicit EC domain parameters against expected curve when OID is absent.",
+  "root_cause": "Requiring parameters_oid() rejects valid P-256 EC keys encoded with explicit domain parameters.",
+  "example": "Calling parameters_oid() on a PKCS#8 or SEC1 P-256 key with explicit parameters errors.",
+  "fix_example": "Fall back to validating explicit EC domain parameters against expected curve when parameters_oid() is absent.",
+  "trap": "Key format policy forbids explicit domain parameters and requires named-curve OIDs.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "MemeBattle/monorepo",
+    "pr_number": 795,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Themezv (Apache-2.0); verbatim comment not stored. Source: https://github.com/MemeBattle/monorepo/pull/795#discussion_r4307873018 at apps/cas/src/oidc/keys.rs:415.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

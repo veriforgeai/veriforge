@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-in-order-gate-stalls-without-deadline",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "in-order-gate-stalls-without-deadline",
+  "category": "ui-state",
+  "trigger": "Gating downstream UI section on upstream queries settling when client lacks default timeout.",
+  "guard_missing": "Add fallback deadline so downstream sections render once their own data settles.",
+  "root_cause": "Downstream sections wait indefinitely on upstream topicsSettled && sourcesSettled when client has no default timeout.",
+  "example": "Hung upstream request keeps lower page sections hidden forever even though their data arrived.",
+  "fix_example": "Add fallback deadline timer so downstream sections render once their own data settles.",
+  "trap": "When transport client enforces bounded request timeout on all upstream queries.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "geobrowser/geogenesis",
+    "pr_number": 3304,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jwalkingjew (unknown); verbatim comment not stored. Source: https://github.com/geobrowser/geogenesis/pull/3304#discussion_r4863621568 at apps/web/core/claims/page/claim-page-sections.tsx:57.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

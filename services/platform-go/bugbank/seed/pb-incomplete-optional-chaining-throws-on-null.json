@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-incomplete-optional-chaining-throws-on-null",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "incomplete-optional-chaining-throws-on-null",
+  "category": "error-handling",
+  "trigger": "Optional chaining on an outer property is followed by an unchained method call.",
+  "guard_missing": "No null check or optional chaining on the inner property before calling its method.",
+  "root_cause": "Optional chaining on outer object stops before property method call, throwing TypeError when null.",
+  "example": "Evaluating value?.y.toFixed(2) throws a TypeError when value is null or undefined.",
+  "fix_example": "value?.y != null ? value.y.toFixed(2) : \"\"",
+  "trap": "Not a bug if value is guaranteed non-null at runtime despite the optional chain.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cloudera/CML_AMP_RAG_Studio",
+    "pr_number": 287,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/cloudera/CML_AMP_RAG_Studio/pull/287#discussion_r2257764028 at ui/src/pages/Analytics/Metrics.tsx:218.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

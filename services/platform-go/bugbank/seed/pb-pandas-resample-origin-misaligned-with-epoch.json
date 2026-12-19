@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-pandas-resample-origin-misaligned-with-epoch",
+  "bank": "production",
+  "language": "Python",
+  "class": "pandas-resample-origin-misaligned-with-epoch",
+  "category": "data-integrity",
+  "trigger": "Pandas day-aligned resample bins are reindexed onto epoch-aligned polars truncate timestamps.",
+  "guard_missing": "Set origin='epoch' on pandas resample to match epoch-aligned truncation.",
+  "root_cause": "Pandas resample defaults to start_day origin while polars aligns to epoch, producing disjoint bins.",
+  "example": "Default start_day origin produces misaligned bins that become all-null after reindexing.",
+  "fix_example": "Pass origin='epoch' to pandas resample so bins align with epoch-aligned polars bars.",
+  "trap": "Not a bug when resample interval evenly divides 24 hours.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "allora-network/allora-forge-builder-kit",
+    "pr_number": 43,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by clementupshot (Apache-2.0); verbatim comment not stored. Source: https://github.com/allora-network/allora-forge-builder-kit/pull/43#discussion_r4164175398 at allora_forge_builder_kit/workflow.py:606.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-oauth-callback-renders-success-before-exchange",
+  "bank": "production",
+  "language": "Go",
+  "class": "oauth-callback-renders-success-before-exchange",
+  "category": "error-handling",
+  "trigger": "OAuth callback receives authorization code and renders success before token exchange.",
+  "guard_missing": "Missing synchronization waiting for token exchange and credential persistence before rendering success.",
+  "root_cause": "OAuth callback renders \"signed in\" immediately upon receiving code, before dexToken exchange and persistence run.",
+  "example": "Browser shows signed in while subsequent token exchange fails in CLI.",
+  "fix_example": "Wait for token exchange outcome before rendering success, or tell user to check terminal.",
+  "trap": "When the page copy explicitly tells the user to check the terminal.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "giantswarm/agentlab",
+    "pr_number": 990,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by marians (Apache-2.0); verbatim comment not stored. Source: https://github.com/giantswarm/agentlab/pull/990#discussion_r4335234344 at internal/lab/browser.go:122.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

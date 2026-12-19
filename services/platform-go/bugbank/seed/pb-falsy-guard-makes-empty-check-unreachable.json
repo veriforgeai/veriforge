@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-falsy-guard-makes-empty-check-unreachable",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "falsy-guard-makes-empty-check-unreachable",
+  "category": "api-contract",
+  "trigger": "A function returns early on any falsy input before checking for an empty string.",
+  "guard_missing": "Checking specifically for null or undefined instead of using a broad falsy guard.",
+  "root_cause": "An early falsy guard returns empty strings unquoted, making the later empty-string check unreachable.",
+  "example": "An early falsy check returns an unquoted empty string, making the later quoting branch unreachable.",
+  "fix_example": "if (str === null || str === undefined) return str; str = String(str);",
+  "trap": "Returning an unquoted empty string is the intended serialization for empty values.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "SuffolkLITLab/docassemble-ALWeaver",
+    "pr_number": 983,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/SuffolkLITLab/docassemble-ALWeaver/pull/983#discussion_r3700758529 at docassemble/ALWeaver/data/static/editor_serializers.js:20.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-eager-optional-import-blocks-offline-init",
+  "bank": "production",
+  "language": "Python",
+  "class": "eager-optional-import-blocks-offline-init",
+  "category": "error-handling",
+  "trigger": "Constructor eagerly imports optional GPU extension instead of deferring",
+  "guard_missing": "Use lazy import or try-except ImportError during init",
+  "root_cause": "Calling kernel loader in __init__ raises ImportError, blocking CPU-only loading",
+  "example": "Calling load_kernels() in __init__ raises ImportError on CPU-only hosts",
+  "fix_example": "Wrap kernel loading in try/except ImportError in __init__ and defer failure",
+  "trap": "Optional dependency is strictly required for object construction",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "NVIDIA-BioNeMo/nvSubquadratic",
+    "pr_number": 150,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by farhadrgh (Apache-2.0); verbatim comment not stored. Source: https://github.com/NVIDIA-BioNeMo/nvSubquadratic/pull/150#discussion_r4498423863 at nvsubquadratic/modules/ckconv_nd.py:871.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

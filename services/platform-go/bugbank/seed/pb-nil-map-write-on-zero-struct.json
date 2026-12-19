@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-nil-map-write-on-zero-struct",
+  "bank": "production",
+  "language": "Go",
+  "class": "nil-map-write-on-zero-struct",
+  "category": "error-handling",
+  "trigger": "A Go struct method writes to a map field without ensuring the map is initialized.",
+  "guard_missing": "Nil check and lazy map initialization before writing to the map field.",
+  "root_cause": "Writing to an uninitialized map field on a zero-value struct causes a runtime nil-map panic.",
+  "example": "Constructing a zero-value struct and calling a method that assigns to its map panics at runtime.",
+  "fix_example": "if b.usedItems == nil { b.usedItems = make(map[string]bool) }",
+  "trap": "All callers construct the struct through a constructor that initializes every map field.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Salvionied/apollo",
+    "pr_number": 190,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/Salvionied/apollo/pull/190#discussion_r2914693885 at ApolloBuilder.go:190. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (unknown); verbatim comment not stored. Source: https://github.com/sharpsalt/Velox-In-Memory-Database/pull/11#discussion_r3127662848 at core/stats.go:8.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

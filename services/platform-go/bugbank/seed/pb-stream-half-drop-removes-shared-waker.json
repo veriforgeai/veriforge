@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stream-half-drop-removes-shared-waker",
+  "bank": "production",
+  "language": "Rust",
+  "class": "stream-half-drop-removes-shared-waker",
+  "category": "concurrency",
+  "trigger": "One half of a bidirectional stream is dropped while the other half is blocked.",
+  "guard_missing": "Missing reference count or half-specific clear before removing the shared stream entry.",
+  "root_cause": "`forget_stream` removes the entire `streams[id]` entry, discarding the `SendStream` write waker when `RecvStream` drops.",
+  "example": "Dropping RecvStream deletes the stream entry, stranding SendStream blocked on flow control.",
+  "fix_example": "Clear only the dropped half's waker in `forget_stream` and remove the entry when both halves drop.",
+  "trap": "When dropping one half is defined to abort the entire stream.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "giong-run/Giong",
+    "pr_number": 172,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by thekivashyn (Apache-2.0); verbatim comment not stored. Source: https://github.com/giong-run/Giong/pull/172#discussion_r4651856037 at giong-quic/src/proto.rs:1068.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-non-idempotent-failure-decrement-on-retry",
+  "bank": "production",
+  "language": "Go",
+  "class": "non-idempotent-failure-decrement-on-retry",
+  "category": "data-integrity",
+  "trigger": "Failure handler decrements a shared score without tracking whether the subtest already aborted.",
+  "guard_missing": "No per-subtest aborted flag to ensure the decrement runs at most once.",
+  "root_cause": "abort() decrements shared score without an aborted guard, so repeated Fail() or panic double-decrements.",
+  "example": "Calling Fail() twice or panicking after Fail() decrements the shared score twice.",
+  "fix_example": "Track t.aborted boolean on T and return early in abort() if already true.",
+  "trap": "Not a bug when Fail() immediately halts execution and cannot be re-entered.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "quickfeed/quickfeed",
+    "pr_number": 1690,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/quickfeed/quickfeed/pull/1690#discussion_r4300256271 at kit/score/t.go:76.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

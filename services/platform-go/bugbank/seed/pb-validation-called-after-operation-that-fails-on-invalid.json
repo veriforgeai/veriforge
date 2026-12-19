@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-validation-called-after-operation-that-fails-on-invalid",
+  "bank": "production",
+  "language": "Python",
+  "class": "validation-called-after-operation-that-fails-on-invalid",
+  "category": "error-handling",
+  "trigger": "Validation runs after an operation that crashes on invalid input",
+  "guard_missing": "Run the validation check before the operation assuming valid input",
+  "root_cause": "Timezone check runs after _get_global_start_end, which crashes with TypeError first",
+  "example": "Running _check_timezone_compatibility after _get_global_start_end raises TypeError first",
+  "fix_example": "Call _check_timezone_compatibility before _get_global_start_end so mismatches fail fast",
+  "trap": "Earlier operation handles invalid state without raising",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "DHI/modelskill",
+    "pr_number": 681,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/DHI/modelskill/pull/681#discussion_r3646053975 at src/modelskill/matching.py:424.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

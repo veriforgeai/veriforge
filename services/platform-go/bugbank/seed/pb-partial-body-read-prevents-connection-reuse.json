@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-partial-body-read-prevents-connection-reuse",
+  "bank": "production",
+  "language": "Go",
+  "class": "partial-body-read-prevents-connection-reuse",
+  "category": "resource-lifecycle",
+  "trigger": "An HTTP client reads only a bounded prefix of the response body before closing.",
+  "guard_missing": "Missing io.Copy to io.Discard to drain the remaining body before closing.",
+  "root_cause": "Closing an HTTP response after reading only a prefix prevents keep-alive connection reuse.",
+  "example": "Helper reads 512 bytes with LimitReader on 2xx responses and returns, preventing HTTP keep-alive reuse.",
+  "fix_example": "Drain remaining response body with io.Copy(io.Discard, resp.Body) before closing.",
+  "trap": "The response body is guaranteed empty or connection reuse is intentionally disabled.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "DevExpGbb/gh-devlake",
+    "pr_number": 148,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/DevExpGbb/gh-devlake/pull/148#discussion_r3011681601 at internal/devlake/client.go:307.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-shell-mktemp-without-exit-trap",
+  "bank": "production",
+  "language": "Rust",
+  "class": "shell-mktemp-without-exit-trap",
+  "category": "resource-lifecycle",
+  "trigger": "Shell script creates a temporary file with mktemp and is interrupted before reaching explicit rm",
+  "guard_missing": "Missing trap EXIT handler registered immediately after mktemp to remove the temporary file",
+  "root_cause": "Shell script creates a temp file with mktemp and only removes it in normal branches, leaking it on interruption.",
+  "example": "Running mktemp then invoking a command that exits on SIGINT leaves the temp file behind",
+  "fix_example": "Register an EXIT trap immediately after mktemp: trap 'rm -f \"$tmpfile\"' EXIT.",
+  "trap": "Temporary file is intentionally preserved for debugging or handed off to another process.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Meru143/argus",
+    "pr_number": 48,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/Meru143/argus/pull/48#discussion_r2847084573 at src/main.rs:1782.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

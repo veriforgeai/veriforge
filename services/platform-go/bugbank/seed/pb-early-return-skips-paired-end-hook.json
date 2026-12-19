@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-early-return-skips-paired-end-hook",
+  "bank": "production",
+  "language": "Rust",
+  "class": "early-return-skips-paired-end-hook",
+  "category": "resource-lifecycle",
+  "trigger": "Early return on hook timeout or denial exits without invoking the paired end hook.",
+  "guard_missing": "Invoke the paired end-of-flow hook before returning on timeout or denial.",
+  "root_cause": "Early returns on hook timeout or denial exit before invoking the paired end-of-flow cleanup hook.",
+  "example": "Returning early when on_flow times out or denies leaks per-flow plugin state.",
+  "fix_example": "if timedOut || denied { plugins.onFlowEnd(zeroStats); return Ok(()) }",
+  "trap": "Not a bug when the start hook allocates no state on denial or timeout.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "wiresock/alighieri",
+    "pr_number": 114,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (AGPL-3.0); verbatim comment not stored. Source: https://github.com/wiresock/alighieri/pull/114#discussion_r3519083449 at src/connection.rs:431.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

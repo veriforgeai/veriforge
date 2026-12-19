@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-resolved-container-omits-item-filter",
+  "bank": "production",
+  "language": "Go",
+  "class": "resolved-container-omits-item-filter",
+  "category": "security",
+  "trigger": "Resolving a subject ID to shared containers leaves the item-level filter unset.",
+  "guard_missing": "Apply a subject-specific filter whenever auto-resolving shared container streams.",
+  "root_cause": "Auto-resolving a subject ID populates stream list while leaving item-level subject filter nil.",
+  "example": "Exporting a subject resolves its streams with nil filter, leaking other subjects.",
+  "fix_example": "req.Streams = fp.Streams; req.Filter = SubjectFilter(req.SubjectID)",
+  "trap": "Each resolved container exclusively holds items belonging to the requested subject.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "AshkanYarmoradi/go-mink",
+    "pr_number": 163,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/AshkanYarmoradi/go-mink/pull/163#discussion_r3509537065 at export.go:197.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

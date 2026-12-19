@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-pointerdown-layout-shift-hijacks-click",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "pointerdown-layout-shift-hijacks-click",
+  "category": "ui-state",
+  "trigger": "A pointerdown handler synchronously inserts or shifts buttons before click hit-testing.",
+  "guard_missing": "Defer layout changes until after click or keep button positions stable.",
+  "root_cause": "Synchronous layout shift during pointerdown moves buttons before click hit-testing completes.",
+  "example": "Tapping Unmute inserts a Share button on touchstart, shifting Fullscreen under the click.",
+  "fix_example": "Defer layout changes until after click or keep button positions stable across pointerdown.",
+  "trap": "The layout change occurs after the click event or does not move targets.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "geobrowser/geogenesis",
+    "pr_number": 3294,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jwalkingjew (unknown); verbatim comment not stored. Source: https://github.com/geobrowser/geogenesis/pull/3294#discussion_r4853316389 at apps/web/core/debates/browse/explore-media-tools.tsx:78.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

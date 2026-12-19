@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-bit-pack-shifts-without-width-check",
+  "bank": "production",
+  "language": "Rust",
+  "class": "bit-pack-shifts-without-width-check",
+  "category": "data-integrity",
+  "trigger": "Integer fields are bit-shifted and ORed into a packed word without checking bit-width bounds.",
+  "guard_missing": "Validating that each field fits within its allocated bit width before packing.",
+  "root_cause": "Bit-packing u16 fields without width checks silently truncates or corrupts adjacent fields on overflow.",
+  "example": "Shifting a u16 field wider than 10 bits silently truncates or corrupts adjacent packed fields.",
+  "fix_example": "Validate each field fits its bit width and return an error or Option on overflow.",
+  "trap": "Field values are guaranteed to be within range by type invariants or prior validation.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "UOR-Foundation/uor-r4",
+    "pr_number": 162,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/UOR-Foundation/uor-r4/pull/162#discussion_r3647538903 at crates/uor-r4-graph-format/src/inference_contract.rs:38.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

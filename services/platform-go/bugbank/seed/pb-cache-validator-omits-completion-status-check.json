@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cache-validator-omits-completion-status-check",
+  "bank": "production",
+  "language": "Go",
+  "class": "cache-validator-omits-completion-status-check",
+  "category": "data-integrity",
+  "trigger": "Cache eligibility validator checks payload size and metadata without verifying completed status.",
+  "guard_missing": "Reject cached entries whose status is not completed before returning them.",
+  "root_cause": "Cache validator omits completed status check, returning stale payloads from failed scans.",
+  "example": "Failed or oversized scan updates status while retaining stale payload, poisoning subsequent reads.",
+  "fix_example": "Check b.Status == Completed in ValidateCachedSBOM before accepting cached entries.",
+  "trap": "Storage atomically deletes or invalidates stale payloads on non-completed status.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kubescape/kubevuln",
+    "pr_number": 1208,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by matthyx (Apache-2.0); verbatim comment not stored. Source: https://github.com/kubescape/kubevuln/pull/1208#discussion_r4549397235 at adapters/v1/registry_sbom.go:34.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

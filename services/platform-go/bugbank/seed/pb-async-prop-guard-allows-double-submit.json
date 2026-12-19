@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-async-prop-guard-allows-double-submit",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "async-prop-guard-allows-double-submit",
+  "category": "concurrency",
+  "trigger": "A click handler guards double submission using a prop updated asynchronously on re-render.",
+  "guard_missing": "Use a synchronous ref flag to block concurrent clicks before the next render.",
+  "root_cause": "Guarding with an async-updated prop lets rapid double clicks fire duplicate requests before re-render.",
+  "example": "Two rapid clicks both fire a mutation because pending prop is still false.",
+  "fix_example": "Use a synchronous ref flag to block concurrent clicks until the async mutation settles.",
+  "trap": "When the handler is synchronous or the action is strictly idempotent.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "geobrowser/geogenesis",
+    "pr_number": 3311,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jwalkingjew (unknown); verbatim comment not stored. Source: https://github.com/geobrowser/geogenesis/pull/3311#discussion_r4882675818 at apps/web/core/debates/rematch-request-control.tsx:107.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-wall-clock-used-for-timeout-deadline",
+  "bank": "production",
+  "language": "Python",
+  "class": "wall-clock-used-for-timeout-deadline",
+  "category": "concurrency",
+  "trigger": "Timeout deadline is computed and compared using wall-clock time instead of monotonic",
+  "guard_missing": "Using time.monotonic() for elapsed time and deadline calculations",
+  "root_cause": "Timeout deadline uses wall-clock time.time(), so system clock adjustments can cause premature timeouts or extended waits.",
+  "example": "NTP clock adjustment during a retry loop causes premature timeout or extended hang",
+  "fix_example": "Use time.monotonic() for computing and comparing timeout deadlines: end_time = time.monotonic() + timeout.",
+  "trap": "The deadline is intentionally tied to wall-clock UTC time.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "IntersectMBO/cardano-node-tests",
+    "pr_number": 3498,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/IntersectMBO/cardano-node-tests/pull/3498#discussion_r3727237322 at cardano_node_tests/utils/dbsync_utils.py:515.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

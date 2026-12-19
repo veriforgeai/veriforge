@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-worker-failure-rejects-inflight-instead-of-fallback",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "worker-failure-rejects-inflight-instead-of-fallback",
+  "category": "error-handling",
+  "trigger": "Background worker fails while in-flight requests are pending in its queue.",
+  "guard_missing": "Failure handler rejects pending requests instead of re-running them via inline fallback.",
+  "root_cause": "Worker failure handler rejects pending in-flight requests instead of falling back to inline execution.",
+  "example": "Search worker crashes on startup and rejects queued queries instead of running inline.",
+  "fix_example": "Retain request parameters in pending entries and resolve them via inline fallback on failure.",
+  "trap": "Not a bug when inline fallback is unsupported or callers handle worker errors.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "desplega-ai/agent-fs",
+    "pr_number": 279,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by desplega-bot (MIT); verbatim comment not stored. Source: https://github.com/desplega-ai/agent-fs/pull/279#discussion_r4744481586 at packages/core/src/search/fts-worker.ts:215.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

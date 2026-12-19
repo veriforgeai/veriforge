@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-temp-cleanup-glob-unlinks-peer-writes",
+  "bank": "production",
+  "language": "Python",
+  "class": "temp-cleanup-glob-unlinks-peer-writes",
+  "category": "data-integrity",
+  "trigger": "Two processes write to the same directory using a shared temp-file glob.",
+  "guard_missing": "Missing age or PID filter before unlinking matching temp files.",
+  "root_cause": "Globbing and unlinking all matching temp files deletes another process's in-flight write before rename.",
+  "example": "One writer unlinks another process's in-flight temp file before os.replace, dropping the write.",
+  "fix_example": "Only unlink stale temp files older than a safe age threshold.",
+  "trap": "When a cross-process file lock serializes all writers to that directory.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "johanzander/bess-manager",
+    "pr_number": 490,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by johanzander (Apache-2.0); verbatim comment not stored. Source: https://github.com/johanzander/bess-manager/pull/490#discussion_r3789352505 at core/bess/daily_view_store.py:75.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

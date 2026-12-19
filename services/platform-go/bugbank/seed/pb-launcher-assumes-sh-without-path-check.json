@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-launcher-assumes-sh-without-path-check",
+  "bank": "production",
+  "language": "Rust",
+  "class": "launcher-assumes-sh-without-path-check",
+  "category": "api-contract",
+  "trigger": "Generated config invokes sh -c without checking whether sh exists on PATH.",
+  "guard_missing": "Check for sh availability during planning and warn or use a native launcher.",
+  "root_cause": "Assuming sh exists on PATH without checking reports success for unstartable servers on Windows.",
+  "example": "Init writes an sh -c MCP launcher on Windows without sh, reporting success.",
+  "fix_example": "Verify sh exists on PATH or use a platform-appropriate shell before reporting success.",
+  "trap": "When the tool only targets POSIX environments with /bin/sh.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "redis/redisctl",
+    "pr_number": 1201,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by joshrotenberg (Apache-2.0); verbatim comment not stored. Source: https://github.com/redis/redisctl/pull/1201#discussion_r4352122502 at crates/redisctl/src/workflows/init/engine/mcp.rs:119.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

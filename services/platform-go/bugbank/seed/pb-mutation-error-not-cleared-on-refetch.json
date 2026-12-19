@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-mutation-error-not-cleared-on-refetch",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "mutation-error-not-cleared-on-refetch",
+  "category": "ui-state",
+  "trigger": "Clearing a mutation error state only when the user initiates the next mutation.",
+  "guard_missing": "Reset the mutation error state when a newer server state or refetch arrives.",
+  "root_cause": "`error` is only cleared on the next `onMove`, leaving stale error banners visible after refetch.",
+  "example": "A failed drag-and-drop leaves its error banner visible even after a refetch restores the list.",
+  "fix_example": "Clear the move error state in an effect when a newer server state timestamp arrives.",
+  "trap": "When the error message is intentionally sticky until the user explicitly dismisses it.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "geobrowser/geogenesis",
+    "pr_number": 3306,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jwalkingjew (unknown); verbatim comment not stored. Source: https://github.com/geobrowser/geogenesis/pull/3306#discussion_r4866504510 at apps/web/core/debates/lobbies/lobby-highlights.tsx:127.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

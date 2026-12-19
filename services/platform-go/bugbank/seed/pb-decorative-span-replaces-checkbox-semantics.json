@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-decorative-span-replaces-checkbox-semantics",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "decorative-span-replaces-checkbox-semantics",
+  "category": "ui-state",
+  "trigger": "Native checkbox input is replaced with a decorative span lacking ARIA checkbox attributes.",
+  "guard_missing": "Preserve native checkbox input or add role=\"checkbox\" and aria-checked attributes.",
+  "root_cause": "Replacing native checkbox input with a span removes ARIA checkbox semantics for screen readers.",
+  "example": "Rendering markdown task-list checkboxes as plain spans hides checked state from screen readers.",
+  "fix_example": "Preserve native checkbox input or add role=\"checkbox\" and aria-checked attributes.",
+  "trap": "Not a bug if the element is purely decorative and has no semantic meaning.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ximu3/vnite",
+    "pr_number": 656,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (GPL-3.0); verbatim comment not stored. Source: https://github.com/ximu3/vnite/pull/656#discussion_r3572212009 at src/renderer/src/components/Game/Memory/MarkdownPreview.tsx:78.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-early-return-skips-mandatory-stop-step",
+  "bank": "production",
+  "language": "Python",
+  "class": "early-return-skips-mandatory-stop-step",
+  "category": "error-handling",
+  "trigger": "Primary step fails and returns early before running an independent stop or cleanup step",
+  "guard_missing": "Executing the stop step regardless of prior step failure and combining both results",
+  "root_cause": "Early return on primary write failure skips the independent stop step, leaving hardware active.",
+  "example": "Returning early when a mode write fails leaves forced discharge active on hardware",
+  "fix_example": "Run the stop step regardless of primary failure and combine both (success, error) results.",
+  "trap": "Not a bug when the second step strictly depends on the first step succeeding.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "johanzander/bess-manager",
+    "pr_number": 939,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by bess-agent (Apache-2.0); verbatim comment not stored. Source: https://github.com/johanzander/bess-manager/pull/939#discussion_r4761142148 at core/bess/huawei_controller.py:173.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

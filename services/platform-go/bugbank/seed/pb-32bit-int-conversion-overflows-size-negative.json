@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-32bit-int-conversion-overflows-size-negative",
+  "bank": "production",
+  "language": "Go",
+  "class": "32bit-int-conversion-overflows-size-negative",
+  "category": "data-integrity",
+  "trigger": "Converting a large uint64 count or size to signed int overflows on 32-bit",
+  "guard_missing": "Bounds checking against math.MaxInt before converting 64-bit counts to int",
+  "root_cause": "Converting large 64-bit chunk counts to signed int overflows to negative on 32-bit builds, corrupting layout sizes.",
+  "example": "A 1 TiB file's chunk count overflows 32-bit int, making trailing size negative",
+  "fix_example": "Bounds-check against math.MaxInt before converting to int or carry layout sizes as a wider 64-bit type.",
+  "trap": "Not a bug when the target platform is strictly 64-bit only.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "erofs/go-erofs",
+    "pr_number": 46,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/erofs/go-erofs/pull/46#discussion_r4572160594 at layout.go:186.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-url-host-replacement-drops-path",
+  "bank": "production",
+  "language": "Go",
+  "class": "url-host-replacement-drops-path",
+  "category": "api-contract",
+  "trigger": "Rewriting a URL to an internal host hardcodes the new base URL string",
+  "guard_missing": "No URL parsing to preserve the original path, query, and fragment components",
+  "root_cause": "Replacing an internal URL with a hardcoded origin string drops the original path, query, and fragment.",
+  "example": "Replacing an internal localhost URL with a hardcoded service origin drops any /api/v1 path suffix",
+  "fix_example": "Parse the URL with url.Parse and preserve Path, RawQuery, and Fragment on the rewritten host.",
+  "trap": "Not a bug when the target service always listens at the root path.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "bitswan-space/bitswan-automation-server",
+    "pr_number": 254,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/bitswan-space/bitswan-automation-server/pull/254#discussion_r2519544928 at internal/aoc/aoc.go:411.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

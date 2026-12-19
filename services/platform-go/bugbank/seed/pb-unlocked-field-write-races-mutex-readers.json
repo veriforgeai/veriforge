@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unlocked-field-write-races-mutex-readers",
+  "bank": "production",
+  "language": "Go",
+  "class": "unlocked-field-write-races-mutex-readers",
+  "category": "concurrency",
+  "trigger": "Writing a shared struct field without holding its mutex while concurrent readers lock it.",
+  "guard_missing": "Acquiring the struct mutex around the field assignment.",
+  "root_cause": "Shared struct field is written without holding its mutex while concurrent readers lock it.",
+  "example": "Assigning `child.lim = parent.lim` outside `child.mu` races with `Validate()` reading `child.lim` under `child.mu`.",
+  "fix_example": "child.mu.Lock(); if !child.limSet { child.lim = parent.lim }; child.mu.Unlock()",
+  "trap": "When the struct is newly constructed and not yet published to any other goroutine.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Luo-root/pulse",
+    "pr_number": 304,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Luo-root (MIT); verbatim comment not stored. Source: https://github.com/Luo-root/pulse/pull/304#discussion_r4240228879 at sub.go:302.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

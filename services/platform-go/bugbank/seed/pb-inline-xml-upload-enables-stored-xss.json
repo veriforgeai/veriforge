@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-inline-xml-upload-enables-stored-xss",
+  "bank": "production",
+  "language": "Python",
+  "class": "inline-xml-upload-enables-stored-xss",
+  "category": "security",
+  "trigger": "User uploads a +xml MIME type file served inline from static storage.",
+  "guard_missing": "Content-Disposition attachment header or excluding +xml types from inline static serving.",
+  "root_cause": "Serving uploaded +xml files inline from static storage lets browsers execute embedded scripts.",
+  "example": "Allowlist excludes svg but permits gpx, which browsers render as application/gpx+xml and execute scripts.",
+  "fix_example": "Serve uploads with Content-Disposition: attachment or exclude +xml types from inline static serving.",
+  "trap": "Endpoint forces Content-Disposition: attachment or serves uploads from an isolated sandbox domain.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Club-Alpin-Annecy/collectives",
+    "pr_number": 930,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by gdaviet (unknown); verbatim comment not stored. Source: https://github.com/Club-Alpin-Annecy/collectives/pull/930#discussion_r4317578125 at collectives/models/upload.py:26.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

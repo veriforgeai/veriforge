@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unsynchronized-lazy-singleton-races-threadpool",
+  "bank": "production",
+  "language": "Python",
+  "class": "unsynchronized-lazy-singleton-races-threadpool",
+  "category": "concurrency",
+  "trigger": "Synchronous dependency lazily initializes a module-global singleton without a lock.",
+  "guard_missing": "No threading lock protecting check-then-set initialization of the shared global instance.",
+  "root_cause": "Unsynchronized check-then-set on module-global singleton races in threadpool, creating duplicate service instances.",
+  "example": "Concurrent threadpool requests race on _service is None, creating duplicate clients and leaking connections.",
+  "fix_example": "with _service_lock: if _service is None: _service = EnableBankingService()",
+  "trap": "Not a bug when function runs exclusively on a single-threaded event loop.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "elisiariocouto/leggen",
+    "pr_number": 64,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/elisiariocouto/leggen/pull/64#discussion_r3745742652 at leggen/services/enablebanking_service.py:248.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

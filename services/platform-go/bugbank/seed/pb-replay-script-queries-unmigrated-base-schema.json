@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-replay-script-queries-unmigrated-base-schema",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "replay-script-queries-unmigrated-base-schema",
+  "category": "api-contract",
+  "trigger": "Head-checkout replay script queries newly migrated columns on unmigrated base database.",
+  "guard_missing": "Check information_schema for new columns and fall back to legacy tables.",
+  "root_cause": "Querying new head columns against unmigrated base clone fails with missing-column errors.",
+  "example": "Head-branch replay script against older base database fails with column does not exist.",
+  "fix_example": "Check information_schema.columns per clone and fall back to legacy user_context queries.",
+  "trap": "Not a bug if replay tool requires both databases to share migrations.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Urigo/accounter-fullstack",
+    "pr_number": 5533,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by gilgardosh (MIT); verbatim comment not stored. Source: https://github.com/Urigo/accounter-fullstack/pull/5533#discussion_r4877674564 at scripts/ledger-replay/database.ts:109.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

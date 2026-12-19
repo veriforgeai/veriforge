@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-backfill-dedup-drops-live-stream-events",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "backfill-dedup-drops-live-stream-events",
+  "category": "concurrency",
+  "trigger": "A live stream handler returns early when a batch was already backfilled.",
+  "guard_missing": "Still advance live state and notify listeners even when batch rows were backfilled.",
+  "root_cause": "Returning early when a batch is already backfilled skips live state updates and notifications.",
+  "example": "When REST reconcile fetches a batch before WebSocket delivery, listeners never receive those events.",
+  "fix_example": "Skip only duplicate row insertion when backfilled, then advance live state and notify listeners.",
+  "trap": "The backfill path itself already emits the exact same listener notifications.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "podnetwork/pod-sdk",
+    "pr_number": 343,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by 0zzy-o (unknown); verbatim comment not stored. Source: https://github.com/podnetwork/pod-sdk/pull/343#discussion_r4528349417 at ts-sdk/src/sync/activity.ts:215.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

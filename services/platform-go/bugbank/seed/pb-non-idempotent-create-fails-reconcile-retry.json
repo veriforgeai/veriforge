@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-non-idempotent-create-fails-reconcile-retry",
+  "bank": "production",
+  "language": "Go",
+  "class": "non-idempotent-create-fails-reconcile-retry",
+  "category": "error-handling",
+  "trigger": "Reconcile loop retries non-idempotent add or create when observation misses existing state.",
+  "guard_missing": "Idempotent handling of already-exists error from remote API.",
+  "root_cause": "Retrying a non-idempotent create when observation misses existing state fails permanently with already-exists errors.",
+  "example": "A controller calls addManager on each poll and fails permanently when the role already exists.",
+  "fix_example": "if err != nil && !isAlreadyExists(err) { return err }",
+  "trap": "When the remote API is idempotent or the error indicates a permanent permission failure.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "SAP/crossplane-provider-btp",
+    "pr_number": 1170,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by SatabdiG (Apache-2.0); verbatim comment not stored. Source: https://github.com/SAP/crossplane-provider-btp/pull/1170#discussion_r4468097422 at internal/clients/cfenvironment/cfenvironment.go:63.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

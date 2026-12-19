@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-mutation-reset-while-request-inflight",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "mutation-reset-while-request-inflight",
+  "category": "concurrency",
+  "trigger": "A UI handler calls mutation.reset() while a request is still in flight.",
+  "guard_missing": "Disable the control or guard reset() when mutation.isPending is true.",
+  "root_cause": "Calling mutation.reset() while a request is in flight detaches callbacks and allows duplicate requests.",
+  "example": "Changing an option mid-flight calls reset(), detaching onSuccess and allowing a duplicate submission.",
+  "fix_example": "Disable the control or guard mutation.reset() when mutation.isPending is true.",
+  "trap": "The in-flight request is explicitly aborted via AbortController before resetting.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "geobrowser/geogenesis",
+    "pr_number": 3313,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jwalkingjew (unknown); verbatim comment not stored. Source: https://github.com/geobrowser/geogenesis/pull/3313#discussion_r4884678488 at apps/web/partials/availability/peer-availability-booking-modal.tsx:240.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

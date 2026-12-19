@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-env-var-append-precedence-ignores-override",
+  "bank": "production",
+  "language": "Go",
+  "class": "env-var-append-precedence-ignores-override",
+  "category": "api-contract",
+  "trigger": "Appending user environment variables after system defaults in a container Env slice.",
+  "guard_missing": "Deduplicating environment variables by name so user overrides replace earlier entries.",
+  "root_cause": "Appending user env vars after defaults lets Kubernetes pick the first, ignoring overrides.",
+  "example": "Appending user Env after operator Env leaves duplicates where Kubernetes keeps the first.",
+  "fix_example": "Deduplicate container Env entries by name so user overrides replace earlier operator defaults.",
+  "trap": "Duplicate env var names are rejected or deduplicated.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ogx-ai/ogx-k8s-operator",
+    "pr_number": 295,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by rhdedgar (MIT); verbatim comment not stored. Source: https://github.com/ogx-ai/ogx-k8s-operator/pull/295#discussion_r3384888464 at controllers/resource_helper.go:321.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-semver-prerelease-sorts-below-release-gate",
+  "bank": "production",
+  "language": "Go",
+  "class": "semver-prerelease-sorts-below-release-gate",
+  "category": "api-contract",
+  "trigger": "Comparing vendor-suffixed versions against release threshold using strict semver",
+  "guard_missing": "Use generic version parser or compare major and minor components directly",
+  "root_cause": "Strict semver sorts 1.33.0-gke.1 below 1.33.0, misfiring release gates.",
+  "example": "v1.33.0-gke.1 sorts below v1.33.0 under semver, misfiring deprecation gate",
+  "fix_example": "Parse with a generic version parser or compare major and minor components directly.",
+  "trap": "Not a bug when pre-release builds genuinely lack the target feature.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "elastic/eck-diagnostics",
+    "pr_number": 440,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by pebrc (NOASSERTION); verbatim comment not stored. Source: https://github.com/elastic/eck-diagnostics/pull/440#discussion_r3734774161 at internal/version.go:162.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

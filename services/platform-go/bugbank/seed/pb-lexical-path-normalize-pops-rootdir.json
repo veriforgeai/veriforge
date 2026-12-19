@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-lexical-path-normalize-pops-rootdir",
+  "bank": "production",
+  "language": "Rust",
+  "class": "lexical-path-normalize-pops-rootdir",
+  "category": "api-contract",
+  "trigger": "Lexical path normalization pops unconditionally on parent-directory components",
+  "guard_missing": "Check that the preceding component is a normal segment before popping",
+  "root_cause": "Lexical path normalization pops unconditionally on parent-directory components, dropping RootDir or leading '..'.",
+  "example": "Looping over path components and calling pop on .. turns /../etc into relative etc",
+  "fix_example": "Preserve RootDir and Prefix components and only pop when the preceding component is normal.",
+  "trap": "Not a bug when the input path is already canonicalized or rejects ..",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ry2x/hyprcrop",
+    "pr_number": 16,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/ry2x/hyprcrop/pull/16#discussion_r3066503661 at src/config/mod.rs:232.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

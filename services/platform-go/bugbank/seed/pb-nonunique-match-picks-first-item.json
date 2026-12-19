@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-nonunique-match-picks-first-item",
+  "bank": "production",
+  "language": "Rust",
+  "class": "nonunique-match-picks-first-item",
+  "category": "data-integrity",
+  "trigger": "Multiple items share lookup attributes and a linear search returns the first match.",
+  "guard_missing": "Checking for multiple matches or using a deterministic tie-breaker on a unique identifier.",
+  "root_cause": "Linear search with .find() on non-unique attributes silently selects an arbitrary item.",
+  "example": "Calling .find() on title and app_id returns the wrong window when two terminals match.",
+  "fix_example": "Collect all matching items and return an ambiguity error or apply a deterministic tie-breaker.",
+  "trap": "The lookup key is guaranteed unique or any match is equally valid.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ry2x/hyprcrop",
+    "pr_number": 26,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/ry2x/hyprcrop/pull/26#discussion_r3295506237 at src/platform/capture/toplevel_export.rs:504.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

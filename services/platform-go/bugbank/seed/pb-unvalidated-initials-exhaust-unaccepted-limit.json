@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unvalidated-initials-exhaust-unaccepted-limit",
+  "bank": "production",
+  "language": "Rust",
+  "class": "unvalidated-initials-exhaust-unaccepted-limit",
+  "category": "security",
+  "trigger": "Spoofed QUIC Initial packets from random addresses fill unaccepted connection limit.",
+  "guard_missing": "Missing address validation or Retry before counting Initials toward MAX_UNACCEPTED.",
+  "root_cause": "MAX_UNACCEPTED counts unvalidated-address QUIC Initials, letting spoofed packets exhaust handshake slots for 30s.",
+  "example": "Flood of spoofed Initials holds unaccepted slots for 30s, blocking legitimate clients.",
+  "fix_example": "Answer unvalidated Initials with ep.retry(inc) or count only address-validated connections against MAX_UNACCEPTED.",
+  "trap": "Address validation is enforced upstream before connection creation.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "giong-run/Giong",
+    "pr_number": 172,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by thekivashyn (Apache-2.0); verbatim comment not stored. Source: https://github.com/giong-run/Giong/pull/172#discussion_r4651632787 at giong-quic/src/proto.rs:309.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

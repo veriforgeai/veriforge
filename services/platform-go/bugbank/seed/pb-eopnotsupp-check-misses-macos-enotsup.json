@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-eopnotsupp-check-misses-macos-enotsup",
+  "bank": "production",
+  "language": "Rust",
+  "class": "eopnotsupp-check-misses-macos-enotsup",
+  "category": "error-handling",
+  "trigger": "A filesystem operation on macOS returns ENOTSUP instead of EOPNOTSUPP",
+  "guard_missing": "Error matching checks only EOPNOTSUPP without also matching ENOTSUP on macOS",
+  "root_cause": "Matching only EOPNOTSUPP misses ENOTSUP on macOS where the two errnos have distinct numeric values.",
+  "example": "F_PREALLOCATE on exFAT or SMB returns ENOTSUP, surfacing as Other instead of Unsupported",
+  "fix_example": "Match both EOPNOTSUPP and ENOTSUP when mapping unsupported filesystem errors on macOS.",
+  "trap": "Linux-only code where ENOTSUP and EOPNOTSUPP share the same numeric errno.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "giong-run/Giong",
+    "pr_number": 173,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by thekivashyn (Apache-2.0); verbatim comment not stored. Source: https://github.com/giong-run/Giong/pull/173#discussion_r4651912056 at src/fs.rs:494.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

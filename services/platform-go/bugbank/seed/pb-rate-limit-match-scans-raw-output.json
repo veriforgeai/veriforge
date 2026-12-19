@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-rate-limit-match-scans-raw-output",
+  "bank": "production",
+  "language": "Python",
+  "class": "rate-limit-match-scans-raw-output",
+  "category": "error-handling",
+  "trigger": "Rate-limit detector scans raw stdout or retries attempts that executed mutating tool calls.",
+  "guard_missing": "Match cap errors only on structured error fields and skip retry after tools.",
+  "root_cause": "Rate-limit detection scans raw JSON output, matching token counts like 429 and retrying post-tool-call failures.",
+  "example": "Scanning raw CLI stdout tail for 429 matches token count fields and replays mutated state.",
+  "fix_example": "Match rate-limit text only in CLI error fields and only retry attempts without tool calls.",
+  "trap": "Not a bug when retried operation is idempotent and errors come from dedicated fields.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "NatLabRockies/openstudio-mcp",
+    "pr_number": 238,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (NOASSERTION); verbatim comment not stored. Source: https://github.com/NatLabRockies/openstudio-mcp/pull/238#discussion_r4506596809 at tests/llm/runner.py:460.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

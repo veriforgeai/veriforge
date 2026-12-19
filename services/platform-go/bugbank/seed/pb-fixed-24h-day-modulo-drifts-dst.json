@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-fixed-24h-day-modulo-drifts-dst",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "fixed-24h-day-modulo-drifts-dst",
+  "category": "ui-state",
+  "trigger": "Local day boundaries or chart ticks are computed using fixed 24-hour millisecond modulo.",
+  "guard_missing": "Deriving boundaries from calendar Date objects in the local timezone.",
+  "root_cause": "Fixed 24-hour millisecond modulo arithmetic drifts from local day boundaries across DST transitions.",
+  "example": "tick % (24 * 3600 * 1000) fails when DST creates a 23-hour or 25-hour day.",
+  "fix_example": "Derive day boundaries from local Date objects instead of fixed millisecond modulo arithmetic.",
+  "trap": "Timestamps and boundaries are strictly in UTC without DST.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ximu3/vnite",
+    "pr_number": 580,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (GPL-3.0); verbatim comment not stored. Source: https://github.com/ximu3/vnite/pull/580#discussion_r3105624731 at src/renderer/src/pages/Record/WeeklyReport.tsx:280.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

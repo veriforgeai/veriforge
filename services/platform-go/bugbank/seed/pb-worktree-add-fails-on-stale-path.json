@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-worktree-add-fails-on-stale-path",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "worktree-add-fails-on-stale-path",
+  "category": "resource-lifecycle",
+  "trigger": "Adding a git worktree at a deterministic path without cleaning up prior worktree state",
+  "guard_missing": "Removing or pruning any existing worktree and directory at that path before adding",
+  "root_cause": "Adding a git worktree at a deterministic path fails on subsequent runs when prior worktree state remains.",
+  "example": "A second run in the same workspace aborts because the baseline worktree path already exists",
+  "fix_example": "Remove any existing directory and prune stale worktree registrations before calling git worktree add.",
+  "trap": "When each run uses a unique temporary directory that is guaranteed not to exist.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "microsoft/typescript-error-deltas",
+    "pr_number": 243,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/microsoft/typescript-error-deltas/pull/243#discussion_r4147030495 at src/main.ts:1372.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

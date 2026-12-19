@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-isfinite-check-allows-fractional-unsafe-int",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "isfinite-check-allows-fractional-unsafe-int",
+  "category": "api-contract",
+  "trigger": "Numeric byte-count option validated only with Number.isFinite before native call.",
+  "guard_missing": "No Number.isSafeInteger check rejecting fractional values or unsafe integers.",
+  "root_cause": "Number.isFinite accepts fractional numbers and unsafe integers for a byte-count option.",
+  "example": "TypeScript wrapper forwards fractional maxMessageSize to WASM where u64 cast truncates it.",
+  "fix_example": "if (!Number.isSafeInteger(opts.maxMessageSize) || opts.maxMessageSize < 0) throw new InvalidArgumentError(...);",
+  "trap": "Fractional values or approximate floats are intentionally accepted by API.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ecmwf/tensogram",
+    "pr_number": 164,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/ecmwf/tensogram/pull/164#discussion_r3648224079 at typescript/src/decode.ts:130.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

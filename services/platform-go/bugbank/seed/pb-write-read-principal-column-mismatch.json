@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-write-read-principal-column-mismatch",
+  "bank": "production",
+  "language": "Python",
+  "class": "write-read-principal-column-mismatch",
+  "category": "data-integrity",
+  "trigger": "Write path stores creator in service-specific column while read query filters by user_id.",
+  "guard_missing": "Read queries must filter on the same principal identity columns written by mutation.",
+  "root_cause": "Write path stores service principal in separate column while read queries still filter by user_id.",
+  "example": "Upload writes created_by_service_id with null user_id, but list query filters on user_id.",
+  "fix_example": "Filter read queries on the same principal identity columns written by the mutation path.",
+  "trap": "Read query checks both user_id and service_id columns or principals share user_id.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "eneo-ai/eneo",
+    "pr_number": 1523,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by MaxEriksson2000 (AGPL-3.0); verbatim comment not stored. Source: https://github.com/eneo-ai/eneo/pull/1523#discussion_r4915518232 at backend/src/eneo/info_blobs/text_processor.py:68.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

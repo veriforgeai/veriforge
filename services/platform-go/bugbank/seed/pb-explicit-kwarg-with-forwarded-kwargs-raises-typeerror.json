@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-explicit-kwarg-with-forwarded-kwargs-raises-typeerror",
+  "bank": "production",
+  "language": "Python",
+  "class": "explicit-kwarg-with-forwarded-kwargs-raises-typeerror",
+  "category": "api-contract",
+  "trigger": "Wrapper passes an explicit keyword argument alongside **kwargs without declaring or popping it.",
+  "guard_missing": "Declare the parameter in the wrapper signature or pop it from kwargs.",
+  "root_cause": "Passing an explicit keyword argument alongside forwarded **kwargs causes a duplicate-argument TypeError.",
+  "example": "mod.plot(color=default, **kwargs) raises TypeError when caller also passes color.",
+  "fix_example": "Declare color in the wrapper signature or pop it from kwargs before forwarding.",
+  "trap": "Not a bug if the wrapper pops or declares the forwarded keyword argument.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "DHI/modelskill",
+    "pr_number": 701,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jpalm3r (MIT); verbatim comment not stored. Source: https://github.com/DHI/modelskill/pull/701#discussion_r3881368350 at src/modelskill/comparison/_comparer_plotter.py:127.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

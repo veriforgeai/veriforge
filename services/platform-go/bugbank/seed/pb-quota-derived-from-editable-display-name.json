@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-quota-derived-from-editable-display-name",
+  "bank": "production",
+  "language": "Go",
+  "class": "quota-derived-from-editable-display-name",
+  "category": "security",
+  "trigger": "Resource capacity or quota usage is parsed from a user-editable name instead of IDs.",
+  "guard_missing": "Look up resource consumption from authoritative status or catalog record by ID.",
+  "root_cause": "Parsing resource usage from an editable display name instead of IDs lets callers bypass quota.",
+  "example": "Naming a 3-slice profile as 1-slice lets requests exceed hardware slice limit.",
+  "fix_example": "Look up resource consumption from authoritative status or catalog records matched by ID.",
+  "trap": "When display name is immutable and server-validated against the profile ID.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "harvester/pcidevices",
+    "pr_number": 402,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/harvester/pcidevices/pull/402#discussion_r4933650766 at pkg/webhook/migconfiguration.go:109.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

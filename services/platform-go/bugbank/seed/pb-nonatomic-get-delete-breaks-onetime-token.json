@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-nonatomic-get-delete-breaks-onetime-token",
+  "bank": "production",
+  "language": "Python",
+  "class": "nonatomic-get-delete-breaks-onetime-token",
+  "category": "concurrency",
+  "trigger": "Separate Redis GET and DELETE calls allow concurrent requests to read the same one-time record.",
+  "guard_missing": "No atomic get-and-delete operation or Lua transaction to consume the record once.",
+  "root_cause": "Separate Redis GET and DELETE calls allow concurrent requests to read the same one-time token.",
+  "example": "Two concurrent 2FA requests both read the pending reset ciphertext before either delete runs.",
+  "fix_example": "ciphertext = redis_client.getdel(redis_key)",
+  "trap": "Not a bug if requests are serialized by a distributed lock or idempotent consumption is intended.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cds-snc/notification-admin",
+    "pr_number": 2864,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/cds-snc/notification-admin/pull/2864#discussion_r4847354867 at app/pending_password_reset.py:39.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

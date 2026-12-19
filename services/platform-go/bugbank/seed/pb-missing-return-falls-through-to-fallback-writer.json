@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-missing-return-falls-through-to-fallback-writer",
+  "bank": "production",
+  "language": "Python",
+  "class": "missing-return-falls-through-to-fallback-writer",
+  "category": "api-contract",
+  "trigger": "A backend-specific write branch omits return and falls through to the file writer",
+  "guard_missing": "Add an explicit return statement after the backend-specific write call",
+  "root_cause": "Omitting `return` after `io._write_to_athena(frame)` causes execution to fall through to `PolarsFiles.write` when overridden.",
+  "example": "Overriding the backend writer succeeds, then falls through to file writing and raises AttributeError",
+  "fix_example": "Add `return` immediately after `io._write_to_athena(frame)` to match the other backend branches.",
+  "trap": "Not a bug if the backend-specific branch always raises an exception.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "VorTECHsa/dynamicio",
+    "pr_number": 144,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Christos-Hadjinikolis (GPL-3.0); verbatim comment not stored. Source: https://github.com/VorTECHsa/dynamicio/pull/144#discussion_r4667919402 at dynamicio/engines/polars/engine.py:128.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unchecked-instant-duration-add-panics",
+  "bank": "production",
+  "language": "Rust",
+  "class": "unchecked-instant-duration-add-panics",
+  "category": "error-handling",
+  "trigger": "Adding Duration::MAX or a large configured timeout to Instant::now().",
+  "guard_missing": "Missing checked_add with a far-future fallback instead of unchecked Instant addition.",
+  "root_cause": "Unchecked Instant plus Duration panics with overflow when callers pass Duration::MAX for no deadline.",
+  "example": "Setting default_timeout(Duration::MAX) as a no-deadline sentinel panics on every incoming request.",
+  "fix_example": "Use checked_add with a far-future fallback instead of unchecked Instant addition.",
+  "trap": "When the duration is already bounded or validated to fit within Instant.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "giong-run/Giong",
+    "pr_number": 119,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by thekivashyn (Apache-2.0); verbatim comment not stored. Source: https://github.com/giong-run/Giong/pull/119#discussion_r4651511727 at giong-grpc/src/server.rs:399.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

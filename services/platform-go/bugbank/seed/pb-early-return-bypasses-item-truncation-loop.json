@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-early-return-bypasses-item-truncation-loop",
+  "bank": "production",
+  "language": "Rust",
+  "class": "early-return-bypasses-item-truncation-loop",
+  "category": "api-contract",
+  "trigger": "An oversized collection triggers an early return before the per-item truncation loop.",
+  "guard_missing": "Truncate mode does not fall through to process individual items.",
+  "root_cause": "Early return on oversized collection size exits before the per-item truncation loop runs in truncate mode.",
+  "example": "Returning early when array length exceeds max_structure_size leaves oversized item strings untruncated.",
+  "fix_example": "Only return early in reject mode; fall through to per-item truncation when mode is truncate.",
+  "trap": "Not a bug when the early return is only for reject or block mode.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "IBM/cpex-plugins",
+    "pr_number": 169,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by lucarlig (Apache-2.0); verbatim comment not stored. Source: https://github.com/IBM/cpex-plugins/pull/169#discussion_r3872147912 at plugins/rust/python-package/output_length_guard/src/plugin.rs:415.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-remote-provisioning-before-local-preflight-validation",
+  "bank": "production",
+  "language": "Rust",
+  "class": "remote-provisioning-before-local-preflight-validation",
+  "category": "resource-lifecycle",
+  "trigger": "Workflow creates remote cloud resources before running deterministic local preflight validation.",
+  "guard_missing": "No local preflight check before invoking the remote resource creation call.",
+  "root_cause": "Remote cloud resource creation runs before deterministic local preflight validation, leaving orphaned resources when local checks fail.",
+  "example": "Cloud database provisioning succeeds, then local .env validation fails and aborts setup.",
+  "fix_example": "runLocalPreflight(args)?; provisionRemoteResource(args);",
+  "trap": "Not a bug when remote provisioning is idempotent or rolled back on failure.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "redis/redisctl",
+    "pr_number": 1201,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by joshrotenberg (Apache-2.0); verbatim comment not stored. Source: https://github.com/redis/redisctl/pull/1201#discussion_r4289444346 at crates/redisctl/src/workflows/init/mod.rs:348.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

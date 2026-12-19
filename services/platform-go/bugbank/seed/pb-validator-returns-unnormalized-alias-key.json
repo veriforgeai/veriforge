@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-validator-returns-unnormalized-alias-key",
+  "bank": "production",
+  "language": "Python",
+  "class": "validator-returns-unnormalized-alias-key",
+  "category": "api-contract",
+  "trigger": "A validator accepts a named alias key and returns it without normalizing to the canonical symbol.",
+  "guard_missing": "Missing normalization mapping alias keys to canonical constants in the validator.",
+  "root_cause": "Validator accepts alias keys in FLAGS but returns the raw key instead of normalizing to its symbol.",
+  "example": "Returning zero_or_many unchanged breaks downstream checks that compare against *.",
+  "fix_example": "if qty in FLAGS: qty = FLAGS[qty] before checking symbol constants and returning qty.",
+  "trap": "Not a bug when all downstream consumers handle both alias keys and symbols.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "hdmf-dev/hdmf",
+    "pr_number": 1521,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (NOASSERTION); verbatim comment not stored. Source: https://github.com/hdmf-dev/hdmf/pull/1521#discussion_r3495287702 at src/hdmf/spec/spec.py:545.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-nonempty-check-drops-explicit-empty-string",
+  "bank": "production",
+  "language": "Go",
+  "class": "nonempty-check-drops-explicit-empty-string",
+  "category": "data-integrity",
+  "trigger": "Checking both pointer non-nil and string non-empty before writing an optional string field",
+  "guard_missing": "Checking only pointer != nil so an explicit empty string is preserved",
+  "root_cause": "Checking both pointer non-nil and string non-empty drops explicit empty strings, losing the distinction between cleared and unset.",
+  "example": "if ptr != nil && *ptr != \"\" omits the key when the API returns \"\"",
+  "fix_example": "Check only pointer != nil before assigning the dereferenced string to the output map.",
+  "trap": "Not a bug when empty strings are semantically identical to unset.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "onelogin/terraform-provider-onelogin",
+    "pr_number": 241,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/onelogin/terraform-provider-onelogin/pull/241#discussion_r3737040254 at ol_schema/app/configuration/configuration.go:163.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

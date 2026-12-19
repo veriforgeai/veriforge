@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-exec-exit-conflated-with-probe-refusal",
+  "bank": "production",
+  "language": "Go",
+  "class": "exec-exit-conflated-with-probe-refusal",
+  "category": "error-handling",
+  "trigger": "A container exec command fails because the container is missing, returning exit code 1.",
+  "guard_missing": "Distinguish container runtime failure from an in-container connection refusal.",
+  "root_cause": "Conflating missing-container exec exit code with in-container connection refusal falsely marks backend unreachable.",
+  "example": "Running docker exec on deleted node exits 1, marking backend unreachable.",
+  "fix_example": "Distinguish runtime exec failures from probe refusals and leave reachability unknown on runtime failure.",
+  "trap": "Probes where container existence is already guaranteed before running exec.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "giantswarm/agentlab",
+    "pr_number": 153,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by marians (Apache-2.0); verbatim comment not stored. Source: https://github.com/giantswarm/agentlab/pull/153#discussion_r3988226549 at internal/lab/discover.go:122.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

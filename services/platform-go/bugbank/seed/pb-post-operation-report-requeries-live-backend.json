@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-post-operation-report-requeries-live-backend",
+  "bank": "production",
+  "language": "Go",
+  "class": "post-operation-report-requeries-live-backend",
+  "category": "error-handling",
+  "trigger": "Post-operation reporting helper re-fetches already-resolved inputs from live backend.",
+  "guard_missing": "Reuse inputs resolved during main operation instead of new RPC calls.",
+  "root_cause": "Post-operation report requeries live backend for resolved UTxOs, failing Explain on RPC errors.",
+  "example": "Transaction builder re-queries reference UTxOs for report, failing Explain on transient RPC errors.",
+  "fix_example": "Reuse UTxOs already resolved during fee estimation instead of requerying live backend.",
+  "trap": "Not a bug when report requires fresh post-execution chain state.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Salvionied/apollo",
+    "pr_number": 464,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by MIxAxIM (MIT); verbatim comment not stored. Source: https://github.com/Salvionied/apollo/pull/464#discussion_r4667441634 at build_report.go:300.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

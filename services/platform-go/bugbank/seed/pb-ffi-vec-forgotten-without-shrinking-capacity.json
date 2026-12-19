@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-ffi-vec-forgotten-without-shrinking-capacity",
+  "bank": "production",
+  "language": "Rust",
+  "class": "ffi-vec-forgotten-without-shrinking-capacity",
+  "category": "resource-lifecycle",
+  "trigger": "A Vec is converted to a raw pointer via as_mut_ptr and forgotten for FFI.",
+  "guard_missing": "Calling into_boxed_slice or shrink_to_fit before forgetting so capacity equals length.",
+  "root_cause": "Forgetting a Vec for FFI when capacity exceeds length causes undefined behavior on free.",
+  "example": "serde_json::to_vec with mem::forget passes a pointer where capacity differs from output_len, causing UB.",
+  "fix_example": "Convert Vec with into_boxed_slice or call shrink_to_fit before forgetting for FFI.",
+  "trap": "The corresponding FFI free function takes both length and capacity or never reconstructs a Box.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Concordium/concordium-base",
+    "pr_number": 1005,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by allanbrondum (MPL-2.0); verbatim comment not stored. Source: https://github.com/Concordium/concordium-base/pull/1005#discussion_r4943978433 at rust-src/concordium_base/src/ffi_helpers/ffi_macros.rs:244.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

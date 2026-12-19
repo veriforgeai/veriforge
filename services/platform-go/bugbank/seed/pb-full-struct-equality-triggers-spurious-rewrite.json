@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-full-struct-equality-triggers-spurious-rewrite",
+  "bank": "production",
+  "language": "Go",
+  "class": "full-struct-equality-triggers-spurious-rewrite",
+  "category": "data-integrity",
+  "trigger": "Change detection compares an entire struct against a partial struct containing only one field.",
+  "guard_missing": "Compare only the managed field rather than using deep equality on the whole struct.",
+  "root_cause": "Comparing an entire struct against a partial single-field struct marks objects dirty whenever extra fields exist.",
+  "example": "Using DeepEqual against a single-field struct marks objects dirty whenever extra fields exist.",
+  "fix_example": "Compare only the managed field rather than using deep equality on the whole struct.",
+  "trap": "Deep equality is correct when the managed object must match every field.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "grafana/sigma-rule-deployment",
+    "pr_number": 485,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by kelnage (Apache-2.0); verbatim comment not stored. Source: https://github.com/grafana/sigma-rule-deployment/pull/485#discussion_r4913950410 at internal/integrate/integrator.go:807.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

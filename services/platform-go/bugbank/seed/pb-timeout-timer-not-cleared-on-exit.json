@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-timeout-timer-not-cleared-on-exit",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "timeout-timer-not-cleared-on-exit",
+  "category": "concurrency",
+  "trigger": "Child process exits while stdio streams still drain, and the armed timeout timer fires",
+  "guard_missing": "Missing timer cancellation or exited-state guard in the timeout callback",
+  "root_cause": "The timeout timer is not cleared on process exit, firing during stdio drain and marking a completed command timedOut.",
+  "example": "A process exits cleanly before the deadline, but a grandchild holds stdout until timeout",
+  "fix_example": "clearTimeout(timer); if (exited) return;",
+  "trap": "Not a bug when stream draining itself is intended to count toward timeout.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "localstack/localstack-mcp-server",
+    "pr_number": 86,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by HarshCasper (Apache-2.0); verbatim comment not stored. Source: https://github.com/localstack/localstack-mcp-server/pull/86#discussion_r4249512645 at src/lib/azure/runner.ts:160.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

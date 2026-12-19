@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-equality-guard-skips-invalid-count-validation",
+  "bank": "production",
+  "language": "Go",
+  "class": "equality-guard-skips-invalid-count-validation",
+  "category": "api-contract",
+  "trigger": "Validation checks if len(items) == 1 before validating, accepting zero or multiple items.",
+  "guard_missing": "Return an error when len(items) != 1 before validating the single element.",
+  "root_cause": "Checking len(items) == 1 before validating lets inputs with zero or multiple items pass.",
+  "example": "CSR parser runs if len(uris) == 1 { validate(uris[0]) }, letting empty CSRs pass.",
+  "fix_example": "if len(items) != 1 { return errors.New(\"expected exactly one item\") }; validate(items[0])",
+  "trap": "Zero or multiple items are intentionally allowed and only single-item inputs need validation.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "margo/sandbox",
+    "pr_number": 451,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (NOASSERTION); verbatim comment not stored. Source: https://github.com/margo/sandbox/pull/451#discussion_r4851770368 at mis/cli/x509.go:403.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

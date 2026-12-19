@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-blocked-queue-put-resumes-after-abort-drain",
+  "bank": "production",
+  "language": "Python",
+  "class": "blocked-queue-put-resumes-after-abort-drain",
+  "category": "concurrency",
+  "trigger": "A sender blocked in queue.put() wakes when connection abort drains the queue.",
+  "guard_missing": "Send path does not re-check connection_lost after queue.put() returns.",
+  "root_cause": "Sender blocked in queue.put() wakes during abort drain and enqueues a frame after connection loss.",
+  "example": "Woken putter enqueues a frame after abort drain and times out waiting for send.",
+  "fix_example": "Re-check connection-lost state after queue.put() returns and abort or discard the frame if disconnected.",
+  "trap": "Not a bug when abort closes the queue and raises an exception in put().",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "dewet22/givenergy-modbus",
+    "pr_number": 357,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by dewet22-codex (NOASSERTION); verbatim comment not stored. Source: https://github.com/dewet22/givenergy-modbus/pull/357#discussion_r3515748858 at givenergy_modbus/client/client.py:1668.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

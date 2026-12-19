@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-reflect-set-checks-interface-not-assignability",
+  "bank": "production",
+  "language": "Go",
+  "class": "reflect-set-checks-interface-not-assignability",
+  "category": "api-contract",
+  "trigger": "Reflection decoder checks interface implementation without checking concrete assignability.",
+  "guard_missing": "Verify Type.AssignableTo before calling Value.Set on target.",
+  "root_cause": "Decode checks interface instead of AssignableTo, panicking reflect.Set on mismatched concrete pointers.",
+  "example": "Decoding list into integer pointer panics reflect.Set because both implement marker interface.",
+  "fix_example": "Check val.Type().AssignableTo(target.Type()) before reflect.Set and return type-mismatch error.",
+  "trap": "Not a bug when target is an interface type, not concrete pointer.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Salvionied/apollo",
+    "pr_number": 399,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by wolf31o2 (MIT); verbatim comment not stored. Source: https://github.com/Salvionied/apollo/pull/399#discussion_r4412681273 at blueprint/codec.go:1035.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

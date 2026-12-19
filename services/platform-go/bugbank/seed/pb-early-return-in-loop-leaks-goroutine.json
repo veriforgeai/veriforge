@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-early-return-in-loop-leaks-goroutine",
+  "bank": "production",
+  "language": "Go",
+  "class": "early-return-in-loop-leaks-goroutine",
+  "category": "resource-lifecycle",
+  "trigger": "An early return on error inside a loop skips stopping a ticker and closing a channel.",
+  "guard_missing": "No deferred cleanup or per-iteration helper to stop the ticker and close done.",
+  "root_cause": "Early return inside a test loop skips stopping the ticker and closing done, leaking goroutine.",
+  "example": "Returning early on an error in a test loop leaves the trace goroutine running.",
+  "fix_example": "Extract loop body into a helper function using defer ticker.Stop() and defer close(done).",
+  "trap": "Not a bug if the process immediately exits on return and no further iterations run.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "crossplane/uptest",
+    "pr_number": 15,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ulucinar (Apache-2.0); verbatim comment not stored. Source: https://github.com/crossplane/uptest/pull/15#discussion_r1617231747 at internal/tester.go:78.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

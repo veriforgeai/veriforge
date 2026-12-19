@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-list-error-returns-healthy-zero-metric",
+  "bank": "production",
+  "language": "Go",
+  "class": "list-error-returns-healthy-zero-metric",
+  "category": "error-handling",
+  "trigger": "A metric collector returns nil on list error, reporting zero pending items.",
+  "guard_missing": "No error propagation or collection-health metric when listing fails.",
+  "root_cause": "Returning nil on list error makes metric collectors report zero pending items, masking failed cache synchronization.",
+  "example": "A gauge helper returns nil on reader.List error, making failed cache syncs look healthy.",
+  "fix_example": "Propagate the list error and expose a failed-collection or health metric instead of returning zero.",
+  "trap": "Returning zero on error is an intentional fallback when the metric is non-critical.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Azure/eno",
+    "pr_number": 674,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by xiazhan (MIT); verbatim comment not stored. Source: https://github.com/Azure/eno/pull/674#discussion_r4449044517 at internal/controllers/tombstonerecovery/controller.go:220.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

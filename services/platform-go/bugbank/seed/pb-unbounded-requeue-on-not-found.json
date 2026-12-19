@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unbounded-requeue-on-not-found",
+  "bank": "production",
+  "language": "Go",
+  "class": "unbounded-requeue-on-not-found",
+  "category": "concurrency",
+  "trigger": "Controller assumes NotFound on dependent resource is cache lag and requeues unconditionally.",
+  "guard_missing": "Bounding cache-lag retries by count or elapsed time before recovering.",
+  "root_cause": "Requeuing unconditionally on NotFound for cache sync creates an infinite loop if deleted.",
+  "example": "Requeuing every five seconds for a missing secret spins forever if manually deleted.",
+  "fix_example": "Bound cache-lag retries by count or elapsed time before falling through to self-healing rotation.",
+  "trap": "The missing resource is guaranteed to be recreated externally within a short time.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "openstack-k8s-operators/keystone-operator",
+    "pr_number": 685,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by mauricioharley (Apache-2.0); verbatim comment not stored. Source: https://github.com/openstack-k8s-operators/keystone-operator/pull/685#discussion_r3021111256 at internal/controller/keystoneapplicationcredential_controller.go:223.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

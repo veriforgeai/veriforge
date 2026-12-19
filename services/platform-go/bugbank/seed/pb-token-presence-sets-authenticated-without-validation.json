@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-token-presence-sets-authenticated-without-validation",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "token-presence-sets-authenticated-without-validation",
+  "category": "security",
+  "trigger": "Auth bootstrap marks user authenticated solely because stored token exists",
+  "guard_missing": "Decode and validate token structure and expiration before authenticating",
+  "root_cause": "Auth bootstrap sets authenticated state on token presence without validating structure or expiration.",
+  "example": "Stale or malformed token sets isAuthenticated=true and flashes protected UI",
+  "fix_example": "Decode and validate token structure and expiration before setting authenticated state; clear invalid tokens.",
+  "trap": "When token is opaque and immediately validated by blocking session endpoint.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "elisiariocouto/leggen",
+    "pr_number": 61,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/elisiariocouto/leggen/pull/61#discussion_r2908624525 at frontend/src/contexts/AuthContext.tsx:43.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

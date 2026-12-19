@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-db-error-treated-as-not-found",
+  "bank": "production",
+  "language": "Go",
+  "class": "db-error-treated-as-not-found",
+  "category": "error-handling",
+  "trigger": "Uniqueness check only rejects when err == nil, treating any database error as absent.",
+  "guard_missing": "Check errors.Is(err, ErrRecordNotFound) and propagate unexpected database errors.",
+  "root_cause": "Uniqueness probe only rejects when err == nil, treating database errors as record-not-found.",
+  "example": "A transient database outage during slug lookup bypasses duplicate validation and allows conflicting writes.",
+  "fix_example": "if err == nil { return ErrDuplicate } else if !errors.Is(err, ErrNotFound) { return err }",
+  "trap": "Not a bug when the repository helper guarantees non-not-found errors are impossible.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "vexgo-org/vexgo",
+    "pr_number": 21,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by atp-gh (AGPL-3.0); verbatim comment not stored. Source: https://github.com/vexgo-org/vexgo/pull/21#discussion_r3840349398 at backend/internal/post/service_post.go:236.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

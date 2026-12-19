@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-derived-context-leaked-on-error-return",
+  "bank": "production",
+  "language": "Go",
+  "class": "derived-context-leaked-on-error-return",
+  "category": "resource-lifecycle",
+  "trigger": "Function derives a cancellable child context and returns an error without cancelling it.",
+  "guard_missing": "Cancel the derived child context on all error paths before returning.",
+  "root_cause": "Error returns after creating a child context leave it uncancelled, leaking resources on the parent.",
+  "example": "Loading config creates a child context, fails validation, and returns nil without cancelling.",
+  "fix_example": "Cancel the derived child context on all error paths before returning from initialization.",
+  "trap": "Short-lived parent contexts that are immediately cancelled themselves do not leak.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Luo-root/pulse",
+    "pr_number": 298,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Luo-root (MIT); verbatim comment not stored. Source: https://github.com/Luo-root/pulse/pull/298#discussion_r4237231297 at yaml/load.go:230.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

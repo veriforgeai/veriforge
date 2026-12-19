@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-iso8601-year-regex-accepts-negative-zero",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "iso8601-year-regex-accepts-negative-zero",
+  "category": "api-contract",
+  "trigger": "An expanded ISO-8601 year regex matches a sign and six digits including negative zero.",
+  "guard_missing": "No negative lookahead or check excluding -000000 as an invalid ISO-8601 year.",
+  "root_cause": "Expanded ISO-8601 year regex matches any six digits after minus, accepting invalid -000000.",
+  "example": "A CLI date validator accepts -000000 as a valid year instead of rejecting it.",
+  "fix_example": "if (/^(?:\\d{4}|\\+\\d{6}|-(?!000000)\\d{6})$/.test(trimmed)) return trimmed;",
+  "trap": "Not a bug when the parser intentionally supports non-standard negative zero year representations.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "desplega-ai/agent-fs",
+    "pr_number": 276,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by desplega-bot (MIT); verbatim comment not stored. Source: https://github.com/desplega-ai/agent-fs/pull/276#discussion_r4782713202 at packages/cli/src/commands/ops.ts:72.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

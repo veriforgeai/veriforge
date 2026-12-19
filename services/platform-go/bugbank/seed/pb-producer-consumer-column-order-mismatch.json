@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-producer-consumer-column-order-mismatch",
+  "bank": "production",
+  "language": "Python",
+  "class": "producer-consumer-column-order-mismatch",
+  "category": "api-contract",
+  "trigger": "Producer emits multi-class columns in opposite order expected by consumers",
+  "guard_missing": "Use shared class-order constant or schema check across producer and consumer",
+  "root_cause": "Emitting `(up, neutral, down)` violates the `(down, neutral, up)` contract assumed by positional consumers.",
+  "example": "Emitting target_up before target_down reverses predictions for positional evaluators",
+  "fix_example": "Emit target columns in `('down', 'neutral', 'up')` order to match consumer expectations.",
+  "trap": "Not a bug if consumers select columns by name rather than positionally.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "allora-network/allora-forge-builder-kit",
+    "pr_number": 43,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by clementupshot (Apache-2.0); verbatim comment not stored. Source: https://github.com/allora-network/allora-forge-builder-kit/pull/43#discussion_r4164175394 at allora_forge_builder_kit/workflow.py:649.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-read-error-misclassified-as-413",
+  "bank": "production",
+  "language": "Go",
+  "class": "read-error-misclassified-as-413",
+  "category": "error-handling",
+  "trigger": "An HTTP handler returns 413 for every io.ReadAll error on a MaxBytesReader body.",
+  "guard_missing": "Checking errors.As for *http.MaxBytesError before returning 413.",
+  "root_cause": "Returning 413 for every io.ReadAll error misclassifies client connection resets and timeouts as oversized payloads.",
+  "example": "Returning 413 on any io.ReadAll error misclassifies client connection resets or timeouts as oversized payloads.",
+  "fix_example": "if errors.As(err, &maxBytesErr) { return 413 } else { return 400 }",
+  "trap": "The error is explicitly checked to be *http.MaxBytesError before returning 413.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kubescape/operator",
+    "pr_number": 626,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by matthyx (Apache-2.0); verbatim comment not stored. Source: https://github.com/kubescape/operator/pull/626#discussion_r4784946365 at sandboxgateway/trustwebhook/handler.go:51.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

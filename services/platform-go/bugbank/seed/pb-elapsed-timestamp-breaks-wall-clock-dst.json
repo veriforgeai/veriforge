@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-elapsed-timestamp-breaks-wall-clock-dst",
+  "bank": "production",
+  "language": "Python",
+  "class": "elapsed-timestamp-breaks-wall-clock-dst",
+  "category": "data-integrity",
+  "trigger": "Time-series bucketing switches from datetime to epoch subtraction across DST.",
+  "guard_missing": "Callers indexing buckets as wall-clock slots lack updated wall-clock mapping.",
+  "root_cause": "Epoch subtraction shifts time-series buckets by one hour across DST for wall-clock callers.",
+  "example": "ts.timestamp() - start.timestamp() shifts 15-minute buckets by one hour on DST days.",
+  "fix_example": "Keep wall-clock datetime subtraction or map elapsed offsets explicitly for wall-clock consumers.",
+  "trap": "Consumers intentionally expect continuous elapsed-time offsets rather than wall-clock hours.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "johanzander/bess-manager",
+    "pr_number": 933,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by bess-agent (Apache-2.0); verbatim comment not stored. Source: https://github.com/johanzander/bess-manager/pull/933#discussion_r4810125274 at core/bess/ha_recorder_helper.py:225.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

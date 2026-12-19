@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cleanup-deletes-uploads-on-ambiguous-commit",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "cleanup-deletes-uploads-on-ambiguous-commit",
+  "category": "data-integrity",
+  "trigger": "Error cleanup deletes uploaded files when database commit outcome is ambiguous.",
+  "guard_missing": "Skip deleting uploads on ambiguous commit errors and log potential orphans.",
+  "root_cause": "Cleanup deletes uploads on UnknownCommitOutcomeError, leaving committed records pointing to missing files.",
+  "example": "Dropped connection during COMMIT triggers upload deletion though database committed references.",
+  "fix_example": "Skip upload deletion on UnknownCommitOutcomeError and log public IDs as potential orphans.",
+  "trap": "Not a bug if storage operation rolls back atomically with database transaction.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Urigo/accounter-fullstack",
+    "pr_number": 5535,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by gilgardosh (MIT); verbatim comment not stored. Source: https://github.com/Urigo/accounter-fullstack/pull/5535#discussion_r4868815191 at packages/server/src/modules/email-ingestion/providers/email-ingestion-ingest.provider.ts:545.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

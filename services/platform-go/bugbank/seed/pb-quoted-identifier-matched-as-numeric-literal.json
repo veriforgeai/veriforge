@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-quoted-identifier-matched-as-numeric-literal",
+  "bank": "production",
+  "language": "Rust",
+  "class": "quoted-identifier-matched-as-numeric-literal",
+  "category": "api-contract",
+  "trigger": "SQL query uses a double-quoted numeric column name under parameterization",
+  "guard_missing": "Strip double-quoted identifiers before scanning for numeric literals",
+  "root_cause": "Literal regex scans double-quoted numeric columns because they are not stripped",
+  "example": "SELECT \"2024\" FROM report is blocked because 2024 matches literal regex",
+  "fix_example": "Strip ANSI double-quoted identifiers before running the inline literal regex",
+  "trap": "SQL dialect uses double quotes for string literals",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "IBM/cpex-plugins",
+    "pr_number": 191,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by lucarlig (Apache-2.0); verbatim comment not stored. Source: https://github.com/IBM/cpex-plugins/pull/191#discussion_r4165000207 at plugins/rust/python-package/sql_sanitizer/src/issues.rs:27.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

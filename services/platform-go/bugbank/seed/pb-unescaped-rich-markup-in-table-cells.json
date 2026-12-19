@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unescaped-rich-markup-in-table-cells",
+  "bank": "production",
+  "language": "Python",
+  "class": "unescaped-rich-markup-in-table-cells",
+  "category": "ui-state",
+  "trigger": "Data cell values containing brackets are passed unescaped to Rich table rendering.",
+  "guard_missing": "Missing markup escaping on untrusted or raw cell strings before adding table rows.",
+  "root_cause": "Passing unescaped cell strings to RichTable.add_row causes bracketed data values to be interpreted as terminal markup.",
+  "example": "RichTable.add_row(*[fmt(row[c]) for c in cols]) interprets [red] in data as terminal styling.",
+  "fix_example": "rt.add_row(*[escape(fmt_cell(row.get(col))) for col in columns])",
+  "trap": "Cell values are already escaped or Rich markup parsing is explicitly disabled on the table.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "maris-development/beacon",
+    "pr_number": 297,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (AGPL-3.0); verbatim comment not stored. Source: https://github.com/maris-development/beacon/pull/297#discussion_r3451645826 at clients/beacon-cli/beacon_cli/render/results.py:129.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

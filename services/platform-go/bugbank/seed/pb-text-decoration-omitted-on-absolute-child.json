@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-text-decoration-omitted-on-absolute-child",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "text-decoration-omitted-on-absolute-child",
+  "category": "ui-state",
+  "trigger": "A link applies hover underline, but its visible text sits inside an absolutely positioned child.",
+  "guard_missing": "Explicitly inherit text-decoration-line on the out-of-flow descendant element.",
+  "root_cause": "CSS does not propagate text-decoration to out-of-flow positioned descendants, hiding hover underline on visible text.",
+  "example": "Hovering a linked card heading shows no underline on its positioned child.",
+  "fix_example": "Set text-decoration-line: inherit on the out-of-flow descendant element.",
+  "trap": "When visible text is in normal flow or child sets text-decoration-line.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "geobrowser/geogenesis",
+    "pr_number": 3294,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jwalkingjew (unknown); verbatim comment not stored. Source: https://github.com/geobrowser/geogenesis/pull/3294#discussion_r4864566789 at apps/web/partials/explore/explore-card-title.tsx:160.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

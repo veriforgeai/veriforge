@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-untagged-json-reviver-corrupts-matching-strings",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "untagged-json-reviver-corrupts-matching-strings",
+  "category": "api-contract",
+  "trigger": "A JSON reviver converts any string matching a pattern into a special runtime type.",
+  "guard_missing": "Using an unambiguous tagged wrapper object instead of inferring types from raw strings.",
+  "root_cause": "Converting matching string patterns into bigints corrupts legitimate user strings like market symbols.",
+  "example": "A string like 123n in a rejection reason is revived as a BigInt.",
+  "fix_example": "Serialize bigints using an unambiguous tagged wrapper object instead of inferring types from raw strings.",
+  "trap": "Input strings are escaped or guaranteed never to match the sentinel pattern.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "podnetwork/pod-sdk",
+    "pr_number": 315,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (unknown); verbatim comment not stored. Source: https://github.com/podnetwork/pod-sdk/pull/315#discussion_r4218164562 at ts-sdk/src/codec/json.ts:9.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-rate-limit-capacity-returns-fixed-retry",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "rate-limit-capacity-returns-fixed-retry",
+  "category": "api-contract",
+  "trigger": "A rate limiter rejects requests due to full capacity but returns a fixed retryAt.",
+  "guard_missing": "Compute retryAt from earliest bucket expiry or evict a stale bucket on capacity.",
+  "root_cause": "When bucket capacity is full, returning a fixed short retryAt tells callers to retry early.",
+  "example": "Returning a 1.2-second retryAt when the 60-second bucket table is full causes repeated 429s.",
+  "fix_example": "Compute retryAt from the earliest expiring bucket or evict a stale bucket on capacity.",
+  "trap": "Capacity is freed by a background sweeper within the fixed retry window.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "TypeSafeAI/typesafe-playground",
+    "pr_number": 32,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/TypeSafeAI/typesafe-playground/pull/32#discussion_r4056408404 at lib/serverRateLimit.ts:27.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

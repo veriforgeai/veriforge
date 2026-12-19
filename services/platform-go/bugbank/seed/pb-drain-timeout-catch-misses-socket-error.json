@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-drain-timeout-catch-misses-socket-error",
+  "bank": "production",
+  "language": "Python",
+  "class": "drain-timeout-catch-misses-socket-error",
+  "category": "error-handling",
+  "trigger": "Async stream write catches timeout errors but lets socket errors bypass teardown.",
+  "guard_missing": "Catch OSError/ConnectionError alongside timeout to abort connection and fail futures.",
+  "root_cause": "Catching only timeout errors on drain lets socket errors bypass abort, leaving futures unresolved.",
+  "example": "Peer resets connection during drain, leaving dequeued frame futures unresolved until timeout.",
+  "fix_example": "Catch OSError alongside TimeoutError around drain to abort connection and fail pending futures.",
+  "trap": "Outer task supervisor catches all exceptions and aborts connection and futures.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "dewet22/givenergy-modbus",
+    "pr_number": 357,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by dewet22-codex (NOASSERTION); verbatim comment not stored. Source: https://github.com/dewet22/givenergy-modbus/pull/357#discussion_r3515748849 at givenergy_modbus/client/client.py:1579.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-disabled-feature-skips-stale-record-cleanup",
+  "bank": "production",
+  "language": "Go",
+  "class": "disabled-feature-skips-stale-record-cleanup",
+  "category": "data-integrity",
+  "trigger": "A feature is disabled, causing startup to return early before cleaning up stale records",
+  "guard_missing": "Cleanup of stale state records is skipped when the feature flag is off",
+  "root_cause": "Returning early when a feature is disabled skips stale record cleanup, causing later re-enabling to reuse old IDs.",
+  "example": "A cluster is deleted externally while telemetry is off, then re-enabling telemetry reuses the old ID",
+  "fix_example": "Clean up stale persisted records before returning early when the feature is disabled.",
+  "trap": "Disabled features that never share or reuse persisted state across toggle cycles.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "giantswarm/agentlab",
+    "pr_number": 1110,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by marians (Apache-2.0); verbatim comment not stored. Source: https://github.com/giantswarm/agentlab/pull/1110#discussion_r4399998524 at internal/lab/telemetrydeployment.go:53.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

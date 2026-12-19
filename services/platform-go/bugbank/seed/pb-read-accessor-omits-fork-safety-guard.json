@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-read-accessor-omits-fork-safety-guard",
+  "bank": "production",
+  "language": "Python",
+  "class": "read-accessor-omits-fork-safety-guard",
+  "category": "concurrency",
+  "trigger": "A forked child process calls a read accessor that skips the fork-safety check",
+  "guard_missing": "Enforce the fork-safety check inside the current-engine accessor",
+  "root_cause": "Read accessor skips the fork-safety check, allowing forked child processes to deadlock in multi-threaded execution.",
+  "example": "Forked child calls schema validation, reaches multi-threaded execution, and deadlocks",
+  "fix_example": "Run the fork-safety guard inside the current-engine accessor as well as configuration methods.",
+  "trap": "Underlying runtime is fork-safe or the accessor only returns immutable metadata.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "VorTECHsa/dynamicio",
+    "pr_number": 144,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Christos-Hadjinikolis (GPL-3.0); verbatim comment not stored. Source: https://github.com/VorTECHsa/dynamicio/pull/144#discussion_r4771857111 at dynamicio/core.py:320.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

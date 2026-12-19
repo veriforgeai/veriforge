@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-wrapper-hardcodes-wrapped-dataset-channel-count",
+  "bank": "production",
+  "language": "Python",
+  "class": "wrapper-hardcodes-wrapped-dataset-channel-count",
+  "category": "api-contract",
+  "trigger": "Dataset wrapper hardcodes channel count instead of reading base dataset",
+  "guard_missing": "Derive channel count from base dataset or validate single-channel input",
+  "root_cause": "Wrapper hardcodes input_channels=1 for multi-channel images, causing shape mismatches",
+  "example": "Hardcoding input_channels=1 on 3-channel images causes linear layer shape mismatch",
+  "fix_example": "Derive input_channels from the wrapped dataset or validate single-channel input",
+  "trap": "Wrapper converts all inputs to a fixed channel count",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "NVIDIA-BioNeMo/nvSubquadratic",
+    "pr_number": 140,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by farhadrgh (Apache-2.0); verbatim comment not stored. Source: https://github.com/NVIDIA-BioNeMo/nvSubquadratic/pull/140#discussion_r4008336293 at experiments/datamodules/spatial_recall_dataset.py:2305.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-utf8-unwrap-panics-in-ffi-extension",
+  "bank": "production",
+  "language": "Rust",
+  "class": "utf8-unwrap-panics-in-ffi-extension",
+  "category": "error-handling",
+  "trigger": "Database or external bytes are converted with std::str::from_utf8(...).unwrap() inside an FFI extension.",
+  "guard_missing": "Propagate Utf8Error as a host-language exception instead of calling unwrap().",
+  "root_cause": "Unwrapping UTF-8 conversion on untrusted DB bytes panics and crashes the Python extension.",
+  "example": "Non-UTF8 JSON bytes from the database cause unwrap() to panic and abort the Python process.",
+  "fix_example": "Map UTF-8 conversion errors to a Python exception instead of calling unwrap().",
+  "trap": "When the upstream protocol strictly guarantees valid UTF-8.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "taosdata/taos-connector-python",
+    "pr_number": 388,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/taosdata/taos-connector-python/pull/388#discussion_r3049934577 at taos-ws-py/src/lib.rs:283.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

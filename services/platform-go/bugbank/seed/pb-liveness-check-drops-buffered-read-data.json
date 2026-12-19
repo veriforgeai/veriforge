@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-liveness-check-drops-buffered-read-data",
+  "bank": "production",
+  "language": "Go",
+  "class": "liveness-check-drops-buffered-read-data",
+  "category": "data-integrity",
+  "trigger": "Polling loop checks liveness before draining buffered results",
+  "guard_missing": "Read buffered results before checking whether the peer died",
+  "root_cause": "Checking liveness before reading buffered data drops results sent before exit",
+  "example": "Polling checks unusable() before reading diagnostics, dropping pre-exit results",
+  "fix_example": "Drain buffered results first; check liveness only when no data is ready",
+  "trap": "Partial results before disconnect are invalid and must be dropped",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Luo-root/pulse",
+    "pr_number": 229,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Luo-root (MIT); verbatim comment not stored. Source: https://github.com/Luo-root/pulse/pull/229#discussion_r4079767949 at toolset/lsp/server.go:464.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}
