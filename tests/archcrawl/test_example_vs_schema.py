@@ -27,6 +27,7 @@ TRAPS = (
     "Scan example with its own finding shape:\n\n"
     "```json\n{\"findings\":[{\"severity\":\"high\",\"line\":7,"
     "\"message\":\"path traversal\"}]}\n```\n"
+    "Not every finding has file, line, or evidence.\n"
 )
 BAD_JSON_EXAMPLE = (
     "```json\n{\"findings\":[{\"severity\":\"high\",\"title\":\"x\","

@@ -14,7 +14,7 @@ from pathlib import Path
 
 from archcrawl_common import REPO_ROOT, public_surface_paths, read, rel
 
-_JSON_FENCE = re.compile(r"```json\n(.*?)```", re.S)
+_JSON_FENCE = re.compile(r"```json\r?\n(.*?)```", re.S)
 _MANDATORY = re.compile(
     r"\b(?:each|every|all)\s+findings?\s+"
     r"(?:carries|carry|has|have|includes|include|shows|show|contains|contain)\b"
@@ -29,10 +29,23 @@ _QUALIFIERS = ("optional", "when ", "if ", "may ", "might ", "provided")
 
 def finding_contract(root: Path = REPO_ROOT) -> tuple[set[str], set[str], set[str]]:
     schema = json.loads(read(root / "contracts/review-result.schema.json"))
-    finding = schema["properties"]["findings"]["items"]
-    required = set(finding["required"])
-    optional = set(finding["properties"]) - required
-    return required, optional, set(finding["properties"])
+    try:
+        finding = schema["properties"]["findings"]["items"]
+        properties = finding["properties"]
+        required_list = finding["required"]
+    except (KeyError, TypeError) as exc:
+        raise ValueError("review-result schema shape changed") from exc
+    if not isinstance(properties, dict) or not all(
+        isinstance(k, str) for k in properties
+    ):
+        raise ValueError("review-result finding properties must be an object")
+    if not isinstance(required_list, list) or not all(
+        isinstance(k, str) for k in required_list
+    ):
+        raise ValueError("review-result finding required must be strings")
+    required = set(required_list)
+    optional = set(properties) - required
+    return required, optional, set(properties)
 
 
 def _optional_presented_mandatory(
@@ -61,13 +74,19 @@ def _optional_presented_mandatory(
 def check_text(name: str, text: str, root: Path = REPO_ROOT) -> list[str]:
     required, optional, known = finding_contract(root)
     findings: list[str] = []
-    for pattern in (_MANDATORY, _EXAMPLE_INTRO):
-        for clause in pattern.findall(text):
-            findings.extend(_optional_presented_mandatory(name, clause, optional))
+    for match in _MANDATORY.finditer(text):
+        before = text[max(0, match.start() - 16) : match.start()].lower()
+        if re.search(r"\b(not|never|no)\s+$", before):
+            continue  # negated claim: "Not every finding has ..."
+        findings.extend(
+            _optional_presented_mandatory(name, match.group(1), optional)
+        )
+    for clause in _EXAMPLE_INTRO.findall(text):
+        findings.extend(_optional_presented_mandatory(name, clause, optional))
     for block in _JSON_FENCE.findall(text):
         try:
             value = json.loads(block)
-        except json.JSONDecodeError:
+        except (json.JSONDecodeError, RecursionError):
             continue  # illustrative fragments are not output examples
         if not isinstance(value, dict) or not isinstance(
             value.get("findings"), list
@@ -99,7 +118,7 @@ def check_text(name: str, text: str, root: Path = REPO_ROOT) -> list[str]:
                     f"{name}: documented finding omits required fields: "
                     f"{sorted(missing)}"
                 )
-    return findings
+    return list(dict.fromkeys(findings))
 
 
 def check_repo(root: Path = REPO_ROOT) -> list[str]:
