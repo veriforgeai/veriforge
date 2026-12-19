@@ -246,7 +246,7 @@ func TestPocProverProvenUnprovenInconclusiveAndRedaction(t *testing.T) {
 		return rec
 	}
 
-	// 1. Verified proven with secret redaction and SHA-256 hashes.
+	// 1. Verified proven with secret redaction, direct PHP E2B execution mode, and SHA-256 hashes.
 	mode = "proven"
 	rec := callProve()
 	if rec.Code != http.StatusOK {
@@ -259,6 +259,9 @@ func TestPocProverProvenUnprovenInconclusiveAndRedaction(t *testing.T) {
 	_ = json.Unmarshal(rec.Body.Bytes(), &res)
 	if res.Verdict != PocVerdictProven || !res.Evidence.MarkerMatched || res.Sandbox.InternetAccess {
 		t.Fatalf("expected proven with marker_matched=true and internet_access=false, got %+v", res)
+	}
+	if res.Sandbox.Language != "php" || res.Sandbox.Entrypoint != pocPHPEntrypoint || res.PoC.ExecutionMode != "php_e2b_direct_harness" {
+		t.Fatalf("expected direct PHP E2B harness metadata, got sandbox=%+v poc=%+v", res.Sandbox, res.PoC)
 	}
 	if len(res.Evidence.EvidenceHash) != 64 || len(res.PoC.ScriptHash) != 64 {
 		t.Fatalf("expected 64-hex evidence/script hashes, got %q / %q", res.Evidence.EvidenceHash, res.PoC.ScriptHash)
@@ -298,5 +301,75 @@ func TestPocProverProvenUnprovenInconclusiveAndRedaction(t *testing.T) {
 	_ = json.Unmarshal(rec.Body.Bytes(), &unavail)
 	if unavail.Verdict != PocVerdictUnproven {
 		t.Fatalf("expected verdict unproven on broker 503, got %+v", unavail)
+	}
+}
+
+func TestPocProverDirectPHPHarnessAndPythonRegression(t *testing.T) {
+	canary := "VF_POC_CANARY_deadbeef12345678"
+	phpFinding := AuditFinding{
+		FindingID:    "audf-0123456789abcdef",
+		File:         "plugin.php",
+		Line:         5,
+		Title:        "Unparameterized WordPress $wpdb SQL query interpolates dynamic input",
+		Evidence:     `$wpdb->query("DELETE FROM wp_items WHERE id = " . $_POST['id']);`,
+		Exposure:     AuditExposureUnauthenticated,
+		SurfaceEntry: "wp_ajax_nopriv_wipe",
+	}
+	lang, ep, mode, script, files, err := buildPocSandboxPayload(
+		phpFinding,
+		[]ReviewContentItem{{Path: "plugin.php", Content: vulnerableWPFixture}},
+		"auto",
+		canary,
+	)
+	if err != nil {
+		t.Fatalf("buildPocSandboxPayload php auto: %v", err)
+	}
+	if lang != "php" || ep != pocPHPEntrypoint || mode != "php_e2b_direct_harness" {
+		t.Fatalf("unexpected php payload metadata: lang=%q ep=%q mode=%q", lang, ep, mode)
+	}
+	if !strings.HasPrefix(script, "<?php") {
+		t.Fatalf("expected direct PHP script starting with <?php, got %.40q", script)
+	}
+	if strings.Contains(script, canary) {
+		t.Fatal("expected split canary (c_a/c_b) in PHP harness, not literal full canary")
+	}
+	if !strings.Contains(script, "require_once $__VF_TARGET;") || !strings.Contains(script, "class VfWpdb") {
+		t.Fatal("expected PHP harness to require_once target and stub WPDB")
+	}
+	if len(files) != 2 {
+		t.Fatalf("expected 2 staged files (harness + target), got %d", len(files))
+	}
+
+	// Explicit language="php" accepted by request decoder and reserved __veriforge_poc__.php rejected.
+	reqOK := httptest.NewRequest(http.MethodPost, "/v1/audits/audit-0123456789abcdef01234567/prove", strings.NewReader(`{"finding_index":0,"language":"php"}`))
+	parsed, err := decodePocProveRequest(httptest.NewRecorder(), reqOK)
+	if err != nil || parsed.Language != "php" {
+		t.Fatalf("expected language=php accepted, got parsed=%+v err=%v", parsed, err)
+	}
+	reqCollision := httptest.NewRequest(http.MethodPost, "/v1/audits/audit-0123456789abcdef01234567/prove", strings.NewReader(`{"finding_index":0,"language":"php","files":[{"path":"__veriforge_poc__.php","content":"<?php echo 1;"}]}`))
+	if _, err := decodePocProveRequest(httptest.NewRecorder(), reqCollision); err == nil {
+		t.Fatal("expected collision with reserved __veriforge_poc__.php to be rejected")
+	}
+
+	// Python regression: .py finding still produces python_e2b_harness.
+	pyFinding := AuditFinding{
+		FindingID: "audf-fedcba9876543210",
+		File:      "app.py",
+		Line:      2,
+		Title:     "SQL injection",
+		Evidence:  "conn.execute(q)",
+		Exposure:  AuditExposureUnauthenticated,
+	}
+	pyLang, pyEp, pyMode, _, _, err := buildPocSandboxPayload(
+		pyFinding,
+		[]ReviewContentItem{{Path: "app.py", Content: "def f(conn, x): return conn.execute(f'SELECT * FROM items WHERE name = {x}').fetchall()\n"}},
+		"auto",
+		canary,
+	)
+	if err != nil {
+		t.Fatalf("buildPocSandboxPayload python: %v", err)
+	}
+	if pyLang != "python" || pyEp != pocPythonEntrypoint || pyMode != "python_e2b_harness" {
+		t.Fatalf("python regression: got lang=%q ep=%q mode=%q", pyLang, pyEp, pyMode)
 	}
 }

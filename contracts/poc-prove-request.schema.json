@@ -21,7 +21,7 @@
     },
     "language": {
       "type": "string",
-      "enum": ["auto", "python", "node"]
+      "enum": ["auto", "python", "node", "php"]
     },
     "files": {
       "type": "array",

@@ -248,7 +248,7 @@ export function createVeriforgeMcpServer(options: VeriforgeMcpServerOptions = {}
         job_id: z.string().regex(/^audit-[0-9a-f]{24}$/).describe("Completed audit job id such as audit-0123456789abcdef01234567"),
         finding_id: z.string().regex(/^audf-[0-9a-f]{16}$/).optional().describe("Finding identifier (audf-<16-hex>); mutually exclusive with finding_index"),
         finding_index: z.number().int().min(0).max(199).optional().describe("Zero-based index into ranked audit findings; mutually exclusive with finding_id"),
-        language: z.enum(["auto", "python", "node"]).optional().describe("Optional sandbox harness language override (default auto)"),
+        language: z.enum(["auto", "python", "node", "php"]).optional().describe("Optional sandbox harness language override (default auto)"),
         files: z.array(z.object({
           path: z.string().min(1).max(512),
           content: z.string().max(100_000),

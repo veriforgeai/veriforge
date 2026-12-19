@@ -48,8 +48,8 @@ with `audit_read`, or dashboard session cookie with CSRF).
 
 Or select by 0-based index into the audit's ranked findings (`finding_index`),
 with optional `files` override (strictly validated against path traversal and
-secret-filename rules) and optional `language` (`"auto"`, `"python"`, or
-`"node"`).
+secret-filename rules) and optional `language` (`"auto"`, `"python"`, `"node"`,
+or `"php"`).
 
 ### Response fields
 
@@ -67,16 +67,21 @@ secret-filename rules) and optional `language` (`"auto"`, `"python"`, or
 | Environment variable | Default | Purpose |
 | --- | --- | --- |
 | `VERIFORGE_CODING_SANDBOX_SOCKET` | unset (Compose sets `/run/veriforge-sandbox/runner.sock`) | Unix socket path to `services/sandbox-runner` |
+| `VERIFORGE_E2B_PHP_TEMPLATE` | `veriforge-php` | Custom E2B template alias/ID containing `php-cli` and `php-sqlite3` used for PHP PoC runs (built with `services/sandbox-runner/build_php_template.py`) |
 | `VERIFORGE_POC_RATE_LIMIT` | `30` | Authenticated PoC prove runs per window |
 | `VERIFORGE_POC_RATE_WINDOW` | `1h` | Sliding window for PoC prover rate limit |
 
 ## Honest Limitations
 
-- The default E2B sandbox image provides Python (`python3`) and Node (`node`)
-  without a PHP binary. Python and Node findings execute directly against the
-  staged target module inside E2B (`python_e2b_harness` / `node_e2b_harness`).
-  WordPress/PHP findings run a semantic WordPress request/SQLite harness inside
-  E2B (`php_wp_e2b_harness`) that parses the staged PHP file, verifies whether
-  access-control/sanitization guards block an unauthenticated request, and
-  reproduces the sink condition; findings whose runtime or vulnerability class
-  cannot be proven automatically return `inconclusive`.
+- WordPress/PHP findings execute directly under a real PHP 8.2 CLI binary
+  inside the offline E2B `veriforge-php` sandbox template
+  (`php_e2b_direct_harness`), with WordPress hooks, auth/nonce checks,
+  sanitizers, and an in-memory SQLite3 `$wpdb` stubbed rather than a full
+  WordPress + MySQL installation. Complex plugins that depend on full
+  WordPress core bootstrapping, Composer autoloading outside the bundle, or
+  MySQL-specific syntax may fail to bootstrap and return `inconclusive`.
+- Python and Node findings execute directly against the staged target module
+  inside the default E2B sandbox (`python_e2b_harness` / `node_e2b_harness`).
+- When E2B or the configured PHP template is unavailable, the prover fails
+  closed with HTTP `503 Service Unavailable` and `verdict: "unproven"`; it
+  never falls back to host execution or synthetic proofs.
