@@ -5,6 +5,7 @@ import {
   formatBankCount,
   isValidOutcomeBankAggregate,
   outcomeDispositionRows,
+  outcomeLanguageRow,
   provenanceLabel,
   sourceLabel,
   topBreakdownEntries,
@@ -110,6 +111,13 @@ describe('bank stats helpers', () => {
       ['Rejected', '1'],
       ['Ignored', '3'],
     ])
+    // Language row is a count only, so it stays one line at 30 languages.
+    expect(outcomeLanguageRow(out)).toEqual(['Languages', '3 languages'])
+    expect(outcomeLanguageRow({ ...out, by_language: { Go: 5 } })).toEqual([
+      'Languages',
+      '1 language',
+    ])
+    expect(outcomeLanguageRow({ ...out, by_language: {} })).toBeNull()
     expect(topBreakdownEntries(out.by_language, 2)).toEqual([
       ['TypeScript', 23],
       ['Go', 18],

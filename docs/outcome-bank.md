@@ -24,7 +24,7 @@ Outcome records **never store source code, diffs, file paths, finding prose, raw
 | `language` | enum | `Go \| Rust \| TypeScript \| JavaScript \| Python \| PHP \| Gno \| Markdown \| CSS \| TOML \| YAML \| Other` |
 | `actor_hash` | string | 64-char lowercase hex SHA-256 |
 | `timestamp` | string | RFC 3339 UTC timestamp |
-| `source` | enum | `github_app \| cli \| mcp \| dashboard \| api \| bounty \| seed_dogfood` |
+| `source` | enum | `github_app \| github_app_inferred \| cli \| mcp \| dashboard \| api \| bounty \| seed_dogfood` |
 
 Repeated submissions for the same `(finding_fingerprint, actor_hash)` update the existing outcome in place rather than inflating aggregate counts.
 
@@ -77,7 +77,20 @@ On HMAC-SHA256-verified `issue_comment` and `pull_request_review_comment` (`acti
 
 records an outcome with `source: "github_app"` and an installation+repository `actor_hash`. The comment body is never persisted. Comments without this command prefix continue to return the standard `ignored` webhook response.
 
-> **Honest limitation (v1)**: Automatic fixed-finding inference from follow-up PR commits is not yet implemented; GitHub App outcomes in v1 require explicit `/veriforge outcome ...` commands.
+#### Inferred fixed outcomes (`github_app_inferred`)
+
+When a follow-up commit triggers a new reviewed head on the same pull
+request, a finding that was present on the previous reviewed head, is
+absent on the new reviewed head, and whose file changed between the two reviewed heads is recorded as `fixed` with `source: "github_app_inferred"`.
+The changed-file requirement (exact previous-head to current-head
+comparison, never the pull request accumulated diff) and the
+complete-review requirement (inference is skipped for truncated or
+partial re-reviews) keep model variance from inventing fixes: disappearance alone is not evidence,
+disappearance after the file changed is. Inferred records stay
+distinguishable from explicit developer dispositions (`github_app`,
+`cli`, `mcp`, `dashboard`, `api`) and the dogfood seed
+(`seed_dogfood`) in `by_source` aggregates, and the public API rejects
+caller-submitted `github_app_inferred` sources.
 
 ### `GET /v1/open/outcome-stats` (Public, Aggregate-Only)
 

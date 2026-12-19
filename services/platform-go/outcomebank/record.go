@@ -33,13 +33,17 @@ const (
 type Source string
 
 const (
-	SourceGitHubApp   Source = "github_app"
-	SourceCLI         Source = "cli"
-	SourceMCP         Source = "mcp"
-	SourceDashboard   Source = "dashboard"
-	SourceAPI         Source = "api"
-	SourceBounty      Source = "bounty"
-	SourceSeedDogfood Source = "seed_dogfood"
+	SourceGitHubApp Source = "github_app"
+	// SourceGitHubAppInferred marks outcomes inferred from a follow-up
+	// commit: a finding present on the previous reviewed head, absent on
+	// the new reviewed head, in a file the follow-up diff touched.
+	SourceGitHubAppInferred Source = "github_app_inferred"
+	SourceCLI               Source = "cli"
+	SourceMCP               Source = "mcp"
+	SourceDashboard         Source = "dashboard"
+	SourceAPI               Source = "api"
+	SourceBounty            Source = "bounty"
+	SourceSeedDogfood       Source = "seed_dogfood"
 )
 
 var (
@@ -59,13 +63,14 @@ var ValidOutcomes = map[Outcome]bool{
 
 // ValidSources is the closed set of allowed outcome sources.
 var ValidSources = map[Source]bool{
-	SourceGitHubApp:   true,
-	SourceCLI:         true,
-	SourceMCP:         true,
-	SourceDashboard:   true,
-	SourceAPI:         true,
-	SourceBounty:      true,
-	SourceSeedDogfood: true,
+	SourceGitHubApp:         true,
+	SourceGitHubAppInferred: true,
+	SourceCLI:               true,
+	SourceMCP:               true,
+	SourceDashboard:         true,
+	SourceAPI:               true,
+	SourceBounty:            true,
+	SourceSeedDogfood:       true,
 }
 
 // ValidCategories mirrors the fixed Bug Patterns Bank curation taxonomy plus

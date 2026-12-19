@@ -193,6 +193,19 @@ export function outcomeDispositionRows(
   })
 }
 
+// Language summary for public outcome cards: a count only, so the row
+// stays one line whether outcomes span 5 languages or 30. The full
+// per-language breakdown remains in the aggregate API.
+export function outcomeLanguageRow(
+  agg: OutcomeBankAggregate,
+): readonly [string, string] | null {
+  const count = Object.values(agg.by_language ?? {}).filter(
+    (n) => typeof n === 'number' && n > 0,
+  ).length
+  if (count === 0) return null
+  return ['Languages', `${formatBankCount(count)} ${count === 1 ? 'language' : 'languages'}`]
+}
+
 export function topBreakdownEntries(
   counts: Readonly<Record<string, number>> | undefined,
   limit = 4,

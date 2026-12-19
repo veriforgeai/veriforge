@@ -358,7 +358,7 @@ func (s *outcomeBankService) submitHandlerWithMode(bountyOnly bool) http.Handler
 		}
 		if strings.TrimSpace(req.Source) != "" {
 			parsedSrc, srcOK := outcomebank.NormalizeSource(req.Source)
-			if !srcOK || parsedSrc == outcomebank.SourceSeedDogfood || parsedSrc == outcomebank.SourceGitHubApp || (bountyOnly && parsedSrc != outcomebank.SourceBounty) {
+			if !srcOK || parsedSrc == outcomebank.SourceSeedDogfood || parsedSrc == outcomebank.SourceGitHubApp || parsedSrc == outcomebank.SourceGitHubAppInferred || (bountyOnly && parsedSrc != outcomebank.SourceBounty) {
 				writeError(w, http.StatusBadRequest, "invalid_source", "source must be one of api, cli, mcp, dashboard, or bounty")
 				return
 			}
@@ -640,6 +640,23 @@ func (s *outcomeBankService) recordGitHubAppOutcome(
 		}
 	}
 
+	if fingerprint == "" && commentPath != "" && s.openReviews != nil && s.openReviews.orchestrator != nil {
+		// Align explicit and inferred identities: when the comment path
+		// matches exactly one finding on the latest reviewed head, use
+		// that finding's fingerprint so an explicit disposition and a
+		// later inferred fixed outcome share one dedupe key.
+		if report, ok := s.openReviews.orchestrator.reportForPullRequest(openReviewTenant, strings.ToLower(strings.TrimSpace(repoFullName)), prNumber); ok {
+			var matched []ReviewFinding
+			for _, f := range report.findings {
+				if f.File == commentPath {
+					matched = append(matched, f)
+				}
+			}
+			if len(matched) == 1 {
+				fingerprint = outcomebank.HashFindingFingerprint(report.jobID, matched[0].File, matched[0].Line, matched[0].Title)
+			}
+		}
+	}
 	if fingerprint == "" {
 		targetCommentID := commentID
 		if inReplyToID > 0 {
@@ -670,4 +687,83 @@ func (s *outcomeBankService) recordGitHubAppOutcome(
 		Source:             outcomebank.SourceGitHubApp,
 	})
 	return stored, updated, true, err
+}
+
+// normalizeFindingIdentity folds a finding title for cross-head matching:
+// case and whitespace differences from a re-review must not resurrect a
+// finding that is still present, and line shifts must not hide one.
+func normalizeFindingIdentity(file, title string) string {
+	return strings.ToLower(strings.TrimSpace(file)) + "\x00" +
+		strings.Join(strings.Fields(strings.ToLower(strings.TrimSpace(title))), " ")
+}
+
+// recordInferredFixedOutcomes records a fixed outcome for every finding
+// that was present on the previous reviewed head of a pull request, is
+// absent on the new reviewed head, and whose file the follow-up diff
+// touched. The touched-file requirement keeps model variance or a
+// truncated re-review from inventing fixes: disappearance alone is not
+// evidence, disappearance after the file changed is. Records carry
+// source github_app_inferred so inferred outcomes stay distinguishable
+// from explicit developer dispositions and the dogfood seed. Returns
+// how many outcomes were recorded or updated; fail-open by design.
+func (s *outcomeBankService) recordInferredFixedOutcomes(
+	installationID int64,
+	repoFullName string,
+	previous headReport,
+	current []ReviewFinding,
+	touchedFiles []string,
+) int {
+	if s == nil || s.store == nil || len(previous.findings) == 0 {
+		return 0
+	}
+	touched := make(map[string]bool, len(touchedFiles))
+	for _, f := range touchedFiles {
+		touched[strings.TrimSpace(f)] = true
+	}
+	stillPresent := make(map[string]bool, len(current))
+	for _, f := range current {
+		stillPresent[normalizeFindingIdentity(f.File, f.Title)] = true
+	}
+	actorHash := outcomebank.HashActor("github_app", fmt.Sprintf(
+		"installation:%d:repo:%s", installationID,
+		strings.ToLower(strings.TrimSpace(repoFullName))))
+	now := time.Now().UTC()
+	if s.now != nil {
+		now = s.now().UTC()
+	}
+	recorded := 0
+	seen := make(map[string]bool, len(previous.findings))
+	for _, f := range previous.findings {
+		identity := normalizeFindingIdentity(f.File, f.Title)
+		if seen[identity] || stillPresent[identity] {
+			continue
+		}
+		seen[identity] = true
+		if !touched[strings.TrimSpace(f.File)] {
+			continue
+		}
+		language := "Other"
+		if derived, ok := bugbank.LanguageFromPath(f.File); ok && outcomebank.ValidLanguages[derived] {
+			language = derived
+		}
+		stored, _, err := s.store.Record(outcomebank.OutcomeRecord{
+			Version:            outcomebank.RecordVersion,
+			FindingFingerprint: outcomebank.HashFindingFingerprint(previous.jobID, f.File, f.Line, f.Title),
+			Outcome:            outcomebank.OutcomeFixed,
+			Category:           "uncategorized",
+			Language:           language,
+			ActorHash:          actorHash,
+			Timestamp:          now,
+			Source:             outcomebank.SourceGitHubAppInferred,
+		})
+		if err != nil {
+			log.Printf("veriforge platform: inferred outcome record failed: %s", sanitizeForLog(err.Error()))
+			continue
+		}
+		if stored.Source != outcomebank.SourceGitHubAppInferred {
+			continue // explicit disposition already recorded; not an inferred write
+		}
+		recorded++
+	}
+	return recorded
 }

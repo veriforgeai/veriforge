@@ -1063,6 +1063,18 @@ func (s *githubAppService) runPullRequestReview(req githubAppReviewRequest) {
 		input.warnings = append(input.warnings, "review input was reconstructed from pull request diff excerpts via the GitHub App")
 	}
 
+	// Capture the previous reviewed head before submitting the new one so
+	// findings fixed by this follow-up commit can be inferred afterwards.
+	var previousReport headReport
+	havePreviousReport := false
+	if s.outcomes != nil && s.openReviews != nil && s.openReviews.orchestrator != nil {
+		if prev, ok := s.openReviews.orchestrator.reportForPullRequest(openReviewTenant, req.FullName, req.PullRequest); ok &&
+			prev.commitSHA != "" && !strings.EqualFold(prev.commitSHA, req.HeadSHA) {
+			previousReport = prev
+			havePreviousReport = true
+		}
+	}
+
 	job, idempotencyKey := openJobFor(input)
 	valErr := validateReviewJob(job)
 	if valErr != nil && (len(fullFiles) > 0 || len(contextFiles) > 0) {
@@ -1142,6 +1154,30 @@ func (s *githubAppService) runPullRequestReview(req githubAppReviewRequest) {
 		commentBody := formatGitHubAppComment(failureMarker, req, job.JobID, result, admittedInput, s.publicBaseURL)
 		s.postCommentIfAbsent(req, job.JobID, commentBody, failureMarker, successMarker)
 		return
+	}
+
+	// Inference requires a complete reviewed head: a truncated or partial
+	// review cannot prove a finding disappeared because it was fixed.
+	completeReview := result.ModelStatus == "reviewed" && !input.truncated &&
+		(result.Truncation == nil || !result.Truncation.Partial) &&
+		(admittedInput.coverage == nil || admittedInput.coverage.Complete)
+	if havePreviousReport && completeReview {
+		// Touched files come from the exact previous-head to current-head
+		// comparison, not the pull request's accumulated diff.
+		inferCtx, inferCancel := context.WithTimeout(context.Background(), githubAppPrepTimeout)
+		inferToken, tokenErr := s.installationToken(inferCtx, req.InstallationID)
+		var touched []string
+		var compareErr error
+		if tokenErr == nil {
+			touched, compareErr = s.fetchCompareChangedFiles(inferCtx, inferToken, req.Owner, req.Repo, previousReport.commitSHA, req.HeadSHA)
+		}
+		inferCancel()
+		if tokenErr != nil || compareErr != nil {
+			log.Printf("github app inferred outcome compare skipped repo=%s pr=%d", sanitizeForLog(req.FullName), req.PullRequest)
+		} else if n := s.outcomes.recordInferredFixedOutcomes(req.InstallationID, req.FullName, previousReport, result.Findings, touched); n > 0 {
+			log.Printf("github app inferred fixed outcomes repo=%s pr=%d recorded=%d",
+				sanitizeForLog(req.FullName), req.PullRequest, n)
+		}
 	}
 
 	commentBody := formatGitHubAppComment(successMarker, req, job.JobID, result, admittedInput, s.publicBaseURL)
@@ -1330,6 +1366,58 @@ func (s *githubAppService) fetchPullDiff(ctx context.Context, token, owner, repo
 		return "", errors.New("pull diff is not valid UTF-8")
 	}
 	return string(body), nil
+}
+
+// fetchCompareChangedFiles returns the file paths changed between two
+// commits (previous reviewed head to current head) via the compare API.
+// It backs inferred fixed outcomes, where only changes after the
+// previous review may count as evidence. The three-dot compare diffs
+// from the merge base, so when the merge base is not the previous head
+// the comparison is not exact and no paths are returned. Renamed files
+// are excluded: without rename correspondence a finding reported under
+// the new path would look fixed under the old one.
+func (s *githubAppService) fetchCompareChangedFiles(ctx context.Context, token, owner, repo, baseSHA, headSHA string) ([]string, error) {
+	endpoint := fmt.Sprintf("%s/repos/%s/%s/compare/%s...%s",
+		s.apiBase, url.PathEscape(owner), url.PathEscape(repo),
+		url.PathEscape(baseSHA), url.PathEscape(headSHA))
+	_, body, _, err := s.doGitHubRequestWithRetry(
+		ctx,
+		func() (*http.Request, error) {
+			return newGitHubAPIRequest(ctx, http.MethodGet, endpoint, "application/vnd.github+json", token, nil)
+		},
+		githubAppMaxAPIResponseBytes,
+		func(status int) bool { return status == http.StatusOK },
+		"compare",
+	)
+	if err != nil {
+		return nil, err
+	}
+	var parsed struct {
+		MergeBaseCommit struct {
+			SHA string `json:"sha"`
+		} `json:"merge_base_commit"`
+		Files []struct {
+			Filename         string `json:"filename"`
+			PreviousFilename string `json:"previous_filename"`
+			Status           string `json:"status"`
+		} `json:"files"`
+	}
+	if err := json.Unmarshal(body, &parsed); err != nil {
+		return nil, errors.New("failed to decode compare response")
+	}
+	if !strings.EqualFold(strings.TrimSpace(parsed.MergeBaseCommit.SHA), strings.TrimSpace(baseSHA)) {
+		return nil, nil
+	}
+	paths := make([]string, 0, len(parsed.Files))
+	for _, f := range parsed.Files {
+		if f.Status == "renamed" || (f.PreviousFilename != "" && f.PreviousFilename != f.Filename) {
+			continue
+		}
+		if f.Filename != "" {
+			paths = append(paths, f.Filename)
+		}
+	}
+	return paths, nil
 }
 
 func (s *githubAppService) configuredAppID() (int64, bool) {

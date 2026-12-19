@@ -271,3 +271,86 @@ func TestGitHubAppSignedWebhookOutcomeCommand(t *testing.T) {
 	}
 	_ = time.Second
 }
+
+func TestRecordInferredFixedOutcomes(t *testing.T) {
+	_, _, store, _ := setupOutcomeTestHandler(t, false)
+	svc := &outcomeBankService{store: store, now: func() time.Time { return time.Date(2026, 12, 20, 0, 0, 0, 0, time.UTC) }}
+	previous := headReport{jobID: "open-prev", commitSHA: "aaaa", findings: []ReviewFinding{
+		{File: "auth.go", Line: 10, Title: "Unchecked token error"},
+		{File: "db.go", Line: 20, Title: "Missing transaction rollback"},
+		{File: "api.go", Line: 30, Title: "Unbounded request body"},
+	}}
+	// auth.go finding fixed (absent, file touched); db.go finding still
+	// present under different casing/spacing; api.go finding absent but
+	// its file was not touched, so no outcome may be invented for it.
+	current := []ReviewFinding{{File: "db.go", Line: 24, Title: "missing  transaction   rollback"}}
+	n := svc.recordInferredFixedOutcomes(42, "veriforgeai/veriforge", previous, current, []string{"auth.go", "db.go"})
+	if n != 1 {
+		t.Fatalf("expected 1 inferred outcome, got %d", n)
+	}
+	agg := store.AggregateStats(outcomebank.WeightConfig{})
+	if agg.Total != 1 || agg.ByOutcome["fixed"] != 1 || agg.BySource["github_app_inferred"] != 1 || agg.ByLanguage["Go"] != 1 {
+		t.Fatalf("unexpected aggregate: %+v", agg)
+	}
+	// Replay is idempotent: same finding+actor updates, never double-counts.
+	if n := svc.recordInferredFixedOutcomes(42, "veriforgeai/veriforge", previous, current, []string{"auth.go"}); n != 1 {
+		t.Fatalf("expected replay to record/update 1, got %d", n)
+	}
+	if agg := store.AggregateStats(outcomebank.WeightConfig{}); agg.Total != 1 {
+		t.Fatalf("replay inflated total: %+v", agg)
+	}
+}
+
+func TestInferredOutcomeNeverOverwritesExplicit(t *testing.T) {
+	_, _, store, _ := setupOutcomeTestHandler(t, false)
+	svc := &outcomeBankService{store: store}
+	previous := headReport{jobID: "open-prev", findings: []ReviewFinding{
+		{File: "auth.go", Line: 10, Title: "Unchecked token error"},
+	}}
+	// Explicit false_positive for the same finding+actor first.
+	fp := outcomebank.HashFindingFingerprint("open-prev", "auth.go", 10, "Unchecked token error")
+	actor := outcomebank.HashActor("github_app", "installation:42:repo:veriforgeai/veriforge")
+	if _, _, err := store.Record(outcomebank.OutcomeRecord{
+		Version: outcomebank.RecordVersion, FindingFingerprint: fp,
+		Outcome: outcomebank.OutcomeFalsePositive, Category: "security",
+		Language: "Go", ActorHash: actor, Source: outcomebank.SourceGitHubApp,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	svc.recordInferredFixedOutcomes(42, "veriforgeai/veriforge", previous, nil, []string{"auth.go"})
+	agg := store.AggregateStats(outcomebank.WeightConfig{})
+	if agg.Total != 1 || agg.ByOutcome["false_positive"] != 1 || agg.ByOutcome["fixed"] != 0 ||
+		agg.BySource["github_app"] != 1 || agg.BySource["github_app_inferred"] != 0 {
+		t.Fatalf("inferred outcome overwrote explicit disposition: %+v", agg)
+	}
+}
+
+func TestExplicitCommandIdentityMatchesInference(t *testing.T) {
+	_, orch, store, _ := setupOutcomeTestHandler(t, false)
+	pr := 99
+	job := ReviewJob{JobID: "open-prev", Repository: "veriforgeai/veriforge", PullRequest: &pr, CommitSHA: "aaaa"}
+	finding := ReviewFinding{File: "auth.go", Line: 10, Title: "Unchecked token error"}
+	orch.jobs[scopedJobID(job.JobID, openReviewTenant)] = &reviewRecord{
+		job: job, findings: []ReviewFinding{finding},
+		state: StateCompleted, modelStatus: "reviewed", updatedAt: time.Now().UTC(),
+	}
+	orch.owners[scopedJobID(job.JobID, openReviewTenant)] = openReviewTenant
+	svc := &outcomeBankService{store: store, openReviews: &openReviewService{orchestrator: orch}}
+
+	// Explicit command without fingerprint, anchored to the finding path.
+	stored, _, handled, err := svc.recordGitHubAppOutcome(42, "veriforgeai/veriforge", pr, 1002, 900, "auth.go", "/veriforge outcome false_positive")
+	if err != nil || !handled {
+		t.Fatalf("explicit outcome: handled=%v err=%v", handled, err)
+	}
+	wantFP := outcomebank.HashFindingFingerprint("open-prev", "auth.go", 10, "Unchecked token error")
+	if stored.FindingFingerprint != wantFP {
+		t.Fatalf("explicit fingerprint %s != inference fingerprint %s", stored.FindingFingerprint, wantFP)
+	}
+	// Later inference for the same finding must not double-count or overwrite.
+	previous := headReport{jobID: "open-prev", findings: []ReviewFinding{finding}}
+	svc.recordInferredFixedOutcomes(42, "veriforgeai/veriforge", previous, nil, []string{"auth.go"})
+	agg := store.AggregateStats(outcomebank.WeightConfig{})
+	if agg.Total != 1 || agg.ByOutcome["false_positive"] != 1 || agg.ByOutcome["fixed"] != 0 {
+		t.Fatalf("explicit + inferred double-counted: %+v", agg)
+	}
+}

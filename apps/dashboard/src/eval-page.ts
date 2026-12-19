@@ -4,6 +4,7 @@ import {
   formatBankCount,
   categoriesWithRemainder,
   outcomeDispositionRows,
+  outcomeLanguageRow,
   topBreakdownEntries,
 } from './bank-stats'
 import evalResultsData from './eval-results.json'
@@ -856,6 +857,8 @@ export function mountEvalPage(
       ['Learning-loop weights', out.weights_enabled ? `ON (${formatBankCount(out.weighted_patterns)} patterns)` : 'OFF (default safe)'],
       ...topBreakdownEntries(out.by_category, 4).map(([cat, n]) => [cat, formatBankCount(n)] as const),
     ]
+    const langRow = outcomeLanguageRow(out)
+    if (langRow) rows.push(langRow)
     if (typeof out.updated_at === 'string' && out.updated_at.length > 0) {
       rows.push(['Updated', out.updated_at.slice(0, 10)])
     }
