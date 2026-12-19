@@ -68,6 +68,20 @@ Fixture results, TypeScript round 4 ([RESULT-round4.md](RESULT-round4.md),
 local model, no pattern-bank material): **8/8 planted bugs caught, 6/6 clean
 traps with zero findings**, 18.4 s mean latency.
 
+Example finding output (CLI human mode; findings show severity and title,
+with file, line, and the evidence behind the finding when the result
+provides them):
+
+```text
+Findings:
+  main.go:12  [high]  SQL injection risk
+      user input concatenated into query
+
+Summary: 1 finding(s) (1 high)
+Files reviewed: 3
+Coverage: chunks 1/1 reviewed, 0 failed; files 3/3; citations verified 1, dropped 0
+```
+
 Veriforge turns a pull request or commit into a structured review result: the
 Go platform queues and authorizes the job, the Python AI service analyzes the
 submitted excerpts, and the Rust security gateway validates commands and scans
@@ -85,6 +99,61 @@ PyPI, Maven, Packagist, NuGet, RubyGems). See
 [Limitations](#limitations) for the full list of bounds.
 
 ## What it does
+
+### User & Agent Features
+
+- **Offers one-link open public PR review.** `/review` accepts a pasted public
+  GitHub pull request URL without accounts, signup, or API keys. Agents can
+  call `POST /v1/open/reviews` with the same URL or a unified diff, MCP-capable
+  agents can use the `veriforge-mcp` stdio server, and the `veriforge` CLI
+  reviews local uncommitted/committed changes from a terminal. See
+  [docs/api.md](docs/api.md#open-public-review) for limits and honest
+  limitations.
+- **Provides a paste-code and diff workspace.** `/workspace` lets you paste
+  source code (or open a local text file in the browser) or a unified diff and
+  submit it to `POST /v1/open/reviews` without accounts or API keys, with
+  verified findings, line-jump navigation, copyable fix prompts, and Markdown
+  report export.
+- **Runs client-side workspace security checks.** `/workspace` also runs
+  deterministic runtime risk checks (secrets, injection sinks, TLS/CORS,
+  weak randomness, install scripts) and queries the public OSV.dev API from
+  the browser for supported dependency manifests and lockfiles (`package.json`,
+  `pnpm-lock.yaml`, `yarn.lock`, `go.mod`, `Cargo.toml`, `requirements.txt`,
+  `Pipfile.lock`, `poetry.lock`, `pom.xml`, `build.gradle(.kts)`,
+  `composer.json`, `*.csproj`, `packages.lock.json`, `Gemfile.lock`)—sending
+  only package names and versions to
+  OSV.dev, never source code—either standalone via **Security checks** or in
+  parallel with **Run review**.
+- **Installable GitHub App for automatic PR comments.** External repositories
+  can install the Veriforge GitHub App (`POST /v1/webhooks/github-app`) to get
+  automated PR head review comments routed through the open-review recording
+  pipeline. See [docs/github-app.md](docs/github-app.md).
+- **Sandbox-verified finding triage: codebase audit + PoC proof.** Authenticated
+  `POST /v1/audits` scans a whole repository or plugin bundle (deterministic
+  attack-surface map, risk-ranked findings, at most 5 pattern-bank hints each;
+  see [docs/audit-mode.md](docs/audit-mode.md)), and
+  `POST /v1/audits/{job_id}/prove` proves one finding with a bounded PoC
+  harness executed exclusively inside a fresh per-run E2B cloud sandbox
+  (`allow_internet_access=false`, destroyed after each run, 10 s command cap)
+  through a server-side Unix-socket broker holding `E2B_API_KEY` (returning
+  honest `503` / `unproven` when unconfigured; see
+  [docs/poc-prover.md](docs/poc-prover.md)). Verified findings feed fix
+  triage: copyable fix prompts from review findings, with before/after diff
+  review in `/workspace` before any proposed write is applied.
+- **Scans source with 21 deterministic security rules.** `POST /v1/scan`
+  reports heuristic pattern findings: path traversal (an unsanitized path
+  source reaching a file open/write/create) plus 20 precision-first rules
+  across injection, auth, access control, XSS, deserialization, SSRF,
+  crypto misuse, and denial of service. Safe forms such as parameterized
+  queries, argument-array process execution, and sanitized HTML are
+  deliberately not reported; see the
+  [security gateway README](services/security-rust/README.md) for the exact
+  rule list and limits.
+- **Shows jobs in the dashboard.** The TypeScript dashboard lists review jobs
+  with findings, logs, reproduction steps, and provenance. It runs on a demo
+  adapter by default; see [Dashboard](#dashboard-and-demo).
+
+### Platform & Security Internals
 
 - **Queues review jobs with ownership.** `POST /v1/reviews` validates a job
   against `contracts/review-job.schema.json`, checks the caller's tenant and
@@ -105,68 +174,24 @@ PyPI, Maven, Packagist, NuGet, RubyGems). See
   [API reference](docs/api.md#command-validation)); every other command is
   denied. It validates intent only — it never executes commands or invokes a
   shell.
-- **Scans source with 21 deterministic security rules.** `POST /v1/scan`
-  reports heuristic pattern findings: path traversal (an unsanitized path
-  source reaching a file open/write/create) plus 20 precision-first rules
-  across injection, auth, access control, XSS, deserialization, SSRF,
-  crypto misuse, and denial of service. Safe forms such as parameterized
-  queries, argument-array process execution, and sanitized HTML are
-  deliberately not reported; see the
-  [security gateway README](services/security-rust/README.md) for the exact
-  rule list and limits.
 - **Accepts GitHub webhooks.** Native webhooks verify the HMAC signature,
   bind to a configured tenant/repository identity, and use the event plus a
   SHA-256 body digest for replay semantics. See
   [docs/github-webhooks.md](docs/github-webhooks.md).
-- **Installable GitHub App for automatic PR comments.** External repositories
-  can install the Veriforge GitHub App (`POST /v1/webhooks/github-app`) to get
-  automated PR head review comments routed through the open-review recording
-  pipeline. See [docs/github-app.md](docs/github-app.md).
-- **Offers one-link open public PR review.** `/review` accepts a pasted public
-  GitHub pull request URL without accounts, signup, or API keys. Agents can
-  call `POST /v1/open/reviews` with the same URL or a unified diff. Abuse
-  protection is layered: a per-IP rate limit, a global hourly/daily budget
-  for anonymous reviews (default 60/hour and 300/day, persisted across
+- **Bounds anonymous abuse, redacts secrets, and never hides truncation.**
+  Open review is protected by a per-IP rate limit, a global hourly/daily
+  budget for anonymous reviews (default 60/hour and 300/day, persisted across
   restarts in Compose) so rotating source IPs cannot burn unbounded model
-  quota, and anonymous in-flight concurrency caps. Exhaustion returns an
-  honest `429` with `Retry-After` and a reason code; authenticated API-key
-  requests bypass the anonymous budget. A configurable IP/CIDR allowlist
-  (`VERIFORGE_RATE_LIMIT_ALLOWLIST`) exempts owner infrastructure. See
-  [docs/api.md](docs/api.md#open-public-review) for limits and honest
-  limitations.
-  MCP-capable agents can use the `veriforge-mcp` stdio server, and the
-  `veriforge` CLI reviews local uncommitted/committed changes from a terminal.
-- **Provides a paste-code and diff workspace.** `/workspace` lets you paste
-  source code (or open a local text file in the browser) or a unified diff and
-  submit it to `POST /v1/open/reviews` without accounts or API keys, with
-  verified findings, line-jump navigation, copyable fix prompts, and Markdown
-  report export.
-- **Runs client-side workspace security checks.** `/workspace` also runs
-  deterministic runtime risk checks (secrets, injection sinks, TLS/CORS,
-  weak randomness, install scripts) and queries the public OSV.dev API from
-  the browser for supported dependency manifests and lockfiles (`package.json`,
-  `pnpm-lock.yaml`, `yarn.lock`, `go.mod`, `Cargo.toml`, `requirements.txt`,
-  `Pipfile.lock`, `poetry.lock`, `pom.xml`, `build.gradle(.kts)`,
-  `composer.json`, `*.csproj`, `packages.lock.json`, `Gemfile.lock`)—sending
-  only package names and versions to
-  OSV.dev, never source code—either standalone via **Security checks** or in
-  parallel with **Run review**.
-- **Sandbox-verified finding triage: codebase audit + PoC proof.** Authenticated
-  `POST /v1/audits` scans a whole repository or plugin bundle (deterministic
-  attack-surface map, risk-ranked findings, at most 5 pattern-bank hints each;
-  see [docs/audit-mode.md](docs/audit-mode.md)), and
-  `POST /v1/audits/{job_id}/prove` proves one finding with a bounded PoC
-  harness executed exclusively inside a fresh per-run E2B cloud sandbox
-  (`allow_internet_access=false`, destroyed after each run, 10 s command cap)
-  through a server-side Unix-socket broker holding `E2B_API_KEY` (returning
-  honest `503` / `unproven` when unconfigured; see
-  [docs/poc-prover.md](docs/poc-prover.md)). Verified findings feed fix
-  triage: copyable fix prompts from review findings, with before/after diff
-  review in `/workspace` before any proposed write is applied.
-- **Shows jobs in the dashboard.** The TypeScript dashboard lists review jobs
-  with findings, logs, reproduction steps, and provenance. It runs on a demo
-  adapter by default; see [Dashboard](#dashboard-and-demo).
-
+  quota, and anonymous in-flight concurrency caps; exhaustion returns an
+  honest `429` with `Retry-After` and a reason code, authenticated API-key
+  requests bypass the anonymous budget, and a configurable IP/CIDR allowlist
+  (`VERIFORGE_RATE_LIMIT_ALLOWLIST`) exempts owner infrastructure.
+  Secret-shaped values are redacted before findings are published or sent to
+  a model provider (see [Architecture](#architecture) for the exact masking
+  rules and their honest limits), and any input trimmed by the review limits
+  (50 files, 2,000,000 characters, 20 chunks) is reported as an explicit
+  partial review with received-versus-reviewed counts — a partial review is
+  never presented as a clean verdict for the dropped portion.
 ## Architecture
 
 <p align="center">
