@@ -1156,11 +1156,7 @@ func (s *githubAppService) runPullRequestReview(req githubAppReviewRequest) {
 		return
 	}
 
-	// Inference requires a complete reviewed head: a truncated or partial
-	// review cannot prove a finding disappeared because it was fixed.
-	completeReview := result.ModelStatus == "reviewed" && !input.truncated &&
-		(result.Truncation == nil || !result.Truncation.Partial) &&
-		(admittedInput.coverage == nil || admittedInput.coverage.Complete)
+	completeReview := inferenceCompleteReview(result, input.truncated, admittedInput.coverage)
 	if havePreviousReport && completeReview {
 		// Touched files come from the exact previous-head to current-head
 		// comparison, not the pull request's accumulated diff.
@@ -1182,6 +1178,18 @@ func (s *githubAppService) runPullRequestReview(req githubAppReviewRequest) {
 
 	commentBody := formatGitHubAppComment(successMarker, req, job.JobID, result, admittedInput, s.publicBaseURL)
 	s.postCommentIfAbsent(req, job.JobID, commentBody, successMarker)
+}
+
+// inferenceCompleteReview reports whether a reviewed head is complete
+// enough to ground inferred fixed outcomes: the model actually
+// reviewed, the input was not truncated, the result is not partial,
+// and chunk coverage is complete when reported. A truncated or
+// chunk-incomplete review cannot prove a finding disappeared because
+// it was fixed.
+func inferenceCompleteReview(result ReviewResult, inputTruncated bool, coverage *openReviewCoverage) bool {
+	return result.ModelStatus == "reviewed" && !inputTruncated &&
+		(result.Truncation == nil || !result.Truncation.Partial) &&
+		(coverage == nil || coverage.Complete)
 }
 
 func (s *githubAppService) postCommentIfAbsent(req githubAppReviewRequest, jobID, commentBody string, dedupeMarkers ...string) {
