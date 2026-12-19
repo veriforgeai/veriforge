@@ -25,6 +25,7 @@ package main
 // so only self-contained checks run). See docs/architecture-crawl.md.
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"math"
@@ -1562,4 +1563,71 @@ func (c *structureChecker) checkClaimVsEvidence() {
 			}
 		}
 	}
+}
+
+// structureReviewFindings converts structure findings to review
+// findings. Review results carry no category field, so the title
+// names the structure defect; evidence quotes the exact claim line so
+// citation verification can machine-check it like any other finding.
+// A review diff is partial, so only self-contained checks run here;
+// absence-based checks need the complete audit bundle.
+func structureReviewFindings(primary, supporting []ReviewContentItem) []ReviewFinding {
+	det, _ := structureFindings(primary, supporting, false)
+	out := make([]ReviewFinding, 0, len(det))
+	for _, finding := range det {
+		out = append(out, ReviewFinding{
+			Severity: finding.Severity,
+			File:     finding.File,
+			Line:     finding.Line,
+			Title:    "Structure: " + finding.Title,
+			Evidence: finding.Evidence,
+		})
+	}
+	return out
+}
+
+// applyDeterministicStructureFindings merges structure findings into a
+// review outcome after citation verification, mirroring the
+// deterministic CSS path. Audit jobs are excluded: the audit pipeline
+// adds structure findings itself with the architecture category, and
+// double-reporting through the review pipeline would duplicate them.
+func applyDeterministicStructureFindings(ctx context.Context, findings []ReviewFinding, citations citationStats, jobID string, contents, contextFiles []ReviewContentItem) ([]ReviewFinding, citationStats, error) {
+	if strings.HasPrefix(jobID, auditJobPrefix) {
+		return findings, citations, nil
+	}
+	detRaw := structureReviewFindings(contents, contextFiles)
+	if len(detRaw) == 0 {
+		return findings, citations, nil
+	}
+	// Evidence quotes the exact submitted line by construction; verify
+	// through the same citation path as model findings so an
+	// unverifiable quote is dropped, never published. A cancellation
+	// error propagates like the deterministic CSS path: the job must
+	// fail instead of completing with silently dropped findings.
+	detVerified, _, err := verifyFindingCitations(ctx, detRaw, contents)
+	if err != nil {
+		return findings, citations, err
+	}
+	if len(detVerified) == 0 {
+		return findings, citations, nil
+	}
+	keyOf := func(finding ReviewFinding) string {
+		return fmt.Sprintf("%s\x00%d\x00%s", finding.File, finding.Line, normalizeChunkTitle(finding.Title))
+	}
+	seen := make(map[string]bool)
+	for _, finding := range findings {
+		seen[keyOf(finding)] = true
+	}
+	merged := append([]ReviewFinding{}, findings...)
+	added := 0
+	for _, finding := range detVerified {
+		if seen[keyOf(finding)] {
+			continue
+		}
+		seen[keyOf(finding)] = true
+		merged = append(merged, finding)
+		added++
+	}
+	citations.Verified += added
+	return merged, citations, nil
 }

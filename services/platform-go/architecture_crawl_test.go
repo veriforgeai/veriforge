@@ -506,3 +506,60 @@ func TestStructureTandemReviewRegressions(t *testing.T) {
 		t.Fatalf("tied schema matches must stay silent, got: %s", structureTitles(findings))
 	}
 }
+
+func TestStructureReviewFindingsPartialChecks(t *testing.T) {
+	contents := []ReviewContentItem{
+		{Path: "README.md", Content: "# Demo\n\n## Setup\n\nSee [install](#instal). Each finding carries file, line, and evidence.\n\nOur planted fixture shows measured precision of 92%.\n"},
+		{Path: "contracts/review-result.schema.json", Content: structureFindingSchema},
+	}
+	findings, citations, err := applyDeterministicStructureFindings(
+		t.Context(), nil, citationStats{}, "open-test", contents, nil)
+	if err != nil {
+		t.Fatalf("apply structure findings: %v", err)
+	}
+	if len(findings) != 2 {
+		t.Fatalf("expected 2 review structure findings (same-line defects merge), got %d: %+v", len(findings), findings)
+	}
+	for _, finding := range findings {
+		if !strings.HasPrefix(finding.Title, "Structure: ") {
+			t.Fatalf("review structure title must be prefixed: %s", finding.Title)
+		}
+		if !finding.Validated || !finding.CitationVerified {
+			t.Fatalf("review structure finding must be citation-verified: %+v", finding)
+		}
+	}
+	if citations.Verified != 2 {
+		t.Fatalf("expected 2 verified citations, got %+v", citations)
+	}
+}
+
+func TestStructureReviewCleanTrapAndAuditExclusion(t *testing.T) {
+	clean := []ReviewContentItem{
+		{Path: "README.md", Content: "# Demo\n\n## Setup\n\nSee [setup](#setup). Fixture results: planted set caught 46/50.\n"},
+	}
+	findings, _, err := applyDeterministicStructureFindings(
+		t.Context(), nil, citationStats{}, "open-test", clean, nil)
+	if err != nil {
+		t.Fatalf("apply structure findings: %v", err)
+	}
+	if len(findings) != 0 {
+		t.Fatalf("clean review trap must stay silent, got %+v", findings)
+	}
+
+	// Audit jobs get structure findings from the audit pipeline with
+	// the architecture category; the review path must not duplicate.
+	defect := []ReviewContentItem{
+		{Path: "README.md", Content: "# Demo\n\nSee [install](#instal).\n"},
+	}
+	findings, _, err = applyDeterministicStructureFindings(
+		t.Context(), nil, citationStats{}, "audit-0123456789abcdef01234567", defect, nil)
+	if len(findings) != 0 {
+		t.Fatalf("audit jobs must be excluded from review structure findings, got %+v", findings)
+	}
+	// The same defect in a review diff is reported.
+	findings, _, err = applyDeterministicStructureFindings(
+		t.Context(), nil, citationStats{}, "open-test", defect, nil)
+	if len(findings) != 1 {
+		t.Fatalf("review diff defect must be reported, got %+v", findings)
+	}
+}
