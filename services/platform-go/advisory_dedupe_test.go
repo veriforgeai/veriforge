@@ -11,7 +11,7 @@ import (
 	"github.com/sieralabs/veriforge/services/platform-go/outcomebank"
 )
 
-func TestBountyOutcomeRecordingHookAndAggregates(t *testing.T) {
+func TestExternalOutcomeRecordingHookAndAggregates(t *testing.T) {
 	t.Setenv("VERIFORGE_OUTCOME_BANK_PATH", t.TempDir()+"/outcome-bank.json")
 	t.Setenv("VERIFORGE_AUDIT_STORE_DIR", t.TempDir())
 	t.Setenv("VERIFORGE_EVAL_DATASET_DIR", t.TempDir())
@@ -23,8 +23,17 @@ func TestBountyOutcomeRecordingHookAndAggregates(t *testing.T) {
 	}
 	findingID := completed.Findings[0].FindingID
 
-	// 1. Unauthenticated POST /v1/outcomes/bounty -> 401
-	unauthReq := httptest.NewRequest(http.MethodPost, "/v1/outcomes/bounty", strings.NewReader(`{"finding_fingerprint":"`+strings.Repeat("a", 64)+`","outcome":"resolved"}`))
+	// 0. Unmapped / retired /v1/outcomes/* subpaths return 404 (no legacy alias).
+	retiredReq := httptest.NewRequest(http.MethodPost, "/v1/outcomes/retired", strings.NewReader(`{"finding_fingerprint":"`+strings.Repeat("a", 64)+`","outcome":"resolved"}`))
+	retiredReq.Header.Set("Authorization", "Bearer owner-poc-token")
+	retiredRec := httptest.NewRecorder()
+	handler.ServeHTTP(retiredRec, retiredReq)
+	if retiredRec.Code != http.StatusNotFound {
+		t.Fatalf("expected 404 for unmapped outcome subpath, got %d: %s", retiredRec.Code, retiredRec.Body.String())
+	}
+
+	// 1. Unauthenticated POST /v1/outcomes/external -> 401
+	unauthReq := httptest.NewRequest(http.MethodPost, "/v1/outcomes/external", strings.NewReader(`{"finding_fingerprint":"`+strings.Repeat("a", 64)+`","outcome":"resolved"}`))
 	unauthRec := httptest.NewRecorder()
 	handler.ServeHTTP(unauthRec, unauthReq)
 	if unauthRec.Code != http.StatusUnauthorized {
@@ -32,7 +41,7 @@ func TestBountyOutcomeRecordingHookAndAggregates(t *testing.T) {
 	}
 
 	// 2. Reject any payload attempting to send source code (DisallowUnknownFields).
-	codeReq := httptest.NewRequest(http.MethodPost, "/v1/outcomes/bounty", strings.NewReader(`{"finding_fingerprint":"`+strings.Repeat("a", 64)+`","outcome":"resolved","code":"<?php evil();"}`))
+	codeReq := httptest.NewRequest(http.MethodPost, "/v1/outcomes/external", strings.NewReader(`{"finding_fingerprint":"`+strings.Repeat("a", 64)+`","outcome":"resolved","code":"<?php evil();"}`))
 	codeReq.Header.Set("Authorization", "Bearer owner-poc-token")
 	codeRec := httptest.NewRecorder()
 	handler.ServeHTTP(codeRec, codeReq)
@@ -40,30 +49,30 @@ func TestBountyOutcomeRecordingHookAndAggregates(t *testing.T) {
 		t.Fatalf("expected 400 when source code field is supplied, got %d: %s", codeRec.Code, codeRec.Body.String())
 	}
 
-	// 3. Record resolved bounty outcome directly linked to audit job + finding_id.
+	// 3. Record resolved external outcome directly linked to audit job + finding_id.
 	resPayload, _ := json.Marshal(outcomeSubmitRequest{
 		JobID:      jobID,
 		FindingID:  findingID,
 		Outcome:    "resolved",
 		PatternIDs: []string{"pb-sql-concat-01", "sb-wp-sqli-02"},
 	})
-	req1 := httptest.NewRequest(http.MethodPost, "/v1/outcomes/bounty", bytes.NewReader(resPayload))
+	req1 := httptest.NewRequest(http.MethodPost, "/v1/outcomes/external", bytes.NewReader(resPayload))
 	req1.Header.Set("Authorization", "Bearer owner-poc-token")
 	rec1 := httptest.NewRecorder()
 	handler.ServeHTTP(rec1, req1)
 	if rec1.Code != http.StatusCreated {
-		t.Fatalf("expected 201 for resolved bounty outcome, got %d: %s", rec1.Code, rec1.Body.String())
+		t.Fatalf("expected 201 for resolved external outcome, got %d: %s", rec1.Code, rec1.Body.String())
 	}
 	var out1 outcomeSubmitResponse
 	_ = json.Unmarshal(rec1.Body.Bytes(), &out1)
-	if out1.Outcome != outcomebank.OutcomeFixed || out1.BountyDisposition != "resolved" || out1.Source != outcomebank.SourceBounty || out1.Language != "PHP" {
-		t.Fatalf("unexpected resolved bounty response: %+v", out1)
+	if out1.Outcome != outcomebank.OutcomeFixed || out1.ExternalDisposition != "resolved" || out1.Source != outcomebank.SourceExternal || out1.Language != "PHP" {
+		t.Fatalf("unexpected resolved external response: %+v", out1)
 	}
 	if len(out1.PatternIDs) != 2 {
 		t.Fatalf("expected 2 pattern_ids recorded, got %v", out1.PatternIDs)
 	}
 
-	// 4. Record duplicate bounty outcome -> maps honestly to ignored (neutral).
+	// 4. Record duplicate external outcome -> maps honestly to ignored (neutral).
 	dupPayload, _ := json.Marshal(outcomeSubmitRequest{
 		FindingFingerprint: strings.Repeat("b", 64),
 		Outcome:            "duplicate",
@@ -71,40 +80,40 @@ func TestBountyOutcomeRecordingHookAndAggregates(t *testing.T) {
 		Language:           "PHP",
 		PatternIDs:         []string{"sb-wp-sqli-02"},
 	})
-	req2 := httptest.NewRequest(http.MethodPost, "/v1/outcomes/bounty", bytes.NewReader(dupPayload))
+	req2 := httptest.NewRequest(http.MethodPost, "/v1/outcomes/external", bytes.NewReader(dupPayload))
 	req2.Header.Set("Authorization", "Bearer owner-poc-token")
 	rec2 := httptest.NewRecorder()
 	handler.ServeHTTP(rec2, req2)
 	if rec2.Code != http.StatusCreated {
-		t.Fatalf("expected 201 for duplicate bounty outcome, got %d: %s", rec2.Code, rec2.Body.String())
+		t.Fatalf("expected 201 for duplicate external outcome, got %d: %s", rec2.Code, rec2.Body.String())
 	}
 	var out2 outcomeSubmitResponse
 	_ = json.Unmarshal(rec2.Body.Bytes(), &out2)
-	if out2.Outcome != outcomebank.OutcomeIgnored || out2.BountyDisposition != "duplicate" || out2.Source != outcomebank.SourceBounty {
-		t.Fatalf("unexpected duplicate bounty response: %+v", out2)
+	if out2.Outcome != outcomebank.OutcomeIgnored || out2.ExternalDisposition != "duplicate" || out2.Source != outcomebank.SourceExternal {
+		t.Fatalf("unexpected duplicate external response: %+v", out2)
 	}
 
-	// 5. Record rejected bounty outcome -> maps to rejected.
+	// 5. Record rejected external outcome -> maps to rejected.
 	rejPayload, _ := json.Marshal(outcomeSubmitRequest{
 		FindingFingerprint: strings.Repeat("c", 64),
 		Outcome:            "rejected",
 		Category:           "security",
 		Language:           "PHP",
 	})
-	req3 := httptest.NewRequest(http.MethodPost, "/v1/outcomes/bounty", bytes.NewReader(rejPayload))
+	req3 := httptest.NewRequest(http.MethodPost, "/v1/outcomes/external", bytes.NewReader(rejPayload))
 	req3.Header.Set("Authorization", "Bearer owner-poc-token")
 	rec3 := httptest.NewRecorder()
 	handler.ServeHTTP(rec3, req3)
 	if rec3.Code != http.StatusCreated {
-		t.Fatalf("expected 201 for rejected bounty outcome, got %d: %s", rec3.Code, rec3.Body.String())
+		t.Fatalf("expected 201 for rejected external outcome, got %d: %s", rec3.Code, rec3.Body.String())
 	}
 	var out3 outcomeSubmitResponse
 	_ = json.Unmarshal(rec3.Body.Bytes(), &out3)
-	if out3.Outcome != outcomebank.OutcomeRejected || out3.BountyDisposition != "rejected" {
-		t.Fatalf("unexpected rejected bounty response: %+v", out3)
+	if out3.Outcome != outcomebank.OutcomeRejected || out3.ExternalDisposition != "rejected" {
+		t.Fatalf("unexpected rejected external response: %+v", out3)
 	}
 
-	// 6. Verify public outcome-stats exposes aggregate counts only (source "bounty" == 3, no code/fingerprints).
+	// 6. Verify public outcome-stats exposes aggregate counts only (source "external" == 3, no code/fingerprints).
 	statsReq := httptest.NewRequest(http.MethodGet, "/v1/open/outcome-stats", nil)
 	statsRec := httptest.NewRecorder()
 	handler.ServeHTTP(statsRec, statsReq)
@@ -116,8 +125,8 @@ func TestBountyOutcomeRecordingHookAndAggregates(t *testing.T) {
 	}
 	var stats outcomeStatsResponse
 	_ = json.Unmarshal(statsRec.Body.Bytes(), &stats)
-	if stats.BySource["bounty"] != 3 {
-		t.Fatalf("expected by_source[bounty]=3, got %v", stats.BySource)
+	if stats.BySource["external"] != 3 {
+		t.Fatalf("expected by_source[external]=3, got %v", stats.BySource)
 	}
 	if stats.ByLanguage["PHP"] != 3 {
 		t.Fatalf("expected by_language[PHP]=3, got %v", stats.ByLanguage)

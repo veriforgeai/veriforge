@@ -42,7 +42,7 @@ const (
 	SourceMCP               Source = "mcp"
 	SourceDashboard         Source = "dashboard"
 	SourceAPI               Source = "api"
-	SourceBounty            Source = "bounty"
+	SourceExternal          Source = "external"
 	SourceSeedDogfood       Source = "seed_dogfood"
 )
 
@@ -69,7 +69,7 @@ var ValidSources = map[Source]bool{
 	SourceMCP:               true,
 	SourceDashboard:         true,
 	SourceAPI:               true,
-	SourceBounty:            true,
+	SourceExternal:          true,
 	SourceSeedDogfood:       true,
 }
 
@@ -216,13 +216,13 @@ func NormalizeOutcome(raw string) (Outcome, bool) {
 	return o, true
 }
 
-// NormalizeBountyOutcome maps a bug-bounty program disposition onto the
-// canonical Outcome Bank schema without distorting acceptance metrics:
+// NormalizeExternalOutcome maps an external disclosure program disposition onto
+// the canonical Outcome Bank schema without distorting acceptance metrics:
 //   - "resolved"       -> OutcomeFixed (confirmed valid and remediated)
 //   - "duplicate"      -> OutcomeIgnored (valid finding, already reported; neutral)
 //   - "rejected"       -> OutcomeRejected (program declined report)
 //   - "false_positive" -> OutcomeFalsePositive (invalid report)
-func NormalizeBountyOutcome(raw string) (Outcome, string, bool) {
+func NormalizeExternalOutcome(raw string) (Outcome, string, bool) {
 	switch strings.ToLower(strings.TrimSpace(raw)) {
 	case "resolved":
 		return OutcomeFixed, "resolved", true

@@ -24,7 +24,7 @@ Outcome records **never store source code, diffs, file paths, finding prose, raw
 | `language` | enum | `Go \| Rust \| TypeScript \| JavaScript \| Python \| PHP \| Gno \| Markdown \| CSS \| TOML \| YAML \| Other` |
 | `actor_hash` | string | 64-char lowercase hex SHA-256 |
 | `timestamp` | string | RFC 3339 UTC timestamp |
-| `source` | enum | `github_app \| github_app_inferred \| cli \| mcp \| dashboard \| api \| bounty \| seed_dogfood` |
+| `source` | enum | `github_app \| github_app_inferred \| cli \| mcp \| dashboard \| api \| external \| seed_dogfood` |
 
 Repeated submissions for the same `(finding_fingerprint, actor_hash)` update the existing outcome in place rather than inflating aggregate counts.
 
@@ -51,12 +51,13 @@ Unauthenticated calls return `401 Unauthorized`. Callers may submit either `find
 
 Rate limited per authenticated actor (default `120/hour`, configurable via `VERIFORGE_OUTCOME_RATE_LIMIT` and `VERIFORGE_OUTCOME_RATE_WINDOW`, reusing the platform allowlist).
 
-### `POST /v1/outcomes/bounty` (Authenticated, Metadata-Only)
+### `POST /v1/outcomes/external` (Authenticated, Metadata-Only)
 
-Records bug-bounty program dispositions with `source: "bounty"` and optional
-`pattern_ids` (up to 10 `pb-*`/`sb-*` IDs) or automatic enrichment from an
-`audit-*` job + `finding_id`/`finding_index`. Bounty dispositions map onto the
-canonical schema without distorting acceptance rate:
+Records external disclosure program dispositions with `source: "external"` and
+optional `pattern_ids` (up to 10 `pb-*`/`sb-*` IDs) or automatic enrichment
+from an `audit-*` job + `finding_id`/`finding_index`. Responses include
+`external_disposition` alongside the canonical stored outcome without
+distorting acceptance rate:
 
 - `resolved` -> `fixed` (confirmed valid and remediated)
 - `duplicate` -> `ignored` (valid finding already reported; neutral in acceptance rate)
@@ -64,8 +65,16 @@ canonical schema without distorting acceptance rate:
 - `false_positive` -> `false_positive`
 
 No source code, diffs, or finding text is ever accepted or stored; only
-aggregates (`by_source.bounty`, `by_outcome`, `by_category`, `by_language`) are
-exposed in public stats. See [bounty-workflow.md](bounty-workflow.md).
+aggregates (`by_source.external`, `by_outcome`, `by_category`, `by_language`)
+are exposed in public stats. See
+[external-outcome-workflow.md](external-outcome-workflow.md).
+
+> **Migration note**: The retired external-program endpoint path, source enum
+> value, and disposition response field were removed (not aliased); clients
+> must use `POST /v1/outcomes/external`, `source: "external"`, and
+> `external_disposition`. Live Outcome Bank stats verified prior to removal
+> (`by_source`: `api: 1`, `seed_dogfood: 45`) confirmed zero stored records
+> used the retired source value.
 
 ### GitHub App Verified Path (`POST /v1/webhooks/github-app`)
 

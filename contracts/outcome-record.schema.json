@@ -98,7 +98,7 @@
         "mcp",
         "dashboard",
         "api",
-        "bounty",
+        "external",
         "seed_dogfood"
       ]
     }

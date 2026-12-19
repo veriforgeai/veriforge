@@ -43,8 +43,8 @@ type outcomeSubmitResponse struct {
 	ID                 string              `json:"id"`
 	Updated            bool                `json:"updated"`
 	FindingFingerprint string              `json:"finding_fingerprint"`
-	Outcome            outcomebank.Outcome `json:"outcome"`
-	BountyDisposition  string              `json:"bounty_disposition,omitempty"`
+	Outcome             outcomebank.Outcome `json:"outcome"`
+	ExternalDisposition string              `json:"external_disposition,omitempty"`
 	PatternIDs         []string            `json:"pattern_ids,omitempty"`
 	Category           string              `json:"category"`
 	Language           string              `json:"language"`
@@ -298,7 +298,7 @@ func outcomeActorOwnerKey(actor authenticatedOutcomeActor) string {
 	return ""
 }
 
-func (s *outcomeBankService) bountySubmitHandler() http.HandlerFunc {
+func (s *outcomeBankService) externalSubmitHandler() http.HandlerFunc {
 	return s.submitHandlerWithMode(true)
 }
 
@@ -306,7 +306,7 @@ func (s *outcomeBankService) submitHandler() http.HandlerFunc {
 	return s.submitHandlerWithMode(false)
 }
 
-func (s *outcomeBankService) submitHandlerWithMode(bountyOnly bool) http.HandlerFunc {
+func (s *outcomeBankService) submitHandlerWithMode(externalOnly bool) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 
@@ -353,34 +353,34 @@ func (s *outcomeBankService) submitHandlerWithMode(bountyOnly bool) http.Handler
 		}
 
 		source := actor.defaultSource
-		if bountyOnly {
-			source = outcomebank.SourceBounty
+		if externalOnly {
+			source = outcomebank.SourceExternal
 		}
 		if strings.TrimSpace(req.Source) != "" {
 			parsedSrc, srcOK := outcomebank.NormalizeSource(req.Source)
-			if !srcOK || parsedSrc == outcomebank.SourceSeedDogfood || parsedSrc == outcomebank.SourceGitHubApp || parsedSrc == outcomebank.SourceGitHubAppInferred || (bountyOnly && parsedSrc != outcomebank.SourceBounty) {
-				writeError(w, http.StatusBadRequest, "invalid_source", "source must be one of api, cli, mcp, dashboard, or bounty")
+			if !srcOK || parsedSrc == outcomebank.SourceSeedDogfood || parsedSrc == outcomebank.SourceGitHubApp || parsedSrc == outcomebank.SourceGitHubAppInferred || (externalOnly && parsedSrc != outcomebank.SourceExternal) {
+				writeError(w, http.StatusBadRequest, "invalid_source", "source must be one of api, cli, mcp, dashboard, or external")
 				return
 			}
 			source = parsedSrc
 		}
 
 		var outcome outcomebank.Outcome
-		var bountyDisposition string
-		if bountyOnly || source == outcomebank.SourceBounty {
-			mapped, disp, okB := outcomebank.NormalizeBountyOutcome(req.Outcome)
-			if okB {
+		var externalDisposition string
+		if externalOnly || source == outcomebank.SourceExternal {
+			mapped, disp, okE := outcomebank.NormalizeExternalOutcome(req.Outcome)
+			if okE {
 				outcome = mapped
-				bountyDisposition = disp
-			} else if !bountyOnly {
+				externalDisposition = disp
+			} else if !externalOnly {
 				canonical, okC := outcomebank.NormalizeOutcome(req.Outcome)
 				if !okC {
-					writeError(w, http.StatusBadRequest, "invalid_outcome", "bounty outcome must be resolved, duplicate, rejected, or false_positive")
+					writeError(w, http.StatusBadRequest, "invalid_outcome", "external outcome must be resolved, duplicate, rejected, or false_positive")
 					return
 				}
 				outcome = canonical
 			} else {
-				writeError(w, http.StatusBadRequest, "invalid_outcome", "bounty outcome must be resolved, duplicate, rejected, or false_positive")
+				writeError(w, http.StatusBadRequest, "invalid_outcome", "external outcome must be resolved, duplicate, rejected, or false_positive")
 				return
 			}
 		} else {
@@ -558,8 +558,8 @@ func (s *outcomeBankService) submitHandlerWithMode(bountyOnly bool) http.Handler
 			ID:                 stored.ID,
 			Updated:            updated,
 			FindingFingerprint: stored.FindingFingerprint,
-			Outcome:            stored.Outcome,
-			BountyDisposition:  bountyDisposition,
+			Outcome:             stored.Outcome,
+			ExternalDisposition: externalDisposition,
 			PatternIDs:         stored.PatternIDs,
 			Category:           stored.Category,
 			Language:           stored.Language,
