@@ -28,3 +28,13 @@ CI runs the same command in the shared-contracts job.
    is caught; the fixed `/workspace` plus `POST /v1/open/reviews`
    copy, wildcard account routes, concrete job IDs, and external API
    URLs stay silent.
+
+2. **Example vs schema** (`tests/archcrawl/example_vs_schema.py`) —
+   documented review-result JSON examples are validated against
+   `contracts/review-result.schema.json` (required fields present, no
+   fields outside the contract), and prose must not present optional
+   finding fields (`file`, `line`, `evidence`) as always present.
+   Regression fixture: an example intro implying every finding
+   carries file, line, and evidence is caught; the fixed "when the
+   result provides them" wording and scan-endpoint examples with
+   their own finding shape stay silent.
