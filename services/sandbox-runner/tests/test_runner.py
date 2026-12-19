@@ -994,31 +994,32 @@ class E2BSandboxBrokerTests(unittest.TestCase):
         self.assertEqual(status, 400)
         self.assertIn(".php", data["message"])
 
-        # Default php template selection uses VERIFORGE_E2B_PHP_TEMPLATE or veriforge-php
-        self.factory._builder = lambda: FakeSandbox(result=FakeCommandResult(exit_code=0, stdout="PHP_OK\n", stderr=""))
-        status, data = request_unix(
-            self.socket_path,
-            "POST",
-            "/v1/run",
-            {
-                "language": "php",
-                "entrypoint": "__veriforge_poc__.php",
-                "files": [{"path": "__veriforge_poc__.php", "content": "<?php echo 'PHP_OK';\n"}],
-            },
-        )
-        self.assertEqual(status, 200)
-        self.assertEqual(data["exit_code"], 0)
-        self.assertEqual(data["stdout"], "PHP_OK\n")
-        self.assertEqual(self.factory.calls[-1]["template"], runner.DEFAULT_PHP_TEMPLATE)
-        self.assertFalse(self.factory.calls[-1]["allow_internet_access"])
-        self.assertEqual(
-            self.factory.sandboxes[-1].commands.calls[-1]["cmd"],
-            "php ./__veriforge_poc__.php",
-        )
-
-        # Explicit VERIFORGE_E2B_PHP_TEMPLATE override is honored for php while python stays unchanged
-        prev_php_tpl = os.environ.get("VERIFORGE_E2B_PHP_TEMPLATE")
+        # Save and clear VERIFORGE_E2B_PHP_TEMPLATE before testing the default template
+        prev_php_tpl = os.environ.pop("VERIFORGE_E2B_PHP_TEMPLATE", None)
         try:
+            # Default php template selection uses runner.DEFAULT_PHP_TEMPLATE ("veriforge-php")
+            self.factory._builder = lambda: FakeSandbox(result=FakeCommandResult(exit_code=0, stdout="PHP_OK\n", stderr=""))
+            status, data = request_unix(
+                self.socket_path,
+                "POST",
+                "/v1/run",
+                {
+                    "language": "php",
+                    "entrypoint": "__veriforge_poc__.php",
+                    "files": [{"path": "__veriforge_poc__.php", "content": "<?php echo 'PHP_OK';\n"}],
+                },
+            )
+            self.assertEqual(status, 200)
+            self.assertEqual(data["exit_code"], 0)
+            self.assertEqual(data["stdout"], "PHP_OK\n")
+            self.assertEqual(self.factory.calls[-1]["template"], runner.DEFAULT_PHP_TEMPLATE)
+            self.assertFalse(self.factory.calls[-1]["allow_internet_access"])
+            self.assertEqual(
+                self.factory.sandboxes[-1].commands.calls[-1]["cmd"],
+                "php ./__veriforge_poc__.php",
+            )
+
+            # Explicit VERIFORGE_E2B_PHP_TEMPLATE override is honored for php while python stays unchanged
             os.environ["VERIFORGE_E2B_PHP_TEMPLATE"] = "custom-php-tpl"
             status, _ = request_unix(
                 self.socket_path,

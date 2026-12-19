@@ -333,7 +333,7 @@ func TestPocProverDirectPHPHarnessAndPythonRegression(t *testing.T) {
 	if strings.Contains(script, canary) {
 		t.Fatal("expected split canary (c_a/c_b) in PHP harness, not literal full canary")
 	}
-	if !strings.Contains(script, "require_once $__VF_TARGET;") || !strings.Contains(script, "class VfWpdb") {
+	if !strings.Contains(script, "require_once $targetFile;") || !strings.Contains(script, "class VfWpdb") {
 		t.Fatal("expected PHP harness to require_once target and stub WPDB")
 	}
 	if len(files) != 2 {
