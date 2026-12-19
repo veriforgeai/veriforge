@@ -337,6 +337,13 @@ func (s *pocProverService) proveHandler() http.HandlerFunc {
 			writeError(w, http.StatusNotFound, "finding_not_found", "requested audit finding was not found")
 			return
 		}
+		if finding.Category == structureCategory {
+			// Structure defects are proven by the deterministic
+			// cross-artifact check itself; a sandbox PoC cannot prove
+			// a broken anchor or a docs-versus-code mismatch.
+			writeError(w, http.StatusUnprocessableEntity, "finding_not_provable", "architecture structure findings are not eligible for sandbox PoC proof")
+			return
+		}
 
 		// Gather target files: caller-supplied validated files, or the admitted
 		// bundle contents stored on the audit job in Orchestrator.

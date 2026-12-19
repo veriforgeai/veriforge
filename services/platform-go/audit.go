@@ -632,8 +632,16 @@ func (s *auditService) submitHandler() http.HandlerFunc {
 		// Stage 1: deterministic surface map across validated bundle files.
 		surface, detFindings := buildAuditSurfaceMap(req.Files, req.Ecosystem)
 
+		// Stage 1b: deterministic architecture structure findings across
+		// the whole validated bundle (docs vs code, example vs schema,
+		// anchors/links, claim vs evidence). The bundle is the complete
+		// submission, so absence is provable here.
+		structureDet, structureWarnings := structureFindings(req.Files, nil, true)
+		detFindings = append(detFindings, structureDet...)
+
 		// Stage 2: enforce bundle caps with PR #230 explicit truncation tracking.
 		admittedContents, trunc, warnings := prepareAuditBundleContents(req.Files, surface)
+		warnings = append(warnings, structureWarnings...)
 		if len(admittedContents) == 0 {
 			writeError(w, http.StatusBadRequest, "invalid_audit_request", "bundle contains no reviewable files within size limits")
 			return

@@ -130,14 +130,17 @@ PyPI, Maven, Packagist, NuGet, RubyGems). See
   pipeline. See [docs/github-app.md](docs/github-app.md).
 - **Sandbox-verified finding triage: codebase audit + PoC proof.** Authenticated
   `POST /v1/audits` scans a whole repository or plugin bundle (deterministic
-  attack-surface map, risk-ranked findings, at most 5 pattern-bank hints each;
-  see [docs/audit-mode.md](docs/audit-mode.md)), and
+  attack-surface map, architecture structure findings for docs-versus-code,
+  example-versus-schema, broken internal anchors and links, and
+  claim-versus-evidence defects, risk-ranked findings, at most 5
+  pattern-bank hints each; see [docs/audit-mode.md](docs/audit-mode.md)), and
   `POST /v1/audits/{job_id}/prove` proves one finding with a bounded PoC
   harness executed exclusively inside a fresh per-run E2B cloud sandbox
   (`allow_internet_access=false`, destroyed after each run, 10 s command cap)
   through a server-side Unix-socket broker holding `E2B_API_KEY` (returning
-  honest `503` / `unproven` when unconfigured; see
-  [docs/poc-prover.md](docs/poc-prover.md)). Verified findings feed fix
+  honest `503` / `unproven` when unconfigured; architecture structure
+  findings are not PoC-eligible because the deterministic check is the
+  proof; see [docs/poc-prover.md](docs/poc-prover.md)). Verified findings feed fix
   triage: copyable fix prompts from review findings, with before/after diff
   review in `/workspace` before any proposed write is applied.
 - **Scans source with 21 deterministic security rules.** `POST /v1/scan`

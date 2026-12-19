@@ -36,7 +36,21 @@ Bank and Security Patterns Bank hints, and exposure-weighted risk ranking.
      (`HandleFunc`/`Handle`/router methods, Express/Fastify/Hono/Next.js routes,
      Flask/FastAPI/Django routes, Actix/Axum/Rocket routes) and surrounding
      authentication/authorization guards.
-3. **Review pipeline + pattern bank hints**:
+3. **Architecture structure findings**:
+   - Deterministic cross-artifact checks over the whole validated
+     bundle: documented endpoints and pages versus routes defined in
+     the submitted code, documented JSON examples and mandatory-field
+     prose versus `*.schema.json` contracts in the bundle, internal
+     markdown anchors and links (including dashboard `/docs#anchor`
+     hrefs) versus submitted targets, and measured or benchmark
+     claims versus evidence artifacts in the bundle.
+   - Reported in `findings` with category `architecture`, severity
+     `medium` or `low`, `source: "deterministic"`, and the exact
+     claim line as evidence. A docs-only bundle with no route
+     definitions skips the docs-vs-code check and reports the skip in
+     `warnings`. See
+     [architecture-crawl.md](architecture-crawl.md#product-structure-findings).
+4. **Review pipeline + pattern bank hints**:
    - Reuses the existing durable `Orchestrator`, review worker, AI `/v1/analyze`
      pipeline (`mode: "security"` with the surface map in `diff_context`), and
      deterministic citation verification.
@@ -47,7 +61,7 @@ Bank and Security Patterns Bank hints, and exposure-weighted risk ranking.
    - Enforces a hard cap of **at most 5 pattern hint IDs per finding** and
      reports live aggregate bank counts in `bank_context` (never hardcoded).
    - Held-out and measurement banks are never injected, embedded, or touched.
-4. **Risk ranking (`severity x exposure`)**:
+5. **Risk ranking (`severity x exposure`)**:
    - Severity weights: `critical=5`, `high=4`, `medium=3`, `low=2`, `info=1`.
    - Exposure weights: `unauthenticated=3`, `authenticated=2`, `admin=1`,
      `unknown=1`.
@@ -139,6 +153,11 @@ Returns the current `AuditResult` with `surface_map`, risk-ranked `findings`
     `add_action(get_hook_name(), ...)`), multi-hop indirect dispatch, `eval()`,
     and variable function calls (`$fn($hook, $cb)`). Those still rely on the AI
     review pass for exposure classification.
+- Architecture structure checks resolve literal route definitions
+  (Go, Rust, Python, JavaScript/TypeScript, PHP, nginx); dynamic or
+  runtime-built routes are not resolved, external links are not
+  checked, and JSON examples are validated only against
+  `*.schema.json` contracts present in the bundle.
 - Bundles larger than 50 files, 2,000,000 characters, or 20 chunks are
   partially reviewed by the AI pipeline even though the deterministic surface
   map covers up to 500 validated files; inspect `truncation.partial` and

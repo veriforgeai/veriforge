@@ -8,6 +8,15 @@ the loop: every checker is a plain rule with a regression fixture that
 reconstructs a real miss, a fixed version that must stay clean, and
 clean traps that must stay silent.
 
+The four categories run in two places: as CI tests on this
+repository (below), and inside the Veriforge product itself on
+submitted projects (see
+[Product structure findings](#product-structure-findings)). The
+implementations differ — for example the CI example checker targets
+this repository's review-result contract, while the product checker
+selects among submitted schema contracts — so a passing CI check
+does not by itself establish the product result for a project.
+
 Run them from the repository root:
 
 ```bash
@@ -72,3 +81,37 @@ CI runs the same command in the shared-contracts job.
    previous head yields no touched paths; touched paths match
    exact-case. The completeness gate is the pure
    `inferenceCompleteReview` helper so each guard is tested directly.
+
+## Product structure findings
+
+Veriforge runs the first four checkers on submitted projects and
+reports defects as first-class findings with category `architecture`,
+severity `medium` (docs-vs-code, example-vs-schema, claim-vs-evidence)
+or `low` (anchors and links), the exact claim line as evidence, and
+file and line. The outcome-inference invariants stay regression tests
+only; they are not product findings.
+
+- **Codebase audit** (`POST /v1/audits`): the submitted bundle is
+  treated as the complete project, so all four checkers run over the
+  whole validated bundle. Structure findings appear in the audit
+  `findings` list with `source: "deterministic"`, alongside
+  surface-map and review-pipeline findings. A docs-only bundle with
+  no route definitions skips docs-vs-code and says so in `warnings`
+  instead of guessing.
+- **Review diffs** are partial, so absence-based checks
+  (docs-vs-code, missing link targets, dashboard card anchors) need
+  the complete project and run in audit mode only.
+
+Product limits, honestly: routes are collected from literal route
+definitions in Go, Rust, Python, JavaScript/TypeScript (including
+Next.js-style file routes), PHP, and nginx configuration; dynamic or
+runtime-built routes are not resolved, so a documented endpoint
+backed only by dynamic routing can be reported in audit mode.
+External links are never fetched or checked. JSON examples are
+validated only against `*.schema.json` contracts present in the
+submission, and only when the example clearly instances that schema.
+Measured claims need a measurement evidence pointer (eval or
+result artifact, benchmark report link, or PR reference) in the
+same paragraph; an unrelated link does not count. Architecture
+findings are not eligible for sandbox PoC proof: the deterministic
+cross-artifact check is the proof.
