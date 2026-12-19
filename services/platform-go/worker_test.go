@@ -687,10 +687,10 @@ func TestValidateReviewJobAggregateContentLimit(t *testing.T) {
 	// Exactly at the chunked total cap stays valid when the split stays
 	// within the chunk cap: each file is a 40,000-character line, so the
 	// maxReviewContents files total exactly 2,000,000 characters and pack
-	// ten per 400,000-character chunk (5 chunks — with the raised
+	// twenty per 800,000-character chunk (3 chunks — with the raised
 	// per-call budget the 20-chunk cap cannot bind at the admission total,
-	// because every split segment is at most 200,000 runes and two of them
-	// fit in every 400,000-rune chunk).
+	// because every split segment is at most 200,000 runes and four of them
+	// fit in every 800,000-rune chunk).
 	atLimit := base()
 	for i := 0; i < maxReviewContents; i++ {
 		atLimit.Contents = append(atLimit.Contents, ReviewContentItem{Path: fmt.Sprintf("f%d.go", i), Content: strings.Repeat("x", maxChunkedReviewTotalContentChars/maxReviewContents)})
@@ -707,8 +707,9 @@ func TestValidateReviewJobAggregateContentLimit(t *testing.T) {
 	if err := validateReviewJob(atLimit); err != nil {
 		t.Fatalf("contents totaling exactly 2000000 chars must stay valid: %v", err)
 	}
-	if plan := len(planJobChunks(atLimit.Contents)); plan != maxChunkedReviewTotalContentChars/maxReviewTotalContentChars {
-		t.Fatalf("at-limit fixture plans %d chunks; want exactly %d", plan, maxChunkedReviewTotalContentChars/maxReviewTotalContentChars)
+	wantChunks := (maxChunkedReviewTotalContentChars + maxReviewTotalContentChars - 1) / maxReviewTotalContentChars
+	if plan := len(planJobChunks(atLimit.Contents)); plan != wantChunks {
+		t.Fatalf("at-limit fixture plans %d chunks; want exactly %d", plan, wantChunks)
 	}
 
 	// One character over the chunked total is rejected.
@@ -720,11 +721,11 @@ func TestValidateReviewJobAggregateContentLimit(t *testing.T) {
 		t.Fatal("contents totaling more than the 2000000-char chunked cap must be rejected")
 	}
 
-	// With the raised per-call budget (200,000 per item, 400,000 in total,
-	// 400,000 per chunk) a job at the 2,000,000-character admission total
+	// With the raised per-call budget (200,000 per item, 800,000 in total,
+	// 800,000 per chunk) a job at the 2,000,000-character admission total
 	// can no longer plan more than maxChunkedReviewChunks raw chunks:
-	// every split segment is at most 200,000 runes, so at least two
-	// segments pack into every 400,000-rune chunk. The plan-over-cap
+	// every split segment is at most 200,000 runes, so at least four
+	// segments pack into every 800,000-rune chunk. The plan-over-cap
 	// admission guard remains for masked-content growth and legacy
 	// persisted jobs; the boundary that still binds is the single-pass
 	// per-call total — exactly at it the job stays one call, one character
@@ -1321,11 +1322,13 @@ func TestValidateReviewJobRejectsOversizedForwardedBody(t *testing.T) {
 	// Contents at the per-call rune caps plus a large file list of
 	// ampersand paths: every '&' expands to 6 bytes under default HTML
 	// escaping, so with a large file list the incoming body can fit under
-	// 8 MiB while the forwarded job exceeds the AI limit (4 MiB).
+	// 8 MiB while the forwarded job exceeds the AI limit (8 MiB).
 	job := ReviewJob{JobID: "job-808", Repository: "org/repo", CommitSHA: "abcdef1", Mode: "review"}
-	job.Contents = []ReviewContentItem{
-		{Path: "a.go", Content: strings.Repeat("&", maxReviewContentChars)},
-		{Path: "b.go", Content: strings.Repeat("&", maxReviewTotalContentChars-maxReviewContentChars)},
+	for _, path := range []string{"a.go", "b.go", "c.go", "d.go"} {
+		job.Contents = append(job.Contents, ReviewContentItem{
+			Path:    path,
+			Content: strings.Repeat("&", maxReviewContentChars),
+		})
 	}
 	for i := 0; i < 15000; i++ {
 		job.Files = append(job.Files, strings.Repeat("&", maxReviewContentPathChars))
@@ -1612,9 +1615,9 @@ func TestValidateReviewJobPlansMaskedContentsAtChunkedCaps(t *testing.T) {
 	// the secrets they replace, so the admission plan must be computed on
 	// the masked contents: admission and the worker must otherwise disagree
 	// about the chunk split. With the raised per-call budget (200,000 per
-	// item, 400,000 per chunk) masking growth can no longer push a plan
+	// item, 800,000 per chunk) masking growth can no longer push a plan
 	// past the 20-chunk cap — every masked segment is at most 200,000
-	// runes and at least two of them fit in every 400,000-rune chunk — so
+	// runes and at least four of them fit in every 800,000-rune chunk — so
 	// the fixture stays at the chunked total cap and pins the remaining
 	// invariant: the job whose masked total exceeds the raw total is still
 	// planned from the masked contents, every planned chunk fits the
@@ -1840,21 +1843,22 @@ func TestValidateReviewJobRejectsMaskedForwardedSizeOverAILimit(t *testing.T) {
 	// The single-pass forwarded-size check runs on the MASKED contents the
 	// worker dispatches: multiline secrets grow under masking (each
 	// triple-quoted value gains 8 runes), so a job whose raw encoding fits
-	// the 4 MiB AI limit can exceed it once masked. Admission must reject
+	// the 8 MiB AI limit can exceed it once masked. Admission must reject
 	// it; the stored job keeps the raw contents either way.
 	job := ReviewJob{JobID: "job-809", Repository: "org/repo", CommitSHA: "abcdef1", Mode: "review"}
-	// Two files of 198,000 runes, each 9,000 triple-quoted secrets of 22
+	// Four files of 99,000 runes, each 4,500 triple-quoted secrets of 22
 	// runes: raw total 396,000 runes (JSON-escaped ~556 KB), masked 540,000
-	// (9,000 x 8 growth per file, ~702 KB escaped). The 7,100 file paths
-	// add ~3.57 MB to both encodings, so the raw encoding stays under the
-	// 4 MiB limit while the masked one crosses it.
-	for _, path := range []string{"a.go", "b.go"} {
+	// (4,500 x 8 growth per file, ~702 KB escaped) — still single-pass, so
+	// the forwarded-size check is what binds. The 15,400 file paths
+	// add ~7.75 MB to both encodings, so the raw encoding stays under the
+	// 8 MiB limit while the masked one crosses it.
+	for _, path := range []string{"a.go", "b.go", "c.go", "d.go"} {
 		job.Contents = append(job.Contents, ReviewContentItem{
 			Path:    path,
-			Content: strings.Repeat("password = \"\"\"a\nb\n\"\"\"\n", 9000),
+			Content: strings.Repeat("password = \"\"\"a\nb\n\"\"\"\n", 4500),
 		})
 	}
-	for i := 0; i < 7100; i++ {
+	for i := 0; i < 15400; i++ {
 		job.Files = append(job.Files, strings.Repeat("a", 500))
 	}
 	if _, err := encodeReviewJobForAI(job); err != nil {

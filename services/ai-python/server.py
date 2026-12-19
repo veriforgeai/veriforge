@@ -33,23 +33,24 @@ from review_pipeline import (
     ReviewPipeline,
 )
 
-MAX_BODY_BYTES = 4_194_304
+MAX_BODY_BYTES = 8_388_608
 # Per-file and aggregate excerpt limits for contents. The aggregate
 # limit mirrors the model adapter guard so an over-limit batch is
 # rejected at acceptance (HTTP 400) instead of silently falling back.
-# Sized for the Ember 500k-token context: 400,000 characters of code is
-# roughly 100-130k tokens, plus system prompt and the 130k max_tokens
-# output budget stays well inside 500k. Mirrored in the Go platform
+# Sized for the Ember 1M-token context: 800,000 characters of code plus
+# 400,000 of read-only context is roughly 300-390k tokens, plus system
+# prompt and the 130k max_tokens output budget stays well inside 1M.
+# Mirrored in the Go platform
 # (maxReviewContents / maxReviewContentChars / maxReviewTotalContentChars
 # in services/platform-go/main.go) and model_adapter.py (MAX_FILES /
 # MAX_FILE_CHARS / MAX_TOTAL_CHARS); the chunked admission caps stay
 # 2,000,000 / 20 chunks.
 MAX_CONTENT_FILES = 50
 MAX_CONTENT_CHARS_PER_FILE = 200_000
-MAX_CONTENT_CHARS_TOTAL = 400_000
-MAX_CONTEXT_FILES = 20
+MAX_CONTENT_CHARS_TOTAL = 800_000
+MAX_CONTEXT_FILES = 40
 MAX_CONTEXT_CHARS_PER_FILE = 100_000
-MAX_CONTEXT_CHARS_TOTAL = 200_000
+MAX_CONTEXT_CHARS_TOTAL = 400_000
 MAX_DIFF_CONTEXT_CHARS = 65_536
 MAX_BUG_BANK_HINTS = 5
 MAX_BUG_BANK_HINT_CHARS_TOTAL = 4_500

@@ -323,9 +323,8 @@ func chunkAliasOrigins(chunks []reviewChunk, aliasList [][]string) map[string]st
 }
 
 // isSinglePassContents reports whether contents fit one analyze call under
-// the unchanged single-pass caps (at most 50 items, at most 200k runes per
-// item, at most 400k runes in total). Single-pass behavior must stay
-// byte-for-byte the old behavior.
+// the single-pass caps (at most 50 items, at most 200k runes per item, at
+// most 800k runes in total, sized for the Ember 1M-token context).
 func isSinglePassContents(contents []ReviewContentItem) bool {
 	if len(contents) > maxReviewContents {
 		return false
@@ -345,7 +344,7 @@ func isSinglePassContents(contents []ReviewContentItem) bool {
 }
 
 // planJobChunks plans the chunk split with the pinned production budgets:
-// planReviewChunks(contents, 200000, 400000, 50). The chunking admission
+// planReviewChunks(contents, 200000, 800000, 50). The chunking admission
 // caps stay 2,000,000 total runes / 20 chunks.
 func planJobChunks(contents []ReviewContentItem) []reviewChunk {
 	return planReviewChunks(contents, maxReviewContentChars, maxReviewTotalContentChars, maxReviewContents)
@@ -1368,8 +1367,10 @@ func applyDeterministicCSSFindings(
 // single-pass). An oversized job is split by planJobChunks and reviewed
 // chunk by chunk.
 func (w *reviewWorker) analyze(ctx context.Context, job ReviewJob) (analysisOutcome, error) {
-	if isSinglePassContents(job.Contents) {
-		job.Contents = maskedReviewContents(job.Contents)
+	// Eligibility on masked contents: masking growth past the per-call
+	// caps routes to chunked analysis instead of an AI-service rejection.
+	if masked := maskedReviewContents(job.Contents); isSinglePassContents(masked) {
+		job.Contents = masked
 		outcome, err := w.analyzeOnce(ctx, job)
 		if err != nil {
 			return outcome, err
@@ -1401,9 +1402,9 @@ func (w *reviewWorker) analyze(ctx context.Context, job ReviewJob) (analysisOutc
 // the sole worker busy until the AI service responds. The generation check
 // before publishing results stays in finishClaimed.
 func (w *reviewWorker) analyzeClaimed(ctx context.Context, claimed claimedJob) (analysisOutcome, error) {
-	if isSinglePassContents(claimed.job.Contents) {
+	if masked := maskedReviewContents(claimed.job.Contents); isSinglePassContents(masked) {
 		job := claimed.job
-		job.Contents = maskedReviewContents(job.Contents)
+		job.Contents = masked
 		cancelCheck := func() bool { return !w.orchestrator.claimActive(claimed.storageID, claimed.generation) }
 		// Same watcher pattern as the chunked path: the derived context
 		// aborts the in-flight analyze call; defer stop/close releases the

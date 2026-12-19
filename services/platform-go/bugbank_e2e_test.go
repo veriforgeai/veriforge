@@ -454,7 +454,7 @@ func TestBugBankE2E_ChunkedAggregationAndPersistence(t *testing.T) {
 	w := newWorkerTestWorker(o, aiServer.URL)
 	w.bugBank = bugbank.NewRetriever(bugbank.NewHashedNGramEmbedder(), entries, bugbank.DefaultMinSimilarity, bugbank.MaxInjectedEntries, bugbank.MaxInjectedTokens)
 
-	// Build a two-file job that exceeds single-pass total cap (400k runes) so
+	// Build a job that exceeds single-pass total cap (800k runes) so
 	// analyzeChunked splits it into 2 chunks: chunk 0 matches the production
 	// path-traversal pattern; chunk 1 is unrelated padding.
 	padLine := "// filler comment line for chunk splitting 0123456789abcdef0123456789abcdef\n"
@@ -463,17 +463,21 @@ func TestBugBankE2E_ChunkedAggregationAndPersistence(t *testing.T) {
 	matchContent := "package files\nfunc read(baseDir string, r *http.Request) ([]byte, error) {\n\ttarget := filepath.Join(baseDir, r.URL.Query().Get(\"file\"))\n\treturn os.ReadFile(target)\n}\n" + pad
 	unrelContent := "package mathx\nfunc add(a, b int) int { return a + b }\n" + pad
 	extraContent := "package mathy\nfunc sub(a, b int) int { return a - b }\n" + pad
+	extra2Content := "package mathz\nfunc mul(a, b int) int { return a * b }\n" + pad
+	extra3Content := "package mathw\nfunc div(a, b int) int { return a / b }\n" + pad
 
 	job := ReviewJob{
 		JobID:      "job-bugbank-chunked",
 		Repository: "org/repo",
 		CommitSHA:  "6666666abcdef",
 		Mode:       "review",
-		Files:      []string{"pkg/files.go", "pkg/mathx.go", "pkg/mathy.go"},
+		Files:      []string{"pkg/files.go", "pkg/mathx.go", "pkg/mathy.go", "pkg/mathz.go", "pkg/mathw.go"},
 		Contents: ReviewContents{
 			{Path: "pkg/files.go", Content: matchContent},
 			{Path: "pkg/mathx.go", Content: unrelContent},
 			{Path: "pkg/mathy.go", Content: extraContent},
+			{Path: "pkg/mathz.go", Content: extra2Content},
+			{Path: "pkg/mathw.go", Content: extra3Content},
 		},
 	}
 	if _, _, err := o.Submit(job, "k-chunked"); err != nil {
@@ -699,12 +703,12 @@ func TestBugBankE2E_ChunkedLongPathPreservesLanguageAndRemapsFinding(t *testing.
 		t.Fatalf("longGoPath length = %d, want in [495, %d]", n, maxReviewContentPathChars)
 	}
 
-	// Single oversized file (> maxReviewTotalContentChars=400k) forces analyzeChunked
+	// Single oversized file (> maxReviewTotalContentChars=800k) forces analyzeChunked
 	// to split longGoPath across >=2 chunks. Chunk 0 carries the matching Go
 	// path-traversal pattern at lines 1-5; later chunks carry unrelated padding.
 	padLine := "// filler comment line for chunk splitting 0123456789abcdef0123456789abcdef\n"
 	content := "package files\nfunc read(baseDir string, r *http.Request) ([]byte, error) {\n\ttarget := filepath.Join(baseDir, r.URL.Query().Get(\"file\"))\n\treturn os.ReadFile(target)\n}\n" +
-		strings.Repeat(padLine, 6000) // ~456k runes > maxReviewTotalContentChars
+		strings.Repeat(padLine, 12000) // ~912k runes > maxReviewTotalContentChars
 
 	job := ReviewJob{
 		JobID:      "job-bugbank-chunked-long-path",

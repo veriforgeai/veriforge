@@ -19,7 +19,7 @@ import (
 
 const (
 	chunkTestFile       = "big.txt"
-	chunkTestLines      = 30000
+	chunkTestLines      = 45000
 	chunkTestMarker     = "VERIFORGE_MARKER"
 	chunkTestMarkerLine = 7900
 )
@@ -471,17 +471,17 @@ func chunkSegmentSuffixIndex(path string) int {
 func TestChunkedAnalyzeDefensivePlanOverTwenty(t *testing.T) {
 	// A legacy persisted job whose plan exceeds maxChunkedReviewChunks.
 	// Admission can no longer produce one: at the raised per-call budget
-	// every item of at most 200,000 runes packs whole and two of them fit
-	// in every 400,000-rune chunk, so the 2,000,000-rune admission total
-	// caps the raw plan near ten chunks. The fixture is therefore over the
+	// every item of at most 200,000 runes packs whole and four of them fit
+	// in every 800,000-rune chunk, so the 2,000,000-rune admission total
+	// caps the raw plan near three chunks. The fixture is therefore over the
 	// chunked total as well (a persisted pre-cap job); the worker must
 	// review the first maxChunkedReviewChunks chunks and name the rest as
 	// failed.
 	job := testJob()
 	for i := 0; i < maxReviewContents; i++ {
-		job.Contents = append(job.Contents, ReviewContentItem{Path: fmt.Sprintf("f%d.go", i), Content: strings.Repeat(strings.Repeat("x", 19900)+"\n", 10)})
+		job.Contents = append(job.Contents, ReviewContentItem{Path: fmt.Sprintf("f%d.go", i), Content: strings.Repeat(strings.Repeat("x", 19900)+"\n", 20)})
 	}
-	if total := len(job.Contents) * 199010; total <= maxChunkedReviewTotalContentChars {
+	if total := len(job.Contents) * 398020; total <= maxChunkedReviewTotalContentChars {
 		t.Fatalf("fixture totals %d runes; must exceed the chunked cap (admission rejects it)", total)
 	}
 	plan := planJobChunks(job.Contents)
@@ -533,7 +533,7 @@ func TestChunkedAnalyzeDefensivePlanOverTwenty(t *testing.T) {
 // --- Worker level: single-pass boundary stays a single call ---
 
 func TestSinglePassBoundaryMakesOneCall(t *testing.T) {
-	// Exactly the single-pass caps: two items of maxReviewContentChars
+	// Exactly the single-pass caps: four items of maxReviewContentChars
 	// runes each, maxReviewTotalContentChars runes in total (the item cap
 	// of maxReviewContents is covered by the aggregate-limit tests). The
 	// job must take exactly one analyze call and produce no chunk
@@ -542,6 +542,8 @@ func TestSinglePassBoundaryMakesOneCall(t *testing.T) {
 	job.Contents = []ReviewContentItem{
 		{Path: "a.go", Content: strings.Repeat("x", maxReviewContentChars)},
 		{Path: "b.go", Content: strings.Repeat("x", maxReviewContentChars)},
+		{Path: "c.go", Content: strings.Repeat("x", maxReviewContentChars)},
+		{Path: "d.go", Content: strings.Repeat("x", maxReviewContentChars)},
 	}
 	if total := len(job.Contents) * maxReviewContentChars; total != maxReviewTotalContentChars {
 		t.Fatalf("fixture totals %d runes; want the single-pass total cap", total)
@@ -568,7 +570,7 @@ func TestSinglePassBoundaryMakesOneCall(t *testing.T) {
 	}
 	mu.Lock()
 	callCount := len(calls)
-	forwardedWhole := len(calls) == 1 && len(calls[0].Contents) == 2
+	forwardedWhole := len(calls) == 1 && len(calls[0].Contents) == len(job.Contents)
 	mu.Unlock()
 	if callCount != 1 {
 		t.Fatalf("ai analyze calls = %d; want exactly 1 at the single-pass boundary", callCount)
@@ -612,12 +614,13 @@ func TestTrimContentsToChunkedCaps(t *testing.T) {
 	}
 
 	// Plan over the chunk cap: with the raised per-call budget this needs
-	// contents over the chunked total too (whole items of at most 200,000
-	// runes pack two per 400,000-rune chunk, so 50 such items plan 25
-	// chunks); trailing items are clipped/dropped until the plan fits.
+	// contents over the chunked total too (items of ~398,000 runes split
+	// into two segments and pack two per 800,000-rune chunk, so 50 such
+	// items plan 25 chunks); trailing items are clipped/dropped until the
+	// plan fits.
 	overPlan := make([]ReviewContentItem, 0, maxReviewContents)
 	for i := 0; i < maxReviewContents; i++ {
-		overPlan = append(overPlan, ReviewContentItem{Path: fmt.Sprintf("f%d.go", i), Content: strings.Repeat(strings.Repeat("x", 19900)+"\n", 10)})
+		overPlan = append(overPlan, ReviewContentItem{Path: fmt.Sprintf("f%d.go", i), Content: strings.Repeat(strings.Repeat("x", 19900)+"\n", 20)})
 	}
 	if len(planJobChunks(overPlan)) <= maxChunkedReviewChunks {
 		t.Fatal("fixture must plan more than the chunk cap before trimming")
@@ -706,7 +709,7 @@ func TestOpenInputDiffTruncationHonesty(t *testing.T) {
 
 func TestPullInputKeepsLargeRawFile(t *testing.T) {
 	sha := strings.Repeat("5", 40)
-	raw := strings.Repeat("r", 500000)
+	raw := strings.Repeat("r", 900000)
 	client := &githubOpenClient{client: &http.Client{Transport: openRoundTripFunc(func(request *http.Request) (*http.Response, error) {
 		switch {
 		case strings.Contains(request.URL.Path, "/info/refs"):
@@ -722,13 +725,13 @@ func TestPullInputKeepsLargeRawFile(t *testing.T) {
 		t.Fatal(err)
 	}
 	if input.truncated {
-		t.Fatal("a 500k raw file within the chunked cap must not be marked truncated")
+		t.Fatal("a 900k raw file within the chunked cap must not be marked truncated")
 	}
 	if len(input.contents) != 1 || utf8.RuneCountInString(input.contents[0].Content) != len(raw) {
 		t.Fatalf("large raw file was not kept in full: %#v", input.contents)
 	}
 	if len(planJobChunks(input.contents)) < 2 {
-		t.Fatal("a 500k raw file must plan more than one chunk")
+		t.Fatal("a 900k raw file must plan more than one chunk")
 	}
 }
 
@@ -1187,7 +1190,7 @@ func TestChunkedAnalyzeKeepsPerSegmentFindingsDistinct(t *testing.T) {
 	// Two chunks of one file each report a line-1 finding with the same
 	// title: the remap sends them to different original lines and both
 	// must survive aggregation and dedupe.
-	contents := []ReviewContentItem{{Path: "big.go", Content: strings.Repeat(strings.Repeat("x", 19900)+"\n", 26)}}
+	contents := []ReviewContentItem{{Path: "big.go", Content: strings.Repeat(strings.Repeat("x", 19900)+"\n", 52)}}
 	plan := planJobChunks(contents)
 	if len(plan) < 2 {
 		t.Fatal("fixture must split into at least two chunks")
@@ -1243,8 +1246,8 @@ func TestChunkedAnalyzeCanceledAfterSomeChunksSucceed(t *testing.T) {
 	// must still come back in the outcome so it can be stored.
 	contents, _, _ := diffContents(parseUnifiedDiff(buildChunkTestDiff()))
 	plan := planJobChunks(contents)
-	if len(plan) < 4 {
-		t.Fatalf("fixture plans %d chunks; the cancellation test needs at least 4", len(plan))
+	if len(plan) < 3 {
+		t.Fatalf("fixture plans %d chunks; the cancellation test needs at least 3", len(plan))
 	}
 
 	var mu sync.Mutex
@@ -1798,11 +1801,11 @@ func TestChunkedAnalyzeStopsDispatchingWhenClaimCancelled(t *testing.T) {
 	// transition must stop chunk dispatch: chunks that already reached the
 	// AI service may finish (here they are aborted with the derived
 	// context), but no new chunk request may arrive after cancellation,
-	// and the worker must proceed to other jobs. 240 lines of exactly
-	// 10,000 runes plan 6 chunks (40 lines per 400,000-rune chunk), far
+	// and the worker must proceed to other jobs. 480 lines of exactly
+	// 10,000 runes plan 8 chunks (80 lines per 800,000-rune chunk), far
 	// more than the concurrency of 4, so undispatched chunks exist at
 	// cancellation time.
-	denseLines := make([]string, 240)
+	denseLines := make([]string, 480)
 	for i := range denseLines {
 		denseLines[i] = fmt.Sprintf("L%04d %s", i, strings.Repeat("a", 9993))
 	}
@@ -2011,14 +2014,14 @@ func TestChunkedAnalyzeRemapsFindingsAcrossUnicodeSeparators(t *testing.T) {
 	// chunk 1's first primary line makes the model's line numbers run one
 	// ahead of the physical lines for the rest of the chunk: the old
 	// arithmetic misplaces the finding after the separator and drops the
-	// chunk's last-line finding past EndLine. 240 lines of exactly 10,000
-	// runes plan 8 chunks (40 lines per 400,000-rune chunk, 20-line
+	// chunk's last-line finding past EndLine. 480 lines of exactly 10,000
+	// runes plan 8 chunks (80 lines per 800,000-rune chunk, 20-line
 	// segments with a 4-line overlap); the U+2028 sits on physical line
-	// 37, chunk 1's first primary line.
-	denseLines := make([]string, 240)
+	// 69, chunk 1's first primary line.
+	denseLines := make([]string, 480)
 	for i := range denseLines {
 		body := strings.Repeat("a", 9993)
-		if i == 36 {
+		if i == 68 {
 			body = strings.Repeat("a", 4996) + "\u2028" + strings.Repeat("b", 4996)
 		}
 		denseLines[i] = fmt.Sprintf("L%04d %s", i, body)
@@ -2028,7 +2031,7 @@ func TestChunkedAnalyzeRemapsFindingsAcrossUnicodeSeparators(t *testing.T) {
 	if len(plan) < 5 {
 		t.Fatalf("fixture plans %d chunks; needs several", len(plan))
 	}
-	if plan[1].Spans[0].ContentStartLine != 33 || plan[1].Spans[0].StartLine != 37 || plan[1].Spans[0].EndLine != 52 {
+	if plan[1].Spans[0].ContentStartLine != 65 || plan[1].Spans[0].StartLine != 69 || plan[1].Spans[0].EndLine != 84 {
 		t.Fatalf("unexpected chunk 1 span: %+v; fixture premise broken", plan[1].Spans[0])
 	}
 
@@ -2079,8 +2082,8 @@ func TestChunkedAnalyzeRemapsFindingsAcrossUnicodeSeparators(t *testing.T) {
 	}
 	// Every chunk reports its last primary line (the span EndLines) and
 	// chunk 1 additionally reports the second half of the U+2028 line (its
-	// first primary line, 37). The old arithmetic produced line 38 for it
-	// and dropped the line-52 finding past EndLine.
+	// first primary line, 69). The old arithmetic produced line 70 for it
+	// and dropped the line-84 finding past EndLine.
 	expected := map[int]bool{plan[1].Spans[0].StartLine: true}
 	for chunk := 0; chunk < len(plan); chunk++ {
 		for _, span := range plan[chunk].Spans {
@@ -2104,13 +2107,13 @@ func TestChunkedAnalyzeRemapsFindingsAcrossUnicodeSeparators(t *testing.T) {
 // --- Regression: trimming keeps a fitting prefix, not half ---
 
 func TestTrimContentsToChunkedCapsKeepsFittingPrefix(t *testing.T) {
-	// 651 lines of exactly 10,000 runes plan 21 chunks: each
-	// 400,000-rune chunk advances 32 lines (two 20-line segments minus the
-	// 4-line overlap), so the total sits far past the 2,000,000-rune cap.
+	// 1301 lines of exactly 10,000 runes plan 21 chunks: each
+	// 800,000-rune chunk advances 64 lines (four 20-line segments minus the
+	// 4-line overlaps), so the total sits far past the 2,000,000-rune cap.
 	// Halving the file (the old behavior) would drop almost everything;
 	// trimming to the maximal fitting prefix must keep a line-aligned clip
 	// close to the full 2,000,000-rune budget.
-	lines := make([]string, 651)
+	lines := make([]string, 1301)
 	for i := range lines {
 		lines[i] = fmt.Sprintf("L%04d %s", i, strings.Repeat("a", 9993))
 	}
@@ -2129,7 +2132,7 @@ func TestTrimContentsToChunkedCapsKeepsFittingPrefix(t *testing.T) {
 	plan := planJobChunks(trimmed)
 	// The clip is line-aligned to the total cap; the overlap-aware plan
 	// over the surviving lines sits between the minimal packing (2M runes
-	// at 400k per chunk) and the chunk cap.
+	// at 800k per chunk) and the chunk cap.
 	if minPlan := maxChunkedReviewTotalContentChars / maxReviewTotalContentChars; len(plan) < minPlan || len(plan) > maxChunkedReviewChunks {
 		t.Fatalf("trimmed plan = %d chunks; want between %d and %d", len(plan), minPlan, maxChunkedReviewChunks)
 	}

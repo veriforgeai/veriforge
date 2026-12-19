@@ -785,7 +785,7 @@ class FallbackAdapterConfigTests(unittest.TestCase):
 
 
 class ModelAdapterCapTests(unittest.TestCase):
-    """Boundary tests at the Ember 500k-context per-call caps."""
+    """Boundary tests at the Ember 1M-context per-call caps."""
 
     def _adapter(self):
         return EmberModelAdapter(ModelConfig(api_key="test-key"))
@@ -808,24 +808,24 @@ class ModelAdapterCapTests(unittest.TestCase):
         job = {
             **JOB,
             "contents": [
-                {"path": "a.py", "content": "x" * 200_000},
-                {"path": "b.py", "content": "y" * 200_000},
+                {"path": f"{name}.py", "content": name * 200_000}
+                for name in ("a", "b", "c", "d")
             ],
         }
         with mock.patch("model_adapter._urlopen_with_redirect_guard", adapter_with([], payload=EMPTY_ENVELOPE)):
             adapter.review(job)
 
     def test_total_one_char_over_cap_is_rejected(self):
-        # Three files each within the per-file cap, whose total exceeds the
+        # Files each within the per-file cap, whose total exceeds the
         # aggregate cap by one character: only the total cap is exercised.
         adapter = self._adapter()
         job = {
             **JOB,
             "contents": [
-                {"path": "a.py", "content": "x" * 200_000},
-                {"path": "b.py", "content": "y" * 200_000},
-                {"path": "c.py", "content": "z"},
-            ],
+                {"path": f"{name}.py", "content": name * 200_000}
+                for name in ("a", "b", "c", "d")
+            ]
+            + [{"path": "e.py", "content": "z"}],
         }
         with self.assertRaises(ModelAdapterError) as ctx:
             adapter.review(job)
@@ -1162,6 +1162,30 @@ class EmberCapabilityTests(unittest.TestCase):
         user = _build_messages({**JOB, "bug_bank_hints": [hint]}, JOB["contents"])[1]["content"]
         self.assertLess(user.index("known defect patterns"), user.index("repository:"))
         self.assertLess(user.index("repository:"), user.index("--- file:"))
+
+    def test_project_map_lists_reviewed_and_context_paths(self):
+        job = {
+            **JOB,
+            "context_files": [{"path": "guards.py", "content": "def ok(x):\n    return bool(x)\n"}],
+        }
+        user = _build_messages(job, JOB["contents"])[1]["content"]
+        self.assertIn("--- project map (this call) ---", user)
+        self.assertIn("reviewed: app.py", user)
+        self.assertIn("context (read-only): guards.py", user)
+        self.assertIn("disproves it", user)
+
+    def test_context_caps_accept_forty_files_and_400k_total(self):
+        from model_adapter import _validated_context_files
+
+        files = [{"path": f"c{i}.py", "content": "x" * 10_000} for i in range(40)]
+        self.assertEqual(len(_validated_context_files(files)), 40)
+        with self.assertRaises(ModelAdapterError):
+            _validated_context_files(files + [{"path": "c40.py", "content": "x"}])
+        with self.assertRaises(ModelAdapterError):
+            _validated_context_files(
+                [{"path": f"c{i}.py", "content": "x" * 100_000} for i in range(4)]
+                + [{"path": "c4.py", "content": "x"}]
+            )
 
 
 if __name__ == "__main__":
