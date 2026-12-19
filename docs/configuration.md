@@ -156,6 +156,7 @@ trusted network or block the port at the firewall.
 | `VERIFORGE_AI_REASONING_EFFORT_LIGHT` | No | `low` | Reasoning effort for light reviews (at most 5 files and 20,000 chars, non-security mode). One of `minimal`, `low`, `medium`, `high`, `xhigh`, `max`; `none`/`off` omits the field; an invalid value falls back to the default |
 | `VERIFORGE_AI_REASONING_EFFORT_HEAVY` | No | `high` | Reasoning effort for security/audit and larger reviews, and for workspace coding chat. Same value grammar as above |
 | `VERIFORGE_AI_STRUCTURED_OUTPUT` | No | `1` | Request strict JSON-schema findings output. Set `0`/`off` to disable. If the provider rejects the schema or the payload fails contract validation, the adapter retries once with the plain prompt and parser |
+| `VERIFORGE_AI_ROUTING_PREFILTER` | No | `1` | Low-effort classification pre-filter for large multi-file review/qa jobs (at least 8 files and 60,000 chars). Only high-confidence trivial files with no deterministic risk signal are routed out, skipped volume is capped at 30%, every skip is logged with its path, classifier failure fails open to full review, and security/audit jobs are never routed. Set `0`/`off` to disable |
 
 The fallback model runs only after primary timeout exhaustion (adapter
 `model_timeout` classification or the pipeline queue timeout), never on

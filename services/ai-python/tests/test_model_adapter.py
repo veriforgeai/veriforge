@@ -1188,5 +1188,124 @@ class EmberCapabilityTests(unittest.TestCase):
             )
 
 
+class RoutingPrefilterTests(unittest.TestCase):
+    """Classification routing: fail-open, capped, logged, never silent."""
+
+    def _job(self, mode="review"):
+        contents = []
+        for i in range(6):
+            contents.append(
+                {"path": f"logic{i}.py", "content": "def f(xs):\n    return xs[0]\n" + "# pad\n" * 1500}
+            )
+        contents.append(
+            {"path": "constants.py", "content": "NAMES = ['a', 'b']\n" + "# data\n" * 1500}
+        )
+        contents.append(
+            {"path": "generated.py", "content": "# generated table\nVALUES = (1, 2)\n" + "# data\n" * 1500}
+        )
+        return {**JOB, "mode": mode, "contents": contents}
+
+    def _routing_envelope(self, job, skip_paths):
+        files = [
+            {
+                "path": item["path"],
+                "route": "skip" if item["path"] in skip_paths else "review",
+                "category": "generated" if item["path"] in skip_paths else "correctness",
+                "confidence": "high",
+            }
+            for item in job["contents"]
+        ]
+        return {"choices": [{"message": {"content": json.dumps({"files": files})}}]}
+
+    def _run(self, job, payloads, config=None):
+        captured = []
+
+        def fake_urlopen(request, base_origin, timeout=None):
+            captured.append(request)
+            payload = payloads[min(len(captured) - 1, len(payloads) - 1)]
+            if isinstance(payload, Exception):
+                raise payload
+            return FakeResponse(payload)
+
+        adapter = EmberModelAdapter(config or ModelConfig(api_key="test-key"))
+        with mock.patch("model_adapter._urlopen_with_redirect_guard", fake_urlopen):
+            with self.assertLogs("veriforge.ai.model", level="INFO") as logs:
+                findings = adapter.review(job)
+        bodies = [json.loads(req.data.decode("utf-8")) for req in captured]
+        return findings, bodies, "\n".join(logs.output)
+
+    def test_trivial_files_routed_out_and_logged(self):
+        job = self._job()
+        findings, bodies, logs = self._run(
+            job,
+            [self._routing_envelope(job, {"constants.py", "generated.py"}), EMPTY_ENVELOPE],
+        )
+        self.assertEqual(findings, [])
+        self.assertEqual(len(bodies), 2)
+        self.assertEqual(bodies[0]["reasoning_effort"], "low")
+        heavy_prompt = bodies[1]["messages"][1]["content"]
+        # Skipped files survive as read-only context, not as reviewed files.
+        self.assertNotIn("reviewed: constants.py", heavy_prompt)
+        self.assertNotIn("reviewed: generated.py", heavy_prompt)
+        self.assertIn("context (read-only): constants.py", heavy_prompt)
+        self.assertIn("context (read-only): generated.py", heavy_prompt)
+        self.assertIn("logic0.py", heavy_prompt)
+        self.assertIn("routing prefilter: files=8 skipped=2", logs)
+        self.assertIn("constants.py", logs)
+
+    def test_classifier_failure_fails_open_to_full_review(self):
+        job = self._job()
+        bad = {"choices": [{"message": {"content": "not json"}}]}
+        findings, bodies, logs = self._run(job, [bad, EMPTY_ENVELOPE])
+        self.assertEqual(findings, [])
+        self.assertIn("constants.py", bodies[1]["messages"][1]["content"])
+        self.assertIn("reviewing all 8 files", logs)
+
+    def test_risk_signal_and_security_mode_never_skip(self):
+        job = self._job()
+        job["contents"][6] = {
+            "path": "constants.py",
+            "content": "import subprocess\nNAMES = ['a']\n" + "# data\n" * 1500,
+        }
+        _, bodies, _ = self._run(
+            job,
+            [self._routing_envelope(job, {"constants.py", "generated.py"}), EMPTY_ENVELOPE],
+        )
+        heavy_prompt = bodies[1]["messages"][1]["content"]
+        self.assertIn("reviewed: constants.py", heavy_prompt)
+        self.assertNotIn("reviewed: generated.py", heavy_prompt)
+        # Security jobs skip classification entirely: one heavy call only.
+        _, bodies, _ = self._run(self._job(mode="security"), [EMPTY_ENVELOPE])
+        self.assertEqual(len(bodies), 1)
+
+    def test_small_job_and_disabled_flag_skip_classification(self):
+        _, bodies, _ = self._run(JOB, [ENVELOPE])
+        self.assertEqual(len(bodies), 1)
+        job = self._job()
+        _, bodies, _ = self._run(
+            job,
+            [EMPTY_ENVELOPE],
+            ModelConfig(api_key="test-key", routing_prefilter=False),
+        )
+        self.assertEqual(len(bodies), 1)
+        self.assertIn("constants.py", bodies[0]["messages"][1]["content"])
+
+    def test_parse_routing_rejects_incomplete_or_unknown(self):
+        from model_adapter import _parse_routing
+
+        known = frozenset({"a.py", "b.py"})
+        good = json.dumps(
+            {
+                "files": [
+                    {"path": "a.py", "route": "review", "category": "io", "confidence": "low"},
+                    {"path": "b.py", "route": "skip", "category": "docs", "confidence": "high"},
+                ]
+            }
+        )
+        self.assertIsNotNone(_parse_routing(good, known))
+        self.assertIsNone(_parse_routing('{"files": []}', known))
+        self.assertIsNone(_parse_routing("nope", known))
+
+
 if __name__ == "__main__":
     unittest.main()
