@@ -1137,7 +1137,7 @@ export const LANDING_PRICING_TIERS: readonly LandingPricingTier[] = [
     bullets: [
       'Automatic GitHub App reviews on private repositories',
       'Managed LLM inference with priority review queue',
-      'E2B Cloud Sandbox execution for Coding Agent turns',
+      'Sandbox-verified finding triage: codebase audit + PoC proof in isolated E2B runs',
       '200 reviews / month, full Security Patterns Bank hints, outcome history',
     ],
     ctaLabel: 'Join Pro Waitlist →',
@@ -1177,7 +1177,7 @@ export const LANDING_FAQS: readonly LandingFaqItem[] = [
   {
     question: 'How do I get started with Veriforge?',
     answer:
-      'Start free in 1 click with GitHub — no credit card required — and open your free personal workspace in seconds. Upgrade to Pro or Team whenever you need private repositories, E2B cloud sandboxes, or dedicated hosting.',
+      'Start free in 1 click with GitHub — no credit card required — and open your free personal workspace in seconds. Upgrade to Pro or Team whenever you need private repositories, sandbox-verified finding triage, or dedicated hosting.',
   },
   {
     question: 'How does Veriforge avoid false alarms?',
@@ -1966,7 +1966,7 @@ function buildPricingSection(signal: AbortSignal, onNavigate?: (path: string) =>
     el('h2', 'Start free in seconds. Scale with your team.'),
     el(
       'p',
-      'Transparent pricing aligned with real LLM inference, E2B cloud sandboxes, and private repository security.',
+      'Transparent pricing aligned with real LLM inference, sandbox-verified finding triage, and private repository security.',
     ),
   )
 

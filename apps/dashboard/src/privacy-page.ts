@@ -45,7 +45,7 @@ export const PRIVACY_DATA_CARDS: readonly PrivacyCard[] = [
       },
       {
         lead: 'Local browser audits & ephemeral sandboxes: ',
-        body: 'The 9 browser runtime security checks execute locally in your browser; OSV.dev queries send only package names and versions (never source code). Coding Agent E2B sandboxes run with allow_internet_access=False, a 10-second timeout, and immediate teardown in a finally block.',
+        body: 'The 9 browser runtime security checks execute locally in your browser; OSV.dev queries send only package names and versions (never source code). Sandbox-verified triage (codebase audit PoC proof) runs in per-run E2B sandboxes with allow_internet_access=False, a 10-second timeout, and immediate teardown in a finally block.',
       },
     ],
   },

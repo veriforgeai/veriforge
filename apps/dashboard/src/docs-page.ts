@@ -148,7 +148,7 @@ export const DOCS_NAV_GROUPS: readonly DocsNavGroup[] = [
         id: 'workspace-security',
         num: '04',
         label: 'Workspace & Security',
-        keywords: 'e2b sandbox coding agent python node osv dependencies runtime rules 9 rules sca',
+        keywords: 'e2b sandbox verified triage codebase audit poc proof python node osv dependencies runtime rules 9 rules sca',
       },
     ],
   },
@@ -374,13 +374,14 @@ export const DOCS_OVERVIEW_CARDS: readonly DocsOverviewCard[] = [
     icon: 'shield',
   },
   {
-    title: 'Coding Agent & Sandbox',
+    title: 'Sandbox-Verified Finding Triage',
     description:
-      'Stateless multi-file coding turns paired with ephemeral no-internet E2B Python 3.11 / Node 20 execution (10s cap, immediate teardown).',
-    href: '/workspace',
-    routeLabel: '/workspace',
+      'Codebase audit findings proven with bounded PoC harnesses in ephemeral no-internet E2B sandboxes (10s cap, immediate teardown); unproven findings stay labeled unproven.',
+    href: '/docs#workspace-security',
+    routeLabel: '#workspace-security',
     badge: 'Live',
     icon: 'terminal',
+    sectionId: 'workspace-security',
   },
   {
     title: 'Self-Learning Bug Bank',
@@ -521,10 +522,10 @@ export const DOCS_FEATURE_STATUS_ROWS: readonly DocsFeatureStatusRow[] = [
     notes: 'Local manifest parsing + api.osv.dev/v1/querybatch + 9 static browser rules (0 server quota).',
   },
   {
-    feature: 'Coding Agent & E2B Cloud Sandbox',
-    surface: '/workspace · /v1/open/coding/*',
+    feature: 'Sandbox-Verified Finding Triage',
+    surface: '/v1/audits · /v1/audits/{job_id}/prove',
     status: 'Live',
-    notes: 'Stateless turns + isolated no-internet Python 3.11 / Node 20 sandbox (10s timeout, Unix socket broker).',
+    notes: 'Full codebase audit + PoC proof in isolated no-internet E2B sandboxes (10s timeout, Unix socket broker, fail-closed).',
   },
   {
     feature: 'Self-Learning Bug Bank & Adjudication',
@@ -1769,7 +1770,7 @@ export function mountDocsPage(root: HTMLElement, options: MountDocsOptions = {})
     el('h1', 'Veriforge Documentation'),
     el(
       'p',
-      'Plain-English engineering documentation for Veriforge: deterministic citation verification, chunked diff coverage, client-side OSV security audits, isolated E2B coding sandboxes, and exact service limits — with every live workspace capability documented up front.',
+      'Plain-English engineering documentation for Veriforge: deterministic citation verification, chunked diff coverage, client-side OSV security audits, sandbox-verified finding triage (codebase audit + PoC proof), and exact service limits — with every live workspace capability documented up front.',
       'vf-docs-hero-lead',
     ),
   )
@@ -2048,7 +2049,7 @@ export function mountDocsPage(root: HTMLElement, options: MountDocsOptions = {})
     el('h3', 'Automate pull requests & audit dependencies'),
     el(
       'p',
-      'Install veriforge-code-review on GitHub for automatic idempotent PR comments (20/hr/installation), or launch /secure and /workspace for zero-quota browser OSV audits and ephemeral E2B sandbox runs.',
+      'Install veriforge-code-review on GitHub for automatic idempotent PR comments (20/hr/installation), or launch /secure and /workspace for zero-quota browser OSV audits and sandbox-verified finding triage.',
     ),
   )
   st4.append(st4Body)
@@ -2157,15 +2158,15 @@ export function mountDocsPage(root: HTMLElement, options: MountDocsOptions = {})
     'workspace-security',
     '04',
     'Workspace & Security',
-    'E2B cloud sandbox & client-side OSV security audit',
-    'The unified /workspace, /verify, and /secure surfaces combine stateless Coding Agent edits, ephemeral E2B code execution, and browser-local security scanning.',
+    'Sandbox-verified finding triage & client-side OSV security audit',
+    'The /workspace, /verify, and /secure surfaces triage findings, generate fix prompts, and run browser-local security scanning. Codebase audit and PoC proof are authenticated API operations: POST /v1/audits and POST /v1/audits/{job_id}/prove, executed in ephemeral E2B sandboxes.',
   )
   const sandboxGrid = el('div', undefined, 'vf-docs-method-grid')
   sandboxGrid.id = 'workspace-sandbox'
   const sandboxCards: ReadonlyArray<{ heading: string; body: string }> = [
     {
-      heading: 'E2B Cloud Sandbox Isolation',
-      body: 'POST /v1/open/coding/run runs Python 3.11 (.py) and Node 20 (.js/.mjs) standard library code in a fresh per-run E2B sandbox with allow_internet_access=False. Enforces a 10s command timeout, 64 KiB retained per stdout/stderr stream (1 MiB combined hard abort), max 2 concurrent runs, and immediate teardown in finally.',
+      heading: 'Sandbox-Verified Proof Isolation',
+      body: 'POST /v1/audits/{job_id}/prove executes a bounded PoC harness for one audit finding exclusively inside a fresh per-run E2B sandbox with allow_internet_access=False. Enforces a 10s command timeout, 64 KiB retained per stdout/stderr stream (1 MiB combined hard abort), max 2 concurrent runs, and immediate teardown in finally. A finding is proven only when the sandbox prints the exact per-run canary; blocked targets return unproven and timeouts return inconclusive.',
     },
     {
       heading: 'Coding Agent Turn Bounds',

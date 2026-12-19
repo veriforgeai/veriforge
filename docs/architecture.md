@@ -11,7 +11,7 @@ Go platform/orchestrator :8080
      +--> Rust security gateway :8091
      |      command allowlist + 21-rule pattern scan (not a SAST tool)
      +--> Python sandbox broker (Unix socket)
-     |      per-run E2B cloud sandboxes for workspace code runs
+     |      per-run E2B cloud sandboxes for sandbox-verified finding triage (PoC proof)
      v
 final review result -> GitHub / dashboard
 ```
