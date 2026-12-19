@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-reconnect-falls-back-to-captured-token",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "reconnect-falls-back-to-captured-token",
+  "category": "security",
+  "trigger": "Connection auto-reconnects after logout clears auth store, using a captured token.",
+  "guard_missing": "Token factory returns only current store state without captured initial token.",
+  "root_cause": "accessTokenFactory falls back to captured initial token after logout clears auth store.",
+  "example": "store.accessToken || initialToken in accessTokenFactory re-authenticates logged-out users on reconnect.",
+  "fix_example": "Return getAuthState().accessToken || '' in accessTokenFactory and close connection before clearing credentials.",
+  "trap": "Connection is explicitly closed and torn down before clearing credentials.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Resgrid/BigBoard",
+    "pr_number": 130,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Resgrid-Bot (Apache-2.0); verbatim comment not stored. Source: https://github.com/Resgrid/BigBoard/pull/130#discussion_r4109810116 at src/services/signalr.service.ts:197.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

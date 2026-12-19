@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-absurd-extreme-type-bound-comparison",
+  "bank": "production",
+  "language": "Rust",
+  "class": "absurd-extreme-type-bound-comparison",
+  "category": "data-integrity",
+  "trigger": "Comparing a value against its type min or max bound when the relation is tautological.",
+  "guard_missing": "Use exact equality for boundary checks or widen the integer type before comparing.",
+  "root_cause": "Comparing a value against its type's min or max bound creates a tautological, misleading condition.",
+  "example": "Checking if an unsigned length is less than or equal to zero instead of equality.",
+  "fix_example": "Use exact equality for boundary checks or widen the integer type before comparing.",
+  "trap": "Using type-bound comparisons intentionally to detect target pointer width at compile time.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "rust-lang.github.io",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (rust-lang.github.io); verbatim page text not stored. Source: https://rust-lang.github.io/rust-clippy/rust-1.34.1.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "rust"
+    ]
+  }
+}

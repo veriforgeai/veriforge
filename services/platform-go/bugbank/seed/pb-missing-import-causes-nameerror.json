@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-missing-import-causes-nameerror",
+  "bank": "production",
+  "language": "Python",
+  "class": "missing-import-causes-nameerror",
+  "category": "error-handling",
+  "trigger": "A module-level symbol is referenced in a function body without being imported.",
+  "guard_missing": "Import the referenced module or symbol at module scope before using it.",
+  "root_cause": "Referencing datetime.utcnow() without importing datetime raises NameError when that code path executes.",
+  "example": "Calling datetime.utcnow() without importing datetime raises NameError when that code path executes.",
+  "fix_example": "Import the referenced module or symbol at module scope before using it.",
+  "trap": "Symbol is imported conditionally or injected into globals before the function runs.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kernelci/kernelci-core",
+    "pr_number": 2882,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by nuclearcat (LGPL-2.1); verbatim comment not stored. Source: https://github.com/kernelci/kernelci-core/pull/2882#discussion_r2105687843 at kernelci/kbuild.py:1073.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

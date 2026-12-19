@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cross-namespace-owner-reference-omits-check",
+  "bank": "production",
+  "language": "Go",
+  "class": "cross-namespace-owner-reference-omits-check",
+  "category": "api-contract",
+  "trigger": "Attaching a Kubernetes OwnerReference to a namespaced resource from another namespace.",
+  "guard_missing": "Verify target resource namespace matches owner namespace before appending OwnerReference.",
+  "root_cause": "Appending OwnerReference without checking namespaces creates cross-namespace references rejected with HTTP 422.",
+  "example": "Controller appends an operator-namespace OwnerReference to a services-namespace object.",
+  "fix_example": "Check obj.GetNamespace() is empty or equals instance.Namespace before appending OwnerReference.",
+  "trap": "Owner and target resources are guaranteed to reside in the same namespace.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "IBM/ibm-common-service-operator",
+    "pr_number": 2849,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Daniel-Fan (Apache-2.0); verbatim comment not stored. Source: https://github.com/IBM/ibm-common-service-operator/pull/2849#discussion_r3554161417 at internal/controller/bootstrap/init.go:665. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Daniel-Fan (Apache-2.0); verbatim comment not stored. Source: https://github.com/IBM/ibm-common-service-operator/pull/2849#discussion_r3554136929 at internal/controller/bootstrap/init.go:665.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

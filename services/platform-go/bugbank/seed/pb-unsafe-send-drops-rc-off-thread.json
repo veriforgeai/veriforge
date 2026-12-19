@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unsafe-send-drops-rc-off-thread",
+  "bank": "production",
+  "language": "Rust",
+  "class": "unsafe-send-drops-rc-off-thread",
+  "category": "concurrency",
+  "trigger": "A worker thread drops an Rc-wrapped non-Send value on early error before callback",
+  "guard_missing": "No ownership invariant keeps the non-Send value on the originating thread",
+  "root_cause": "Passing sole Rc<Context> via unsafe Send to a worker drops non-Send state off-thread on error.",
+  "example": "An unsafe Send wrapper passes the sole Rc<Context> to a worker that drops it on failure",
+  "fix_example": "Keep Rc<Context> on the owning thread and transfer only owned Send translation data.",
+  "trap": "Not a bug if the inner type is Send or never dropped off-thread.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "0xMiden/compiler",
+    "pr_number": 1365,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by bitwalker (MIT); verbatim comment not stored. Source: https://github.com/0xMiden/compiler/pull/1365#discussion_r4278779026 at frontend/rust-mir/src/driver.rs:72.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

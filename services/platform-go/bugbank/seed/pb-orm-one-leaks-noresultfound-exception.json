@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-orm-one-leaks-noresultfound-exception",
+  "bank": "production",
+  "language": "Python",
+  "class": "orm-one-leaks-noresultfound-exception",
+  "category": "error-handling",
+  "trigger": "Calling ORM query.one() for a missing record without catching NoResultFound.",
+  "guard_missing": "Catching NoResultFound and raising the documented domain exception instead.",
+  "root_cause": "Calling ORM `.one()` without catching `NoResultFound` leaks a database exception instead of raising the documented domain error.",
+  "example": "Querying a nonexistent ID with .one() leaks SQLAlchemy NoResultFound instead of raising the domain error.",
+  "fix_example": "Catch `NoResultFound` around `.one()` and raise the documented domain exception.",
+  "trap": "Callers explicitly expect NoResultFound or a helper already translates it.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "hydraplatform/hydra-base",
+    "pr_number": 284,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (LGPL-3.0); verbatim comment not stored. Source: https://github.com/hydraplatform/hydra-base/pull/284#discussion_r2904902834 at hydra_base/lib/network.py:2678.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

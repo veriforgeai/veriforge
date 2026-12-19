@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-crd-patch-silently-prunes-unknown-field",
+  "bank": "production",
+  "language": "Go",
+  "class": "crd-patch-silently-prunes-unknown-field",
+  "category": "api-contract",
+  "trigger": "Patching a newer CRD field against an older cluster lacking that field.",
+  "guard_missing": "Checking returned object after patching to verify field was persisted.",
+  "root_cause": "Kubernetes API server silently drops unknown CRD fields on merge patch, returning 200.",
+  "example": "Merge patch sets spec.disabled on old CRD; API server drops it, returning 200.",
+  "fix_example": "Verify patched field is present in returned object, or return an explicit error.",
+  "trap": "CRD version is guaranteed to include the patched field in its schema.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "formancehq/operator",
+    "pr_number": 582,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sylr (MIT); verbatim comment not stored. Source: https://github.com/formancehq/operator/pull/582#discussion_r4802206630 at internal/resources/ledgers/v3_suspension.go:85.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

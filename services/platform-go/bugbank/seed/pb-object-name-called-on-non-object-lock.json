@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-object-name-called-on-non-object-lock",
+  "bank": "production",
+  "language": "Python",
+  "class": "object-name-called-on-non-object-lock",
+  "category": "data-integrity",
+  "trigger": "SQL lock query passes entity ID to OBJECT_NAME on KEY/PAGE locks",
+  "guard_missing": "CASE on resource_type='OBJECT' or sys.partitions join for partition locks",
+  "root_cause": "OBJECT_NAME receives hobt_id on KEY/PAGE locks, returning NULL or wrong table names.",
+  "example": "SELECT OBJECT_NAME(l.entity_id) FROM sys.dm_tran_locks l fails on KEY locks",
+  "fix_example": "CASE WHEN l.resource_type='OBJECT' THEN OBJECT_NAME(l.entity_id) ELSE OBJECT_NAME(p.object_id) END",
+  "trap": "Query filters WHERE l.resource_type='OBJECT' before calling OBJECT_NAME.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "sdebruyn/fabric-dw-mcp-cli",
+    "pr_number": 1003,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sdebruyn (MIT); verbatim comment not stored. Source: https://github.com/sdebruyn/fabric-dw-mcp-cli/pull/1003#discussion_r3601247538 at src/fabric_dw/services/queries.py:131.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

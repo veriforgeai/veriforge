@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-switch-default-masks-unknown-enum-variant",
+  "bank": "production",
+  "language": "Go",
+  "class": "switch-default-masks-unknown-enum-variant",
+  "category": "error-handling",
+  "trigger": "Switch handles one enum variant in default, silently accepting zero values or new variants.",
+  "guard_missing": "Handle each valid variant explicitly and return an error in default.",
+  "root_cause": "Handling a known enum variant in switch default silently accepts zero-value structs and unknown variants.",
+  "example": "Switching on exporterKind with default as prometheus treats zero-value structs as prometheus targets.",
+  "fix_example": "Handle each valid enum variant explicitly and return an error in default.",
+  "trap": "Not a bug if the type is an open set with a safe default.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "gke-labs/extensible-workload-autoscaler",
+    "pr_number": 165,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by rsgowman (Apache-2.0); verbatim comment not stored. Source: https://github.com/gke-labs/extensible-workload-autoscaler/pull/165#discussion_r4761651452 at cmd/core-node-metrics-provider/internal/scraper.go:297.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-empty-check-skips-consistency-validation",
+  "bank": "production",
+  "language": "Rust",
+  "class": "empty-check-skips-consistency-validation",
+  "category": "data-integrity",
+  "trigger": "Multi-item consistency check skips validation when current item field is empty.",
+  "guard_missing": "Reject mixed empty and non-empty values against established baseline.",
+  "root_cause": "Gating the mismatch check on non-empty fields lets empty and populated manifests mix without error.",
+  "example": "Empty v1 manifest followed by non-empty v2 manifest silently overwrites baseline.",
+  "fix_example": "Reject empty fields when a non-empty baseline exists, or compare normalized sets unconditionally.",
+  "trap": "Empty fields intentionally act as wildcards compatible with any populated configuration.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "maccoss/osprey",
+    "pr_number": 40,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (LGPL-3.0); verbatim comment not stored. Source: https://github.com/maccoss/osprey/pull/40#discussion_r3293563354 at crates/osprey/src/rescore.rs:224.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

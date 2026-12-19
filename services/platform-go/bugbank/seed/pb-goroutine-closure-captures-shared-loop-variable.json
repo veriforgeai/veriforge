@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-goroutine-closure-captures-shared-loop-variable",
+  "bank": "production",
+  "language": "Go",
+  "class": "goroutine-closure-captures-shared-loop-variable",
+  "category": "concurrency",
+  "trigger": "Goroutine launched in a loop captures a shared variable mutated on each iteration.",
+  "guard_missing": "Pass the variable as a goroutine parameter or shadow it inside the loop body.",
+  "root_cause": "Goroutine closures capture a shared outer loop variable, reading its mutated value after the loop advances.",
+  "example": "var item string; for _, item = range items { go func() { process(item) }() }",
+  "fix_example": "for _, item = range items { go func(v Item) { process(v) }(item) }",
+  "trap": "Not a bug in Go 1.22+ when the variable is declared by the loop header.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "ecostack.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (ecostack.dev); verbatim page text not stored. Source: https://ecostack.dev/posts/goroutine-variable-scope/. Merged near-duplicate pattern: Generalized pattern from public documentation case study (go.dev); verbatim page text not stored. Source: https://go.dev/wiki/LoopvarExperiment.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

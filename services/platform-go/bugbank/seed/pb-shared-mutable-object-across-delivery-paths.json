@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-shared-mutable-object-across-delivery-paths",
+  "bank": "production",
+  "language": "Python",
+  "class": "shared-mutable-object-across-delivery-paths",
+  "category": "concurrency",
+  "trigger": "A single mutable metadata instance is enqueued into both a polling buffer and an async callback.",
+  "guard_missing": "Create a separate copy of the mutable object for each independent consumer path.",
+  "root_cause": "A single mutable MessageInfo instance is shared between the polling queue and async callback, risking concurrent mutation.",
+  "example": "Producer creates info = MessageInfo(raw), pushes it to poll_queue, and captures info in callback_queue.",
+  "fix_example": "Create a separate MessageInfo copy for the polling queue or the callback path.",
+  "trap": "Not a bug if the shared object is strictly immutable or read-only.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "tatsuyai713/lwrclpy",
+    "pr_number": 5,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (unknown); verbatim comment not stored. Source: https://github.com/tatsuyai713/lwrclpy/pull/5#discussion_r3291115067 at lwrclpy/subscription.py:200.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-dunder-all-exports-undefined-symbol",
+  "bank": "production",
+  "language": "Python",
+  "class": "dunder-all-exports-undefined-symbol",
+  "category": "api-contract",
+  "trigger": "Module __all__ list includes a symbol name that is neither defined nor imported",
+  "guard_missing": "Define or import every symbol listed in __all__ before exporting it",
+  "root_cause": "__all__ exports raise_order_1D even though the package neither defines nor imports it, breaking wildcard imports.",
+  "example": "Adding a function name to __all__ in __init__.py without importing it causes wildcard imports to fail.",
+  "fix_example": "Remove undefined symbol from __all__ or import it into __init__.py before exporting.",
+  "trap": "Symbol is dynamically injected into module globals via __getattr__ or runtime registration",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "SINTEF/Splipy",
+    "pr_number": 110,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (GPL-3.0); verbatim comment not stored. Source: https://github.com/SINTEF/Splipy/pull/110#discussion_r3200403076 at splipy/utils/__init__.py:174.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

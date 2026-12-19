@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-readiness-check-inspects-global-instead-of-scoped",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "readiness-check-inspects-global-instead-of-scoped",
+  "category": "concurrency",
+  "trigger": "Per-turn readiness check inspects global transcript tail instead of current turn responses",
+  "guard_missing": "Scope readiness check to responses belonging to the current turn",
+  "root_cause": "Checking the global transcript tail matches a prior turn's identical text before current output arrives.",
+  "example": "turn.ready = lastTextEndsWith(fullTranscript, msg) // matches prior turn",
+  "fix_example": "Scope readiness checks to current turn responses and require non-tool-use finish reason.",
+  "trap": "When each turn is guaranteed to have unique text not matching prior turns.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "coreweave/forge-agent-lens-for-claude-code",
+    "pr_number": 202,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by rgao-coreweave (Apache-2.0); verbatim comment not stored. Source: https://github.com/coreweave/forge-agent-lens-for-claude-code/pull/202#discussion_r4520789201 at src/session.ts:214.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

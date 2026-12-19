@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unguarded-dict-del-raises-keyerror",
+  "bank": "production",
+  "language": "Python",
+  "class": "unguarded-dict-del-raises-keyerror",
+  "category": "error-handling",
+  "trigger": "Code deletes a key from a dictionary or session mapping using del without checking.",
+  "guard_missing": "Missing membership check or pop with a default value when key may be absent.",
+  "root_cause": "Deleting a dictionary key with del raises KeyError when the key was never set.",
+  "example": "Login completion runs del session[dismissed_key] and crashes with KeyError for first-time users.",
+  "fix_example": "session.pop('dismissed_key', None) instead of del session['dismissed_key']",
+  "trap": "Not a bug when a prior check or default-populating dictionary guarantees the key exists.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "OneGov/onegov-cloud",
+    "pr_number": 2690,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Tschuppi81 (MIT); verbatim comment not stored. Source: https://github.com/OneGov/onegov-cloud/pull/2690#discussion_r3975925484 at src/onegov/user/auth/core.py:372.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

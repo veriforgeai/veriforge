@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-refactored-guard-drops-parameter-nil-check",
+  "bank": "production",
+  "language": "Go",
+  "class": "refactored-guard-drops-parameter-nil-check",
+  "category": "api-contract",
+  "trigger": "Refactoring a callback wrapper replaces a parameter nil check with receiver checks",
+  "guard_missing": "Retain the parameter nil check before invoking the user callback",
+  "root_cause": "Replacing the parameter nil check with receiver checks passes `nil` to the callback, causing panics.",
+  "example": "Replacing if parsable != nil with if p != nil passes nil to onBeforeAction.",
+  "fix_example": "Retain `parsable != nil` alongside the receiver and callback nil checks.",
+  "trap": "The callback is documented to accept and handle nil arguments.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "microsoft/kiota-abstractions-go",
+    "pr_number": 309,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/microsoft/kiota-abstractions-go/pull/309#discussion_r4454523775 at serialization/parse_node_proxy_factory.go:45.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

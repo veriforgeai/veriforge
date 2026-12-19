@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-abort-controller-reused-after-abort",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "abort-controller-reused-after-abort",
+  "category": "concurrency",
+  "trigger": "Single AbortController is reused across multiple requests after abort() was called.",
+  "guard_missing": "Create a fresh AbortController for each new request instead of reusing aborted ones.",
+  "root_cause": "An aborted AbortController remains permanently aborted, so reusing it immediately cancels every subsequent fetch request.",
+  "example": "Component stores one AbortController in a ref, aborts it, and reuses its signal.",
+  "fix_example": "const controller = new AbortController(); fetch(url, { signal: controller.signal });",
+  "trap": "Reusing a controller is safe only if abort() has never been called on it.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "dev.to",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (dev.to); verbatim page text not stored. Source: https://dev.to/137foundry/how-to-cancel-fetch-requests-without-leaking-memory-21k9.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "typescript"
+    ]
+  }
+}

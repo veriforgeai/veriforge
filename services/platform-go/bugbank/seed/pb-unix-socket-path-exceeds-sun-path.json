@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unix-socket-path-exceeds-sun-path",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "unix-socket-path-exceeds-sun-path",
+  "category": "error-handling",
+  "trigger": "Listening on a Unix socket path exceeding the OS sun_path limit throws unhandled EINVAL",
+  "guard_missing": "Catch EINVAL from listen and report a structured unsupported-path error",
+  "root_cause": "Listening on a Unix socket path exceeding sun_path throws unhandled EINVAL instead of structured error.",
+  "example": "A long HOME directory pushes the socket path past 104 bytes, crashing serve with EINVAL.",
+  "fix_example": "try { await listen(sockPath); } catch (e) { if (e.code === \"EINVAL\") return refuse(\"UNSUPPORTED\"); throw e; }",
+  "trap": "Socket paths are always created in a short fixed directory.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "notaharness/n10",
+    "pr_number": 358,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by HermannBjorgvin (MIT); verbatim comment not stored. Source: https://github.com/notaharness/n10/pull/358#discussion_r4235790647 at apps/cli/src/commands/mux/mux-serve.ts:42.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

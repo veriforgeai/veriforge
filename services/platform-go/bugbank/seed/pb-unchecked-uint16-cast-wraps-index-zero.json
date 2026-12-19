@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unchecked-uint16-cast-wraps-index-zero",
+  "bank": "production",
+  "language": "Rust",
+  "class": "unchecked-uint16-cast-wraps-index-zero",
+  "category": "data-integrity",
+  "trigger": "An operand-group index reaches 65536 and is cast with as u16",
+  "guard_missing": "No bounds check rejects indices exceeding u16::MAX before casting",
+  "root_cause": "Casting operand_group as u16 wraps index 65536 to zero, colliding with the selector group.",
+  "example": "A switch with 65535 cases wraps its last group index to zero, colliding with the selector",
+  "fix_example": "let group = u16::try_from(operand_group).map_err(|_| parser_err())?;",
+  "trap": "Not a bug if the parser enforces a smaller case limit earlier.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "0xMiden/compiler",
+    "pr_number": 1443,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by bitwalker (MIT); verbatim comment not stored. Source: https://github.com/0xMiden/compiler/pull/1443#discussion_r4266027643 at hir-macros/src/operations/parser.rs:185.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-asyncio-shield-orphans-background-task",
+  "bank": "production",
+  "language": "Python",
+  "class": "asyncio-shield-orphans-background-task",
+  "category": "resource-lifecycle",
+  "trigger": "Awaiting asyncio.shield directly without retaining a reference or handling cancellation exceptions.",
+  "guard_missing": "Hold a strong task reference and attach a done callback for exceptions.",
+  "root_cause": "Awaiting asyncio.shield directly orphans the inner task on cancellation, risking GC and lost exceptions.",
+  "example": "await asyncio.shield(commit()) drops task reference on timeout, losing exceptions.",
+  "fix_example": "tasks.add(task); task.add_done_callback(handle_done); await asyncio.shield(task)",
+  "trap": "Shielded task is tracked in a set with a done callback.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "async-concurrency.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (async-concurrency.com); verbatim page text not stored. Source: https://async-concurrency.com/resilience-cancellation-error-handling/cancellation-patterns/using-asyncio-shield-to-protect-critical-sections.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

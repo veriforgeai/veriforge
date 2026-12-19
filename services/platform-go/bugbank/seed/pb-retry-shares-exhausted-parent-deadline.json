@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-retry-shares-exhausted-parent-deadline",
+  "bank": "production",
+  "language": "Go",
+  "class": "retry-shares-exhausted-parent-deadline",
+  "category": "concurrency",
+  "trigger": "Retrying failed downstream call using caller context whose deadline is nearly exhausted.",
+  "guard_missing": "Check remaining context deadline against minimum attempt duration before scheduling retry.",
+  "root_cause": "Retries reuse an almost-expired parent deadline, causing doomed attempts and downstream load amplification.",
+  "example": "Handler retries three times under 500ms parent deadline after 480ms first attempt.",
+  "fix_example": "if d, ok := ctx.Deadline(); ok && time.Until(d) < minAttempt { return ctx.Err() }",
+  "trap": "Retries use a separate per-attempt budget or remaining-time check.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "operatex.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (operatex.dev); verbatim page text not stored. Source: https://operatex.dev/blog/context-deadline-exceeded-names-the-caller.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

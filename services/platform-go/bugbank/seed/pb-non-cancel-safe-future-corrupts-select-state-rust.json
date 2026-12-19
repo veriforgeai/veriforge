@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-non-cancel-safe-future-corrupts-select-state-rust",
+  "bank": "production",
+  "language": "Rust",
+  "class": "non-cancel-safe-future-corrupts-select-state",
+  "category": "concurrency",
+  "trigger": "A select arm drops a future mid-poll after it partially mutated observable state.",
+  "guard_missing": "Use cancellation-safe futures or buffer side effects until completion is guaranteed.",
+  "root_cause": "Dropping a future mid-poll in select after partial state mutation leaves state corrupted or lost.",
+  "example": "Select arm writes partial bytes to stream before awaiting, then drops when timeout arm wins.",
+  "fix_example": "Use cancellation-safe futures or buffer side effects until the future completes.",
+  "trap": "Future performs all observable mutations atomically after its final await point.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "docs.rs",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (docs.rs); verbatim page text not stored. Source: https://docs.rs/dev-async/latest/dev_async/cancellation_safety. Merged near-duplicate pattern: Generalized pattern from public documentation case study (rusthacks.dev); verbatim page text not stored. Source: https://rusthacks.dev/library/tokio-select-cancellation-safety. Merged near-duplicate pattern: Generalized pattern from public documentation case study (docs.rs); verbatim page text not stored. Source: https://docs.rs/tokio/latest/tokio/macro.select.html. Merged near-duplicate pattern: Generalized pattern from public documentation case study (importstatic.com); verbatim page text not stored. Source: https://importstatic.com/rust/tokio-select-cancellation-safety. Merged near-duplicate pattern: Generalized pattern from public documentation case study (users.rust-lang.org); verbatim page text not stored. Source: https://users.rust-lang.org/t/cancel-safety-in-async-and-tokio-select/92381.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "rust"
+    ]
+  }
+}

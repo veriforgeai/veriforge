@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-nullable-max-check-blocks-nil-replacement",
+  "bank": "production",
+  "language": "Go",
+  "class": "nullable-max-check-blocks-nil-replacement",
+  "category": "data-integrity",
+  "trigger": "Finding the latest item requires both candidate and current timestamps to be non-nil.",
+  "guard_missing": "Allow any non-nil timestamp to replace a current item whose timestamp is nil.",
+  "root_cause": "Max-timestamp check requires both timestamps to be non-nil, preventing timestamped states from replacing a nil-timestamp entry.",
+  "example": "Selecting the latest state keeps a legacy nil-timestamp entry forever over newer timestamped entries.",
+  "fix_example": "Allow any non-nil timestamp to replace a current entry whose timestamp is nil.",
+  "trap": "Not a bug if nil-timestamp entries are intentionally given highest priority.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "confirmate/confirmate",
+    "pr_number": 522,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/confirmate/confirmate/pull/522#discussion_r4013292465 at core/service/orchestrator/lifecycle.go:165.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

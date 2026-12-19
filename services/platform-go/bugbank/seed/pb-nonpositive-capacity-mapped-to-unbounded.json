@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-nonpositive-capacity-mapped-to-unbounded",
+  "bank": "production",
+  "language": "Python",
+  "class": "nonpositive-capacity-mapped-to-unbounded",
+  "category": "resource-lifecycle",
+  "trigger": "Bounded-queue helper returns None for non-positive depth, making queue unbounded.",
+  "guard_missing": "Clamp non-positive capacity values to a positive minimum or safe default.",
+  "root_cause": "_take_queue_maxlen returns None for non-positive depth, creating an unbounded deque under KEEP_LAST.",
+  "example": "queue_maxlen(qos) returns None when qos.depth <= 0, creating an unbounded deque for KEEP_LAST.",
+  "fix_example": "Return a positive default capacity when `depth <= 0` and reserve `None` only for `KEEP_ALL`.",
+  "trap": "Not a bug when zero or negative depth is documented to mean unbounded.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "tatsuyai713/lwrclpy",
+    "pr_number": 5,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (unknown); verbatim comment not stored. Source: https://github.com/tatsuyai713/lwrclpy/pull/5#discussion_r3290989270 at lwrclpy/subscription.py:43.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

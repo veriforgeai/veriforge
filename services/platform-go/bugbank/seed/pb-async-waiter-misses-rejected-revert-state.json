@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-async-waiter-misses-rejected-revert-state",
+  "bank": "production",
+  "language": "Go",
+  "class": "async-waiter-misses-rejected-revert-state",
+  "category": "concurrency",
+  "trigger": "Polling loop only exits on target reached or FAILED, missing silent revert to ACTIVE",
+  "guard_missing": "Fail immediately when status returns to ACTIVE without the requested target change",
+  "root_cause": "Polling loop only exits on target reached or FAILED, hanging until timeout when API reverts to ACTIVE.",
+  "example": "API rejects an upgrade and restores the old version, but waiter hangs until timeout",
+  "fix_example": "Fail immediately when status returns to ACTIVE without the requested target change.",
+  "trap": "API always transitions to a distinct FAILED state when an upgrade is rejected.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "CleverCloud/terraform-provider-clevercloud",
+    "pr_number": 510,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by GillesBIANNIC (Apache-2.0); verbatim comment not stored. Source: https://github.com/CleverCloud/terraform-provider-clevercloud/pull/510#discussion_r4490197768 at pkg/resources/kubernetes/crud.go:848.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

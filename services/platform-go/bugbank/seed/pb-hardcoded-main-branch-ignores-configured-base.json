@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-hardcoded-main-branch-ignores-configured-base",
+  "bank": "production",
+  "language": "Go",
+  "class": "hardcoded-main-branch-ignores-configured-base",
+  "category": "api-contract",
+  "trigger": "A git command hardcodes origin/main when the repository or PR uses another base branch",
+  "guard_missing": "Resolving and interpolating the configured target base branch into the git refspec",
+  "root_cause": "Hardcoding origin/main in git log ignores configured or repository-specific base branches, misreporting committed changes.",
+  "example": "Running git log origin/main.. on a repo using master or custom base misreports changes",
+  "fix_example": "exe.Command(\"git\", \"log\", \"--oneline\", fmt.Sprintf(\"origin/%s..\", baseBranch))",
+  "trap": "The repository and workflow strictly enforce main as the only base branch.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "elhub/gh-dxp",
+    "pr_number": 281,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/elhub/gh-dxp/pull/281#discussion_r3195639341 at pkg/pr/pr.go:103.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

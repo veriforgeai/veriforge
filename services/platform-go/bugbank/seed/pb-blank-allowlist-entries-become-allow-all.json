@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-blank-allowlist-entries-become-allow-all",
+  "bank": "production",
+  "language": "Go",
+  "class": "blank-allowlist-entries-become-allow-all",
+  "category": "security",
+  "trigger": "Filtering blank entries from a non-empty allowlist produces an empty collection.",
+  "guard_missing": "No distinction between an originally empty allowlist and one with only blank entries.",
+  "root_cause": "Filtering blank entries from a non-empty host allowlist produces an empty map that allows all hosts.",
+  "example": "Passing [\"\"] to a host allowlist creates an empty map that allows all hosts.",
+  "fix_example": "Preserve an empty-string sentinel or reject blank-only allowlists instead of producing an empty allow-all map.",
+  "trap": "Safe when an empty allowlist denies all entries by default.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "microsoft/kiota-abstractions-go",
+    "pr_number": 295,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/microsoft/kiota-abstractions-go/pull/295#discussion_r4336136220 at authentication/allowed_hosts_validator.go:88.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go",
+      "url-allowlist"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-ignored-write-result-logs-success",
+  "bank": "production",
+  "language": "Rust",
+  "class": "ignored-write-result-logs-success",
+  "category": "error-handling",
+  "trigger": "A file write result is discarded while a success message is logged unconditionally.",
+  "guard_missing": "Error check on the write Result before logging completion.",
+  "root_cause": "Discarding the `Result` of `std::fs::write` causes unconditional success logging even when writing fails.",
+  "example": "Discarding std::fs::write return value logs a diagnostic file as written even when disk is full.",
+  "fix_example": "Match on `std::fs::write(...)` and log `info!` only on `Ok`, or `warn!` on `Err`.",
+  "trap": "Logging only states that a best-effort write was attempted, not that it succeeded.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "maccoss/osprey",
+    "pr_number": 38,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (LGPL-3.0); verbatim comment not stored. Source: https://github.com/maccoss/osprey/pull/38#discussion_r3292126254 at crates/osprey/src/pipeline.rs:4853.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-sql-sentinel-zero-not-nullified",
+  "bank": "production",
+  "language": "Python",
+  "class": "sql-sentinel-zero-not-nullified",
+  "category": "data-integrity",
+  "trigger": "Non-nullable SQL column using zero as unset sentinel is selected directly.",
+  "guard_missing": "Apply NULLIF(column, 0) in SQL query before mapping to nullable fields.",
+  "root_cause": "Non-nullable SQL column uses `0` as an unset sentinel, producing `0` instead of `None`.",
+  "example": "Selecting blocking_session_id without NULLIF produces 0 instead of None, breaking null-column pruning.",
+  "fix_example": "Normalize the sentinel in SQL using `NULLIF(column, 0) AS column`.",
+  "trap": "Zero is a valid domain identifier rather than an unset sentinel.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "sdebruyn/fabric-dw-mcp-cli",
+    "pr_number": 1008,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sdebruyn (MIT); verbatim comment not stored. Source: https://github.com/sdebruyn/fabric-dw-mcp-cli/pull/1008#discussion_r3603737913 at src/fabric_dw/services/queries.py:48.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

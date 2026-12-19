@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stripped-namespace-collides-flattened-symbols",
+  "bank": "production",
+  "language": "Rust",
+  "class": "stripped-namespace-collides-flattened-symbols",
+  "category": "api-contract",
+  "trigger": "Lowering drops module or impl path prefixes when emitting into a flat module.",
+  "guard_missing": "Preserve qualified namespace hierarchy or unique symbol identifiers during translation.",
+  "root_cause": "Lowering strips module or impl prefixes in flat namespace, causing symbol redefinition collisions.",
+  "example": "Two modules define add; lowering both into one module causes symbol redefinition.",
+  "fix_example": "Preserve qualified namespace hierarchy or unique symbol identifiers during translation into flat IR.",
+  "trap": "Target IR scopes symbols per module rather than flattening into one namespace.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "0xMiden/compiler",
+    "pr_number": 1365,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by bitwalker (MIT); verbatim comment not stored. Source: https://github.com/0xMiden/compiler/pull/1365#discussion_r4278779037 at frontend/rust-mir/src/translator/mod.rs:65.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

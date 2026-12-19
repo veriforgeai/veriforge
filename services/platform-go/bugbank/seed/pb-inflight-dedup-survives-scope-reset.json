@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-inflight-dedup-survives-scope-reset",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "inflight-dedup-survives-scope-reset",
+  "category": "data-integrity",
+  "trigger": "Module-level in-flight request map survives scope reset without scoping keys.",
+  "guard_missing": "Clear in-flight map on scope reset or include scope ID in keys.",
+  "root_cause": "contentLoads map keys only by rev:path, surviving scope resets and returning stale promises.",
+  "example": "Switching projects during pending request reuses old promise and pollutes cache.",
+  "fix_example": "Include active review/scope ID in contentLoads keys or clear it in resetForReview().",
+  "trap": "Requests are immutable and globally valid across all scopes.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "SergeyTeplyakov/Self-Review",
+    "pr_number": 118,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/SergeyTeplyakov/Self-Review/pull/118#discussion_r4847019726 at extensions/self-review/src/web/app.ts:1400.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

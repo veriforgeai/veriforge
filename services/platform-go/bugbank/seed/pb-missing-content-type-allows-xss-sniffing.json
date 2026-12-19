@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-missing-content-type-allows-xss-sniffing",
+  "bank": "production",
+  "language": "Go",
+  "class": "missing-content-type-allows-xss-sniffing",
+  "category": "security",
+  "trigger": "HTTP handler writes user-controlled bytes without setting Content-Type or nosniff.",
+  "guard_missing": "Set explicit Content-Type header and X-Content-Type-Options: nosniff.",
+  "root_cause": "Writing user-controlled bytes without Content-Type lets browsers sniff text/html and execute reflected XSS.",
+  "example": "Attacker crafts URL payload starting with <script>, causing browsers to sniff text/html.",
+  "fix_example": "Set Content-Type: application/octet-stream and X-Content-Type-Options: nosniff before writing bytes.",
+  "trap": "Not a bug if response body is strictly server-controlled non-HTML data.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ipni/go-libipni",
+    "pr_number": 332,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by TakGN (NOASSERTION); verbatim comment not stored. Source: https://github.com/ipni/go-libipni/pull/332#discussion_r4388338114 at dagsync/ipnisync/publisher.go:275.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go",
+      "http-header-trust"
+    ]
+  }
+}

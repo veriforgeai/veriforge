@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-irq-enabled-without-handler-registration",
+  "bank": "production",
+  "language": "Rust",
+  "class": "irq-enabled-without-handler-registration",
+  "category": "resource-lifecycle",
+  "trigger": "Device initialization enables hardware interrupts without registering an IRQ handler.",
+  "guard_missing": "Register IRQ handler before enabling interrupts on the peripheral.",
+  "root_cause": "Enabling UART interrupts without registering an IRQ handler leaves interrupts unhandled.",
+  "example": "init_irq calls set_ier(true) after removing gic::register_handler, causing unhandled IRQs.",
+  "fix_example": "Register UART IRQ handler before enabling interrupts, or disable IRQ for polling-only.",
+  "trap": "Platform operates in polling-only mode and never enables interrupts.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "arceos-org/axplat_crates",
+    "pr_number": 41,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (unknown); verbatim comment not stored. Source: https://github.com/arceos-org/axplat_crates/pull/41#discussion_r2791796292 at platforms/axplat-aarch64-bsta1000b/src/dw_apb_uart.rs:40.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

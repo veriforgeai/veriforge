@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-field-default-references-wrong-sibling-key",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "field-default-references-wrong-sibling-key",
+  "category": "api-contract",
+  "trigger": "Schema field default value references a different sibling key from defaults.",
+  "guard_missing": "Validate or type-check against cross-key default assignment.",
+  "root_cause": "has_attended defaults to eventRegistrationDefaultValues.has_allergy instead of eventRegistrationDefaultValues.has_attended.",
+  "example": "has_attended.default(defaults.has_allergy) instead of defaults.has_attended from copy-paste.",
+  "fix_example": "has_attended: z.string().optional().default(eventRegistrationDefaultValues.has_attended)",
+  "trap": "Not a bug when both fields intentionally share the same fallback.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "TIHLDE/Kvark",
+    "pr_number": 1666,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/TIHLDE/Kvark/pull/1666#discussion_r2972215014 at src/pages/EventAdministration/eventRegistrationSearch.ts:15.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-datetime-parser-skips-timezone-offset-bounds",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "datetime-parser-skips-timezone-offset-bounds",
+  "category": "api-contract",
+  "trigger": "Datetime parser validates time but accepts out-of-range timezone offsets like +25:00.",
+  "guard_missing": "Validate timezone offset hours (0-23) and minutes (0-59) during parsing.",
+  "root_cause": "parseDateTimeOption skips timezone offset bounds, letting invalid offsets produce NaN in Date.parse.",
+  "example": "Parser accepts 2026-12-18T09:30+25:00, causing Date.parse NaN and bad range comparisons.",
+  "fix_example": "Validate timezone offset hours in 0..23 and minutes in 0..59 inside parseDateTimeOption.",
+  "trap": "Downstream date parsing rejects invalid offsets before any comparison.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "todoist/todoist-cli",
+    "pr_number": 773,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by doistbot (MIT); verbatim comment not stored. Source: https://github.com/todoist/todoist-cli/pull/773#discussion_r4987455317 at src/lib/dates.test.ts:67.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

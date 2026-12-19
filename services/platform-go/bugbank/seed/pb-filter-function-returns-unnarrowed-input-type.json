@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-filter-function-returns-unnarrowed-input-type",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "filter-function-returns-unnarrowed-input-type",
+  "category": "api-contract",
+  "trigger": "An object-filtering helper returns the full input type T instead of partial type.",
+  "guard_missing": "Return Partial<T> or recursive partial type reflecting omitted keys.",
+  "root_cause": "Returning full input type T from key-filtering helper hides omitted keys from callers.",
+  "example": "const filterValues = <T>(obj: T): T => omitByPredicate(obj)",
+  "fix_example": "const filterValues = <T>(obj: T): Partial<T> => omitByPredicate(obj)",
+  "trap": "Transformations that only normalize values without removing any keys.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pagopa/io-ts-commons",
+    "pr_number": 368,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by BurnedMarshal (EUPL-1.2); verbatim comment not stored. Source: https://github.com/pagopa/io-ts-commons/pull/368#discussion_r704304977 at src/types.ts:132.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

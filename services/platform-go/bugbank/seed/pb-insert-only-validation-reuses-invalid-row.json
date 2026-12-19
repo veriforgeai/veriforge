@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-insert-only-validation-reuses-invalid-row",
+  "bank": "production",
+  "language": "Go",
+  "class": "insert-only-validation-reuses-invalid-row",
+  "category": "data-integrity",
+  "trigger": "A lookup finds a pre-existing invalid row created before strict validation was added.",
+  "guard_missing": "Validate existing rows returned by lookup before reusing or linking them.",
+  "root_cause": "Validation only runs when lookup returns zero, so existing malformed rows bypass checks and get reused.",
+  "example": "Finding a legacy record by URL skips insert-time parsing and links an unvalidated row.",
+  "fix_example": "Validate the URL or existing row fields after lookup before accepting and linking the returned record.",
+  "trap": "All existing rows in storage are guaranteed to satisfy current validation rules.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "aveloxis/aveloxis",
+    "pr_number": 261,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/aveloxis/aveloxis/pull/261#discussion_r4603712075 at internal/db/add_requests.go:112.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

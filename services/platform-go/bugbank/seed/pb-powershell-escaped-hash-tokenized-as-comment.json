@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-powershell-escaped-hash-tokenized-as-comment",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "powershell-escaped-hash-tokenized-as-comment",
+  "category": "api-contract",
+  "trigger": "Lexer treats a backtick-escaped `#` in PowerShell as starting a line comment.",
+  "guard_missing": "Skip comment handling when `#` is preceded by an odd number of backticks.",
+  "root_cause": "Line-comment branch lacks a PowerShell backtick-escape check, so an odd-backtick-escaped # starts a comment.",
+  "example": "In ``Write-Output `#literal; return``, `#literal; return` is rendered as a comment.",
+  "fix_example": "if (language === \"powershell\" && isEscaped(text, match.index, \"`\")) { emit(token); continue; }",
+  "trap": "Not a bug when # is preceded by an even number of backticks.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "SergeyTeplyakov/Self-Review",
+    "pr_number": 131,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/SergeyTeplyakov/Self-Review/pull/131#discussion_r4955379624 at extensions/self-review/src/web/app.ts:773.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-mutable-class-attribute-shared-across-instances",
+  "bank": "production",
+  "language": "Python",
+  "class": "mutable-class-attribute-shared-across-instances",
+  "category": "data-integrity",
+  "trigger": "Mutable container defined as class attribute is mutated in place via instance method.",
+  "guard_missing": "Initialize mutable per-instance attributes inside __init__ instead of the class body.",
+  "root_cause": "A mutable container in a Python class body is shared across all instances when mutated in place.",
+  "example": "class Tracker: items = []; def add(self, x): self.items.append(x) shares items across all instances.",
+  "fix_example": "Initialize mutable per-instance attributes inside __init__ (e.g. self.items = []).",
+  "trap": "Class attribute is intentionally shared across all instances, such as a global registry.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "onebug.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (onebug.dev); verbatim page text not stored. Source: https://onebug.dev/bugs/python-class-attribute-shared-list. Merged near-duplicate pattern: Generalized pattern from public documentation case study (invasikode.com); verbatim page text not stored. Source: https://invasikode.com/p/python-class-object. Merged near-duplicate pattern: Generalized pattern from public documentation case study (datarekha.com); verbatim page text not stored. Source: https://datarekha.com/interview/python/mutable-class-attributes.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

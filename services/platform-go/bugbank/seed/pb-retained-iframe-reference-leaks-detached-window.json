@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-retained-iframe-reference-leaks-detached-window",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "retained-iframe-reference-leaks-detached-window",
+  "category": "resource-lifecycle",
+  "trigger": "Parent registers listener on iframe document and retains reference after navigation or removal.",
+  "guard_missing": "Remove event listeners and clear document references on unload or frame removal.",
+  "root_cause": "Parent retaining listeners or references to iframe document prevents GC after navigation.",
+  "example": "Parent stores iframe contentDocument in closure for cleanup, keeping detached DOM alive.",
+  "fix_example": "Remove event listeners and null out iframe document references on unload or frame removal.",
+  "trap": "Reference is intentionally short-lived and cleared immediately when iframe unloads.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "web.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (web.dev); verbatim page text not stored. Source: https://web.dev/articles/detached-window-memory-leaks.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "typescript"
+    ]
+  }
+}

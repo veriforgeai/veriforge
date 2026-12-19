@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-readiness-announced-before-signal-handlers",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "readiness-announced-before-signal-handlers",
+  "category": "concurrency",
+  "trigger": "Caller reads readiness output and sends SIGTERM before signal handlers register.",
+  "guard_missing": "Registering signal handlers before writing the readiness message.",
+  "root_cause": "Writing the readiness message before registering signal handlers lets callers send `SIGTERM` too early.",
+  "example": "process.stderr.write(\"ready\") runs before process.on(\"SIGTERM\", cleanup), causing default termination.",
+  "fix_example": "Register `SIGINT`/`SIGTERM` handlers before writing the readiness line to `stderr`.",
+  "trap": "Signal handlers are already registered by an outer entrypoint.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "notaharness/n10",
+    "pr_number": 358,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by HermannBjorgvin (MIT); verbatim comment not stored. Source: https://github.com/notaharness/n10/pull/358#discussion_r4235790646 at apps/cli/src/commands/mux/mux-serve.ts:48.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

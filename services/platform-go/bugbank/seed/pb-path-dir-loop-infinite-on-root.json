@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-path-dir-loop-infinite-on-root",
+  "bank": "production",
+  "language": "Go",
+  "class": "path-dir-loop-infinite-on-root",
+  "category": "api-contract",
+  "trigger": "A parent-directory loop terminates only on relative dot, looping infinitely on absolute paths at root.",
+  "guard_missing": "Reject absolute paths upfront or stop iterating when path.Dir stops changing.",
+  "root_cause": "Directory-walking loop terminates only on \".\", looping infinitely on absolute paths because path.Dir(\"/\") returns \"/\".",
+  "example": "Calling Resolve with an absolute path converges to slash, where path.Dir returns slash forever.",
+  "fix_example": "Reject absolute paths at entry or stop the loop when path.Dir(dir) == dir.",
+  "trap": "The function rejects absolute paths at entry or checks whether dir equals prev.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "compforge/case-code-review",
+    "pr_number": 144,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by qiankunli (Apache-2.0); verbatim comment not stored. Source: https://github.com/compforge/case-code-review/pull/144#discussion_r3694382122 at internal/project/repository.go:56.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

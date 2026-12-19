@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-multi-file-filter-aborts-on-first-miss",
+  "bank": "production",
+  "language": "Go",
+  "class": "multi-file-filter-aborts-on-first-miss",
+  "category": "error-handling",
+  "trigger": "Looping over multiple input files to extract a target item aborts on first miss",
+  "guard_missing": "Skip files where target item is absent and continue scanning remaining files",
+  "root_cause": "Returning an error on the first file missing the target aborts scanning remaining files.",
+  "example": "Looping files: ReadTarget(f, id) returns err, immediately returning err and aborting.",
+  "fix_example": "Warn to stderr and continue when a file lacks the target during multi-file scans.",
+  "trap": "When every input file in the batch is required to contain the target.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "compforge/case-code-review",
+    "pr_number": 289,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by qiankunli (Apache-2.0); verbatim comment not stored. Source: https://github.com/compforge/case-code-review/pull/289#discussion_r4435357290 at cmd/ccr/export_cmd.go:214.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

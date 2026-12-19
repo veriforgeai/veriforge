@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-proactive-refresh-failure-forces-logout",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "proactive-refresh-failure-forces-logout",
+  "category": "error-handling",
+  "trigger": "Background token refresh while access token is valid forces logout on failure.",
+  "guard_missing": "Only force logout when access token is expired or refresh token invalid.",
+  "root_cause": "Proactive refresh in expiring-soon calls forceLogout() on failure despite valid access token.",
+  "example": "Transient 5xx error during proactive background refresh logs out active user.",
+  "fix_example": "Call forceLogout() only when expired or both-expired; ignore expiring-soon failures.",
+  "trap": "Current access token has already expired and cannot be used.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Solvro/web-topwr",
+    "pr_number": 355,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (AGPL-3.0); verbatim comment not stored. Source: https://github.com/Solvro/web-topwr/pull/355#discussion_r3299716782 at src/features/backend/utils/execute-fetch.ts:41.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-early-mode-return-bypasses-flag-validation",
+  "bank": "production",
+  "language": "Go",
+  "class": "early-mode-return-bypasses-flag-validation",
+  "category": "api-contract",
+  "trigger": "A CLI handler returns early for one mode flag before validating incompatible flags.",
+  "guard_missing": "Validate mutually exclusive flag combinations before branching on any mode flag.",
+  "root_cause": "Returning early on a mode flag before flag validation allows invalid flag combinations to execute silently.",
+  "example": "Returning early on --diff-only skips the check rejecting --diff-only combined with --expect.",
+  "fix_example": "Run flag combination validation before any mode-specific early return in the command handler.",
+  "trap": "Flag validation runs in a pre-run hook before the command handler executes.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "aveloxis/aveloxis",
+    "pr_number": 252,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/aveloxis/aveloxis/pull/252#discussion_r4514801062 at cmd/aveloxis/data_test_cmd.go:175.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

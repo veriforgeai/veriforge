@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-empty-config-value-passes-validation",
+  "bank": "production",
+  "language": "Go",
+  "class": "empty-config-value-passes-validation",
+  "category": "api-contract",
+  "trigger": "Validation function returns nil when a required configuration string is empty",
+  "guard_missing": "No check rejecting empty string before treating config value as valid",
+  "root_cause": "Validation treats an empty configuration string as equal to valid, silently passing missing config.",
+  "example": "A validator checks if name is empty or matches expected, silently passing missing config",
+  "fix_example": "if canaryServerName == \"\" { return &ConfigurationError{Code: 1002}; }",
+  "trap": "Not a bug when the configuration field is genuinely optional.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "opentibiabr/login-server",
+    "pr_number": 33,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (AGPL-3.0); verbatim comment not stored. Source: https://github.com/opentibiabr/login-server/pull/33#discussion_r3290831855 at src/configs/game_server.go:88.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

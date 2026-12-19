@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unconditional-lock-unlink-masks-exit-exception",
+  "bank": "production",
+  "language": "Python",
+  "class": "unconditional-lock-unlink-masks-exit-exception",
+  "category": "error-handling",
+  "trigger": "Context manager `__exit__` unconditionally unlinks a lock file that may already be missing.",
+  "guard_missing": "Ignore `FileNotFoundError` (`missing_ok=True`) when unlinking the lock file during cleanup.",
+  "root_cause": "Unconditional self.lock.unlink() raises FileNotFoundError when the lock file is already missing, masking any original exception.",
+  "example": "`self.lock.unlink()` in `__exit__` raises `FileNotFoundError` if already removed, masking the original exception.",
+  "fix_example": "self.lock.unlink(missing_ok=True)",
+  "trap": "Not a bug when missing_ok=True or a FileNotFoundError handler is present.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "SatelliteQE/broker",
+    "pr_number": 510,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (GPL-3.0); verbatim comment not stored. Source: https://github.com/SatelliteQE/broker/pull/510#discussion_r3383647545 at broker/helpers/file_utils.py:225.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

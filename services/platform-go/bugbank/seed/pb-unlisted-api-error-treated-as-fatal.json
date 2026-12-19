@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unlisted-api-error-treated-as-fatal",
+  "bank": "production",
+  "language": "Go",
+  "class": "unlisted-api-error-treated-as-fatal",
+  "category": "error-handling",
+  "trigger": "Default error switch branch marks any unlisted API error as fatal.",
+  "guard_missing": "Classify structured API errors as non-fatal; reserve fatal for transport faults.",
+  "root_cause": "Default branch marks unlisted structured API errors fatal, tearing down shared plugin session.",
+  "example": "Plugin maps unlisted cloud API errors to fatal=true, tearing down shared session.",
+  "fix_example": "Classify structured APIError as non-fatal and reserve fatal=true for non-API transport errors.",
+  "trap": "Unlisted API error indicates corrupted session credentials or unrecoverable host state.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cloudfluent/terragraph",
+    "pr_number": 126,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by castell9000 (Apache-2.0); verbatim comment not stored. Source: https://github.com/cloudfluent/terragraph/pull/126#discussion_r4073167271 at plugins/secretsmanager/read.go:144.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

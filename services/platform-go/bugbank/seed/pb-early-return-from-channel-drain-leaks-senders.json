@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-early-return-from-channel-drain-leaks-senders",
+  "bank": "production",
+  "language": "Go",
+  "class": "early-return-from-channel-drain-leaks-senders",
+  "category": "concurrency",
+  "trigger": "A channel drain loop returns immediately on the first error",
+  "guard_missing": "Remaining senders are not drained or canceled via context",
+  "root_cause": "Returning on the first channel error abandons remaining senders, leaving worker goroutines blocked forever on unbuffered channel sends.",
+  "example": "Returning on first errChan message leaves worker goroutines blocked sending",
+  "fix_example": "Record the first error and keep draining until channels close, or cancel workers via context.",
+  "trap": "Channels are buffered for all workers or context cancels them.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "elhub/gh-dxp",
+    "pr_number": 273,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/elhub/gh-dxp/pull/273#discussion_r3167165459 at pkg/pr/prlist.go:113.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

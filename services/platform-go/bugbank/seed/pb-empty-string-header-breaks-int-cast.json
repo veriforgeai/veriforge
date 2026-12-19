@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-empty-string-header-breaks-int-cast",
+  "bank": "production",
+  "language": "Python",
+  "class": "empty-string-header-breaks-int-cast",
+  "category": "api-contract",
+  "trigger": "Server sets a numeric header to an empty string and dict.get default is bypassed",
+  "guard_missing": "Checking for empty string or catching ValueError before casting header value to int",
+  "root_cause": "Server sets numeric header to empty string, bypassing dict.get default and raising ValueError on int cast.",
+  "example": "int(request.get(\"CONTENT_LENGTH\", 0)) raises ValueError when CONTENT_LENGTH is an empty string",
+  "fix_example": "Check for empty string or catch ValueError before casting header value to int.",
+  "trap": "Upstream gateway guarantees the header is either omitted or a valid integer string.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "MindscapeHQ/raygun4py",
+    "pr_number": 94,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by markstuart (MIT); verbatim comment not stored. Source: https://github.com/MindscapeHQ/raygun4py/pull/94#discussion_r405336919 at python2/raygun4py/http_utilities.py:26.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

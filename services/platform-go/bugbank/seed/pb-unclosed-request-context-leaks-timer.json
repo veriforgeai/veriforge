@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unclosed-request-context-leaks-timer",
+  "bank": "production",
+  "language": "Go",
+  "class": "unclosed-request-context-leaks-timer",
+  "category": "resource-lifecycle",
+  "trigger": "Per-request timeout context is created for HTTP Do without canceling it when body closes",
+  "guard_missing": "Missing wrapper around response body Close to invoke the context cancel function",
+  "root_cause": "Creating a per-request timeout context without canceling it on body close leaks the timer until deadline.",
+  "example": "Returning resp from Do with WithTimeout context leaves timer active until deadline expires",
+  "fix_example": "Wrap resp.Body.Close() to invoke the context cancel function when the body closes.",
+  "trap": "When request uses background context without timeout or cancel is deferred after body drain.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "nurago.org",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (nurago.org); verbatim page text not stored. Source: https://nurago.org/articles/nurago-httpclient.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

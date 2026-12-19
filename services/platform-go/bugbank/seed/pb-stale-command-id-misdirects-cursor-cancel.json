@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stale-command-id-misdirects-cursor-cancel",
+  "bank": "production",
+  "language": "Python",
+  "class": "stale-command-id-misdirects-cursor-cancel",
+  "category": "data-integrity",
+  "trigger": "A reused cursor retains the previous statement's command ID for a new transfer.",
+  "guard_missing": "No reset clears active_command_id before executing the next operation.",
+  "root_cause": "Reused cursor retains previous active_command_id, so cancel() targets the finished statement.",
+  "example": "Calling cancel() during a new transfer cancels the old finished command.",
+  "fix_example": "Clear active_command_id = None before starting execute_command on the cursor.",
+  "trap": "Not a bug when cursors are single-use or active_command_id resets before execution.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "databricks/databricks-sql-python",
+    "pr_number": 1106,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by cathleeny (Apache-2.0); verbatim comment not stored. Source: https://github.com/databricks/databricks-sql-python/pull/1106#discussion_r4892651917 at src/databricks/sql/client.py:1619.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

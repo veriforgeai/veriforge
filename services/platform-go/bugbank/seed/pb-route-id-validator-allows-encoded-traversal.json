@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-route-id-validator-allows-encoded-traversal",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "route-id-validator-allows-encoded-traversal",
+  "category": "security",
+  "trigger": "A route ID validator only blocks literal slashes, allowing dot segments or percent-encoded separators.",
+  "guard_missing": "Missing strict allowlist regex or decoding check before interpolating the ID into a route.",
+  "root_cause": "Blocking only literal slashes lets dot segments or percent-encoded separators traverse routes when interpolated.",
+  "example": "An ID like .. or %2F..%2Fsettings passes a slash-only regex and redirects navigation.",
+  "fix_example": "const isSafeRouteId = (id: string): boolean => /^[A-Za-z0-9_-]+$/.test(id);",
+  "trap": "Not a bug when the router never decodes segments or enforces a strict ID alphabet.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Resgrid/BigBoard",
+    "pr_number": 140,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Resgrid-Bot (Apache-2.0); verbatim comment not stored. Source: https://github.com/Resgrid/BigBoard/pull/140#discussion_r4433185410 at src/stores/push-notification/store.ts:38.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

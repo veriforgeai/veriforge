@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-raw-http-error-log-leaks-auth",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "raw-http-error-log-leaks-auth",
+  "category": "security",
+  "trigger": "Logging a raw HTTP client error object serializes the request config and headers.",
+  "guard_missing": "No sanitization extracts only status code and message before logging.",
+  "root_cause": "Logging raw HTTP client error objects serializes request config, exposing Authorization bearer tokens in logs.",
+  "example": "Logging an Axios error dumps the Authorization bearer token into client logs.",
+  "fix_example": "Extract and log only the HTTP status code and error message instead of the raw error object.",
+  "trap": "Safe when only sanitized status and error codes are logged.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pagopa/pn-frontend",
+    "pr_number": 2262,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by AndreaCimini90 (EUPL-1.2); verbatim comment not stored. Source: https://github.com/pagopa/pn-frontend/pull/2262#discussion_r4928660163 at packages/pn-commons/src/utility/logout.utility.ts:40.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript",
+      "token-redaction"
+    ]
+  }
+}

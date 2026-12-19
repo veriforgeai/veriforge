@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-timer-stop-without-drain-leaks-memory",
+  "bank": "production",
+  "language": "Go",
+  "class": "timer-stop-without-drain-leaks-memory",
+  "category": "resource-lifecycle",
+  "trigger": "Pre-Go-1.23 timer.Stop returns false without draining timer.C",
+  "guard_missing": "Drain timer.C when timer.Stop returns false before discarding the timer",
+  "root_cause": "Before Go 1.23, stopping a fired timer without draining its channel pins the timer in memory.",
+  "example": "if !t.Stop() {} leaves an unconsumed value in t.C, pinning the timer in memory",
+  "fix_example": "if !timer.Stop() { <-timer.C } before discarding the timer on pre-1.23 Go.",
+  "trap": "Running on Go 1.23+ where unreferenced timers are garbage-collected automatically.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "blog.devgenius.io",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (blog.devgenius.io); verbatim page text not stored. Source: https://blog.devgenius.io/how-go-1-23-eliminates-timer-and-ticker-memory-leaks-c01fe2d47f96?gi=fb9dc48f0abc.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

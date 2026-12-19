@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-empty-pagination-token-infinite-loop",
+  "bank": "production",
+  "language": "Go",
+  "class": "empty-pagination-token-infinite-loop",
+  "category": "api-contract",
+  "trigger": "Paginated API returns non-nil pointer to empty string as next-page token.",
+  "guard_missing": "Loop termination checks only pointer nilness without checking for an empty string.",
+  "root_cause": "Checking only NextToken == nil loops forever when the API returns an empty string token.",
+  "example": "Looping on nextToken != nil re-requests page zero forever when the server returns an empty string.",
+  "fix_example": "if resp.NextToken == nil || *resp.NextToken == \"\" { break }",
+  "trap": "Not a bug if the SDK guarantees nil pointers when no more pages exist.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "gardener/machine-controller-manager-provider-aws",
+    "pr_number": 219,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by aaronfern (Apache-2.0); verbatim comment not stored. Source: https://github.com/gardener/machine-controller-manager-provider-aws/pull/219#discussion_r2470180935 at pkg/aws/core_util.go:143.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

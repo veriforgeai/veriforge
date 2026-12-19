@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-env-var-string-truthiness-check",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "env-var-string-truthiness-check",
+  "category": "api-contract",
+  "trigger": "A string environment variable is evaluated for truthiness without comparing its value.",
+  "guard_missing": "Compare the environment variable explicitly against expected truthy strings like true.",
+  "root_cause": "Evaluating a string environment variable for truthiness treats 'false' as truthy.",
+  "example": "Using process.env[CI] directly in a boolean expression treats false as truthy.",
+  "fix_example": "Compare the environment variable explicitly against expected truthy strings like 'true'.",
+  "trap": "Environment variable is only ever set when enabled and unset when disabled.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kenherring/ablunit-test-runner",
+    "pr_number": 503,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/kenherring/ablunit-test-runner/pull/503#discussion_r2969501842 at src/ChannelLogger.ts:34.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

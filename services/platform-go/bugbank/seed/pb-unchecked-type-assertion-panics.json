@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unchecked-type-assertion-panics",
+  "bank": "production",
+  "language": "Go",
+  "class": "unchecked-type-assertion-panics",
+  "category": "error-handling",
+  "trigger": "Performing a single-value type assertion on an interface field that may be nil or another type.",
+  "guard_missing": "Use a two-value comma-ok type assertion and handle the false branch.",
+  "root_cause": "A single-value type assertion `un.value.(*bool)` panics if `un.value` is nil or another type.",
+  "example": "A getter returns field.(*bool) directly, panicking if the underlying interface value is nil or mismatched.",
+  "fix_example": "Use a two-value assertion `if v, ok := val.(*bool); ok { return v }` and return `nil`.",
+  "trap": "Not a bug if constructors and mutators strictly guarantee the interface holds that exact type.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "microsoft/kiota-abstractions-go",
+    "pr_number": 149,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by baywet (MIT); verbatim comment not stored. Source: https://github.com/microsoft/kiota-abstractions-go/pull/149#discussion_r1530709791 at serialization/untyped_boolean.go:12.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

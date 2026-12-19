@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-ignored-refresh-failure-sends-expired-token",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "ignored-refresh-failure-sends-expired-token",
+  "category": "error-handling",
+  "trigger": "An auth interceptor calls token refresh before a request without checking whether refresh succeeded.",
+  "guard_missing": "The refresh result is not checked to abort or logout before sending the request.",
+  "root_cause": "Auth interceptor awaits token refresh without checking for null failure, proceeding with an expired token.",
+  "example": "Request handler awaits refreshAccessToken(), ignores null return on failure, and sends expired token.",
+  "fix_example": "Check the refresh result and force logout or abort the request when refresh fails.",
+  "trap": "Token refresh throws on failure and the caller does not catch it.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Solvro/web-topwr",
+    "pr_number": 355,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (AGPL-3.0); verbatim comment not stored. Source: https://github.com/Solvro/web-topwr/pull/355#discussion_r3196797815 at src/features/backend/utils/execute-fetch.ts:33.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

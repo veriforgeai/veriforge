@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-comparator-returns-nonzero-when-both-missing",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "comparator-returns-nonzero-when-both-missing",
+  "category": "api-contract",
+  "trigger": "Both compared values are null, undefined, or empty",
+  "guard_missing": "Comparator does not return 0 when both keys are missing",
+  "root_cause": "Checking `if (!a) return -1` before `if (!b)` returns -1 instead of 0 when both keys are missing.",
+  "example": "Checking if (!a) return -1 before if (!b) returns -1 for two nulls",
+  "fix_example": "Return 0 when both keys are missing before checking individual missing keys.",
+  "trap": "Comparator checks `(!a && !b)` and returns 0 before individual checks.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "equinor/fusion-react-components",
+    "pr_number": 3373,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/equinor/fusion-react-components/pull/3373#discussion_r3863030559 at packages/ag-grid-person-cell/src/personSort.tsx:8.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

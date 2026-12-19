@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-method-allowlist-bypasses-authorization-for-completions",
+  "bank": "production",
+  "language": "Python",
+  "class": "method-allowlist-bypasses-authorization-for-completions",
+  "category": "security",
+  "trigger": "Gateway only checks repo scope on some RPC methods.",
+  "guard_missing": "No default-deny or scope check on completion methods.",
+  "root_cause": "Scope check only inspects specific methods, letting completion/complete query unauthorized repos.",
+  "example": "Checking only tools/call and resources/read lets completion/complete query unauthorized repo branches.",
+  "fix_example": "Default-deny unlisted RPC methods at gateway or validate repo scope on completion requests.",
+  "trap": "Unlisted RPC methods are rejected by default at the gateway.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pytorch/ci-infra",
+    "pr_number": 1328,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by huydhn (NOASSERTION); verbatim comment not stored. Source: https://github.com/pytorch/ci-infra/pull/1328#discussion_r4986646959 at osdc/modules/agent-sandbox/mcp-gateway/gateway.py:171.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

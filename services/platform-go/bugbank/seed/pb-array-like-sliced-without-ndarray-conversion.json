@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-array-like-sliced-without-ndarray-conversion",
+  "bank": "production",
+  "language": "Python",
+  "class": "array-like-sliced-without-ndarray-conversion",
+  "category": "api-contract",
+  "trigger": "Array-like input is compared with scalars and boolean-indexed without converting to ndarray first",
+  "guard_missing": "Convert array-like input via np.asarray before elementwise comparison and boolean masking",
+  "root_cause": "Elementwise comparison and boolean indexing on an array-like input fail when it is a Python list.",
+  "example": "Passing a Python list to energy[(energy >= lo) & (energy <= hi)] fails",
+  "fix_example": "Convert input with `arr = np.asarray(arr)` before elementwise comparison and boolean masking.",
+  "trap": "Not a bug if the API strictly requires an ndarray and rejects sequences.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "legend-exp/pygama",
+    "pr_number": 697,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (GPL-3.0); verbatim comment not stored. Source: https://github.com/legend-exp/pygama/pull/697#discussion_r3511427849 at src/pygama/pargen/energy_cal.py:2607.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

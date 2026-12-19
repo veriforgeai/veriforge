@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unbounded-unique-random-loop-zero-range",
+  "bank": "production",
+  "language": "Go",
+  "class": "unbounded-unique-random-loop-zero-range",
+  "category": "api-contract",
+  "trigger": "Random generator passes zero range to rand.Int or loops forever when unique exceeds range.",
+  "guard_missing": "No validation that max exceeds min or requested unique count fits value range.",
+  "root_cause": "rand.Int panics when MaxValue == MinValue, and UniqueValues loops forever if NumFields exceeds the range.",
+  "example": "Generating N unique random integers in [min, max) panics when max == min and hangs if N > range.",
+  "fix_example": "Validate MaxValue > MinValue and that NumFields fits within range when UniqueValues is enabled.",
+  "trap": "Not a bug when callers guarantee min < max and N <= range.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "vocdoni/davinci-node",
+    "pr_number": 461,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (AGPL-3.0); verbatim comment not stored. Source: https://github.com/vocdoni/davinci-node/pull/461#discussion_r3316388251 at client/helpers.go:40.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

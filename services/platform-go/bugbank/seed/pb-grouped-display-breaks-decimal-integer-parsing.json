@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-grouped-display-breaks-decimal-integer-parsing",
+  "bank": "production",
+  "language": "Rust",
+  "class": "grouped-display-breaks-decimal-integer-parsing",
+  "category": "api-contract",
+  "trigger": "Integer serialized via pretty-printing Display inserts digit-grouping underscores into machine-parsed output.",
+  "guard_missing": "Format the underlying integer in plain radix 10 without grouping separators.",
+  "root_cause": "candid::Nat and Int Display formatters insert underscore digit grouping, breaking decimal integer parsing.",
+  "example": "Formatting 1000 as 1_000 in an environment variable breaks downstream decimal parsing.",
+  "fix_example": "Format the underlying integer in radix 10 without grouping underscores.",
+  "trap": "Output is intended for human-readable display rather than machine decimal parsing.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "dfinity/icp-cli",
+    "pr_number": 903,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/dfinity/icp-cli/pull/903#discussion_r4807847363 at crates/icp-project/src/operations/customize.rs:1003.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

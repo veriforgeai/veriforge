@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-non-atomic-followup-write-loses-state",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "non-atomic-followup-write-loses-state",
+  "category": "data-integrity",
+  "trigger": "Follow-up state update runs outside transaction using stale cache, swallowing errors.",
+  "guard_missing": "Atomic transaction or durable retry against persisted state.",
+  "root_cause": "Non-transactional follow-up update uses stale cached state and swallows errors, losing updates.",
+  "example": "saveRepetition persists, then markRegression reads stale cache and swallows errors, losing tracking.",
+  "fix_example": "Run both writes in one atomic transaction or reconcile failed updates against persisted state.",
+  "trap": "Both writes share one atomic transaction or a reconciler repairs misses.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "codex-team/hawk.workers",
+    "pr_number": 590,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (NOASSERTION); verbatim comment not stored. Source: https://github.com/codex-team/hawk.workers/pull/590#discussion_r4053102223 at workers/grouper/src/index.ts:368.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

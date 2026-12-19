@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-direct-property-dict-bypasses-override-accessor",
+  "bank": "production",
+  "language": "Python",
+  "class": "direct-property-dict-bypasses-override-accessor",
+  "category": "data-integrity",
+  "trigger": "Reading shared properties dict directly ignores per-plugin or local overrides.",
+  "guard_missing": "Call property accessor method that resolves local overrides before fallback.",
+  "root_cause": "Reading item.properties.get directly bypasses the accessor resolving plugin-local property overrides.",
+  "example": "item.properties.get(\"path\") instead of item.get_property(\"path\") misses plugin-local overrides.",
+  "fix_example": "Call item.get_property(\"path\") so local overrides resolve before falling back.",
+  "trap": "Lookup intentionally targets only shared base property and ignores local overrides.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "shotgunsoftware/tk-multi-publish2",
+    "pr_number": 237,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (NOASSERTION); verbatim comment not stored. Source: https://github.com/shotgunsoftware/tk-multi-publish2/pull/237#discussion_r4483666463 at hooks/publish_file.py:1312.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

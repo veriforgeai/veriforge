@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-case-insensitive-input-causes-state-drift",
+  "bank": "production",
+  "language": "Go",
+  "class": "case-insensitive-input-causes-state-drift",
+  "category": "data-integrity",
+  "trigger": "Provider accepts lowercase input when remote API canonicalizes to uppercase.",
+  "guard_missing": "Validate canonical casing statically or normalize state comparisons case-insensitively.",
+  "root_cause": "Accepting lowercase input while remote API canonicalizes uppercase causes perpetual state drift.",
+  "example": "Lowercase flavor passes when validation is unreachable, causing perpetual cluster replacement.",
+  "fix_example": "Validate exact canonical casing statically or normalize state comparisons case-insensitively.",
+  "trap": "Schema normalizes or diffs the attribute case-insensitively against remote state.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "CleverCloud/terraform-provider-clevercloud",
+    "pr_number": 510,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by GillesBIANNIC (Apache-2.0); verbatim comment not stored. Source: https://github.com/CleverCloud/terraform-provider-clevercloud/pull/510#discussion_r4490197773 at pkg/resources/kubernetes/schema.go:87.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

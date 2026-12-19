@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-log-projection-accepts-missing-record-id",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "log-projection-accepts-missing-record-id",
+  "category": "api-contract",
+  "trigger": "Append-only log projection stringifies record IDs without checking for missing or empty values.",
+  "guard_missing": "Require a non-empty string ID before projecting a log record into active state.",
+  "root_cause": "Log projection stringifies directive IDs without validating presence, surfacing malformed undefined IDs.",
+  "example": "A partial JSONL entry without id becomes an unconsumable pending directive.",
+  "fix_example": "Require a non-empty string id before projecting a directive record into pending state.",
+  "trap": "Not a bug when upstream schema validation guarantees every record has a valid ID.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "olehsvyrydov/AI-development-team",
+    "pr_number": 41,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/olehsvyrydov/AI-development-team/pull/41#discussion_r3392272619 at hub/lib/state.js:540.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

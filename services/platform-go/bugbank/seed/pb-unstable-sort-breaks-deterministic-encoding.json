@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unstable-sort-breaks-deterministic-encoding",
+  "bank": "production",
+  "language": "Go",
+  "class": "unstable-sort-breaks-deterministic-encoding",
+  "category": "data-integrity",
+  "trigger": "Serializing slice with unstable sort when elements share sort keys but differ in payload.",
+  "guard_missing": "Use stable sort or tie-breaking comparator on secondary payload fields.",
+  "root_cause": "Using unstable sort.Sort on equal-key entries produces nondeterministic order above insertion-sort cutoff.",
+  "example": "Equal-key entries above insertion-sort cutoff reorder nondeterministically, breaking round-trip encoding.",
+  "fix_example": "Use sort.Stable or add secondary payload tie-breakers for deterministic serialization.",
+  "trap": "Not a bug if all equal-key elements are identical or order-independent.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ipni/go-libipni",
+    "pr_number": 344,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by TakGN (NOASSERTION); verbatim comment not stored. Source: https://github.com/ipni/go-libipni/pull/344#discussion_r4837891464 at metadata/fuzz_test.go:76.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

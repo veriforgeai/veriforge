@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unauthenticated-event-admitted-without-signature-check",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "unauthenticated-event-admitted-without-signature-check",
+  "category": "security",
+  "trigger": "Event store admits external events without signature verification when callback is omitted.",
+  "guard_missing": "Verify cryptographic signature and hash before admitting events into state.",
+  "root_cause": "Admitting events without cryptographic ID and signature checks lets forged deletions hide records.",
+  "example": "Forged deletion event matching an author pubkey hides records without an admission parser.",
+  "fix_example": "Verify event shape, ID hash, and cryptographic signature before admitting events.",
+  "trap": "Events are already cryptographically verified at an upstream trusted boundary.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "PlebeianApp/market",
+    "pr_number": 1420,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by maximotodev (GPL-3.0); verbatim comment not stored. Source: https://github.com/PlebeianApp/market/pull/1420#discussion_r4297169506 at sdk/core/event-store/memoryEventStore.ts:49.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

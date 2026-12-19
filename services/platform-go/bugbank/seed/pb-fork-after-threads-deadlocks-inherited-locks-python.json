@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-fork-after-threads-deadlocks-inherited-locks-python",
+  "bank": "production",
+  "language": "Python",
+  "class": "fork-after-threads-deadlocks-inherited-locks",
+  "category": "concurrency",
+  "trigger": "Forking a child process after spawning threads duplicates mutexes held by other threads.",
+  "guard_missing": "Spawn worker processes before creating threads or use spawn start method.",
+  "root_cause": "Forking after threads copies locked mutexes into the child without owning threads, causing deadlocks.",
+  "example": "multiprocessing.Process().start() from multi-threaded process hangs on child lock acquisition.",
+  "fix_example": "multiprocessing.set_start_method(\"spawn\") or spawn worker processes before starting background threads.",
+  "trap": "Using spawn or forkserver start methods, or forking before threads exist.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "bugs.python.org",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (bugs.python.org); verbatim page text not stored. Source: https://bugs.python.org/issue28382. Merged near-duplicate pattern: Generalized pattern from public documentation case study (discuss.python.org); verbatim page text not stored. Source: https://discuss.python.org/t/concerns-regarding-deprecation-of-fork-with-alive-threads/33555. Merged near-duplicate pattern: Generalized pattern from public documentation case study (bugs.python.org); verbatim page text not stored. Source: https://bugs.python.org/msg140215.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

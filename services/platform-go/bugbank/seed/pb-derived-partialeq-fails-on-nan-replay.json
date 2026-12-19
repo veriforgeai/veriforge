@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-derived-partialeq-fails-on-nan-replay",
+  "bank": "production",
+  "language": "Rust",
+  "class": "derived-partialeq-fails-on-nan-replay",
+  "category": "data-integrity",
+  "trigger": "Replay verification compares structs containing floats using derived PartialEq.",
+  "guard_missing": "Bit-level float equality (e.g., to_bits) for retained floating-point fields.",
+  "root_cause": "Replay verification compares StepReply with derived PartialEq, which rejects identical NaN proposals because NaN != NaN.",
+  "example": "Replaying a logged NaN input produces an identical NaN output that fails PartialEq.",
+  "fix_example": "Compare retained floating-point fields using bit-level equality such as to_bits().",
+  "trap": "Not a bug if NaN values are rejected before logging or never appear.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "joaquinbejar/market-maker-rs",
+    "pr_number": 307,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by joaquinbejar (MIT); verbatim comment not stored. Source: https://github.com/joaquinbejar/market-maker-rs/pull/307#discussion_r4505252629 at bridges/python/src/worker.rs:935.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

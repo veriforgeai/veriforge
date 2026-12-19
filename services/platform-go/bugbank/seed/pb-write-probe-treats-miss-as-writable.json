@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-write-probe-treats-miss-as-writable",
+  "bank": "production",
+  "language": "Go",
+  "class": "write-probe-treats-miss-as-writable",
+  "category": "error-handling",
+  "trigger": "A write probe fails and falls back to a read that treats not-found as success.",
+  "guard_missing": "Verify a subsequent write succeeds or confirm another writer actually won the race.",
+  "root_cause": "Failed write probe falls back to a read and treats ErrNotFound as a writable keyring.",
+  "example": "A read-only keyring rejects Set and returns ErrNotFound on Get, falsely passing the probe.",
+  "fix_example": "Retry and verify a successful write after ErrNotFound instead of assuming the keyring is writable.",
+  "trap": "Not a bug if the fallback read only checks whether a peer wrote the key.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "basecamp/cli",
+    "pr_number": 69,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/basecamp/cli/pull/69#discussion_r3877657850 at credstore/probe.go:84.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

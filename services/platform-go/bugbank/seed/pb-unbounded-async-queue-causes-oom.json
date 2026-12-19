@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unbounded-async-queue-causes-oom",
+  "bank": "production",
+  "language": "Go",
+  "class": "unbounded-async-queue-causes-oom",
+  "category": "resource-lifecycle",
+  "trigger": "Producer enqueues into an unbounded asyncio.Queue faster than consumers drain it.",
+  "guard_missing": "No maxsize bound on the queue to apply backpressure to producers.",
+  "root_cause": "Unbounded asyncio.Queue() never blocks fast producers, growing memory until the process is OOM-killed.",
+  "example": "A scraper puts URLs into asyncio.Queue() without maxsize, growing memory until OOM kill.",
+  "fix_example": "Initialize asyncio.Queue(maxsize=N) so put() suspends producers when consumers fall behind.",
+  "trap": "Queue has a bounded maxsize or producer rate is strictly capped below consumer throughput.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "gods.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (gods.dev); verbatim page text not stored. Source: https://gods.dev/blog/async-queues-backpressure/.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

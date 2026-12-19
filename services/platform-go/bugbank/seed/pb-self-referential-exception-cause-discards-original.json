@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-self-referential-exception-cause-discards-original",
+  "bank": "production",
+  "language": "Python",
+  "class": "self-referential-exception-cause-discards-original",
+  "category": "error-handling",
+  "trigger": "Exception wrapping executes raise wrap(exc) from exc when wrap returns exc unchanged.",
+  "guard_missing": "No check prevents setting an exception as its own __cause__ on no-op wrap.",
+  "root_cause": "raise wrap(exc) from exc sets exc.__cause__ = exc on no-op wrap, discarding original cause.",
+  "example": "Returning an already-wrapped error and raising it from itself creates a self-loop.",
+  "fix_example": "wrapped = wrap(exc); raise wrapped from (exc if wrapped is not exc else exc.__cause__)",
+  "trap": "Not a bug when the wrapper always returns a distinct exception instance.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "sdebruyn/fabric-dw-mcp-cli",
+    "pr_number": 973,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sdebruyn (MIT); verbatim comment not stored. Source: https://github.com/sdebruyn/fabric-dw-mcp-cli/pull/973#discussion_r3512562591 at src/fabric_dw/sql.py:439.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

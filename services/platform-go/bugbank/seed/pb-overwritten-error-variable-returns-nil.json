@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-overwritten-error-variable-returns-nil",
+  "bank": "production",
+  "language": "Go",
+  "class": "overwritten-error-variable-returns-nil",
+  "category": "error-handling",
+  "trigger": "An error variable is initialized and then overwritten by a later call before being returned.",
+  "guard_missing": "Assign the fallback error after the call or return a fresh error.",
+  "root_cause": "Initializing an error variable and overwriting it with a later nil call loses the original error.",
+  "example": "Code sets err = ErrEmpty, calls Query() which overwrites err with nil, then returns err on empty results.",
+  "fix_example": "Return the original error directly or assign the fallback error after the later call.",
+  "trap": "The overwritten variable is intentionally replaced and never referenced again.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "superhighway.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (superhighway.dev); verbatim page text not stored. Source: https://superhighway.dev/staticcheck-in-action.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

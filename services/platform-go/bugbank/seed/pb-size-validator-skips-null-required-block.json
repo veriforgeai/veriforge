@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-size-validator-skips-null-required-block",
+  "bank": "production",
+  "language": "Go",
+  "class": "size-validator-skips-null-required-block",
+  "category": "api-contract",
+  "trigger": "A size-range validator skips null values, allowing an omitted required block to pass.",
+  "guard_missing": "Pair the size validator with an explicit `IsRequired` check.",
+  "root_cause": "setvalidator.SizeBetween skips null values, allowing an omitted required block to pass validation.",
+  "example": "Using `setvalidator.SizeBetween(1, 10)` alone passes when the set attribute is null/unconfigured.",
+  "fix_example": "setvalidator.IsRequired(), setvalidator.SizeAtMost(10)",
+  "trap": "Not a bug when the attribute or block is optional when omitted.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Scalr/terraform-provider-scalr",
+    "pr_number": 405,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by petroprotsakh (MPL-2.0); verbatim comment not stored. Source: https://github.com/Scalr/terraform-provider-scalr/pull/405#discussion_r1991764990 at internal/provider/assume_service_account_policy_resource.go:118.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

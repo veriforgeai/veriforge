@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-bidirectional-bounded-channel-deadlock",
+  "bank": "production",
+  "language": "Rust",
+  "class": "bidirectional-bounded-channel-deadlock",
+  "category": "concurrency",
+  "trigger": "Main loop blocks sending to bounded worker queue while workers block sending replies.",
+  "guard_missing": "Use non-blocking send, unbounded reply channel, or select loop draining replies.",
+  "root_cause": "Dispatcher blocks sending to a bounded worker queue while all workers block sending to a bounded reply channel.",
+  "example": "Dispatcher awaits bounded task spawn while workers await bounded reply channel to dispatcher.",
+  "fix_example": "Use an unbounded reply channel or select! to drain replies while sending new tasks.",
+  "trap": "Not a bug if dispatcher drains replies concurrently via select or uses unbounded reply channel.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "trio.discourse.group",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (trio.discourse.group); verbatim page text not stored. Source: https://trio.discourse.group/t/sizing-the-channel-deadlock-freedom-vs-back-pressure/311/3.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "rust"
+    ]
+  }
+}

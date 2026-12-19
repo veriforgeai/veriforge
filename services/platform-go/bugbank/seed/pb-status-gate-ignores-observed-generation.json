@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-status-gate-ignores-observed-generation",
+  "bank": "production",
+  "language": "Go",
+  "class": "status-gate-ignores-observed-generation",
+  "category": "concurrency",
+  "trigger": "Reconciler gates on status phase without checking observedGeneration matches generation.",
+  "guard_missing": "Check status.observedGeneration equals metadata.generation before trusting status phase.",
+  "root_cause": "Gating on status phase without observedGeneration lets stale Running status pass after updates.",
+  "example": "Quick disable/re-enable reads stale Running phase from prior generation, applying pending changes.",
+  "fix_example": "Require status.observedGeneration == metadata.generation before trusting status phase.",
+  "trap": "Status phase is always cleared synchronously on spec change.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "formancehq/operator",
+    "pr_number": 582,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by NumaryBot (MIT); verbatim comment not stored. Source: https://github.com/formancehq/operator/pull/582#discussion_r4737259062 at internal/resources/ledgers/v3_suspension.go:177.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

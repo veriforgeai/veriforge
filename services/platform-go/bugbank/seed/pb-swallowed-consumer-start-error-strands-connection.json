@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-swallowed-consumer-start-error-strands-connection",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "swallowed-consumer-start-error-strands-connection",
+  "category": "error-handling",
+  "trigger": "Background consumer startup error is swallowed while parent connection stays open.",
+  "guard_missing": "Worker does not propagate startup failure or notify connection supervisor to restart.",
+  "root_cause": "Consumer startup error is caught and logged, leaving parent connection open without worker.",
+  "example": "Validation loop catches transient stream consumer error and returns, stranding the open connection.",
+  "fix_example": "Propagate startup errors or notify the connection supervisor to retry or close.",
+  "trap": "Not a bug when the consumer is optional for connection health.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "swrlab/ard-eventhub",
+    "pr_number": 933,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/swrlab/ard-eventhub/pull/933#discussion_r4431566912 at src/connect/validation/index.ts:27.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

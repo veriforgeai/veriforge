@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-graphql-value-struct-hides-null-error",
+  "bank": "production",
+  "language": "Go",
+  "class": "graphql-value-struct-hides-null-error",
+  "category": "error-handling",
+  "trigger": "Nested GraphQL connections decode into value structs, masking per-path null errors.",
+  "guard_missing": "Decode nested GraphQL connections as pointers and treat nil as incomplete-listing errors.",
+  "root_cause": "Decoding nested GraphQL connections as value structs masks per-path null errors as empty lists.",
+  "example": "A partial GraphQL failure returns null for comments, decoding as empty and suppressing fallback.",
+  "fix_example": "Decode nested GraphQL connections as pointers and treat nil as incomplete-listing errors.",
+  "trap": "The GraphQL client aborts the entire response on any field path error.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "aveloxis/aveloxis",
+    "pr_number": 270,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/aveloxis/aveloxis/pull/270#discussion_r4985717731 at internal/platform/github/graphql_listing.go:183.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

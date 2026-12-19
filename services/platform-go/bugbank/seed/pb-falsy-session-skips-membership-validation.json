@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-falsy-session-skips-membership-validation",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "falsy-session-skips-membership-validation",
+  "category": "security",
+  "trigger": "Authorization check gated on && sessionId skips validation when sessionId is empty.",
+  "guard_missing": "Reject requests with missing or empty sessionId before mutating state.",
+  "root_cause": "Gating player validation on truthy options?.sessionId lets empty sessionId bypass membership checks.",
+  "example": "if (isAction && options?.sessionId) validatePlayer() skips validation on empty sessionId.",
+  "fix_example": "Require non-empty sessionId and run player validation whenever command or gameSpeed is present.",
+  "trap": "Not a bug when middleware guarantees sessionId is always non-empty.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "MasteredSoftware/Astriarch",
+    "pr_number": 98,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by mpalmerlee (unknown); verbatim comment not stored. Source: https://github.com/MasteredSoftware/Astriarch/pull/98#discussion_r4851838009 at apps/astriarch-backend/src/controllers/GameControllerWebSocket.ts:657.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

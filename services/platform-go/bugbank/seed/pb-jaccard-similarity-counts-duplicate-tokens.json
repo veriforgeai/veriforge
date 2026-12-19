@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-jaccard-similarity-counts-duplicate-tokens",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "jaccard-similarity-counts-duplicate-tokens",
+  "category": "data-integrity",
+  "trigger": "Exported Jaccard similarity function receives an array containing duplicate tokens.",
+  "guard_missing": "Deduplicate input arrays into sets before counting intersection and union sizes.",
+  "root_cause": "Iterating raw arrays with duplicates inflates intersection relative to union, returning similarity above 1.0.",
+  "example": "Iterating raw array a against Set(b) inflates intersection, returning ratio > 1.0.",
+  "fix_example": "const setA = new Set(a); const setB = new Set(b); // compute on sets",
+  "trap": "Callers strictly deduplicate every input token array before invoking the function.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "docker/docker-agent-action",
+    "pr_number": 37,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by derekmisler (Apache-2.0); verbatim comment not stored. Source: https://github.com/docker/docker-agent-action/pull/37#discussion_r3521783046 at src/dedupe-findings/dedupe-findings.ts:91.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

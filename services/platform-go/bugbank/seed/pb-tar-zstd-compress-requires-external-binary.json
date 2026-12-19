@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-tar-zstd-compress-requires-external-binary",
+  "bank": "production",
+  "language": "Go",
+  "class": "tar-zstd-compress-requires-external-binary",
+  "category": "api-contract",
+  "trigger": "Passing --zstd to tar shells out to an external zstd binary for compression.",
+  "guard_missing": "Checking exec.LookPath for zstd or streaming tar output through an in-process zstd encoder.",
+  "root_cause": "Passing `--zstd` to `tar` shells out to an external `zstd` binary that minimal container images lack.",
+  "example": "Running tar cPf --zstd fails on minimal Debian, Ubuntu, or busybox images without zstd installed.",
+  "fix_example": "Check `exec.LookPath(\"zstd\")` or pipe `tar cf -` output through an in-process zstd encoder.",
+  "trap": "The runtime image explicitly installs the zstd CLI package alongside GNU tar.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "semaphoreci/toolbox",
+    "pr_number": 530,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by dexyk (Apache-2.0); verbatim comment not stored. Source: https://github.com/semaphoreci/toolbox/pull/530#discussion_r4888499576 at cache-cli/pkg/archive/shell_out_archiver.go:64. Merged near-duplicate pattern: Generalized pattern from public PR review comment by dexyk (Apache-2.0); verbatim comment not stored. Source: https://github.com/semaphoreci/toolbox/pull/530#discussion_r4888503753 at cache-cli/pkg/archive/shell_out_archiver.go:72.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-naive-utc-datetime-timestamp-assumes-local-python",
+  "bank": "production",
+  "language": "Python",
+  "class": "naive-utc-datetime-timestamp-assumes-local",
+  "category": "data-integrity",
+  "trigger": "Calling timestamp() on a naive UTC datetime treats it as local time, shifting the epoch.",
+  "guard_missing": "Use timezone-aware datetimes with explicit UTC tzinfo instead of naive utcnow() or utcfromtimestamp().",
+  "root_cause": "Calling timestamp() on a naive UTC datetime treats it as local time, shifting the resulting epoch.",
+  "example": "Converting datetime.utcnow() via timestamp() and utcfromtimestamp() yields a different time outside UTC.",
+  "fix_example": "datetime.now(timezone.utc).timestamp() # use timezone-aware UTC datetimes",
+  "trap": "The round-trip appears to work when the host system timezone is set to UTC.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "mail.python.org",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (mail.python.org); verbatim page text not stored. Source: https://mail.python.org/archives/list/datetime-sig@python.org/thread/PT4JWJLYBE5R2QASVBPZLHH37ULJQR43. Merged near-duplicate pattern: Generalized pattern from public documentation case study (mail.python.org); verbatim page text not stored. Source: https://mail.python.org/archives/list/datetime-sig@python.org/thread/PT4JWJLYBE5R2QASVBPZLHH37ULJQR43/. Merged near-duplicate pattern: Generalized pattern from public documentation case study (dev.to); verbatim page text not stored. Source: https://dev.to/superfunicular/datetimeutcnowtimestamp-moved-my-upload-stamp-five-hours-ahead-python-reads-a-naive-utc-time-do.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}
