@@ -274,3 +274,254 @@ function secure_save() {
 		t.Fatalf("expected long UTF-8 snippet to be truncated cleanly with valid UTF-8 and ellipsis, got %q", det[0].Evidence)
 	}
 }
+
+func TestBuildAuditSurfaceMapDynamicHooksAndSameFileSymbols(t *testing.T) {
+	php := `<?php
+/* Plugin Name: Dynamic Hooks Fixture */
+define('NOPRIV_PREFIX', 'wp_ajax_nopriv_');
+const ADMIN_POST_PREFIX = 'admin_post_';
+$static_slug = 'sync_now';
+$dynamic_hook = 'wp_ajax_nopriv_' . $runtime_action;
+
+add_action('wp_ajax_nopriv_' . $action, 'dyn_nopriv_handler');
+add_action("admin_post_" . $slug, 'dyn_admin_post_handler');
+add_action(sprintf('admin_post_nopriv_%s', $op), 'dyn_sprintf_handler');
+add_filter("wp_ajax_{$tab}", 'dyn_interp_handler');
+add_action(NOPRIV_PREFIX . $static_slug, 'const_concat_handler');
+add_action(ADMIN_POST_PREFIX . $unknown_slug, 'const_dynamic_handler');
+add_action($dynamic_hook, 'var_dynamic_handler');
+$static_slug = $_GET['override'];
+add_action($static_slug . '_after_reassign', 'should_not_match');
+add_action($completely_unknown . '_export', 'also_unknown');
+
+function dyn_nopriv_handler() {
+    global $wpdb;
+    $wpdb->query("DELETE FROM {$wpdb->prefix}jobs WHERE id = " . $_POST['id']);
+}
+
+function dyn_admin_post_handler() {
+    if (!current_user_can('manage_options')) {
+        wp_die('no');
+    }
+    check_admin_referer('dyn_admin');
+}
+
+function dyn_sprintf_handler() {
+    echo esc_html('ok');
+}
+
+function dyn_interp_handler() {
+    check_ajax_referer('tab_nonce');
+}
+
+function const_concat_handler() {
+    echo esc_html('ok');
+}
+
+function const_dynamic_handler() {
+    echo esc_html('ok');
+}
+
+function var_dynamic_handler() {
+    echo esc_html('ok');
+}
+`
+	surface, det := buildAuditSurfaceMap([]ReviewContentItem{
+		{Path: "dynamic.php", Content: php},
+	}, "wordpress")
+
+	if len(surface.EntryPoints) != 7 {
+		t.Fatalf("expected 7 resolved dynamic/symbol entry points (excluding unknown prefixes), got %d: %+v", len(surface.EntryPoints), surface.EntryPoints)
+	}
+
+	byHandler := make(map[string]AuditSurfaceEntry)
+	for _, ep := range surface.EntryPoints {
+		byHandler[ep.Handler] = ep
+	}
+
+	checks := []struct {
+		handler  string
+		symbol   string
+		kind     string
+		exposure string
+	}{
+		{"dyn_nopriv_handler", "wp_ajax_nopriv_{dynamic}", "wp_ajax_nopriv", AuditExposureUnauthenticated},
+		{"dyn_admin_post_handler", "admin_post_{dynamic}", "admin_post", AuditExposureAdmin},
+		{"dyn_sprintf_handler", "admin_post_nopriv_{dynamic}", "admin_post_nopriv", AuditExposureUnauthenticated},
+		{"dyn_interp_handler", "wp_ajax_{dynamic}", "wp_ajax", AuditExposureAuthenticated},
+		{"const_concat_handler", "wp_ajax_nopriv_sync_now", "wp_ajax_nopriv", AuditExposureUnauthenticated},
+		{"const_dynamic_handler", "admin_post_{dynamic}", "admin_post", AuditExposureAuthenticated},
+		{"var_dynamic_handler", "wp_ajax_nopriv_{dynamic}", "wp_ajax_nopriv", AuditExposureUnauthenticated},
+	}
+	for _, tc := range checks {
+		got, ok := byHandler[tc.handler]
+		if !ok {
+			t.Fatalf("missing entry point for handler %q (got %+v)", tc.handler, surface.EntryPoints)
+		}
+		if got.Symbol != tc.symbol || got.Kind != tc.kind || got.Exposure != tc.exposure {
+			t.Errorf("handler %q: got symbol=%q kind=%q exposure=%q; want symbol=%q kind=%q exposure=%q",
+				tc.handler, got.Symbol, got.Kind, got.Exposure, tc.symbol, tc.kind, tc.exposure)
+		}
+	}
+
+	// Verify unguarded state-changing dynamic nopriv handler produces a critical finding
+	// specifically for the dyn_nopriv_handler registration line and dynamic surface entry.
+	dynEp := byHandler["dyn_nopriv_handler"]
+	sawDynCritical := false
+	for _, f := range det {
+		if f.Severity == "critical" && f.Exposure == AuditExposureUnauthenticated && f.Line == dynEp.Line && f.SurfaceEntry == "wp_ajax_nopriv_{dynamic}" {
+			sawDynCritical = true
+			break
+		}
+	}
+	if !sawDynCritical {
+		t.Fatalf("expected critical unauthenticated finding at line %d with SurfaceEntry=wp_ajax_nopriv_{dynamic}, got %+v", dynEp.Line, det)
+	}
+}
+
+func TestBuildAuditSurfaceMapHeredocAndNowdocIgnoredWithExactLineNumbers(t *testing.T) {
+	lines := []string{
+		"<?php", // 1
+		"/* Plugin Name: Heredoc Nowdoc Fixture */", // 2
+		"$doc = <<<EOT", // 3
+		"add_action('wp_ajax_nopriv_fake_heredoc', 'fake_cb');",                                // 4
+		"register_rest_route('fake/v1', '/wipe', ['permission_callback' => '__return_true']);", // 5
+		"$wpdb->query(\"DELETE FROM t WHERE id = \" . $_POST['id']);",                          // 6
+		"echo $_GET['xss'];", // 7
+		"EOT;",               // 8
+		"",                   // 9
+		"echo <<<'NOWDOC'",   // 10
+		"add_action('wp_ajax_nopriv_fake_nowdoc', 'fake_nowdoc_cb');", // 11
+		"eval($_POST['code']);", // 12
+		"    NOWDOC;",           // 13 (PHP 7.3+ indented closing marker)
+		"",                      // 14
+		"add_action('wp_ajax_nopriv_' . $slug, 'real_after_heredoc');",    // 15 (exact line 15)
+		"function real_after_heredoc() {",                                 // 16
+		"    $template = <<<\"HTML\"",                                     // 17
+		"    } current_user_can('manage_options'); wp_verify_nonce('x');", // 18 (must not spoof guards or close function)
+		"    HTML;",         // 19
+		"    global $wpdb;", // 20
+		"    $wpdb->query(\"DELETE FROM x WHERE id = \" . $_POST['id']);", // 21 (exact line 21)
+		"}", // 22
+	}
+	php := strings.Join(lines, "\n")
+
+	surface, det := buildAuditSurfaceMap([]ReviewContentItem{
+		{Path: "heredoc.php", Content: php},
+	}, "wordpress")
+
+	if len(surface.EntryPoints) != 1 {
+		t.Fatalf("expected exactly 1 real entry point (ignoring heredoc/nowdoc), got %d: %+v", len(surface.EntryPoints), surface.EntryPoints)
+	}
+	ep := surface.EntryPoints[0]
+	if ep.Symbol != "wp_ajax_nopriv_{dynamic}" || ep.Handler != "real_after_heredoc" || ep.Line != 15 || ep.Exposure != AuditExposureUnauthenticated {
+		t.Fatalf("unexpected entry point after heredoc: %+v", ep)
+	}
+	if len(ep.CapabilityChecks) != 0 || len(ep.NonceChecks) != 0 {
+		t.Fatalf("heredoc inside function spoofed access-control guards: caps=%v nonces=%v", ep.CapabilityChecks, ep.NonceChecks)
+	}
+	if surface.Summary.CapabilityCheckCount != 0 || surface.Summary.NonceCheckCount != 0 {
+		t.Fatalf("heredoc produced false access-control hits: %+v", surface.Summary)
+	}
+
+	// Verify no deterministic sinks came from heredoc/nowdoc lines (lines 4..12)
+	// and that the real SQLi sink is mapped at exact line 21.
+	sawLine21 := false
+	for _, f := range det {
+		if f.Line >= 3 && f.Line <= 13 {
+			t.Fatalf("heredoc/nowdoc line %d produced false finding: %+v", f.Line, f)
+		}
+		if f.Line == 21 && strings.Contains(strings.ToLower(f.Title), "sql") {
+			sawLine21 = true
+		}
+	}
+	if !sawLine21 {
+		t.Fatalf("expected real SQLi sink after heredoc at exact line 21, got %+v", det)
+	}
+}
+
+func TestBuildAuditSurfaceMapLexicalEdgeCases(t *testing.T) {
+	php := `<div>User's note: don't break PHP quote state!</div>
+<?php
+/* Plugin Name: Lexical Edge Cases */
+$empty = '';
+$file_prefix = 'wp_ajax_nopriv_';
+define('DEF_SPRINTF', sprintf('wp_ajax_nopriv_%s', 'from_define'));
+
+function helper_scope() {
+    $file_prefix = 'unrelated_local_';
+    return $file_prefix;
+}
+
+class ClassA {
+    const HOOK = 'wp_ajax_nopriv_class_a';
+}
+class ClassB {
+    const HOOK = 'admin_post_class_b';
+    public function register() {
+        add_action(self::HOOK, 'class_b_handler');
+    }
+}
+
+add_action('init', 'boot'); add_action('wp_ajax_nopriv_second_on_line', 'second_handler');
+add_action(
+    'wp_ajax_nopriv_' . $multiline_slug,
+    'multiline_handler'
+);
+add_action($empty . 'wp_ajax_nopriv_after_empty', 'after_empty_handler');
+add_action($file_prefix . $after_func, 'file_scope_handler');
+add_action(DEF_SPRINTF, 'define_handler');
+add_action(ClassA::HOOK, 'class_a_handler');
+add_action(sprintf('%s', 'wp_ajax_nopriv_' . $inner_dyn), 'sprintf_dyn_handler');
+add_action("wp_ajax_nopriv_${brace_var}", 'dollar_brace_handler');
+
+// Must NOT match: method call, precision-formatted sprintf, or quoted string.
+$obj->add_action('wp_ajax_nopriv_method_call', 'not_global');
+add_action(sprintf('%.8s%s', 'wp_ajax_nopriv_', 'ping'), 'precision_truncated');
+$str = "add_action('wp_ajax_nopriv_in_string', 'fake_string_cb'); current_user_can('manage_options');";
+
+$mixed = <<<EOT
+EOTé
+add_action('wp_ajax_nopriv_after_non_ascii_false_end', 'still_in_heredoc');
+EOT;
+`
+	surface, _ := buildAuditSurfaceMap([]ReviewContentItem{
+		{Path: "edge.php", Content: php},
+	}, "wordpress")
+
+	byHandler := make(map[string]AuditSurfaceEntry)
+	for _, ep := range surface.EntryPoints {
+		byHandler[ep.Handler] = ep
+	}
+
+	want := map[string]struct {
+		symbol   string
+		exposure string
+	}{
+		"class_b_handler":      {"admin_post_class_b", AuditExposureAuthenticated},
+		"second_handler":       {"wp_ajax_nopriv_second_on_line", AuditExposureUnauthenticated},
+		"multiline_handler":    {"wp_ajax_nopriv_{dynamic}", AuditExposureUnauthenticated},
+		"after_empty_handler":  {"wp_ajax_nopriv_after_empty", AuditExposureUnauthenticated},
+		"file_scope_handler":   {"wp_ajax_nopriv_{dynamic}", AuditExposureUnauthenticated},
+		"define_handler":       {"wp_ajax_nopriv_from_define", AuditExposureUnauthenticated},
+		"class_a_handler":      {"wp_ajax_nopriv_class_a", AuditExposureUnauthenticated},
+		"sprintf_dyn_handler":  {"wp_ajax_nopriv_{dynamic}", AuditExposureUnauthenticated},
+		"dollar_brace_handler": {"wp_ajax_nopriv_{dynamic}", AuditExposureUnauthenticated},
+	}
+
+	if len(surface.EntryPoints) != len(want) {
+		t.Fatalf("expected %d entry points, got %d: %+v", len(want), len(surface.EntryPoints), surface.EntryPoints)
+	}
+	for handler, w := range want {
+		got, ok := byHandler[handler]
+		if !ok {
+			t.Fatalf("missing handler %q (got %+v)", handler, surface.EntryPoints)
+		}
+		if got.Symbol != w.symbol || got.Exposure != w.exposure {
+			t.Errorf("handler %q: got (%q, %q), want (%q, %q)", handler, got.Symbol, got.Exposure, w.symbol, w.exposure)
+		}
+	}
+	if surface.Summary.CapabilityCheckCount != 0 {
+		t.Fatalf("quoted string spoofed capability check: %+v", surface.AccessControl.CapabilityChecks)
+	}
+}

@@ -120,10 +120,25 @@ Returns the current `AuditResult` with `surface_map`, risk-ranked `findings`
 
 ## Honest Limitations
 
-- Deterministic surface mapping uses lexical/line-level analysis and heuristic
-  function-body indexing; dynamic hook names built at runtime (e.g.
-  `add_action("wp_ajax_" . $dynamic, ...)`) or multi-hop indirect dispatch may
-  require the AI review pass to classify exposure accurately.
+- **What deterministic PHP surface mapping handles**:
+  - Static and statically-prefix-known dynamic WordPress hook names in
+    `add_action` and `add_filter`, including string concatenation
+    (`'wp_ajax_nopriv_' . $action`, `"admin_post_" . $slug`), double-quoted
+    interpolation (`"wp_ajax_nopriv_{$action}"`), `sprintf('wp_ajax_%s', $x)`,
+    and same-file literal `define()` / `const` / `$var` bindings. Dynamic
+    suffixes are normalized with `{dynamic}` (e.g. `wp_ajax_nopriv_{dynamic}`)
+    while preserving exposure classification from the known prefix.
+  - PHP heredoc (`<<<EOT ... EOT;`, `<<<"EOT" ... EOT;`) and nowdoc
+    (`<<<'EOT' ... EOT;`) literals (including PHP 7.3+ indented closing
+    markers) are lexically masked so hook-like or sink-like text inside them
+    never creates false entry points or false sinks, while preserving exact
+    line numbers for code after the heredoc/nowdoc.
+- **What remains outside deterministic surface mapping**:
+  - Runtime-built hook names with an unknown prefix (e.g.
+    `add_action($unknown_prefix . $slug, ...)` or
+    `add_action(get_hook_name(), ...)`), multi-hop indirect dispatch, `eval()`,
+    and variable function calls (`$fn($hook, $cb)`). Those still rely on the AI
+    review pass for exposure classification.
 - Bundles larger than 50 files, 2,000,000 characters, or 20 chunks are
   partially reviewed by the AI pipeline even though the deterministic surface
   map covers up to 500 validated files; inspect `truncation.partial` and
