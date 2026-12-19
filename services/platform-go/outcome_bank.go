@@ -40,17 +40,17 @@ type outcomeSubmitRequest struct {
 }
 
 type outcomeSubmitResponse struct {
-	ID                 string              `json:"id"`
-	Updated            bool                `json:"updated"`
-	FindingFingerprint string              `json:"finding_fingerprint"`
+	ID                  string              `json:"id"`
+	Updated             bool                `json:"updated"`
+	FindingFingerprint  string              `json:"finding_fingerprint"`
 	Outcome             outcomebank.Outcome `json:"outcome"`
 	ExternalDisposition string              `json:"external_disposition,omitempty"`
-	PatternIDs         []string            `json:"pattern_ids,omitempty"`
-	Category           string              `json:"category"`
-	Language           string              `json:"language"`
-	Source             outcomebank.Source  `json:"source"`
-	Timestamp          string              `json:"timestamp"`
-	RateLimit          openRateStatus      `json:"rate_limit"`
+	PatternIDs          []string            `json:"pattern_ids,omitempty"`
+	Category            string              `json:"category"`
+	Language            string              `json:"language"`
+	Source              outcomebank.Source  `json:"source"`
+	Timestamp           string              `json:"timestamp"`
+	RateLimit           openRateStatus      `json:"rate_limit"`
 }
 
 type outcomeStatsResponse struct {
@@ -555,17 +555,17 @@ func (s *outcomeBankService) submitHandlerWithMode(externalOnly bool) http.Handl
 			statusCode = http.StatusOK
 		}
 		writeJSON(w, statusCode, outcomeSubmitResponse{
-			ID:                 stored.ID,
-			Updated:            updated,
-			FindingFingerprint: stored.FindingFingerprint,
+			ID:                  stored.ID,
+			Updated:             updated,
+			FindingFingerprint:  stored.FindingFingerprint,
 			Outcome:             stored.Outcome,
 			ExternalDisposition: externalDisposition,
-			PatternIDs:         stored.PatternIDs,
-			Category:           stored.Category,
-			Language:           stored.Language,
-			Source:             stored.Source,
-			Timestamp:          stored.Timestamp.UTC().Format(time.RFC3339),
-			RateLimit:          rateStatus,
+			PatternIDs:          stored.PatternIDs,
+			Category:            stored.Category,
+			Language:            stored.Language,
+			Source:              stored.Source,
+			Timestamp:           stored.Timestamp.UTC().Format(time.RFC3339),
+			RateLimit:           rateStatus,
 		})
 	}
 }
