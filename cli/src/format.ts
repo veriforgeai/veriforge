@@ -1,5 +1,5 @@
 import { severityRank } from "./types.js";
-import type { CliSummary, OpenReviewResult, ReviewFinding, Severity } from "./types.js";
+import type { AdvisoryDedupeResult, AuditResult, CliSummary, OpenReviewResult, ProveResult, ReviewFinding, Severity } from "./types.js";
 
 export const FAIL_ON_VALUES: readonly string[] = ["critical", "high", "medium", "low", "info", "never"];
 
@@ -309,4 +309,91 @@ export function reviewWarnings(result: OpenReviewResult): string[] {
     warnings.push(`warning: ${sanitizeLine(String(warning ?? ""))}`);
   }
   return warnings;
+}
+
+export function formatAuditHuman(result: AuditResult): string {
+  const lines: string[] = [];
+  if (result.truncation?.partial || result.truncation?.truncated) {
+    lines.push("PARTIAL AUDIT \u2014 input exceeded review limits; findings cover only the reviewed portion.");
+    if (result.truncation.summary) {
+      lines.push(sanitizeLine(result.truncation.summary));
+    }
+    lines.push("");
+  }
+  lines.push(`Job: ${sanitizeLine(String(result.job_id ?? "unknown"))}`);
+  lines.push(`Status: ${sanitizeLine(String(result.status ?? "unknown"))}`);
+  if (result.repository) {
+    lines.push(`Repository: ${sanitizeLine(String(result.repository))}${result.ref ? ` (${sanitizeLine(String(result.ref))})` : ""}`);
+  }
+  if (result.surface_map?.summary) {
+    const s = result.surface_map.summary;
+    lines.push(
+      `Surface map: ${result.surface_map.files_scanned} file(s) scanned, ${s.total_entry_points} entry point(s) (${s.unauthenticated_count} unauthenticated, ${s.unguarded_entry_points} unguarded)`,
+    );
+  }
+  const findings = Array.isArray(result.findings) ? result.findings : [];
+  if (findings.length === 0) {
+    lines.push("Findings: none");
+  } else {
+    lines.push(`Findings (${findings.length}):`);
+    for (const f of findings) {
+      const loc = `${sanitizeLine(String(f.file ?? "<no file>"))}:${f.line ?? 0}`;
+      lines.push(
+        `  #${f.rank} [${formatSeverityLabel(String(f.severity ?? ""))} | ${sanitizeLine(String(f.exposure ?? "unknown"))} | risk ${f.risk_score}] ${loc}  ${sanitizeLine(String(f.title ?? ""))} (${sanitizeLine(String(f.finding_id ?? ""))})`,
+      );
+      if (f.evidence && f.evidence.trim().length > 0) {
+        lines.push(`      ${sanitizeLine(f.evidence.split("\n")[0] ?? "")}`);
+      }
+    }
+  }
+  if (result.model_status) {
+    lines.push(`Model status: ${sanitizeLine(String(result.model_status))}`);
+  }
+  return sanitize(lines.join("\n"));
+}
+
+export function formatProveHuman(result: ProveResult): string {
+  const lines: string[] = [
+    `Proof: ${sanitizeLine(String(result.proof_id ?? "unknown"))}`,
+    `Job: ${sanitizeLine(String(result.job_id ?? "unknown"))}`,
+    `Finding: ${sanitizeLine(String(result.finding_id ?? "unknown"))}`,
+    `Verdict: ${sanitizeLine(String(result.verdict ?? "unknown"))}`,
+  ];
+  if (result.verdict_reason) {
+    lines.push(`Reason: ${sanitizeLine(String(result.verdict_reason))}`);
+  }
+  if (result.poc) {
+    lines.push(`Execution mode: ${sanitizeLine(String(result.poc.execution_mode))}`);
+  }
+  if (result.sandbox) {
+    lines.push(
+      `Sandbox: ${sanitizeLine(String(result.sandbox.runtime))}/${sanitizeLine(String(result.sandbox.language))} (exit=${String(result.sandbox.exit_code)}, internet=${String(result.sandbox.internet_access)}, duration=${result.sandbox.duration_ms}ms)`,
+    );
+  }
+  if (result.evidence) {
+    lines.push(`Canary matched: ${String(result.evidence.marker_matched)}`);
+  }
+  return sanitize(lines.join("\n"));
+}
+
+export function formatDedupeHuman(result: AdvisoryDedupeResult): string {
+  const ver = result.version ? `@${sanitizeLine(String(result.version))}` : "";
+  const lines: string[] = [
+    `Package: ${sanitizeLine(String(result.ecosystem ?? "unknown"))} ${sanitizeLine(String(result.package ?? "unknown"))}${ver}`,
+    `Advisories checked: ${result.advisories_checked ?? 0}`,
+    `Likely duplicate: ${result.likely_duplicate ? "yes" : "no"} (confidence: ${sanitizeLine(String(result.confidence ?? "none"))})`,
+  ];
+  const matches = Array.isArray(result.matches) ? result.matches : [];
+  if (matches.length > 0) {
+    lines.push(`Matches (${matches.length}):`);
+    for (const m of matches) {
+      const aliases = Array.isArray(m.aliases) && m.aliases.length > 0 ? ` (${m.aliases.map(sanitizeLine).join(", ")})` : "";
+      lines.push(`  - ${sanitizeLine(m.id)}${aliases} [score ${m.score.toFixed(2)}] ${sanitizeLine(m.summary)}`);
+      lines.push(`    ${sanitizeLine(m.advisory_url)}`);
+    }
+  }
+  if (result.note) {
+    lines.push(`Note: ${sanitizeLine(String(result.note))}`);
+  }
+  return sanitize(lines.join("\n"));
 }

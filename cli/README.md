@@ -84,6 +84,86 @@ veriforge report-bug \
 severity), `fail_on` (the threshold used), `findings_at_or_above_fail_on`, and
 `exit_code`. Server fields are never modified or removed.
 
+## Codebase audit, PoC prove, and advisory dedupe (authenticated)
+
+These commands call the authenticated `/v1/audits*` endpoints using
+`--api-key <key>` or `VERIFORGE_API_KEY`:
+
+```bash
+# Submit a local directory for full-codebase audit and poll until complete.
+veriforge audit submit ./my-plugin --repo wordpress/my-plugin --ecosystem wordpress --wait
+
+# Poll or fetch an existing audit job by ID.
+veriforge audit status audit-0123456789abcdef01234567 --wait --json
+
+# Prove a finding from a completed audit inside an isolated E2B sandbox.
+veriforge prove --job-id audit-0123456789abcdef01234567 --finding-id audf-0123456789abcdef
+
+# Read-only duplicate check against public OSV.dev advisories.
+veriforge dedupe --ecosystem npm --package lodash --version 4.17.15 \
+  --title "Prototype pollution in defaultsDeep" --cwe CWE-1321
+```
+
+### `veriforge audit submit [dir]`
+
+Collects eligible UTF-8 text files from `[dir]` (or `--dir <path>`, default
+current directory) while mirroring server limits and path safety:
+
+- Enforces the server bundle caps (**max 500 files**, **8 MiB serialized body**,
+  2 MiB per file).
+- Skips `.git`, `node_modules`, symlinks/special files, binary files (NUL byte),
+  oversized files, and paths failing server path validation, printing counted
+  warnings to stderr.
+
+| Flag | Meaning |
+| --- | --- |
+| `--dir <path>` | Local directory to bundle (or pass as positional `[dir]`; default `.`) |
+| `--repo <name>` | Repository identifier (default `local/<dirname>`) |
+| `--ref <ref>` | Optional branch, tag, or commit identifier |
+| `--ecosystem <name>` | `auto`, `wordpress`, `php`, `go`, `typescript`, `javascript`, `python`, `rust`, or `generic` |
+| `--wait` | Wait and poll until the audit reaches a terminal status |
+| `--wait-seconds <n>` | Server wait window in seconds (`1..900`) |
+| `--api-key <key>` | Veriforge API key (or set `VERIFORGE_API_KEY`) |
+| `--json` | Print the machine-readable audit JSON to stdout |
+| `--base-url <url>` | Veriforge base URL (same rules as `veriforge review`) |
+
+### `veriforge audit status <job_id>`
+
+| Flag | Meaning |
+| --- | --- |
+| `--job-id <id>` | Audit job ID (`audit-<24-hex>`; or pass as positional `<job_id>`) |
+| `--wait` | Poll until the audit reaches a terminal status |
+| `--api-key <key>` | Veriforge API key (or set `VERIFORGE_API_KEY`) |
+| `--json` | Print the machine-readable audit JSON to stdout |
+| `--base-url <url>` | Veriforge base URL |
+
+### `veriforge prove`
+
+| Flag | Meaning |
+| --- | --- |
+| `--job-id <id>` | Completed audit job ID (`audit-<24-hex>`, required) |
+| `--finding-id <id>` | Finding ID (`audf-<16-hex>`); mutually exclusive with `--finding-index` |
+| `--finding-index <n>` | Zero-based finding index (`0..199`); mutually exclusive with `--finding-id` |
+| `--language <lang>` | Optional harness language override (`auto`, `python`, or `node`) |
+| `--api-key <key>` | Veriforge API key (or set `VERIFORGE_API_KEY`) |
+| `--json` | Print the machine-readable proof JSON to stdout |
+| `--base-url <url>` | Veriforge base URL |
+
+### `veriforge dedupe`
+
+| Flag | Meaning |
+| --- | --- |
+| `--ecosystem <name>` | `npm`, `PyPI`, `Go`, `crates.io`, `Maven`, `Packagist`, `NuGet`, `RubyGems`, or `WordPress` (required) |
+| `--package <name>` | Package name or plugin slug (required) |
+| `--version <ver>` | Optional target package version |
+| `--title <text>` | Candidate finding title (required, 1..300 characters) |
+| `--category <cat>` | Optional finding category (max 64 characters) |
+| `--cwe <CWE-NNN>` | Optional CWE identifier (e.g. `CWE-89`) |
+| `--keywords <k1,k2,...>` | Optional comma-separated keywords (max 20) |
+| `--api-key <key>` | Veriforge API key (or set `VERIFORGE_API_KEY`) |
+| `--json` | Print the machine-readable dedupe JSON to stdout |
+| `--base-url <url>` | Veriforge base URL |
+
 ## Reporting bugs (`veriforge report-bug`)
 
 Submit a bug report directly to `POST /v1/open/bug-reports` without an API key

@@ -438,3 +438,148 @@ test("reportBug and getBugReport validate input before sending requests", async 
   assert.ok(calls[1]?.init?.signal instanceof AbortSignal);
   assert.equal(calls[1]?.init?.signal?.aborted, false);
 });
+
+test("submitAudit, getAudit, proveFinding, and dedupeAdvisory authenticate and validate inputs", async () => {
+  const calls: Array<{ url: string; method: string; auth: string | null; body?: unknown }> = [];
+  const client = new VeriforgeClient({
+    baseUrl: "https://platform.example.test",
+    apiKey: "vf_live_test",
+    fetch: async (input, init) => {
+      const url = String(input);
+      const headers = new Headers(init?.headers);
+      calls.push({
+        url,
+        method: init?.method ?? "GET",
+        auth: headers.get("authorization"),
+        body: typeof init?.body === "string" ? JSON.parse(init.body) : undefined,
+      });
+      if (url.endsWith("/v1/audits/dedupe")) {
+        return new Response(JSON.stringify({
+          read_only: true,
+          source: "osv.dev",
+          ecosystem: "npm",
+          package: "lodash",
+          advisories_checked: 1,
+          likely_duplicate: true,
+          confidence: "high",
+          matches: [],
+          note: "ok",
+          rate_limit: { limit: 60, remaining: 59, reset_at: "2026-12-19T19:00:00Z" },
+          checked_at: "2026-12-19T18:00:00Z",
+        }), { status: 200 });
+      }
+      if (url.endsWith("/prove")) {
+        return new Response(JSON.stringify({
+          proof_id: "poc-0123456789abcdef01234567",
+          job_id: "audit-0123456789abcdef01234567",
+          finding_id: "audf-0123456789abcdef",
+          verdict: "proven",
+          verdict_reason: "ok",
+          sandbox: { runtime: "e2b", language: "python", entrypoint: "poc.py", internet_access: false, exit_code: 0, timed_out: false, truncated: false, duration_ms: 10 },
+          evidence: { stdout: "", stderr: "", marker_matched: true, evidence_hash: "a".repeat(64) },
+          poc: { generator: "deterministic_harness", execution_mode: "python_e2b_harness", entrypoint: "poc.py", script: "", script_hash: "b".repeat(64) },
+          rate_limit: { limit: 30, remaining: 29, reset_at: "2026-12-19T19:00:00Z" },
+          created_at: "2026-12-19T18:00:00Z",
+        }), { status: 200 });
+      }
+      return new Response(JSON.stringify({
+        job_id: "audit-0123456789abcdef01234567",
+        status: "completed",
+        repository: "wp/sample",
+        ref: "1.0.0",
+        mode: "audit",
+        surface_map: {
+          ecosystems_detected: ["wordpress"],
+          files_scanned: 1,
+          entry_points: [],
+          access_control: { capability_checks: [], nonce_checks: [], auth_guards: [] },
+          summary: {
+            total_entry_points: 0,
+            unauthenticated_count: 0,
+            authenticated_count: 0,
+            admin_count: 0,
+            unknown_exposure_count: 0,
+            unguarded_entry_points: 0,
+            capability_check_count: 0,
+            nonce_check_count: 0,
+            auth_guard_count: 0,
+          },
+        },
+        findings: [],
+        truncation: {
+          truncated: false,
+          partial: false,
+          reasons: [],
+          limits: { max_files: 50, max_characters: 2000000, max_chunks: 20 },
+          files_received: 1,
+          files_reviewed: 1,
+          files_dropped: 0,
+          dropped_files: [],
+          dropped_files_omitted: 0,
+          partial_files: [],
+          partial_files_omitted: 0,
+          characters_received: 10,
+          characters_reviewed: 10,
+          characters_dropped: 0,
+          chunks_received: 1,
+          chunks_reviewed: 1,
+          chunks_dropped: 0,
+          received_counts_are_lower_bounds: false,
+          summary: "ok",
+        },
+        bank_context: {
+          bug_bank_available: true,
+          bug_bank_total: 1,
+          bug_bank_security_total: 1,
+          security_bank_available: true,
+          security_bank_total: 1,
+          injected_hint_ids: [],
+        },
+        rate_limit: { limit: 60, remaining: 59, reset_at: "2026-12-19T19:00:00Z" },
+        created_at: "2026-12-19T18:00:00Z",
+      }), { status: 200 });
+    },
+  });
+
+  await assert.rejects(
+    client.submitAudit({ repository: "wp/sample", files: [{ path: "../evil.php", content: "x" }] }),
+    /segments|traversal|relative/i,
+  );
+  await assert.rejects(
+    client.proveFinding({ jobId: "audit-0123456789abcdef01234567" }),
+    /exactly one/i,
+  );
+  await assert.rejects(
+    client.dedupeAdvisory({ ecosystem: "npm", package: "lodash", findingTitle: "Bug", cwe: "bad" }),
+    /CWE-/,
+  );
+  assert.equal(calls.length, 0);
+
+  const submitted = await client.submitAudit({
+    repository: "wp/sample",
+    ecosystem: "wordpress",
+    files: [{ path: "plugin.php", content: "<?php echo 1;" }],
+    wait: false,
+  });
+  assert.equal(submitted.job_id, "audit-0123456789abcdef01234567");
+  assert.equal(calls[0]?.auth, "Bearer vf_live_test");
+
+  const fetchedAudit = await client.getAudit("audit-0123456789abcdef01234567");
+  assert.equal(fetchedAudit.status, "completed");
+
+  const proved = await client.proveFinding({
+    jobId: "audit-0123456789abcdef01234567",
+    findingId: "audf-0123456789abcdef",
+  });
+  assert.equal(proved.verdict, "proven");
+
+  const deduped = await client.dedupeAdvisory({
+    ecosystem: "npm",
+    package: "lodash",
+    version: "4.17.15",
+    findingTitle: "Prototype pollution",
+    cwe: "CWE-1321",
+  });
+  assert.equal(deduped.likely_duplicate, true);
+  assert.equal(calls.length, 4);
+});
