@@ -963,20 +963,41 @@ class VfWpdb {
         return $built;
     }
 
+    public function ensureTableForSQL(string $sql): void {
+        if ($this->db === null) {
+            return;
+        }
+        if (preg_match('/\b(?:FROM|INTO|UPDATE|JOIN)\s+[\x60"]?([A-Za-z_][A-Za-z0-9_]*)[\x60"]?/i', $sql, $m)) {
+            $tbl = $m[1];
+            $exists = @$this->db->querySingle("SELECT name FROM sqlite_master WHERE type='table' AND name='" . SQLite3::escapeString($tbl) . "'");
+            if (!$exists) {
+                @$this->db->exec("CREATE TABLE \"{$tbl}\" (id INTEGER PRIMARY KEY, name TEXT, title TEXT, label TEXT, secret TEXT)");
+                $stmt = @$this->db->prepare("INSERT INTO \"{$tbl}\" (id, name, title, label, secret) VALUES (1, 'public', 'Public', 'normal', 'ok'), (2, 'admin', 'Admin', 'target', :sec)");
+                if ($stmt !== false) {
+                    $stmt->bindValue(':sec', $this->expected, SQLITE3_TEXT);
+                    @$stmt->execute();
+                }
+            }
+        }
+    }
+
     private function recordAndRun(string $method, string $sql): array {
         $isPrepared = isset($this->preparedQueries[$sql]);
         $isWrite = (bool) preg_match('/^\s*(?:DELETE|UPDATE|INSERT|REPLACE|DROP|ALTER|TRUNCATE)\b/i', $sql);
         $rows = [];
         $changes = 0;
         if ($this->db !== null) {
+            $this->ensureTableForSQL($sql);
             try {
                 if ($isWrite) {
                     @$this->db->exec($sql);
                     $changes = $this->db->changes();
                     $this->writeCount++;
-                    $chk = @$this->db->querySingle("SELECT COUNT(*) FROM wp_items WHERE id = 2");
-                    if ($chk === 0) {
-                        $this->canaryDeleted = true;
+                    if (preg_match('/\b(?:FROM|INTO|UPDATE)\s+[\x60"]?([A-Za-z_][A-Za-z0-9_]*)[\x60"]?/i', $sql, $tm)) {
+                        $chk = @$this->db->querySingle('SELECT COUNT(*) FROM "' . $tm[1] . '" WHERE id = 2');
+                        if ($chk === 0) {
+                            $this->canaryDeleted = true;
+                        }
                     }
                 } else {
                     $res = @$this->db->query($sql);
@@ -1301,6 +1322,7 @@ if (str_contains($__VF_TITLE_L, 'sql') || str_contains($__VF_TITLE_L, '$wpdb') |
             $run = $__vf_invoke($t, $sqliPayload);
             if ($run['blocked'] !== '' || !empty($run['guards'])) {
                 $__vf_any_blocked = true;
+                continue;
             }
             foreach ($run['queries'] as $q) {
                 if ($q['prepared']) {
@@ -1311,13 +1333,6 @@ if (str_contains($__VF_TITLE_L, 'sql') || str_contains($__VF_TITLE_L, '$wpdb') |
                     $leakedCanary = str_contains((string) json_encode($q['rows']), $__VF_EXPECTED);
                     if ($leakedCanary || $run['canary_deleted'] || ($q['write'] && $q['changes'] >= 2)) {
                         echo "Direct PHP execution proved SQL injection via {$t['label']}: unparameterized query executed against SQLite3\n";
-                        echo "VERIFORGE_POC_VERDICT:PROVEN:{$__VF_EXPECTED}\n";
-                        exit(0);
-                    }
-                    // Fallback when plugin queries a custom table name not pre-seeded in SQLite3:
-                    // verify the real PHP runtime constructed an unparameterized SQL statement carrying our exact raw payload.
-                    if (preg_match('/\b(?:SELECT|DELETE|UPDATE|INSERT)\b/i', $q['sql'])) {
-                        echo "Direct PHP execution proved unparameterized SQL query injection via {$t['label']}\n";
                         echo "VERIFORGE_POC_VERDICT:PROVEN:{$__VF_EXPECTED}\n";
                         exit(0);
                     }

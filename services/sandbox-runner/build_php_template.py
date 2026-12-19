@@ -72,7 +72,7 @@ def main(argv: list[str] | None = None) -> int:
         try:
             res = sbx.commands.run("php -v && php -r 'echo extension_loaded(\"sqlite3\") ? \"SQLITE3_OK\\n\" : \"SQLITE3_MISSING\\n\";'", timeout=10)
             print(f"Verify exit={res.exit_code}\n{res.stdout}", flush=True)
-            if res.exit_code != 0 or "PHP " not in (res.stdout or ""):
+            if res.exit_code != 0 or "PHP " not in (res.stdout or "") or "SQLITE3_OK" not in (res.stdout or ""):
                 print(f"Verify failed stderr: {res.stderr}", file=sys.stderr)
                 return 1
         finally:
