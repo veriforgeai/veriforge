@@ -285,6 +285,21 @@ describe('public-chrome navigation and SaaS footer data', () => {
     }
   })
 
+  it('frames the footer as PR review, codebase audit, and PoC proof', () => {
+    expect(publicChromeSource).toContain('Citation-verified PR review, full codebase audit, and sandbox-proven PoC findings')
+    expect(publicChromeSource).not.toContain('E2B coding sandbox')
+    expect(publicChromeSource).not.toContain('Coding Workspace')
+    const product = PUBLIC_FOOTER_COLUMNS.find((col) => col.heading === 'Product')
+    expect(product?.links.map((link) => link.label)).toEqual([
+      'PR Review',
+      'Codebase Audit',
+      'PoC Proof',
+      'Verify Code',
+      'Security Audit',
+      'Missed Findings',
+    ])
+  })
+
   it('does not render the stale open-access facts line in the footer', () => {
     expect(publicChromeSource).not.toContain('req/hr/IP')
     expect(publicChromeSource).not.toContain('vf-site-footer-meta')
@@ -304,7 +319,7 @@ describe('public-chrome navigation and SaaS footer data', () => {
     expect(hrefs).toContain('/review')
     expect(hrefs).toContain('/verify')
     expect(hrefs).toContain('/secure')
-    expect(hrefs).toContain('/workspace')
+    expect(hrefs).not.toContain('/workspace')
     expect(hrefs).toContain('/missed-findings')
     expect(hrefs).toContain('/docs')
     expect(hrefs).toContain('/docs#limitations')

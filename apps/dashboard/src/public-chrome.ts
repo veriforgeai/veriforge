@@ -57,9 +57,10 @@ export const PUBLIC_FOOTER_COLUMNS: readonly FooterColumn[] = [
     heading: 'Product',
     links: [
       { label: 'PR Review', href: '/review' },
+      { label: 'Codebase Audit', href: '/docs' },
+      { label: 'PoC Proof', href: '/docs' },
       { label: 'Verify Code', href: '/verify' },
       { label: 'Security Audit', href: '/secure' },
-      { label: 'Coding Workspace', href: '/workspace' },
       { label: 'Missed Findings', href: '/missed-findings' },
     ],
   },
@@ -509,7 +510,7 @@ export function createPublicFooter(options: PublicFooterOptions = {}): HTMLEleme
 
   const summary = el(
     'p',
-    'Citation-verified code review for public GitHub PRs and unified diffs, client-side OSV security audits, and an isolated E2B coding sandbox.',
+    'Citation-verified PR review, full codebase audit, and sandbox-proven PoC findings — plus client-side OSV security audits.',
     'vf-site-footer-summary',
   )
 
