@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-nil-slice-rejected-as-nil-object",
+  "bank": "production",
+  "language": "Go",
+  "class": "nil-slice-rejected-as-nil-object",
+  "category": "api-contract",
+  "trigger": "A generic nil-interface check rejects a nil byte slice alongside typed nil pointers",
+  "guard_missing": "Allow nil byte slices while rejecting typed nil object pointers",
+  "root_cause": "A generic `isNil` check rejects valid nil byte slices alongside typed nil object pointers.",
+  "example": "Passing var data []byte to a multipart helper fails isNil even though it is valid.",
+  "fix_example": "Allow nil byte slices while rejecting typed nil object pointers.",
+  "trap": "Nil byte slices are intentionally disallowed by the API contract.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "microsoft/kiota-abstractions-go",
+    "pr_number": 311,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/microsoft/kiota-abstractions-go/pull/311#discussion_r4480034488 at multipart_body.go:59.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unknown-magic-bytes-silently-default-mime",
+  "bank": "production",
+  "language": "Python",
+  "class": "unknown-magic-bytes-silently-default-mime",
+  "category": "api-contract",
+  "trigger": "MIME sniffing receives unrecognized bytes and falls back to default MIME type.",
+  "guard_missing": "Raise error when byte signature fails to match supported formats.",
+  "root_cause": "_as_image_url defaults media_type to image/png before sniffing, mislabeling unknown bytes.",
+  "example": "Defaulting media_type to image/png before checking headers accepts unknown bytes.",
+  "fix_example": "Match PNG, JPEG, GIF, WEBP magic bytes explicitly and raise ValueError otherwise.",
+  "trap": "Not a bug when PNG header is verified or fallback is documented.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "SuffolkLITLab/docassemble-ALToolbox",
+    "pr_number": 366,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/SuffolkLITLab/docassemble-ALToolbox/pull/366#discussion_r4054768790 at docassemble/ALToolbox/llms.py:481.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

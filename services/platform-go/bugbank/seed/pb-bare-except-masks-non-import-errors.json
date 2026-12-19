@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-bare-except-masks-non-import-errors",
+  "bank": "production",
+  "language": "Python",
+  "class": "bare-except-masks-non-import-errors",
+  "category": "error-handling",
+  "trigger": "Bare except: around imports catches non-import runtime errors and silently falls back.",
+  "guard_missing": "Catch ImportError or ModuleNotFoundError instead of a bare except: clause.",
+  "root_cause": "Bare except around imports catches non-import runtime errors and silently falls back.",
+  "example": "Fallback import uses except: instead of except ImportError:, hiding syntax or runtime errors.",
+  "fix_example": "Narrow the except clause to ImportError or ModuleNotFoundError instead of bare except.",
+  "trap": "Not a bug when fallback intentionally handles any optional module initialization failure.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "key4hep/key4hep-spack",
+    "pr_number": 880,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (unknown); verbatim comment not stored. Source: https://github.com/key4hep/key4hep-spack/pull/880#discussion_r3538711059 at packages/key4hep-stack/common.py:27.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

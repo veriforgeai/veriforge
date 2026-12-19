@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-process-started-before-job-assignment",
+  "bank": "production",
+  "language": "Go",
+  "class": "process-started-before-job-assignment",
+  "category": "resource-lifecycle",
+  "trigger": "A Windows process is started before being assigned to a Job Object.",
+  "guard_missing": "Create the process suspended or use PROC_THREAD_ATTRIBUTE_JOB_LIST during creation.",
+  "root_cause": "Starting the process before Job Object assignment lets child processes spawn and escape termination.",
+  "example": "Spawning cmd.exe before Job Object assignment lets early child processes escape termination.",
+  "fix_example": "Create the process suspended, assign it to the Job Object, and resume it.",
+  "trap": "Not a bug if created suspended and resumed only after assignment.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ActionsCommunity/multirunner",
+    "pr_number": 45,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by GerardSmit (MIT); verbatim comment not stored. Source: https://github.com/ActionsCommunity/multirunner/pull/45#discussion_r4328524078 at internal/hostrunner/process_windows.go:49.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

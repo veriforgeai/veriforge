@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-odd-length-hex-pair-slice-panics",
+  "bank": "production",
+  "language": "Rust",
+  "class": "odd-length-hex-pair-slice-panics",
+  "category": "error-handling",
+  "trigger": "Hex decoder steps by two and slices two-byte pairs without checking even length.",
+  "guard_missing": "Validate that the input string has even length before slicing pairs.",
+  "root_cause": "Iterating with step_by(2) and slicing pairs without checking even length panics on odd-length strings.",
+  "example": "An odd-length hex string causes an out-of-bounds slice panic on the final iteration.",
+  "fix_example": "if hash.len() % 2 != 0 { return Err(...); } before slicing two-byte hex pairs.",
+  "trap": "Input string length is validated as even and hex-only before slicing.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "deavid/unhaunter",
+    "pr_number": 198,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/deavid/unhaunter/pull/198#discussion_r3182689955 at crates/unreplicon-transport/src/systems/connection.rs:469. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/deavid/unhaunter/pull/198#discussion_r3182689807 at crates/unreplicon-transport/src/systems/connection.rs:195.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

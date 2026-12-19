@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-flate2-read-encoder-writes-uncompressed",
+  "bank": "production",
+  "language": "Rust",
+  "class": "flate2-read-encoder-writes-uncompressed",
+  "category": "api-contract",
+  "trigger": "Writer wraps output stream in flate2::read::GzEncoder instead of flate2::write::GzEncoder",
+  "guard_missing": "Using flate2::write::GzEncoder for compression on Write sinks",
+  "root_cause": "Using flate2::read::GzEncoder on a Write sink forwards data uncompressed instead of compressing it.",
+  "example": "Importing flate2::read::GzEncoder and writing bytes through it produces an uncompressed file with a .gz extension.",
+  "fix_example": "Import and wrap the output sink with flate2::write::GzEncoder instead of flate2::read::GzEncoder.",
+  "trap": "Not a bug when flate2::read::GzEncoder is consumed via std::io::Read rather than Write.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Lukas-Heiligenbrunner/AURCache",
+    "pr_number": 360,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by gyscos (MIT); verbatim comment not stored. Source: https://github.com/Lukas-Heiligenbrunner/AURCache/pull/360#discussion_r3349327791 at backend/pacman-repo-utils/src/repo_init.rs:3.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

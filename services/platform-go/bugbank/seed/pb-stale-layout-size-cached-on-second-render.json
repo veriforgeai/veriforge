@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stale-layout-size-cached-on-second-render",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "stale-layout-size-cached-on-second-render",
+  "category": "ui-state",
+  "trigger": "A second render occurs after a key change before the async measurement updates",
+  "guard_missing": "No check keeps the new key pending until the measurement changes from its prior value",
+  "root_cause": "A second render before native measurement updates sees sizeChanged false and caches the stale height.",
+  "example": "A React hook caches a stale header height under a new window key on the second render",
+  "fix_example": "Keep the new window key pending until the measured height changes from its prior value.",
+  "trap": "Not a bug if the measurement updates synchronously before any second render can occur.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "wyne/scorepad-react-native",
+    "pr_number": 794,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by wyne (GPL-3.0); verbatim comment not stored. Source: https://github.com/wyne/scorepad-react-native/pull/794#discussion_r4434355907 at src/screens/GameScreen.tsx:122.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

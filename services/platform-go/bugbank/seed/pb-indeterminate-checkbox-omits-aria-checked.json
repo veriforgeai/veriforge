@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-indeterminate-checkbox-omits-aria-checked",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "indeterminate-checkbox-omits-aria-checked",
+  "category": "ui-state",
+  "trigger": "Setting a checkbox to indeterminate visually without updating its accessibility state",
+  "guard_missing": "No aria-checked mixed attribute is set when indeterminate is true",
+  "root_cause": "Setting `indeterminate` visually on a custom checkbox does not expose `aria-checked=\"mixed\"` to the accessibility tree.",
+  "example": "A custom checkbox sets input.indeterminate = true but omits aria-checked=\"mixed\"",
+  "fix_example": "Set `aria-checked={indeterminate ? 'mixed' : checked}` on the checkbox element.",
+  "trap": "Native checkboxes whose DOM indeterminate property is already exposed by the browser.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pathscale/ui",
+    "pr_number": 143,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by martinezdiego (MIT); verbatim comment not stored. Source: https://github.com/pathscale/ui/pull/143#discussion_r2127020629 at src/components/checkbox/Checkbox.tsx:25.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-scanner-error-retains-partial-last-token",
+  "bank": "production",
+  "language": "Go",
+  "class": "scanner-error-retains-partial-last-token",
+  "category": "error-handling",
+  "trigger": "Line scanner hits I/O error mid-line and caller still uses the partial last token",
+  "guard_missing": "Discard the last token or entire result when scanner returns a non-nil error",
+  "root_cause": "Line scanner yields half-read last token before returning I/O error, causing caller to emit truncated field.",
+  "example": "Scanner reads half a version line before I/O error and caller emits truncated version string",
+  "fix_example": "Discard the last token or entire parsed struct whenever scanner error is non-nil.",
+  "trap": "Partial line results are explicitly acceptable as best-effort and clearly marked incomplete.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "think-ahead-technologies/kunnus-scanner",
+    "pr_number": 94,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by rlang-ta (Apache-2.0); verbatim comment not stored. Source: https://github.com/think-ahead-technologies/kunnus-scanner/pull/94#discussion_r4876112099 at internal/arduino/arduino.go:151.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

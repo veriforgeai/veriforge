@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-gather-precreated-task-not-cancelled",
+  "bank": "production",
+  "language": "Python",
+  "class": "gather-precreated-task-not-cancelled",
+  "category": "concurrency",
+  "trigger": "Passing pre-created Tasks to asyncio.gather without return_exceptions=True when another task raises.",
+  "guard_missing": "Pass coroutines directly to gather or cancel tasks in exception handler.",
+  "root_cause": "asyncio.gather does not cancel pre-created Task objects when another task fails without return_exceptions.",
+  "example": "t1 = create_task(job()); gather(t1, failing_coro()) leaves t1 running uncancelled.",
+  "fix_example": "Pass coroutines directly to asyncio.gather() or cancel pre-created tasks in an except block.",
+  "trap": "return_exceptions=True is set, or coroutines are passed directly so gather cancels them.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "runebook.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (runebook.dev); verbatim page text not stored. Source: https://runebook.dev/en/docs/python/library/asyncio-task/asyncio.gather.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-filepath-base-allows-root-slash",
+  "bank": "production",
+  "language": "Go",
+  "class": "filepath-base-allows-root-slash",
+  "category": "security",
+  "trigger": "Path validation rejects nested paths using name != filepath.Base(name) before joining base directory.",
+  "guard_missing": "Explicitly reject \"/\" and \".\" before joining path with target directory.",
+  "root_cause": "filepath.Base(\"/\") returns \"/\", bypassing name != filepath.Base(name) and joining to base directory.",
+  "example": "filepath.Base(\"/\") returns \"/\", letting \"/\" pass name != filepath.Base(name) and delete base directory.",
+  "fix_example": "if !filepath.IsLocal(name) || strings.ContainsRune(name, '/') || strings.HasPrefix(name, \".\") { continue }",
+  "trap": "Not a bug if root slash is explicitly rejected before filepath.Join.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ctrliq/stratum",
+    "pr_number": 473,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jsco2t (Apache-2.0); verbatim comment not stored. Source: https://github.com/ctrliq/stratum/pull/473#discussion_r4922478229 at internal/upgrade/stackrecord.go:124.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

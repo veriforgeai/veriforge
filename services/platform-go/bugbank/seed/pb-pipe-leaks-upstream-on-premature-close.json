@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-pipe-leaks-upstream-on-premature-close",
+  "bank": "production",
+  "language": "Go",
+  "class": "pipe-leaks-upstream-on-premature-close",
+  "category": "resource-lifecycle",
+  "trigger": "Legacy stream pipe only tears down on finish, leaking upstream on premature close.",
+  "guard_missing": "Use stream pipeline or destroy upstream streams when destination emits premature close.",
+  "root_cause": "Legacy stream.pipe() only tears down on finish, leaking upstream resources on early destination close.",
+  "example": "Piping database cursor to HTTP response keeps querying after client disconnects.",
+  "fix_example": "Use stream.pipeline(source, transform, dest) so premature destination close destroys upstream streams.",
+  "trap": "Using pipeline() or explicitly destroying upstream streams when destination emits close.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "blog.master.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (blog.master.dev); verbatim page text not stored. Source: https://blog.master.dev/the-production-playbook-for-node-js-stream-leaks/.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

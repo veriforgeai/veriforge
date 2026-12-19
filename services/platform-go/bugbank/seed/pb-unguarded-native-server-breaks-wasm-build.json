@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unguarded-native-server-breaks-wasm-build",
+  "bank": "production",
+  "language": "Rust",
+  "class": "unguarded-native-server-breaks-wasm-build",
+  "category": "api-contract",
+  "trigger": "Multi-threaded runtime or native server transport code compiles unconditionally on wasm32 targets.",
+  "guard_missing": "Gate native server setup behind cfg(not(target_arch = \"wasm32\")) with a wasm fallback.",
+  "root_cause": "Unconditionally compiling native multi-thread runtime and server sockets breaks wasm32 target builds.",
+  "example": "Calling tokio multi-thread builder in shared startup code fails wasm32 compilation.",
+  "fix_example": "Gate host server setup with #[cfg(not(target_arch = \"wasm32\"))] and provide a wasm stub.",
+  "trap": "Target-specific code is already gated behind cfg(not(target_arch = \"wasm32\")).",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "deavid/unhaunter",
+    "pr_number": 198,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/deavid/unhaunter/pull/198#discussion_r3182689941 at crates/unreplicon-transport/src/systems/connection.rs:339.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

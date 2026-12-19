@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-template-interpolates-optional-id-without-guard",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "template-interpolates-optional-id-without-guard",
+  "category": "ui-state",
+  "trigger": "A URL template interpolates an optional ID field without checking if it is defined",
+  "guard_missing": "Guard against missing ID before rendering the link",
+  "root_cause": "Template string interpolates optional seriesId without a guard, producing a broken undefined URL.",
+  "example": "Rendering /produkt/${product.seriesId} when seriesId is undefined produces a broken /produkt/undefined link.",
+  "fix_example": "if (!product.seriesId) return null; return <Link href={`/produkt/${product.seriesId}`}>...</Link>;",
+  "trap": "The ID field is guaranteed non-null by upstream data validation.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "navikt/hm-finnhjelpemiddel",
+    "pr_number": 944,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (unknown); verbatim comment not stored. Source: https://github.com/navikt/hm-finnhjelpemiddel/pull/944#discussion_r3903303315 at src/app/deler/PartsTable.tsx:34.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

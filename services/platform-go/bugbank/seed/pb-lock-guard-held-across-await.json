@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-lock-guard-held-across-await",
+  "bank": "production",
+  "language": "Rust",
+  "class": "lock-guard-held-across-await",
+  "category": "concurrency",
+  "trigger": "Async task acquires a synchronous mutex guard and holds it across an await point.",
+  "guard_missing": "Drop the synchronous lock guard before awaiting or use an async-aware mutex.",
+  "root_cause": "Holding a synchronous mutex guard across an await blocks executor threads and risks deadlock.",
+  "example": "Async function locks std::sync::Mutex, awaits network I/O, and deadlocks when another task contends.",
+  "fix_example": "Scope the synchronous lock guard in a block before awaiting, or use an async mutex.",
+  "trap": "Lock guard is scoped inside a block and dropped before the await.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "docs.rs",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (docs.rs); verbatim page text not stored. Source: https://docs.rs/cargo-perf/0.5.5/x86_64-pc-windows-msvc/src/cargo_perf/rules/lock_across_await.rs.html. Merged near-duplicate pattern: Generalized pattern from public documentation case study (rust-lang.github.io); verbatim page text not stored. Source: https://rust-lang.github.io/async-book/part-guide/sync.html. Merged near-duplicate pattern: Generalized pattern from public documentation case study (rusthacks.dev); verbatim page text not stored. Source: https://rusthacks.dev/library/mutex-guard-across-await. Merged near-duplicate pattern: Generalized pattern from public documentation case study (detectors.xygeni.io); verbatim page text not stored. Source: https://detectors.xygeni.io/xydocs/quality/detectors/rust/rust.correctness.await_holding_lock.html. Merged near-duplicate pattern: Generalized pattern from public documentation case study (users.rust-lang.org); verbatim page text not stored. Source: https://users.rust-lang.org/t/what-makes-async-mutex-more-expensive-than-sync-mutex/100806. Merged near-duplicate pattern: Generalized pattern from public documentation case study (users.rust-lang.org); verbatim page text not stored. Source: https://users.rust-lang.org/t/potential-deadlock-when-using-sync-lock-in-async-code/121541.md.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "rust"
+    ]
+  }
+}

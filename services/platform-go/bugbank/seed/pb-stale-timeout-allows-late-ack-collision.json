@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stale-timeout-allows-late-ack-collision",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "stale-timeout-allows-late-ack-collision",
+  "category": "concurrency",
+  "trigger": "Timed-out request is replaced, then its late ack clears the new request.",
+  "guard_missing": "Matching acks against active request identifier or timestamp before clearing state.",
+  "root_cause": "Replacing a timed-out request lets its late ack clear the newer request state.",
+  "example": "A 5s stale timeout lets request B start, then A's late ack clears B.",
+  "fix_example": "Match acks against the active request identifier or timestamp before clearing in-flight state.",
+  "trap": "Single-flight transport guarantees ordered delivery or cancels prior requests with unique IDs.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "MasteredSoftware/Astriarch",
+    "pr_number": 92,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by mpalmerlee (unknown); verbatim comment not stored. Source: https://github.com/MasteredSoftware/Astriarch/pull/92#discussion_r4817397556 at apps/astriarch-frontend/src/lib/services/timeAdvanceRequests.ts:59.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

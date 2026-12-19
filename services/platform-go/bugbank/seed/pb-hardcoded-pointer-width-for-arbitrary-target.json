@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-hardcoded-pointer-width-for-arbitrary-target",
+  "bank": "production",
+  "language": "Rust",
+  "class": "hardcoded-pointer-width-for-arbitrary-target",
+  "category": "api-contract",
+  "trigger": "Frontend accepts arbitrary target triples while hardcoding pointer-sized integers to 32-bit types.",
+  "guard_missing": "Derive pointer integer widths from the target triple or reject unsupported targets.",
+  "root_cause": "Frontend hardcodes pointer-sized integers to 32-bit for arbitrary targets, truncating 64-bit constants.",
+  "example": "Compiling a 64-bit target constant into a 32-bit type silently truncates it.",
+  "fix_example": "Derive pointer integer widths from the target triple or reject unsupported targets.",
+  "trap": "Configuration rejects any target triple whose pointer width differs from 32 bits.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "0xMiden/compiler",
+    "pr_number": 1365,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by bitwalker (MIT); verbatim comment not stored. Source: https://github.com/0xMiden/compiler/pull/1365#discussion_r4278779034 at frontend/rust-mir/src/extract/types.rs:24.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

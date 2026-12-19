@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unsampled-zero-metric-passes-threshold-gate",
+  "bank": "production",
+  "language": "Python",
+  "class": "unsampled-zero-metric-passes-threshold-gate",
+  "category": "error-handling",
+  "trigger": "Child process exits before first /proc sample, leaving peak metric at zero",
+  "guard_missing": "Check that at least one sample was collected before comparing peak against bound",
+  "root_cause": "Fast child processes exit before /proc sampling, leaving peak == 0, which silently passes 0 > bound.",
+  "example": "Memory gate polls /proc/<pid>/status and checks peak > limit; fast process exits unsampled so 0 > limit passes",
+  "fix_example": "Check that at least one sample was collected and report an unsampled status when peak == 0.",
+  "trap": "Not a bug if zero samples are explicitly reported as unsampled or skipped.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "vow-lang/vow",
+    "pr_number": 1493,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by pmatos (MIT); verbatim comment not stored. Source: https://github.com/vow-lang/vow/pull/1493#discussion_r4177044825 at scripts/check_memory_bounds.py:77.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-numpy-int-mask-interpreted-as-indices",
+  "bank": "production",
+  "language": "Python",
+  "class": "numpy-int-mask-interpreted-as-indices",
+  "category": "api-contract",
+  "trigger": "An uncoerced integer array is passed as a boolean mask to NumPy array indexing.",
+  "guard_missing": "Coerce the mask to boolean dtype with np.asarray(..., dtype=bool) before indexing.",
+  "root_cause": "Passing an uncoerced integer array to NumPy indexing triggers positional fancy indexing instead of boolean masking.",
+  "example": "Passing an array of 0s and 1s indexes positions 0 and 1 instead of filtering elements.",
+  "fix_example": "Coerce the mask with `np.asarray(mask, dtype=bool)` before summing or indexing.",
+  "trap": "The array is explicitly validated as bool dtype or intended for integer fancy indexing.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "legend-exp/pygama",
+    "pr_number": 697,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (GPL-3.0); verbatim comment not stored. Source: https://github.com/legend-exp/pygama/pull/697#discussion_r3513686831 at src/pygama/pargen/survival_fractions.py:801.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unbuffered-result-channel-leaks-goroutine-on-timeout",
+  "bank": "production",
+  "language": "Go",
+  "class": "unbuffered-result-channel-leaks-goroutine-on-timeout",
+  "category": "resource-lifecycle",
+  "trigger": "Spawned goroutine sends to an unbuffered channel that parent abandons on select timeout.",
+  "guard_missing": "Buffer the result channel with capacity one so the sender can complete.",
+  "root_cause": "A spawned goroutine blocks forever sending to an unbuffered channel after the receiver times out.",
+  "example": "ch := make(chan int); go func() { ch <- work() }(); select { case <-ch: case <-time.After(t): }",
+  "fix_example": "ch := make(chan int, 1); go func() { ch <- work() }()",
+  "trap": "Not a bug if the channel is buffered or the goroutine checks context cancellation.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "dev.to",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (dev.to); verbatim page text not stored. Source: https://dev.to/gabrielanhaia/select-with-timeouts-3-channel-patterns-that-prevent-goroutine-leaks-ek5.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

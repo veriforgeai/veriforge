@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unserialized-rollback-deletes-concurrent-creation",
+  "bank": "production",
+  "language": "Go",
+  "class": "unserialized-rollback-deletes-concurrent-creation",
+  "category": "concurrency",
+  "trigger": "Save failure rolls back an unserialized upsert by deleting a key observed as missing.",
+  "guard_missing": "Serialize the check-upsert-save-rollback transaction or verify ownership before deleting.",
+  "root_cause": "Unserialized upsert rollback deletes a resource created concurrently by another request that succeeded.",
+  "example": "Two requests see a missing key; one saves it, the other fails and deletes it.",
+  "fix_example": "Serialize check-upsert-rollback transactions or use ownership/CAS checks before deleting on rollback.",
+  "trap": "Upsert and rollback are serialized per key or guarded by ownership tokens.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "davidnewhall/motifini",
+    "pr_number": 20,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/davidnewhall/motifini/pull/20#discussion_r3745241834 at pkg/webserver/webhandler_events.go:211.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

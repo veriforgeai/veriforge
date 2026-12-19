@@ -175,9 +175,9 @@
       ]
     },
     "production_bug_bank": {
-      "indexed_entries": 8463,
-      "embedded_seed": 8463,
-      "promoted_public_pr_review": 8402,
+      "indexed_entries": 8758,
+      "embedded_seed": 8758,
+      "promoted_public_pr_review": 8697,
       "adjudicated_pr92_misses": 0,
       "max_hints_injected_per_review": 5
     }

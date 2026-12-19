@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-conventional-commit-parser-misses-breaking-bang",
+  "bank": "production",
+  "language": "Go",
+  "class": "conventional-commit-parser-misses-breaking-bang",
+  "category": "api-contract",
+  "trigger": "A Conventional Commit uses a breaking-change bang without a scope",
+  "guard_missing": "Parser does not strip trailing bang before looking up commit type",
+  "root_cause": "Conventional commit parser strips scope but not trailing breaking-change bang, failing map lookup.",
+  "example": "A commit prefixed with feat!: fails label lookup because key is feat",
+  "fix_example": "commitType = strings.TrimSuffix(commitType, \"!\")",
+  "trap": "Commit parser explicitly strips bang or uses a regex handling it.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "elhub/gh-dxp",
+    "pr_number": 318,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/elhub/gh-dxp/pull/318#discussion_r3796283389 at pkg/pr/pr.go:49.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

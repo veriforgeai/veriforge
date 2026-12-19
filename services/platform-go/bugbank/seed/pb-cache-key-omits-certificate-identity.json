@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cache-key-omits-certificate-identity",
+  "bank": "production",
+  "language": "Rust",
+  "class": "cache-key-omits-certificate-identity",
+  "category": "data-integrity",
+  "trigger": "Process-global cache key omits per-identity certificate field, causing cross-identity collisions.",
+  "guard_missing": "Include certificate identity in cache key or skip caching when certificate varies.",
+  "root_cause": "Global collateral cache key omits PCK certificate identity, causing cross-identity collisions across quotes.",
+  "example": "Global collateral cache keys on provider and platform, colliding across distinct leaf certificates.",
+  "fix_example": "Include the PCK certificate identity in CacheKey or skip caching when it varies.",
+  "trap": "Not a bug when cached entries are strictly identical across all certificates.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "concrete-security/atlas",
+    "pr_number": 47,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jfrery (unknown); verbatim comment not stored. Source: https://github.com/concrete-security/atlas/pull/47#discussion_r3861002088 at core/src/dstack/verifier.rs:52.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

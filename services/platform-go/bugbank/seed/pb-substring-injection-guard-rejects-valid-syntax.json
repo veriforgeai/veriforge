@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-substring-injection-guard-rejects-valid-syntax",
+  "bank": "production",
+  "language": "Rust",
+  "class": "substring-injection-guard-rejects-valid-syntax",
+  "category": "api-contract",
+  "trigger": "Validating free-form source input by rejecting closing delimiter substring.",
+  "guard_missing": "Escaping or isolating embedded code instead of substring rejection.",
+  "root_cause": "Rejecting delimiter substring blocks valid syntax containing those characters instead of isolating embedded code.",
+  "example": "Rejecting user code containing closing brace and parenthesis breaks legitimate closures inside macro invocations.",
+  "fix_example": "Write user code to a separate file and include it, or use non-colliding raw-string delimiter.",
+  "trap": "When forbidden character sequence cannot legally appear in any valid input.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "DominicBurkart/marigold",
+    "pr_number": 96,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by DominicBurkart (Apache-2.0); verbatim comment not stored. Source: https://github.com/DominicBurkart/marigold/pull/96#discussion_r3175101216 at marigold/src/main.rs:91.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

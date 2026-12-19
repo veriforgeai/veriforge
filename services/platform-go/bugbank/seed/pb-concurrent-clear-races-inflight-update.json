@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-concurrent-clear-races-inflight-update",
+  "bank": "production",
+  "language": "Go",
+  "class": "concurrent-clear-races-inflight-update",
+  "category": "concurrency",
+  "trigger": "Public clear/delete method mutates per-key state concurrently with an inflight background update.",
+  "guard_missing": "Per-key synchronization or generation check preventing stale clear from removing newer state.",
+  "root_cause": "Public delete method mutates per-key state concurrently with inflight sync, erasing newly recorded heads.",
+  "example": "A concurrent delete landing after an inflight sync finishes erases the newly recorded head.",
+  "fix_example": "Synchronize per-key clear with inflight updates or check generation before deleting.",
+  "trap": "Not a bug if callers are serialized or the clear is synchronized with updates.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ipni/go-libipni",
+    "pr_number": 337,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by TakGN (NOASSERTION); verbatim comment not stored. Source: https://github.com/ipni/go-libipni/pull/337#discussion_r4553150359 at dagsync/subscriber.go:339.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-inflight-handle-dereferenced-before-assignment",
+  "bank": "production",
+  "language": "Python",
+  "class": "inflight-handle-dereferenced-before-assignment",
+  "category": "concurrency",
+  "trigger": "Cancellation runs while an async request is inflight before its handle is assigned",
+  "guard_missing": "No nil check on the handle before invoking its cancel method",
+  "root_cause": "Cancellation runs while navigation goal is pending and calls cancel_goal_async on an unassigned None handle.",
+  "example": "Cancelling an active navigation before the server accepts the goal calls cancel on None",
+  "fix_example": "Guard for None before cancelling and cancel the accepted handle in the response callback if canceling.",
+  "trap": "Not a bug when the handle is initialized synchronously before the active flag is set.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "inorbit-ai/ros_amr_interop",
+    "pr_number": 75,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by leandropineda (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/inorbit-ai/ros_amr_interop/pull/75#discussion_r3467172363 at vda5050_connector/vda5050_connector_py/vda5050_controller.py:1423.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

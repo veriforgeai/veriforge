@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-fallback-suppression-omits-sibling-collection",
+  "bank": "production",
+  "language": "Rust",
+  "class": "fallback-suppression-omits-sibling-collection",
+  "category": "data-integrity",
+  "trigger": "A fallback emitter checks a suppression set built from only one authoritative collection",
+  "guard_missing": "No union with the sibling collection when building the suppression set",
+  "root_cause": "Fallback suppression sets inspect only scheduled_vars, omitting formal parameters stored in dwarf_locals.",
+  "example": "DWARF formal parameters live in a separate list, so fallback bindings overwrite parameter locations",
+  "fix_example": "Populate suppression name and slot sets from both scheduled_vars and dwarf_locals.",
+  "trap": "Not a bug if the sibling collection is always empty or already merged.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "0xMiden/compiler",
+    "pr_number": 1479,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by bitwalker (MIT); verbatim comment not stored. Source: https://github.com/0xMiden/compiler/pull/1479#discussion_r4404510138 at frontend/wasm/src/module/debug_info.rs:269.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

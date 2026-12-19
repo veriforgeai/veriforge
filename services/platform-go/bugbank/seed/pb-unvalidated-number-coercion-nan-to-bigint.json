@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unvalidated-number-coercion-nan-to-bigint",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "unvalidated-number-coercion-nan-to-bigint",
+  "category": "api-contract",
+  "trigger": "Converting undefined or non-numeric query parameter with Number() yields NaN passed to BigInt().",
+  "guard_missing": "Validate that parsed number is a finite integer before passing to BigInt().",
+  "root_cause": "Passing absent query parameter to Number() produces NaN, throwing RangeError in BigInt().",
+  "example": "Missing perPage becomes Number(undefined) = NaN, throwing RangeError in BigInt().",
+  "fix_example": "Validate parsed number is a finite integer before converting to BigInt, else use default.",
+  "trap": "Parameter is guaranteed to be a validated integer before Number() conversion.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cauchye/telescope",
+    "pr_number": 258,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by YasunoriMATSUOKA (unknown); verbatim comment not stored. Source: https://github.com/cauchye/telescope/pull/258#discussion_r785855337 at projects/main/src/app/pages/blocks/blocks.component.ts:60.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

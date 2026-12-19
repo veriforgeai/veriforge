@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-sql-waiting-lock-filter-omits-convert",
+  "bank": "production",
+  "language": "Python",
+  "class": "sql-waiting-lock-filter-omits-convert",
+  "category": "api-contract",
+  "trigger": "A SQL Server lock query filters for waiting locks using only request_status = WAIT.",
+  "guard_missing": "Include CONVERT status alongside WAIT when querying for blocked or waiting lock requests.",
+  "root_cause": "Waiting-lock query filters only for request_status = 'WAIT', omitting 'CONVERT' lock-upgrade requests.",
+  "example": "A session holding a shared lock and waiting to upgrade to exclusive has status CONVERT and is omitted.",
+  "fix_example": "Filter for request_status IN ('WAIT', 'CONVERT') to include sessions waiting on lock upgrades.",
+  "trap": "Not a bug when the query intentionally excludes lock-upgrade requests.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "sdebruyn/fabric-dw-mcp-cli",
+    "pr_number": 1003,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sdebruyn (MIT); verbatim comment not stored. Source: https://github.com/sdebruyn/fabric-dw-mcp-cli/pull/1003#discussion_r3601248580 at src/fabric_dw/services/queries.py:208.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

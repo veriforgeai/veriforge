@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-evalsymlinks-resolves-proc-root-to-host",
+  "bank": "production",
+  "language": "Go",
+  "class": "evalsymlinks-resolves-proc-root-to-host",
+  "category": "security",
+  "trigger": "Path canonicalization calls EvalSymlinks on Linux procfs magic link like /proc/<pid>/root.",
+  "guard_missing": "Use os.SameFile comparing EvalSymlinks output against original path before replacing it.",
+  "root_cause": "filepath.EvalSymlinks resolves /proc/<pid>/root to \"/\", redirecting container scans to host filesystem.",
+  "example": "filepath.EvalSymlinks(\"/proc/4242/root\") returns \"/\", redirecting container filesystem scan to host root.",
+  "fix_example": "Use EvalSymlinks output only when os.SameFile confirms it matches original path.",
+  "trap": "Not a bug when input path is guaranteed to be a regular directory.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "think-ahead-technologies/kunnus-scanner",
+    "pr_number": 178,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by rlang-ta (Apache-2.0); verbatim comment not stored. Source: https://github.com/think-ahead-technologies/kunnus-scanner/pull/178#discussion_r4914979095 at internal/safeio/rootfs.go:53.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

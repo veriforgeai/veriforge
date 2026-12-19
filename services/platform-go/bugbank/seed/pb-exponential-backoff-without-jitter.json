@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-exponential-backoff-without-jitter",
+  "bank": "production",
+  "language": "Go",
+  "class": "exponential-backoff-without-jitter",
+  "category": "concurrency",
+  "trigger": "Multiple clients use deterministic exponential backoff without jitter after shared downstream failure.",
+  "guard_missing": "Add random full or decorrelated jitter to desynchronize client retry timestamps.",
+  "root_cause": "Deterministic exponential backoff synchronizes client retries after shared outage, causing thundering-herd spikes.",
+  "example": "delay := min(capMs, baseMs * (1 << attempt)) causes failed clients to retry in lockstep.",
+  "fix_example": "Add random full or decorrelated jitter to backoff delays before sleeping.",
+  "trap": "Single-client background job or serialized queue where concurrent synchronization cannot occur.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "matthewpalma.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (matthewpalma.dev); verbatim page text not stored. Source: https://matthewpalma.dev/blog/exponential-backoff-retry-storms-jitter-retry-budgets.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

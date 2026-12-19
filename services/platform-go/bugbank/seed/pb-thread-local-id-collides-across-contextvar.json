@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-thread-local-id-collides-across-contextvar",
+  "bank": "production",
+  "language": "Python",
+  "class": "thread-local-id-collides-across-contextvar",
+  "category": "concurrency",
+  "trigger": "ContextVar stores a thread-local counter ID and is checked on another thread.",
+  "guard_missing": "Session tokens globally unique across threads using thread IDs or UUIDs.",
+  "root_cause": "Storing thread-local counter in ContextVar causes false-positive session matches on other threads.",
+  "example": "Thread A copies ContextVar with session 1 to Thread B, matching session 1.",
+  "fix_example": "Use globally unique session tokens like thread ID plus counter or UUIDs.",
+  "trap": "Session IDs use a process-wide atomic counter or never cross threads.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kristjanvalur/py-asynkit",
+    "pr_number": 58,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by kristjanvalur (MIT); verbatim comment not stored. Source: https://github.com/kristjanvalur/py-asynkit/pull/58#discussion_r3506427374 at src/asynkit/coroutine.py:228.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

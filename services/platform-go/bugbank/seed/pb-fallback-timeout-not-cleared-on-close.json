@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-fallback-timeout-not-cleared-on-close",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "fallback-timeout-not-cleared-on-close",
+  "category": "resource-lifecycle",
+  "trigger": "Async close helper schedules a fallback setTimeout that is never cleared when close succeeds",
+  "guard_missing": "Clearing or unreffing the fallback timer handle inside the close callback",
+  "root_cause": "onClose resolves without clearing the 5s fallback setTimeout, leaving a pending timer handle active.",
+  "example": "Promise.race or close listener resolves early while an uncancelled setTimeout keeps the event loop alive",
+  "fix_example": "const t = setTimeout(...); const onClose = () => { clearTimeout(t); resolve(); };",
+  "trap": "Timer is unreffed or only used in a long-lived daemon process that never exits",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "RuixeWolf/modbus-simulator",
+    "pr_number": 6,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/RuixeWolf/modbus-simulator/pull/6#discussion_r3265247605 at src/lib/modbus/tcp-server.ts:192.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

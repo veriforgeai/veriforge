@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unbounded-fallback-merge-bypasses-budget",
+  "bank": "production",
+  "language": "Go",
+  "class": "unbounded-fallback-merge-bypasses-budget",
+  "category": "api-contract",
+  "trigger": "Fallback merge loop to cap group count bypasses size or token budget check",
+  "guard_missing": "Enforce budget check or split oversized units before fallback merging",
+  "root_cause": "Unbounded fallback merging skips token-budget checks, creating oversized units that fail execution.",
+  "example": "for count > limit { merge(a, b, false) } // false skips fits(ids)",
+  "fix_example": "Enforce fits(ids) during fallback merges or split oversized fragments before grouping.",
+  "trap": "When downstream consumers have no size or token limit on merged groups.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "compforge/case-code-review",
+    "pr_number": 249,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by qiankunli (Apache-2.0); verbatim comment not stored. Source: https://github.com/compforge/case-code-review/pull/249#discussion_r4183669693 at internal/runner/formation/group.go:115.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

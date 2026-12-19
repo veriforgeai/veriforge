@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-utf8-read-except-omits-unicodedecodeerror",
+  "bank": "production",
+  "language": "Python",
+  "class": "utf8-read-except-omits-unicodedecodeerror",
+  "category": "error-handling",
+  "trigger": "Reading a file containing invalid UTF-8 bytes inside a best-effort parser loop.",
+  "guard_missing": "Include UnicodeDecodeError or ValueError alongside OSError when catching file read errors.",
+  "root_cause": "Catching only JSONDecodeError and OSError lets UnicodeDecodeError propagate uncaught and crash discovery.",
+  "example": "Catching only JSONDecodeError and OSError around UTF-8 open lets UnicodeDecodeError crash scanning.",
+  "fix_example": "Include UnicodeDecodeError in except clause when reading UTF-8 files to handle corrupted bytes.",
+  "trap": "Not a bug when files are opened in binary mode or errors='replace' is passed.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "compforge/case-code-review",
+    "pr_number": 167,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by qiankunli (Apache-2.0); verbatim comment not stored. Source: https://github.com/compforge/case-code-review/pull/167#discussion_r3698246357 at eval/collect.py:71.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

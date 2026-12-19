@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-controlled-prop-copied-to-local-signal",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "controlled-prop-copied-to-local-signal",
+  "category": "ui-state",
+  "trigger": "Controlled component initializes a local signal from a prop without tracking updates",
+  "guard_missing": "No memo or effect syncing external prop changes into active state",
+  "root_cause": "Initializing a local signal from props.value ignores subsequent external prop updates in controlled mode.",
+  "example": "A component calls createSignal(props.value ?? 0) and ignores later parent updates",
+  "fix_example": "const active = createMemo(() => local.value !== undefined ? local.value : internalActive());",
+  "trap": "Not a bug when the component is intentionally uncontrolled after mount.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pathscale/ui",
+    "pr_number": 16,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by AbsoluteC2H6O (MIT); verbatim comment not stored. Source: https://github.com/pathscale/ui/pull/16#discussion_r2089796360 at src/components/tabs/Tabs.tsx:31.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

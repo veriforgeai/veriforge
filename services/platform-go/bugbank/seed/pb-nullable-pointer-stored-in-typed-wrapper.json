@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-nullable-pointer-stored-in-typed-wrapper",
+  "bank": "production",
+  "language": "Go",
+  "class": "nullable-pointer-stored-in-typed-wrapper",
+  "category": "api-contract",
+  "trigger": "A typed wrapper constructor accepts a pointer parameter without checking for nil.",
+  "guard_missing": "Reject nil pointers or accept a non-pointer value in the constructor.",
+  "root_cause": "Accepting a `*bool` without a nil check lets a typed boolean wrapper store `nil`.",
+  "example": "A boolean wrapper constructor stores a *bool argument directly, creating a typed node whose value is nil.",
+  "fix_example": "Accept a non-pointer `bool` parameter or reject `nil` pointers in the constructor.",
+  "trap": "Not a bug if a nil pointer is an intentional representation of an unset value.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "microsoft/kiota-abstractions-go",
+    "pr_number": 149,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by rkodev (MIT); verbatim comment not stored. Source: https://github.com/microsoft/kiota-abstractions-go/pull/149#discussion_r1512562895 at serialization/untyped_boolean.go:16.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

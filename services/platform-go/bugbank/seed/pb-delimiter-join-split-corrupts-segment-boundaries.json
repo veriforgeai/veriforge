@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-delimiter-join-split-corrupts-segment-boundaries",
+  "bank": "production",
+  "language": "Rust",
+  "class": "delimiter-join-split-corrupts-segment-boundaries",
+  "category": "api-contract",
+  "trigger": "Joining path segments that may contain the delimiter without escaping, then splitting on it",
+  "guard_missing": "Preserve quoted segment boundaries or reject unescaped delimiters before joining",
+  "root_cause": "Joining path segments containing unescaped delimiters and later splitting on that delimiter corrupts original segment boundaries.",
+  "example": "A quoted segment containing :: is joined raw and later split into extra segments",
+  "fix_example": "Preserve quoted segment boundaries or escape delimiters before joining and splitting.",
+  "trap": "Segment names are validated to never contain the delimiter before joining.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "0xMiden/compiler",
+    "pr_number": 1414,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by bitwalker (MIT); verbatim comment not stored. Source: https://github.com/0xMiden/compiler/pull/1414#discussion_r4232604931 at hir/src/ir/symbols/path.rs:230.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

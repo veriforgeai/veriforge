@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-memory-guard-skips-persisted-session-cleanup",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "memory-guard-skips-persisted-session-cleanup",
+  "category": "security",
+  "trigger": "Logout early-returns when an in-memory provider handle is null after reload.",
+  "guard_missing": "Persisted storage keys are not cleared when in-memory session handle is absent.",
+  "root_cause": "Cleanup early-returns on null in-memory handle after reload, leaving persisted session keys.",
+  "example": "After reload, provider promise is null, so logout skips clearing localStorage session keys.",
+  "fix_example": "Clear persisted WalletConnect storage keys directly even when the in-memory handle is null.",
+  "trap": "Session state is stored exclusively in memory without browser storage persistence.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "DFXswiss/app",
+    "pr_number": 1162,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Danswar (MIT); verbatim comment not stored. Source: https://github.com/DFXswiss/app/pull/1162#discussion_r3572140694 at src/app2/wallets/providers.ts:228.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

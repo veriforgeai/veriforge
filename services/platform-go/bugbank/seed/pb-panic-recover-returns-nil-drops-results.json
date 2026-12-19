@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-panic-recover-returns-nil-drops-results",
+  "bank": "production",
+  "language": "Go",
+  "class": "panic-recover-returns-nil-drops-results",
+  "category": "error-handling",
+  "trigger": "A deferred panic recovery handler returns nil instead of an error or partial results.",
+  "guard_missing": "Propagate an error signal or return partial results when a panic is recovered.",
+  "root_cause": "Deferred recover() returns nil instead of an error, causing downstream logic to silently drop all results.",
+  "example": "A worker catches a panic and returns nil, causing the caller to output zero findings.",
+  "fix_example": "Return an explicit error or partial results from the deferred recover() handler when a panic occurs.",
+  "trap": "When nil is an expected empty result and downstream logic handles it safely.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "compforge/case-code-review",
+    "pr_number": 136,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by qiankunli (Apache-2.0); verbatim comment not stored. Source: https://github.com/compforge/case-code-review/pull/136#discussion_r3689397267 at internal/runner/runner.go:592.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

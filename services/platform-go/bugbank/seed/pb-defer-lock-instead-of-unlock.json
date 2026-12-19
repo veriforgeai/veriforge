@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-defer-lock-instead-of-unlock",
+  "bank": "production",
+  "language": "Go",
+  "class": "defer-lock-instead-of-unlock",
+  "category": "concurrency",
+  "trigger": "A function acquires a mutex and immediately defers another Lock call instead of Unlock.",
+  "guard_missing": "Defer mu.Unlock() instead of mu.Lock() immediately after acquiring the mutex.",
+  "root_cause": "Deferring Lock() instead of Unlock() after acquiring a mutex attempts to re-lock it on return, causing deadlock.",
+  "example": "mu.Lock(); defer mu.Lock() causes the function to deadlock on return when trying to reacquire.",
+  "fix_example": "Defer mu.Unlock() immediately after mu.Lock() so the mutex is released on return.",
+  "trap": "Not a bug if Lock is deferred on a different, unheld mutex instance.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "go.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (go.dev); verbatim page text not stored. Source: https://go.dev/gopls/analyzers.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

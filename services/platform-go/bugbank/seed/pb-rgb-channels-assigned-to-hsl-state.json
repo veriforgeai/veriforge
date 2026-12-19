@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-rgb-channels-assigned-to-hsl-state",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "rgb-channels-assigned-to-hsl-state",
+  "category": "ui-state",
+  "trigger": "Controlled color value changes and syncs RGB channel properties into HSL state variables.",
+  "guard_missing": "No conversion from incoming color value to HSL channels before updating state.",
+  "root_cause": "Controlled value sync assigns RGB channel properties (r, g, b) directly into HSL state setters.",
+  "example": "Syncing color.r, color.g, and color.b directly into hue, saturation, and lightness state.",
+  "fix_example": "const [h, s, l] = color.hsl().array(); setHue(h); setSaturation(s); setLightness(l);",
+  "trap": "Not a bug when the component state itself stores RGB channels.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Solvro/web-topwr",
+    "pr_number": 323,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (AGPL-3.0); verbatim comment not stored. Source: https://github.com/Solvro/web-topwr/pull/323#discussion_r3190390608 at src/components/ui/shadcn-io/color-picker/index.tsx:151.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

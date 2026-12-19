@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cleanup-key-skips-sync-fanout-rollback",
+  "bank": "production",
+  "language": "Go",
+  "class": "cleanup-key-skips-sync-fanout-rollback",
+  "category": "resource-lifecycle",
+  "trigger": "Multi-child fan-out fails mid-way while a durable cleanup key is configured.",
+  "guard_missing": "Run synchronous rollback for newly created children even when cleanupKey is set.",
+  "root_cause": "abort skips rollbackFork when cleanupKey is set, stranding partially created children.",
+  "example": "Fork creates two children, second fails, and abort skips rollback due to cleanupKey.",
+  "fix_example": "Always call rollbackFork(ctx, created) for current fan-out children regardless of cleanupKey.",
+  "trap": "Durable cleanup worker already tracks and reaps partially created unlinked children.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "agent-primitives/sessions",
+    "pr_number": 309,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by aramase (MIT); verbatim comment not stored. Source: https://github.com/agent-primitives/sessions/pull/309#discussion_r4901907755 at placement/placement.go:1533.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

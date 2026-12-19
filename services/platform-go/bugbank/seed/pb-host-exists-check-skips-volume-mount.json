@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-host-exists-check-skips-volume-mount",
+  "bank": "production",
+  "language": "Rust",
+  "class": "host-exists-check-skips-volume-mount",
+  "category": "api-contract",
+  "trigger": "Container mount gated on host Path::exists() when source may be a named volume.",
+  "guard_missing": "Restrict existence checks to absolute bind-mount paths starting with a slash.",
+  "root_cause": "Gating Docker mounts on host Path::exists() silently skips named daemon volumes.",
+  "example": "Checking Path::new(source).exists() before mounting silently drops named Docker volumes.",
+  "fix_example": "Only check host Path::exists() for absolute bind-mount paths, or always attach mount.",
+  "trap": "Not a bug when mount source is guaranteed to be a host path.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Lukas-Heiligenbrunner/AURCache",
+    "pr_number": 360,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/Lukas-Heiligenbrunner/AURCache/pull/360#discussion_r3252797875 at backend/aurcache-builder/src/docker.rs:202.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

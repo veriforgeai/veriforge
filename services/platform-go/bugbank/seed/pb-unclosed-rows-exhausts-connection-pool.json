@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unclosed-rows-exhausts-connection-pool",
+  "bank": "production",
+  "language": "Go",
+  "class": "unclosed-rows-exhausts-connection-pool",
+  "category": "resource-lifecycle",
+  "trigger": "Query rows or transactions remain open during downstream network calls or business logic.",
+  "guard_missing": "Close rows or commit transactions promptly before performing slow non-database work.",
+  "root_cause": "Keeping DB rows or transactions open during slow network calls exhausts connection pool.",
+  "example": "Function runs SQL query, loops over HTTP calls, and never calls rows.Close before returning.",
+  "fix_example": "Call rows.Close() or commit transaction promptly before performing slow non-database work.",
+  "trap": "Rows are closed immediately with defer in a short-lived helper function.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "guibai.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (guibai.dev); verbatim page text not stored. Source: https://guibai.dev/a/7711930770411356169/en/.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

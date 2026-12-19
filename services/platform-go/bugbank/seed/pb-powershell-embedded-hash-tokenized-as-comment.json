@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-powershell-embedded-hash-tokenized-as-comment",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "powershell-embedded-hash-tokenized-as-comment",
+  "category": "api-contract",
+  "trigger": "Lexer treats # inside a PowerShell argument token like foo#bar as a comment.",
+  "guard_missing": "Require whitespace or token-boundary start before treating # as PowerShell comment.",
+  "root_cause": "PowerShell comment branch checks backtick escaping but not token boundaries, mis-tokenizing foo#bar.",
+  "example": "Write-Output foo#bar; return highlights #bar onward as comment, hiding return.",
+  "fix_example": "language === \"powershell\" && (isEscaped(text, match.index, \"`\") || !shellWordStart(text, match.index))",
+  "trap": "Not a bug when # is preceded by whitespace or statement separator.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "SergeyTeplyakov/Self-Review",
+    "pr_number": 131,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/SergeyTeplyakov/Self-Review/pull/131#discussion_r4955525648 at extensions/self-review/src/web/app.ts:773.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

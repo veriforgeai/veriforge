@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-untyped-import-meta-glob-breaks-tsc",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "untyped-import-meta-glob-breaks-tsc",
+  "category": "api-contract",
+  "trigger": "Calling import.meta.glob without a generic type parameter in strict TypeScript",
+  "guard_missing": "No explicit type argument is passed to import.meta.glob",
+  "root_cause": "Removing `?url` leaves `import.meta.glob` typed as `unknown`, causing strict TypeScript typechecking to fail.",
+  "example": "Removing ?url leaves import.meta.glob typed as unknown and fails tsc --noEmit",
+  "fix_example": "Pass an explicit generic type parameter such as `import.meta.glob<string>(...)`.",
+  "trap": "Projects not using TypeScript or where the glob result is explicitly cast.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "powsybl/powsybl-network-viewer",
+    "pr_number": 492,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by amarant (NOASSERTION); verbatim comment not stored. Source: https://github.com/powsybl/powsybl-network-viewer/pull/492#discussion_r4718310573 at packages/network-viewer-core/src/network-area-diagram-viewer/component-utils.ts:12.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

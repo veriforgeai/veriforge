@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-synthetic-fallback-emitted-before-flush-duplicates",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "synthetic-fallback-emitted-before-flush-duplicates",
+  "category": "concurrency",
+  "trigger": "Emitting a synthetic fallback output when async transcript has not flushed yet",
+  "guard_missing": "Defer fallback emission until final close and check whether real output arrived",
+  "root_cause": "Emitting a synthetic fallback before async transcript flush completes duplicates the real response later.",
+  "example": "if ended && !outputs.includes(msg) { emitSynthetic(msg) } // real output arrives later",
+  "fix_example": "Store fallback text on the turn and emit only at close if real output is absent.",
+  "trap": "When no later flush or finalization pass can emit the real output.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "coreweave/forge-agent-lens-for-claude-code",
+    "pr_number": 202,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by rgao-coreweave (Apache-2.0); verbatim comment not stored. Source: https://github.com/coreweave/forge-agent-lens-for-claude-code/pull/202#discussion_r4520789194 at src/session.ts:502.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-global-accumulation-without-local-decay-spikes",
+  "bank": "production",
+  "language": "Rust",
+  "class": "global-accumulation-without-local-decay-spikes",
+  "category": "data-integrity",
+  "trigger": "Source values accumulate globally every frame while decay only runs on nearby active chunks.",
+  "guard_missing": "Restrict source injection to active chunks or apply global decay and clamping.",
+  "root_cause": "Adding source pressure globally while diffusing only near the player causes unbounded spikes outside.",
+  "example": "Distant entities add pressure every tick without diffusion, causing sudden spikes upon approach.",
+  "fix_example": "Restrict source injection to processed chunks or apply global decay and clamping.",
+  "trap": "Diffusion and decay run over all active source tiles every frame.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "deavid/unhaunter",
+    "pr_number": 205,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/deavid/unhaunter/pull/205#discussion_r3224867217 at crates/unfog-plugin/src/systems.rs:392.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

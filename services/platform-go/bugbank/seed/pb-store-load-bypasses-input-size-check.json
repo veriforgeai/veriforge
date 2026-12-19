@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-store-load-bypasses-input-size-check",
+  "bank": "production",
+  "language": "Go",
+  "class": "store-load-bypasses-input-size-check",
+  "category": "api-contract",
+  "trigger": "Loading from a local store or cache before validating the input's size limit.",
+  "guard_missing": "Running the size-limit check before attempting the store load.",
+  "root_cause": "Loading from the local store before checking digest size lets already-stored oversized identity CIDs bypass the size limit.",
+  "example": "An oversized identity CID already resolved by the link system returns nil before checkDigestSize runs.",
+  "fix_example": "Validate the identity digest size limit before attempting to load from the local store.",
+  "trap": "The store itself enforces the same size limit on load.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ipni/go-libipni",
+    "pr_number": 332,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by TakGN (NOASSERTION); verbatim comment not stored. Source: https://github.com/ipni/go-libipni/pull/332#discussion_r4386807071 at dagsync/ipnisync/sync.go:475.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

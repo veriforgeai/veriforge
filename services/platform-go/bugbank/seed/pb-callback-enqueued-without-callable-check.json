@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-callback-enqueued-without-callable-check",
+  "bank": "production",
+  "language": "Python",
+  "class": "callback-enqueued-without-callable-check",
+  "category": "resource-lifecycle",
+  "trigger": "Polling-only subscription with None callback receives messages and enqueues None into callback queue",
+  "guard_missing": "callable(self._user_cb) guard before enqueuing callback",
+  "root_cause": "on_data_available enqueues _user_cb without checking callable(), growing the callback queue when polling-only.",
+  "example": "on_data_available unconditionally calls self._enqueue_cb(self._user_cb, data) even when _user_cb is None",
+  "fix_example": "if callable(self._user_cb): self._enqueue_cb(self._user_cb, data)",
+  "trap": "Subscription constructor requires a non-None callable callback and rejects None.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "tatsuyai713/lwrclpy",
+    "pr_number": 5,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (unknown); verbatim comment not stored. Source: https://github.com/tatsuyai713/lwrclpy/pull/5#discussion_r3292348582 at lwrclpy/subscription.py:230.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

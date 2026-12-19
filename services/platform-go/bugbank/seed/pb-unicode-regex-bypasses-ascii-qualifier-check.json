@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unicode-regex-bypasses-ascii-qualifier-check",
+  "bank": "production",
+  "language": "Python",
+  "class": "unicode-regex-bypasses-ascii-qualifier-check",
+  "category": "security",
+  "trigger": "Python regex uses Unicode \\W while a downstream Go parser uses ASCII boundaries.",
+  "guard_missing": "Compile the regex with re.ASCII to match the downstream parser.",
+  "root_cause": "Python regex uses Unicode \\W while the downstream Go parser uses ASCII word boundaries.",
+  "example": "Prefixing a qualifier with é bypasses Python \\W while Go still parses the qualifier.",
+  "fix_example": "Compile the Python qualifier regex with re.ASCII to match the downstream ASCII parser.",
+  "trap": "When both the validator and downstream parser use Unicode word boundaries.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pytorch/ci-infra",
+    "pr_number": 1328,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by huydhn (NOASSERTION); verbatim comment not stored. Source: https://github.com/pytorch/ci-infra/pull/1328#discussion_r4986646961 at osdc/modules/agent-sandbox/mcp-gateway/gateway.py:68.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

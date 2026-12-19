@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-backup-not-restored-on-write-failure",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "backup-not-restored-on-write-failure",
+  "category": "data-integrity",
+  "trigger": "File is copied to backup then overwritten, and catch block falls back without restoring backup",
+  "guard_missing": "Restore original file from backup inside catch block when overwrite fails",
+  "root_cause": "Falling back after a failed overwrite without restoring the backup leaves a corrupted file.",
+  "example": "After backing up target, writeFileSync throws mid-write; catch sets fallback mode leaving target partially overwritten",
+  "fix_example": "catch (err) { try { copyFileSync(backupPath, targetPath); } catch {} fallback(); }",
+  "trap": "Not a bug if target file is never read by fallback path.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "docker/docker-agent-action",
+    "pr_number": 37,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by docker-agent (Apache-2.0); verbatim comment not stored. Source: https://github.com/docker/docker-agent-action/pull/37#discussion_r3519680789 at src/incremental-review/index.ts:184.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

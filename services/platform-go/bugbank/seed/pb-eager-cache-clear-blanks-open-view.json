@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-eager-cache-clear-blanks-open-view",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "eager-cache-clear-blanks-open-view",
+  "category": "ui-state",
+  "trigger": "Clearing cached view data on update notification when the view is open blanks it.",
+  "guard_missing": "Clear cached data only when closed, or retain old data until replacement succeeds.",
+  "root_cause": "Clearing rankingHistories while the chart is open blanks the view and leaves it empty if fetching fails.",
+  "example": "An open chart clears its history on a new event and stays blank if the fetch fails.",
+  "fix_example": "Clear cached chart data only when the chart is closed, retaining old data until replacement succeeds.",
+  "trap": "Not a bug if the view is closed or shows an explicit loading state.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "townofus-pl/townofus.pl",
+    "pr_number": 408,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by quarties (unknown); verbatim comment not stored. Source: https://github.com/townofus-pl/townofus.pl/pull/408#discussion_r4855107627 at src/app/dramaafera/_components/RankingClient.tsx:99.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

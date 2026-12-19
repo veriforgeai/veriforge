@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-async-stream-data-listener-unbounded",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "async-stream-data-listener-unbounded",
+  "category": "resource-lifecycle",
+  "trigger": "Attaching an async data listener to a readable stream without pausing between chunks.",
+  "guard_missing": "Call stream.pause() before async work and stream.resume() after, or use for-await-of.",
+  "root_cause": "Node streams do not await async listeners, so chunks arrive continuously and pile up unbounded promises.",
+  "example": "stream.on(\"data\", async (row) => db.insert(row)) launches unbounded concurrent inserts.",
+  "fix_example": "stream.on('data', async (row) => { stream.pause(); await handle(row); stream.resume(); });",
+  "trap": "Listener pauses stream before awaiting and resumes after, or uses async iteration.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "blog.oneenv.io",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (blog.oneenv.io); verbatim page text not stored. Source: https://blog.oneenv.io/articles/node-js-streams-backpressure-handling-large-payloads-safely.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-derived-bearer-token-not-masked",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "derived-bearer-token-not-masked",
+  "category": "security",
+  "trigger": "A workflow masks the source private key but not the derived bearer JWT.",
+  "guard_missing": "No secret masking call is made immediately after minting the derived token.",
+  "root_cause": "Workflow masks the source private key but not the derived bearer JWT, risking unmasked token exposure in logs.",
+  "example": "Debug logs or stringified client errors expose the unmasked JWT in CI logs.",
+  "fix_example": "Call core.setSecret(jwt) immediately after minting the derived bearer token before using or logging it.",
+  "trap": "Safe when the derived token is masked before any use or logging.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "docker/docker-agent-action",
+    "pr_number": 151,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by docker-agent (Apache-2.0); verbatim comment not stored. Source: https://github.com/docker/docker-agent-action/pull/151#discussion_r4685540231 at src/credentials/github-app.ts:34.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript",
+      "token-redaction"
+    ]
+  }
+}

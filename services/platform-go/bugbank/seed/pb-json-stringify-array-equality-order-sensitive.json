@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-json-stringify-array-equality-order-sensitive",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "json-stringify-array-equality-order-sensitive",
+  "category": "data-integrity",
+  "trigger": "Two unordered lists are compared for equality using JSON.stringify without sorting first.",
+  "guard_missing": "Sort copies of both arrays or use set-based equality before comparing.",
+  "root_cause": "Comparing unordered arrays with `JSON.stringify` is order-sensitive, treating reordered identical selections as a change.",
+  "example": "Selecting the same majors in a different order triggers a false change and clears concentration.",
+  "fix_example": "Sort shallow copies of both arrays or compare them as sets before checking equality.",
+  "trap": "Not a bug when element order is semantically significant.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "sandboxnu/searchneu",
+    "pr_number": 334,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (AGPL-3.0); verbatim comment not stored. Source: https://github.com/sandboxnu/searchneu/pull/334#discussion_r2948841866 at apps/searchneu/lib/controllers/auditPlans.ts:225.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

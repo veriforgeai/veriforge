@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-already-exists-success-on-terminating-resource",
+  "bank": "production",
+  "language": "Go",
+  "class": "already-exists-success-on-terminating-resource",
+  "category": "concurrency",
+  "trigger": "Creation returns AlreadyExists for terminating resource, and caller treats as success.",
+  "guard_missing": "Return or retry AlreadyExists instead of assuming resource stays active.",
+  "root_cause": "Treating AlreadyExists as success while old resource terminates leaves no active resource.",
+  "example": "Pod spawn gets AlreadyExists while old pod terminates, leaving no running pod.",
+  "fix_example": "Return or retry AlreadyExists errors instead of treating them as successful creation.",
+  "trap": "Creation is idempotent and existing resource cannot be terminating.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "datazip-inc/olake-helm",
+    "pr_number": 198,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by prashant-shahi (Apache-2.0); verbatim comment not stored. Source: https://github.com/datazip-inc/olake-helm/pull/198#discussion_r4442246967 at worker/executor/kubernetes/indicator.go:57.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

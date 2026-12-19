@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-context-exit-skips-release-on-commit-error",
+  "bank": "production",
+  "language": "Python",
+  "class": "context-exit-skips-release-on-commit-error",
+  "category": "resource-lifecycle",
+  "trigger": "Context manager __exit__ calls commit without releasing resource if that call raises.",
+  "guard_missing": "try-finally or except block calling release() when __exit__ commit raises.",
+  "root_cause": "Context manager __exit__ only calls release when exc_type is not None, leaking on error.",
+  "example": "if exc_type is None: self.publish() leaks when publish raises an exception.",
+  "fix_example": "try: if not self._published and exc_type is None: publish_loaned(self) finally: if not self._published: self.release()",
+  "trap": "publish() guarantees resource release internally even when it raises.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "tatsuyai713/lwrclpy",
+    "pr_number": 9,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (unknown); verbatim comment not stored. Source: https://github.com/tatsuyai713/lwrclpy/pull/9#discussion_r3482301899 at lwrclpy/publisher.py:194.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

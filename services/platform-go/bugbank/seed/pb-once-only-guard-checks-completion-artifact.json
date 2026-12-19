@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-once-only-guard-checks-completion-artifact",
+  "bank": "production",
+  "language": "Python",
+  "class": "once-only-guard-checks-completion-artifact",
+  "category": "data-integrity",
+  "trigger": "Once-only guard checks an output file written only after all workers succeed.",
+  "guard_missing": "Exclusive attempt marker persisted before dispatching work and retained on failure.",
+  "root_cause": "Once-only guard checks a completion file written after all workers succeed, allowing interrupted runs to re-execute.",
+  "example": "If a worker fails mid-run, no completion file exists, so rerunning re-evaluates the holdout.",
+  "fix_example": "Persist an exclusive attempt marker before dispatching work and retain it on failure.",
+  "trap": "Not a bug if failed runs are intended to be retried from scratch.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "joaquinbejar/market-maker-rs",
+    "pr_number": 311,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by joaquinbejar (MIT); verbatim comment not stored. Source: https://github.com/joaquinbejar/market-maker-rs/pull/311#discussion_r4505627877 at bridges/python/experiments/m5_02/run_market.py:456.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-errgroup-loop-ignores-canceled-context",
+  "bank": "production",
+  "language": "Go",
+  "class": "errgroup-loop-ignores-canceled-context",
+  "category": "concurrency",
+  "trigger": "A loop calls errgroup.Go without checking ctx.Err() after a sibling task fails.",
+  "guard_missing": "Missing ctx.Err() check before g.Go and ctx.Done() select inside each task.",
+  "root_cause": "errgroup.Go does not check context cancellation, so the loop keeps launching tasks after sibling failure.",
+  "example": "A bounded errgroup loop keeps launching queued jobs after job two fails, wasting 360ms.",
+  "fix_example": "if ctx.Err() != nil { break }; g.Go(func() error { return work(ctx) })",
+  "trap": "Not a bug when all queued tasks must run regardless of earlier errors.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "importstatic.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (importstatic.com); verbatim page text not stored. Source: https://importstatic.com/go/go-errgroup-setlimit-cancellation.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-async-image-src-lacks-loading-fallback",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "async-image-src-lacks-loading-fallback",
+  "category": "ui-state",
+  "trigger": "Image element binds src directly to an optional async-loaded property without a fallback.",
+  "guard_missing": "Conditional render guard or static fallback URL while async data is undefined.",
+  "root_cause": "Binding img src directly to an optional async property renders a broken image before data resolves.",
+  "example": "Rendering <img src={config?.picture} /> displays a broken image before the config fetch resolves.",
+  "fix_example": "Guard rendering with a truthy URL check or provide a static fallback image src.",
+  "trap": "Parent component blocks rendering until the async configuration data has finished loading.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "PlebeianApp/market",
+    "pr_number": 1284,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by maxime-tt (GPL-3.0); verbatim comment not stored. Source: https://github.com/PlebeianApp/market/pull/1284#discussion_r4036595354 at src/components/sheet-contents/products/ProductWelcomeScreen.tsx:14.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

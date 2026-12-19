@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-gather-cancel-after-exception-ignores-siblings-go",
+  "bank": "production",
+  "language": "Go",
+  "class": "gather-cancel-after-exception-ignores-siblings",
+  "category": "concurrency",
+  "trigger": "Caller cancels asyncio.gather future after one child coroutine has already raised.",
+  "guard_missing": "Use TaskGroup or manual tracking to cancel remaining sibling tasks on failure.",
+  "root_cause": "Cancelling asyncio.gather after one child raises does nothing, leaving sibling tasks running.",
+  "example": "Collector awaits gather(a(), b()), a() raises, and cancelling gather leaves b() running.",
+  "fix_example": "Use asyncio.TaskGroup() or manually track and cancel remaining sibling tasks on failure.",
+  "trap": "Siblings are intentionally detached background tasks or TaskGroup is used instead.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "www.danilchenko.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (www.danilchenko.dev); verbatim page text not stored. Source: https://www.danilchenko.dev/posts/taskgroup-vs-gather. Merged near-duplicate pattern: Generalized pattern from public documentation case study (async-concurrency.com); verbatim page text not stored. Source: https://async-concurrency.com/resilience-cancellation-error-handling/cancellation-patterns/comparing-gather-and-taskgroup-cancellation.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

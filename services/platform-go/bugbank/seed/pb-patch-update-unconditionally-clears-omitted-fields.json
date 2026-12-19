@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-patch-update-unconditionally-clears-omitted-fields",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "patch-update-unconditionally-clears-omitted-fields",
+  "category": "data-integrity",
+  "trigger": "Partial update handler resets sibling fields to null when one updates.",
+  "guard_missing": "Preserve existing sibling fields unless request explicitly provides or clears them.",
+  "root_cause": "Partial update branch unconditionally sets minors to null and overwrites omitted concentration.",
+  "example": "PATCH updating majors unconditionally sets minors null and drops omitted concentration.",
+  "fix_example": "Preserve existing concentration and minors unless update request explicitly provides or clears them.",
+  "trap": "Not a bug for full-replacement PUT where omitted fields must clear.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "sandboxnu/searchneu",
+    "pr_number": 334,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (AGPL-3.0); verbatim comment not stored. Source: https://github.com/sandboxnu/searchneu/pull/334#discussion_r2948841744 at apps/searchneu/lib/controllers/auditPlans.ts:293.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

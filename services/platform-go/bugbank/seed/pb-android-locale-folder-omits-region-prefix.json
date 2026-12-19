@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-android-locale-folder-omits-region-prefix",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "android-locale-folder-omits-region-prefix",
+  "category": "api-contract",
+  "trigger": "Android resource directory generation formats `language-REGION` without the required `r` prefix.",
+  "guard_missing": "Prefix the region subtag with lowercase `r` (e.g. `values-es-rMX`) for Android resource folders.",
+  "root_cause": "Android resource directory names omit the required r prefix before region codes, causing Android to ignore them.",
+  "example": "Generating `values-es-MX` instead of `values-es-rMX` causes Android to ignore the localized strings.",
+  "fix_example": "const folder = region ? `values-${lang}-r${region}` : `values-${lang}`;",
+  "trap": "Not a bug for platforms like iOS or web that use standard BCP-47 tags.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "dittowords/cli",
+    "pr_number": 157,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by laurakoye (MIT); verbatim comment not stored. Source: https://github.com/dittowords/cli/pull/157#discussion_r3876585470 at lib/src/formatters/android.ts:69.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

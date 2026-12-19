@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-pre-item-budget-check-overruns-deadline",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "pre-item-budget-check-overruns-deadline",
+  "category": "concurrency",
+  "trigger": "Checking a time budget only before starting each item without an outer hard timeout",
+  "guard_missing": "Wrap the multi-item async operation in a hard deadline race",
+  "root_cause": "Checking time budget only before each item allows a slow fetch to overrun the outer deadline.",
+  "example": "A loop checks elapsed time before each item, but one slow fetch overruns the deadline.",
+  "fix_example": "await Promise.race([fetchAll(items), timeoutAfter(budgetMs, partialResult)]);",
+  "trap": "Not a bug if each item has a strict timeout bounded below the remaining budget.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "townofus-pl/townofus.pl",
+    "pr_number": 379,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by quarties (unknown); verbatim comment not stored. Source: https://github.com/townofus-pl/townofus.pl/pull/379#discussion_r4331474919 at workers/discord-bot/src/poll/createPoll.ts:221.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

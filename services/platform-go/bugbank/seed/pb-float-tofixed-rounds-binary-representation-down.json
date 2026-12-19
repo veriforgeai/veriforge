@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-float-tofixed-rounds-binary-representation-down",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "float-tofixed-rounds-binary-representation-down",
+  "category": "data-integrity",
+  "trigger": "Calling toFixed or Math.round on IEEE 754 floats representing decimal halves like 1.005.",
+  "guard_missing": "Use integer minor units or a decimal library instead of binary floats.",
+  "root_cause": "Binary IEEE 754 floats store decimal halves slightly below exact values, causing toFixed and Math.round to round down.",
+  "example": "(1.005).toFixed(2) returns 1.00 instead of 1.01 because float stores 1.004999999999999.",
+  "fix_example": "Use integer minor units or a decimal library for exact financial rounding.",
+  "trap": "Acceptable for approximate display values where exact decimal half-up rounding is not required.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "community.javascriptkit.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (community.javascriptkit.com); verbatim page text not stored. Source: https://community.javascriptkit.com/t/need-help-understanding-javascript-rounding-behavior/2400.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "typescript"
+    ]
+  }
+}

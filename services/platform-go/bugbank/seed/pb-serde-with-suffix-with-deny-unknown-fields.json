@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-serde-with-suffix-with-deny-unknown-fields",
+  "bank": "production",
+  "language": "Rust",
+  "class": "serde-with-suffix-with-deny-unknown-fields",
+  "category": "api-contract",
+  "trigger": "Struct combines with_suffix and deny_unknown_fields on same container.",
+  "guard_missing": "Remove deny_unknown_fields or avoid with_suffix for strict unknown-field checks.",
+  "root_cause": "Combining serde_with::with_suffix with #[serde(deny_unknown_fields)] fails deserialization because serde flags suffixed fields as unknown.",
+  "example": "Struct with deny_unknown_fields and with_suffix fails during deserialization.",
+  "fix_example": "Remove #[serde(deny_unknown_fields)] from structs using with_suffix, or define explicit suffixed fields.",
+  "trap": "The struct only serializes data or does not use deny_unknown_fields.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "docs.rs",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (docs.rs); verbatim page text not stored. Source: https://docs.rs/serde_with/3.23.0/serde_with/macro.with_suffix.html.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "rust"
+    ]
+  }
+}

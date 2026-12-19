@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-final-state-persist-uses-cancelled-context",
+  "bank": "production",
+  "language": "Go",
+  "class": "final-state-persist-uses-cancelled-context",
+  "category": "data-integrity",
+  "trigger": "Terminal lifecycle persistence uses the operation context cancelled during shutdown.",
+  "guard_missing": "Use a bounded non-cancelled context when persisting terminal session or lifecycle state.",
+  "root_cause": "Terminal persistence uses cancelled operation context during shutdown, leaving sessions stuck active.",
+  "example": "Cancelling a runner causes its final Stopped event database write to fail.",
+  "fix_example": "Use a bounded non-cancelled context when persisting terminal session or lifecycle state.",
+  "trap": "Persistence intentionally aborts on shutdown without needing a terminal state update.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ActionsCommunity/multirunner",
+    "pr_number": 41,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by GerardSmit (MIT); verbatim comment not stored. Source: https://github.com/ActionsCommunity/multirunner/pull/41#discussion_r4328337585 at internal/runner/instance.go:69.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-terminal-state-missing-from-lock-release",
+  "bank": "production",
+  "language": "Go",
+  "class": "terminal-state-missing-from-lock-release",
+  "category": "concurrency",
+  "trigger": "A terminal state is excluded from the partial unique index release list",
+  "guard_missing": "Include all terminal states in the lock-releasing index or provide a transition out",
+  "root_cause": "A terminal state is excluded from the partial unique index release list, permanently locking the conflict domain.",
+  "example": "A command ending in unknown_outcome permanently blocks all future commands on that pool",
+  "fix_example": "Include all terminal states in the lock-releasing index or provide a transition out.",
+  "trap": "The terminal state is intentionally meant to freeze the resource until manual intervention.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ActionsCommunity/multirunner",
+    "pr_number": 41,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by GerardSmit (MIT); verbatim comment not stored. Source: https://github.com/ActionsCommunity/multirunner/pull/41#discussion_r4328337528 at internal/control/domain.go:65.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-range-over-ticker-leaks-on-stop",
+  "bank": "production",
+  "language": "Go",
+  "class": "range-over-ticker-leaks-on-stop",
+  "category": "resource-lifecycle",
+  "trigger": "Goroutine ranges over ticker.C while another goroutine calls ticker.Stop",
+  "guard_missing": "Select on a context or done channel instead of ranging over ticker.C",
+  "root_cause": "Ticker.Stop() does not close its channel, so ranging over ticker.C blocks forever and leaks the goroutine.",
+  "example": "for range ticker.C { work() } blocks forever after ticker.Stop() is called elsewhere",
+  "fix_example": "Select on ticker.C alongside a done channel or context cancellation instead of ranging over ticker.C.",
+  "trap": "Goroutine selects on ctx.Done() alongside ticker.C to exit cleanly on stop.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "gohacks.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (gohacks.dev); verbatim page text not stored. Source: https://gohacks.dev/library/go-ticker-stop.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-supervisor-kill-timeout-shorter-than-cleanup",
+  "bank": "production",
+  "language": "Go",
+  "class": "supervisor-kill-timeout-shorter-than-cleanup",
+  "category": "resource-lifecycle",
+  "trigger": "A supervisor sends SIGKILL after a timeout shorter than child cleanup budgets.",
+  "guard_missing": "Set supervisor stop budget higher than the longest graceful cleanup timeout.",
+  "root_cause": "Supervisor sends SIGKILL after 8s while 10s child cleanup runs, leaving orphans.",
+  "example": "Killing the worker group after 8s interrupts 10s container cleanup, leaving orphans.",
+  "fix_example": "Increase supervisor stop timeout above the longest child cleanup budget within service limits.",
+  "trap": "Not a bug if child cleanup always completes within the shorter budget.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ActionsCommunity/multirunner",
+    "pr_number": 19,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by GerardSmit (MIT); verbatim comment not stored. Source: https://github.com/ActionsCommunity/multirunner/pull/19#discussion_r4096070541 at cmd/multirunner/service_supervisor.go:27.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

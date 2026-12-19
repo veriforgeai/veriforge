@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-ambient-fs-read-bypasses-confined-root",
+  "bank": "production",
+  "language": "Rust",
+  "class": "ambient-fs-read-bypasses-confined-root",
+  "category": "security",
+  "trigger": "Sandboxed build reads linked path using ambient std::fs::read instead of FileSystem.",
+  "guard_missing": "Route all file reads through confined FileSystem abstraction enforcing root and file-type checks.",
+  "root_cause": "Linked artifact lookup calls ambient read(&path) instead of confined FileSystem, bypassing root confinement.",
+  "example": "Calling std::fs::read on symlinked artifact path reads outside sandboxed project root.",
+  "fix_example": "files.read(&path) through injected FileSystem abstraction instead of ambient std::fs::read.",
+  "trap": "Not a bug when running in trusted mode where host filesystem access is intended.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "dfinity/icp-cli",
+    "pr_number": 883,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/dfinity/icp-cli/pull/883#discussion_r4646914501 at crates/icp-project/src/store_artifact.rs:349.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

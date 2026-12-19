@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-default-zero-underflows-one-based-index",
+  "bank": "production",
+  "language": "Rust",
+  "class": "default-zero-underflows-one-based-index",
+  "category": "error-handling",
+  "trigger": "An optional one-based rank defaults to zero before subtracting one in unsigned arithmetic",
+  "guard_missing": "Preserve None with and_then instead of defaulting to zero before decrementing",
+  "root_cause": "Defaulting an optional one-based rank to zero before subtracting one underflows unsigned usize arithmetic.",
+  "example": "Optional rank mapped with map_or(0, get) as usize - 1 underflows when rank is None",
+  "fix_example": "Propagate None with and_then before subtracting one from the one-based rank.",
+  "trap": "Not a bug when using saturating_sub or when the index is zero-based",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "MaxOhn/Bathbot",
+    "pr_number": 534,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by MaxOhn (ISC); verbatim comment not stored. Source: https://github.com/MaxOhn/Bathbot/pull/534#discussion_r1347787999 at bathbot/src/commands/osu/ranking/players.rs:159.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

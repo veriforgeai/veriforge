@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-bare-return-breaks-fluent-chaining",
+  "bank": "production",
+  "language": "Python",
+  "class": "bare-return-breaks-fluent-chaining",
+  "category": "api-contract",
+  "trigger": "Method supporting call chaining executes a bare return on a conditional branch",
+  "guard_missing": "Return self or the delegated method result instead of returning None",
+  "root_cause": "Conditional branch calls raise_order_implicit and executes a bare return, returning None instead of self.",
+  "example": "A mutating method returns self normally, but a specialized branch calls a helper and exits with bare return.",
+  "fix_example": "return self.raise_order_implicit(*raises)",
+  "trap": "Method is documented as returning None and callers never chain calls on its result",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "SINTEF/Splipy",
+    "pr_number": 110,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (GPL-3.0); verbatim comment not stored. Source: https://github.com/SINTEF/Splipy/pull/110#discussion_r3200403171 at splipy/SplineObject.py:445.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

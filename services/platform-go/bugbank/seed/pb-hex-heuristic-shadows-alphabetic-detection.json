@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-hex-heuristic-shadows-alphabetic-detection",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "hex-heuristic-shadows-alphabetic-detection",
+  "category": "api-contract",
+  "trigger": "Two-letter alphabetic words using a-f match hex detection before Latin classification.",
+  "guard_missing": "Require hex prefix or digit before classifying alphabetic tokens as hex.",
+  "root_cause": "Hex detection runs before Latin classification and matches any two-letter string composed solely of `a-f`.",
+  "example": "Checking /^[0-9a-f]{2}$/i before /[a-z]/i misclassifies words like \"ab\" or \"be\" as hex.",
+  "fix_example": "Classify purely alphabetic tokens as Latin first, or require a hex prefix or digit.",
+  "trap": "Not a bug when input protocol requires hex-only tokens or explicit escaping.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "puzztool/puzzle-lib",
+    "pr_number": 183,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/puzztool/puzzle-lib/pull/183#discussion_r2935787015 at src/conversion/conversion.ts:44.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-float-ttl-passed-without-integer-rounding",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "float-ttl-passed-without-integer-rounding",
+  "category": "api-contract",
+  "trigger": "Randomized TTL using Math.random() produces a float for integer-seconds API.",
+  "guard_missing": "Round randomized TTL with Math.round or Math.floor before passing.",
+  "root_cause": "Multiplying a `Math.random()` expression produces a floating-point `expirationTtl` for a KV API expecting integer seconds.",
+  "example": "expirationTtl = 3600 * (16 + Math.random() * 8) passes a float to KV.",
+  "fix_example": "Wrap the randomized TTL expression in `Math.round(...)` or `Math.floor(...)` before passing it.",
+  "trap": "The underlying cache or KV API explicitly accepts fractional seconds.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "serlo/cloudflare-worker",
+    "pr_number": 1220,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/serlo/cloudflare-worker/pull/1220#discussion_r3015994491 at src/current-alias-redirects.ts:156.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

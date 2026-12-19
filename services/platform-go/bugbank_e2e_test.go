@@ -847,10 +847,14 @@ func TestBugBankRetrieverRefreshesOnPromotedEntryAndSkipsUnchanged(t *testing.T)
 
 	entry, matchingJob := makeTestOnlyRefreshEntry()
 
-	// 1. Empty bank dir: no hints attached, no reload triggered.
-	job1, meta1 := w.attachBugBankHints(matchingJob)
-	if meta1 != nil || len(job1.BugBankHints) != 0 {
-		t.Fatalf("empty bank attach = hints:%+v meta:%+v, want none", job1.BugBankHints, meta1)
+	// 1. Empty bank dir: promoted entry absent (embedded seed may match), no reload.
+	_, meta1 := w.attachBugBankHints(matchingJob)
+	if meta1 != nil {
+		for _, e := range meta1.Entries {
+			if e.ID == entry.ID {
+				t.Fatalf("empty bank attach meta = %+v, promoted entry must be absent", meta1)
+			}
+		}
 	}
 	if w.bugBankReloadCount != 0 {
 		t.Fatalf("bugBankReloadCount after empty check = %d, want 0", w.bugBankReloadCount)
@@ -863,10 +867,10 @@ func TestBugBankRetrieverRefreshesOnPromotedEntryAndSkipsUnchanged(t *testing.T)
 	}
 
 	job2, meta2 := w.attachBugBankHints(matchingJob)
-	if meta2 == nil || !meta2.Assisted || len(meta2.Entries) != 1 || meta2.Entries[0].ID != entry.ID {
+	if meta2 == nil || !meta2.Assisted || len(meta2.Entries) == 0 || meta2.Entries[0].ID != entry.ID {
 		t.Fatalf("refreshed attach meta = %+v, want Assisted with [%s]", meta2, entry.ID)
 	}
-	if len(job2.BugBankHints) != 1 || job2.BugBankHints[0].Class != entry.Class {
+	if len(job2.BugBankHints) == 0 || job2.BugBankHints[0].Class != entry.Class {
 		t.Fatalf("refreshed attach hints = %+v, want [%s]", job2.BugBankHints, entry.Class)
 	}
 	if w.bugBankReloadCount != 1 {
@@ -875,10 +879,10 @@ func TestBugBankRetrieverRefreshesOnPromotedEntryAndSkipsUnchanged(t *testing.T)
 
 	// 3. Unchanged directory signature must NOT reload again.
 	job3, meta3 := w.attachBugBankHints(matchingJob)
-	if meta3 == nil || !meta3.Assisted || len(meta3.Entries) != 1 || meta3.Entries[0].ID != entry.ID {
+	if meta3 == nil || !meta3.Assisted || len(meta3.Entries) == 0 || meta3.Entries[0].ID != entry.ID {
 		t.Fatalf("unchanged attach meta = %+v, want Assisted with [%s]", meta3, entry.ID)
 	}
-	if len(job3.BugBankHints) != 1 || job3.BugBankHints[0].Class != entry.Class {
+	if len(job3.BugBankHints) == 0 || job3.BugBankHints[0].Class != entry.Class {
 		t.Fatalf("unchanged attach hints = %+v, want [%s]", job3.BugBankHints, entry.Class)
 	}
 	if w.bugBankReloadCount != 1 {
@@ -903,7 +907,7 @@ func TestBugBankRetrieverKeepsOldRetrieverOnReloadError(t *testing.T) {
 
 	// Confirm initial load works before inducing errors.
 	_, initialMeta := w.attachBugBankHints(matchingJob)
-	if initialMeta == nil || !initialMeta.Assisted || len(initialMeta.Entries) != 1 || initialMeta.Entries[0].ID != entry.ID {
+	if initialMeta == nil || !initialMeta.Assisted || len(initialMeta.Entries) == 0 || initialMeta.Entries[0].ID != entry.ID {
 		t.Fatalf("initial attach meta = %+v, want Assisted with [%s]", initialMeta, entry.ID)
 	}
 	if w.bugBankReloadCount != 0 {
@@ -920,10 +924,10 @@ func TestBugBankRetrieverKeepsOldRetrieverOnReloadError(t *testing.T) {
 	}
 
 	jobSigErr, metaSigErr := w.attachBugBankHints(matchingJob)
-	if metaSigErr == nil || !metaSigErr.Assisted || len(metaSigErr.Entries) != 1 || metaSigErr.Entries[0].ID != entry.ID {
+	if metaSigErr == nil || !metaSigErr.Assisted || len(metaSigErr.Entries) == 0 || metaSigErr.Entries[0].ID != entry.ID {
 		t.Fatalf("signature-error attach meta = %+v, want preserved [%s]", metaSigErr, entry.ID)
 	}
-	if len(jobSigErr.BugBankHints) != 1 || jobSigErr.BugBankHints[0].Class != entry.Class {
+	if len(jobSigErr.BugBankHints) == 0 || jobSigErr.BugBankHints[0].Class != entry.Class {
 		t.Fatalf("signature-error attach hints = %+v, want preserved [%s]", jobSigErr.BugBankHints, entry.Class)
 	}
 	if w.bugBankReloadCount != 0 {
@@ -952,10 +956,10 @@ func TestBugBankRetrieverKeepsOldRetrieverOnReloadError(t *testing.T) {
 	w.bugBankMu.Unlock()
 
 	jobLoadErr, metaLoadErr := w.attachBugBankHints(matchingJob)
-	if metaLoadErr == nil || !metaLoadErr.Assisted || len(metaLoadErr.Entries) != 1 || metaLoadErr.Entries[0].ID != entry.ID {
+	if metaLoadErr == nil || !metaLoadErr.Assisted || len(metaLoadErr.Entries) == 0 || metaLoadErr.Entries[0].ID != entry.ID {
 		t.Fatalf("load-error attach meta = %+v, want preserved [%s]", metaLoadErr, entry.ID)
 	}
-	if len(jobLoadErr.BugBankHints) != 1 || jobLoadErr.BugBankHints[0].Class != entry.Class {
+	if len(jobLoadErr.BugBankHints) == 0 || jobLoadErr.BugBankHints[0].Class != entry.Class {
 		t.Fatalf("load-error attach hints = %+v, want preserved [%s]", jobLoadErr.BugBankHints, entry.Class)
 	}
 	if w.bugBankReloadCount != 0 {
@@ -1351,7 +1355,7 @@ internal networks.`,
 		t.Fatalf("WriteProductionEntry(goEntry) = (%v, %v), want (true, nil)", created, err)
 	}
 	_, metaGo := w.attachBugBankHints(goJob)
-	if metaGo == nil || !metaGo.Assisted || len(metaGo.Entries) != 1 || metaGo.Entries[0].ID != goEntry.ID {
+	if metaGo == nil || !metaGo.Assisted || len(metaGo.Entries) == 0 || metaGo.Entries[0].ID != goEntry.ID {
 		t.Fatalf("post-reload Go meta = %+v, want Assisted with [%s]", metaGo, goEntry.ID)
 	}
 	if w.bugBankReloadCount != 1 {

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-block-in-place-suspends-concurrent-futures",
+  "bank": "production",
+  "language": "Rust",
+  "class": "block-in-place-suspends-concurrent-futures",
+  "category": "concurrency",
+  "trigger": "Calling block_in_place inside a task running concurrent futures via join or select.",
+  "guard_missing": "Use spawn_blocking instead of block_in_place when intra-task concurrency exists.",
+  "root_cause": "Calling block_in_place inside a task with join/select stalls all concurrent futures.",
+  "example": "tokio::join!(fetch_data(), tokio::task::block_in_place(|| heavy_compute())) stalls fetch_data.",
+  "fix_example": "Use tokio::task::spawn_blocking instead of block_in_place when intra-task concurrency exists.",
+  "trap": "No other futures run concurrently within the same task during block_in_place.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "docs.rs",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (docs.rs); verbatim page text not stored. Source: https://docs.rs/pausable-tokio/latest/pausable_tokio/task/fn.block_in_place.html. Merged near-duplicate pattern: Generalized pattern from public documentation case study (docs.rs); verbatim page text not stored. Source: https://docs.rs/tokio/latest/tokio/task/fn.block_in_place.html.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "rust"
+    ]
+  }
+}

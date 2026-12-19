@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-ignored-stream-write-backpressure-buffers-unboundedly-go",
+  "bank": "production",
+  "language": "Go",
+  "class": "ignored-stream-write-backpressure-buffers-unboundedly",
+  "category": "resource-lifecycle",
+  "trigger": "Producer ignores false from stream write, bypassing highWaterMark and buffering unboundedly.",
+  "guard_missing": "Pause producer when write returns false; resume after drain event.",
+  "root_cause": "Ignoring false from stream.write() bypasses highWaterMark backpressure, buffering chunks unboundedly until OOM.",
+  "example": "Loop calling stream.write() without checking return value exhausts memory on slow consumers.",
+  "fix_example": "if (!stream.write(chunk)) await once(stream, \"drain\"); before writing more chunks.",
+  "trap": "Producer pauses when write() returns false and resumes only after drain fires.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "memory-management.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (memory-management.com); verbatim page text not stored. Source: https://memory-management.com/nodejs-server-side-memory-management/nodejs-stream-backpressure-and-memory-growth/diagnosing-unbounded-buffering-in-nodejs-streams/. Merged near-duplicate pattern: Generalized pattern from public documentation case study (ivankarpinskyi.dev); verbatim page text not stored. Source: https://ivankarpinskyi.dev/blog/node-streams-backpressure. Merged near-duplicate pattern: Generalized pattern from public documentation case study (blog.oneenv.io); verbatim page text not stored. Source: https://blog.oneenv.io/articles/node-js-stream-backpressure-pipe-large-files-without-memory-spikes.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

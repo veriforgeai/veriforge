@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-press-out-treated-as-gesture-failure",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "press-out-treated-as-gesture-failure",
+  "category": "ui-state",
+  "trigger": "User drags finger outside press retention area, triggering onPressOut while touch continues.",
+  "guard_missing": "Wait for responder release or termination before counting failed touch.",
+  "root_cause": "onPressOut fires when dragging outside retention bounds while touch continues, recording multiple misses per touch.",
+  "example": "onPressOut schedules miss timer; dragging in and out of bounds records multiple misses per touch.",
+  "fix_example": "Wait for responder release or termination before counting at most one miss if touch did not score.",
+  "trap": "Not a bug if onPressOut only cancels highlight without recording failed attempt.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "wyne/scorepad-react-native",
+    "pr_number": 824,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by wyne (GPL-3.0); verbatim comment not stored. Source: https://github.com/wyne/scorepad-react-native/pull/824#discussion_r4478146455 at src/components/Interactions/HalfTap/HalfTileTouchSurface.tsx:138.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

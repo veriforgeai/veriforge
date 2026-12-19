@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-boundary-check-inspects-start-only",
+  "bank": "production",
+  "language": "Python",
+  "class": "boundary-check-inspects-start-only",
+  "category": "api-contract",
+  "trigger": "Open-interval or clamping check inspects only the first element and ignores the end.",
+  "guard_missing": "Check boundary condition at both start and end before fast path.",
+  "root_cause": "Open-knot check inspects continuity only at knots[0], misrouting half-clamped vectors.",
+  "example": "Checking continuity at knots[0] alone routes half-clamped vectors into clamped-only algorithm.",
+  "fix_example": "Check b.continuity(b.start()) != -1 or b.continuity(b.end()) != -1 or b.periodic > -1.",
+  "trap": "Data structure invariant guarantees both ends are always clamped together.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "SINTEF/Splipy",
+    "pr_number": 110,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (GPL-3.0); verbatim comment not stored. Source: https://github.com/SINTEF/Splipy/pull/110#discussion_r3200403197 at splipy/SplineObject.py:443.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

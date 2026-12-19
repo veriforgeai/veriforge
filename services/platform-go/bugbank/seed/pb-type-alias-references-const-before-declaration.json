@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-type-alias-references-const-before-declaration",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "type-alias-references-const-before-declaration",
+  "category": "api-contract",
+  "trigger": "A TypeScript type alias uses typeof on a const variable declared later.",
+  "guard_missing": "Move the type alias below the const declaration it references.",
+  "root_cause": "Type alias uses `typeof` on a `const` variable before its declaration, causing a TypeScript compile error.",
+  "example": "Defining type QueryResult = Awaited<typeof initQuery> above const initQuery fails typechecking.",
+  "fix_example": "Move the `type` alias declaration below the `const` variable it references.",
+  "trap": "Not a bug when referencing a hoisted function declaration or ambient type.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "sandboxnu/searchneu",
+    "pr_number": 355,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (AGPL-3.0); verbatim comment not stored. Source: https://github.com/sandboxnu/searchneu/pull/355#discussion_r2982347769 at apps/searchneu/lib/dal/sections.ts:16.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

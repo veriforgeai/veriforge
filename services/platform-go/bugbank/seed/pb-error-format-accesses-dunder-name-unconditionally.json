@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-error-format-accesses-dunder-name-unconditionally",
+  "bank": "production",
+  "language": "Python",
+  "class": "error-format-accesses-dunder-name-unconditionally",
+  "category": "error-handling",
+  "trigger": "Error message formats callable using __name__, raising AttributeError on callable objects.",
+  "guard_missing": "Use getattr or repr fallback when formatting arbitrary objects.",
+  "root_cause": "Formatting an error message with `func.__name__` raises `AttributeError` on callables lacking `__name__`.",
+  "example": "NotImplementedError with func.__name__ fails with AttributeError on a callable class instance.",
+  "fix_example": "Use `getattr(func, '__name__', repr(func))` when formatting arbitrary callables in error messages.",
+  "trap": "Not a bug if the parameter is strictly a plain function.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "legend-exp/pygama",
+    "pr_number": 700,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (GPL-3.0); verbatim comment not stored. Source: https://github.com/legend-exp/pygama/pull/700#discussion_r3564804942 at src/pygama/pargen/energy_cal.py:2449.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

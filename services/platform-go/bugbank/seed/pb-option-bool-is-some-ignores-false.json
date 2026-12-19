@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-option-bool-is-some-ignores-false",
+  "bank": "production",
+  "language": "Rust",
+  "class": "option-bool-is-some-ignores-false",
+  "category": "api-contract",
+  "trigger": "Checking is_some on an Option<bool> flag in a mutual-exclusion or feature check",
+  "guard_missing": "Checking matches!(flag, Some(true)) instead of flag.is_some()",
+  "root_cause": "Checking Option::is_some() on a boolean flag treats Some(false) as enabled, falsely triggering mutual-exclusion errors.",
+  "example": "Mutual exclusion checks opts.disable_scoring.is_some() and rejects Some(false) alongside opts.scoring",
+  "fix_example": "Check that the optional boolean equals Some(true) rather than just is_some() in the conflict guard.",
+  "trap": "Presence of the option itself is disallowed regardless of boolean value.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "couchbase/couchbase-rs",
+    "pr_number": 494,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/couchbase/couchbase-rs/pull/494#discussion_r3905047479 at sdk/couchbase/src/clients/search_client.rs:118.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

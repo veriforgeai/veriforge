@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-exclusive-lock-blocks-own-cancel-command",
+  "bank": "production",
+  "language": "Go",
+  "class": "exclusive-lock-blocks-own-cancel-command",
+  "category": "concurrency",
+  "trigger": "A long-running drain holds an exclusive lock that also gates its cancellation command.",
+  "guard_missing": "Exclude cancellation commands from the drain lock or run drain asynchronously.",
+  "root_cause": "Synchronous drain holds the exclusive lock required by its cancellation command, rejecting cancel requests.",
+  "example": "Synchronous Drain holds the pool lock, causing cancel_drain to fail with 409 conflict.",
+  "fix_example": "Run drain asynchronously without holding the exclusive lock, or exempt cancellation commands.",
+  "trap": "Not a bug if cancellation bypasses the lock or returns immediately.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ActionsCommunity/multirunner",
+    "pr_number": 41,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by GerardSmit (MIT); verbatim comment not stored. Source: https://github.com/ActionsCommunity/multirunner/pull/41#discussion_r4328337546 at internal/consoleapi/commands.go:223.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

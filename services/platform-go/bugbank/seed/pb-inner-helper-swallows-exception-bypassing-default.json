@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-inner-helper-swallows-exception-bypassing-default",
+  "bank": "production",
+  "language": "Python",
+  "class": "inner-helper-swallows-exception-bypassing-default",
+  "category": "error-handling",
+  "trigger": "Outer helper passes default, but inner helper catches exceptions returning None.",
+  "guard_missing": "Inner helper must propagate exceptions or return caller-provided default.",
+  "root_cause": "Inner _maybe_call catches exceptions returning None, blocking outer helper's try/except default.",
+  "example": "get_attr(obj, name, default=True) calls maybe_call, which catches TypeError returning None.",
+  "fix_example": "Let _maybe_call propagate exceptions or accept and return caller-provided default on failure.",
+  "trap": "None is the intended sentinel for failed callable invocation.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "tatsuyai713/lwrclpy",
+    "pr_number": 5,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (unknown); verbatim comment not stored. Source: https://github.com/tatsuyai713/lwrclpy/pull/5#discussion_r3291140363 at lwrclpy/subscription.py:33.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

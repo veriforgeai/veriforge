@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-missing-attribute-default-zero-masks-absence",
+  "bank": "production",
+  "language": "Python",
+  "class": "missing-attribute-default-zero-masks-absence",
+  "category": "error-handling",
+  "trigger": "Probe uses getattr(obj, attr, 0), returning zero instead of None when absent.",
+  "guard_missing": "Return None when expected attribute is missing so callers can try fallbacks.",
+  "root_cause": "getattr(status, \"current_count\", 0) returns 0 when absent, masking mismatch and blocking fallbacks.",
+  "example": "status_count() returns getattr(status, \"count\", 0), blocking handle-based fallback.",
+  "fix_example": "Return None when current_count is absent so callers can try another counting method.",
+  "trap": "Not a bug when zero is intended fallback and no secondary probe exists.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "tatsuyai713/lwrclpy",
+    "pr_number": 4,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (unknown); verbatim comment not stored. Source: https://github.com/tatsuyai713/lwrclpy/pull/4#discussion_r3290399558 at lwrclpy/utils.py:79.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-filter-drops-absent-param-starves-combinelatest",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "filter-drops-absent-param-starves-combinelatest",
+  "category": "ui-state",
+  "trigger": "RxJS pipeline filters emissions when optional param is absent before combineLatest.",
+  "guard_missing": "Map absent optional parameters to default value instead of filtering.",
+  "root_cause": "Filtering absent query param prevents observable emission, starving downstream combineLatest.",
+  "example": "Missing query params leave pageSize$ silent so combineLatest never fires.",
+  "fix_example": "Remove filter and handle missing query params inside map, returning default page size.",
+  "trap": "Downstream subscribers intentionally wait for an explicit non-empty parameter.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cauchye/telescope",
+    "pr_number": 271,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by YasunoriMATSUOKA (unknown); verbatim comment not stored. Source: https://github.com/cauchye/telescope/pull/271#discussion_r794276057 at projects/main/src/app/pages/txs/txs.component.ts:88.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

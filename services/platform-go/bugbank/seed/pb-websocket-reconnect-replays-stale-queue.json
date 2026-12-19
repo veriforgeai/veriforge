@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-websocket-reconnect-replays-stale-queue",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "websocket-reconnect-replays-stale-queue",
+  "category": "concurrency",
+  "trigger": "Reconnect handler replays unclearable pre-connect queue instead of active subscriptions.",
+  "guard_missing": "Clear pre-connect queue after initial open; replay active subscriptions on reconnect.",
+  "root_cause": "Replaying an unclearable pre-connect queue duplicates early subscriptions and drops post-connect ones.",
+  "example": "on_open resends queued_subscriptions, duplicating early ones and dropping post-connect subscriptions.",
+  "fix_example": "Replay active_subscriptions on reconnect and clear queued_subscriptions after first open.",
+  "trap": "Initial queue is drained on first open and reconnects replay active set.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "supa.is",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (supa.is); verbatim page text not stored. Source: https://supa.is/article/hyperliquid-python-sdk-websocket-reconnect-duplicate-subscriptions-fix-2026.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "typescript"
+    ]
+  }
+}

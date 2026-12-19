@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-persisted-update-result-ignores-current-version",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "persisted-update-result-ignores-current-version",
+  "category": "data-integrity",
+  "trigger": "Out-of-band update changes installed version while persisted result file remains.",
+  "guard_missing": "Compare current installed version against recorded update result versions.",
+  "root_cause": "Persisted update result only matches install root, ignoring whether the current version still matches the recorded outcome.",
+  "example": "readResult(root) matches only root path and shows stale failure after manual upgrade.",
+  "fix_example": "Record source version and display result only while installed version matches target or source.",
+  "trap": "Persisted result file is deleted immediately after being displayed once.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "notaharness/n10",
+    "pr_number": 355,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by HermannBjorgvin (MIT); verbatim comment not stored. Source: https://github.com/notaharness/n10/pull/355#discussion_r4235321153 at libs/engine/src/lib/updates/installed-updates.ts:31.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

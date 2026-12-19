@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-modulo-else-branch-assumes-single-remainder",
+  "bank": "production",
+  "language": "Rust",
+  "class": "modulo-else-branch-assumes-single-remainder",
+  "category": "error-handling",
+  "trigger": "An if-else checks one modulo remainder and assumes the else branch holds only one other remainder.",
+  "guard_missing": "Explicitly validate the expected remainder in the else branch before calling invariants.",
+  "root_cause": "Function checks `len % 3 == 1` and assumes the else branch is `3n+2`, failing on `3n` inputs.",
+  "example": "Checking len % 3 == 1 and assuming len % 3 == 2 in else panics on multiples of three.",
+  "fix_example": "Explicitly validate `len % 3 == 2` in the else branch before iterating discards.",
+  "trap": "Not a bug if callers guarantee only two remainders can ever reach the function.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "smly/RiichiEnv",
+    "pr_number": 178,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/smly/RiichiEnv/pull/178#discussion_r2935433483 at riichienv-core/src/shanten.rs:321. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/smly/RiichiEnv/pull/178#discussion_r2935433471 at riichienv-core/src/shanten.rs:537.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

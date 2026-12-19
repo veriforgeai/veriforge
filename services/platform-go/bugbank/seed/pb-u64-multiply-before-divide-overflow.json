@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-u64-multiply-before-divide-overflow",
+  "bank": "production",
+  "language": "Rust",
+  "class": "u64-multiply-before-divide-overflow",
+  "category": "data-integrity",
+  "trigger": "Time unit conversion multiplies a 64-bit tick or nanosecond count before dividing by frequency.",
+  "guard_missing": "Intermediate product is not widened to u128 before multiplying by the conversion factor.",
+  "root_cause": "Multiplying u64 ticks or nanoseconds by frequency or 1e9 before dividing overflows u64 for large values.",
+  "example": "ticks * 1_000_000_000 / freq overflows u64 for large uptimes, wrapping the result.",
+  "fix_example": "Cast operands to u128 before multiplying and dividing, then cast the quotient back to u64.",
+  "trap": "Input values are bounded small enough that their product never exceeds u64::MAX.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "arceos-org/axplat_crates",
+    "pr_number": 32,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (unknown); verbatim comment not stored. Source: https://github.com/arceos-org/axplat_crates/pull/32#discussion_r2868429673 at platforms/axplat-arm-qemu-virt/src/generic_timer.rs:25.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

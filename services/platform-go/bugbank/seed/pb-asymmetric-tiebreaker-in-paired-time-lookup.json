@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-asymmetric-tiebreaker-in-paired-time-lookup",
+  "bank": "production",
+  "language": "Rust",
+  "class": "asymmetric-tiebreaker-in-paired-time-lookup",
+  "category": "data-integrity",
+  "trigger": "One time-series lookup orders ties by sequence number while a paired lookup uses slice order.",
+  "guard_missing": "Consistent (time, sequence, index) ordering in both paired lookups.",
+  "root_cause": "Fill lookup orders ties by sequence number while paired horizon lookup uses slice order.",
+  "example": "Reordering same-timestamp events with different sequence numbers changes the horizon markout while PnL stays identical.",
+  "fix_example": "Use identical (time, sequence, index) ordering in both paired time-series lookups.",
+  "trap": "Not a bug if input slices are guaranteed to be pre-sorted by sequence.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "joaquinbejar/market-maker-rs",
+    "pr_number": 334,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by joaquinbejar (MIT); verbatim comment not stored. Source: https://github.com/joaquinbejar/market-maker-rs/pull/334#discussion_r4596672989 at src/backtest/evaluation/account.rs:1466.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

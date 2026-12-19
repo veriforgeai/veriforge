@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-sql-open-per-request-exhausts-pool",
+  "bank": "production",
+  "language": "Go",
+  "class": "sql-open-per-request-exhausts-pool",
+  "category": "resource-lifecycle",
+  "trigger": "Calling sql.Open inside each request handler or goroutine creates a separate connection pool every time.",
+  "guard_missing": "Initialize a single shared *sql.DB pool at startup and pass it to handlers.",
+  "root_cause": "Calling sql.Open per request creates a new connection pool each time, exhausting database connection limits.",
+  "example": "An HTTP handler calls sql.Open and never reuses the pool, exhausting database connection limits.",
+  "fix_example": "db, err := sql.Open(driver, dsn) once at startup and pass db to handlers.",
+  "trap": "When sql.Open is called once at application startup and shared across goroutines.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "learn.microsoft.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (learn.microsoft.com); verbatim page text not stored. Source: https://learn.microsoft.com/en-us/sql/connect/golang/concurrent-programming?view=azuresqldb-current.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

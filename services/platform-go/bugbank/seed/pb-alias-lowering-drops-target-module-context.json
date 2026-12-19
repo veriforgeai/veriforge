@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-alias-lowering-drops-target-module-context",
+  "bank": "production",
+  "language": "Rust",
+  "class": "alias-lowering-drops-target-module-context",
+  "category": "api-contract",
+  "trigger": "Lowering copies a cross-module alias body into the alias module verbatim",
+  "guard_missing": "No preservation of the target module context for private or relative calls",
+  "root_cause": "Lowering copies a cross-module alias body verbatim, breaking private references and relative initializer calls.",
+  "example": "A lowered alias body references a private helper or relative initializer in the wrong module",
+  "fix_example": "Resolve and qualify private symbol references and initializers against the target module context.",
+  "trap": "Not a bug if aliases only target symbols in the same module.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "0xMiden/compiler",
+    "pr_number": 1389,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by bitwalker (MIT); verbatim comment not stored. Source: https://github.com/0xMiden/compiler/pull/1389#discussion_r4162783350 at codegen/masm/src/lower/component.rs:1575.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

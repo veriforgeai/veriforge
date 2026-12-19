@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-interactive-prompt-checks-stdin-not-stdout",
+  "bank": "production",
+  "language": "Rust",
+  "class": "interactive-prompt-checks-stdin-not-stdout",
+  "category": "ui-state",
+  "trigger": "Code checks stdin.is_terminal() before an interactive prompt without checking stdout.is_terminal().",
+  "guard_missing": "Require both stdin and stdout to be terminals before rendering prompts.",
+  "root_cause": "Checking only stdin allows interactive prompts to run with redirected stdout, hiding prompts.",
+  "example": "Redirecting stdout while stdin is a TTY hides the prompt and hangs.",
+  "fix_example": "Require both stdin.is_terminal() and stdout.is_terminal() before printing or prompting.",
+  "trap": "Not a bug if the prompt writes directly to /dev/tty.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Automattic/a8c-secrets",
+    "pr_number": 24,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (unknown); verbatim comment not stored. Source: https://github.com/Automattic/a8c-secrets/pull/24#discussion_r3031257218 at src/commands/keys/import.rs:44.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

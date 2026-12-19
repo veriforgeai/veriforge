@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-early-continue-skips-loop-tail-normalization",
+  "bank": "production",
+  "language": "Go",
+  "class": "early-continue-skips-loop-tail-normalization",
+  "category": "api-contract",
+  "trigger": "Adding an early continue in a loop bypasses shared normalization logic at the loop tail",
+  "guard_missing": "Use if-else branches instead of continue so shared tail logic still executes",
+  "root_cause": "Adding an early `continue` in a loop bypasses shared normalization logic at the loop tail.",
+  "example": "Continuing after assigning a *string query parameter skips the normalization step below.",
+  "fix_example": "Use `if-else` branches instead of `continue` so shared loop-tail normalization still executes.",
+  "trap": "The early-continue branch intentionally opts out of all tail processing.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "microsoft/kiota-abstractions-go",
+    "pr_number": 182,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by baywet (MIT); verbatim comment not stored. Source: https://github.com/microsoft/kiota-abstractions-go/pull/182#discussion_r1736212547 at request_information.go:501.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

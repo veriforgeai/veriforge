@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-parallel-slice-sort-omits-length-check",
+  "bank": "production",
+  "language": "Rust",
+  "class": "parallel-slice-sort-omits-length-check",
+  "category": "api-contract",
+  "trigger": "Two parallel slices are sorted using indices derived from only the first slice's length.",
+  "guard_missing": "Verify both slices have equal length before building sort indices or indexing the second slice.",
+  "root_cause": "Sorting parallel slices using indices from only the first slice panics when the second slice is shorter.",
+  "example": "If intensities is shorter than mzs, sorting by mzs indices panics on out-of-bounds access.",
+  "fix_example": "Validate that both parallel slices have equal length before building sort indices.",
+  "trap": "An invariant or prior check already guarantees both slices have identical lengths.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "maccoss/osprey",
+    "pr_number": 33,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (LGPL-3.0); verbatim comment not stored. Source: https://github.com/maccoss/osprey/pull/33#discussion_r3214002741 at crates/osprey-io/src/mzml/parser.rs:56.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-storage-fallback-omits-expected-field",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "storage-fallback-omits-expected-field",
+  "category": "api-contract",
+  "trigger": "A fallback upload middleware omits a storage-specific property that downstream handlers read",
+  "guard_missing": "Guard or synthesize the missing field when the fallback storage backend is active",
+  "root_cause": "Falling back to plain multer omits file.location expected by downstream handlers, persisting undefined URLs.",
+  "example": "Missing bucket env falls back to plain multer without file.location, causing undefined URLs",
+  "fix_example": "Guard against missing file.location or synthesize the URL when using the fallback upload middleware.",
+  "trap": "Not a bug when downstream handlers check for the property or use a local path",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "PSITS-UCMAIN/psits-web-react",
+    "pr_number": 541,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (NOASSERTION); verbatim comment not stored. Source: https://github.com/PSITS-UCMAIN/psits-web-react/pull/541#discussion_r3653259982 at server-side/src/routes/merchandise.v2.route.ts:31.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

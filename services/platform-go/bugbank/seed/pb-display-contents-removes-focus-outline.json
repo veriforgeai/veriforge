@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-display-contents-removes-focus-outline",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "display-contents-removes-focus-outline",
+  "category": "ui-state",
+  "trigger": "Applying display contents to an interactive link or button removes its layout box",
+  "guard_missing": "No visible focus indicator or box-preserving display property is maintained",
+  "root_cause": "Setting `display: contents` removes the interactive element's layout box, eliminating its underline and visible keyboard focus ring.",
+  "example": "A styled link with display contents loses its underline and keyboard focus ring",
+  "fix_example": "Use a box-preserving display value like `inline` or `inline-block` so focus outlines and decorations remain visible.",
+  "trap": "Non-interactive wrapper elements that never receive keyboard focus.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pagopa/pn-frontend",
+    "pr_number": 2242,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by fbianchicodermine (EUPL-1.2); verbatim comment not stored. Source: https://github.com/pagopa/pn-frontend/pull/2242#discussion_r4682467068 at packages/pn-commons/src/components/NotificationDetail/NotificationEventsTimeline/NotificationTimelineDescription.tsx:52.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -2297,8 +2297,8 @@ serveBytes(data)`,
 	if !ok {
 		t.Fatalf("missing AI call for %s", evalProdMatch.ID)
 	}
-	if len(prodJob.BugBankHints) != 1 || prodJob.BugBankHints[0].Class != prodEntry.Class {
-		t.Fatalf("expected 1 production hint (%q), got %+v", prodEntry.Class, prodJob.BugBankHints)
+	if len(prodJob.BugBankHints) == 0 || prodJob.BugBankHints[0].Class != prodEntry.Class {
+		t.Fatalf("expected top production hint (%q), got %+v", prodEntry.Class, prodJob.BugBankHints)
 	}
 	prodRaw := rawByJob["replay:"+evalProdMatch.ID]
 	for _, forbidden := range []string{"secret-replay-repo", "provenance-must-never-leak", prodEntry.ID, measProdEntry.Class} {

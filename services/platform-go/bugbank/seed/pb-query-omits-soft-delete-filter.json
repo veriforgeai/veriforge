@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-query-omits-soft-delete-filter",
+  "bank": "production",
+  "language": "Go",
+  "class": "query-omits-soft-delete-filter",
+  "category": "data-integrity",
+  "trigger": "A shared query selects records without filtering out soft-deleted rows.",
+  "guard_missing": "Include a deleted-timestamp IS NULL predicate in the query.",
+  "root_cause": "Replacing the query without the soft-delete filter causes cleanup and autopatch to reprocess already deleted runs.",
+  "example": "Rewriting a raw SQL query with a query builder drops the deleted-at filter.",
+  "fix_example": "Add the deleted-at IS NULL predicate to the shared query so only active runs are returned.",
+  "trap": "Not a bug when the caller intentionally queries archived or deleted records.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cloudoperators/heureka",
+    "pr_number": 1335,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/cloudoperators/heureka/pull/1335#discussion_r4564289431 at internal/database/mariadb/autopatch.go:34.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

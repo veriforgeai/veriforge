@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-errgroup-goroutine-ignores-derived-context",
+  "bank": "production",
+  "language": "Go",
+  "class": "errgroup-goroutine-ignores-derived-context",
+  "category": "concurrency",
+  "trigger": "Goroutine inside errgroup.WithContext uses parent or background context instead of derived context.",
+  "guard_missing": "Pass derived errgroup context to all blocking calls and loops inside g.Go.",
+  "root_cause": "Goroutines ignoring derived errgroup context never stop blocking work on sibling cancellation.",
+  "example": "g, ctx := errgroup.WithContext(parent); g.Go(func() error { return db.QueryContext(parent, q) })",
+  "fix_example": "g, ctx := errgroup.WithContext(parent); g.Go(func() error { return db.QueryContext(ctx, q) })",
+  "trap": "Not a bug when goroutine intentionally outlives group cancellation or is non-blocking.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "encore.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (encore.dev); verbatim page text not stored. Source: https://encore.dev/articles/go-errgroup.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

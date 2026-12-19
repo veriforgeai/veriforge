@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-empty-array-first-element-dereference",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "empty-array-first-element-dereference",
+  "category": "error-handling",
+  "trigger": "Accessing array[0].property on a result that defaults to an empty array",
+  "guard_missing": "No length check or optional chaining before dereferencing the first element",
+  "root_cause": "Array fallback defaults to `[]`, but the next line unconditionally dereferences `edges[0].svgId`, throwing a TypeError.",
+  "example": "const edges = getEdges() ?? []; getAngle(edges[0].id) throws TypeError when empty",
+  "fix_example": "Check `edges.length > 0` or use optional chaining `edges[0]?.svgId` before accessing properties.",
+  "trap": "Arrays guaranteed non-empty by an earlier guard or type invariant.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "powsybl/powsybl-network-viewer",
+    "pr_number": 453,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Hyralc (NOASSERTION); verbatim comment not stored. Source: https://github.com/powsybl/powsybl-network-viewer/pull/453#discussion_r4587399448 at packages/network-viewer-core/src/network-area-diagram-viewer/svg-writer.ts:205. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (unknown); verbatim comment not stored. Source: https://github.com/navikt/hm-finnhjelpemiddel/pull/769#discussion_r2444781418 at src/utils/api-util.ts:945.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

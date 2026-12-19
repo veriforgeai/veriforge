@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-loopback-port-probe-ignores-bind-host",
+  "bank": "production",
+  "language": "Go",
+  "class": "loopback-port-probe-ignores-bind-host",
+  "category": "api-contract",
+  "trigger": "A free-port probe binds 127.0.0.1:0 to select a port for another bind address.",
+  "guard_missing": "Probe or bind on the actual target interface address instead of loopback.",
+  "root_cause": "Probing loopback 127.0.0.1:0 ignores ports already occupied on the target bind interface, causing downstream bind failures.",
+  "example": "Probing 127.0.0.1:0 returns a port already occupied on 0.0.0.0, causing QEMU bind failure.",
+  "fix_example": "Probe or reserve the port directly on the target bind address rather than loopback.",
+  "trap": "Not a bug when the server itself only ever binds to 127.0.0.1.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ActionsCommunity/multirunner",
+    "pr_number": 24,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/ActionsCommunity/multirunner/pull/24#discussion_r4147317724 at internal/winvm/bake.go:841.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

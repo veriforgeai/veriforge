@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-recover-nil-check-swallows-panic-nil",
+  "bank": "production",
+  "language": "Go",
+  "class": "recover-nil-check-swallows-panic-nil",
+  "category": "error-handling",
+  "trigger": "A deferred recover handler treats nil as no panic occurred.",
+  "guard_missing": "No normal-completion flag distinguishes no panic from panic(nil).",
+  "root_cause": "Deferred recover() treats nil as no panic, silently swallowing panic(nil) and reporting handler success.",
+  "example": "A handler calling panic(nil) passes recover() == nil and returns a nil error.",
+  "fix_example": "Track normal completion with a boolean flag so defer converts any non-normal exit, including panic(nil), into an error.",
+  "trap": "Safe when a boolean flag tracks whether the function returned normally.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "fil-forge/ucantone",
+    "pr_number": 64,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (NOASSERTION); verbatim comment not stored. Source: https://github.com/fil-forge/ucantone/pull/64#discussion_r4069368440 at execution/dispatcher/dispatcher.go:159.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

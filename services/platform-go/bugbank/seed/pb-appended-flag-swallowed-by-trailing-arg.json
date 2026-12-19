@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-appended-flag-swallowed-by-trailing-arg",
+  "bank": "production",
+  "language": "Python",
+  "class": "appended-flag-swallowed-by-trailing-arg",
+  "category": "api-contract",
+  "trigger": "A CLI wrapper appends its own flag after caller-supplied arguments ending in a value-taking flag.",
+  "guard_missing": "Placing wrapper-owned flags before caller arguments so trailing value flags cannot consume them.",
+  "root_cause": "Appending wrapper flags after caller arguments lets a trailing value-taking flag swallow the wrapper flag.",
+  "example": "Caller passes --thinking without a value, so the wrapper appended --append-system-prompt becomes its value.",
+  "fix_example": "return [WRAPPER_FLAG, value, *caller_args]",
+  "trap": "When caller arguments are separated by -- or validated to have no dangling value flags.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pytorch/ci-infra",
+    "pr_number": 1291,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by izaitsevfb (NOASSERTION); verbatim comment not stored. Source: https://github.com/pytorch/ci-infra/pull/1291#discussion_r4934493392 at osdc/modules/agent-sandbox/agent/pi_harness.py:214.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

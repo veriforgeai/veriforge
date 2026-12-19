@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-dominance-frontier-panics-on-root-backedge",
+  "bank": "production",
+  "language": "Rust",
+  "class": "dominance-frontier-panics-on-root-backedge",
+  "category": "error-handling",
+  "trigger": "A dominator-tree root has multiple reachable predecessors from backedges",
+  "guard_missing": "No check excludes the entry root before unwrapping its immediate dominator",
+  "root_cause": "Dominance frontier computation unwraps node.idom() on a region entry root that has backedges.",
+  "example": "Dominance frontier computation calls node.idom().expect(...) on an entry block with backedges",
+  "fix_example": "Skip or handle the entry root explicitly before calling node.idom().expect(...).",
+  "trap": "Not a bug if the IR forbids backedges to the region entry block.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "0xMiden/compiler",
+    "pr_number": 1442,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by bitwalker (MIT); verbatim comment not stored. Source: https://github.com/0xMiden/compiler/pull/1442#discussion_r4266077845 at hir/src/ir/dominance/frontier.rs:123.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

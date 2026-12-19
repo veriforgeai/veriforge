@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-raw-id-compared-to-encoded-id",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "raw-id-compared-to-encoded-id",
+  "category": "api-contract",
+  "trigger": "A filter compares a raw foreign-key value directly against a sanitized or encoded primary key.",
+  "guard_missing": "Apply the same sanitization or encoding to both sides before comparing identifiers.",
+  "root_cause": "Fallback filter compares a raw foreign-key string against parentPkValue without applying the same ID sanitization.",
+  "example": "Filtering child records by comparing raw string IDs to URL-encoded parent IDs returns no matches.",
+  "fix_example": "sanitizeId(String(get(item, relationDefinition.foreignKey))) === parentPkValue",
+  "trap": "When identifiers only contain characters unaffected by the encoding function.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Solvro/web-topwr",
+    "pr_number": 377,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (AGPL-3.0); verbatim comment not stored. Source: https://github.com/Solvro/web-topwr/pull/377#discussion_r3880445748 at src/features/abstract-resource-form/components/arf-relation-input.tsx:154.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

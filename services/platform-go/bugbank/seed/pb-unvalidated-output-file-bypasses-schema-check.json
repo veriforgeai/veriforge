@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unvalidated-output-file-bypasses-schema-check",
+  "bank": "production",
+  "language": "Python",
+  "class": "unvalidated-output-file-bypasses-schema-check",
+  "category": "security",
+  "trigger": "An agent with file-write tools writes directly to the structured output file.",
+  "guard_missing": "Validating the output file contents against the expected schema before returning them.",
+  "root_cause": "Reading the output file directly lets write-capable tools overwrite it and bypass schema validation.",
+  "example": "A harness reads result.json assuming only submit_result wrote it, letting arbitrary JSON bypass schema validation.",
+  "fix_example": "Validate the output file against the schema or read from the tool-call event stream.",
+  "trap": "When the output path is read-only to the agent or validated upon read.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pytorch/ci-infra",
+    "pr_number": 1283,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by izaitsevfb (NOASSERTION); verbatim comment not stored. Source: https://github.com/pytorch/ci-infra/pull/1283#discussion_r4922787248 at osdc/modules/agent-sandbox/agent/pi_harness.py:513.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

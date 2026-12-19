@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-substring-scheme-check-misclassifies-dsn",
+  "bank": "production",
+  "language": "Go",
+  "class": "substring-scheme-check-misclassifies-dsn",
+  "category": "api-contract",
+  "trigger": "A DSN parser checks for a scheme delimiter anywhere in the connection string.",
+  "guard_missing": "Check whether the trimmed string starts with a known URL scheme prefix.",
+  "root_cause": "Checking `strings.Contains(dsn, \"://\")` misclassifies keyword-value DSNs as URLs whenever any parameter value contains `://`.",
+  "example": "A keyword-value DSN containing a URL in a description parameter is treated as URL format.",
+  "fix_example": "Check whether the trimmed DSN starts with a known URL scheme prefix like `postgres://` or `postgresql://`.",
+  "trap": "Not a bug when the input is already validated to be a URL.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "qor5/x",
+    "pr_number": 545,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/qor5/x/pull/545#discussion_r2671273741 at gormx/database.go:361.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

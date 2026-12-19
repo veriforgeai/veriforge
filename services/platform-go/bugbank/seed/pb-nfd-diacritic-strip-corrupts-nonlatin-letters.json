@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-nfd-diacritic-strip-corrupts-nonlatin-letters",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "nfd-diacritic-strip-corrupts-nonlatin-letters",
+  "category": "data-integrity",
+  "trigger": "Stripping U+0300-U+036F after NFD normalization removes essential marks from non-Latin scripts like Cyrillic.",
+  "guard_missing": "Restrict combining-mark removal to marks following Latin base characters.",
+  "root_cause": "Stripping all U+0300-U+036F marks after NFD normalization removes essential diacritics from non-Latin letters like Cyrillic й.",
+  "example": "NFD decomposes Cyrillic й into и plus U+0306, collapsing distinct names into one.",
+  "fix_example": "Strip combining marks only when preceded by a Latin base letter so non-Latin letters survive.",
+  "trap": "Not a bug when input is guaranteed to be Latin-script only.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "todoist/todoist-cli",
+    "pr_number": 743,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-19T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by doistbot (MIT); verbatim comment not stored. Source: https://github.com/todoist/todoist-cli/pull/743#discussion_r4816566216 at src/lib/text.ts:56.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}
