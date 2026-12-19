@@ -151,16 +151,18 @@ PyPI, Maven, Packagist, NuGet, RubyGems). See
   only package names and versions to
   OSV.dev, never source code—either standalone via **Security checks** or in
   parallel with **Run review**.
-- **Includes a conversational coding workspace with isolated E2B sandbox execution.**
-  `/workspace` also hosts an in-browser project coding panel backed by
-  `POST /v1/open/coding/turns`, `GET /v1/open/coding/turns/{job_id}`, and
-  `POST /v1/open/coding/run`: project files stay in browser memory, deterministic
-  file discovery selects context for the configured model provider, proposed
-  writes show line-diff summaries with before/after review before apply, and
-  Python 3.11 / Node 20 stdlib runs execute in per-run E2B cloud sandboxes
+- **Sandbox-verified finding triage: codebase audit + PoC proof.** Authenticated
+  `POST /v1/audits` scans a whole repository or plugin bundle (deterministic
+  attack-surface map, risk-ranked findings, at most 5 pattern-bank hints each;
+  see [docs/audit-mode.md](docs/audit-mode.md)), and
+  `POST /v1/audits/{job_id}/prove` proves one finding with a bounded PoC
+  harness executed exclusively inside a fresh per-run E2B cloud sandbox
   (`allow_internet_access=false`, destroyed after each run, 10 s command cap)
   through a server-side Unix-socket broker holding `E2B_API_KEY` (returning
-  honest `503` when unconfigured).
+  honest `503` / `unproven` when unconfigured; see
+  [docs/poc-prover.md](docs/poc-prover.md)). Verified findings feed fix
+  triage: copyable fix prompts from review findings, with before/after diff
+  review in `/workspace` before any proposed write is applied.
 - **Shows jobs in the dashboard.** The TypeScript dashboard lists review jobs
   with findings, logs, reproduction steps, and provenance. It runs on a demo
   adapter by default; see [Dashboard](#dashboard-and-demo).
@@ -177,7 +179,7 @@ PyPI, Maven, Packagist, NuGet, RubyGems). See
 | AI service (Python) | `services/ai-python` | 8090 | `POST /v1/analyze` pipeline, model adapter, redaction, deterministic fallback |
 | Security gateway (Rust) | `services/security-rust` | 8091 | Command allowlist validation, 21-rule deterministic source scan, token admin endpoints |
 | Dashboard (TypeScript) | `apps/dashboard` | 5173 dev | Operator UI for job lifecycle, findings, and provenance |
-| Sandbox broker (Python) | `services/sandbox-runner` | Unix socket | Brokers workspace code runs to per-run E2B cloud sandboxes; holds `E2B_API_KEY` |
+| Sandbox broker (Python) | `services/sandbox-runner` | Unix socket | Brokers sandbox-verified triage runs (PoC proof) to per-run E2B cloud sandboxes; holds `E2B_API_KEY` |
 | Contracts | `contracts` | — | JSON Schemas shared by every service |
 
 Design rules enforced in code:
@@ -250,8 +252,8 @@ Two honest defaults of a fresh self-host:
   (export it before the first run, or add it to `.env.selfhost` and re-run
   the script), reviews complete with `model_status: "skipped"` and empty
   findings — that is the deterministic fallback, not a clean bill of health.
-  The same applies to the coding workspace without `E2B_API_KEY`: sandbox
-  runs return an honest `503`.
+  The same applies to sandbox-verified triage without `E2B_API_KEY`: proof
+  runs return an honest `503` / `unproven`.
 - **The operator queue is demo data.** `/review`, `/workspace`, and the
   account pages talk to your local platform, but the operator job queue
   shows the built-in demo adapter (see [Dashboard and demo](#dashboard-and-demo)).
@@ -613,12 +615,14 @@ docker-compose.public.yml  Optional Coolify/Traefik public HTTPS overlay
   name, a short PIN-like literal, a hex string indistinguishable from a
   digest, or a secret split across concatenated fragments. Never submit
   excerpts containing real production secrets.
-- **Sandbox runs need E2B and are narrow.** Workspace code execution runs
-  only Python (`.py`) and Node (`.js`/`.mjs`) entrypoints, standard library
-  only, no internet, with a 10-second command cap, in a fresh E2B cloud
-  sandbox per run. Without `E2B_API_KEY` (or when the broker or runtime is
-  unavailable) runs return an honest `503`; nothing executes on the
-  Veriforge host itself.
+- **Sandbox proof runs need E2B and are narrow.** PoC proof harnesses run
+  only Python (`.py`) and Node (`.js`/`.mjs`) entrypoints directly (PHP /
+  WordPress findings use a conservative semantic harness inside E2B),
+  standard library only, no internet, with a 10-second command cap, in a
+  fresh E2B cloud sandbox per run. Without `E2B_API_KEY` (or when the broker
+  or runtime is unavailable) proof runs return an honest `503` / `unproven`;
+  nothing executes on the Veriforge host itself, and unproven findings are
+  never presented as proven.
 - **Model reviews are opt-in.** Without `VERIFORGE_AI_MODEL_API_KEY` (or
   without excerpts in the job), the AI service returns `completed` with
   empty findings via the deterministic fallback. Empty findings therefore

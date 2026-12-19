@@ -47,7 +47,11 @@ describe('pricing-page data and commercial tier guarantees', () => {
     expect(joined).toContain('2,000,000 chars')
     expect(joined).toContain('50 files')
     expect(joined).toContain('20 chunks')
-    expect(joined).toContain('10s cap')
+    expect(joined).toContain('Sandbox-verified finding triage (codebase audit + PoC proof)')
+    expect(joined).not.toContain('Coding Agent turns')
+    const tiersText = JSON.stringify(PRICING_TIERS)
+    expect(tiersText).toContain('Sandbox-verified finding triage: codebase audit + PoC proof')
+    expect(tiersText).not.toContain('Coding Agent turns')
   })
 
   it('uses accurate live workspace & billing copy with zero stale mockup wording', () => {

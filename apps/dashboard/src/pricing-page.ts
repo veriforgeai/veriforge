@@ -75,11 +75,11 @@ export const PRICING_TIERS: readonly PricingTier[] = [
     badge: 'Most Popular',
     highlighted: true,
     summary:
-      'Automatic GitHub App reviews on private repositories with managed LLM inference, E2B cloud sandboxes, and team Bug Bank memory.',
+      'Automatic GitHub App reviews on private repositories with managed LLM inference, sandbox-verified finding triage, and team Bug Bank memory.',
     bullets: [
       `Automatic GitHub App reviews on private repos (${PRICING_FACTS.githubAppReviewsPerHour} reviews / hr / installation)`,
       'Managed LLM inference with priority review queue (4 workers, depth 32)',
-      `E2B Cloud Sandbox execution for Coding Agent turns (${PRICING_FACTS.sandboxTimeoutSeconds}s isolated runs)`,
+      `Sandbox-verified finding triage: codebase audit + PoC proof in isolated E2B runs (${PRICING_FACTS.sandboxTimeoutSeconds}s cap, no internet)`,
       '200 reviews / month with full Security Patterns Bank hints',
       'Review outcome history + priority queue',
       'Private repo protection: omits public review links & skips public comparators',
@@ -147,9 +147,9 @@ export const PRICING_COMPARISON_ROWS: readonly PricingComparisonRow[] = [
     selfHosted: 'Yes (full private deployment)',
   },
   {
-    capability: 'Coding Agent & E2B cloud sandbox',
-    openAccess: `Included (${PRICING_FACTS.sandboxTimeoutSeconds}s cap, no internet)`,
-    githubApp: 'Use /workspace',
+    capability: 'Sandbox-verified finding triage (codebase audit + PoC proof)',
+    openAccess: 'Free account / API key (authenticated audit API)',
+    githubApp: 'Authenticated audit API',
     selfHosted: 'Included with your E2B_API_KEY',
   },
   {
@@ -201,7 +201,7 @@ export const PRICING_FAQS: readonly PricingFaqItem[] = [
   {
     question: 'Does Veriforge execute submitted code safely?',
     answer:
-      'Code review itself is strictly static and never executes your code. When you explicitly run Python (.py) or Node (.js/.mjs) files in the /workspace sandbox, they execute inside a fresh per-run E2B cloud sandbox with allow_internet_access=False, a 10-second timeout, 64 KiB retained per stream, and immediate teardown.',
+      'Code review itself is strictly static and never executes your code. Sandbox-verified triage is explicit: a codebase audit finding is proven with a bounded PoC harness inside a fresh per-run E2B cloud sandbox with allow_internet_access=False, a 10-second timeout, 64 KiB retained per stream, and immediate teardown. Unproven findings are labeled unproven, never faked.',
   },
 ] as const
 
