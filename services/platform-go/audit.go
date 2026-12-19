@@ -68,6 +68,10 @@ type auditSubmitRequest struct {
 	Files       []ReviewContentItem `json:"files"`
 	Wait        *bool               `json:"wait,omitempty"`
 	WaitSeconds *int                `json:"wait_seconds,omitempty"`
+	// CheckExternalLinks opts this audit into bounded external link
+	// checking. Default off; the operator environment can force it
+	// on or off for every audit.
+	CheckExternalLinks *bool `json:"check_external_links,omitempty"`
 }
 
 // AuditFinding is one risk-ranked codebase audit finding.
@@ -313,6 +317,19 @@ func validateAuditPath(raw string) error {
 		}
 	}
 	return nil
+}
+
+// auditExternalLinksEnabled resolves the external link opt-in: the
+// operator environment forces it on or off, otherwise the audit
+// request decides. Default is off.
+func auditExternalLinksEnabled(req auditSubmitRequest) bool {
+	switch strings.ToLower(strings.TrimSpace(os.Getenv("VERIFORGE_AUDIT_EXTERNAL_LINKS"))) {
+	case "1", "true", "on", "yes":
+		return true
+	case "0", "false", "off", "no":
+		return false
+	}
+	return req.CheckExternalLinks != nil && *req.CheckExternalLinks
 }
 
 func decodeAuditSubmitRequest(w http.ResponseWriter, r *http.Request) (auditSubmitRequest, error) {
@@ -636,7 +653,7 @@ func (s *auditService) submitHandler() http.HandlerFunc {
 		// the whole validated bundle (docs vs code, example vs schema,
 		// anchors/links, claim vs evidence). The bundle is the complete
 		// submission, so absence is provable here.
-		structureDet, structureWarnings := structureFindings(req.Files, nil, true)
+		structureDet, structureWarnings := structureFindingsWithOptions(req.Files, nil, true, structureOptions{})
 		detFindings = append(detFindings, structureDet...)
 
 		// Stage 2: enforce bundle caps with PR #230 explicit truncation tracking.
@@ -705,6 +722,34 @@ func (s *auditService) submitHandler() http.HandlerFunc {
 			CreatedAt:             now,
 		}
 		s.saveRecord(rec)
+
+		// External link checks run only after the job is durably
+		// queued: waiting callers run them inline while the model
+		// works, non-waiting (public ingress) callers get their 202
+		// immediately and results append to the stored record.
+		if auditExternalLinksEnabled(req) {
+			runExternal := func() {
+				externalCtx, cancelExternal := context.WithTimeout(context.Background(), 30*time.Second)
+				defer cancelExternal()
+				findings, extWarnings := structureExternalLinkFindings(req.Files, structureOptions{
+					externalLinks: true,
+					ctx:           externalCtx,
+				})
+				s.appendExternalLinkResults(rec, findings, extWarnings)
+			}
+			wait := true
+			if req.Wait != nil {
+				wait = *req.Wait
+			}
+			if strings.TrimSpace(r.Header.Get(publicIngressHeader)) == "1" {
+				wait = false
+			}
+			if wait {
+				runExternal()
+			} else {
+				go runExternal()
+			}
+		}
 
 		// Record usage for user accounts on accepted submission so audits share the
 		// exact same monthly plan quota accounting as review submissions. If durable
@@ -1142,6 +1187,34 @@ func (s *auditService) evictOldestRecordLocked() {
 			return
 		}
 		delete(s.records, oldestID)
+	}
+}
+
+// appendExternalLinkResults merges post-queue external link
+// findings into the stored record under the record lock and
+// persists the updated snapshot.
+func (s *auditService) appendExternalLinkResults(rec *auditStoredRecord, findings []deterministicAuditFinding, warnings []string) {
+	if len(findings) == 0 && len(warnings) == 0 {
+		return
+	}
+	s.mu.Lock()
+	rec.DeterministicFindings = append(rec.DeterministicFindings, findings...)
+	rec.Warnings = append(rec.Warnings, warnings...)
+	rec.diskGen++
+	if s.storeDir != "" {
+		rec.diskDirty = true
+	}
+	gen := rec.diskGen
+	shouldPersist := s.storeDir != "" && rec.diskDirty
+	storeDir := s.storeDir
+	snap := *rec
+	s.mu.Unlock()
+	if shouldPersist && s.persistRecordToDisk(storeDir, &snap) {
+		s.mu.Lock()
+		if cur, ok := s.records[rec.JobID]; ok && cur == rec && cur.diskGen == gen {
+			cur.diskDirty = false
+		}
+		s.mu.Unlock()
 	}
 }
 

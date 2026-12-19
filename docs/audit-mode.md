@@ -131,6 +131,7 @@ Returns the current `AuditResult` with `surface_map`, risk-ranked `findings`
 | `VERIFORGE_AUDIT_RATE_WINDOW` | `1h` | Audit rate-limit sliding window |
 | `VERIFORGE_AUDIT_STORE_DIR` | `<VERIFORGE_EVAL_DATASET_DIR>/audits` | Durable `0600` JSON store for audit records |
 | `VERIFORGE_SECBANK_PRODUCTION_DIR` | unset | Optional operator-mounted production security-bank directory |
+| `VERIFORGE_AUDIT_EXTERNAL_LINKS` | unset | `on` forces bounded external link checking for every audit, `off` forces it off; unset means the per-request `check_external_links` opt-in decides (default off) |
 
 ## Honest Limitations
 
@@ -159,9 +160,12 @@ Returns the current `AuditResult` with `surface_map`, risk-ranked `findings`
   interpolation, and a single same-file router prefix. A registration
   with an unknown runtime prefix skips documented endpoints matching
   its known suffix and says so in `warnings`; unrelated missing
-  endpoints are still reported. External links are not checked, and
-  JSON examples are validated only against `*.schema.json` contracts
-  present in the bundle.
+  endpoints are still reported. External links are checked only on
+  audit opt-in (`check_external_links`, default off; see
+  Configuration), with SSRF-hardened bounded fetching where only a
+  definitive 404/410 is a broken-link finding and everything else is
+  an inconclusive warning. JSON examples are validated only against
+  `*.schema.json` contracts present in the bundle.
 - Bundles larger than 50 files, 2,000,000 characters, or 20 chunks are
   partially reviewed by the AI pipeline even though the deterministic surface
   map covers up to 500 validated files; inspect `truncation.partial` and
