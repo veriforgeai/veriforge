@@ -52,7 +52,7 @@ get an evidence-backed review — no signup, no API key.
   dashboard/triage/settings, Personal API Keys, and a monthly quota of
   50 reviews. Authenticated API-key traffic bypasses the anonymous budget
   and counts against the monthly quota instead. Pro raises the quota to
-  200/month and Team to 500/seat/month pooled (1,000 minimum); paid
+  200/month and Team to 500/seat/month pooled (2-seat minimum); paid
   checkout is waitlist-only today, so no card is collected.
 - **Authenticated on every plan:** full-codebase audit
   (`POST /v1/audits`), sandbox PoC proof (`POST /v1/audits/{job_id}/prove`),
@@ -131,7 +131,7 @@ PyPI, Maven, Packagist, NuGet, RubyGems). See
 - **Offers one-link open public PR review.** `/review` accepts a pasted public
   GitHub pull request URL without accounts, signup, or API keys. Agents can
   call `POST /v1/open/reviews` with the same URL or a unified diff, MCP-capable
-  agents can use the `veriforge-mcp` stdio server, and the `veriforge` CLI
+  agents can use the `@sieralabsveriforge/mcp` stdio server, and the `veriforge` CLI
   reviews local uncommitted/committed changes from a terminal. See
   [docs/api.md](docs/api.md#open-public-review) for limits and honest
   limitations.
@@ -155,7 +155,7 @@ PyPI, Maven, Packagist, NuGet, RubyGems). See
   automated PR head review comments routed through the open-review recording
   pipeline. See [docs/github-app.md](docs/github-app.md).
 - **Sandbox-verified finding triage: codebase audit + PoC proof.** The
-  dashboard route  (sign-in required; session cookie or an optional
+  dashboard route `/audit` (sign-in required; session cookie or an optional
   personal API key held in memory only) submits a pasted/uploaded bundle,
   polls the job, and renders the surface map, risk-ranked findings,
   honest truncation warnings, and per-finding PoC proof verdicts.
