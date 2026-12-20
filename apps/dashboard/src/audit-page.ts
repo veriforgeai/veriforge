@@ -320,7 +320,9 @@ export function parseProveResult(raw: unknown): ProveResult | null {
     proof_id: str(raw.proof_id),
     finding_id: str(raw.finding_id),
     verdict,
-    verdict_reason: str(raw.verdict_reason),
+    verdict_reason:
+      str(raw.verdict_reason) ||
+      (isRecord(raw.error) ? str(raw.error.message) : ''),
     execution_mode: str(poc.execution_mode),
     evidence_hash: str(evidence.evidence_hash),
     stdout: str(evidence.stdout),
@@ -510,6 +512,10 @@ export function mountAuditPage(
         remove.type = 'button'
         remove.addEventListener('click', () => {
           files.splice(index, 1)
+          if (files.length === 0) {
+            skippedImports.length = 0
+            submittedSkipped = []
+          }
           renderFileList()
         }, { signal })
         item.append(remove)
@@ -532,6 +538,10 @@ export function mountAuditPage(
 
   function addFiles(incoming: readonly AuditFileInput[]): void {
     for (const file of incoming) {
+      // A file that is now in the bundle is no longer an omission.
+      for (let i = skippedImports.length - 1; i >= 0; i -= 1) {
+        if (skippedImports[i]?.startsWith(`${file.path} (`)) skippedImports.splice(i, 1)
+      }
       const existing = files.findIndex((f) => f.path === file.path)
       if (existing >= 0) files.splice(existing, 1, file)
       else files.push(file)
@@ -592,9 +602,9 @@ export function mountAuditPage(
         continue
       }
       try {
-        const content = await file.text()
+        const content = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer())
         // eslint-disable-next-line no-control-regex
-        if (content.includes('\u0000') || /[\u0001-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(content)) {
+        if (content.includes('\u0000') || /[\u0001-\u0008\u000b\u000e-\u001f\u007f]/.test(content)) {
           skipped.push(`${path} (binary)`)
           continue
         }
@@ -872,7 +882,9 @@ export function mountAuditPage(
         body: { finding_id: finding.finding_id },
       })
       const proof = parseProveResult(data)
-      if (!proof) throw new AuditApiError('Received an invalid prove response.', 502)
+      if (!proof || !proof.proof_id || proof.finding_id !== finding.finding_id) {
+        throw new AuditApiError('Received an invalid prove response.', 502)
+      }
       renderProve(box, proof)
     } catch (error) {
       if (signal.aborted || disposed) return
@@ -965,9 +977,6 @@ export function mountAuditPage(
         const { data } = await apiJson('/v1/audits', { method: 'POST', body: built.body })
         const result = parseAuditResult(data)
         if (!result) throw new AuditApiError('Received an invalid audit response.', 502)
-        // Only clear pending omissions once the submission was accepted;
-        // a failed submit keeps them for the retry.
-        skippedImports.length = 0
         currentJobId = result.job_id
         renderResult(result)
         if (isTerminalAuditStatus(result.status)) {
