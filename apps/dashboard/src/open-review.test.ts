@@ -633,7 +633,7 @@ describe('buildOpenReviewFixPrompt and buildOpenReviewMarkdown', () => {
       ...sampleResult,
       pull_request_url: 'javascript:alert(1)',
     })
-    expect(md).toContain('# Veriforge PR Review — veriforgeai/veriforge · PR #107')
+    expect(md).toContain('# MergeVet PR Review — veriforgeai/veriforge · PR #107')
     expect(md).not.toContain('javascript:')
     expect(md).toContain('### 1. [CRITICAL] SQL injection via string concatenation')
     expect(md).toContain('- Citation: verified')
@@ -647,7 +647,7 @@ describe('buildOpenReviewFixPrompt and buildOpenReviewMarkdown', () => {
       repository: 'org/[injected](https://evil.test)',
       findings: [{ severity: 'high', file: 'src/`weird`.ts', line: 3, title: 'Check <script> & [link]' }],
     })
-    expect(backtickMd).toContain('# Veriforge PR Review — org/\\[injected\\]\\(https://evil.test\\) · PR #107')
+    expect(backtickMd).toContain('# MergeVet PR Review — org/\\[injected\\]\\(https://evil.test\\) · PR #107')
     expect(backtickMd).toContain('- Location: ``src/`weird`.ts:3``')
     expect(backtickMd).toContain('Check \\<script\\> & \\[link\\]')
 

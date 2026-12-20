@@ -16,7 +16,7 @@ describe('SPA boot fallback and HTML cache policy', () => {
     // Loading content is inside #app, so a bundle load failure can never
     // render an empty dark page, and a successful mount replaces it.
     expect(html).toContain('<div id="vf-boot" role="status">')
-    expect(html).toContain('Loading Veriforge')
+    expect(html).toContain('Loading MergeVet')
     expect(html).toContain('<noscript>')
 
     // The watchdog fires on hashed-asset load errors and after a timeout,
@@ -24,7 +24,7 @@ describe('SPA boot fallback and HTML cache policy', () => {
     expect(html).toContain("source.indexOf('/assets/')")
     expect(html).toContain('window.setTimeout(showBootError, 8000)')
     expect(html).toContain("url.searchParams.set('v', String(Date.now()))")
-    expect(html).toContain('Reload Veriforge')
+    expect(html).toContain('Reload MergeVet')
   })
 
   it('never caches the SPA shell, keeps hashed assets immutable, and no-stores asset 404s', () => {

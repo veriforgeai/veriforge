@@ -79,7 +79,7 @@ export const SUPPORT_TROUBLESHOOTING_CARDS: readonly SupportTroubleshootingCard[
       },
       {
         lead: 'Draft & bot PRs are skipped: ',
-        body: 'Veriforge triggers on pull_request opened, reopened, synchronize, and ready_for_review. Convert a draft PR to ready for review or push a new commit to run analysis.',
+        body: 'MergeVet triggers on pull_request opened, reopened, synchronize, and ready_for_review. Convert a draft PR to ready for review or push a new commit to run analysis.',
       },
       {
         lead: 'Bounded head-SHA context & fail-open behavior: ',
@@ -158,7 +158,7 @@ export function mountSupportPage(
   root: HTMLElement,
   options: MountSupportOptions = {},
 ): () => void {
-  document.title = 'Support & Troubleshooting — Veriforge'
+  document.title = 'Support & Troubleshooting — MergeVet'
 
   const controller = new AbortController()
   const { signal } = controller
@@ -304,7 +304,7 @@ export function mountSupportPage(
     el('h2', 'Report a missed finding or contact engineering support'),
     el(
       'p',
-      'Confirmed misses help grow Veriforge’s 9,109-pattern Self-Learning Bug Bank once adjudicated by operators.',
+      'Confirmed misses help grow MergeVet’s 9,109-pattern Self-Learning Bug Bank once adjudicated by operators.',
     ),
   )
 
@@ -318,7 +318,7 @@ export function mountSupportPage(
     el('h3', 'Submit a missed defect with veriforge report-bug'),
     el(
       'p',
-      'When Veriforge misses a real bug or logic defect in a review, submit a structured report straight from your terminal so it can be adjudicated and promoted into the Bug Bank:',
+      'When MergeVet misses a real bug or logic defect in a review, submit a structured report straight from your terminal so it can be adjudicated and promoted into the Bug Bank:',
     ),
   )
   const reportKv = el('ul', undefined, 'vf-eval-kv-list')

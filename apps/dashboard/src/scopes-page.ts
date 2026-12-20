@@ -1,4 +1,5 @@
 // Review Rules & Repo Scopes styles are loaded statically via src/styles/scopes.css in src/main.ts.
+import { isValidRepoFullName } from './github-names'
 
 export type ScopeLanguagePreset = 'typescript' | 'go' | 'python' | 'rust' | 'sql' | 'docker'
 export type ScopeReviewProfile = 'balanced' | 'strict' | 'fast'
@@ -49,6 +50,7 @@ export type UpdateWorkspaceScopePayload = Readonly<{
 }>
 
 export type MountScopesPageOptions = Readonly<{
+  repository?: string
   onNavigate?: (path: string) => void
   fetchImpl?: typeof fetch
   signal?: AbortSignal
@@ -135,15 +137,16 @@ const REVIEW_PROFILE_LABELS: Readonly<Record<ScopeReviewProfile, string>> = {
   strict: 'Strict',
 }
 
-const REPO_PATTERN_SAFE = /^[A-Za-z0-9._/*-]+$/
+const REPO_PATTERN_SEGMENT = /^[A-Za-z0-9._*-]+$/
 
 export function isValidRepoPattern(value: string): boolean {
   const trimmed = value.trim()
   if (!trimmed || trimmed.length > 120) return false
-  if (!REPO_PATTERN_SAFE.test(trimmed)) return false
-  if (trimmed.includes('..') || trimmed.includes('//')) return false
-  if (trimmed.startsWith('/') || trimmed.endsWith('/')) return false
-  return true
+  if (trimmed === '*') return true
+  const parts = trimmed.split('/')
+  return parts.length === 2 && parts.every(part =>
+    part !== '.' && part !== '..' && REPO_PATTERN_SEGMENT.test(part) && (part.match(/\*/g)?.length ?? 0) <= 4,
+  )
 }
 
 export function truncateCodePoints(value: string, maxLength: number): string {
@@ -550,7 +553,9 @@ export function mountScopesPage(
   let yamlPreview = ''
   let viewMode: ScopeViewMode = 'visual'
 
-  let formOpen = false
+  const initialRepo = options.repository && isValidRepoFullName(options.repository)
+    ? options.repository.trim() : undefined
+  let formOpen = Boolean(initialRepo)
   let editingScopeId: string | null = null
   let formDirty = false
   let savingForm = false
@@ -568,7 +573,7 @@ export function mountScopesPage(
 
   const formDraft: ScopeFormDraft = {
     name: '',
-    repo_pattern: '*',
+    repo_pattern: initialRepo ?? '*',
     description: '',
     review_profile: 'balanced',
     language_presets: [],

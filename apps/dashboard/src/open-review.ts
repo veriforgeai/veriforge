@@ -452,7 +452,7 @@ export function buildOpenReviewMarkdown(result: OpenReviewResult): string {
       : ''
   const target = `${repoLabel}${prSuffix}`
   const lines: string[] = [
-    `# Veriforge PR Review — ${target}`,
+    `# MergeVet PR Review — ${target}`,
     '',
     `- Job ID: ${markdownCodeSpan(result.job_id)}`,
     `- Status: ${escapeMarkdownInline(result.status)}`,
@@ -735,7 +735,7 @@ async function postOpenReview(
   return assertOpenReviewPayload(payload)
 }
 
-async function getOpenReview(jobId: string, signal: AbortSignal): Promise<OpenReviewResult> {
+export async function getOpenReview(jobId: string, signal: AbortSignal): Promise<OpenReviewResult> {
   const response = await fetch(`/v1/open/reviews/${encodeURIComponent(jobId)}`, {
     headers: { Accept: 'application/json' },
     signal,
@@ -744,7 +744,9 @@ async function getOpenReview(jobId: string, signal: AbortSignal): Promise<OpenRe
   if (!response.ok) {
     throw new Error(openReviewErrorMessage(response.status, payload, response.headers.get('Retry-After')))
   }
-  return assertOpenReviewPayload(payload)
+  const result = assertOpenReviewPayload(payload)
+  if (result.job_id !== jobId) throw new Error('The review service returned a different job.')
+  return result
 }
 
 function badge(text: string, className: string): HTMLSpanElement {

@@ -4,6 +4,9 @@
 // (same-origin, like every other authenticated surface) or an optional
 // personal API key held only in memory for this page mount.
 
+import { createIcon } from './app-shell'
+import type { ProofSummary } from './poc-reports'
+
 export type AuditEcosystem =
   | 'auto'
   | 'wordpress'
@@ -405,6 +408,7 @@ function el<K extends keyof HTMLElementTagNameMap>(
 
 export type MountAuditPageOptions = Readonly<{
   onNavigate?: (path: string) => void
+  onProof?: (summary: ProofSummary) => void
   fetchImpl?: typeof fetch
   pollIntervalMs?: number
   maxPolls?: number
@@ -432,10 +436,10 @@ export function mountAuditPage(
   const root = el('div', undefined, 'vf-audit-root')
   const header = el('header', undefined, 'vf-audit-header')
   header.append(
-    el('h1', 'Codebase Audit'),
+    el('h1', 'Codebase audit'),
     el(
       'p',
-      'Full codebase audit with a deterministic attack-surface map, risk-ranked findings, and verified PoC proof in an isolated sandbox. Authenticated: your dashboard session is used, or paste a personal API key.',
+      'Review coverage and findings for the files you provide. The repository name is a label, not a GitHub import.',
       'vf-audit-subtitle',
     ),
   )
@@ -445,20 +449,21 @@ export function mountAuditPage(
   statusBox.setAttribute('aria-live', 'polite')
   statusBox.hidden = true
 
-  const form = el('section', undefined, 'vf-audit-card')
-  form.append(el('h2', 'Submit a bundle'))
+  const form = el('section', undefined, 'vf-audit-form')
+  const scope = el('div', undefined, 'vf-audit-scope')
+  scope.append(el('h2', 'Project'))
   const grid = el('div', undefined, 'vf-audit-grid')
 
   const repoInput = el('input', undefined, 'vf-audit-input') as HTMLInputElement
   repoInput.placeholder = 'owner/repository'
   repoInput.setAttribute('aria-label', 'Repository')
   const refInput = el('input', undefined, 'vf-audit-input') as HTMLInputElement
-  refInput.placeholder = 'main (optional ref)'
+  refInput.placeholder = 'e.g. main'
   refInput.setAttribute('aria-label', 'Ref')
   const ecosystemSelect = el('select', undefined, 'vf-audit-input') as HTMLSelectElement
   ecosystemSelect.setAttribute('aria-label', 'Ecosystem')
   for (const eco of ['auto', 'wordpress', 'php', 'go', 'typescript', 'javascript', 'python', 'rust', 'generic']) {
-    const opt = el('option', eco) as HTMLOptionElement
+    const opt = el('option', eco === 'auto' ? 'Auto-detect' : eco) as HTMLOptionElement
     opt.value = eco
     ecosystemSelect.append(opt)
   }
@@ -475,18 +480,17 @@ export function mountAuditPage(
   }
   grid.append(
     labelFor('Repository', repoInput),
-    labelFor('Ref', refInput),
+    labelFor('Branch or ref (optional)', refInput),
     labelFor('Ecosystem', ecosystemSelect),
-    labelFor('API key (optional)', apiKeyInput),
   )
-  form.append(grid)
+  scope.append(grid)
 
   const pastePath = el('input', undefined, 'vf-audit-input') as HTMLInputElement
   pastePath.placeholder = 'path/to/file.php'
   pastePath.setAttribute('aria-label', 'Pasted file path')
   const pasteContent = el('textarea', undefined, 'vf-audit-textarea') as HTMLTextAreaElement
   pasteContent.placeholder = 'Paste file content…'
-  pasteContent.rows = 8
+  pasteContent.rows = 5
   pasteContent.setAttribute('aria-label', 'Pasted file content')
   const addPasteBtn = el('button', 'Add pasted file', 'vf-audit-btn') as HTMLButtonElement
   addPasteBtn.type = 'button'
@@ -500,13 +504,14 @@ export function mountAuditPage(
   dirInput.multiple = true
   dirInput.hidden = true
   dirInput.setAttribute('webkitdirectory', '')
-  const pickFilesBtn = el('button', 'Upload files', 'vf-audit-btn') as HTMLButtonElement
+  const pickFilesBtn = el('button', 'Choose files', 'vf-audit-btn') as HTMLButtonElement
   pickFilesBtn.type = 'button'
-  const pickDirBtn = el('button', 'Upload directory', 'vf-audit-btn') as HTMLButtonElement
+  const pickDirBtn = el('button', 'Choose folder', 'vf-audit-btn') as HTMLButtonElement
   pickDirBtn.type = 'button'
 
   const fileList = el('ul', undefined, 'vf-audit-file-list')
-  const bundleNote = el('p', 'No files yet. Caps: 500 files, 8 MiB total; review admits 50 files / 2,000,000 characters, rest reported as truncation.', 'vf-audit-note')
+  const bundleNote = el('p', undefined, 'vf-audit-note')
+  bundleNote.setAttribute('role', 'status')
 
   const externalLabel = el('label', undefined, 'vf-audit-check')
   const externalToggle = el('input') as HTMLInputElement
@@ -514,31 +519,39 @@ export function mountAuditPage(
   externalToggle.checked = false
   externalLabel.append(
     externalToggle,
-    el('span', 'Check external links (opt-in, default off; bounded SSRF-hardened fetching)'),
+    el('span', 'Check external links in submitted files'),
   )
 
   const submitBtn = el('button', 'Run codebase audit', 'vf-audit-btn vf-audit-btn-primary') as HTMLButtonElement
   submitBtn.type = 'button'
 
-  const pasteRow = el('div', undefined, 'vf-audit-grid')
-  pasteRow.append(labelFor('Paste a file — path', pastePath))
-  form.append(pasteRow, pasteContent, addPasteBtn)
+  const advanced = el('details', undefined, 'vf-audit-advanced')
+  advanced.append(el('summary', 'Advanced options'), externalLabel,
+    labelFor('Personal API key (optional)', apiKeyInput),
+    el('p', 'Leave blank to use your signed-in account.', 'vf-audit-note'))
+  scope.append(advanced)
+  const source = el('div', undefined, 'vf-audit-source')
+  const paste = el('details', undefined, 'vf-audit-paste')
+  paste.append(el('summary', 'Paste a file instead'), labelFor('File path', pastePath), pasteContent, addPasteBtn)
   const uploadRow = el('div', undefined, 'vf-audit-row')
   uploadRow.append(pickFilesBtn, pickDirBtn, fileInput, dirInput)
-  form.append(uploadRow, fileList, bundleNote, externalLabel, submitBtn)
+  const chooser = el('div', undefined, 'vf-audit-chooser')
+  chooser.append(createIcon('folder'), el('strong', 'Add project files'), uploadRow, bundleNote)
+  source.append(el('h2', 'Files'), chooser, fileList, paste)
+  const actions = el('div', undefined, 'vf-audit-actions')
+  actions.append(el('p', 'Remove secrets before submitting. Leaving this page clears files and full results from this view.', 'vf-audit-note'), submitBtn)
+  form.append(scope, source, actions)
 
   const results = el('section', undefined, 'vf-audit-results')
   results.id = 'poc-proof'
   results.append(
-    el('h2', 'Results & PoC proof'),
-    el(
-      'p',
-      'Findings appear here risk-ranked. Each provable finding can run a verified PoC proof in an isolated E2B sandbox (no internet). Architecture findings are structural and not provable. A finding is only “proven” when the sandbox verdict says so.',
-      'vf-audit-note',
-    ),
+    el('h2', 'Audit results'),
+    el('p', 'Findings are not proof. Only a confirmed PoC verdict counts as proven.', 'vf-audit-note'),
   )
   const resultsBody = el('div', undefined, 'vf-audit-results-body')
-  resultsBody.append(el('p', 'No audit submitted yet.', 'vf-audit-empty'))
+  const empty = el('div', undefined, 'vf-audit-empty')
+  empty.append(createIcon('audit'), el('span', 'No results yet. Coverage and findings will appear here.'))
+  resultsBody.append(empty)
   results.append(resultsBody)
 
   root.append(header, statusBox, form, results)
@@ -572,7 +585,7 @@ export function mountAuditPage(
     )
     if (files.length === 0) {
       bundleNote.textContent =
-        'No files yet. Caps: 500 files, 8 MiB total; review admits 50 files / 2,000,000 characters, rest reported as truncation.'
+        'Upload limit: 500 files / 8 MiB. Review limit: 50 files / 2,000,000 characters.'
       return
     }
     const validation = validateAuditBundle(files)
@@ -699,7 +712,7 @@ export function mountAuditPage(
       })
     } catch (error) {
       if (signal.aborted) throw error
-      throw new AuditApiError('Could not reach the Veriforge audit service.', 0)
+      throw new AuditApiError('Could not reach the MergeVet audit service.', 0)
     }
     const text = await response.text().catch(() => '')
     let data: unknown = null
@@ -737,7 +750,7 @@ export function mountAuditPage(
     const signIn = el('a', 'Sign in', 'vf-audit-btn vf-audit-btn-primary') as HTMLAnchorElement
     signIn.href = '/login?next=/audit'
     const keys = el('a', 'API keys in Settings', 'vf-audit-btn') as HTMLAnchorElement
-    keys.href = '/settings/billing'
+    keys.href = '/settings/billing?tab=api-keys'
     const docs = el('a', 'Audit API docs', 'vf-audit-btn') as HTMLAnchorElement
     docs.href = '/docs'
     for (const link of [signIn, keys, docs]) {
@@ -767,14 +780,27 @@ export function mountAuditPage(
     const nodes: HTMLElement[] = []
     const summary = el('div', undefined, 'vf-audit-card')
     summary.append(
-      el('h3', `Audit ${result.job_id}`),
+      el('h3', `${result.repository}${result.ref ? ` @ ${result.ref}` : ''}`),
+      el('p', `Audit ${result.job_id} · ${result.status}`, 'vf-audit-note'),
+    )
+    const stats = el('dl', undefined, 'vf-audit-stats')
+    for (const [name, count] of [
+      ['Files scanned', result.surface.files_scanned],
+      ['Entry points', result.surface.total_entry_points],
+      ['Findings', result.findings.length],
+    ] as const) {
+      const metric = el('div')
+      metric.append(el('dt', name), el('dd', count.toLocaleString()))
+      stats.append(metric)
+    }
+    const details = el('details', undefined, 'vf-audit-coverage')
+    details.append(
+      el('summary', 'Coverage details'),
       el(
         'p',
-        `${result.repository}${result.ref ? ` @ ${result.ref}` : ''} — status: ${result.status}. ` +
-          `Surface: ${result.surface.files_scanned} file(s) scanned, ${result.surface.total_entry_points} entry point(s) ` +
-          `(${result.surface.unauthenticated_count} unauthenticated, ${result.surface.authenticated_count} authenticated, ` +
+        `Entry points: ${result.surface.unauthenticated_count} unauthenticated, ${result.surface.authenticated_count} authenticated, ` +
           `${result.surface.admin_count} admin, ${result.surface.unknown_exposure_count} unknown, ` +
-          `${result.surface.unguarded_entry_points} unguarded). ` +
+          `${result.surface.unguarded_entry_points} unguarded. ` +
           `Ecosystems: ${result.surface.ecosystems_detected.join(', ') || 'none detected'}. ` +
           `Pattern banks: ${result.bank.bug_bank_total.toLocaleString('en-US')} bug + ${result.bank.security_bank_total.toLocaleString('en-US')} security patterns.`,
         'vf-audit-note',
@@ -791,11 +817,12 @@ export function mountAuditPage(
           ),
         )
       }
-      summary.append(list)
+      details.append(list)
       if (result.surface.entry_points.length > 50) {
-        summary.append(el('p', `Showing 50 of ${result.surface.entry_points.length} entry points.`, 'vf-audit-note'))
+        details.append(el('p', `Showing 50 of ${result.surface.entry_points.length} entry points.`, 'vf-audit-note'))
       }
     }
+    summary.append(stats, details)
     nodes.push(summary)
 
     if (result.truncation.partial || result.truncation.truncated) {
@@ -901,11 +928,14 @@ export function mountAuditPage(
 
   function renderProve(box: HTMLElement, proof: ProveResult, unavailable = false): void {
     const verdict = el('p', undefined, 'vf-audit-verdict')
-    verdict.dataset.verdict = proof.verdict
-    verdict.textContent =
-      `PoC verdict: ${proof.verdict}` +
-      (unavailable ? ' (sandbox unavailable — failed closed, nothing was executed)' : '') +
-      (proof.verdict_reason ? ` — ${proof.verdict_reason}` : '')
+    verdict.dataset.verdict = unavailable ? 'unavailable' : proof.verdict
+    verdict.textContent = unavailable
+      ? 'Sandbox unavailable. No completed report was received.'
+      : `PoC verdict: ${proof.verdict}` + (proof.verdict_reason ? ` — ${proof.verdict_reason}` : '')
+    if (unavailable) {
+      box.replaceChildren(verdict)
+      return
+    }
     const meta = el(
       'p',
       `Proof ${proof.proof_id || '(none)'} · mode ${proof.execution_mode || '(none)'} · ` +
@@ -934,11 +964,16 @@ export function mountAuditPage(
         method: 'POST',
         body: { finding_id: finding.finding_id },
       })
+      if (signal.aborted || disposed) return
       const proof = parseProveResult(data)
       if (!proof || !proof.proof_id || proof.finding_id !== finding.finding_id) {
         throw new AuditApiError('Received an invalid prove response.', 502)
       }
       renderProve(box, proof)
+      options.onProof?.({
+        id: proof.proof_id, auditId: jobId, findingId: finding.finding_id,
+        verdict: proof.verdict, receivedAt: Date.now(),
+      })
     } catch (error) {
       if (signal.aborted || disposed) return
       const status = error instanceof AuditApiError ? error.status : 0

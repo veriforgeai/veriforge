@@ -126,9 +126,9 @@ describe('pricing-page data and commercial tier guarantees', () => {
     })
   })
 
-  it('prevents mobile comparison table clipping, tier pill wrapping, and uses unified emerald accents in pricing.css', () => {
+  it('prevents mobile comparison table clipping, tier pill wrapping, and uses unified gold accents in pricing.css', () => {
     const css = readFileSync(new URL('./styles/pricing.css', import.meta.url), 'utf8')
-    expect(css).toContain('#34d399')
+    expect(css).toContain('var(--brand-gold)')
     expect(css).not.toContain('232, 139, 72')
     expect(css).toMatch(/\.vf-pricing-hero-grid\s*\{[^}]*display:\s*grid;/s)
     expect(css).toMatch(/\.vf-pricing-tier-pill\s*\{[^}]*white-space:\s*nowrap;[^}]*flex-shrink:\s*0;/s)

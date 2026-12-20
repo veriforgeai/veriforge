@@ -27,13 +27,15 @@
   --text-tertiary: #8a8a96;
   --text-disabled: #52525b;
 
-  /* Unified Veriforge Emerald accent + monochrome high-contrast CTAs */
-  --accent: #10b981;
-  --accent-bright: #34d399;
-  --accent-dim: #059669;
-  --accent-soft: rgba(52, 211, 153, 0.1);
-  --accent-border: rgba(52, 211, 153, 0.28);
-  --accent-ring: rgba(52, 211, 153, 0.36);
+  /* MergeVet Gold stays independent of semantic warning and success states. */
+  --brand-gold: #eab308;
+  --brand-highlight: #ffd65c;
+  --accent: var(--brand-gold);
+  --accent-bright: var(--brand-gold);
+  --accent-dim: #ca9506;
+  --accent-soft: color-mix(in srgb, var(--brand-gold) 10%, transparent);
+  --accent-border: color-mix(in srgb, var(--brand-gold) 28%, transparent);
+  --accent-ring: color-mix(in srgb, var(--brand-gold) 36%, transparent);
 
   --cta-bg: #f4f4f5;
   --cta-bg-hover: #ffffff;
@@ -162,7 +164,7 @@
   --vf-topbar-height: var(--topbar-height);
 }
 
-/* Dashboard Light Theme (Default for .vf-app-shell — Crisp Enterprise SaaS) */
+/* Optional light dashboard */
 .vf-app-shell[data-theme='light'] {
   color-scheme: light;
 
@@ -187,12 +189,12 @@
   --text-tertiary: #5a616f;
   --text-disabled: #9ca3af;
 
-  --accent: #059669;
-  --accent-bright: #047857;
-  --accent-dim: #10b981;
-  --accent-soft: rgba(5, 150, 105, 0.09);
-  --accent-border: rgba(5, 150, 105, 0.28);
-  --accent-ring: rgba(5, 150, 105, 0.32);
+  /* Dark gold for readable text on light surfaces; keep the logo and rules gold. */
+  --accent: #825d00;
+  --accent-bright: #704e00;
+  --accent-dim: #936c00;
+  --accent-soft: color-mix(in srgb, var(--brand-gold) 12%, transparent);
+  --accent-border: color-mix(in srgb, var(--brand-gold) 50%, transparent);
 
   --cta-primary-bg: #111827;
   --cta-primary-fg: #ffffff;
@@ -235,41 +237,34 @@
   --focus-ring: 0 0 0 2px var(--bg-surface), 0 0 0 4px var(--accent);
 }
 
-/* Dashboard Dark Theme (Opt-in Toggle for .vf-app-shell — Sleek Obsidian Dark) */
+/* Default dashboard */
 .vf-app-shell[data-theme='dark'] {
   color-scheme: dark;
 
   --topbar-height: 48px;
 
-  --bg-canvas: #09090b;
-  --bg-base: #09090b;
-  --bg-surface: #111114;
-  --bg-elevated: #18181b;
+  --bg-canvas: #18191b;
+  --bg-base: #111214;
+  --bg-surface: #111214;
+  --bg-elevated: #232527;
   --bg-interactive: rgba(255, 255, 255, 0.06);
   --bg-active: rgba(255, 255, 255, 0.09);
   --bg-glass: rgba(9, 9, 11, 0.84);
   --bg-scrim: rgba(0, 0, 0, 0.72);
 
-  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-subtle: #2d2f32;
   --border-hover: rgba(255, 255, 255, 0.14);
   --border-strong: rgba(255, 255, 255, 0.22);
   --border-highlight: rgba(255, 255, 255, 0.04);
 
   --text-primary: #f4f4f5;
-  --text-secondary: #a1a1aa;
-  --text-tertiary: #8a8a96;
+  --text-secondary: #c7c8ca;
+  --text-tertiary: #989b9f;
   --text-disabled: #52525b;
 
-  --accent: #10b981;
-  --accent-bright: #34d399;
-  --accent-dim: #059669;
-  --accent-soft: rgba(52, 211, 153, 0.12);
-  --accent-border: rgba(52, 211, 153, 0.32);
-  --accent-ring: rgba(52, 211, 153, 0.36);
-
-  --cta-primary-bg: #10b981;
-  --cta-primary-fg: #03150e;
-  --cta-primary-hover: #34d399;
+  --cta-primary-bg: #ffffff;
+  --cta-primary-fg: #111214;
+  --cta-primary-hover: #e8e9ea;
   --cta-bg: #f4f4f5;
   --cta-bg-hover: #ffffff;
   --cta-text: #09090b;

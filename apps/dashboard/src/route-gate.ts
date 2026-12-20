@@ -39,6 +39,7 @@ export const PROTECTED_SHELL_PAGES: ReadonlySet<ShellRoute['page']> = new Set<Sh
   'secure-attack-surface',
   'secure-supply-chain',
   'audit',
+  'poc',
   'automations',
   'slack',
   'analytics',
@@ -87,7 +88,7 @@ export function mountSessionCheckingState(
   routeTitle?: string,
 ): void {
   if (typeof document !== 'undefined') {
-    document.title = routeTitle ? `${routeTitle} — Veriforge` : 'Checking Session — Veriforge'
+    document.title = routeTitle ? `${routeTitle} — MergeVet` : 'Checking Session — MergeVet'
   }
   const page = el('main', undefined, 'vf-auth-checking-page')
   page.setAttribute('aria-busy', 'true')
@@ -96,7 +97,7 @@ export function mountSessionCheckingState(
   const card = el('section', undefined, 'vf-auth-gate-card')
   card.append(
     el('h1', 'Checking your workspace session…'),
-    el('p', 'Verifying your isolated tenant session with Veriforge.'),
+    el('p', 'Verifying your isolated tenant session with MergeVet.'),
   )
   page.append(card)
   root.replaceChildren(page)

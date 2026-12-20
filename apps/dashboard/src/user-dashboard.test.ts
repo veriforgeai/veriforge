@@ -110,6 +110,10 @@ class StubEl {
     this.onFocus?.(this)
   }
 
+  setCustomValidity(message: string): void {
+    this.attributes.set('validationMessage', message)
+  }
+
   addEventListener(type: string, listener: Listener, opts?: { signal?: AbortSignal }): void {
     if (opts?.signal?.aborted) return
     let set = this.listeners.get(type)
@@ -169,6 +173,7 @@ async function withFakeDom<T>(
       return activeEl
     },
     createElement: (tag: string) => new StubEl(tag, onFocus),
+    createElementNS: (_ns: string, tag: string) => new StubEl(tag, onFocus),
     createTextNode: (text: string) => new StubText(text),
   }
   ;(globalThis as unknown as { document: unknown }).document = fakeDoc
@@ -236,6 +241,40 @@ afterEach(() => {
   resetAuthClientState()
 })
 
+describe('repository selection after login', () => {
+  it('scopes repo choices to a connected owner and clears a selection hidden by search', async () => {
+    await withFakeDom(async ({ root }) => {
+      const payload = sampleDashboard()
+      const repositories = [...payload.repositories, {
+        ...payload.repositories[0]!, id: 'repo_2', full_name: 'other/veriforge',
+      }]
+      const paths: string[] = []
+      const dispose = mountUserDashboardPage(root as unknown as HTMLElement, {
+        view: 'repositories',
+        selectedRepo: 'other/veriforge',
+        fetchImpl: async () => Response.json({ ...payload, repositories }),
+        onNavigate: (path) => paths.push(path),
+      })
+      await flush()
+      const owner = root.findAll((node) => node.id === 'vf-repo-owner')[0]!
+      const rows = root.findAll((node) => node.className === 'vf-repo-line')
+      expect(owner.value).toBe('other')
+      expect(rows.filter((node) => !node.hidden).map((node) => node.textContent)).toEqual(['other/veriforge'])
+      root.findAll((node) => node.textContent === 'Create review rule')[0]!.click()
+      expect(paths).toEqual(['/scopes?repo=other%2Fveriforge'])
+      owner.value = 'veriforgeai'
+      owner.dispatch('change')
+      expect(root.textContent).not.toContain('Create review rule')
+      expect(rows.filter((node) => !node.hidden).map((node) => node.textContent)).toEqual(['veriforgeai/veriforge'])
+      const form = root.findAll((node) => node.className === 'vf-repo-lookup')[0]!
+      form.findAll((node) => node.tagName === 'INPUT')[0]!.value = 'example-org'
+      form.submit()
+      expect(paths.at(-1)).toBe('/dashboard?section=overview&add=1&owner=example-org')
+      dispose()
+    })
+  })
+})
+
 describe('user-dashboard validators', () => {
   it('strictly validates owner/repo names rejecting dot segments and leading/trailing dots', () => {
     expect(isValidRepoFullName('veriforgeai/veriforge')).toBe(true)
@@ -246,6 +285,7 @@ describe('user-dashboard validators', () => {
     expect(isValidRepoFullName('../repo')).toBe(false)
     expect(isValidRepoFullName('owner/.')).toBe(false)
     expect(isValidRepoFullName('owner/..')).toBe(false)
+    expect(isValidRepoFullName('owner/.github')).toBe(true)
     expect(isValidRepoFullName('owner/.hidden')).toBe(false)
     expect(isValidRepoFullName('owner/trailing.')).toBe(false)
     expect(isValidRepoFullName('-badowner/repo')).toBe(false)
@@ -354,7 +394,7 @@ describe('user-dashboard personal isolated tenant UI', () => {
       // Verify zero XSS
       expect(root.findAll((el) => el.tagName === 'SCRIPT')).toHaveLength(0)
       expect(root.findAll((el) => el.tagName === 'H1')[0]!.textContent).toBe(
-        "Ada <script>alert(1)</script>'s Dashboard",
+        'Welcome, Ada <script>alert(1)</script>',
       )
 
       // Quick PR Launcher rejects invalid URL with inline error and preserves keyboard focus
@@ -375,6 +415,7 @@ describe('user-dashboard personal isolated tenant UI', () => {
       expect(navigated).toEqual(['/review?pr=https%3A%2F%2Fgithub.com%2Forg%2Fapp%2Fpull%2F55'])
 
       // Rejects invalid branch name before posting
+      root.findAll((el) => el.dataset.focusKey === 'manual-toggle')[0]!.click()
       const badRepoForm = root.findAll((el) => el.className.includes('vf-ud-repo-form'))[0]!
       badRepoForm.findAll((el) => el.name === 'full_name')[0]!.value = 'sieralabs/veriforge-demo'
       badRepoForm.findAll((el) => el.name === 'default_branch')[0]!.value = '../bad.lock'
@@ -384,14 +425,17 @@ describe('user-dashboard personal isolated tenant UI', () => {
 
       // Add a valid repository
       const repoForm = root.findAll((el) => el.className.includes('vf-ud-repo-form'))[0]!
+      repoForm.findAll((el) => el.name === 'full_name')[0]!.focus()
       repoForm.findAll((el) => el.name === 'full_name')[0]!.value = 'sieralabs/veriforge-demo'
       repoForm.findAll((el) => el.name === 'default_branch')[0]!.value = 'main'
       repoForm.submit()
       await flush()
       expect(calls).toContain('POST /v1/me/repositories')
       expect(root.textContent).toContain('sieralabs/veriforge-demo')
+      expect(getActiveElement()?.dataset.focusKey).toBe('manual-toggle')
 
       // Click-to-open on Recent Reviews title link navigates to /review?pr=...
+      root.findAll((el) => el.dataset.focusKey === 'view-reviews')[0]!.click()
       const openReviewLink = root.findAll((el) => el.dataset.openReview === 'open-job-1')[0]!
       expect(openReviewLink).toBeDefined()
       openReviewLink.click()
@@ -512,8 +556,6 @@ describe('user-dashboard personal isolated tenant UI', () => {
       const planPill = root.findAll((el) => el.className.includes('vf-plan-pill'))[0]!
       expect(planPill.textContent).toBe('Free')
       expect(planPill.className).toContain('is-free')
-      const kpiStrip = root.findAll((el) => el.dataset.kpiStrip === 'true')[0]!
-      expect(kpiStrip.textContent).toContain('Current PlanFree')
 
       // Trigger refresh #2 (hangs) via Delete Review
       root.findAll((el) => el.dataset.deleteReview === 'open-job-1')[0]!.click()
@@ -525,7 +567,7 @@ describe('user-dashboard personal isolated tenant UI', () => {
       repoForm.findAll((el) => el.name === 'default_branch')[0]!.value = 'main'
       repoForm.submit()
       await flush()
-      expect(root.findAll((el) => el.tagName === 'H1')[0]!.textContent).toBe("Fresh Newer Name's Dashboard")
+      expect(root.findAll((el) => el.tagName === 'H1')[0]!.textContent).toBe('Welcome, Fresh Newer Name')
 
       // Now resolve the older refresh #2: loadEpoch MUST discard it
       resolveStaleGet(
@@ -535,7 +577,7 @@ describe('user-dashboard personal isolated tenant UI', () => {
         }),
       )
       await flush()
-      expect(root.findAll((el) => el.tagName === 'H1')[0]!.textContent).toBe("Fresh Newer Name's Dashboard")
+      expect(root.findAll((el) => el.tagName === 'H1')[0]!.textContent).toBe('Welcome, Fresh Newer Name')
 
       cleanup()
     })
@@ -719,7 +761,7 @@ describe('user-dashboard personal isolated tenant UI', () => {
       expect(hero).toBeDefined()
       expect(hero.findAll((el) => el.tagName === 'H1')[0]!.textContent).toBe('Welcome, Ada Lovelace')
       expect(hero.textContent).toContain(
-        'Connect a GitHub repository or paste a pull request URL to run your first citation-verified review.',
+        'Review a public pull request or connect your first repository.',
       )
       expect(hero.findAll((el) => el.dataset.focusKey === 'launcher-submit')[0]!.textContent).toBe(
         'Review PR →',
@@ -893,7 +935,7 @@ describe('user-dashboard personal isolated tenant UI', () => {
       await flush()
 
       // Malformed review record never crashes dashboard rendering
-      expect(root.textContent).toContain('Recent Reviews')
+      expect(root.textContent).toContain('Recent reviews')
       cleanup()
     })
   })
@@ -1388,7 +1430,7 @@ describe('user-dashboard personal isolated tenant UI', () => {
     expect(userDashCss).not.toContain('rgba(')
   })
 
-  it('uses a full-width single-column flow (max-width: 1080px) with .vf-ds-* primitives and zero duplicate preferences', async () => {
+  it('switches between flat repository and review lists and distinguishes zero from unavailable totals', async () => {
     const userDashCss = readFileSync(
       new URL('./styles/user-dashboard.css', import.meta.url),
       'utf-8',
@@ -1403,6 +1445,7 @@ describe('user-dashboard personal isolated tenant UI', () => {
     await withFakeDom(async ({ root }) => {
       const partialPayload: UserDashboardPayload = {
         ...sampleDashboard(),
+        summary: { ...sampleDashboard().summary, total_findings: null, high_critical_findings: 0 },
         reviews: [],
       }
       const fetchMock: typeof fetch = async () =>
@@ -1424,25 +1467,20 @@ describe('user-dashboard personal isolated tenant UI', () => {
         .map((child) => child.className)
       expect(topClasses).toEqual([
         'vf-ud-header',
-        'vf-ds-card vf-ud-kpis',
-        'vf-ds-card vf-ud-launcher-bar',
+        'vf-ud-kpis',
+        'vf-ud-views',
         'vf-ud-sections',
         'vf-ud-footer',
       ])
 
-      // Shared .vf-ds-* primitives wired cleanly on /dashboard
-      expect(root.findAll((el) => el.className.includes('vf-ds-card')).length).toBeGreaterThanOrEqual(4)
-      expect(root.findAll((el) => el.className.includes('vf-ds-table-wrap')).length).toBeGreaterThanOrEqual(1)
+      expect(root.findAll((el) => el.className.includes('vf-ds-card'))).toHaveLength(0)
       expect(root.findAll((el) => el.className.includes('vf-ds-btn-primary'))).toHaveLength(1)
       expect(root.findAll((el) => el.className.includes('vf-ds-btn-outline')).length).toBeGreaterThanOrEqual(2)
 
-      // Single-column KPI strip with unified 4 metrics
       const kpiStrip = root.findAll((el) => el.dataset.kpiStrip === 'true')[0]!
-      expect(kpiStrip.textContent).toContain('Reviews Run')
-      expect(kpiStrip.textContent).toContain('Open Findings')
-      expect(kpiStrip.textContent).toContain('Repositories')
-      expect(kpiStrip.textContent).toContain('Current Plan')
-      expect(kpiStrip.textContent).toContain('Pro')
+      expect(kpiStrip.textContent).toContain('Reviews4Completed3')
+      expect(kpiStrip.textContent).toContain('Total findings—High / critical0')
+      expect(kpiStrip.textContent).not.toContain('Open Findings')
 
       // Single-column section stack order: Connected Repositories -> Recent Reviews (NO Preferences!)
       const sections = root.findAll((el) => el.dataset.layout === 'single-column')[0]!
@@ -1451,6 +1489,20 @@ describe('user-dashboard personal isolated tenant UI', () => {
         .filter((child): child is StubEl => child instanceof StubEl)
         .map((child) => child.dataset.section)
       expect(sectionOrder).toEqual(['repos', 'reviews'])
+      const view = (key: string) => root.findAll((el) => el.dataset.focusKey === key)[0]!
+      const panel = (key: string) => root.findAll((el) => el.dataset.section === key)[0]!
+      expect(panel('reviews').hidden).toBe(true)
+      expect(root.findAll((el) => el.id === 'repo-form')[0]!.hidden).toBe(true)
+      view('manual-toggle').click()
+      view('repo-name-input').value = 'org/draft'
+      view('repo-name-input').dispatch('input')
+      view('view-reviews').click()
+      expect(panel('repos').hidden).toBe(true)
+      expect(panel('reviews').hidden).toBe(false)
+      expect(panel('reviews').textContent).toContain('No personal reviews yet.')
+      view('view-repos').click()
+      expect(view('repo-name-input').value).toBe('org/draft')
+      expect(root.findAll((el) => el.id === 'repo-form')[0]!.hidden).toBe(false)
 
       // Calm integrated footer hairline row to Settings
       const footer = root.findAll((el) => el.dataset.section === 'settings-footer')[0]!

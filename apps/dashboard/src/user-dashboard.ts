@@ -15,29 +15,14 @@ import {
   type UserRepository,
   type UserReviewRecord,
 } from './auth-client'
+import { createBrandMark } from './brand-mark'
+import { isValidGitHubOwner, isValidRepoFullName, isValidRepoSegment } from './github-names'
 
-const GITHUB_OWNER_PATTERN = /^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$/
-const GITHUB_REPO_PATTERN = /^[A-Za-z0-9._-]{1,100}$/
+export { isValidGitHubOwner, isValidRepoFullName }
+
 const GITHUB_PR_URL_PATTERN =
   /^https:\/\/github\.com\/([A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38})\/([A-Za-z0-9._-]{1,100})\/pull\/[1-9][0-9]*\/?$/
 const BRANCH_FORBIDDEN_CHARS = /[\u0000-\u0020\u007F~^:?*[\\\s]/
-
-function isValidRepoSegment(repo: string): boolean {
-  if (!GITHUB_REPO_PATTERN.test(repo)) return false
-  if (repo === '.' || repo === '..') return false
-  if (repo.startsWith('.') || repo.endsWith('.')) return false
-  return true
-}
-
-export function isValidRepoFullName(value: string): boolean {
-  const trimmed = value.trim()
-  const parts = trimmed.split('/')
-  if (parts.length !== 2) return false
-  const [owner, repo] = parts
-  if (!owner || !repo) return false
-  if (!GITHUB_OWNER_PATTERN.test(owner)) return false
-  return isValidRepoSegment(repo)
-}
 
 export function isValidGitHubPrUrl(value: string): boolean {
   const trimmed = value.trim()
@@ -115,12 +100,6 @@ function truncateCodePoints(value: string, maxChars: number): string {
   return `${chars.slice(0, limit - 1).join('').trimEnd()}…`
 }
 
-export function isValidGitHubOwner(value: string): boolean {
-  const trimmed = value.trim()
-  if (!trimmed || trimmed.length > 39) return false
-  return GITHUB_OWNER_PATTERN.test(trimmed)
-}
-
 export function sanitizeGitHubAppInstallUrl(raw: unknown): string | undefined {
   if (typeof raw !== 'string') return undefined
   const trimmed = raw.trim()
@@ -175,7 +154,7 @@ export function parseGitHubRepoPickerResponse(
 ): GitHubRepoPickerResponse {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     throw new AuthApiError(
-      'Received an invalid GitHub repository payload from Veriforge.',
+      'Received an invalid GitHub repository payload from MergeVet.',
       status,
       'invalid_response',
     )
@@ -342,7 +321,7 @@ export async function fetchGitHubRepos(
       throw error
     }
     throw new AuthApiError(
-      'Could not reach Veriforge to load GitHub repositories.',
+      'Could not reach MergeVet to load GitHub repositories.',
       0,
       'network_error',
     )
@@ -368,9 +347,9 @@ export async function fetchGitHubRepos(
 }
 
 function formatDate(iso: string | undefined): string {
-  if (!iso) return 'Just now'
+  if (!iso) return 'Date unavailable'
   const date = new Date(iso)
-  if (Number.isNaN(date.valueOf())) return 'Just now'
+  if (Number.isNaN(date.valueOf())) return 'Date unavailable'
   return new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' }).format(date)
 }
 
@@ -443,7 +422,7 @@ function captureActiveFocus(container: HTMLElement): FocusSnapshot | null {
 
 function isEnabledFocusable(node: HTMLElement | null): node is HTMLElement {
   if (!node || typeof node.focus !== 'function') return false
-  if (node.hidden) return false
+  if (node.hidden || node.closest?.('[hidden]')) return false
   const maybeDisableable = node as HTMLElement & { disabled?: boolean }
   if (maybeDisableable.disabled) return false
   if (node.getAttribute?.('aria-disabled') === 'true') return false
@@ -542,11 +521,164 @@ function restoreActiveFocus(root: HTMLElement, snapshot: FocusSnapshot | null): 
 }
 
 export type MountUserDashboardOptions = Readonly<{
+  view?: 'overview' | 'repositories' | 'secure'
+  openImporter?: boolean
+  importOwner?: string
+  selectedRepo?: string
   onNavigate?: (path: string) => void
   onUnauthorized?: () => void
   onUserUpdated?: () => void
   fetchImpl?: typeof fetch
 }>
+
+function repositoryBrowser(
+  data: UserDashboardPayload,
+  options: MountUserDashboardOptions,
+  signal: AbortSignal,
+): HTMLElement {
+  const root = el('div', undefined, 'vf-repository-browser')
+  const link = (label: string, href: string) => {
+    const a = el('a', label, 'vf-repo-link')
+    a.href = href
+    a.addEventListener('click', (event) => {
+      if (!options.onNavigate || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+      event.preventDefault()
+      options.onNavigate(href)
+    }, { signal })
+    return a
+  }
+  const search = el('input', undefined, 'vf-repo-search')
+  search.type = 'search'
+  search.placeholder = 'Search repositories…'
+  search.setAttribute('aria-label', 'Search repositories')
+  const list = el('div', undefined, 'vf-repo-list')
+  const empty = el('p', '', 'vf-repo-empty')
+  empty.setAttribute('role', 'status')
+  const detail = el('section', undefined, 'vf-repo-detail')
+  detail.setAttribute('aria-live', 'polite')
+  const secure = options.view === 'secure'
+  const owner = el('select', undefined, 'vf-repo-owner')
+  owner.id = 'vf-repo-owner'
+  const all = el('option', 'All owners')
+  all.value = ''
+  owner.append(all)
+  const owners = new Map<string, string>()
+  for (const repo of data.repositories) {
+    const name = repo.full_name.split('/')[0]
+    owners.set(name.toLowerCase(), name)
+  }
+  for (const [key, name] of [...owners].sort(([a], [b]) => a.localeCompare(b))) {
+    const option = el('option', name)
+    option.value = key
+    owner.append(option)
+  }
+  const prompt = el('div', undefined, 'vf-repo-prompt')
+  const findOwner = el('form', undefined, 'vf-repo-lookup')
+  const organization = el('input')
+  organization.type = 'text'
+  organization.placeholder = 'GitHub organization or username'
+  organization.setAttribute('aria-label', organization.placeholder)
+  organization.required = true
+  organization.maxLength = 39
+  const find = el('button', 'Find repositories', 'vf-repo-link')
+  find.type = 'submit'
+  findOwner.append(organization, find)
+  findOwner.addEventListener('submit', (event) => {
+    event.preventDefault()
+    const name = organization.value.trim()
+    if (!isValidGitHubOwner(name)) {
+      organization.setCustomValidity('Enter a valid GitHub organization or username.')
+      organization.reportValidity()
+      return
+    }
+    const path = `/dashboard?section=overview&add=1&owner=${encodeURIComponent(name)}`
+    if (options.onNavigate) options.onNavigate(path)
+    else window.location.assign(path)
+  }, { signal })
+  organization.addEventListener('input', () => organization.setCustomValidity(''), { signal })
+  prompt.append(createBrandMark(46), el('h2', 'Choose a repository'),
+    el('p', 'Select a connected repository or find public repositories by GitHub organization or username.'),
+    findOwner)
+  const rows = data.repositories.map((repo) => {
+    const button = el('button', repo.full_name, 'vf-repo-choice')
+    button.type = 'button'
+    button.setAttribute('aria-pressed', 'false')
+    button.addEventListener('click', () => {
+      if (button.getAttribute('aria-pressed') === 'true') {
+        button.setAttribute('aria-pressed', 'false')
+        detail.replaceChildren(prompt)
+        return
+      }
+      for (const row of rows) row.button.setAttribute('aria-pressed', String(row.button === button))
+      const info = el('dl', undefined, 'vf-repo-info')
+      const details = [
+        ['Default branch', repo.default_branch],
+        ['Auto-review', repo.auto_review ? 'Enabled' : 'Disabled'],
+      ] as const
+      for (const [label, value] of details) info.append(el('dt', label), el('dd', value))
+      detail.replaceChildren(
+        el('h2', repo.full_name), info,
+        link('Create review rule', `/scopes?repo=${encodeURIComponent(repo.full_name)}`),
+        link('Manage repositories', '/dashboard?section=overview'),
+      )
+    }, { signal })
+    const row = el('div', undefined, 'vf-repo-line')
+    if (secure) {
+      const records = data.reviews.filter((r) =>
+        r.repository.toLowerCase() === repo.full_name.toLowerCase() && r.mode === 'security',
+      )
+      const latest = records.filter((r) => r.status === 'completed')
+        .sort((a, b) => Date.parse(b.recorded_at) - Date.parse(a.recorded_at))[0]
+      row.append(el('span', repo.full_name), el('span', latest ? String(latest.findings_count) : '—'),
+        el('span', latest ? String(latest.high_critical_count) : '—'),
+        el('span', latest ? formatDate(latest.recorded_at) : 'Not available'))
+    } else {
+      row.append(button)
+    }
+    return { button, row, name: repo.full_name.toLowerCase() }
+  })
+  const filter = () => {
+    const query = search.value.trim().toLowerCase()
+    for (const { row, name, button } of rows) {
+      row.hidden = !name.includes(query) || (!!owner.value && !name.startsWith(`${owner.value}/`))
+      if (row.hidden && button.getAttribute('aria-pressed') === 'true') {
+        button.setAttribute('aria-pressed', 'false')
+        detail.replaceChildren(prompt)
+      }
+    }
+    empty.hidden = rows.some(({ row }) => !row.hidden)
+    empty.textContent = rows.length ? 'No matching repositories.' : 'No repositories connected.'
+  }
+  search.addEventListener('input', filter, { signal })
+  owner.addEventListener('change', () => {
+    search.value = ''
+    organization.value = owner.value
+    organization.setCustomValidity('')
+    filter()
+  }, { signal })
+  const selected = rows.find(({ name }) => name === options.selectedRepo?.toLowerCase())
+  if (selected && !secure) owner.value = selected.name.split('/')[0]
+  filter()
+  const headings = el('div', undefined, 'vf-repo-line vf-repo-head')
+  headings.append(el('span', 'Repository'))
+  if (secure) {
+    root.classList.add('is-security')
+    headings.append(el('span', 'Findings'), el('span', 'High / critical'), el('span', 'Last security review'))
+    root.append(el('h1', 'Repositories'), el('p', 'Latest completed security review in your recent history. Scan coverage is not available.'),
+      search, link('Manage repositories', '/dashboard?section=overview'), list)
+  } else {
+    const rail = el('section', undefined, 'vf-repo-rail')
+    const label = el('label', 'Organization or owner')
+    label.htmlFor = owner.id
+    rail.append(el('h1', 'Select a repository'), label, owner, search, list,
+      link('Workspace defaults', '/settings?tab=preferences'))
+    detail.append(prompt)
+    root.append(rail, detail)
+    selected?.button.click()
+  }
+  list.append(headings, ...rows.map(({ row }) => row), empty)
+  return root
+}
 
 export function mountUserDashboardPage(
   container: HTMLElement,
@@ -559,6 +691,9 @@ export function mountUserDashboardPage(
   let loadEpoch = 0
   let launcherFeedback: { tone: 'error'; message: string } | null = null
   let launcherDraft = ''
+  let activeView: 'repos' | 'reviews' | undefined
+  let manualOpen = false
+  let repoFilter = ''
   let repoNameDraft = ''
   let repoBranchDraft = 'main'
   let repoDraftRevision = 0
@@ -608,7 +743,7 @@ export function mountUserDashboardPage(
   function renderLoading(): void {
     resetRenderListeners()
     const root = el('div', undefined, 'vf-ud-root vf-user-dash')
-    const panel = el('section', undefined, 'vf-ds-card vf-ud-panel')
+    const panel = el('section', undefined, 'vf-ud-panel')
     const head = el('div', undefined, 'vf-ud-panel-head')
     const copyWrap = el('div')
     copyWrap.append(
@@ -624,7 +759,7 @@ export function mountUserDashboardPage(
   function renderLoadError(error: unknown): void {
     const rSignal = resetRenderListeners()
     const root = el('div', undefined, 'vf-ud-root vf-user-dash')
-    const panel = el('section', undefined, 'vf-ds-card vf-ud-panel')
+    const panel = el('section', undefined, 'vf-ud-panel')
     const head = el('div', undefined, 'vf-ud-panel-head')
     const copyWrap = el('div')
     const message =
@@ -652,6 +787,21 @@ export function mountUserDashboardPage(
     const focusSnapshot = captureActiveFocus(container)
     const rSignal = resetRenderListeners()
 
+    if (options.openImporter && pickerOpen) {
+      const importer = el('div', undefined, 'vf-ud-root vf-user-dash vf-import-view')
+      const back = el('a', 'Back to repositories', 'vf-repo-link')
+      back.href = '/dashboard'
+      importer.append(back, buildGitHubPickerSection(payload.repositories, rSignal))
+      if (repoFeedback) {
+        const message = el('p', repoFeedback.message, 'vf-ud-feedback')
+        message.setAttribute('role', 'status')
+        importer.append(message)
+      }
+      container.replaceChildren(importer)
+      restoreActiveFocus(importer, focusSnapshot)
+      return
+    }
+
     const safeUser = payload.user
     const rawEmail = typeof safeUser?.email === 'string' ? safeUser.email.trim() : ''
     const rawDisplayName =
@@ -668,28 +818,10 @@ export function mountUserDashboardPage(
     const safeRepos: readonly UserRepository[] = Array.isArray(payload.repositories)
       ? payload.repositories
       : []
-    const safeSummary = {
-      total_reviews:
-        typeof payload.summary?.total_reviews === 'number'
-          ? payload.summary.total_reviews
-          : safeReviews.length,
-      completed_reviews:
-        typeof payload.summary?.completed_reviews === 'number'
-          ? payload.summary.completed_reviews
-          : safeReviews.filter((r) => r.status === 'completed').length,
-      total_findings:
-        typeof payload.summary?.total_findings === 'number' ? payload.summary.total_findings : 0,
-      high_critical_findings:
-        typeof payload.summary?.high_critical_findings === 'number'
-          ? payload.summary.high_critical_findings
-          : 0,
-      repositories_count:
-        typeof payload.summary?.repositories_count === 'number'
-          ? payload.summary.repositories_count
-          : safeRepos.length,
-    }
-
     const isFirstRun = safeRepos.length === 0 && safeReviews.length === 0
+    if (!safeRepos.length) repoFilter = ''
+    if (isFirstRun) activeView = 'repos'
+    activeView ??= safeRepos.length ? 'repos' : 'reviews'
 
     const root = el('div', undefined, 'vf-ud-root vf-user-dash')
     root.dataset.workspaceSlug = workspaceSlug
@@ -698,6 +830,7 @@ export function mountUserDashboardPage(
     const toggleGitHubPicker = (): void => {
       pickerOpen = !pickerOpen
       if (pickerOpen) {
+        manualOpen = false
         pickerError = null
         if (!pickerLoaded && !pickerLoading) {
           void loadGitHubRepos()
@@ -770,7 +903,7 @@ export function mountUserDashboardPage(
       launcherInput.type = 'url'
       launcherInput.name = 'pr_url'
       launcherInput.value = launcherDraft
-      launcherInput.placeholder = 'Paste GitHub PR URL (https://github.com/owner/repo/pull/123)'
+      launcherInput.placeholder = 'Paste a GitHub PR URL'
       launcherInput.setAttribute('aria-label', 'GitHub pull request URL')
       launcherInput.addEventListener(
         'input',
@@ -817,24 +950,25 @@ export function mountUserDashboardPage(
     }
 
     // Connected Repositories Panel (shared across First-Run & Active states)
-    const reposPanel = el('section', undefined, 'vf-ds-card vf-ud-panel')
+    const reposPanel = el('section', undefined, 'vf-ud-panel')
+    reposPanel.id = 'vf-ud-repos'
     reposPanel.dataset.section = 'repos'
     reposPanel.dataset.focusSection = 'repos'
     reposPanel.setAttribute('aria-label', 'Connected repositories')
     const reposHead = el('div', undefined, 'vf-ud-panel-head')
-    const reposHeadText = el('div')
-    reposHeadText.append(
-      el('h2', 'Connected Repositories'),
-      el(
-        'p',
-        isFirstRun
-          ? 'Import a repository from GitHub in 1 click or add an owner/repo manually.'
-          : 'Track GitHub repositories in owner/repo format for your personal workspace.',
-      ),
-    )
+    const manualToggle = el('button', manualOpen ? 'Cancel' : 'Add manually', 'vf-ud-btn vf-ud-manual')
+    manualToggle.type = 'button'
+    manualToggle.dataset.focusKey = 'manual-toggle'
+    manualToggle.setAttribute('aria-expanded', String(manualOpen))
+    manualToggle.setAttribute('aria-controls', 'repo-form')
+    manualToggle.addEventListener('click', () => {
+      manualOpen = !manualOpen
+      if (pickerOpen) toggleGitHubPicker()
+      else renderDashboard()
+    }, { signal: rSignal })
     const importToggleBtn = el(
       'button',
-      pickerOpen ? 'Hide GitHub Picker' : 'Import from GitHub',
+      pickerOpen ? 'Close importer' : 'Import from GitHub',
       pickerOpen
         ? 'vf-ds-btn vf-ds-btn-outline vf-ud-btn is-active'
         : 'vf-ds-btn vf-ds-btn-outline vf-ud-btn vf-ud-btn-github',
@@ -845,10 +979,13 @@ export function mountUserDashboardPage(
     importToggleBtn.setAttribute('aria-expanded', pickerOpen ? 'true' : 'false')
     importToggleBtn.setAttribute('aria-controls', 'vf-ud-github-picker')
     importToggleBtn.addEventListener('click', toggleGitHubPicker, { signal: rSignal })
-    reposHead.append(reposHeadText, importToggleBtn)
+    const repoActions = el('div', undefined, 'vf-ud-repo-actions')
+    repoActions.append(importToggleBtn, manualToggle)
 
     const repoForm = el('form', undefined, 'vf-ud-repo-form') as HTMLFormElement
     repoForm.id = 'repo-form'
+    repoForm.dataset.focusSection = 'manual'
+    repoForm.hidden = !manualOpen
     repoForm.noValidate = true
     const repoInput = el('input', undefined, 'vf-ud-input') as HTMLInputElement
     repoInput.id = 'vf-ud-repo-name'
@@ -928,9 +1065,11 @@ export function mountUserDashboardPage(
           .then(() => {
             if (signal.aborted) return
             busyRepo = false
+            repoFilter = ''
             if (repoDraftRevision === submitRevision) {
               repoNameDraft = ''
               repoBranchDraft = 'main'
+              manualOpen = false
             }
             repoFeedback = { tone: 'ok', message: `Added ${fullName} to your workspace.` }
             return loadDashboard(true)
@@ -956,20 +1095,45 @@ export function mountUserDashboardPage(
     }
 
     if (safeRepos.length > 0) {
-      const repoList = el('div', undefined, 'vf-ds-table-wrap vf-ud-list')
-      for (const repo of safeRepos) {
-        repoList.append(buildRepoRow(repo, rSignal))
+      const repoList = el('div', undefined, 'vf-ud-list')
+      const rows = safeRepos.map((repo) => {
+        const row = buildRepoRow(repo, rSignal)
+        repoList.append(row)
+        return { row, name: repo.full_name.toLowerCase() }
+      })
+      if (rows.length > 1) {
+        const search = el('input', undefined, 'vf-ud-input vf-ud-search')
+        search.type = 'search'
+        search.placeholder = 'Filter repositories'
+        search.setAttribute('aria-label', search.placeholder)
+        search.dataset.focusKey = 'repo-filter'
+        search.value = repoFilter
+        const empty = el('div', 'No repositories match this filter.', 'vf-ud-empty')
+        empty.setAttribute('role', 'status')
+        const filterRows = () => {
+          repoFilter = search.value
+          const query = repoFilter.trim().toLowerCase()
+          for (const { row, name } of rows) row.hidden = !name.includes(query)
+          empty.hidden = rows.some(({ row }) => !row.hidden)
+        }
+        filterRows()
+        search.addEventListener('input', filterRows, { signal: rSignal })
+        reposHead.append(search)
+        repoList.append(empty)
+      } else {
+        repoFilter = ''
       }
       reposPanel.append(repoList)
     } else if (!isFirstRun) {
       reposPanel.append(
         el(
           'div',
-          'No repositories connected yet. Import from GitHub or add an owner/repo above.',
+          'No repositories connected yet.',
           'vf-ud-empty',
         ),
       )
     }
+    reposHead.append(repoActions)
 
     // Calm integrated bottom hairline footer row to Settings
     const footer = el('footer', undefined, 'vf-ud-footer')
@@ -1013,7 +1177,7 @@ export function mountUserDashboardPage(
 
     if (isFirstRun) {
       // First-Run Focused Welcome Hero (zero 0/0/0 KPI noise, zero debug identity pills, single primary CTA)
-      const welcomeHero = el('header', undefined, 'vf-ds-card vf-ud-welcome-hero')
+      const welcomeHero = el('header', undefined, 'vf-ud-welcome-hero')
       welcomeHero.dataset.section = 'welcome-hero'
       welcomeHero.dataset.focusSection = 'launcher'
 
@@ -1026,7 +1190,7 @@ export function mountUserDashboardPage(
         welcomeTitleRow,
         el(
           'p',
-          'Connect a GitHub repository or paste a pull request URL to run your first citation-verified review.',
+          'Review a public pull request or connect your first repository.',
           'vf-ud-welcome-subtitle',
         ),
       )
@@ -1044,71 +1208,40 @@ export function mountUserDashboardPage(
       sections.append(reposPanel)
       root.append(welcomeHero, sections, footer)
     } else {
-      // Active Workspace State: Header -> KPI Strip -> Run PR Review -> Connected Repos -> Recent Reviews -> Footer
       const header = el('header', undefined, 'vf-ud-header')
-      const identity = el('div', undefined, 'vf-ud-identity')
       const titleRow = el('div', undefined, 'vf-ud-title-row')
-      const h1 = el('h1', `${displayName}'s Dashboard`)
+      const h1 = el('h1', `Welcome, ${displayName}`)
       const planPill = el('span', planDisplayLabel(safePlan), `vf-plan-pill is-${safePlan}`)
       titleRow.append(buildAvatar(), h1, planPill)
 
-      const metaRow = el('div', undefined, 'vf-ud-meta-row')
-      metaRow.append(el('span', rawEmail || 'Personal workspace'))
-      identity.append(titleRow, metaRow)
-      header.append(identity)
+      header.append(titleRow)
 
-      // 4-Column Horizontal Hairline KPI Strip
-      const kpis = el('section', undefined, 'vf-ds-card vf-ud-kpis')
+      const kpis = el('section', undefined, 'vf-ud-kpis')
       kpis.dataset.kpiStrip = 'true'
       kpis.setAttribute('aria-label', 'Personal workspace metrics')
-      const kpiDefs = [
-        {
-          label: 'Reviews Run',
-          value: String(safeSummary.total_reviews),
-          hint: `${safeSummary.completed_reviews} completed`,
-          tone: '',
-        },
-        {
-          label: 'Open Findings',
-          value: String(safeSummary.total_findings),
-          hint: `${safeSummary.high_critical_findings} high/critical`,
-          tone: safeSummary.high_critical_findings > 0 ? 'is-amber' : 'is-emerald',
-        },
-        {
-          label: 'Repositories',
-          value: String(safeSummary.repositories_count),
-          hint: 'Connected in workspace',
-          tone: '',
-        },
-        {
-          label: 'Current Plan',
-          value: planDisplayLabel(safePlan),
-          hint: 'Active workspace plan',
-          tone: 'is-emerald',
-        },
-      ] as const
-      for (const item of kpiDefs) {
-        const card = el('article', undefined, 'vf-ud-kpi')
-        card.append(
-          el('span', item.label, 'vf-ud-kpi-label'),
-          el('strong', item.value, `vf-ud-kpi-value${item.tone ? ` ${item.tone}` : ''}`),
-          el('span', item.hint, 'vf-ud-kpi-hint'),
-        )
-        kpis.append(card)
+      const summary = payload.summary
+      for (const [label, value, tone] of [
+        ['Reviews', summary.total_reviews, ''],
+        ['Completed', summary.completed_reviews, 'is-emerald'],
+        ['Total findings', summary.total_findings, ''],
+        ['High / critical', summary.high_critical_findings, 'is-amber'],
+      ] as const) {
+        const metric = el('div', undefined, 'vf-ud-kpi')
+        const count = el('strong', value?.toLocaleString() ?? '—', 'vf-ud-kpi-value')
+        if (value == null) {
+          count.title = 'Not available'
+          count.setAttribute('aria-label', count.title)
+        } else if (value > 0 && tone) {
+          count.className += ` ${tone}`
+        }
+        metric.append(el('span', label, 'vf-ud-kpi-label'), count)
+        kpis.append(metric)
       }
 
-      // Compact Inline Run PR Review Bar
-      const launcherPanel = el('section', undefined, 'vf-ds-card vf-ud-launcher-bar')
+      const launcherPanel = el('section', undefined, 'vf-ud-launcher-bar')
       launcherPanel.dataset.focusSection = 'launcher'
       launcherPanel.setAttribute('aria-label', 'Run PR review')
-      const launcherCopy = el('div', undefined, 'vf-ud-launcher-copy')
-      launcherCopy.append(
-        el('h2', 'Run PR Review'),
-        el('p', 'Paste a GitHub pull request URL — results sync straight into your workspace.'),
-      )
-      const launcherRow = el('div', undefined, 'vf-ud-launcher-row')
-      launcherRow.append(launcherCopy, buildLauncherForm())
-      launcherPanel.append(launcherRow)
+      launcherPanel.append(buildLauncherForm())
       if (launcherFeedback) {
         const fb = el('div', launcherFeedback.message, 'vf-ud-feedback is-error')
         fb.setAttribute('role', 'alert')
@@ -1116,19 +1249,12 @@ export function mountUserDashboardPage(
       }
 
       // Recent Reviews Panel
-      const reviewsPanel = el('section', undefined, 'vf-ds-card vf-ud-panel')
+      header.append(launcherPanel)
+      const reviewsPanel = el('section', undefined, 'vf-ud-panel')
+      reviewsPanel.id = 'vf-ud-reviews'
       reviewsPanel.dataset.section = 'reviews'
       reviewsPanel.dataset.focusSection = 'reviews'
       reviewsPanel.setAttribute('aria-label', 'Recent reviews')
-      const reviewsHead = el('div', undefined, 'vf-ud-panel-head')
-      const reviewsHeadText = el('div')
-      reviewsHeadText.append(
-        el('h2', 'Recent Reviews'),
-        el('p', 'Your recent pull request reviews and verified findings.'),
-      )
-      reviewsHead.append(reviewsHeadText)
-      reviewsPanel.append(reviewsHead)
-
       if (reviewFeedback) {
         const fb = el('div', reviewFeedback.message, `vf-ud-feedback is-${reviewFeedback.tone}`)
         fb.setAttribute('role', reviewFeedback.tone === 'error' ? 'alert' : 'status')
@@ -1139,24 +1265,49 @@ export function mountUserDashboardPage(
         reviewsPanel.append(
           el(
             'div',
-            'No personal reviews yet. Paste a GitHub PR URL above and it will appear here automatically.',
+            'No personal reviews yet. Paste a pull request URL above to get started.',
             'vf-ud-empty',
           ),
         )
       } else {
-        const reviewList = el('div', undefined, 'vf-ds-table-wrap vf-ud-list')
+        const reviewList = el('div', undefined, 'vf-ud-list')
         for (const review of safeReviews) {
           reviewList.append(buildReviewRow(review, rSignal))
         }
         reviewsPanel.append(reviewList)
       }
 
+      const views = el('div', undefined, 'vf-ud-views')
+      views.setAttribute('role', 'group')
+      views.setAttribute('aria-label', 'Workspace lists')
+      for (const [key, label, size, panel] of [
+        ['repos', 'Repositories', safeRepos.length, reposPanel],
+        ['reviews', 'Recent reviews', safeReviews.length, reviewsPanel],
+      ] as const) {
+        const button = el('button', label, 'vf-ud-view')
+        button.type = 'button'
+        button.dataset.focusKey = `view-${key}`
+        button.setAttribute('aria-pressed', String(activeView === key))
+        button.setAttribute('aria-controls', panel.id)
+        button.append(el('span', String(size)))
+        panel.hidden = activeView !== key
+        button.addEventListener('click', () => {
+          if (activeView === key) return
+          activeView = key
+          renderDashboard()
+        }, { signal: rSignal })
+        views.append(button)
+      }
       sections.append(reposPanel, reviewsPanel)
-      root.append(header, kpis, launcherPanel, sections, footer)
+      root.append(header, kpis, views, sections, footer)
     }
 
     container.replaceChildren(root)
-    restoreActiveFocus(root, focusSnapshot)
+    if (focusSnapshot?.sectionKey === 'manual' && !manualOpen && !reposPanel.hidden) {
+      manualToggle.focus({ preventScroll: true })
+    } else {
+      restoreActiveFocus(root, focusSnapshot)
+    }
   }
 
   function buildReviewRow(review: UserReviewRecord, rSignal: AbortSignal): HTMLElement {
@@ -1205,7 +1356,7 @@ export function mountUserDashboardPage(
     const meta = el('div', undefined, 'vf-ud-item-meta')
     meta.append(
       el('span', review.status, statusPillClass(review.status)),
-      el('span', `${review.findings_count} findings · ${review.high_critical_count} high/crit`),
+      el('span', `${review.findings_count} ${review.findings_count === 1 ? 'finding' : 'findings'} · ${review.high_critical_count} high/crit`),
       el('span', formatReviewMode(review.mode)),
       el('span', formatDate(review.recorded_at)),
     )
@@ -1285,8 +1436,8 @@ export function mountUserDashboardPage(
     main.append(el('span', repo.full_name, 'vf-ud-item-title'))
     const meta = el('div', undefined, 'vf-ud-item-meta')
     meta.append(
-      el('span', `branch: ${repo.default_branch}`),
-      el('span', repo.auto_review ? 'Auto-review ON' : 'Manual review'),
+      el('span', repo.default_branch, 'vf-ud-branch'),
+      el('span', repo.auto_review ? 'Auto-review' : 'Manual review', repo.auto_review ? 'vf-ud-auto' : ''),
     )
     main.append(meta)
 
@@ -1450,6 +1601,11 @@ export function mountUserDashboardPage(
         const badge = el('span', 'Connected', 'vf-ud-picker-connected')
         badge.dataset.pickerConnected = item.full_name
         actions.append(badge)
+        if (options.openImporter) {
+          const open = el('a', 'Open', 'vf-repo-link')
+          open.href = `/dashboard?repo=${encodeURIComponent(item.full_name)}`
+          actions.append(open)
+        }
       } else {
         const connectBtn = el(
           'button',
@@ -1482,7 +1638,7 @@ export function mountUserDashboardPage(
     safeRepos: readonly UserRepository[],
     rSignal: AbortSignal,
   ): HTMLElement {
-    const picker = el('div', undefined, 'vf-ds-card vf-ud-picker')
+    const picker = el('div', undefined, 'vf-ud-picker')
     picker.id = 'vf-ud-github-picker'
     picker.dataset.githubPicker = 'true'
     picker.setAttribute('role', 'region')
@@ -1718,6 +1874,7 @@ export function mountUserDashboardPage(
       if (signal.aborted) return
       connectingPickerRepos.delete(normalizedKey)
       justConnectedPickerRepos.add(normalizedKey)
+      repoFilter = ''
       pickerRepos = pickerRepos.map((repo) =>
         repo.full_name.trim().toLowerCase() === normalizedKey
           ? { ...repo, already_connected: true }
@@ -1749,6 +1906,17 @@ export function mountUserDashboardPage(
       const payload = await fetchMyDashboard({ fetchImpl: options.fetchImpl, signal })
       if (signal.aborted || requestEpoch !== loadEpoch) return
       data = payload
+      if (options.view === 'repositories' || options.view === 'secure') {
+        container.replaceChildren(repositoryBrowser(payload, options, resetRenderListeners()))
+        return
+      }
+      if (options.openImporter && !silent && !pickerLoaded) {
+        activeView = 'repos'
+        pickerOpen = true
+        pickerOwnerDraft = options.importOwner?.trim() ?? ''
+        void loadGitHubRepos(pickerOwnerDraft || undefined)
+        return
+      }
       renderDashboard()
     } catch (error) {
       if (signal.aborted || requestEpoch !== loadEpoch) return

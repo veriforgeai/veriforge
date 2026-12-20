@@ -33,10 +33,10 @@ export type AuthSessionState = Readonly<{
 }>
 
 export type DashboardSummary = Readonly<{
-  total_reviews: number
-  completed_reviews: number
-  total_findings: number
-  high_critical_findings: number
+  total_reviews: number | null
+  completed_reviews: number | null
+  total_findings: number | null
+  high_critical_findings: number | null
   repositories_count: number
 }>
 
@@ -169,7 +169,7 @@ export function userInitials(user: Pick<AuthUser, 'display_name' | 'email'>): st
   const displayName = typeof user.display_name === 'string' ? user.display_name.trim() : ''
   const emailLocal =
     typeof user.email === 'string' ? (user.email.split('@')[0]?.trim() ?? '') : ''
-  const source = displayName || emailLocal || 'VF'
+  const source = displayName || emailLocal || 'MV'
   const parts = source.split(/[\s._-]+/).filter(Boolean)
   if (parts.length >= 2) {
     const first = Array.from(parts[0]!)[0] ?? ''
@@ -177,7 +177,7 @@ export function userInitials(user: Pick<AuthUser, 'display_name' | 'email'>): st
     const combined = `${first}${second}`.toUpperCase()
     if (combined) return combined
   }
-  return Array.from(source).slice(0, 2).join('').toUpperCase() || 'VF'
+  return Array.from(source).slice(0, 2).join('').toUpperCase() || 'MV'
 }
 
 export function sanitizeNextPath(
@@ -286,8 +286,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
 }
 
-function nonNegInt(value: unknown, fallback = 0): number {
-  return typeof value === 'number' && Number.isInteger(value) && value >= 0 ? value : fallback
+function nonNegInt(value: unknown): number | null {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : null
 }
 
 export function parseAuthUser(raw: unknown, status = 502): AuthUser {
@@ -328,7 +328,7 @@ export function parseDashboardSummary(raw: unknown, status = 502): DashboardSumm
     completed_reviews: nonNegInt(raw.completed_reviews),
     total_findings: nonNegInt(raw.total_findings),
     high_critical_findings: nonNegInt(raw.high_critical_findings),
-    repositories_count: nonNegInt(raw.repositories_count),
+    repositories_count: nonNegInt(raw.repositories_count) ?? 0,
   }
 }
 
@@ -624,7 +624,7 @@ async function requestJson(
     if (isAbortError(error, options.signal)) {
       throw error
     }
-    throw new AuthApiError('Could not reach Veriforge authentication service.', 0, 'network_error')
+    throw new AuthApiError('Could not reach MergeVet authentication service.', 0, 'network_error')
   }
 
   if (!response.ok) {
@@ -636,7 +636,7 @@ async function requestJson(
     const data: unknown = await response.json()
     return { status: response.status, data }
   } catch {
-    throw new AuthApiError('Received an invalid JSON response from Veriforge.', response.status, 'invalid_json')
+    throw new AuthApiError('Received an invalid JSON response from MergeVet.', response.status, 'invalid_json')
   }
 }
 
@@ -872,7 +872,7 @@ export async function changeAccountPassword(
   }
   return {
     ok: true,
-    revoked_sessions: nonNegInt(data.revoked_sessions),
+    revoked_sessions: nonNegInt(data.revoked_sessions) ?? 0,
   }
 }
 
@@ -943,7 +943,7 @@ export async function exportAccountData(
       throw error
     }
     throw new AuthApiError(
-      'Could not reach Veriforge account export service.',
+      'Could not reach MergeVet account export service.',
       0,
       'network_error',
     )
@@ -973,14 +973,14 @@ export async function exportAccountData(
     parsed = JSON.parse(text)
   } catch {
     throw new AuthApiError(
-      'Received an invalid JSON account export from Veriforge.',
+      'Received an invalid JSON account export from MergeVet.',
       response.status,
       'invalid_json',
     )
   }
   if (!isRecord(parsed)) {
     throw new AuthApiError(
-      'Received a malformed account export snapshot from Veriforge.',
+      'Received a malformed account export snapshot from MergeVet.',
       response.status,
       'invalid_response',
     )

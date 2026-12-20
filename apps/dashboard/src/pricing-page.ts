@@ -174,7 +174,7 @@ export const PRICING_COMPARISON_ROWS: readonly PricingComparisonRow[] = [
 
 export const PRICING_FAQS: readonly PricingFaqItem[] = [
   {
-    question: 'Is Veriforge really free? Is there a paid plan or billing today?',
+    question: 'Is MergeVet really free? Is there a paid plan or billing today?',
     answer:
       'Open review of public pull requests needs no account or API key (rate-limited per IP, with a shared anonymous budget). A free account ($0, zero credit card required) includes 50 reviews/month. Pro ($15/mo, 200 reviews/month) and Team ($30/seat/mo, 2-seat minimum, 500 reviews/seat pooled) are opening soon via waitlist; billing is not live yet, so no card is collected today.',
   },
@@ -186,12 +186,12 @@ export const PRICING_FAQS: readonly PricingFaqItem[] = [
   {
     question: 'What counts toward the 30 requests/hour/IP open-access limit?',
     answer:
-      'Submissions to POST /v1/open/reviews, POST /v1/open/coding/turns, and POST /v1/open/coding/run share the 30 requests/hour/IP sliding window. Polling job status via GET endpoints does not consume quota, and client-side OSV.dev + static runtime security scans use zero Veriforge server quota.',
+      'Submissions to POST /v1/open/reviews, POST /v1/open/coding/turns, and POST /v1/open/coding/run share the 30 requests/hour/IP sliding window. Polling job status via GET endpoints does not consume quota, and client-side OSV.dev + static runtime security scans use zero MergeVet server quota.',
   },
   {
     question: 'How can I review private repositories?',
     answer:
-      'You have two real options today: install the veriforge-code-review GitHub App on specific private repositories (private PR comments omit public review links and skip comparator recording), or self-host the Veriforge stack on your own infrastructure with your own model keys.',
+      'You have two real options today: install the veriforge-code-review GitHub App on specific private repositories (private PR comments omit public review links and skip comparator recording), or self-host the MergeVet stack on your own infrastructure with your own model keys.',
   },
   {
     question: 'What happens if a pull request exceeds the single-call character cap?',
@@ -199,7 +199,7 @@ export const PRICING_FAQS: readonly PricingFaqItem[] = [
       'Inputs above 200,000 characters per file or 400,000 characters total are automatically split into up to 20 chunks of at most 400,000 characters each (with 20-line leading overlap), up to 50 files and 2,000,000 total characters. Any truncation or failed chunk is reported explicitly in the coverage object.',
   },
   {
-    question: 'Does Veriforge execute submitted code safely?',
+    question: 'Does MergeVet execute submitted code safely?',
     answer:
       'Code review itself is strictly static and never executes your code. Sandbox-verified triage is explicit: a codebase audit finding is proven with a bounded PoC harness inside a fresh per-run E2B cloud sandbox with allow_internet_access=False, a 10-second timeout, 64 KiB retained per stream, and immediate teardown. Unproven findings are labeled unproven, never faked.',
   },
@@ -267,7 +267,7 @@ export function mountPricingPage(
   root: HTMLElement,
   options: MountPricingOptions = {},
 ): () => void {
-  document.title = 'Pricing & Limits — Veriforge'
+  document.title = 'Pricing & Limits — MergeVet'
 
   const controller = new AbortController()
   const { signal } = controller

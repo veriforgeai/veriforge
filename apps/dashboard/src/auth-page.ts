@@ -15,7 +15,7 @@ import {
   type AuthPlan,
   type AuthUser,
 } from './auth-client'
-import { createBrandMark } from './brand-mark'
+import { createBrandLogo } from './brand-mark'
 import { createPublicFooter, createPublicHeader } from './public-chrome'
 
 export type AuthMode = 'login' | 'signup'
@@ -231,8 +231,8 @@ export function mountAuthPage(
   function updateDocumentTitle(): void {
     document.title =
       activeMode === 'signup'
-        ? 'Create Personal Dashboard — Veriforge'
-        : 'Sign In — Veriforge'
+        ? 'Create Personal Dashboard — MergeVet'
+        : 'Sign In — MergeVet'
   }
   updateDocumentTitle()
 
@@ -251,7 +251,7 @@ export function mountAuthPage(
   const head = el('div', undefined, 'vf-auth-card-head')
   const kickerRow = el('div', undefined, 'vf-auth-kicker-row')
   const brandBadge = el('span', undefined, 'vf-auth-brand-badge')
-  brandBadge.append(createBrandMark(20), el('span', 'Veriforge', 'vf-auth-brand-name'))
+  brandBadge.append(createBrandLogo())
   const isolationPill = el('span', undefined, 'vf-auth-isolation-pill')
   const isolationDot = el('span', undefined, 'vf-auth-isolation-dot')
   isolationDot.setAttribute('aria-hidden', 'true')
@@ -442,7 +442,7 @@ export function mountAuthPage(
       ? 'Create your isolated dashboard'
       : 'Sign in to your dashboard'
     subtitleEl.textContent = isSignup
-      ? 'Every Veriforge user gets an isolated personal tenant for review history, tracked repositories, and workspace preferences.'
+      ? 'Every MergeVet user gets an isolated personal tenant for review history, tracked repositories, and workspace preferences.'
       : 'Access your private review history, tracked repositories, and workspace preferences.'
 
     loginTab.classList.toggle('is-active', !isSignup)
@@ -594,7 +594,7 @@ export function mountAuthGate(
   )
   const copy = el(
     'p',
-    'Create a free Veriforge account or sign in to unlock your isolated dashboard, saved review history, tracked repositories, and workspace tools.',
+    'Create a free MergeVet account or sign in to unlock your isolated dashboard, saved review history, tracked repositories, and workspace tools.',
   )
 
   const githubBlock = createGitHubAuthBlock({
@@ -682,7 +682,7 @@ function createRecoveryShell(options: Readonly<{
   const head = el('div', undefined, 'vf-auth-card-head')
   const kickerRow = el('div', undefined, 'vf-auth-kicker-row')
   const brandBadge = el('span', undefined, 'vf-auth-brand-badge')
-  brandBadge.append(createBrandMark(20), el('span', 'Veriforge', 'vf-auth-brand-name'))
+  brandBadge.append(createBrandLogo())
   const pill = el('span', undefined, 'vf-auth-isolation-pill')
   const dot = el('span', undefined, 'vf-auth-isolation-dot')
   dot.setAttribute('aria-hidden', 'true')
@@ -724,14 +724,14 @@ export function mountForgotPasswordPage(
   const { signal } = controller
   let submitting = false
 
-  document.title = 'Reset Password — Veriforge'
+  document.title = 'Reset Password — MergeVet'
 
   const { wrapper, card, errorBanner, successBanner } = createRecoveryShell({
     activePath: '/forgot-password',
     pillLabel: 'Account Recovery',
     headingText: 'Reset your password',
     subtitleText:
-      'Enter the email address for your Veriforge account and we will send a one-time reset link.',
+      'Enter the email address for your MergeVet account and we will send a one-time reset link.',
     ariaLabel: 'Forgot password',
     signal,
     onNavigate: options.onNavigate,
@@ -877,7 +877,7 @@ export function mountResetPasswordPage(
   const { signal } = controller
   let submitting = false
 
-  document.title = 'Choose New Password — Veriforge'
+  document.title = 'Choose New Password — MergeVet'
 
   const rawSearch =
     options.search !== undefined

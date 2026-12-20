@@ -8,14 +8,15 @@ import {
 } from './auth-client'
 
 export type BillingPlan = 'free' | 'pro' | 'team'
-export type BillingTabId = 'plans' | 'spend-alerts' | 'api-keys' | 'invoices'
+export type BillingTabId = 'plans' | 'usage' | 'spend-alerts' | 'api-keys' | 'invoices'
 export type DodoCheckoutPlan = 'pro' | 'team'
 
 const BILLING_TABS: readonly Readonly<{ id: BillingTabId; label: string }>[] = [
-  { id: 'plans', label: 'Plans & Usage' },
-  { id: 'spend-alerts', label: 'Spend Alerts' },
+  { id: 'plans', label: 'Products' },
+  { id: 'usage', label: 'Usage' },
+  { id: 'spend-alerts', label: 'Spend alerts' },
+  { id: 'invoices', label: 'Payments & invoices' },
   { id: 'api-keys', label: 'API Keys' },
-  { id: 'invoices', label: 'Invoices' },
 ] as const
 export type BillingProvider = 'dodo' | 'manual'
 export type BillingCheckoutMode = 'test' | 'live' | ''
@@ -132,7 +133,7 @@ export const BILLING_PLAN_CATALOG: readonly PlanTierDefinition[] = [
     features: [
       'Deterministic PR verification & security checks',
       'Clear monthly review and scan allowances in USD terms',
-      'Personal API keys for Veriforge CLI & MCP',
+      'Personal API keys for MergeVet CLI & MCP',
     ],
   },
   {
@@ -615,7 +616,7 @@ function extractApiError(
 
   if (response.status === 401) {
     return new BillingApiError(
-      'Sign in to manage your Veriforge plan, usage limits, spend alerts, and personal API keys.',
+      'Sign in to manage your MergeVet plan, usage limits, spend alerts, and personal API keys.',
       401,
       code ?? 'unauthorized',
     )
@@ -932,9 +933,9 @@ type CheckoutBannerState = Readonly<{
 }>
 
 function formatCheckoutPlanTitle(plan: DodoCheckoutPlan | null): string {
-  if (plan === 'pro') return 'Veriforge Pro'
-  if (plan === 'team') return 'Veriforge Team'
-  return 'Veriforge'
+  if (plan === 'pro') return 'MergeVet Pro'
+  if (plan === 'team') return 'MergeVet Team'
+  return 'MergeVet'
 }
 
 function formatSubscriptionStatus(current: BillingPayload): Readonly<{
@@ -1117,7 +1118,7 @@ export function mountBillingPage(
   const initialTab: BillingTabId =
     highlightedUpgradePlan !== null || checkoutParam === 'success'
       ? 'plans'
-      : tabParam === 'spend-alerts' || tabParam === 'api-keys' || tabParam === 'invoices'
+      : tabParam === 'usage' || tabParam === 'spend-alerts' || tabParam === 'api-keys' || tabParam === 'invoices'
         ? tabParam
         : 'plans'
   let activeTab: BillingTabId = initialTab
@@ -1476,7 +1477,6 @@ export function mountBillingPage(
       statusBar.append(statusActions)
     }
 
-    const portalFeedbackBox = createFeedbackBanner(portalFeedback, 'portal')
 
     // Sleek Horizontal Hairline KPI Strip (4 Usage Meters)
     const usage = current.usage
@@ -1566,7 +1566,7 @@ export function mountBillingPage(
       grid.append(cell)
     }
 
-    section.append(statusBar, portalFeedbackBox, grid)
+    section.append(statusBar, grid)
     return section
   }
 
@@ -1904,7 +1904,7 @@ export function mountBillingPage(
       el('h2', 'Personal API Keys', 'vf-billing-panel-title'),
       el(
         'p',
-        'Create scoped bearer tokens for Veriforge CLI and MCP clients. Secrets are displayed once at creation.',
+        'Create scoped bearer tokens for MergeVet CLI and MCP clients. Secrets are displayed once at creation.',
         'vf-billing-panel-desc',
       ),
     )
@@ -2075,7 +2075,7 @@ export function mountBillingPage(
       listWrap.append(
         el(
           'div',
-          'No personal API keys yet. Create one above to authenticate Veriforge CLI or MCP.',
+          'No personal API keys yet. Create one above to authenticate MergeVet CLI or MCP.',
           'vf-billing-empty',
         ),
       )
@@ -2322,7 +2322,12 @@ export function mountBillingPage(
     const plansPane = el('div', undefined, 'vf-billing-tab-pane')
     plansPane.dataset.billingPane = 'plans'
     plansPane.hidden = activeTab !== 'plans'
-    plansPane.append(usageSection, plansSection)
+    plansPane.append(plansSection)
+
+    const usagePane = el('div', undefined, 'vf-billing-tab-pane')
+    usagePane.dataset.billingPane = 'usage'
+    usagePane.hidden = activeTab !== 'usage'
+    usagePane.append(usageSection)
 
     const spendPane = el('div', undefined, 'vf-billing-tab-pane')
     spendPane.dataset.billingPane = 'spend-alerts'
@@ -2339,7 +2344,7 @@ export function mountBillingPage(
     invoicesPane.hidden = activeTab !== 'invoices'
     invoicesPane.append(invoicesSection)
 
-    pane.append(plansPane, spendPane, keysPane, invoicesPane)
+    pane.append(createFeedbackBanner(portalFeedback, 'portal'), plansPane, usagePane, spendPane, keysPane, invoicesPane)
     split.append(subNav, pane)
 
     if (checkoutConfirmation) {
@@ -2411,7 +2416,7 @@ export function mountBillingPage(
         checkoutBanner = {
           state: 'active',
           targetPlan: checkoutBanner.targetPlan,
-          message: `Your Veriforge ${parsedBilling.plan_label} subscription is now active! Thank you for upgrading.`,
+          message: `Your MergeVet ${parsedBilling.plan_label} subscription is now active! Thank you for upgrading.`,
         }
       }
       renderPage()
@@ -2533,7 +2538,7 @@ export function mountBillingPage(
           checkoutBanner = {
             state: 'active',
             targetPlan,
-            message: `Your Veriforge ${parsedBilling.plan_label} subscription is now active! Thank you for upgrading.`,
+            message: `Your MergeVet ${parsedBilling.plan_label} subscription is now active! Thank you for upgrading.`,
           }
           renderPage()
           return

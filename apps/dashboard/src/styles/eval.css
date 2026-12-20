@@ -1,13 +1,6 @@
-/* Public /eval page — Obsidian Black + Veriforge Emerald */
+/* Public /eval page — Obsidian Black + MergeVet Gold */
 
 .vf-eval-root {
-  --accent: #34d399;
-  --accent-bright: #6ee7b7;
-  --accent-dim: #10b981;
-  --accent-soft: rgba(52, 211, 153, 0.11);
-  --accent-border: rgba(52, 211, 153, 0.28);
-  --accent-ring: rgba(52, 211, 153, 0.36);
-  --focus-ring: 0 0 0 2px var(--bg-canvas), 0 0 0 4px #34d399;
   overflow-x: clip;
 }
 
@@ -36,9 +29,9 @@
 }
 
 .vf-eval-stat-card.is-highlighted {
-  border-color: rgba(52, 211, 153, 0.34);
+  border-color: color-mix(in srgb, var(--brand-gold) 34%, transparent);
   background:
-    linear-gradient(180deg, rgba(52, 211, 153, 0.08) 0%, rgba(12, 12, 14, 0) 48%),
+    linear-gradient(180deg, color-mix(in srgb, var(--brand-gold) 8%, transparent) 0%, rgba(12, 12, 14, 0) 48%),
     var(--bg-surface);
 }
 
@@ -65,7 +58,7 @@
   font-family: var(--font-mono);
   font-size: 0.74rem;
   line-height: 1.45;
-  color: #6ee7b7;
+  color: var(--brand-gold);
   font-variant-numeric: tabular-nums;
 }
 
@@ -125,7 +118,7 @@
   border-radius: var(--radius-md);
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  border-left: 2px solid #34d399;
+  border-left: 2px solid var(--brand-gold);
   font-size: 0.85rem;
   line-height: 1.6;
   color: var(--text-secondary);
@@ -141,9 +134,9 @@
 }
 
 .vf-eval-note-strict {
-  border-color: rgba(52, 211, 153, 0.3);
+  border-color: color-mix(in srgb, var(--brand-gold) 30%, transparent);
   background:
-    linear-gradient(180deg, rgba(52, 211, 153, 0.06) 0%, rgba(12, 12, 14, 0) 60%),
+    linear-gradient(180deg, color-mix(in srgb, var(--brand-gold) 6%, transparent) 0%, rgba(12, 12, 14, 0) 60%),
     var(--bg-surface);
 }
 
@@ -190,7 +183,7 @@
 }
 
 .vf-eval-table tbody tr:hover {
-  background: rgba(52, 211, 153, 0.03);
+  background: color-mix(in srgb, var(--brand-gold) 3%, transparent);
 }
 
 .vf-eval-table td.vf-eval-td-cap {
@@ -211,11 +204,11 @@
 }
 
 .vf-eval-table tr.is-scope-note td {
-  background: rgba(52, 211, 153, 0.03);
+  background: color-mix(in srgb, var(--brand-gold) 3%, transparent);
 }
 
 .vf-eval-table tr.is-scope-note td.vf-eval-td-nowrap {
-  color: #6ee7b7;
+  color: var(--brand-gold);
 }
 
 .vf-eval-card-grid {
@@ -300,7 +293,7 @@
   position: absolute;
   left: 0;
   top: 0;
-  color: #34d399;
+  color: var(--brand-gold);
   font-family: var(--font-mono);
   font-weight: 700;
 }

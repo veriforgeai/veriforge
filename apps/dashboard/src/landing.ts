@@ -1,5 +1,5 @@
-import { buildGitHubAuthStartUrl } from './auth-client'
 import {
+  BANK_STATS_URL,
   fetchBankStats,
   formatAcceptanceRate,
   formatBankCount,
@@ -11,10 +11,12 @@ import {
   type OutcomeBankAggregate,
 } from './bank-stats'
 import { resolveDocsSectionSlug } from './docs-page'
+import evaluation from './eval-results.json'
 import { mountHeroBackdrop } from './hero-scene-loader'
 import { HERO_HEADLINE_SLIDES, mountLandingLivingUi } from './landing-living-ui'
 import { observeReveals, prefersReducedMotion } from './motion'
 import {
+  SAMPLE_PR_URL,
   isPartialReview,
   isTerminalOpenStatus,
   openReviewErrorMessage,
@@ -25,7 +27,7 @@ import {
   type OpenReviewTruncation,
 } from './open-review'
 import { createPublicFooter, createPublicHeader } from './public-chrome'
-import { GITHUB_APP_INSTALL_URL, GITHUB_REPO_URL, INSTALL_COMMANDS, PRICING_FACTS } from './site-config'
+import { GITHUB_APP_INSTALL_URL, GITHUB_REPO_URL, INSTALL_COMMANDS, PRICING_FACTS, SIERA_LABS_URL } from './site-config'
 
 export { GITHUB_REPO_URL, INSTALL_COMMANDS, PRICING_FACTS }
 export const DEMO_MAX_DIFF_CHARS = 500_000
@@ -98,6 +100,7 @@ export type AppRoute =
   | Readonly<{ page: 'verify' }>
   | Readonly<{ page: 'secure' }>
   | Readonly<{ page: 'audit' }>
+  | Readonly<{ page: 'poc' }>
   | Readonly<{ page: 'secure-attack-surface' }>
   | Readonly<{ page: 'secure-supply-chain' }>
   | Readonly<{ page: 'workspace' }>
@@ -142,6 +145,7 @@ export function routeForPath(pathname: string): AppRoute {
   if (pathname === '/verify' || pathname === '/verify/') return { page: 'verify' }
   if (pathname === '/secure' || pathname === '/secure/') return { page: 'secure' }
   if (pathname === '/audit' || pathname === '/audit/') return { page: 'audit' }
+  if (pathname === '/poc' || pathname === '/poc/') return { page: 'poc' }
   if (pathname === '/secure/attack-surface' || pathname === '/secure/attack-surface/') {
     return { page: 'secure-attack-surface' }
   }
@@ -844,7 +848,7 @@ export const PRODUCT_PILLARS: readonly ProductPillar[] = [
     eyebrow: 'Team Memory',
     title: 'Self-learning Bug Bank',
     description:
-      'Turn missed production bugs into permanent institutional memory. Report a defect once and Veriforge checks for that pattern in every future PR.',
+      'Turn missed production bugs into permanent institutional memory. Report a defect once and MergeVet checks for that pattern in every future PR.',
     href: '/missed-findings',
     ctaLabel: 'Try it live →',
     widgetKind: 'bug-bank',
@@ -933,19 +937,19 @@ export const ECOSYSTEM_TABS: readonly EcosystemTab[] = [
     id: 'cli',
     label: 'Local CLI',
     headline: 'Catch bugs before you even push',
-    description: 'Run Veriforge directly against your staged or unstaged git diff in one command.',
+    description: 'Run MergeVet directly against your staged or unstaged git diff in one command.',
     command: INSTALL_COMMANDS.cliNpx,
     commandPrompt: true,
-    commandAriaLabel: 'Copy Veriforge CLI command',
+    commandAriaLabel: 'Copy MergeVet CLI command',
   },
   {
     id: 'mcp',
     label: 'MCP Server',
     headline: 'Give your AI coding agent a verifier',
-    description: 'Connect Veriforge via Model Context Protocol so Cursor, Claude, or Windsurf self-checks code.',
+    description: 'Connect MergeVet via Model Context Protocol so Cursor, Claude, or Windsurf self-checks code.',
     command: INSTALL_COMMANDS.mcpNpx,
     commandPrompt: true,
-    commandAriaLabel: 'Copy Veriforge MCP command',
+    commandAriaLabel: 'Copy MergeVet MCP command',
   },
   {
     id: 'sdk',
@@ -954,7 +958,7 @@ export const ECOSYSTEM_TABS: readonly EcosystemTab[] = [
     description: 'Typed client for automating pull request checks and gating releases from Node or TypeScript.',
     command: INSTALL_COMMANDS.sdk,
     commandPrompt: true,
-    commandAriaLabel: 'Copy Veriforge SDK install command',
+    commandAriaLabel: 'Copy MergeVet SDK install command',
   },
   {
     id: 'api',
@@ -963,7 +967,7 @@ export const ECOSYSTEM_TABS: readonly EcosystemTab[] = [
     description: 'Submit any unified diff over HTTPS and receive structured, citation-verified JSON findings.',
     command: INSTALL_COMMANDS.apiEndpoint,
     commandPrompt: false,
-    commandAriaLabel: 'Copy Veriforge HTTP API endpoint',
+    commandAriaLabel: 'Copy MergeVet HTTP API endpoint',
   },
 ] as const
 
@@ -998,28 +1002,39 @@ function svgEl<K extends keyof SVGElementTagNameMap>(
 }
 
 export type LandingProofStat = Readonly<{
+  label: string
   value: string
   accent?: boolean
   caption: string
-  // When true, value is a placeholder replaced by the live Bug Pattern
-  // Bank total from /v1/open/bank-stats once it resolves.
-  bankTotal?: boolean
 }>
+
+const firstCatch = evaluation.pr92_first_catch
+const retest = firstCatch.runs.find((run) => run.id === 'live-prod-retest')
+const replay = evaluation.held_out_replay.runs.find((run) => run.id === 'after-run-2')
+const typescript = evaluation.ts_round4_held_out.runs.find((run) => run.id === 'after-run-2')
 
 export const LANDING_PROOF_STATS: readonly LandingProofStat[] = [
   {
-    value: '$0',
-    caption: 'Start free in 1 click with GitHub — no credit card required.',
-  },
-  {
-    value: '100%',
+    label: `PR #${firstCatch.pr_number} retest`,
+    value: retest?.total ? `${Number((100 * retest.caught / retest.total).toFixed(1))}%` : '—',
     accent: true,
-    caption: 'Every alert verified against real lines before posting.',
+    caption: retest?.total
+      ? `${retest.caught} of ${retest.total} known CSS and accessibility findings caught on one pull request.`
+      : 'Retest not available.',
   },
   {
-    value: 'Live',
-    caption: 'Curated real-world bug patterns learned and growing.',
-    bankTotal: true,
+    label: 'Held-out replay',
+    value: replay ? `${replay.caught} / ${replay.total}` : '—',
+    caption: replay
+      ? `Known bugs caught across ${evaluation.held_out_replay.per_language.map(item => item.language).join(', ')}. Final run, Bug Bank off.`
+      : 'Replay not available.',
+  },
+  {
+    label: 'TypeScript test',
+    value: typescript ? `${typescript.bugs_caught} / ${typescript.bugs_total}` : '—',
+    caption: typescript
+      ? `Planted bugs caught. False positives: ${typescript.false_positives} on ${typescript.traps_total} clean cases in the final run.`
+      : 'Test not available.',
   },
 ] as const
 
@@ -1034,22 +1049,22 @@ export type LandingStoryBlock = Readonly<{
 export const LANDING_STORY_BLOCKS: readonly LandingStoryBlock[] = [
   {
     id: 'zero-noise',
-    eyebrow: 'ZERO NOISE',
-    headline: 'Only real bugs. Zero AI noise.',
-    copy: 'Engineers ignore AI bots that guess line numbers and flood pull requests with nitpicks. Veriforge checks every single alert before it reaches your team — unverified guesses are dropped automatically.',
+    eyebrow: '01 / Citation verification',
+    headline: 'Go from a comment to the line it cites.',
+    copy: 'AI proposes a finding. MergeVet checks its file and line references against the submitted changes. A matching citation tells you where to look, not whether a bug is certain.',
   },
   {
     id: 'security',
-    eyebrow: 'BUILT-IN SECURITY',
-    headline: 'Security checks built into every pull request.',
-    copy: 'Catch vulnerable packages, accidental secrets, and risky code paths before code merges — without configuring five separate tools or slowing down your release cycle.',
+    eyebrow: '02 / Codebase & PoC',
+    headline: 'Look beyond the pull request.',
+    copy: 'Review a set of project files together with Codebase Audit. For eligible findings, request a separate sandbox check. PoC reports distinguish proven, unproven and inconclusive results. Sign-in required.',
     reversed: true,
   },
   {
     id: 'memory',
-    eyebrow: 'SELF-LEARNING MEMORY',
-    headline: 'Gets smarter every time your team ships.',
-    copy: 'When a subtle bug slips through, mark it once. Veriforge turns it into a reusable team pattern so the same mistake is caught automatically on every future pull request.',
+    eyebrow: '03 / Feedback',
+    headline: 'Give past mistakes a second look.',
+    copy: 'Report something a review missed. After a maintainer confirms the issue, it can become a reusable pattern. Related patterns give future reviews context, not a guarantee.',
   },
 ] as const
 
@@ -1123,7 +1138,7 @@ export const LANDING_PRICING_TIERS: readonly LandingPricingTier[] = [
     bullets: [
       'Open review at /review before sign-up — 30/hour per IP, shared anonymous budget',
       'Free account: 50 reviews / month with Bug Patterns Bank hints, saved history',
-      '100% citation-verified alerts & browser security checks',
+      'Citation checks and browser-based dependency scans',
       'Local CLI, MCP server & Open REST API access',
       'Up to 50 files & 2M characters per pull request',
     ],
@@ -1133,7 +1148,7 @@ export const LANDING_PRICING_TIERS: readonly LandingPricingTier[] = [
   {
     id: 'pro',
     name: 'Pro',
-    badge: 'Most Popular',
+    badge: 'Waitlist',
     price: '$15',
     unit: '/ month · 200 reviews',
     summary: 'For engineering teams shipping private repositories.',
@@ -1146,14 +1161,14 @@ export const LANDING_PRICING_TIERS: readonly LandingPricingTier[] = [
     ctaLabel: 'Join Pro Waitlist →',
     ctaHref: '/signup?plan=pro',
     featured: true,
-    footnotePrefix: 'Live usage meters, spend alerts & Personal API Keys · ',
+    footnotePrefix: 'Already have an account? ',
     footnoteLinkLabel: 'View usage & API keys →',
     footnoteLinkHref: '/settings/billing',
   },
   {
     id: 'team',
     name: 'Team',
-    badge: 'Pooled credits',
+    badge: 'Waitlist',
     price: '$30',
     unit: '/ seat / month · 2-seat min',
     summary: 'For scale, compliance, or running in your own cloud.',
@@ -1161,7 +1176,7 @@ export const LANDING_PRICING_TIERS: readonly LandingPricingTier[] = [
       '500 reviews / seat / month pooled (1,000 minimum)',
       'Bring Your Own Model Keys (BYOK) & private isolated Bug Bank',
       'Custom rate limits, tenant auth & Rust Security Gateway policies',
-      'Live Triage, Automations, Slack Bot & Analytics included',
+      'Shared usage across team members',
     ],
     ctaLabel: 'Join Team Waitlist →',
     ctaHref: '/signup?plan=team',
@@ -1178,24 +1193,24 @@ export type LandingFaqItem = Readonly<{
 
 export const LANDING_FAQS: readonly LandingFaqItem[] = [
   {
-    question: 'How do I get started with Veriforge?',
+    question: 'How do I get started with MergeVet?',
     answer:
-      'Paste a public GitHub pull request URL at /review and run a review before signing up (anonymous reviews are rate-limited per IP and share a global budget). Create a free account in 1 click with GitHub, no credit card required, for saved history, 50 reviews/month, Personal API Keys, and codebase audit + PoC proof. Upgrade to Pro or Team for higher quotas, private repositories, or dedicated hosting.',
+      'Paste a public GitHub pull request URL to open the review form. You can run a review before signing up, subject to shared limits. A free account adds saved history, personal API keys and access to codebase audit + PoC proof for eligible findings.',
   },
   {
-    question: 'How does Veriforge avoid false alarms?',
+    question: 'How does MergeVet avoid false alarms?',
     answer:
-      'Every finding is checked against the real changed lines in your pull request before anything is shown. Any unverified guess is dropped automatically so your team only sees actionable bugs.',
+      'MergeVet checks references against the submitted code. An AI review can still miss bugs or flag correct code. Check the cited lines and the coverage report before deciding what to change.',
   },
   {
-    question: 'Can our team run Veriforge on private repositories?',
+    question: 'Can our team run MergeVet on private repositories?',
     answer:
-      'Yes. Sign up for Pro to enable automatic GitHub App reviews on private repositories, or choose Team / Self-Hosted to deploy the full stack inside your own infrastructure with your own model keys.',
+      'The public URL form is for public pull requests. For private work, use an authorized integration or submit a diff you have permission to share. Check Pricing for plan availability and Privacy for data handling.',
   },
   {
     question: 'How does the Self-Learning Bug Bank improve over time?',
     answer:
-      'When a subtle defect slips past review, mark it once. Veriforge turns it into a reusable team pattern and checks every future pull request against your growing library of curated patterns.',
+      'Maintainers evaluate reported misses before promoting confirmed patterns. Reporting a bug does not automatically add it to the shared library or retrain the model.',
   },
 ] as const
 
@@ -1321,7 +1336,7 @@ function createIntegrationIcon(id: LandingIntegrationCard['id']): SVGSVGElement 
 /* ---------- Section 1: High-Impact PLG Hero ---------- */
 function buildHero(signal: AbortSignal, onNavigate?: (path: string) => void): HTMLElement {
   const section = el('section', undefined, 'vf-landing-hero')
-  section.setAttribute('aria-label', 'Veriforge overview')
+  section.setAttribute('aria-label', 'MergeVet overview')
 
   const container = el('div', undefined, 'vf-landing-container')
   const header = el('div', undefined, 'vf-hero-header')
@@ -1329,11 +1344,12 @@ function buildHero(signal: AbortSignal, onNavigate?: (path: string) => void): HT
   const badge = el('div', undefined, 'vf-hero-badge')
   const badgeDot = el('span', undefined, 'vf-hero-badge-dot')
   badgeDot.setAttribute('aria-hidden', 'true')
-  const badgeText = el('span', 'AI Code Review That Proves Every Finding', 'vf-hero-badge-text')
+  const badgeText = el('span', 'AI code review & verification', 'vf-hero-badge-text')
   badge.append(badgeDot, badgeText)
 
   const h1 = el('h1')
-  const staticPrefix = el('span', 'Never ship the same', 'vf-hero-h1-prefix')
+  h1.setAttribute('aria-label', 'Catch the bug before merge.')
+  const staticPrefix = el('span', 'Catch the', 'vf-hero-h1-prefix')
   const rotatingSlot = el('span', undefined, 'vf-hero-h1-slot')
   // Reserve the exact rendered width of the widest rotating words via hidden CSS Grid
   // pseudo-elements so surrounding headline words never shift horizontally or vertically.
@@ -1348,20 +1364,16 @@ function buildHero(signal: AbortSignal, onNavigate?: (path: string) => void): HT
   rotatingWord.dataset.heroRotateIndex = '0'
   rotatingWord.dataset.heroCapability = HERO_HEADLINE_SLIDES[0]?.capability ?? 'bug-bank'
   rotatingSlot.append(rotatingWord)
-  const staticSuffix = el('span', 'twice.', 'vf-hero-h1-suffix')
+  const staticSuffix = el('span', 'before merge.', 'vf-hero-h1-suffix')
   const row2 = el('span', undefined, 'vf-hero-h1-row')
-  row2.append(staticPrefix, rotatingSlot)
+  row2.append(staticPrefix, document.createTextNode(' '), rotatingSlot)
   const line2 = el('span', undefined, 'vf-hero-h1-line2')
-  line2.append(row2, staticSuffix)
-  h1.append(
-    document.createTextNode('Merge faster.'),
-    document.createElement('br'),
-    line2,
-  )
+  line2.append(row2, document.createTextNode(' '), staticSuffix)
+  h1.append(line2)
 
   const subtitle = el(
     'p',
-    'Veriforge reviews every pull request, verifies every alert against your real code, and learns from every bug your team catches — start free in seconds.',
+    'MergeVet reviews GitHub pull requests and checks findings against the changed lines. See the evidence before you decide what to fix.',
     'vf-hero-subtitle',
   )
 
@@ -1374,12 +1386,12 @@ function buildHero(signal: AbortSignal, onNavigate?: (path: string) => void): HT
   input.type = 'text'
   input.inputMode = 'url'
   input.name = 'pr'
-  input.placeholder = 'Paste any public GitHub pull request URL...'
+  input.placeholder = 'Paste a public GitHub PR URL'
   input.autocomplete = 'off'
   input.spellcheck = false
   input.setAttribute('aria-label', 'Public GitHub pull request URL')
 
-  const submitBtn = el('button', 'Review Free →', 'vf-hero-plg-submit') as HTMLButtonElement
+  const submitBtn = el('button', 'Review PR →', 'vf-hero-plg-submit') as HTMLButtonElement
   submitBtn.type = 'submit'
 
   form.append(input, submitBtn)
@@ -1399,21 +1411,15 @@ function buildHero(signal: AbortSignal, onNavigate?: (path: string) => void): HT
   )
 
   const secondaryRow = el('div', undefined, 'vf-hero-secondary-links')
-  const ghLink = el('a', 'Sign Up with GitHub ↗', 'vf-hero-secondary-link')
-  ghLink.href = buildGitHubAuthStartUrl({ plan: 'free', next: '/dashboard' })
+  const sampleLink = el('a', 'Open a sample PR →', 'vf-hero-secondary-link')
+  bindRouteLink(sampleLink, `/review?pr=${encodeURIComponent(SAMPLE_PR_URL)}`, onNavigate, signal)
 
-  const sampleLink = el('a', 'Try a Live Sample PR →', 'vf-hero-secondary-link')
-  bindRouteLink(sampleLink, '/review', onNavigate, signal)
-
-  const benchLink = el('a', 'See Live Benchmarks →', 'vf-hero-secondary-link')
+  const benchLink = el('a', 'See benchmarks →', 'vf-hero-secondary-link')
   bindRouteLink(benchLink, '/eval', onNavigate, signal)
 
   const sep1 = el('span', '·', 'vf-hero-secondary-sep')
   sep1.setAttribute('aria-hidden', 'true')
-  const sep2 = el('span', '·', 'vf-hero-secondary-sep')
-  sep2.setAttribute('aria-hidden', 'true')
-
-  secondaryRow.append(ghLink, sep1, sampleLink, sep2, benchLink)
+  secondaryRow.append(sampleLink, sep1, benchLink)
   header.append(badge, h1, subtitle, form, secondaryRow)
 
   // ONE Clean, Elevated Hero Product Preview Card (zero code blocks, human-readable alerts)
@@ -1421,7 +1427,7 @@ function buildHero(signal: AbortSignal, onNavigate?: (path: string) => void): HT
   previewShell.dataset.reveal = ''
 
   const previewCard = el('div', undefined, 'vf-hero-preview-card')
-  previewCard.setAttribute('aria-label', 'Example Veriforge pull request summary')
+  previewCard.setAttribute('aria-label', 'Example MergeVet pull request summary')
 
   const topbar = el('div', undefined, 'vf-preview-topbar')
   const titleGroup = el('div', undefined, 'vf-preview-title-group')
@@ -1430,21 +1436,20 @@ function buildHero(signal: AbortSignal, onNavigate?: (path: string) => void): HT
   dots.append(el('span'), el('span'), el('span'))
   titleGroup.append(
     dots,
-    el('span', 'Pull Request #107', 'vf-preview-pr-pill'),
-    el('span', 'Checkout & Auth Update', 'vf-preview-pr-name'),
+    el('span', 'Illustrative review', 'vf-preview-pr-pill'),
   )
 
   const readyPill = el('span', undefined, 'vf-preview-ready-pill')
   const readyDot = el('span', undefined, 'vf-preview-ready-dot')
   readyDot.setAttribute('aria-hidden', 'true')
-  readyPill.append(readyDot, document.createTextNode('Ready to review · 14s'))
+  readyPill.append(readyDot, document.createTextNode('Citations checked'))
   topbar.append(titleGroup, readyPill)
 
   const statsStrip = el('div', undefined, 'vf-preview-stats')
   const previewStats: readonly { value: string; label: string; emerald?: boolean }[] = [
-    { value: '2', label: 'Real Bugs Caught', emerald: true },
-    { value: '0', label: 'False Alarms' },
-    { value: '100%', label: 'Verified', emerald: true },
+    { value: '2', label: 'Matched', emerald: true },
+    { value: '0', label: 'Dropped' },
+    { value: '100%', label: 'Checked', emerald: true },
   ]
   for (const stat of previewStats) {
     const cell = el('div', undefined, 'vf-preview-stat')
@@ -1464,15 +1469,15 @@ function buildHero(signal: AbortSignal, onNavigate?: (path: string) => void): HT
   }[] = [
     {
       severity: 'high',
-      meta: 'High · Access Control',
-      title: 'Private review results accessible via public link',
-      impact: 'Blocked anonymous reads and enforced repository visibility.',
+      meta: 'checkout.ts · line 42',
+      title: 'Discount applied twice',
+      impact: 'The subtotal already includes the discount.',
     },
     {
       severity: 'medium',
-      meta: 'Medium · Performance',
-      title: 'Unbounded download loop on large pull requests',
-      impact: 'Added shared bandwidth budget so oversized files never stall reviews.',
+      meta: 'receipt.ts · line 18',
+      title: 'Receipt shows the wrong currency',
+      impact: 'Use the order currency instead of the store default.',
     },
   ]
 
@@ -1498,7 +1503,7 @@ function buildHero(signal: AbortSignal, onNavigate?: (path: string) => void): HT
   footerDot.setAttribute('aria-hidden', 'true')
   cardFooter.append(
     footerDot,
-    document.createTextNode('Automatically checked on GitHub · Powered by the curated Bug Patterns Bank'),
+    document.createTextNode('Example only · Verification checks the cited lines, not the fix.'),
   )
 
   previewCard.append(topbar, statsStrip, alertsWrap, cardFooter)
@@ -1508,53 +1513,64 @@ function buildHero(signal: AbortSignal, onNavigate?: (path: string) => void): HT
   mountHeroBackdrop(section, {
     signal,
     palette: {
-      lineBaseHex: 0x1b3038,
-      lineCrestHex: 0x2f6c58,
-      sweepHex: 0x34d399,
-      nodeNeutralHex: 0x4b7480,
-      nodeAccentHex: 0x34d399,
-      nodeAnchorHex: 0x6ee7b7,
+      lineBaseHex: 0x312b21,
+      lineCrestHex: 0x80652c,
+      sweepHex: 0xeab308,
+      nodeNeutralHex: 0x857958,
+      nodeAccentHex: 0xeab308,
+      nodeAnchorHex: 0xffd65c,
     },
   })
   return section
 }
 
 /* ---------- Section 2: Giant-Typography Proof Band ---------- */
-function buildProofBand(signal: AbortSignal): HTMLElement {
+function buildProofBand(signal: AbortSignal, onNavigate?: (path: string) => void): HTMLElement {
   const section = el('section', undefined, 'vf-proof-band')
-  section.setAttribute('aria-label', 'Key proof metrics')
+  section.id = 'benchmarks'
+  section.setAttribute('aria-label', 'Benchmark snapshot')
 
   const container = el('div', undefined, 'vf-landing-container')
+  const head = el('div', undefined, 'vf-evidence-head')
+  const report = el('a', 'Full results & methodology →', 'vf-landing-inline-link')
+  bindRouteLink(report, '/eval', onNavigate, signal)
+  head.append(el('h2', 'What the tests caught.'), report)
   const strip = el('div', undefined, 'vf-proof-strip')
 
   for (const item of LANDING_PROOF_STATS) {
     const col = el('div', undefined, 'vf-proof-item')
     col.dataset.reveal = ''
     const numEl = el('p', item.value, item.accent ? 'vf-proof-number is-accent' : 'vf-proof-number')
-    const numericMatch = /^([^0-9]*)([0-9][0-9,]*)(.*)$/.exec(item.value)
-    if (numericMatch) {
-      const numericValue = Number(numericMatch[2].replace(/,/g, ''))
-      if (Number.isFinite(numericValue) && numericValue > 0) {
-        numEl.dataset.reveal = ''
-        numEl.dataset.countTarget = String(numericValue)
-        if (numericMatch[1]) numEl.dataset.countPrefix = numericMatch[1]
-        if (numericMatch[3]) numEl.dataset.countSuffix = numericMatch[3]
-      }
-    }
-    if (item.bankTotal) {
-      numEl.dataset.bankTotal = ''
-      void fetchBankStats(signal).then((stats) => {
-        const bug = stats?.bug_bank
-        if (!bug?.available || bug.total <= 0) return
-        numEl.dataset.countTarget = String(bug.total)
-        numEl.textContent = formatBankCount(bug.total)
-      })
-    }
-    col.append(numEl, el('p', item.caption, 'vf-proof-caption'))
+    col.append(el('p', item.label, 'vf-proof-label'), numEl, el('p', item.caption, 'vf-proof-caption'))
     strip.append(col)
   }
 
-  container.append(strip)
+  const { audit_date_label, model, commit } = evaluation.snapshot
+  const note = el('p', undefined, 'vf-evidence-note')
+  const pr = el('a', `PR #${firstCatch.pr_number} ↗`, 'vf-landing-inline-link')
+  bindExternalLink(pr, `${GITHUB_REPO_URL}/pull/${firstCatch.pr_number}`)
+  const build = el('a', `Build ${commit} ↗`, 'vf-landing-inline-link')
+  bindExternalLink(build, `${GITHUB_REPO_URL}/commit/${commit}`)
+  note.append(
+    document.createTextNode(`${model} · `), pr, document.createTextNode(' · '), build,
+    document.createTextNode(' · These are separate tests, not an overall accuracy score.'),
+  )
+  const details = el('details', undefined, 'vf-replay-details')
+  details.append(el('summary', 'Compare all replay runs'))
+  for (const run of evaluation.held_out_replay.runs) {
+    const row = el('div', undefined, 'vf-replay-row')
+    const meter = el('meter') as HTMLMeterElement
+    meter.setAttribute('aria-label', run.label)
+    meter.max = run.total
+    meter.value = run.caught
+    row.append(el('span', run.label), meter, el('strong', `${run.caught} / ${run.total}`))
+    details.append(row)
+  }
+  details.append(el('p', evaluation.held_out_replay.selection_method, 'vf-evidence-note'))
+  container.append(
+    el('p', `Internal benchmark · ${audit_date_label}`, 'vf-landing-eyebrow'),
+    head, strip, note, details,
+  )
   section.append(container)
   return section
 }
@@ -1564,18 +1580,23 @@ function buildProofBand(signal: AbortSignal): HTMLElement {
 // Aggregate counts only, served by /v1/open/bank-stats. The security bank
 // lives in a private repository; only its signed aggregate snapshot reaches
 // the platform, so pattern contents are never published here.
-function bankStatCard(title: string, fallbackTotal: string): {
+function bankStatCard(title: string): {
   card: HTMLElement
   fill: (agg: BankAggregate) => void
 } {
   const card = el('article', undefined, 'vf-bank-stat-card')
   card.dataset.reveal = ''
-  const totalEl = el('p', fallbackTotal, 'vf-bank-stat-total')
+  const totalEl = el('p', 'Not available', 'vf-bank-stat-total')
   const rows = el('ul', undefined, 'vf-bank-stat-rows')
-  card.append(el('span', title, 'vf-bank-stat-kicker'), totalEl, rows)
+  const detail = el('details') as HTMLDetailsElement
+  detail.open = true
+  detail.hidden = true
+  detail.append(el('summary', 'Index & categories'), rows)
+  card.append(el('span', title, 'vf-bank-stat-kicker'), totalEl, detail)
   const fill = (agg: BankAggregate): void => {
     if (!agg.available) return
-    totalEl.textContent = `${formatBankCount(agg.total)} curated patterns`
+    totalEl.textContent = formatBankCount(agg.total)
+    detail.hidden = false
     const items: (readonly [string, string])[] = [
       ['Index coverage', agg.coverage || `${agg.indexed}/${agg.index_total}`],
     ]
@@ -1605,12 +1626,17 @@ function outcomeBankStatCard(): {
   const card = el('article', undefined, 'vf-bank-stat-card')
   card.dataset.reveal = ''
   card.dataset.outcomeBankCard = 'true'
-  const totalEl = el('p', 'Verified finding outcomes', 'vf-bank-stat-total')
+  const totalEl = el('p', 'Not available', 'vf-bank-stat-total')
   const rows = el('ul', undefined, 'vf-bank-stat-rows')
-  card.append(el('span', 'OUTCOME BANK', 'vf-bank-stat-kicker'), totalEl, rows)
+  const detail = el('details') as HTMLDetailsElement
+  detail.open = true
+  detail.hidden = true
+  detail.append(el('summary', 'Outcome breakdown'), rows)
+  card.append(el('span', 'Recorded outcomes', 'vf-bank-stat-kicker'), totalEl, detail)
   const fill = (agg: OutcomeBankAggregate): void => {
     if (!agg.available) return
-    totalEl.textContent = `${formatBankCount(agg.total)} verified outcomes`
+    totalEl.textContent = formatBankCount(agg.total)
+    detail.hidden = false
     const items: (readonly [string, string])[] = [
       ['Acceptance rate', formatAcceptanceRate(agg)],
       ...outcomeDispositionRows(agg),
@@ -1640,31 +1666,36 @@ function outcomeBankStatCard(): {
 
 function buildBankStatsSection(signal: AbortSignal): HTMLElement {
   const section = el('section', undefined, 'vf-bank-stats')
+  section.id = 'banks'
   section.setAttribute('aria-label', 'Bug Patterns Bank, Security Patterns Bank, and Outcome Bank statistics')
   const container = el('div', undefined, 'vf-landing-container')
-  const heading = el('h2', 'Three banks. Bugs, security patterns, and verified outcomes.', 'vf-bank-stats-heading')
+  const head = el('div', undefined, 'vf-evidence-head')
+  const source = el('a', 'View source data ↗', 'vf-landing-inline-link')
+  bindExternalLink(source, BANK_STATS_URL)
+  head.append(el('h2', 'The patterns behind a review.'), source)
   const sub = el(
     'p',
-    'Veriforge reviews before you open a PR, backed by a curated Bug Patterns Bank, a separate Security Patterns Bank, and a metadata-only Outcome Bank. Aggregate counts only — pattern contents and source code are never published.',
+    'The Bug Bank and Security Bank contain curated patterns. The Outcome Bank records what happened to findings. These are library and feedback counts, not customers or bugs caught.',
     'vf-bank-stats-sub',
   )
   const grid = el('div', undefined, 'vf-bank-stats-grid')
-  const bug = bankStatCard('SELF-LEARNING BUG PATTERNS BANK', 'Curated bug patterns')
-  const sec = bankStatCard('SECURITY PATTERNS BANK', 'Curated security patterns')
+  const bug = bankStatCard('Bug patterns')
+  const sec = bankStatCard('Security patterns')
   const out = outcomeBankStatCard()
   grid.append(bug.card, sec.card, out.card)
-  container.append(heading, sub, grid)
+  const status = el('p', 'Loading public data…', 'vf-landing-eyebrow')
+  container.append(status, head, sub, grid)
   section.append(container)
   void fetchBankStats(signal).then((stats) => {
+    if (signal.aborted) return
+    status.textContent = stats
+      ? `Public API · ${stats.generated_at ? stats.generated_at.slice(0, 10) : 'Aggregate counts'}`
+      : 'Public API · Data unavailable'
     if (!stats) return
     bug.fill(stats.bug_bank)
     sec.fill(stats.security_bank)
     if (stats.outcome_bank) {
       out.fill(stats.outcome_bank)
-    }
-    const secInBug = stats.bug_bank.by_category?.security ?? 0
-    if (secInBug > 0) {
-      sub.textContent += ` The Bug Patterns Bank itself includes ${formatBankCount(secInBug)} security-category entries from PR reviews; the Security Patterns Bank is separate and deduped against Bug Patterns Bank classes, so nothing is counted twice.`
     }
   })
   return section
@@ -1678,11 +1709,11 @@ function buildNoiseComparisonVisual(): HTMLElement {
   const beforeCard = el('div', undefined, 'vf-noise-card is-before')
   const beforeHead = el('div', undefined, 'vf-noise-head')
   beforeHead.append(
-    el('span', 'Typical AI Bot', 'vf-noise-name'),
-    el('span', 'Ignored', 'vf-noise-badge is-ignored'),
+    el('span', 'Suggested finding', 'vf-noise-name'),
+    el('span', 'No match', 'vf-noise-badge is-ignored'),
   )
   const beforeMetrics = el('div', undefined, 'vf-noise-metrics')
-  beforeMetrics.append(el('span', '14 comments'), el('span', '·'), el('span', '9 false alarms'))
+  beforeMetrics.append(el('span', 'checkout.ts:84 · Outside the submitted diff'))
   const beforeBars = el('div', undefined, 'vf-noise-bars')
   beforeBars.setAttribute('aria-hidden', 'true')
   for (let i = 0; i < 6; i += 1) {
@@ -1693,11 +1724,11 @@ function buildNoiseComparisonVisual(): HTMLElement {
   const afterCard = el('div', undefined, 'vf-noise-card is-after')
   const afterHead = el('div', undefined, 'vf-noise-head')
   afterHead.append(
-    el('span', 'Veriforge', 'vf-noise-name'),
-    el('span', 'Fixed in 2 min', 'vf-noise-badge is-fixed'),
+    el('span', 'Citation checked', 'vf-noise-name'),
+    el('span', 'Matched', 'vf-noise-badge is-fixed'),
   )
   const afterMetrics = el('div', undefined, 'vf-noise-metrics')
-  afterMetrics.append(el('span', '1 verified bug'), el('span', '·'), el('span', 'Proven & actionable'))
+  afterMetrics.append(el('span', 'checkout.ts:42 · Changed line found'))
   const afterBars = el('div', undefined, 'vf-noise-bars')
   afterBars.setAttribute('aria-hidden', 'true')
   afterBars.append(el('span', undefined, 'vf-noise-bar is-clean'))
@@ -1717,14 +1748,14 @@ function buildSecurityRingVisual(): HTMLElement {
     class: 'vf-security-ring-svg',
     viewBox: '0 0 140 140',
     role: 'img',
-    'aria-label': '98 percent security coverage ring',
+    'aria-label': 'Illustrative scan progress',
   })
 
   const defs = svgEl('defs')
   const grad = svgEl('linearGradient', { id: 'vf-sec-ring-grad', x1: '0%', y1: '0%', x2: '100%', y2: '100%' })
   grad.append(
-    svgEl('stop', { offset: '0%', 'stop-color': '#6ee7b7' }),
-    svgEl('stop', { offset: '100%', 'stop-color': '#10b981' }),
+    svgEl('stop', { offset: '0%', 'stop-color': 'var(--progress-highlight)' }),
+    svgEl('stop', { offset: '100%', 'stop-color': 'var(--progress-deep)' }),
   )
   defs.append(grad)
   svg.append(defs)
@@ -1736,7 +1767,7 @@ function buildSecurityRingVisual(): HTMLElement {
       cy: '70',
       r: '65',
       fill: 'none',
-      stroke: 'rgba(52,211,153,0.28)',
+      stroke: 'var(--status-ok-border)',
       'stroke-width': '1.25',
       'stroke-dasharray': '4 7',
     }),
@@ -1762,20 +1793,20 @@ function buildSecurityRingVisual(): HTMLElement {
       'stroke-width': '10',
       'stroke-linecap': 'round',
       'stroke-dasharray': '351.86',
-      'stroke-dashoffset': '7.04',
+      'stroke-dashoffset': '0',
       transform: 'rotate(-90 70 70)',
     }),
   )
 
   const ringCenter = el('div', undefined, 'vf-security-ring-center')
   ringCenter.append(
-    el('span', '98%', 'vf-security-ring-score'),
-    el('span', 'Protected', 'vf-security-ring-label'),
+    el('span', '100%', 'vf-security-ring-score'),
+    el('span', 'Complete', 'vf-security-ring-label'),
   )
   ringWrap.append(svg, ringCenter)
 
   const checksList = el('ul', undefined, 'vf-security-checks')
-  for (const label of ['Dependencies Scanned', 'Secrets Protected', 'Risky Flows Flagged']) {
+  for (const label of ['Files processed', 'Findings grouped', 'Report prepared']) {
     const li = el('li', undefined, 'vf-security-check-row')
     li.append(el('span', label), el('span', '✓', 'vf-security-check-mark'))
     checksList.append(li)
@@ -1791,7 +1822,7 @@ function buildGrowthChartVisual(): HTMLElement {
 
   const head = el('div', undefined, 'vf-growth-head')
   head.append(
-    el('span', 'Self-Learning Team Memory', 'vf-growth-title'),
+    el('span', 'Pattern library', 'vf-growth-title'),
     el('span', 'Curated Patterns', 'vf-growth-pill'),
   )
 
@@ -1805,14 +1836,14 @@ function buildGrowthChartVisual(): HTMLElement {
   const defs = svgEl('defs')
   const areaGrad = svgEl('linearGradient', { id: 'vf-growth-area', x1: '0%', y1: '0%', x2: '0%', y2: '100%' })
   areaGrad.append(
-    svgEl('stop', { offset: '0%', 'stop-color': '#34d399', 'stop-opacity': '0.32' }),
-    svgEl('stop', { offset: '100%', 'stop-color': '#34d399', 'stop-opacity': '0.0' }),
+    svgEl('stop', { offset: '0%', 'stop-color': 'var(--status-ok)', 'stop-opacity': '0.32' }),
+    svgEl('stop', { offset: '100%', 'stop-color': 'var(--status-ok)', 'stop-opacity': '0.0' }),
   )
   const lineGrad = svgEl('linearGradient', { id: 'vf-growth-line', x1: '0%', y1: '0%', x2: '100%', y2: '0%' })
   lineGrad.append(
-    svgEl('stop', { offset: '0%', 'stop-color': '#10b981' }),
-    svgEl('stop', { offset: '55%', 'stop-color': '#34d399' }),
-    svgEl('stop', { offset: '100%', 'stop-color': '#a7f3d0' }),
+    svgEl('stop', { offset: '0%', 'stop-color': 'var(--progress-deep)' }),
+    svgEl('stop', { offset: '55%', 'stop-color': 'var(--status-ok)' }),
+    svgEl('stop', { offset: '100%', 'stop-color': 'var(--progress-highlight)' }),
   )
   defs.append(areaGrad, lineGrad)
   svg.append(defs)
@@ -1850,17 +1881,17 @@ function buildGrowthChartVisual(): HTMLElement {
     }),
   )
   svg.append(
-    svgEl('circle', { cx: '72', cy: '116', r: '4', fill: '#10b981' }),
-    svgEl('circle', { cx: '192', cy: '74', r: '4.5', fill: '#34d399' }),
-    svgEl('circle', { class: 'vf-growth-peak-ripple', cx: '342', cy: '22', r: '9', fill: 'rgba(52,211,153,0.26)' }),
-    svgEl('circle', { class: 'vf-growth-tracer-dot', cx: '342', cy: '22', r: '5', fill: '#a7f3d0' }),
+    svgEl('circle', { cx: '72', cy: '116', r: '4', fill: 'var(--progress-deep)' }),
+    svgEl('circle', { cx: '192', cy: '74', r: '4.5', fill: 'var(--status-ok)' }),
+    svgEl('circle', { class: 'vf-growth-peak-ripple', cx: '342', cy: '22', r: '9', fill: 'var(--status-ok-border)' }),
+    svgEl('circle', { class: 'vf-growth-tracer-dot', cx: '342', cy: '22', r: '5', fill: 'var(--progress-highlight)' }),
   )
 
   const milestones = el('div', undefined, 'vf-growth-milestones')
   const steps: readonly [string, string][] = [
     ['1', 'Catch'],
     ['2', 'Learn'],
-    ['3', 'Prevent Forever'],
+    ['3', 'Reuse'],
   ]
   for (const [num, label] of steps) {
     const node = el('div', undefined, 'vf-growth-node')
@@ -1872,13 +1903,18 @@ function buildGrowthChartVisual(): HTMLElement {
   return stage
 }
 
-function buildProductStories(): HTMLElement {
+function buildProductStories(signal: AbortSignal, onNavigate?: (path: string) => void): HTMLElement {
   const section = el('section', undefined, 'vf-landing-section vf-stories-section')
   section.id = 'product'
-  section.setAttribute('aria-label', 'How Veriforge works')
+  section.setAttribute('aria-label', 'How MergeVet works')
 
   const container = el('div', undefined, 'vf-landing-container')
   const stack = el('div', undefined, 'vf-stories-stack')
+  const destinations = {
+    'zero-noise': [['Read the docs', '/docs']],
+    security: [['Codebase Audit', '/audit'], ['PoC reports', '/poc']],
+    memory: [['Report a miss', '/support']],
+  } as const
 
   for (const story of LANDING_STORY_BLOCKS) {
     const row = el('div', undefined, story.reversed ? 'vf-story-row is-reversed' : 'vf-story-row')
@@ -1892,6 +1928,13 @@ function buildProductStories(): HTMLElement {
     )
 
     const visual = el('div', undefined, 'vf-story-visual')
+    const links = el('div', undefined, 'vf-story-links')
+    for (const [label, href] of destinations[story.id]) {
+      const link = el('a', `${label} →`, 'vf-landing-inline-link')
+      bindRouteLink(link, href, onNavigate, signal)
+      links.append(link)
+    }
+    copy.append(links)
     if (story.id === 'zero-noise') {
       visual.append(buildNoiseComparisonVisual())
     } else if (story.id === 'security') {
@@ -1900,6 +1943,7 @@ function buildProductStories(): HTMLElement {
       visual.append(buildGrowthChartVisual())
     }
 
+    visual.append(el('p', 'Workflow illustration', 'vf-illustration-caption'))
     row.append(copy, visual)
     stack.append(row)
   }
@@ -1921,7 +1965,7 @@ function buildWorkflowSection(signal: AbortSignal, onNavigate?: (path: string) =
   head.append(
     el('p', 'WORKFLOW', 'vf-landing-eyebrow'),
     el('h2', 'Built for your existing workflow'),
-    el('p', 'Connect Veriforge wherever your team reviews code — from GitHub pull requests to AI coding agents.'),
+    el('p', 'Connect MergeVet wherever your team reviews code — from GitHub pull requests to AI coding agents.'),
   )
 
   const grid = el('div', undefined, 'vf-integration-grid')
@@ -1969,7 +2013,7 @@ function buildPricingSection(signal: AbortSignal, onNavigate?: (path: string) =>
     el('h2', 'Start free in seconds. Scale with your team.'),
     el(
       'p',
-      'Transparent pricing aligned with real LLM inference, sandbox-verified finding triage, and private repository security.',
+      'Try a public pull request free without signing up. Pro and Team are waitlist plans, not paid subscriptions available today.',
     ),
   )
 
@@ -2030,10 +2074,10 @@ function buildPricingSection(signal: AbortSignal, onNavigate?: (path: string) =>
   bindRouteLink(fullPricingLink, '/pricing', onNavigate, signal)
   subfooter.append(fullPricingLink)
 
-  // Subtle 1-line live dashboard feature pill bar below pricing
+  // Shortcuts do not imply every feature is included in every plan.
   const roadmapBar = el('div', undefined, 'vf-roadmap-bar')
-  roadmapBar.setAttribute('aria-label', 'Live dashboard features')
-  roadmapBar.append(el('span', 'Included in your Dashboard:', 'vf-roadmap-label'))
+  roadmapBar.setAttribute('aria-label', 'Dashboard shortcuts')
+  roadmapBar.append(el('span', 'Explore the dashboard:', 'vf-roadmap-label'))
 
   const roadmapItems: readonly { label: string; href: string }[] = [
     { label: 'Triage', href: '/triage' },
@@ -2044,7 +2088,7 @@ function buildPricingSection(signal: AbortSignal, onNavigate?: (path: string) =>
   for (const item of roadmapItems) {
     const pill = el('a', undefined, 'vf-roadmap-pill')
     bindRouteLink(pill, item.href, onNavigate, signal)
-    pill.append(document.createTextNode(`${item.label} `), el('span', 'Live', 'vf-roadmap-tag is-live'))
+    pill.textContent = item.label
     roadmapBar.append(pill)
   }
 
@@ -2054,6 +2098,37 @@ function buildPricingSection(signal: AbortSignal, onNavigate?: (path: string) =>
 }
 
 /* ---------- Section 6: Concise Human FAQ + Dramatic Final CTA Banner ---------- */
+function buildTrustSection(signal: AbortSignal, onNavigate?: (path: string) => void): HTMLElement {
+  const section = el('section', undefined, 'vf-landing-section vf-trust')
+  section.id = 'trust'
+  const container = el('div', undefined, 'vf-landing-container')
+  const intro = el('div')
+  intro.append(
+    el('p', 'About MergeVet', 'vf-landing-eyebrow'),
+    el('h2', 'Know where your code goes.'),
+    el('p', 'MergeVet is an AI code review tool from SIERA Labs. Reviews can send code to model providers. Check what is shared before submitting private work.', 'vf-bank-stats-sub'),
+  )
+  const links = el('div', undefined, 'vf-trust-links')
+  for (const [label, href] of [
+    ['Privacy & data handling', '/privacy'],
+    ['Technical limitations', '/docs#limitations'],
+    ['Contact & support', '/support'],
+    ['SIERA Labs', SIERA_LABS_URL],
+  ]) {
+    const external = href === SIERA_LABS_URL
+    const link = el('a', label)
+    const arrow = el('span', external ? '↗' : '→')
+    arrow.setAttribute('aria-hidden', 'true')
+    link.append(arrow)
+    if (external) bindExternalLink(link, href)
+    else bindRouteLink(link, href, onNavigate, signal)
+    links.append(link)
+  }
+  container.append(intro, links)
+  section.append(container)
+  return section
+}
+
 function buildFaqSection(): HTMLElement {
   const faqSection = el('section', undefined, 'vf-landing-section vf-faq-section')
   faqSection.id = 'faq'
@@ -2081,19 +2156,19 @@ function buildFaqSection(): HTMLElement {
 
 function buildFinalCta(signal: AbortSignal, onNavigate?: (path: string) => void): HTMLElement {
   const ctaSection = el('section', undefined, 'vf-final-cta-section')
-  ctaSection.setAttribute('aria-label', 'Get started with Veriforge')
+  ctaSection.setAttribute('aria-label', 'Get started with MergeVet')
 
   const ctaContainer = el('div', undefined, 'vf-landing-container')
   const ctaCard = el('div', undefined, 'vf-final-cta-card')
   ctaCard.dataset.reveal = ''
   ctaCard.append(
     el('h2', 'Ready to ship cleaner code?'),
-    el('p', 'Start free in 1 click with GitHub — no credit card required — and open your personal workspace in seconds.'),
+    el('p', 'Start with a public pull request, or install the GitHub App for your repository.'),
   )
 
   const actions = el('div', undefined, 'vf-final-cta-actions')
-  const primary = el('a', 'Sign Up Free →', 'vf-landing-btn vf-landing-btn-primary vf-landing-btn-pill')
-  bindRouteLink(primary, '/signup?plan=free', onNavigate, signal)
+  const primary = el('a', 'Review a PR →', 'vf-landing-btn vf-landing-btn-primary vf-landing-btn-pill')
+  bindRouteLink(primary, '/review', onNavigate, signal)
 
   const secondary = el('a', 'Install GitHub App ↗', 'vf-landing-btn vf-landing-btn-secondary vf-landing-btn-pill')
   bindExternalLink(secondary, GITHUB_APP_INSTALL_URL)
@@ -2127,7 +2202,7 @@ export function mountLandingPage(
   options: MountLandingOptions = {},
 ): () => void {
   installLandingStyle()
-  document.title = 'Veriforge — AI Code Review That Proves Every Finding'
+  document.title = 'MergeVet — AI Code Review & Verification'
 
   if (activeMountController) {
     activeMountController.abort()
@@ -2156,7 +2231,7 @@ export function mountLandingPage(
     notFoundBanner.append(
       el('strong', 'Page not found'),
       document.createTextNode(
-        `No page matches "${displayPath}". Explore Veriforge below or start a verified pull request review.`,
+        `No page matches "${displayPath}". Explore MergeVet below or start a verified pull request review.`,
       ),
     )
   }
@@ -2189,10 +2264,11 @@ export function mountLandingPage(
   main.append(
     notFoundContainer,
     buildHero(mountSignal, options.onNavigate),
-    buildProofBand(mountSignal),
+    buildProofBand(mountSignal, options.onNavigate),
+    buildProductStories(mountSignal, options.onNavigate),
     buildBankStatsSection(mountSignal),
-    buildProductStories(),
     buildWorkflowSection(mountSignal, options.onNavigate),
+    buildTrustSection(mountSignal, options.onNavigate),
     buildPricingSection(mountSignal, options.onNavigate),
     buildFaqSection(),
     buildFinalCta(mountSignal, options.onNavigate),

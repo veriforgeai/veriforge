@@ -273,7 +273,7 @@ describe('public-chrome navigation and SaaS footer data', () => {
     expect(labels).toContain('Reviews')
     expect(labels).toContain('Docs')
     expect(labels).toContain('Pricing')
-    expect(labels).toContain('GitHub')
+    expect(labels).not.toContain('GitHub')
 
     for (const item of PUBLIC_NAV_ITEMS) {
       if (item.external) {
@@ -286,7 +286,7 @@ describe('public-chrome navigation and SaaS footer data', () => {
   })
 
   it('frames the footer as PR review, codebase audit, and PoC proof', () => {
-    expect(publicChromeSource).toContain('Citation-verified PR review, full codebase audit, and sandbox-proven PoC findings')
+    expect(publicChromeSource).toContain('AI code review by SIERA Labs')
     expect(publicChromeSource).not.toContain('E2B coding sandbox')
     expect(publicChromeSource).not.toContain('Coding Workspace')
     const product = PUBLIC_FOOTER_COLUMNS.find((col) => col.heading === 'Product')
@@ -296,6 +296,7 @@ describe('public-chrome navigation and SaaS footer data', () => {
       'PoC Proof',
       'Verify Code',
       'Security Audit',
+      'Coding Agent',
       'Missed Findings',
     ])
   })
@@ -319,7 +320,7 @@ describe('public-chrome navigation and SaaS footer data', () => {
     expect(hrefs).toContain('/review')
     expect(hrefs).toContain('/verify')
     expect(hrefs).toContain('/secure')
-    expect(hrefs).not.toContain('/workspace')
+    expect(hrefs).toContain('/workspace')
     expect(hrefs).toContain('/missed-findings')
     expect(hrefs).toContain('/docs')
     expect(hrefs).toContain('/docs#limitations')
@@ -368,7 +369,7 @@ describe('public-chrome announcement bar and polished sticky navbar', () => {
     expect(dismissAnnouncement(throwingStorage)).toBe(false)
   })
 
-  it('renders a dismissible top announcement bar linking to /signup?next=/review and remembers dismissal in sessionStorage', () => {
+  it('links to published benchmarks and remembers announcement dismissal in sessionStorage', () => {
     withStubDom((store) => {
       const controller = new AbortController()
       const navigated: string[] = []
@@ -383,10 +384,10 @@ describe('public-chrome announcement bar and polished sticky navbar', () => {
 
       const barLink = findElements(bars[0]!, (node) => node.tagName === 'A')[0]
       expect(barLink).toBeDefined()
-      expect(barLink!.href).toBe('/signup?next=/review')
+      expect(barLink!.href).toBe('/eval')
       expect(barLink!.textContent).toBe(ANNOUNCEMENT_BAR.fullText)
       barLink!.click()
-      expect(navigated).toEqual(['/signup?next=/review'])
+      expect(navigated).toEqual(['/eval'])
 
       const dismissBtn = findElements(bars[0]!, (node) => node.className.includes('vf-announcement-dismiss'))[0]
       expect(dismissBtn).toBeDefined()
@@ -406,7 +407,7 @@ describe('public-chrome announcement bar and polished sticky navbar', () => {
     })
   })
 
-  it('renders right-aligned GitHub link and auth-aware Start Free / Open Review pill CTA in sticky navbar', () => {
+  it('switches the single header CTA to the dashboard when auth hydrates', () => {
     withStubDom(() => {
       resetAuthClientState()
       const controller = new AbortController()
@@ -420,11 +421,7 @@ describe('public-chrome announcement bar and polished sticky navbar', () => {
       const actions = findElements(header, (node) => node.className.includes('vf-landing-nav-actions'))[0]
       expect(actions).toBeDefined()
 
-      const ghLink = findElements(actions!, (node) => node.className.includes('vf-landing-nav-github'))[0]
-      expect(ghLink).toBeDefined()
-      expect(ghLink!.href).toBe(GITHUB_REPO_URL)
-      expect(ghLink!.target).toBe('_blank')
-      expect(ghLink!.textContent).toContain('GitHub')
+      expect(findElements(header, (node) => node.href === GITHUB_REPO_URL)).toHaveLength(0)
 
       const primaryCta = findElements(actions!, (node) => node.className.includes('vf-landing-nav-cta'))[0]
       expect(primaryCta).toBeDefined()
@@ -433,7 +430,6 @@ describe('public-chrome announcement bar and polished sticky navbar', () => {
       primaryCta!.click()
       expect(navigated).toEqual(['/signup'])
 
-      // Reactively switches to Open Review -> /review once auth state hydrates
       setCachedAuthUser(
         {
           id: 'usr_cta_1',
@@ -445,10 +441,13 @@ describe('public-chrome announcement bar and polished sticky navbar', () => {
         },
         true,
       )
-      expect(primaryCta!.href).toBe('/review')
-      expect(primaryCta!.textContent).toBe('Open Review →')
+      expect(primaryCta!.href).toBe('/dashboard')
+      expect(primaryCta!.textContent).toBe('My Dashboard')
       primaryCta!.click()
-      expect(navigated).toEqual(['/signup', '/review'])
+      expect(navigated).toEqual(['/signup', '/dashboard'])
+      expect(findElements(actions!, (node) => node.tagName === 'A' && !node.hidden)).toEqual([primaryCta])
+      setCachedAuthUser(null, true)
+      expect(primaryCta!.href).toBe('/signup')
 
       controller.abort()
       resetAuthClientState()
@@ -541,13 +540,13 @@ describe('public-chrome announcement bar and polished sticky navbar', () => {
       }) as unknown as StubElement
       const anonAuth = findElements(anonHeader, (node) => node.className.includes('vf-landing-nav-auth'))[0]!
       const anonCta = findElements(anonHeader, (node) => node.className.includes('vf-landing-nav-cta'))[0]!
-      const anonMobileCta = findElements(anonHeader, (node) => node.className.includes('is-primary'))[0]!
+      const mobileLogin = findElements(anonHeader, (node) => node.className.includes('vf-landing-mobile-auth'))[0]!
       expect(anonAuth.textContent).toBe('Sign In')
       expect(anonAuth.href).toBe('/login')
       expect(anonCta.textContent).toBe('Start Free →')
       expect(anonCta.href).toBe('/signup')
-      expect(anonMobileCta.textContent).toBe('Start Free →')
-      expect(anonMobileCta.href).toBe('/signup')
+      expect(mobileLogin.href).toBe('/login')
+      expect(mobileLogin.hidden).toBe(false)
       anonAuth.click()
       anonCta.click()
 
@@ -566,17 +565,14 @@ describe('public-chrome announcement bar and polished sticky navbar', () => {
       }) as unknown as StubElement
       const authedLink = findElements(authedHeader, (node) => node.className.includes('vf-landing-nav-auth'))[0]!
       const authedCta = findElements(authedHeader, (node) => node.className.includes('vf-landing-nav-cta'))[0]!
-      const authedMobileCta = findElements(authedHeader, (node) => node.className.includes('is-primary'))[0]!
-      expect(authedLink.textContent).toBe('My Dashboard')
-      expect(authedLink.href).toBe('/dashboard')
-      expect(authedCta.textContent).toBe('Open Review →')
-      expect(authedCta.href).toBe('/review')
-      expect(authedMobileCta.textContent).toBe('Open Review →')
-      expect(authedMobileCta.href).toBe('/review')
-      authedLink.click()
+      expect(authedLink.hidden).toBe(true)
+      expect(authedCta.textContent).toBe('My Dashboard')
+      expect(authedCta.href).toBe('/dashboard')
+      expect(findElements(authedHeader, (node) => node.href === '/dashboard')).toHaveLength(1)
+      expect(findElements(authedHeader, (node) => node.href === '/login' && !node.hidden)).toHaveLength(0)
       authedCta.click()
 
-      expect(navigated).toEqual(['/login', '/signup', '/dashboard', '/review'])
+      expect(navigated).toEqual(['/login', '/signup', '/dashboard'])
       controller.abort()
     })
   })
@@ -592,8 +588,8 @@ describe('public-chrome announcement bar and polished sticky navbar', () => {
   })
 
   it('keeps announcement fallback count-free; banner numbers come only from bank-stats API totals', () => {
-    expect(ANNOUNCEMENT_BAR.body).toContain('Curated Bug Patterns Bank + Security Patterns Bank')
-    expect(ANNOUNCEMENT_BAR.fullText).toContain('Curated Bug Patterns Bank + Security Patterns Bank')
+    expect(ANNOUNCEMENT_BAR.body).toContain('Curated bug and security patterns')
+    expect(ANNOUNCEMENT_BAR.fullText).toContain('Explore benchmarks')
     expect(ANNOUNCEMENT_BAR.body).not.toMatch(/\d/)
     expect(ANNOUNCEMENT_BAR.fullText).not.toMatch(/\d/)
     expect(ANNOUNCEMENT_BAR.fullText).not.toContain('4,730')
@@ -601,7 +597,7 @@ describe('public-chrome announcement bar and polished sticky navbar', () => {
     expect(ANNOUNCEMENT_BAR.fullText.toLowerCase()).not.toContain('no account')
   })
 
-  it('switches to hamburger menu by 1080px, wraps announcement bar cleanly at 640px, and keeps unified emerald accents', () => {
+  it('switches to hamburger menu by 1080px, wraps announcement bar cleanly at 640px, and keeps unified gold accents', () => {
     expect(publicChromeCss).toMatch(/@media \(max-width: 1080px\)[\s\S]*?\.vf-landing-menu-btn\s*\{[^}]*display:\s*inline-flex !important;/s)
     expect(publicChromeCss).toMatch(/@media \(max-width: 1080px\)[\s\S]*?\.vf-landing-menu-btn\s*\{[^}]*width:\s*40px;[^}]*height:\s*40px;[^}]*flex-shrink:\s*0;/s)
     expect(publicChromeCss).toMatch(/@media \(max-width: 640px\)[\s\S]*?\.vf-announcement-bar \.vf-announcement-inner\s*\{[^}]*padding:\s*8px 36px 8px 14px;/s)

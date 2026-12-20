@@ -254,7 +254,7 @@ describe('/privacy trust page rendering and disclosures', () => {
         probeHealth: false,
       })
 
-      expect(document.title).toBe('Privacy & Data Handling — Veriforge')
+      expect(document.title).toBe('Privacy & Data Handling — MergeVet')
 
       const main = root.findAll((el) => el.tagName === 'MAIN')[0]!
       expect(main).toBeDefined()
@@ -308,7 +308,7 @@ describe('/support trust page rendering and links', () => {
         probeHealth: false,
       })
 
-      expect(document.title).toBe('Support & Troubleshooting — Veriforge')
+      expect(document.title).toBe('Support & Troubleshooting — MergeVet')
 
       const main = root.findAll((el) => el.tagName === 'MAIN')[0]!
       expect(main).toBeDefined()

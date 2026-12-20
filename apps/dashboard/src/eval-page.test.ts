@@ -203,9 +203,9 @@ describe('eval-results.json verified snapshot and invariants', () => {
     expect(formatCount(EVAL_RESULTS.dataset_counts.production_bug_bank.promoted_public_pr_review)).toBe('9,048')
   })
 
-  it('enforces unified emerald accents and non-wrapping metric & table cells in eval.css', () => {
+  it('enforces unified gold accents and non-wrapping metric & table cells in eval.css', () => {
     const css = readFileSync(new URL('./styles/eval.css', import.meta.url), 'utf8')
-    expect(css).toContain('#34d399')
+    expect(css).toContain('var(--brand-gold)')
     expect(css).not.toContain('232, 139, 72')
     expect(css).toMatch(/\.vf-eval-stat-value\s*\{[^}]*white-space:\s*nowrap;/s)
     expect(css).toMatch(/\.vf-eval-table-wrap\s*\{[^}]*overflow-x:\s*auto;[^}]*max-width:\s*100%;/s)
@@ -223,12 +223,8 @@ describe('/eval routing and public chrome wiring', () => {
     expect(isPublicNavActive('/pricing', '/eval')).toBe(false)
   })
 
-  it('includes Eval before GitHub in public nav and Evaluation Results in Resources footer', () => {
-    const evalIndex = PUBLIC_NAV_ITEMS.findIndex((item) => item.href === '/eval')
-    const githubIndex = PUBLIC_NAV_ITEMS.findIndex((item) => item.label === 'GitHub')
-    expect(evalIndex).toBeGreaterThan(-1)
-    expect(PUBLIC_NAV_ITEMS[evalIndex]).toEqual({ label: 'Eval', href: '/eval' })
-    expect(evalIndex).toBeLessThan(githubIndex)
+  it('keeps Evaluation Results in Resources instead of the primary navigation', () => {
+    expect(PUBLIC_NAV_ITEMS.some((item) => item.href === '/eval')).toBe(false)
 
     const resourcesCol = PUBLIC_FOOTER_COLUMNS.find((col) => col.heading === 'Resources')
     expect(resourcesCol).toBeDefined()

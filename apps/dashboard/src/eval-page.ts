@@ -531,7 +531,7 @@ export function mountEvalPage(
   options: MountEvalOptions = {},
 ): () => void {
   const data = options.data ?? EVAL_RESULTS
-  document.title = 'Evaluation Results — Veriforge'
+  document.title = 'Evaluation Results — MergeVet'
 
   const controller = new AbortController()
   const { signal } = controller
@@ -811,7 +811,7 @@ export function mountEvalPage(
   const secTitle = el('h3', 'Curated security patterns')
   const secBody = el(
     'p',
-    'Separate Security Patterns Bank, served to paying customers through the Veriforge service. Aggregate counts only; pattern contents are never published.',
+    'Separate Security Patterns Bank, served to paying customers through the MergeVet service. Aggregate counts only; pattern contents are never published.',
   )
   const secKv = el('ul', undefined, 'vf-eval-kv-list')
   secCard.append(el('span', 'SECURITY PATTERNS BANK (LIVE)', 'vf-eval-stat-kicker'), secTitle, secBody, secKv)

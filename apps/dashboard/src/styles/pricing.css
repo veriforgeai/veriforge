@@ -1,20 +1,13 @@
-/* Dedicated /pricing SaaS page — Obsidian Black + Veriforge Emerald */
+/* Dedicated /pricing SaaS page — Obsidian Black + MergeVet Gold */
 
 .vf-pricing-root {
-  --accent: #34d399;
-  --accent-bright: #6ee7b7;
-  --accent-dim: #10b981;
-  --accent-soft: rgba(52, 211, 153, 0.11);
-  --accent-border: rgba(52, 211, 153, 0.28);
-  --accent-ring: rgba(52, 211, 153, 0.36);
-  --focus-ring: 0 0 0 2px var(--bg-canvas), 0 0 0 4px #34d399;
   overflow-x: clip;
 }
 
 .vf-pricing-hero {
   padding: 68px 0 44px;
   background:
-    radial-gradient(60% 70% at 50% -10%, rgba(52, 211, 153, 0.09) 0%, rgba(5, 5, 5, 0) 70%),
+    radial-gradient(60% 70% at 50% -10%, color-mix(in srgb, var(--brand-gold) 9%, transparent) 0%, rgba(5, 5, 5, 0) 70%),
     var(--bg-canvas);
 }
 
@@ -33,9 +26,9 @@
 .vf-pricing-included-card {
   min-width: 0;
   background:
-    linear-gradient(180deg, rgba(52, 211, 153, 0.07) 0%, rgba(12, 12, 14, 0) 52%),
+    linear-gradient(180deg, color-mix(in srgb, var(--brand-gold) 7%, transparent) 0%, rgba(12, 12, 14, 0) 52%),
     var(--bg-surface);
-  border: 1px solid rgba(52, 211, 153, 0.28);
+  border: 1px solid var(--accent-border);
   border-radius: var(--radius-xl);
   padding: 24px 22px;
   box-shadow: var(--shadow-sm);
@@ -51,7 +44,7 @@
   font-weight: 650;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #34d399;
+  color: var(--brand-gold);
 }
 
 .vf-pricing-included-title {
@@ -83,7 +76,7 @@
   position: absolute;
   left: 0;
   top: 0;
-  color: #34d399;
+  color: var(--brand-gold);
   font-family: var(--font-mono);
   font-size: 0.8rem;
   font-weight: 700;
@@ -177,9 +170,9 @@
 }
 
 .vf-pricing-card.is-highlighted {
-  border-color: rgba(52, 211, 153, 0.34);
+  border-color: color-mix(in srgb, var(--brand-gold) 34%, transparent);
   background:
-    linear-gradient(180deg, rgba(52, 211, 153, 0.07) 0%, rgba(12, 12, 14, 0) 42%),
+    linear-gradient(180deg, color-mix(in srgb, var(--brand-gold) 7%, transparent) 0%, rgba(12, 12, 14, 0) 42%),
     var(--bg-surface);
 }
 
@@ -273,7 +266,7 @@
   position: absolute;
   left: 0;
   top: 0;
-  color: #34d399;
+  color: var(--brand-gold);
   font-family: var(--font-mono);
   font-size: 0.78rem;
   font-weight: 700;
@@ -296,7 +289,7 @@
   font-family: var(--font-mono);
   font-size: 0.72rem;
   line-height: 1.45;
-  color: #6ee7b7;
+  color: var(--brand-gold);
   text-align: center;
 }
 
@@ -363,9 +356,9 @@
   flex-wrap: wrap;
   padding: 32px;
   border-radius: var(--radius-xl);
-  border: 1px solid rgba(52, 211, 153, 0.3);
+  border: 1px solid color-mix(in srgb, var(--brand-gold) 30%, transparent);
   background:
-    radial-gradient(60% 100% at 100% 0%, rgba(52, 211, 153, 0.1) 0%, rgba(12, 12, 14, 0) 68%),
+    radial-gradient(60% 100% at 100% 0%, var(--accent-soft) 0%, rgba(12, 12, 14, 0) 68%),
     var(--bg-surface);
 }
 

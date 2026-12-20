@@ -8,8 +8,8 @@
   justify-content: center;
   padding: 16px 20px 24px;
   background:
-    radial-gradient(680px 380px at 50% 26%, rgba(52, 211, 153, 0.14), rgba(16, 185, 129, 0.04) 48%, transparent 74%),
-    radial-gradient(520px 280px at 50% 0%, rgba(52, 211, 153, 0.09), transparent 68%),
+    radial-gradient(680px 380px at 50% 26%, color-mix(in srgb, var(--brand-gold) 14%, transparent), color-mix(in srgb, var(--brand-gold) 4%, transparent) 48%, transparent 74%),
+    radial-gradient(520px 280px at 50% 0%, color-mix(in srgb, var(--brand-gold) 9%, transparent), transparent 68%),
     #050608;
 }
 
@@ -23,15 +23,15 @@
 .vf-auth-card {
   position: relative;
   background:
-    radial-gradient(360px 140px at 50% 0%, rgba(52, 211, 153, 0.09), transparent 72%),
+    radial-gradient(360px 140px at 50% 0%, color-mix(in srgb, var(--brand-gold) 9%, transparent), transparent 72%),
     rgba(12, 13, 17, 0.94);
   border: 1px solid rgba(255, 255, 255, 0.11);
   border-radius: var(--radius-xl);
   padding: 20px 24px;
   box-shadow:
-    inset 0 1px 0 rgba(110, 231, 183, 0.14),
+    inset 0 1px 0 color-mix(in srgb, var(--brand-gold) 14%, transparent),
     0 20px 56px rgba(0, 0, 0, 0.72),
-    0 0 60px rgba(16, 185, 129, 0.07);
+    0 0 60px color-mix(in srgb, var(--brand-gold) 7%, transparent);
   display: grid;
   gap: 12px;
 }
@@ -59,8 +59,8 @@
   letter-spacing: -0.02em;
 }
 
-.vf-auth-brand-name {
-  line-height: 1;
+.vf-auth-brand-badge .vf-brand-logo {
+  font-size: 23px;
 }
 
 .vf-auth-isolation-pill {
@@ -69,9 +69,9 @@
   gap: 6px;
   padding: 3px 9px;
   border-radius: var(--radius-full);
-  background: rgba(52, 211, 153, 0.1);
-  border: 1px solid rgba(52, 211, 153, 0.28);
-  color: #34d399;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--brand-gold);
   font-family: var(--font-mono);
   font-size: 0.68rem;
   font-weight: 600;
@@ -82,8 +82,8 @@
   width: 6px;
   height: 6px;
   border-radius: var(--radius-full);
-  background: #34d399;
-  box-shadow: 0 0 8px rgba(52, 211, 153, 0.7);
+  background: var(--brand-gold);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--brand-gold) 70%, transparent);
   flex-shrink: 0;
 }
 
@@ -107,9 +107,9 @@
   margin: 0;
   padding: 7px 10px;
   border-radius: var(--radius-sm);
-  background: rgba(52, 211, 153, 0.1);
-  border: 1px solid rgba(52, 211, 153, 0.28);
-  color: #a7f3d0;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--brand-gold);
   font-size: 0.8rem;
   line-height: 1.35;
 }
@@ -121,9 +121,9 @@
   gap: 6px;
   padding: 5px 9px;
   border-radius: var(--radius-sm);
-  background: rgba(52, 211, 153, 0.08);
-  border: 1px solid rgba(52, 211, 153, 0.24);
-  color: #6ee7b7;
+  background: color-mix(in srgb, var(--brand-gold) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--brand-gold) 24%, transparent);
+  color: var(--brand-gold);
   font-size: 0.74rem;
   font-family: var(--font-mono);
   overflow-wrap: anywhere;
@@ -136,7 +136,7 @@
   justify-content: center;
   padding: 36px 20px;
   background:
-    radial-gradient(640px 320px at 50% 0%, rgba(52, 211, 153, 0.09), transparent 70%),
+    radial-gradient(640px 320px at 50% 0%, color-mix(in srgb, var(--brand-gold) 9%, transparent), transparent 70%),
     #050608;
 }
 
@@ -172,9 +172,9 @@
 }
 
 .vf-auth-tab.is-active {
-  background: rgba(52, 211, 153, 0.12);
-  border-color: rgba(52, 211, 153, 0.34);
-  color: #ecfdf5;
+  background: color-mix(in srgb, var(--brand-gold) 12%, transparent);
+  border-color: color-mix(in srgb, var(--brand-gold) 34%, transparent);
+  color: #fff7de;
 }
 
 .vf-auth-oauth {
@@ -216,8 +216,8 @@
   filter: brightness(1.04);
   transform: translateY(-1px);
   box-shadow:
-    0 0 0 1px rgba(52, 211, 153, 0.45),
-    0 0 22px rgba(52, 211, 153, 0.24),
+    0 0 0 1px color-mix(in srgb, var(--brand-gold) 45%, transparent),
+    0 0 22px color-mix(in srgb, var(--brand-gold) 24%, transparent),
     0 10px 28px rgba(0, 0, 0, 0.48);
 }
 
@@ -322,9 +322,9 @@
 .vf-auth-input:focus-visible,
 .vf-ud-input:focus-visible,
 .vf-ud-select:focus-visible {
-  outline: 2px solid #34d399;
+  outline: 2px solid var(--brand-gold);
   outline-offset: 2px;
-  border-color: rgba(52, 211, 153, 0.65);
+  border-color: color-mix(in srgb, var(--brand-gold) 65%, transparent);
 }
 
 .vf-plan-selector {
@@ -356,10 +356,10 @@
 }
 
 .vf-plan-option.is-selected {
-  background: rgba(52, 211, 153, 0.11);
-  border-color: rgba(52, 211, 153, 0.5);
+  background: color-mix(in srgb, var(--brand-gold) 11%, transparent);
+  border-color: color-mix(in srgb, var(--brand-gold) 50%, transparent);
   color: var(--text-primary);
-  box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.2);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--brand-gold) 20%, transparent);
 }
 
 .vf-plan-option-name {
@@ -371,7 +371,7 @@
 .vf-plan-option-price {
   font-family: var(--font-mono);
   font-size: 0.72rem;
-  color: #34d399;
+  color: var(--brand-gold);
 }
 
 .vf-auth-label-text {
@@ -383,18 +383,18 @@
 .vf-auth-forgot-link {
   font-size: 0.76rem;
   font-weight: 520;
-  color: #6ee7b7;
+  color: var(--brand-gold);
   text-decoration: none;
   transition: color var(--dur-fast) var(--ease-out);
 }
 
 .vf-auth-forgot-link:hover {
-  color: #a7f3d0;
+  color: var(--brand-gold);
   text-decoration: underline;
 }
 
 .vf-auth-forgot-link:focus-visible {
-  outline: 2px solid #34d399;
+  outline: 2px solid var(--brand-gold);
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -423,9 +423,9 @@
   margin: 0;
   padding: 8px 11px;
   border-radius: var(--radius-sm);
-  background: rgba(52, 211, 153, 0.08);
-  border: 1px solid rgba(52, 211, 153, 0.24);
-  color: #6ee7b7;
+  background: color-mix(in srgb, var(--brand-gold) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--brand-gold) 24%, transparent);
+  color: var(--brand-gold);
   font-size: 0.78rem;
   line-height: 1.45;
 }
@@ -450,9 +450,9 @@
   margin-top: 2px;
   padding: 0 18px;
   border-radius: var(--radius-md);
-  border: 1px solid rgba(52, 211, 153, 0.45);
-  background: linear-gradient(180deg, #34d399 0%, #10b981 100%);
-  color: #03150e;
+  border: 1px solid color-mix(in srgb, var(--brand-gold) 45%, transparent);
+  background: var(--brand-gold);
+  color: #101113;
   font-family: var(--font-sans);
   font-size: 0.9rem;
   font-weight: 680;
@@ -484,7 +484,7 @@
 }
 
 .vf-auth-link {
-  color: #34d399;
+  color: var(--brand-gold);
   text-decoration: none;
   font-weight: 550;
 }
@@ -515,7 +515,7 @@
   width: 100%;
   max-width: 520px;
   background:
-    radial-gradient(360px 180px at 50% 0%, rgba(52, 211, 153, 0.1), transparent 72%),
+    radial-gradient(360px 180px at 50% 0%, var(--accent-soft), transparent 72%),
     rgba(12, 13, 17, 0.96);
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: var(--radius-xl);
@@ -566,9 +566,9 @@
 }
 
 .vf-auth-gate-btn-primary {
-  background: linear-gradient(180deg, #34d399 0%, #10b981 100%);
-  color: #03150e;
-  border: 1px solid rgba(52, 211, 153, 0.45);
+  background: var(--brand-gold);
+  color: #101113;
+  border: 1px solid color-mix(in srgb, var(--brand-gold) 45%, transparent);
 }
 
 .vf-auth-gate-btn-primary:hover {
@@ -610,7 +610,7 @@
   padding: 22px 24px;
   border-radius: var(--radius-lg);
   background:
-    radial-gradient(480px 180px at 0% 0%, rgba(52, 211, 153, 0.1), transparent 72%),
+    radial-gradient(480px 180px at 0% 0%, var(--accent-soft), transparent 72%),
     rgba(12, 13, 17, 0.92);
   border: 1px solid rgba(255, 255, 255, 0.09);
 }
@@ -648,9 +648,9 @@
   width: 32px;
   height: 32px;
   border-radius: var(--radius-full);
-  background: rgba(52, 211, 153, 0.14);
-  border: 1px solid rgba(52, 211, 153, 0.36);
-  color: #6ee7b7;
+  background: color-mix(in srgb, var(--brand-gold) 14%, transparent);
+  border: 1px solid var(--accent-ring);
+  color: var(--brand-gold);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -712,9 +712,9 @@
 }
 
 .vf-plan-pill.is-pro {
-  background: rgba(52, 211, 153, 0.13);
-  border: 1px solid rgba(52, 211, 153, 0.38);
-  color: #34d399;
+  background: color-mix(in srgb, var(--brand-gold) 13%, transparent);
+  border: 1px solid color-mix(in srgb, var(--brand-gold) 38%, transparent);
+  color: var(--brand-gold);
 }
 
 .vf-plan-pill.is-team {
@@ -842,13 +842,13 @@
 }
 
 .vf-ud-btn-primary {
-  background: linear-gradient(180deg, #34d399 0%, #10b981 100%);
-  border-color: rgba(52, 211, 153, 0.45);
-  color: #03150e;
+  background: var(--brand-gold);
+  border-color: color-mix(in srgb, var(--brand-gold) 45%, transparent);
+  color: #101113;
 }
 
 .vf-ud-btn-primary:hover:not(:disabled) {
-  background: linear-gradient(180deg, #34d399 0%, #10b981 100%);
+  background: var(--brand-gold);
   filter: brightness(1.06);
 }
 
@@ -997,7 +997,7 @@
 .vf-ud-toggle-row input[type='checkbox'] {
   width: 18px;
   height: 18px;
-  accent-color: #34d399;
+  accent-color: var(--brand-gold);
   cursor: pointer;
 }
 
@@ -1029,15 +1029,15 @@
 .vf-auth-gate-btn:focus-visible,
 .vf-ud-btn:focus-visible,
 .vf-ud-toggle-row input:focus-visible {
-  outline: 2px solid #34d399;
+  outline: 2px solid var(--brand-gold);
   outline-offset: 2px;
 }
 
 .vf-ud-quickstart {
   padding: 20px 22px;
   border-radius: var(--radius-lg);
-  background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), rgba(12, 13, 17, 0.94));
-  border: 1px solid rgba(52, 211, 153, 0.28);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--brand-gold) 8%, transparent), rgba(12, 13, 17, 0.94));
+  border: 1px solid var(--accent-border);
   display: grid;
   gap: 16px;
 }
@@ -1068,9 +1068,9 @@
   align-items: center;
   padding: 4px 10px;
   border-radius: 999px;
-  background: rgba(16, 185, 129, 0.14);
-  border: 1px solid rgba(52, 211, 153, 0.36);
-  color: #a7f3d0;
+  background: color-mix(in srgb, var(--brand-gold) 14%, transparent);
+  border: 1px solid var(--accent-ring);
+  color: var(--brand-gold);
   font-size: 0.76rem;
   font-weight: 600;
 }
@@ -1148,7 +1148,7 @@
 .vf-ud-quickstart-link {
   font-size: 0.8rem;
   font-weight: 600;
-  color: #34d399;
+  color: var(--brand-gold);
   text-decoration: none;
 }
 
@@ -1157,7 +1157,7 @@
 }
 
 .vf-ud-quickstart-link:focus-visible {
-  outline: 2px solid #34d399;
+  outline: 2px solid var(--brand-gold);
   outline-offset: 2px;
   border-radius: 4px;
 }

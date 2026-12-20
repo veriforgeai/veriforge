@@ -15,6 +15,7 @@ import {
   createAsyncRouteLoader,
   installAppShellStyles,
   resolveAppRoute,
+  verifyView,
   type AsyncRouteCleanup,
   type ShellRoute,
 } from './app-shell'
@@ -25,7 +26,9 @@ import {
   isAuthBootstrapped,
   sanitizeNextPath,
   setCachedAuthUser,
+  subscribeAuthState,
 } from './auth-client'
+import type { ProofSummary } from './poc-reports'
 import type { LandingRoute } from './landing'
 import {
   mountProtectedShellRoute,
@@ -39,6 +42,15 @@ if (!rootElement) throw new Error('Dashboard root is missing')
 const root: HTMLDivElement = rootElement
 
 const routeLoader = createAsyncRouteLoader()
+// Only verdict metadata survives SPA navigation, never files, API keys or output.
+let proofOwner = getCachedAuthUser()?.id
+let proofs: ProofSummary[] = []
+subscribeAuthState((user) => {
+  if (proofOwner !== user?.id) {
+    proofOwner = user?.id
+    proofs = []
+  }
+})
 let activeLandingUpdater: ((nextRoute: LandingRoute) => void) | undefined
 
 function scrollToCurrentHash(): void {
@@ -89,15 +101,23 @@ function loadShellRouteModule(
   route: ShellRoute,
   container: HTMLElement,
 ): Promise<() => AsyncRouteCleanup> {
+  const params = new URLSearchParams(window.location.search)
   switch (route.page) {
     case 'review':
       return Promise.all([import('./styles/open-review.css'), import('./open-review')]).then(
         ([, mod]) => () => mod.mountOpenReviewPage(container, { onNavigate: navigateTo }),
       )
-    case 'verify':
+    case 'verify': {
+      const view = verifyView(params)
+      if (view !== 'manual') {
+        return import('./verify-page').then(
+          (mod) => () => mod.mountVerifyPage(container, view, navigateTo),
+        )
+      }
       return import('./workspace').then(
         (mod) => () => mod.mountWorkspacePage(container, { focus: 'verify', onNavigate: navigateTo }),
       )
+    }
     case 'secure':
       return import('./workspace').then(
         (mod) => () => mod.mountWorkspacePage(container, { focus: 'secure', onNavigate: navigateTo }),
@@ -106,9 +126,21 @@ function loadShellRouteModule(
       return import('./workspace').then(
         (mod) => () => mod.mountWorkspacePage(container, { focus: 'all', onNavigate: navigateTo }),
       )
-    case 'audit':
+    case 'audit': {
+      const owner = proofOwner
       return Promise.all([import('./styles/audit.css'), import('./audit-page')]).then(
-        ([, mod]) => () => mod.mountAuditPage(container, { onNavigate: navigateTo }),
+        ([, mod]) => () => mod.mountAuditPage(container, {
+          onNavigate: navigateTo,
+          onProof: (summary) => {
+            if (!owner || proofOwner !== owner) return
+            proofs = [summary, ...proofs.filter((row) => row.id !== summary.id)].slice(0, 50)
+          },
+        }),
+      )
+    }
+    case 'poc':
+      return Promise.all([import('./styles/audit.css'), import('./poc-reports')]).then(
+        ([, mod]) => () => mod.mountProofReports(container, proofs, navigateTo),
       )
     case 'secure-attack-surface':
       return Promise.all([
@@ -130,13 +162,17 @@ function loadShellRouteModule(
       })
     case 'scopes':
       return Promise.all([import('./styles/scopes.css'), import('./scopes-page')]).then(
-        ([, mod]) => () => mod.mountScopesPage(container, { onNavigate: navigateTo }),
+        ([, mod]) => () => mod.mountScopesPage(container, {
+          onNavigate: navigateTo,
+          repository: params.get('repo') ?? undefined,
+        }),
       )
     case 'settings':
       return Promise.all([import('./styles/settings.css'), import('./settings-page')]).then(
         ([, mod]) => () =>
           mod.mountSettingsPage(container, {
             onNavigate: navigateTo,
+            initialTab: params.get('tab') ?? undefined,
             onAccountDeleted: () => {
               clearBrowserWorkspaceState()
               showToast('Your account and isolated workspace have been permanently deleted.', 'neutral')
@@ -156,7 +192,9 @@ function loadShellRouteModule(
       return Promise.all([
         import('./styles/automations.css'),
         import('./automations-page'),
-      ]).then(([, mod]) => () => mod.mountAutomationsPage(container, { onNavigate: navigateTo }))
+      ]).then(([, mod]) => () => mod.mountAutomationsPage(container, {
+        onNavigate: navigateTo, activityOnly: params.get('tab') === 'activity',
+      }))
     case 'slack':
       return Promise.all([import('./styles/slack.css'), import('./slack-page')]).then(
         ([, mod]) => () => mod.mountSlackPage(container, { onNavigate: navigateTo }),
@@ -170,6 +208,11 @@ function loadShellRouteModule(
         (mod) => () =>
           mod.mountUserDashboardPage(container, {
             onNavigate: navigateTo,
+            view: params.get('section') === 'overview' ? 'overview'
+              : params.get('section') === 'secure' ? 'secure' : 'repositories',
+            openImporter: params.get('add') === '1',
+            importOwner: params.get('owner') ?? undefined,
+            selectedRepo: params.get('repo') ?? undefined,
             onUnauthorized: () => {
               clearBrowserWorkspaceState()
               setCachedAuthUser(null, true)
@@ -205,7 +248,7 @@ function mountCurrentRoute(): void {
   if (route.page === 'landing') {
     void routeLoader.loadInto(token, {
       container: root,
-      label: 'Veriforge',
+      label: 'MergeVet',
       fullPage: true,
       load: () =>
         import('./landing').then((mod) => () => {

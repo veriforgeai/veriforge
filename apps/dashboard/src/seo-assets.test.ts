@@ -21,9 +21,9 @@ function getMetaContent(html: string, attrName: 'name' | 'property', key: string
 }
 
 describe('SEO, OpenGraph, crawler, and social preview assets', () => {
-  const EXPECTED_TITLE = 'Veriforge — AI Code Review That Proves Every Finding'
+  const EXPECTED_TITLE = 'MergeVet — AI Code Review & Verification'
   const EXPECTED_DESC =
-    'Veriforge reviews every pull request, verifies every alert against your real code, and learns from every bug your team catches. Start free in seconds.'
+    'Review GitHub pull requests with MergeVet. Check citations against changed lines, explore codebase reports, and inspect published benchmark results.'
   const CANONICAL_URL = 'https://veriforge.sieralabs.com/'
   const OG_IMAGE_URL = 'https://veriforge.sieralabs.com/og-image.png'
 
@@ -37,7 +37,7 @@ describe('SEO, OpenGraph, crawler, and social preview assets', () => {
     expect(html).toMatch(/<link\s+rel="canonical"\s+href="https:\/\/veriforge\.sieralabs\.com\/"\s*\/>/i)
 
     expect(getMetaContent(html, 'property', 'og:type')).toBe('website')
-    expect(getMetaContent(html, 'property', 'og:site_name')).toBe('Veriforge')
+    expect(getMetaContent(html, 'property', 'og:site_name')).toBe('MergeVet')
     expect(getMetaContent(html, 'property', 'og:url')).toBe(CANONICAL_URL)
     expect(getMetaContent(html, 'property', 'og:title')).toBe(EXPECTED_TITLE)
     expect(getMetaContent(html, 'property', 'og:description')).toBe(EXPECTED_DESC)
@@ -65,7 +65,7 @@ describe('SEO, OpenGraph, crawler, and social preview assets', () => {
     }
     expect(schema['@context']).toBe('https://schema.org')
     expect(schema['@type']).toBe('SoftwareApplication')
-    expect(schema.name).toBe('Veriforge')
+    expect(schema.name).toBe('MergeVet')
     expect(schema.url).toBe(CANONICAL_URL)
     expect(schema.description).toBe(EXPECTED_DESC)
     expect(schema.applicationCategory).toBe('DeveloperApplication')
@@ -103,7 +103,7 @@ describe('SEO, OpenGraph, crawler, and social preview assets', () => {
     expect(lines).toContain('Sitemap: https://veriforge.sieralabs.com/sitemap.xml')
   })
 
-  it('publishes a valid sitemap.xml containing public Veriforge URLs and excluding private routes', () => {
+  it('publishes a valid sitemap.xml containing public MergeVet URLs and excluding private routes', () => {
     const sitemap = readDashboardText('public/sitemap.xml')
 
     expect(sitemap.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBe(true)

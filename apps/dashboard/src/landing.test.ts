@@ -1,6 +1,8 @@
 /// <reference types="node" />
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
+import evaluation from './eval-results.json'
+import { SAMPLE_PR_URL } from './open-review'
 const landingCss = readFileSync(new URL('./styles/landing.css', import.meta.url), 'utf-8')
 const publicChromeCss = readFileSync(new URL('./styles/public-chrome.css', import.meta.url), 'utf-8')
 import {
@@ -967,12 +969,10 @@ describe('true zero-code SaaS product homepage', () => {
     expect(ECOSYSTEM_TABS).toHaveLength(5)
     expect(ROADMAP_MOCKUPS).toHaveLength(4)
 
-    expect(LANDING_PROOF_STATS.map((s) => s.value)).toEqual(['$0', '100%', 'Live'])
-    expect(LANDING_PROOF_STATS[2]?.bankTotal).toBe(true)
     expect(LANDING_STORY_BLOCKS.map((s) => s.eyebrow)).toEqual([
-      'ZERO NOISE',
-      'BUILT-IN SECURITY',
-      'SELF-LEARNING MEMORY',
+      '01 / Citation verification',
+      '02 / Codebase & PoC',
+      '03 / Feedback',
     ])
     expect(LANDING_INTEGRATIONS.map((i) => i.title)).toEqual([
       'GitHub App',
@@ -1023,8 +1023,18 @@ describe('true zero-code SaaS product homepage', () => {
       expect(mainText).not.toMatch(/\bcurl\b/i)
       expect(mainText).not.toMatch(/\bnpx\b/i)
       expect(mainText).not.toMatch(/\bnpm install\b/i)
-      expect(mainText).toContain('Merge faster.')
-      expect(mainText).toContain('Never ship the same bug twice.')
+      expect(mainText.replace(/\s+/g, ' ')).toContain('Catch the bug before merge.')
+      expect(mainText).toContain('Illustrative review')
+      expect(mainText).not.toMatch(/zero ai noise|prevent forever|no false positives/i)
+      expect(mainText).toContain(evaluation.snapshot.audit_date_label)
+      expect(mainText).toContain(evaluation.snapshot.commit)
+      expect(mainText).toContain('not an overall accuracy score')
+      const runs = findStubElements(main, (node) => node.className === 'vf-replay-row')
+      expect(runs.map(collectText)).toEqual(evaluation.held_out_replay.runs.map(
+        run => `${run.label} ${run.caught} / ${run.total}`,
+      ))
+      const finalTs = evaluation.ts_round4_held_out.runs.find(run => run.id === 'after-run-2')!
+      expect(mainText).toContain(`False positives: ${finalTs.false_positives} on ${finalTs.traps_total} clean cases`)
 
       // Verify rotating headline word sits in a fixed-width inline-grid slot so surrounding text never shifts
       const rotatingSlot = findStubElements(root, (el) => el.className.includes('vf-hero-h1-slot'))[0]
@@ -1042,16 +1052,13 @@ describe('true zero-code SaaS product homepage', () => {
       const verifiedPills = findStubElements(previewCard[0]!, (el) => el.className.includes('vf-verified-pill'))
       expect(verifiedPills).toHaveLength(2)
 
-      // 2b. Verify Hero secondary "Sign Up with GitHub ↗" link uses direct OAuth full-page navigation
-      const ghSignUpLink = findStubElements(
-        root,
-        (el) => el.className.includes('vf-hero-secondary-link') && el.textContent === 'Sign Up with GitHub ↗',
-      )[0]!
-      expect(ghSignUpLink).toBeDefined()
-      expect(ghSignUpLink.href).toBe('/v1/auth/github/start?plan=free&next=%2Fdashboard')
-      expect(ghSignUpLink.target).toBe('')
-      ghSignUpLink.click()
-      expect(navigated).toEqual([])
+      const links = findStubElements(main, (node) => node.tagName === 'A').map(node => node.href)
+      expect(links).toEqual(expect.arrayContaining([
+        `/review?pr=${encodeURIComponent(SAMPLE_PR_URL)}`, '/eval', '/audit', '/poc',
+        `${GITHUB_REPO_URL}/pull/${evaluation.pr92_first_catch.pr_number}`,
+        `${GITHUB_REPO_URL}/commit/${evaluation.snapshot.commit}`,
+        '/privacy', '/support', '/docs#limitations', '/v1/open/bank-stats',
+      ]))
 
       // 3. Verify Hero PLG PR URL form navigates cleanly to /review?pr=... or /review
       const prForm = findStubElements(root, (el) => el.id === 'vf-hero-pr-form')[0]!
@@ -1088,23 +1095,14 @@ describe('true zero-code SaaS product homepage', () => {
       expect(featuredCards).toHaveLength(1)
       const roadmapBars = findStubElements(root, (el) => el.className.includes('vf-roadmap-bar'))
       expect(roadmapBars).toHaveLength(1)
-      expect(roadmapBars[0]?.getAttribute('aria-label')).toBe('Live dashboard features')
-      expect(roadmapBars[0]?.textContent).toContain('Included in your Dashboard:')
+      expect(roadmapBars[0]?.getAttribute('aria-label')).toBe('Dashboard shortcuts')
       const roadmapPills = findStubElements(
         root,
         (el) => el.className.includes('vf-roadmap-pill') && el.tagName === 'A',
       )
       expect(roadmapPills).toHaveLength(4)
       expect(roadmapPills.map((p) => p.href)).toEqual(['/triage', '/automations', '/slack', '/analytics'])
-      for (const pill of roadmapPills) {
-        expect(pill.textContent).not.toContain('[Mockup]')
-        const liveTag = findStubElements(
-          pill,
-          (el) => el.className.includes('vf-roadmap-tag') && el.className.includes('is-live'),
-        )
-        expect(liveTag).toHaveLength(1)
-        expect(liveTag[0]?.textContent).toBe('Live')
-      }
+      expect(roadmapBars[0]?.textContent).not.toContain('Live')
 
       // 7. Verify centered single-column 4-question FAQ + Final CTA card
       const faqItems = findStubElements(root, (el) => el.className.includes('vf-faq-item'))
@@ -1210,7 +1208,6 @@ describe('true zero-code SaaS product homepage', () => {
     expect(publicChromeCss).toContain('background: #050608;')
     expect(landingCss).toContain('.vf-landing-root [hidden]')
     expect(landingCss).toContain('.vf-landing-root .vf-landing-btn[hidden]')
-    expect(landingCss).toContain('.vf-roadmap-tag.is-live')
     expect(landingCss).toMatch(/\.vf-pricing-badge\s*\{[^}]*white-space:\s*nowrap;[^}]*flex-shrink:\s*0;/s)
     expect(landingCss).toMatch(/@media \(max-width: 640px\)[\s\S]*?\.vf-hero-secondary-sep\s*\{[^}]*display:\s*none;/)
     expect(landingCss).not.toContain('.vf-landing-menu-btn')
@@ -1218,7 +1215,7 @@ describe('true zero-code SaaS product homepage', () => {
     expect(publicChromeCss).toMatch(/@media \(max-width: 1080px\)[\s\S]*?\.vf-landing-menu-btn\s*\{[^}]*display:\s*inline-flex !important;/)
     expect(landingCss).toMatch(/@media \(max-width: 1080px\)[\s\S]*?\.vf-landing-nav\s*\{[^}]*display:\s*none;/)
     expect(landingCss).toMatch(/\.vf-hero-secondary-link\s*\{[^}]*color:\s*rgba\(244, 244, 245, 0\.88\);/)
-    expect(landingCss).toMatch(/\.vf-hero-secondary-link:hover\s*\{[^}]*color:\s*#34d399;/)
+    expect(landingCss).toMatch(/\.vf-hero-secondary-link:hover\s*\{[^}]*color:\s*var\(--brand-gold\);/)
     expect(landingCss).toMatch(/\.vf-integration-card\s*\{[^}]*min-height:\s*0;[^}]*height:\s*auto;/s)
     expect(landingCss).not.toContain('#e88b48')
     expect(landingCss).not.toContain('#f2a365')
@@ -1226,9 +1223,9 @@ describe('true zero-code SaaS product homepage', () => {
 
     const pricingCopy = JSON.stringify(LANDING_PRICING_TIERS)
     expect(pricingCopy.toLowerCase()).not.toContain('mockup')
-    expect(pricingCopy).toContain('Live usage meters, spend alerts & Personal API Keys')
+    expect(LANDING_PRICING_TIERS.slice(1).every(plan => plan.badge === 'Waitlist')).toBe(true)
     expect(pricingCopy).toContain('View usage & API keys →')
-    expect(pricingCopy).toContain('Live Triage, Automations, Slack Bot & Analytics included')
+    expect(pricingCopy).not.toContain('Most Popular')
   })
 
   it('carries no hardcoded Bug Bank count in landing copy; live totals come from the API', () => {
@@ -1258,19 +1255,15 @@ describe('true zero-code SaaS product homepage', () => {
         { page: 'landing', notFound: false, pathname: '/' },
       )
       const main = findStubElements(root, (el) => el.tagName === 'MAIN')[0]!
-      const proofNumbers = findStubElements(main, (el) => el.className.includes('vf-proof-number'))
-      const bugBankStat = proofNumbers.find((el) => el.dataset.bankTotal !== undefined)
-      expect(bugBankStat).toBeDefined()
-      // Placeholder until /v1/open/bank-stats resolves; never a stale count.
-      expect(bugBankStat!.textContent).toBe('Live')
-      expect(bugBankStat!.dataset.countSuffix).toBeUndefined()
+      const totals = findStubElements(main, (node) => node.className === 'vf-bank-stat-total')
+      expect(totals.map(node => node.textContent)).toEqual(['Not available', 'Not available', 'Not available'])
 
       const growthPill = findStubElements(main, (el) => el.className.includes('vf-growth-pill'))[0]!
       expect(growthPill).toBeDefined()
       expect(growthPill.textContent).toBe('Curated Patterns')
 
       const previewFooter = findStubElements(main, (el) => el.className.includes('vf-preview-footer'))[0]!
-      expect(previewFooter.textContent).toContain('curated Bug Patterns Bank')
+      expect(previewFooter.textContent).toContain('Example only')
       expect(previewFooter.textContent).not.toContain('6518')
 
       cleanup()

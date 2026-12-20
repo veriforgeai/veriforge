@@ -285,7 +285,7 @@ export const demoMissedComparison: MissedComparison = {
 
 export function missedClassificationLabel(classification: MissedClassification): string {
   if (classification === 'matched') return 'Matched'
-  if (classification === 'veriforge_only') return 'Veriforge only'
+  if (classification === 'veriforge_only') return 'MergeVet only'
   return 'CodeRabbit only'
 }
 
@@ -469,7 +469,7 @@ function renderComparison(rootEl: HTMLElement, state: MissedPageState, rerender:
   const summary = el('section', undefined, 'panel')
   summary.append(el('h2', `${comparison.repository}${comparison.pull_request ? ` · PR #${comparison.pull_request}` : ''} · ${shortSha(comparison.commit_sha)}`))
   const stats = el('div', undefined, 'stats missed-summary-stats')
-  ;[['Matched', comparison.counts.matched], ['Veriforge only', comparison.counts.veriforge_only], ['CodeRabbit only', comparison.counts.coderabbit_only]].forEach(([label, value]) => {
+  ;[['Matched', comparison.counts.matched], ['MergeVet only', comparison.counts.veriforge_only], ['CodeRabbit only', comparison.counts.coderabbit_only]].forEach(([label, value]) => {
     const stat = el('div', undefined, 'stat')
     stat.append(el('strong', String(value)), el('span', String(label)))
     stats.append(stat)
@@ -579,7 +579,7 @@ export function mountMissedFindingsPage(root: HTMLElement): void {
   installMissedStyle()
   const main = el('div', undefined, 'shell missed-page')
   const header = el('header', undefined, 'page-header')
-  header.append(el('p', 'VERIFORGE / BUG BANK & MISSED FINDINGS'), el('h1', 'Missed findings & bug bank adjudication'), el('p', 'Compare recorded Veriforge reviews against CodeRabbit findings. Eligible confirmed misses may promote into the production bug bank after owner or operator adjudication.'))
+  header.append(el('p', 'MERGEVET / BUG BANK & MISSED FINDINGS'), el('h1', 'Missed findings & bug bank adjudication'), el('p', 'Compare recorded MergeVet reviews against CodeRabbit findings. Eligible confirmed misses may promote into the production bug bank after owner or operator adjudication.'))
   const formCard = el('section', undefined, 'panel')
   const form = el('form', undefined, 'missed-form-grid') as HTMLFormElement
   const field = (id: string, labelText: string, type: string, value: string, placeholder: string): { wrap: HTMLElement; input: HTMLInputElement } => {

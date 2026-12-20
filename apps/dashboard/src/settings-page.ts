@@ -24,6 +24,7 @@ import { GITHUB_REPO_URL, INSTALL_COMMANDS } from './site-config'
 import { showToast } from './toast'
 
 export type MountSettingsPageOptions = Readonly<{
+  initialTab?: string
   onNavigate?: (path: string) => void
   onAccountDeleted?: () => void
   onUserUpdated?: () => void
@@ -295,7 +296,7 @@ export function mountSettingsPage(
 
   const identityControlCol = el('div', undefined, 'vf-settings-row-control')
   const identityProfile = el('div', undefined, 'vf-settings-identity-row')
-  const avatarBadge = el('span', 'VF', 'vf-settings-avatar')
+  const avatarBadge = el('span', 'MV', 'vf-settings-avatar')
   avatarBadge.setAttribute('aria-hidden', 'true')
   const identityMeta = el('div', undefined, 'vf-settings-identity-meta')
   const identityName = el('strong', '', 'vf-settings-identity-name')
@@ -555,7 +556,7 @@ export function mountSettingsPage(
   dangerHead.append(el('h2', 'Delete Account'))
   const dangerCopy = el(
     'p',
-    'Permanently delete your Veriforge account, revoke active sessions and personal API keys, and erase your workspace data. This action cannot be undone.',
+    'Permanently delete your MergeVet account, revoke active sessions and personal API keys, and erase your workspace data. This action cannot be undone.',
     'muted',
   )
   dangerLabelCol.append(dangerHead, dangerCopy)
@@ -638,7 +639,8 @@ export function mountSettingsPage(
     deleteBtn.textContent = deletingAccount ? 'Deleting account…' : 'Delete Account'
   }
 
-  let activeTab: SettingsTabId = 'identity'
+  const communication = options.initialTab === 'communication'
+  let activeTab: SettingsTabId = communication || options.initialTab === 'preferences' ? 'preferences' : 'identity'
   const subnavButtons = new Map<SettingsTabId, HTMLButtonElement>()
   let workspaceRowsRef: HTMLElement | null = null
   let integrationsRowRef: HTMLElement | null = null
@@ -1239,7 +1241,7 @@ export function mountSettingsPage(
     ghTop,
     el(
       'p',
-      'Install the Veriforge GitHub App for automatic pull request reviews, or use our CLI, MCP server, and SDK directly from your terminal.',
+      'Install the MergeVet GitHub App for automatic pull request reviews, or use our CLI, MCP server, and SDK directly from your terminal.',
       'muted',
     ),
     el(
@@ -1277,8 +1279,26 @@ export function mountSettingsPage(
   const split = el('div', undefined, 'vf-ds-split vf-settings-split')
   const subNav = el('nav', undefined, 'vf-ds-subnav vf-settings-subnav')
   subNav.setAttribute('aria-label', 'Settings sections')
+  if (!communication) {
+    for (const name of ['Roles', 'Workspace transfers', 'Member settings', 'Audit logs']) {
+      const unavailable = el('span', name, 'vf-ds-subnav-btn')
+      unavailable.setAttribute('aria-disabled', 'true')
+      unavailable.append(el('small', 'Not available', 'vf-unavailable'))
+      subNav.append(unavailable)
+    }
+  }
+  const shortcut = el('a', communication ? 'Slack' : 'API keys', 'vf-ds-subnav-btn')
+  const shortcutPath = communication ? '/slack' : '/settings/billing?tab=api-keys'
+  shortcut.href = shortcutPath
+  shortcut.addEventListener('click', (event) => {
+    if (!options.onNavigate || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
+    event.preventDefault()
+    options.onNavigate?.(shortcutPath)
+  }, { signal })
+  subNav.append(shortcut)
   for (const def of SETTINGS_TABS) {
-    const btn = el('button', def.label, 'vf-ds-subnav-btn') as HTMLButtonElement
+    if (communication && def.id !== 'preferences') continue
+    const btn = el('button', communication ? 'Set up' : def.label, 'vf-ds-subnav-btn') as HTMLButtonElement
     btn.type = 'button'
     btn.dataset.settingsTab = def.id
     btn.addEventListener(

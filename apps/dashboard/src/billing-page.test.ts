@@ -1561,7 +1561,7 @@ describe('mountBillingPage interactive flows', () => {
     const initialBanner = findFirst(dom.container, (el) => el.dataset.checkoutBanner === 'true')!
     expect(initialBanner.dataset.checkoutBannerState).toBe('syncing')
     expect(initialBanner.textContent).toContain(
-      'Payment received — syncing your Veriforge Pro subscription…',
+      'Payment received — syncing your MergeVet Pro subscription…',
     )
 
     // Wait for short poll cycles to complete
@@ -1571,7 +1571,7 @@ describe('mountBillingPage interactive flows', () => {
     expect(billingGetCount).toBe(3)
     const activeBanner = findFirst(dom.container, (el) => el.dataset.checkoutBanner === 'true')!
     expect(activeBanner.dataset.checkoutBannerState).toBe('active')
-    expect(activeBanner.textContent).toContain('Veriforge Pro subscription is now active')
+    expect(activeBanner.textContent).toContain('MergeVet Pro subscription is now active')
 
     // Dismissing checkout banner removes it and restores keyboard focus to H1
     const dismissBannerBtn = findFirst(
@@ -1670,7 +1670,7 @@ describe('mountBillingPage interactive flows', () => {
     )
   })
 
-  it('switches left vertical sub-nav focused panes (Plans & Usage, Spend Alerts, API Keys, Invoices) and auto-selects Plans & Usage on ?upgrade=pro', async () => {
+  it('switches billing panes and auto-selects Products on ?upgrade=pro', async () => {
     const dom = createFakeDom()
     cleanups.push(dom.restore)
 
@@ -1693,15 +1693,17 @@ describe('mountBillingPage interactive flows', () => {
     const subnavBtns = walkElements(dom.container, (el) => Boolean(el.dataset.billingTab))
     expect(subnavBtns.map((b) => b.dataset.billingTab)).toEqual([
       'plans',
+      'usage',
       'spend-alerts',
-      'api-keys',
       'invoices',
+      'api-keys',
     ])
     expect(subnavBtns.map((b) => b.textContent)).toEqual([
-      'Plans & Usage',
-      'Spend Alerts',
+      'Products',
+      'Usage',
+      'Spend alerts',
+      'Payments & invoices',
       'API Keys',
-      'Invoices',
     ])
 
     const paneHidden = (id: string): boolean =>
@@ -1713,13 +1715,13 @@ describe('mountBillingPage interactive flows', () => {
     expect(paneHidden('api-keys')).toBe(true)
     expect(paneHidden('invoices')).toBe(true)
 
-    for (const tabId of ['spend-alerts', 'api-keys', 'invoices', 'plans'] as const) {
+    for (const tabId of ['usage', 'spend-alerts', 'api-keys', 'invoices', 'plans'] as const) {
       const btn = findFirst(dom.container, (el) => el.dataset.billingTab === tabId)!
       btn.focus()
       btn.click()
       expect(dom.getActiveElement()?.dataset.focusKey).toBe(`billing-tab-${tabId}`)
       expect(paneHidden(tabId)).toBe(false)
-      for (const otherId of ['plans', 'spend-alerts', 'api-keys', 'invoices'] as const) {
+      for (const otherId of ['plans', 'usage', 'spend-alerts', 'api-keys', 'invoices'] as const) {
         if (otherId !== tabId) {
           expect(paneHidden(otherId)).toBe(true)
         }
