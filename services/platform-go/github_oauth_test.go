@@ -285,7 +285,7 @@ func TestGitHubOAuthHappyPathAndIsolation(t *testing.T) {
 	if got := locURL.Query().Get("redirect_uri"); got != "https://veriforge.sieralabs.com/v1/auth/github/callback" {
 		t.Fatalf("redirect_uri=%q", got)
 	}
-	if got := locURL.Query().Get("scope"); got != "read:user user:email read:org repo" {
+	if got := locURL.Query().Get("scope"); got != "read:user user:email" {
 		t.Fatalf("unexpected scope=%q", got)
 	}
 

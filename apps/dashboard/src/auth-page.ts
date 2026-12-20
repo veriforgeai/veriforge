@@ -142,7 +142,7 @@ function createGitHubAuthBlock(options: Readonly<{
   ) as HTMLParagraphElement
   note.id = options.noteId
   note.hidden = true
-  const disclosure = el('p', 'GitHub’s repo permission includes read and write access to public and private repositories. MergeVet uses it to list repositories, not to edit code. Organization approval may be required.', 'vf-auth-github-access')
+  const disclosure = el('p', 'Sign-in only identifies you (profile and email). It cannot read your repositories. Automatic PR reviews run through the GitHub App, installed only on repositories you select.', 'vf-auth-github-access')
   disclosure.id = `${options.noteId}-access`
   button.setAttribute('aria-describedby', disclosure.id)
 
