@@ -1,15 +1,21 @@
 package main
 
 import (
+	"context"
 	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strconv"
+	"strings"
+	"sync/atomic"
 	"testing"
+	"time"
 )
 
 func writeSnapshot(t *testing.T, snap secBankSnapshot, key []byte) string {
@@ -216,5 +222,234 @@ func TestBankStatsHandlerAggregatesOnly(t *testing.T) {
 	}
 	if body.BugBank.UpdatedAt == "" {
 		t.Fatalf("bug bank updated_at must be set from latest adjudicated provenance: %+v", body.BugBank)
+	}
+}
+
+func TestGitHubAppInstallationsSummaryPaginatesAndCaches(t *testing.T) {
+	key := generateTestRSAKey(t)
+	current := time.Date(2026, 12, 20, 9, 0, 0, 0, time.UTC)
+	var hits atomic.Int32
+	var sawAuth, sawAccept, sawVersion atomic.Bool
+
+	api := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet || r.URL.Path != "/app/installations" {
+			http.Error(w, "unexpected path", http.StatusNotFound)
+			return
+		}
+		if r.URL.Query().Get("per_page") != "100" {
+			http.Error(w, "expected per_page=100", http.StatusBadRequest)
+			return
+		}
+		if auth := r.Header.Get("Authorization"); strings.HasPrefix(auth, "Bearer ") {
+			verifyTestRS256JWT(t, strings.TrimPrefix(auth, "Bearer "), &key.PublicKey)
+			sawAuth.Store(true)
+		}
+		if r.Header.Get("Accept") == "application/vnd.github+json" {
+			sawAccept.Store(true)
+		}
+		if r.Header.Get("X-GitHub-Api-Version") == githubAppAPIVersion {
+			sawVersion.Store(true)
+		}
+		hits.Add(1)
+		page, _ := strconv.Atoi(r.URL.Query().Get("page"))
+		type installation struct {
+			ID          int64   `json:"id"`
+			SuspendedAt *string `json:"suspended_at"`
+		}
+		var items []installation
+		if page == 1 {
+			for i := 0; i < 100; i++ {
+				item := installation{ID: int64(i + 1)}
+				if i == 4 || i == 77 {
+					suspended := "2026-12-01T00:00:00Z"
+					item.SuspendedAt = &suspended
+				}
+				items = append(items, item)
+			}
+		} else if page == 2 {
+			suspended := "2026-12-02T00:00:00Z"
+			items = []installation{{ID: 101}, {ID: 102, SuspendedAt: &suspended}}
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(items)
+	}))
+	defer api.Close()
+
+	svc := newGitHubAppService(nil, githubAppConfig{
+		AppID:      "123456",
+		PrivateKey: key,
+		APIBase:    api.URL,
+	})
+	svc.now = func() time.Time { return current }
+
+	total, suspended, checkedAt, err := svc.installationsSummary(context.Background())
+	if err != nil {
+		t.Fatalf("installationsSummary: %v", err)
+	}
+	if total != 102 || suspended != 3 {
+		t.Fatalf("counts = total %d suspended %d, want 102/3", total, suspended)
+	}
+	if !checkedAt.Equal(current) {
+		t.Fatalf("checkedAt = %v, want fetch time %v", checkedAt, current)
+	}
+	if hits.Load() != 2 {
+		t.Fatalf("expected 2 paginated API calls, got %d", hits.Load())
+	}
+	if !sawAuth.Load() || !sawAccept.Load() || !sawVersion.Load() {
+		t.Fatalf("request headers incomplete auth=%v accept=%v version=%v", sawAuth.Load(), sawAccept.Load(), sawVersion.Load())
+	}
+
+	total, suspended, checkedAt, err = svc.installationsSummary(context.Background())
+	if err != nil || total != 102 || suspended != 3 {
+		t.Fatalf("cached call = total %d suspended %d err %v", total, suspended, err)
+	}
+	if !checkedAt.Equal(current) {
+		t.Fatalf("cached checkedAt = %v, want fetch time %v", checkedAt, current)
+	}
+	if hits.Load() != 2 {
+		t.Fatalf("cache miss within 5 minutes: hits=%d", hits.Load())
+	}
+
+	current = current.Add(6 * time.Minute)
+	if _, _, _, err := svc.installationsSummary(context.Background()); err != nil {
+		t.Fatalf("refresh after TTL: %v", err)
+	}
+	if hits.Load() != 4 {
+		t.Fatalf("expected refresh after 5 minute cache, hits=%d", hits.Load())
+	}
+}
+
+func TestGitHubAppInstallationsSummaryFailOpen(t *testing.T) {
+	key := generateTestRSAKey(t)
+	api := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Error(w, "forbidden", http.StatusForbidden)
+	}))
+	defer api.Close()
+
+	svc := newGitHubAppService(nil, githubAppConfig{
+		AppID:      "123456",
+		PrivateKey: key,
+		APIBase:    api.URL,
+	})
+	if _, _, _, err := svc.installationsSummary(context.Background()); err == nil {
+		t.Fatal("expected an error for a failing GitHub API")
+	}
+
+	deps := adminOverviewDeps{githubApp: svc}
+	summary := deps.installationsSummary(context.Background())
+	if summary.Available || summary.Reason == "" {
+		t.Fatalf("failing API must be unavailable with a reason: %+v", summary)
+	}
+
+	unconfigured := adminOverviewDeps{}
+	summary = unconfigured.installationsSummary(context.Background())
+	if summary.Available || summary.Total != 0 || !strings.Contains(summary.Reason, "not configured") {
+		t.Fatalf("missing app auth must be unavailable with a reason: %+v", summary)
+	}
+}
+
+func TestAdminOverviewWaveStatusFromBankAggregates(t *testing.T) {
+	t.Setenv("VERIFORGE_SEC_BANK_STATS_PATH", writeSnapshot(t, sampleSnapshot(), nil))
+	t.Setenv("VERIFORGE_SEC_BANK_STATS_HMAC_KEY_FILE", "")
+	_, svc := newTestUserAccountMux(t, t.TempDir())
+	deps := adminOverviewDeps{
+		orchestrator: &Orchestrator{jobs: map[string]*reviewRecord{}},
+		users:        svc,
+		openReviews:  &openReviewService{budget: &openBudget{hourlyLimit: 60, dailyLimit: 300}},
+	}
+	snap := deps.snapshot(context.Background(), time.Now().UTC())
+	wave := snap.WaveStatus
+	if !wave.Available || wave.Label != "Bank promotion status" {
+		t.Fatalf("wave status must be available with the bank promotion label: %+v", wave)
+	}
+	if wave.SecurityWaves != 13 || len(wave.Waves) != 1 || wave.Waves[0].Wave != 13 {
+		t.Fatalf("security wave counts not exposed: %+v", wave)
+	}
+	if wave.BugTotal <= 0 || wave.BugUpdatedAt == "" {
+		t.Fatalf("bug total and updated_at not exposed: %+v", wave)
+	}
+	if wave.BankUpdatedAt == "" {
+		t.Fatalf("latest bank update missing: %+v", wave)
+	}
+	if wave.Note == "" || strings.Contains(strings.ToLower(wave.Note), "running") {
+		t.Fatalf("wave note must stay honest about aggregates: %q", wave.Note)
+	}
+
+	t.Setenv("VERIFORGE_SEC_BANK_STATS_PATH", filepath.Join(t.TempDir(), "missing.json"))
+	snap = deps.snapshot(context.Background(), time.Now().UTC())
+	if snap.WaveStatus.Available || snap.WaveStatus.Reason == "" {
+		t.Fatalf("missing security snapshot must be unavailable with a reason: %+v", snap.WaveStatus)
+	}
+	if snap.WaveStatus.BugTotal <= 0 {
+		t.Fatalf("bug total should still be reported when the security bank is unavailable: %+v", snap.WaveStatus)
+	}
+}
+
+func TestAdminMeteringAggregatesAIUsageLog(t *testing.T) {
+	dir := t.TempDir()
+	reviewLog := filepath.Join(dir, "reviews.jsonl")
+	aiLog := filepath.Join(dir, "ai-usage.jsonl")
+	reviews := strings.Join([]string{
+		`{"ts":"2026-12-20T10:00:00Z","plan":"pro","input_chars":1200}`,
+		`not json`,
+		`{"ts":"2026-12-20T10:01:00Z","plan":"","input_chars":-5}`,
+	}, "\n") + "\n"
+	if err := os.WriteFile(reviewLog, []byte(reviews), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	usage := strings.Join([]string{
+		`{"ts":"2026-12-20T10:00:00Z","prompt_tokens":1000,"completion_tokens":200,"total_tokens":1200,"cached_tokens":300,"reasoning_tokens":50,"cost_usd":0.00125}`,
+		`{"ts":"2026-12-20T10:02:00Z","prompt_tokens":500,"completion_tokens":100,"total_tokens":600,"cached_tokens":0,"reasoning_tokens":0,"cost_usd":0.0005}`,
+		`{"ts":"2026-12-20T10:03:00Z","prompt_tokens":-10,"completion_tokens":-1,"total_tokens":40,"cached_tokens":-2,"cost_usd":-3}`,
+		`broken line`,
+	}, "\n") + "\n"
+	if err := os.WriteFile(aiLog, []byte(usage), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("VERIFORGE_METERING_LOG", reviewLog)
+	t.Setenv("VERIFORGE_AI_METERING_LOG", aiLog)
+
+	summary := readAdminMetering()
+	if !summary.Available || summary.Records != 2 || summary.InputChars != 1200 {
+		t.Fatalf("review metering aggregates: %+v", summary)
+	}
+	if !summary.TokensCostAvailable || summary.UsageRecords != 3 {
+		t.Fatalf("AI usage aggregates: %+v", summary)
+	}
+	if summary.PromptTokens != 1500 || summary.CompletionTokens != 300 || summary.TotalTokens != 1840 || summary.CachedTokens != 300 {
+		t.Fatalf("AI token aggregates: %+v", summary)
+	}
+	if summary.CostUSD != 0.00175 {
+		t.Fatalf("cost_usd = %v, want 0.00175", summary.CostUSD)
+	}
+	if summary.Incomplete {
+		t.Fatalf("small logs must not be marked incomplete: %+v", summary)
+	}
+
+	t.Setenv("VERIFORGE_AI_METERING_LOG", filepath.Join(dir, "missing.jsonl"))
+	summary = readAdminMetering()
+	if summary.TokensCostAvailable || summary.TokensCostReason == "" {
+		t.Fatalf("missing AI usage log must be unavailable with a reason: %+v", summary)
+	}
+	if !summary.Available || summary.Records != 2 {
+		t.Fatalf("review metering must stay available: %+v", summary)
+	}
+}
+
+func TestReadAIUsageMeteringIgnoresSymlink(t *testing.T) {
+	dir := t.TempDir()
+	target := filepath.Join(dir, "real.jsonl")
+	if err := os.WriteFile(target, []byte(fmt.Sprintf(`{"prompt_tokens":5}`+"\n")), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	link := filepath.Join(dir, "ai.jsonl")
+	if err := os.Symlink(target, link); err != nil {
+		t.Skipf("symlink unsupported: %v", err)
+	}
+	t.Setenv("VERIFORGE_AI_METERING_LOG", link)
+	summary := adminMeteringSummary{}
+	readAIUsageMetering(&summary)
+	if summary.TokensCostAvailable || summary.UsageRecords != 0 {
+		t.Fatalf("symlink usage log must not be read: %+v", summary)
 	}
 }

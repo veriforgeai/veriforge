@@ -207,8 +207,10 @@ Leave `VERIFORGE_SECURITY_ADMIN_TOKEN` empty to disable the admin endpoints.
 | --- | --- | --- | --- |
 | `ADMIN_GITHUB_LOGINS` | No | empty = deny all | Comma-separated GitHub logins allowed to open `/admin` and `GET /v1/admin/overview` |
 | `ADMIN_EMAILS` | No | empty = deny all | Comma-separated account emails allowed to open `/admin` and `GET /v1/admin/overview` |
+| `VERIFORGE_METERING_LOG` | No | `/tmp/veriforge-metering.jsonl` | Platform review metering JSONL (plan, timestamp, input chars). Staging compose sets `/var/lib/veriforge/metering/reviews.jsonl` on the shared `metering` volume |
+| `VERIFORGE_AI_METERING_LOG` | No | `/tmp/veriforge-ai-usage.jsonl` | AI service usage JSONL (provider tokens and cost only, mode 0600, no prompts or code). Staging compose sets `/var/lib/veriforge/metering/ai-usage.jsonl` on the same shared volume |
 
-The admin overview returns aggregates only. An empty allowlist denies every signed-in user.
+The admin overview returns aggregates only. An empty allowlist denies every signed-in user. GitHub App installation counts (total and suspended) are fetched live from `GET /app/installations` with app authentication, paginated at 100 per page, cached for 5 minutes, and reported as unavailable with a reason when app auth is missing or the API fails. Wave status reports bank promotion aggregates only (security wave counts from the security bank snapshot, bug bank total and updated_at); it never claims a live running wave. Token and cost totals are aggregated from the AI usage log and reported unavailable until the AI service writes records.
 
 ## Dashboard and Compose
 

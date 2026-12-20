@@ -46,14 +46,18 @@ const (
 	githubAppRetryMaxDelay          = 2 * time.Second
 	defaultGitHubAppMaxCommentPages = 50
 
-	githubAppMaxWebhookBodyBytes     = int64(1 << 20)
-	githubAppMaxPrivateKeyBytes      = int64(64 << 10)
-	githubAppMaxAPIResponseBytes     = int64(4 << 20)
-	githubAppJWTClockSkew            = 60 * time.Second
-	githubAppJWTLifetime             = 9 * time.Minute
-	githubAppTokenRefreshMargin      = 5 * time.Minute
-	githubAppMaxTokenCacheEntries    = 1000
-	githubAppInstallStatusTTL        = 2 * time.Minute
+	githubAppMaxWebhookBodyBytes  = int64(1 << 20)
+	githubAppMaxPrivateKeyBytes   = int64(64 << 10)
+	githubAppMaxAPIResponseBytes  = int64(4 << 20)
+	githubAppJWTClockSkew         = 60 * time.Second
+	githubAppJWTLifetime          = 9 * time.Minute
+	githubAppTokenRefreshMargin   = 5 * time.Minute
+	githubAppMaxTokenCacheEntries = 1000
+	githubAppInstallStatusTTL     = 2 * time.Minute
+
+	githubAppInstallationsCacheTTL   = 5 * time.Minute
+	githubAppInstallationsPerPage    = 100
+	githubAppInstallationsMaxPages   = 100
 	githubAppCommentPageSize         = 100
 	githubAppMaxCommentFindings      = 20
 	githubAppMaxCommentTitleRunes    = 240
@@ -115,6 +119,9 @@ type githubAppService struct {
 
 	installMu    sync.Mutex
 	installCache map[string]githubAppCachedInstallStatus
+
+	installationsMu    sync.Mutex
+	installationsCache *githubAppInstallationsSummary
 
 	queueMu  sync.Mutex
 	running  int
@@ -665,6 +672,74 @@ func (s *githubAppService) repositoryInstallationStatus(ctx context.Context, ful
 	return s.installationStatus(ctx, strings.ToLower(owner+"/"+repo), []string{
 		fmt.Sprintf("/repos/%s/%s/installation", url.PathEscape(owner), url.PathEscape(repo)),
 	})
+}
+
+type githubAppInstallationsSummary struct {
+	total     int
+	suspended int
+	checkedAt time.Time
+}
+
+// installationsSummary counts every installation visible to the GitHub App
+// with app-level authentication: total and suspended (suspended_at set).
+// The result is cached for githubAppInstallationsCacheTTL (five minutes).
+// An unconfigured or failing API returns an error so callers report the
+// count as unavailable instead of zero.
+func (s *githubAppService) installationsSummary(ctx context.Context) (total, suspended int, checkedAt time.Time, err error) {
+	if s.appID == "" || s.privateKey == nil || s.apiBase == "" || s.client == nil {
+		return 0, 0, time.Time{}, errors.New("GitHub App auth is not configured")
+	}
+	now := s.currentTime()
+	s.installationsMu.Lock()
+	if cached := s.installationsCache; cached != nil && now.Sub(cached.checkedAt) < githubAppInstallationsCacheTTL {
+		total, suspended, checkedAt = cached.total, cached.suspended, cached.checkedAt
+		s.installationsMu.Unlock()
+		return total, suspended, checkedAt, nil
+	}
+	s.installationsMu.Unlock()
+
+	jwtToken, err := s.mintJWT(now)
+	if err != nil {
+		return 0, 0, time.Time{}, errors.New("GitHub App auth is not configured")
+	}
+	base := strings.TrimRight(s.apiBase, "/")
+	for page := 1; page <= githubAppInstallationsMaxPages; page++ {
+		endpoint := fmt.Sprintf("%s/app/installations?per_page=%d&page=%d", base, githubAppInstallationsPerPage, page)
+		var body []byte
+		_, body, _, err = s.doGitHubRequestWithRetry(ctx, func() (*http.Request, error) {
+			return newGitHubAPIRequest(ctx, http.MethodGet, endpoint, "application/vnd.github+json", jwtToken, nil)
+		}, githubAppMaxAPIResponseBytes, func(status int) bool {
+			return status == http.StatusOK
+		}, "app installations")
+		if err != nil {
+			return 0, 0, time.Time{}, errors.New("GitHub App installations are unavailable")
+		}
+		var items []struct {
+			SuspendedAt *string `json:"suspended_at"`
+		}
+		if err := json.Unmarshal(body, &items); err != nil {
+			return 0, 0, time.Time{}, errors.New("GitHub App installations response was invalid")
+		}
+		total += len(items)
+		for _, item := range items {
+			if item.SuspendedAt != nil && strings.TrimSpace(*item.SuspendedAt) != "" {
+				suspended++
+			}
+		}
+		if len(items) < githubAppInstallationsPerPage {
+			break
+		}
+		if page == githubAppInstallationsMaxPages {
+			return 0, 0, time.Time{}, errors.New("GitHub App installations exceed the pagination limit")
+		}
+	}
+	completedAt := s.currentTime()
+	s.installationsMu.Lock()
+	if s.installationsCache == nil || !s.installationsCache.checkedAt.After(completedAt) {
+		s.installationsCache = &githubAppInstallationsSummary{total: total, suspended: suspended, checkedAt: completedAt}
+	}
+	s.installationsMu.Unlock()
+	return total, suspended, completedAt, nil
 }
 
 func (s *githubAppService) installationStatus(ctx context.Context, key string, paths []string) (installed, known bool) {

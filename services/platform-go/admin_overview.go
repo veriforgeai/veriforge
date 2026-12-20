@@ -2,8 +2,10 @@ package main
 
 import (
 	"bufio"
+	"context"
 	"encoding/json"
 	"io"
+	"math"
 	"net/http"
 	"os"
 	"strings"
@@ -14,6 +16,7 @@ const (
 	adminGitHubLoginsEnv = "ADMIN_GITHUB_LOGINS"
 	adminEmailsEnv       = "ADMIN_EMAILS"
 	defaultMeteringLog   = "/tmp/veriforge-metering.jsonl"
+	defaultAIUsageLog    = "/tmp/veriforge-ai-usage.jsonl"
 	maxMeteringLogBytes  = 32 << 20
 )
 
@@ -23,6 +26,7 @@ type adminOverviewDeps struct {
 	openReviews   *openReviewService
 	outcomes      *outcomeBankService
 	hardNegatives *hardNegativeBankService
+	githubApp     *githubAppService
 	getenv        func(string) string
 }
 
@@ -34,9 +38,15 @@ type adminBankSummary struct {
 }
 
 type adminWaveStatus struct {
-	Available     bool   `json:"available"`
-	Reason        string `json:"reason"`
-	BankUpdatedAt string `json:"bank_updated_at,omitempty"`
+	Label         string         `json:"label"`
+	Available     bool           `json:"available"`
+	Reason        string         `json:"reason,omitempty"`
+	Note          string         `json:"note,omitempty"`
+	SecurityWaves int            `json:"security_waves,omitempty"`
+	Waves         []bankWaveStat `json:"waves,omitempty"`
+	BugTotal      int            `json:"bug_total,omitempty"`
+	BugUpdatedAt  string         `json:"bug_updated_at,omitempty"`
+	BankUpdatedAt string         `json:"bank_updated_at,omitempty"`
 }
 
 type adminReviewJobStats struct {
@@ -76,6 +86,13 @@ type adminMeteringSummary struct {
 	InputChars          int64          `json:"input_chars"`
 	ByPlan              map[string]int `json:"by_plan,omitempty"`
 	TokensCostAvailable bool           `json:"tokens_cost_available"`
+	TokensCostReason    string         `json:"tokens_cost_reason,omitempty"`
+	UsageRecords        int            `json:"usage_records"`
+	PromptTokens        int64          `json:"prompt_tokens"`
+	CompletionTokens    int64          `json:"completion_tokens"`
+	TotalTokens         int64          `json:"total_tokens"`
+	CachedTokens        int64          `json:"cached_tokens"`
+	CostUSD             float64        `json:"cost_usd"`
 	Incomplete          bool           `json:"incomplete,omitempty"`
 	Note                string         `json:"note"`
 }
@@ -83,6 +100,9 @@ type adminMeteringSummary struct {
 type adminInstallationsSummary struct {
 	Available bool   `json:"available"`
 	Reason    string `json:"reason"`
+	Total     int    `json:"total"`
+	Suspended int    `json:"suspended"`
+	CheckedAt string `json:"checked_at,omitempty"`
 }
 
 type adminServiceHealth struct {
@@ -123,7 +143,7 @@ func newAdminOverviewHandler(deps adminOverviewDeps) http.HandlerFunc {
 			writeError(w, http.StatusForbidden, "admin_required", "admin access required")
 			return
 		}
-		writeJSON(w, http.StatusOK, deps.snapshot(time.Now().UTC()))
+		writeJSON(w, http.StatusOK, deps.snapshot(r.Context(), time.Now().UTC()))
 	}
 }
 
@@ -161,7 +181,7 @@ func splitAdminList(raw string) []string {
 	return out
 }
 
-func (d adminOverviewDeps) snapshot(now time.Time) adminOverviewResponse {
+func (d adminOverviewDeps) snapshot(ctx context.Context, now time.Time) adminOverviewResponse {
 	bug := bugBankAggregate()
 	security := loadSecBankAggregate()
 	var outcomeTotal int
@@ -207,8 +227,19 @@ func (d adminOverviewDeps) snapshot(now time.Time) adminOverviewResponse {
 	}
 
 	wave := adminWaveStatus{
-		Available: false,
-		Reason:    "Wave status is not exposed by platform data; bank aggregates expose wave counts and updated_at only.",
+		Label:        "Bank promotion status",
+		BugTotal:     bug.Total,
+		BugUpdatedAt: bug.UpdatedAt,
+	}
+	if security.Available && security.WaveCount > 0 {
+		wave.Available = true
+		wave.SecurityWaves = security.WaveCount
+		wave.Waves = security.Waves
+		wave.Note = "Counts come from the published bank aggregates; a live wave runner is not exposed."
+	} else if !security.Available {
+		wave.Reason = "Security bank wave counts are unavailable."
+	} else {
+		wave.Reason = "Security bank has not published wave counts yet."
 	}
 	var latestBankUpdate time.Time
 	for _, bank := range banks {
@@ -232,18 +263,33 @@ func (d adminOverviewDeps) snapshot(now time.Time) adminOverviewResponse {
 	}
 
 	return adminOverviewResponse{
-		GeneratedAt:     now.Format(time.RFC3339),
-		ServiceHealth:   health,
-		Banks:           banks,
-		WaveStatus:      wave,
-		ReviewJobs:      d.reviewJobStats(),
-		QuotaUsage:      d.quotaUsage(now),
-		AnonymousBudget: d.anonymousBudget(now),
-		Metering:        readAdminMetering(),
-		GitHubAppInstallations: adminInstallationsSummary{
-			Available: false,
-			Reason:    "GitHub App installation counts are not persisted by the platform.",
-		},
+		GeneratedAt:            now.Format(time.RFC3339),
+		ServiceHealth:          health,
+		Banks:                  banks,
+		WaveStatus:             wave,
+		ReviewJobs:             d.reviewJobStats(),
+		QuotaUsage:             d.quotaUsage(now),
+		AnonymousBudget:        d.anonymousBudget(now),
+		Metering:               readAdminMetering(),
+		GitHubAppInstallations: d.installationsSummary(ctx),
+	}
+}
+
+func (d adminOverviewDeps) installationsSummary(ctx context.Context) adminInstallationsSummary {
+	if d.githubApp == nil {
+		return adminInstallationsSummary{
+			Reason: "GitHub App authentication is not configured.",
+		}
+	}
+	total, suspended, checkedAt, err := d.githubApp.installationsSummary(ctx)
+	if err != nil {
+		return adminInstallationsSummary{Reason: err.Error()}
+	}
+	return adminInstallationsSummary{
+		Available: true,
+		Total:     total,
+		Suspended: suspended,
+		CheckedAt: checkedAt.UTC().Format(time.RFC3339),
 	}
 }
 
@@ -338,10 +384,20 @@ type meteringLogEntry struct {
 	InputChars int64  `json:"input_chars"`
 }
 
+type aiUsageLogEntry struct {
+	Timestamp        string  `json:"ts"`
+	PromptTokens     int64   `json:"prompt_tokens"`
+	CompletionTokens int64   `json:"completion_tokens"`
+	TotalTokens      int64   `json:"total_tokens"`
+	CachedTokens     int64   `json:"cached_tokens"`
+	ReasoningTokens  int64   `json:"reasoning_tokens"`
+	CostUSD          float64 `json:"cost_usd"`
+}
+
 func readAdminMetering() adminMeteringSummary {
 	summary := adminMeteringSummary{
 		TokensCostAvailable: false,
-		Note:                "The platform metering log records review count and input characters only; token and cost fields are not recorded.",
+		Note:                "Review metering counts admitted reviews and input characters; token and cost totals come from the AI service usage log.",
 	}
 	path := strings.TrimSpace(os.Getenv("VERIFORGE_METERING_LOG"))
 	if path == "" {
@@ -354,22 +410,25 @@ func readAdminMetering() adminMeteringSummary {
 		} else {
 			summary.Reason = "Metering log is unavailable."
 		}
+		readAIUsageMetering(&summary)
 		return summary
 	}
 	if !info.Mode().IsRegular() || info.Mode()&os.ModeSymlink != 0 {
 		summary.Reason = "Metering log is not a regular file."
+		readAIUsageMetering(&summary)
 		return summary
 	}
 	file, err := os.Open(path)
 	if err != nil {
 		summary.Reason = "Metering log is unavailable."
+		readAIUsageMetering(&summary)
 		return summary
 	}
 	defer file.Close()
 	summary.Available = true
 	if info.Size() > maxMeteringLogBytes {
 		summary.Incomplete = true
-		summary.Note += " Totals are partial: the log exceeds the bounded read limit."
+		summary.Note += " Review totals are partial: the log exceeds the bounded read limit."
 	}
 	summary.ByPlan = map[string]int{}
 	scanner := bufio.NewScanner(io.LimitReader(file, maxMeteringLogBytes))
@@ -390,5 +449,80 @@ func readAdminMetering() adminMeteringSummary {
 		summary.InputChars += entry.InputChars
 		summary.ByPlan[plan]++
 	}
+	if scanner.Err() != nil {
+		summary.Incomplete = true
+		summary.Note += " Review totals are partial: the metering log could not be fully read."
+	}
+	readAIUsageMetering(&summary)
 	return summary
+}
+
+func readAIUsageMetering(summary *adminMeteringSummary) {
+	path := strings.TrimSpace(os.Getenv("VERIFORGE_AI_METERING_LOG"))
+	if path == "" {
+		path = defaultAIUsageLog
+	}
+	info, err := os.Lstat(path)
+	if err != nil {
+		if os.IsNotExist(err) {
+			summary.TokensCostReason = "No AI usage records have been written yet."
+		} else {
+			summary.TokensCostReason = "AI usage log is unavailable."
+		}
+		return
+	}
+	if !info.Mode().IsRegular() || info.Mode()&os.ModeSymlink != 0 {
+		summary.TokensCostReason = "AI usage log is not a regular file."
+		return
+	}
+	file, err := os.Open(path)
+	if err != nil {
+		summary.TokensCostReason = "AI usage log is unavailable."
+		return
+	}
+	defer file.Close()
+	summary.TokensCostAvailable = true
+	if info.Size() > maxMeteringLogBytes {
+		summary.Incomplete = true
+		summary.Note += " Token and cost totals are partial: the AI usage log exceeds the bounded read limit."
+	}
+	scanner := bufio.NewScanner(io.LimitReader(file, maxMeteringLogBytes))
+	scanner.Buffer(make([]byte, 64*1024), 64*1024)
+	var cost float64
+	for scanner.Scan() {
+		var entry aiUsageLogEntry
+		if err := json.Unmarshal(scanner.Bytes(), &entry); err != nil {
+			continue
+		}
+		entry.PromptTokens = clampInt64NonNegative(entry.PromptTokens)
+		entry.CompletionTokens = clampInt64NonNegative(entry.CompletionTokens)
+		entry.TotalTokens = clampInt64NonNegative(entry.TotalTokens)
+		entry.CachedTokens = clampInt64NonNegative(entry.CachedTokens)
+		entryCost := entry.CostUSD
+		if math.IsNaN(entryCost) || math.IsInf(entryCost, 0) || entryCost < 0 {
+			entryCost = 0
+		}
+		summary.UsageRecords++
+		summary.PromptTokens += entry.PromptTokens
+		summary.CompletionTokens += entry.CompletionTokens
+		summary.TotalTokens += entry.TotalTokens
+		summary.CachedTokens += entry.CachedTokens
+		cost += entryCost
+	}
+	summary.CostUSD = math.Round(cost*1e6) / 1e6
+	if scanner.Err() != nil {
+		summary.Incomplete = true
+		summary.Note += " Token and cost totals are partial: the AI usage log could not be fully read."
+	}
+	if summary.UsageRecords == 0 {
+		summary.TokensCostAvailable = false
+		summary.TokensCostReason = "AI usage log is empty."
+	}
+}
+
+func clampInt64NonNegative(value int64) int64 {
+	if value < 0 {
+		return 0
+	}
+	return value
 }

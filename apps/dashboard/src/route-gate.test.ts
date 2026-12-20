@@ -648,8 +648,13 @@ describe('admin overview page', () => {
       hard_negative: { available: true, total: 7, updated_at: '2026-12-17T10:00:00Z' },
     },
     wave_status: {
-      available: false,
-      reason: 'Wave status is not exposed by platform data; bank aggregates expose wave counts and updated_at only.',
+      label: 'Bank promotion status',
+      available: true,
+      note: 'Counts come from the published bank aggregates; a live wave runner is not exposed.',
+      security_waves: 35,
+      waves: [{ wave: 35, curated: 48, total_after: 620 }],
+      bug_total: 120,
+      bug_updated_at: '2026-12-19T10:00:00Z',
       bank_updated_at: '2026-12-20T08:00:00Z',
     },
     review_jobs: {
@@ -677,16 +682,25 @@ describe('admin overview page', () => {
       daily_used: 22,
     },
     metering: {
-      available: false,
-      reason: 'No metering records have been written yet.',
-      records: 0,
-      input_chars: 0,
-      tokens_cost_available: false,
-      note: 'The platform metering log records review count and input characters only; token and cost fields are not recorded.',
+      available: true,
+      records: 3,
+      input_chars: 4200,
+      by_plan: { pro: 2, free: 1 },
+      tokens_cost_available: true,
+      usage_records: 4,
+      prompt_tokens: 1500,
+      completion_tokens: 300,
+      total_tokens: 1800,
+      cached_tokens: 200,
+      cost_usd: 0.00175,
+      note: 'Review metering counts admitted reviews and input characters; token and cost totals come from the AI service usage log.',
     },
     github_app_installations: {
-      available: false,
-      reason: 'GitHub App installation counts are not persisted by the platform.',
+      available: true,
+      reason: '',
+      total: 12,
+      suspended: 2,
+      checked_at: '2026-12-20T10:00:00Z',
     },
   }
 
@@ -720,11 +734,43 @@ describe('admin overview page', () => {
     expect(container.innerHTML).toContain('Admin overview')
     expect(container.innerHTML).toContain('120')
     expect(container.innerHTML).toContain('35 waves')
-    expect(container.innerHTML).toContain('Wave status')
-    expect(container.innerHTML).toContain('not exposed')
-    expect(container.innerHTML).toContain('Tokens and cost are not available.')
-    expect(container.innerHTML).toContain('GitHub App installation counts are not persisted')
+    expect(container.innerHTML).toContain('Bank promotion status')
+    expect(container.innerHTML).toContain('Wave 35')
+    expect(container.innerHTML).toContain('a live wave runner is not exposed')
+    expect(container.innerHTML).toContain('Total tokens')
+    expect(container.innerHTML).toContain('1,800')
+    expect(container.innerHTML).toContain('$0.00175')
+    expect(container.innerHTML).toContain('12')
+    expect(container.innerHTML).toContain('Suspended')
+    expect(container.innerHTML).not.toContain('Tokens and cost are not available yet.')
     disposeOk()
+
+    const unavailableOverview: AdminOverview = {
+      ...sampleOverview,
+      metering: {
+        available: false,
+        reason: 'No metering records have been written yet.',
+        records: 0,
+        input_chars: 0,
+        tokens_cost_available: false,
+        tokens_cost_reason: 'No AI usage records have been written yet.',
+        note: 'Review metering counts admitted reviews and input characters; token and cost totals come from the AI service usage log.',
+      },
+      github_app_installations: {
+        available: false,
+        reason: 'GitHub App authentication is not configured.',
+      },
+    }
+    const unavailableFetch = vi.fn(async () => new Response(JSON.stringify(unavailableOverview), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    })) as unknown as typeof fetch
+    const disposeUnavailable = mountAdminPage(container, { fetchImpl: unavailableFetch })
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(container.innerHTML).toContain('Tokens and cost are not available yet.')
+    expect(container.innerHTML).toContain('No AI usage records have been written yet.')
+    expect(container.innerHTML).toContain('GitHub App authentication is not configured.')
+    disposeUnavailable()
   })
 
   it('exposes typed API errors for status handling', async () => {

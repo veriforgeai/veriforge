@@ -158,6 +158,7 @@ type WorkspaceScope struct {
 	ReviewProfile      string    `json:"review_profile"`
 	CustomInstructions string    `json:"custom_instructions"`
 	Enabled            bool      `json:"enabled"`
+	IsDefault          bool      `json:"is_default,omitempty"`
 	CreatedAt          time.Time `json:"created_at"`
 	UpdatedAt          time.Time `json:"updated_at"`
 }
@@ -1086,7 +1087,11 @@ func (s *userAccountStore) listScopes(userID string) ([]WorkspaceScope, string, 
 		}
 	}
 	scopes := cloneWorkspaceScopes(rec.Scopes)
-	return scopes, renderScopesYAML(scopes), nil
+	defaultID := deterministicDefaultScopeID(userID)
+	for i := range scopes {
+		scopes[i].IsDefault = scopes[i].ID == defaultID
+	}
+	return scopes, renderScopesYAML(rec.Scopes), nil
 }
 
 func (s *userAccountStore) createScope(userID string, input WorkspaceScope) (WorkspaceScope, string, error) {
@@ -1112,6 +1117,7 @@ func (s *userAccountStore) createScope(userID string, input WorkspaceScope) (Wor
 	now := s.now()
 	created := cloneWorkspaceScope(input)
 	created.ID = scopeID
+	created.IsDefault = false
 	created.CreatedAt = now
 	created.UpdatedAt = now
 
@@ -1190,6 +1196,7 @@ func (s *userAccountStore) updateScope(userID, scopeID string, patch scopePatch)
 		updated.Enabled = *patch.Enabled
 	}
 	updated.UpdatedAt = s.now()
+	updated.IsDefault = false
 	rec.Scopes[idx] = updated
 
 	if err := s.persistCompleteLocked(userID, rec); err != nil {
@@ -1197,7 +1204,9 @@ func (s *userAccountStore) updateScope(userID, scopeID string, patch scopePatch)
 		return WorkspaceScope{}, "", err
 	}
 	scopes := cloneWorkspaceScopes(rec.Scopes)
-	return cloneWorkspaceScope(updated), renderScopesYAML(scopes), nil
+	result := cloneWorkspaceScope(updated)
+	result.IsDefault = updated.ID == deterministicDefaultScopeID(userID)
+	return result, renderScopesYAML(scopes), nil
 }
 
 func (s *userAccountStore) deleteScope(userID, scopeID string) (string, error) {
