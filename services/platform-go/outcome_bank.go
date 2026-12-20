@@ -60,15 +60,22 @@ type outcomeStatsResponse struct {
 }
 
 type outcomeBankService struct {
-	store        *outcomebank.Store
-	weightCfg    outcomebank.WeightConfig
-	openReviews  *openReviewService
-	audits       *auditService
-	authorizer   *Authorizer
-	userAccounts *userAccountService
-	limiter      *ipRateLimiter
-	allowlist    *ipAllowlist
-	now          func() time.Time
+	store         *outcomebank.Store
+	hardNegatives *hardNegativeBankService
+	weightCfg     outcomebank.WeightConfig
+	openReviews   *openReviewService
+	audits        *auditService
+	authorizer    *Authorizer
+	userAccounts  *userAccountService
+	limiter       *ipRateLimiter
+	allowlist     *ipAllowlist
+	now           func() time.Time
+}
+
+func (s *outcomeBankService) setHardNegatives(hardNegatives *hardNegativeBankService) {
+	if s != nil {
+		s.hardNegatives = hardNegatives
+	}
 }
 
 func (s *outcomeBankService) setAuditService(audits *auditService) {
@@ -550,6 +557,16 @@ func (s *outcomeBankService) submitHandlerWithMode(externalOnly bool) http.Handl
 			return
 		}
 
+		// Rejected / false-positive dispositions are hard negatives.
+		// Recording is fail-open and metadata-only.
+		if s.hardNegatives != nil {
+			repoHash := actorHash
+			if repo := strings.TrimSpace(req.Repo); repo != "" {
+				repoHash = outcomebank.HashActor("repo", strings.ToLower(repo))
+			}
+			s.hardNegatives.recordFromOutcome(stored.FindingFingerprint, stored.Category, stored.Language, stored.PatternIDs, stored.Outcome, repoHash, hardNegativeSourceForOutcome(source))
+		}
+
 		statusCode := http.StatusCreated
 		if updated {
 			statusCode = http.StatusOK
@@ -686,6 +703,10 @@ func (s *outcomeBankService) recordGitHubAppOutcome(
 		Timestamp:          now,
 		Source:             outcomebank.SourceGitHubApp,
 	})
+	if err == nil && s.hardNegatives != nil {
+		s.hardNegatives.recordFromOutcome(stored.FindingFingerprint, stored.Category, stored.Language, stored.PatternIDs, stored.Outcome,
+			outcomebank.HashActor("repo", strings.ToLower(strings.TrimSpace(repoFullName))), hardnegativesSourceGitHubApp)
+	}
 	return stored, updated, true, err
 }
 

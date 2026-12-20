@@ -143,6 +143,14 @@ PyPI, Maven, Packagist, NuGet, RubyGems). See
   proof; see [docs/poc-prover.md](docs/poc-prover.md)). Verified findings feed fix
   triage: copyable fix prompts from review findings, with before/after diff
   review in `/workspace` before any proposed write is applied.
+- **Learns from misses: the Hard Negative Bank.** Unproven or inconclusive
+  sandbox proofs and rejected / false-positive finding dispositions are
+  recorded automatically as metadata-only hard negatives (fingerprint,
+  category, language, pattern IDs, verdict, reason slug, hashed repository —
+  never source code), deduplicated by fingerprint + verdict with an
+  observation count, retained 90 days in a `0600` atomic store, and exposed
+  publicly as aggregate counts only (`GET /v1/open/hard-negative-stats`,
+  also in bank-stats). See [docs/hard-negative-bank.md](docs/hard-negative-bank.md).
 - **Scans source with 21 deterministic security rules.** `POST /v1/scan`
   reports heuristic pattern findings: path traversal (an unsanitized path
   source reaching a file open/write/create) plus 20 precision-first rules

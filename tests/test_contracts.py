@@ -441,6 +441,46 @@ class ContractTests(unittest.TestCase):
                 jsonschema.validate(rec, schema)
                 self.assertEqual(rec["source"], "seed_dogfood")
 
+    def test_hard_negative_record_contract_is_closed_and_metadata_only(self):
+        schema = self.load("hard-negative-record.schema.json")
+        jsonschema.Draft202012Validator.check_schema(schema)
+        self.assertEqual(schema["type"], "object")
+        self.assertFalse(schema["additionalProperties"])
+        self.assertEqual(
+            schema["properties"]["verdict"]["enum"],
+            ["unproven", "inconclusive", "rejected", "false_positive"],
+        )
+        self.assertEqual(
+            schema["properties"]["source"]["enum"],
+            ["poc_prover", "outcome", "github_app", "api", "patch_loop"],
+        )
+        valid = {
+            "version": 1,
+            "id": "hn-0123456789abcdef01234567",
+            "finding_fingerprint": "a" * 64,
+            "category": "security",
+            "language": "PHP",
+            "pattern_ids": ["sb-php-missing-capability-check"],
+            "verdict": "unproven",
+            "reason": "poc_not_reproduced",
+            "repo_hash": "b" * 64,
+            "source": "poc_prover",
+            "observations": 2,
+            "timestamp": "2026-12-20T04:00:00Z",
+        }
+        jsonschema.validate(valid, schema)
+        for invalid in (
+            {**valid, "code": "<?php echo 1;"},
+            {**valid, "file": "fixture.php"},
+            {**valid, "verdict": "proven"},
+            {**valid, "reason": "looked fine to me"},
+            {**valid, "repo_hash": "owner/repo"},
+            {**valid, "observations": 0},
+        ):
+            with self.subTest(invalid=invalid):
+                with self.assertRaises(jsonschema.ValidationError):
+                    jsonschema.validate(invalid, schema)
+
     def test_audit_contracts_are_closed_and_validate_instances(self):
         req_schema = self.load("audit-request.schema.json")
         res_schema = self.load("audit-result.schema.json")

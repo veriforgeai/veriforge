@@ -107,6 +107,10 @@ Returns live aggregate counts (`total`, `decided_total`, `acceptance_rate`, `by_
 
 `acceptance_rate` is computed over decided outcomes only: `(accepted + fixed) / (accepted + fixed + rejected + false_positive)`, excluding `ignored`.
 
+`rejected` and `false_positive` dispositions (API, external, and GitHub App
+paths) are also recorded automatically as metadata-only hard negatives;
+see [hard-negative-bank.md](hard-negative-bank.md).
+
 ## Learning Loop v1 (Flag-Gated, Default OFF)
 
 - Controlled by `VERIFORGE_OUTCOME_WEIGHTS_ENABLED` (**default `false` / OFF**).
