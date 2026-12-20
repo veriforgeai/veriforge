@@ -1,4 +1,4 @@
-import { getCachedAuthUser, syncUserReview } from './auth-client'
+import { getCachedAuthUser, subscribeAuthState, syncUserReview } from './auth-client'
 import { probeServiceHealth } from './health'
 import {
   computeSessionMetrics,
@@ -1392,6 +1392,19 @@ export function mountOpenReviewPage(root: HTMLElement, options: MountOpenReviewO
   let activeRunController: AbortController | undefined
   let sessionEntries: SessionReviewEntry[] = loadSessionReviews()
   let historyClearEpoch = 0
+
+  // This page mounts without waiting for session bootstrap, so the first
+  // history read may use the anonymous storage scope. When bootstrap (or a
+  // later sign-in/sign-out) changes the active user, reload the history
+  // from the new scope in place; form input and results stay untouched.
+  let historyScopeUserId = getCachedAuthUser()?.id
+  const unsubscribeAuthState = subscribeAuthState((nextUser) => {
+    if (nextUser?.id === historyScopeUserId) return
+    historyScopeUserId = nextUser?.id
+    sessionEntries = loadSessionReviews()
+    renderSessionSection()
+  })
+  mountController.signal.addEventListener('abort', unsubscribeAuthState, { once: true })
 
   function setSubmittingState(disabled: boolean): void {
     if (disabled && typeof document !== 'undefined') {

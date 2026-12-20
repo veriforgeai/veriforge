@@ -25,6 +25,7 @@ import {
   mountProtectedShellRoute,
   performSignOut,
   PROTECTED_SHELL_PAGES,
+  PUBLIC_SHELL_PAGES,
   shouldRemountAfterAuthBootstrap,
 } from './route-gate'
 import {
@@ -279,15 +280,11 @@ const SAMPLE_REVIEW_ENTRY: SessionReviewEntry = {
   recorded_at: '2026-12-17T12:00:00Z',
 }
 
-const ALL_15_PROTECTED_PATHS = [
+const ALL_11_PROTECTED_PATHS = [
   '/dashboard',
   '/triage',
-  '/review',
-  '/verify',
-  '/secure',
   '/secure/attack-surface',
   '/secure/supply-chain',
-  '/workspace',
   '/automations',
   '/slack',
   '/analytics',
@@ -297,19 +294,30 @@ const ALL_15_PROTECTED_PATHS = [
   '/missed-findings',
 ] as const
 
+// Open-review surfaces backed by the anonymous API: no account or API key.
+const ALL_4_PUBLIC_SHELL_PATHS = ['/review', '/verify', '/secure', '/workspace'] as const
+
 afterEach(() => {
   resetAuthClientState()
   clearAllSessionReviews()
   resetOnboardingState()
 })
 
-describe('strict dashboard auth gate & shell isolation', () => {
-  it('classifies all 15 app shell routes (including /review) as strictly protected and excludes public/auth routes', () => {
-    expect(PROTECTED_SHELL_PAGES.size).toBe(15)
-    for (const path of ALL_15_PROTECTED_PATHS) {
+describe('dashboard auth gate & shell isolation', () => {
+  it('classifies account routes as protected and open-review routes as public', () => {
+    expect(PROTECTED_SHELL_PAGES.size).toBe(11)
+    expect(PUBLIC_SHELL_PAGES.size).toBe(4)
+    for (const path of ALL_11_PROTECTED_PATHS) {
       expect(isProtectedPathname(path)).toBe(true)
       expect(shouldRemountAfterAuthBootstrap(path, null)).toBe(true)
       expect(shouldRemountAfterAuthBootstrap(path, SAMPLE_USER)).toBe(true)
+    }
+    for (const path of ALL_4_PUBLIC_SHELL_PATHS) {
+      expect(isProtectedPathname(path)).toBe(false)
+      // Public pages mount immediately; the shell updates its account
+      // area in place, so bootstrap must not remount and drop input.
+      expect(shouldRemountAfterAuthBootstrap(path, null)).toBe(false)
+      expect(shouldRemountAfterAuthBootstrap(path, SAMPLE_USER)).toBe(false)
     }
 
     for (const publicPath of ['/', '/pricing', '/docs', '/eval', '/login', '/signup', '/forgot-password', '/reset-password']) {
@@ -325,7 +333,7 @@ describe('strict dashboard auth gate & shell isolation', () => {
       const routeLoader = createAsyncRouteLoader()
       const mountShellSpy = vi.fn((_r: HTMLElement, _opts: MountAppShellOptions) => () => {})
 
-      for (const path of ['/review', '/dashboard', '/triage', '/verify', '/secure', '/workspace', '/settings', '/settings/billing']) {
+      for (const path of ['/dashboard', '/triage', '/settings', '/settings/billing']) {
         const { token } = routeLoader.beginNavigation()
         const route = resolveAppRoute(path)
         const decision = mountProtectedShellRoute({
@@ -352,7 +360,7 @@ describe('strict dashboard auth gate & shell isolation', () => {
     })
   })
 
-  it('NEVER mounts app shell for unauthenticated users across protected routes (including /review?pr=...) and renders full-page login preserving next', async () => {
+  it('NEVER mounts app shell for unauthenticated users across protected routes and renders full-page login preserving next', async () => {
     await withFakeDom(async ({ root }) => {
       setCachedAuthUser(null, true)
       const routeLoader = createAsyncRouteLoader()
@@ -365,13 +373,10 @@ describe('strict dashboard auth gate & shell isolation', () => {
         })
 
       const targets = [
-        '/review',
-        '/review?pr=https%3A%2F%2Fgithub.com%2Fveriforgeai%2Fveriforge%2Fpull%2F107',
         '/dashboard',
         '/triage',
-        '/verify',
-        '/secure',
-        '/workspace',
+        '/secure/attack-surface',
+        '/secure/supply-chain',
         '/settings',
         '/settings/billing',
       ]
@@ -425,6 +430,72 @@ describe('strict dashboard auth gate & shell isolation', () => {
       }
 
       routeLoader.beginNavigation()
+    })
+  })
+
+  it('mounts public open-review routes anonymously, before and after auth bootstrap', async () => {
+    await withFakeDom(async ({ root }) => {
+      const routeLoader = createAsyncRouteLoader()
+      const targets = [
+        '/review',
+        '/review?pr=https%3A%2F%2Fgithub.com%2Fveriforgeai%2Fveriforge%2Fpull%2F107',
+        '/verify',
+        '/secure',
+        '/workspace',
+      ]
+
+      // Before bootstrap resolves (no cached user yet): still mounts.
+      for (const target of targets) {
+        const pathname = target.split('?')[0]!
+        const { token } = routeLoader.beginNavigation()
+        let shellMounted = false
+        let routeLoaded = false
+        const decision = mountProtectedShellRoute({
+          root: root as unknown as HTMLElement,
+          route: resolveAppRoute(pathname),
+          currentTarget: target,
+          token,
+          routeLoader,
+          onNavigate: () => {},
+          onSignOut: () => {},
+          onAuthenticated: () => {},
+          loadShellRouteModule: async () => () => {
+            routeLoaded = true
+            return undefined
+          },
+          mountShell: (_r, opts) => {
+            shellMounted = true
+            opts.mountContent(root as unknown as HTMLElement)
+            return () => {}
+          },
+        })
+        expect(decision).toBe('shell')
+        await flushMicrotasks()
+        expect(shellMounted).toBe(true)
+        expect(routeLoaded).toBe(true)
+      }
+
+      // After bootstrap with no session: still mounts, never the login page.
+      setCachedAuthUser(null, true)
+      const { token } = routeLoader.beginNavigation()
+      const decision = mountProtectedShellRoute({
+        root: root as unknown as HTMLElement,
+        route: resolveAppRoute('/review'),
+        currentTarget: '/review',
+        token,
+        routeLoader,
+        onNavigate: () => {},
+        onSignOut: () => {},
+        onAuthenticated: () => {},
+        loadShellRouteModule: async () => () => undefined,
+        mountShell: (_r, opts) => {
+          opts.mountContent(root as unknown as HTMLElement)
+          return () => {}
+        },
+      })
+      expect(decision).toBe('shell')
+      await flushMicrotasks()
+      expect(root.findAll((el) => el.className.includes('vf-auth-root'))).toHaveLength(0)
     })
   })
 
