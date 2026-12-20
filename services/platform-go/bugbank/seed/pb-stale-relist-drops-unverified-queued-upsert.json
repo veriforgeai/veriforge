@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stale-relist-drops-unverified-queued-upsert",
+  "bank": "production",
+  "language": "Go",
+  "class": "stale-relist-drops-unverified-queued-upsert",
+  "category": "data-integrity",
+  "trigger": "A relist returning an unchanged snapshot settles a queued upsert without any verification",
+  "guard_missing": "Verification of queued upserts against snapshot staleness before treating them as settled",
+  "root_cause": "An unchanged stale relist snapshot settles a queued upsert unverified, discarding its only notification",
+  "example": "A create committed after a list omits it; the next identical relist discards its only notification",
+  "fix_example": "GET-verify the queued upsert before settling it, or settle only when the LIST postdates the write",
+  "trap": "Every relist reflects writes committed before it started",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "grafana/grafana-app-sdk",
+    "pr_number": 1765,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by RafaelPaulovic (Apache-2.0); verbatim comment not stored. Source: https://github.com/grafana/grafana-app-sdk/pull/1765#discussion_r4861199708 at operator/informer_bus_recovery_snapshot.go:59. Merged near-duplicate pattern: Generalized pattern from public PR review comment by RafaelPaulovic (Apache-2.0); verbatim comment not stored. Source: https://github.com/grafana/grafana-app-sdk/pull/1765#discussion_r4860604564 at operator/informer_bus_recovery_snapshot.go:58.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

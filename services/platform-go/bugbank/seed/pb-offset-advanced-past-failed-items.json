@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-offset-advanced-past-failed-items",
+  "bank": "production",
+  "language": "Go",
+  "class": "offset-advanced-past-failed-items",
+  "category": "error-handling",
+  "trigger": "Batch walk advances offset past items that failed with transient errors",
+  "guard_missing": "Failed items are not retried before the offset moves forward",
+  "root_cause": "Batch walk advances its offset past items that failed transiently, permanently skipping them until restart.",
+  "example": "A paginated vault walk skips vaults hitting transient RPC errors, never retrying them until process restart",
+  "fix_example": "Track failed items in a retry set processed after the walk, or retry before advancing the offset.",
+  "trap": "Offset advances only past successful items, or failed items are permanently invalid.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "KyberNetwork/kyberswap-dex-lib",
+    "pr_number": 2005,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (unknown); verbatim comment not stored. Source: https://github.com/KyberNetwork/kyberswap-dex-lib/pull/2005#discussion_r4783465475 at pkg/liquidity-source/erc4626/pools_list_updater.go:80.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-retry-after-metadata-lost-in-error-conversion",
+  "bank": "production",
+  "language": "Go",
+  "class": "retry-after-metadata-lost-in-error-conversion",
+  "category": "error-handling",
+  "trigger": "Provider retry directive with delay flattens to plain error, losing scheduling info.",
+  "guard_missing": "Preserve retryability and RetryAfter when converting results to errors.",
+  "root_cause": "Conversion flattens the provider retry directive and delay into a plain error, losing scheduling metadata.",
+  "example": "Slack rate-limit with RetryAfter=60s becomes generic error, worker retries too early.",
+  "fix_example": "Return a typed result preserving retryability, retry delay, and permanent-failure classification.",
+  "trap": "Provider returns no retry directive; all failures share one classification.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "KKloudTarus/synapse-ce",
+    "pr_number": 1571,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by nghiadaulau (Apache-2.0); verbatim comment not stored. Source: https://github.com/KKloudTarus/synapse-ce/pull/1571#discussion_r4238028873 at internal/usecase/usercontacts/service.go:180.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-empty-string-stored-as-valid-null",
+  "bank": "production",
+  "language": "Go",
+  "class": "empty-string-stored-as-valid-null",
+  "category": "data-integrity",
+  "trigger": "Nullable wrapper type treats empty string as valid value instead of NULL",
+  "guard_missing": "No conversion of empty string to NULL before database insert",
+  "root_cause": "Nullable wrapper marks empty strings valid, so empty IDs persist as empty strings rather than NULL.",
+  "example": "nulls.String stores empty record_id as valid empty string; mutual exclusivity with field_value broken",
+  "fix_example": "Convert empty strings to NULL before insert, using a non-empty nullable wrapper type.",
+  "trap": "When empty string and NULL are semantically equivalent for the column",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "OneBusAway/maglev",
+    "pr_number": 2437,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Ahmedhossamdev (NOASSERTION); verbatim comment not stored. Source: https://github.com/OneBusAway/maglev/pull/2437#discussion_r4927042739 at gtfsdb/helpers.go:468.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

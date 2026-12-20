@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-broad-match-rule-catches-unintended-outputs",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "broad-match-rule-catches-unintended-outputs",
+  "category": "api-contract",
+  "trigger": "Routing rule matches cached segment outputs alongside HTML pages, changing their behavior.",
+  "guard_missing": "No exclusion for non-HTML outputs when applying HTML header policies.",
+  "root_cause": "Header-matched rule also matches prerendered segment outputs with the same header, bypassing their cache.",
+  "example": "Bot-detection rule on a response header also matches prerendered segments, forcing dynamic rendering.",
+  "fix_example": "Exclude segment outputs from the HTML-metadata rule or omit their marker header.",
+  "trap": "Not a bug when only intended HTML outputs carry the matched response header.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "nextjs/adapter-vercel",
+    "pr_number": 168,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by styfle (unknown); verbatim comment not stored. Source: https://github.com/nextjs/adapter-vercel/pull/168#discussion_r4621339871 at packages/adapter/src/index.ts:166.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

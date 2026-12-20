@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-documented-terminal-state-becomes-recoverable",
+  "bank": "production",
+  "language": "Go",
+  "class": "documented-terminal-state-becomes-recoverable",
+  "category": "api-contract",
+  "trigger": "A state documented as permanent is exited, breaking caller expectations",
+  "guard_missing": "No guard keeping a documented-terminal state terminal across recovery paths",
+  "root_cause": "Recovery exits a state documented as permanent, so waiting callers abandon setup",
+  "example": "SDK documents shutdown as final; recovery re-enters it, waiting apps abort setup",
+  "fix_example": "Keep terminal state terminal, or add a distinct recoverable state and update contract and wait semantics",
+  "trap": "State lacks documented terminality and callers recheck status on every wakeup",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "launchdarkly/go-server-sdk",
+    "pr_number": 466,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by tanderson-ld (NOASSERTION); verbatim comment not stored. Source: https://github.com/launchdarkly/go-server-sdk/pull/466#discussion_r4222075847 at internal/datasystem/fdv2_datasystem.go:410.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

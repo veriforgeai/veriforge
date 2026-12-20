@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-void-position-discards-returned-value",
+  "bank": "production",
+  "language": "Go",
+  "class": "void-position-discards-returned-value",
+  "category": "api-contract",
+  "trigger": "value-returning function passed where void-returning type expected",
+  "guard_missing": "callback type does not declare actual return value",
+  "root_cause": "TypeScript permits value-returning functions where void is expected; callers treat the result as undefined and crash or drop rejections",
+  "example": "function typed void returns number; callers treating result as undefined crash",
+  "fix_example": "Declare callback types with the actual return type, or wrap values so void positions never discard results or promises",
+  "trap": "Not a bug when the function type declares the actual return type",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "typescript-eslint.io",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (typescript-eslint.io); verbatim page text not stored. Source: https://typescript-eslint.io/rules/strict-void-return/.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

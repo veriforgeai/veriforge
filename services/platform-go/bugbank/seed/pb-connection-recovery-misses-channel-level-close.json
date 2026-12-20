@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-connection-recovery-misses-channel-level-close",
+  "bank": "production",
+  "language": "Go",
+  "class": "connection-recovery-misses-channel-level-close",
+  "category": "concurrency",
+  "trigger": "Consumer waits on connection recovery, missing channel closes that never reconnect.",
+  "guard_missing": "No channel close handlers registered alongside connection-level recovery.",
+  "root_cause": "Recovery waits only on connection-level signals; channel closes never reconnect, stranding subscriptions.",
+  "example": "Pump blocks on connection wake channel; basic.cancel closes deliveries, not the connection.",
+  "fix_example": "Register channel close handlers with connection recovery; reload wake pointer after each wait before parking.",
+  "trap": "Not a bug when channel close always drops the connection, firing recovery.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "livekit/psrpc",
+    "pr_number": 127,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by paulwe (Apache-2.0); verbatim comment not stored. Source: https://github.com/livekit/psrpc/pull/127#discussion_r3940484051 at internal/bus/bus_amqp.go:448.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

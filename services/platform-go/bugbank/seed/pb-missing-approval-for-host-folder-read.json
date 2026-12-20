@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-missing-approval-for-host-folder-read",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "missing-approval-for-host-folder-read",
+  "category": "security",
+  "trigger": "Agent-selected folder copied to sandbox without user approval, enabling prompt injection data theft",
+  "guard_missing": "no user confirmation before reading arbitrary host filesystem paths",
+  "root_cause": "An agent-named host folder is copied into the sandbox without user approval, exposing private files to prompt injection.",
+  "example": "Prompt injection calls start with ~/.ssh folder, then exec reads private keys",
+  "fix_example": "Require user approval before copying, restrict folder to pre-approved roots, and copy asynchronously with a size limit.",
+  "trap": "when folder access is restricted to a pre-approved allowlist of paths",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "inflexa-ai/inflexa",
+    "pr_number": 753,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by vivere-dally (Apache-2.0); verbatim comment not stored. Source: https://github.com/inflexa-ai/inflexa/pull/753#discussion_r4394197302 at cli/src/modules/harness/source_build_tool.ts:346.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-noop-success-return-skips-error-branch",
+  "bank": "production",
+  "language": "Go",
+  "class": "noop-success-return-skips-error-branch",
+  "category": "error-handling",
+  "trigger": "No-op mode returns success, so caller error branches never execute",
+  "guard_missing": "No separate dry-run path for steps gated behind an error condition",
+  "root_cause": "No-op returns success, so the error-gated branch holding mode-specific steps never runs",
+  "example": "Dry-run removal returns nil; endpoint-cleanup branch and its log line never run",
+  "fix_example": "Return a distinct no-op result, or move mode-specific steps out of error branches",
+  "trap": "Error branch holds only real-failure handling that no-op should skip",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "terraform-google-modules/terraform-google-scheduled-function",
+    "pr_number": 369,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by apeabody (Apache-2.0); verbatim comment not stored. Source: https://github.com/terraform-google-modules/terraform-google-scheduled-function/pull/369#discussion_r4776572797 at modules/project_cleanup/function_source/main.go:752.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

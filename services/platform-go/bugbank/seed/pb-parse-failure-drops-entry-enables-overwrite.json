@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-parse-failure-drops-entry-enables-overwrite",
+  "bank": "production",
+  "language": "Rust",
+  "class": "parse-failure-drops-entry-enables-overwrite",
+  "category": "data-integrity",
+  "trigger": "Undecodable config entry silently skipped, target treats as absent and overwrites",
+  "guard_missing": "Surface parse failures in report and block conflicting writes",
+  "root_cause": "Undecodable entries are silently skipped, so the target treats them as absent and conflict detection permits overwriting user configuration.",
+  "example": "Sync tool drops unparseable entry, then overwrites user config on accept",
+  "fix_example": "Report parse failures with path and reason, and block conflicting writes for entries that could not be decoded.",
+  "trap": "Parse errors abort the sync loudly, so no entry is silently treated as absent.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "athola/skrills",
+    "pr_number": 244,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by athola (MIT); verbatim comment not stored. Source: https://github.com/athola/skrills/pull/244#discussion_r4673553942 at crates/sync/src/adapters/json_config.rs:191.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

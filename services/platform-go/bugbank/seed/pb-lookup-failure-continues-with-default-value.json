@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-lookup-failure-continues-with-default-value",
+  "bank": "production",
+  "language": "Go",
+  "class": "lookup-failure-continues-with-default-value",
+  "category": "error-handling",
+  "trigger": "lookup returns error, execution continues with default",
+  "guard_missing": "no distinction between not-found and other errors",
+  "root_cause": "non-NotFound errors continue with defaults, treating transient failures as absence",
+  "example": "reconcile loop treats API timeout as absence, patches away config",
+  "fix_example": "return failure on unexpected lookup errors; only NotFound means absence",
+  "trap": "lookup error explicitly propagated or default is safe",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "instana/instana-agent-operator",
+    "pr_number": 459,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by konrad-ohms (Apache-2.0); verbatim comment not stored. Source: https://github.com/instana/instana-agent-operator/pull/459#discussion_r2827912799 at controllers/util.go:96.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

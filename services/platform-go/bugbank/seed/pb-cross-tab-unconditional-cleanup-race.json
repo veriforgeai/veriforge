@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cross-tab-unconditional-cleanup-race",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "cross-tab-unconditional-cleanup-race",
+  "category": "concurrency",
+  "trigger": "Sign-out unconditionally removes shared state another tab concurrently wrote",
+  "guard_missing": "Conditional cleanup only when sign-out observed the marker",
+  "root_cause": "Sign-out removes the shared cluster tag unconditionally, erasing attribution another tab wrote after the marker check.",
+  "example": "One tab signs out while another signs in; unconditional tag removal erases new attribution",
+  "fix_example": "Skip tag removal when sign-out observed no marker; condition cleanup on the marker value read earlier.",
+  "trap": "Removal conditioned on the marker observed during sign-out, or single-tab use with no concurrent writers.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "HarperFast/studio",
+    "pr_number": 2202,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by kriszyp (Apache-2.0); verbatim comment not stored. Source: https://github.com/HarperFast/studio/pull/2202#discussion_r4786898439 at src/features/auth/store/authStore.ts:1168.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

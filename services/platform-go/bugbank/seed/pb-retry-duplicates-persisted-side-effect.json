@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-retry-duplicates-persisted-side-effect",
+  "bank": "production",
+  "language": "Go",
+  "class": "retry-duplicates-persisted-side-effect",
+  "category": "data-integrity",
+  "trigger": "Retry loop re-runs an operation that already persisted effects",
+  "guard_missing": "No rollback of persisted state before retry",
+  "root_cause": "Retry re-runs a persisting operation each attempt, duplicating messages in session history",
+  "example": "Retry re-appends a persisted user message per attempt; failures leave duplicate messages",
+  "fix_example": "Roll back persisted user message before each retry, or retry only the fallible step below persistence",
+  "trap": "When the retried operation is idempotent or persists only after success",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "teradata-labs/loom",
+    "pr_number": 535,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by InfinityOverflow (Apache-2.0); verbatim comment not stored. Source: https://github.com/teradata-labs/loom/pull/535#discussion_r4433205942 at pkg/server/spawn_agent.go:751.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

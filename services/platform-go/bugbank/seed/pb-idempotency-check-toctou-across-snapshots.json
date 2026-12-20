@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-idempotency-check-toctou-across-snapshots",
+  "bank": "production",
+  "language": "Go",
+  "class": "idempotency-check-toctou-across-snapshots",
+  "category": "concurrency",
+  "trigger": "Retry reads missing idempotency key; original commits before second lookup",
+  "guard_missing": "No recheck of request key within same transaction as conflict rejection",
+  "root_cause": "Key read and conflict lookup use separate snapshots; intervening commit wrongly rejects retry",
+  "example": "Same idempotency key twice concurrently; second reads empty, first commits, second wrongly conflicts",
+  "fix_example": "Recheck request key in same transaction as conflict rejection, or serialize creation by request key",
+  "trap": "Idempotency check and insertion occur in a single serializable transaction",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "KKloudTarus/synapse-ce",
+    "pr_number": 1577,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by pho-veteran (Apache-2.0); verbatim comment not stored. Source: https://github.com/KKloudTarus/synapse-ce/pull/1577#discussion_r4300778472 at internal/infrastructure/persistence/postgres/document_store.go:236.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

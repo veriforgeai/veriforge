@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-midnight-check-requires-zero-minutes",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "midnight-check-requires-zero-minutes",
+  "category": "ui-state",
+  "trigger": "Day-boundary detection requires both hour and minute zero, missing fractional-offset timezones",
+  "guard_missing": "No comparison of adjacent columns' calendar dates for day-boundary detection",
+  "root_cause": "Detection requires hour and minute both zero, which fractional-offset timezones never produce on hourly data",
+  "example": "A forecast list marks day separators only at 00:00, so timezones like UTC+05:30 never show separators",
+  "fix_example": "Compare adjacent columns' calendar dates to detect day boundaries, or check the hour alone",
+  "trap": "All supported timezones have whole-hour offsets, so the check is correct",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "fmidev/weather-app",
+    "pr_number": 1587,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/fmidev/weather-app/pull/1587#discussion_r4798029859 at src/components/weather/forecast/ForecastListColumn.tsx:59.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cap-guard-skips-truncation-deletes-all",
+  "bank": "production",
+  "language": "Go",
+  "class": "cap-guard-skips-truncation-deletes-all",
+  "category": "data-integrity",
+  "trigger": "Deletion cap meeting or exceeding candidate count skips truncation guard, deleting all candidates.",
+  "guard_missing": "No clamp returns zero deletions when the cap meets the candidate count.",
+  "root_cause": "When the keep cap meets or exceeds the candidate count, truncation is skipped, deleting every candidate.",
+  "example": "Retention cleanup with keep cap above the candidate count deletes every candidate instead of none.",
+  "fix_example": "Return zero deletions when keep count meets or exceeds the candidate count before slicing.",
+  "trap": "Safe when the cap is below the candidate count; slicing removes exactly the excess.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Azure/acr-cli",
+    "pr_number": 489,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by estebanreyl (MIT); verbatim comment not stored. Source: https://github.com/Azure/acr-cli/pull/489#discussion_r2767258984 at cmd/acr/purge.go:547.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

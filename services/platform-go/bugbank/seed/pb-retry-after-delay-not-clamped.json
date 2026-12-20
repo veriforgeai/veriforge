@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-retry-after-delay-not-clamped",
+  "bank": "production",
+  "language": "Go",
+  "class": "retry-after-delay-not-clamped",
+  "category": "api-contract",
+  "trigger": "Server sends Retry-After header with extremely large delay value",
+  "guard_missing": "No upper bound on parsed retry delay before sleeping",
+  "root_cause": "The client parses Retry-After without an upper bound, so an extreme header value makes it sleep far too long.",
+  "example": "Client sleeps for a year because upstream sent Retry-After: 31536000",
+  "fix_example": "Clamp the parsed delay to a configured maximum before sleeping, and sanitize the untrusted header value.",
+  "trap": "when the client clamps the parsed delay to a reasonable cap before sleeping",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "api-rate-limiting.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (api-rate-limiting.com); verbatim page text not stored. Source: https://api-rate-limiting.com/frontend-resilience-ux-handling/retry-after-parsing/.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

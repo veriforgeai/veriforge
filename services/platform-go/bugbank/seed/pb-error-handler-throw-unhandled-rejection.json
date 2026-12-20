@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-error-handler-throw-unhandled-rejection",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "error-handler-throw-unhandled-rejection",
+  "category": "error-handling",
+  "trigger": "Callback inside a rejection handler throws, leaving the derived rejection unhandled",
+  "guard_missing": "callback invocation lacks try/catch or a handler on the derived promise",
+  "root_cause": "Handler invokes a callback that throws, leaving the derived rejection unhandled",
+  "example": "Send failure handler calls a callback that throws, crashing via unhandled rejection",
+  "fix_example": "Wrap the callback in try/catch, or attach a handler to the derived promise",
+  "trap": "when the callback cannot throw, the derived rejection cannot occur",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ActivityWatch/aw-client-js",
+    "pr_number": 54,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by TimeToBuildBob (MIT); verbatim comment not stored. Source: https://github.com/ActivityWatch/aw-client-js/pull/54#discussion_r4759712485 at src/heartbeat-buffer.ts:126.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

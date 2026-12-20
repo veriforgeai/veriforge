@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-serde-untagged-first-match-drops-fields-rust",
+  "bank": "production",
+  "language": "Rust",
+  "class": "serde-untagged-first-match-drops-fields",
+  "category": "api-contract",
+  "trigger": "untagged enum variants share overlapping fields; first matching variant silently wins",
+  "guard_missing": "no deny_unknown_fields or explicit tag discriminator on enum",
+  "root_cause": "Untagged deserialization tries variants in order, ignoring unknown fields, so the first match wins and drops remaining fields",
+  "example": "Heartbeat JSON with seq and node deserializes as Ping, dropping node field",
+  "fix_example": "Add a tag discriminator or deny_unknown_fields on each variant so overlapping payloads fail loudly instead of matching the first variant",
+  "trap": "Variants have disjoint fields or a tag discriminator is present",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "rust.nicedx.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (rust.nicedx.com); verbatim page text not stored. Source: https://rust.nicedx.com/serde-untagged-vs-internally-tagged-pitfalls.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "rust"
+    ]
+  }
+}

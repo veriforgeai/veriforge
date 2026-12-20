@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-caller-context-error-evicts-shared-pool",
+  "bank": "production",
+  "language": "Go",
+  "class": "caller-context-error-evicts-shared-pool",
+  "category": "concurrency",
+  "trigger": "Request's own canceled context error evicts shared cache entry and connections",
+  "guard_missing": "No check separating caller context errors from genuine cache failures",
+  "root_cause": "Caller's canceled context error treated as cache failure; shared entry evicted, connections closed",
+  "example": "One request with expired context evicts shared state and closes connections serving others",
+  "fix_example": "Skip eviction for caller's own context errors; separate stopping refreshes from closing live connections",
+  "trap": "Not a bug when eviction stops refreshes without closing live connections",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "GoogleCloudPlatform/alloydb-go-connector",
+    "pr_number": 835,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by enocom (Apache-2.0); verbatim comment not stored. Source: https://github.com/GoogleCloudPlatform/alloydb-go-connector/pull/835#discussion_r4463585701 at dialer.go:618.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

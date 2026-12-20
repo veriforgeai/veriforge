@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cancel-loop-early-exit-completion-unchecked",
+  "bank": "production",
+  "language": "Rust",
+  "class": "cancel-loop-early-exit-completion-unchecked",
+  "category": "concurrency",
+  "trigger": "Cancellation stops a processing loop before all iterations complete",
+  "guard_missing": "No completion flag lets subsequent code detect partial processing",
+  "root_cause": "Cancellation exits the frame loop early, but later checks run against partially advanced state without checking completion.",
+  "example": "A frame loop exits early on stop; later verification steps run against partially advanced state",
+  "fix_example": "Gate every subsequent check and capture on the completion flag; refuse them when the loop stopped early.",
+  "trap": "Not a bug when every subsequent step independently validates its own inputs.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Compliatory/TrustSC",
+    "pr_number": 146,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ambroise-leclerc (EUPL-1.2); verbatim comment not stored. Source: https://github.com/Compliatory/TrustSC/pull/146#discussion_r4797050703 at crates/trustsc/src/verify_scenario.rs:277.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

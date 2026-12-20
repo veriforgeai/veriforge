@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-poll-returns-before-async-operation-starts",
+  "bank": "production",
+  "language": "Go",
+  "class": "poll-returns-before-async-operation-starts",
+  "category": "concurrency",
+  "trigger": "Polling wait checks status before async operation transition begins.",
+  "guard_missing": "Require observing intermediate state or initial delay before completion wait.",
+  "root_cause": "Wait polls immediately after the API accepts the change, seeing pre-change status, returning before the operation starts.",
+  "example": "Resize wait polls immediately, sees pre-resize status, returns before resize starts.",
+  "fix_example": "Add initial delay or require observing in-progress status once in a grace window before waiting for completion.",
+  "trap": "Not a bug when the operation status changes synchronously before the API returns.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "civo/terraform-provider-civo",
+    "pr_number": 421,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by giornetta (MPL-2.0); verbatim comment not stored. Source: https://github.com/civo/terraform-provider-civo/pull/421#discussion_r4216764398 at civo/volume/resource_volume.go:199.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

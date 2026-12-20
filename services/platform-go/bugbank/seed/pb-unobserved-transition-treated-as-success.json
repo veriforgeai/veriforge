@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unobserved-transition-treated-as-success",
+  "bank": "production",
+  "language": "Go",
+  "class": "unobserved-transition-treated-as-success",
+  "category": "error-handling",
+  "trigger": "Grace period expires without the expected state ever observed, yet completion is declared",
+  "guard_missing": "Failure or warning when the expected transition is never observed within the window",
+  "root_cause": "Grace window expires without the expected status, yet the wait returns success as settled",
+  "example": "Resize never enters resizing status within the grace window, yet the update reports success",
+  "fix_example": "Fail or warn when the expected transition is never observed within the grace window",
+  "trap": "The platform guarantees the transition always occurs within the grace window",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "civo/terraform-provider-civo",
+    "pr_number": 421,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by alessandroargentieri (MPL-2.0); verbatim comment not stored. Source: https://github.com/civo/terraform-provider-civo/pull/421#discussion_r4219835801 at civo/volume/resource_volume.go:270.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

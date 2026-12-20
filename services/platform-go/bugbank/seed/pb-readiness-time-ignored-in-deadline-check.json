@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-readiness-time-ignored-in-deadline-check",
+  "bank": "production",
+  "language": "Rust",
+  "class": "readiness-time-ignored-in-deadline-check",
+  "category": "concurrency",
+  "trigger": "Input ready before deadline checked at later poll",
+  "guard_missing": "readiness timestamp not passed to deadline comparison",
+  "root_cause": "Expiry uses later poll clock, not first-ready instant",
+  "example": "Escape sequence splits into keys; expiry checked at later wake",
+  "fix_example": "Pass readiness timestamp to deadline comparison, not resampled clock",
+  "trap": "deadline uses same instant input first observed ready",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "aymanbagabas/uncurses",
+    "pr_number": 247,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by aymanbagabas (MIT); verbatim comment not stored. Source: https://github.com/aymanbagabas/uncurses/pull/247#discussion_r4940135472 at crates/uncurses/src/event/source.rs:689.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

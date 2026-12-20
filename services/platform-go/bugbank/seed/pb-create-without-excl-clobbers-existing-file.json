@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-create-without-excl-clobbers-existing-file",
+  "bank": "production",
+  "language": "Go",
+  "class": "create-without-excl-clobbers-existing-file",
+  "category": "data-integrity",
+  "trigger": "File creation at a caller-supplied name without exclusive flag overwrites existing files.",
+  "guard_missing": "No exclusive-create flag or existence check protects the target path.",
+  "root_cause": "Segment file created without exclusive flag at a caller-supplied sequence, overwriting existing files.",
+  "example": "Reused sequence number opens an existing segment file and overwrites its chunk data.",
+  "fix_example": "Open the target with exclusive-create flag so a sequence collision fails without touching existing data.",
+  "trap": "Not a bug when the name is guaranteed unique or the workflow intends replacement.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "grafana/mimir-prometheus",
+    "pr_number": 1353,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/grafana/mimir-prometheus/pull/1353#discussion_r4457809993 at tsdb/chunks/chunks.go:447.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

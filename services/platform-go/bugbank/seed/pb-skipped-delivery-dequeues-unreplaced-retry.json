@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-skipped-delivery-dequeues-unreplaced-retry",
+  "bank": "production",
+  "language": "Go",
+  "class": "skipped-delivery-dequeues-unreplaced-retry",
+  "category": "data-integrity",
+  "trigger": "Staleness cleanup drops a queued retry assuming a superseding delivery never reached the handler.",
+  "guard_missing": "No check confirms a replacement delivery exists before the retry is dropped.",
+  "root_cause": "Cleanup dequeues an older retry assuming a superseding delivery that never reaches the handler.",
+  "example": "A skipped sweep marks an older retry stale, deletes it, and the follow-up never runs.",
+  "fix_example": "Require opt-in before dequeueing retries on skipped deliveries; preserve default policy for handled deliveries.",
+  "trap": "Not a bug when every eviction is paired with a delivered replacement event.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "grafana/grafana-app-sdk",
+    "pr_number": 1761,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by RafaelPaulovic (Apache-2.0); verbatim comment not stored. Source: https://github.com/grafana/grafana-app-sdk/pull/1761#discussion_r4860505246 at operator/informer_controller.go:537.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

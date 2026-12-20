@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-redaction-misses-alternate-payload-paths",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "redaction-misses-alternate-payload-paths",
+  "category": "security",
+  "trigger": "Redaction covers known fields; library puts data in unexpected payload spots",
+  "guard_missing": "no redaction for structures the library adds outside expected fields",
+  "root_cause": "Redaction inspects only expected fields; the library copies rejection reasons into custom areas",
+  "example": "Error SDK puts rejection reasons into custom fields that redaction never inspects",
+  "fix_example": "Redact the entire payload, or fail closed to a minimal payload on unexpected structures",
+  "trap": "payload format fully controlled and all fields enumerated",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "decentraland/governance",
+    "pr_number": 1971,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by decentraland-bot (NOASSERTION); verbatim comment not stored. Source: https://github.com/decentraland/governance/pull/1971#discussion_r4697671431 at src/services/ErrorService.ts:268.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-registration-path-drops-build-time-filter",
+  "bank": "production",
+  "language": "Go",
+  "class": "registration-path-drops-build-time-filter",
+  "category": "api-contract",
+  "trigger": "build-time resync filter dropped by plain registration path",
+  "guard_missing": "build-time predicate not default for standalone registrations",
+  "root_cause": "Plain registration passes no options, dropping build-time filter",
+  "example": "watcher without options receives all sweep items despite ignore filter",
+  "fix_example": "Preserve build-time predicate as default; give controller explicit path",
+  "trap": "registration path documents build-time filters do not apply",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "grafana/grafana-app-sdk",
+    "pr_number": 1761,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by RafaelPaulovic (Apache-2.0); verbatim comment not stored. Source: https://github.com/grafana/grafana-app-sdk/pull/1761#discussion_r4858661763 at operator/informer_periodic.go:152.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

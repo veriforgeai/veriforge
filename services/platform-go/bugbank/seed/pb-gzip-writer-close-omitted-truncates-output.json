@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-gzip-writer-close-omitted-truncates-output",
+  "bank": "production",
+  "language": "Go",
+  "class": "gzip-writer-close-omitted-truncates-output",
+  "category": "resource-lifecycle",
+  "trigger": "Caller never calls Close on a buffered writer before consuming its output",
+  "guard_missing": "Missing Close call that flushes buffered data before output consumption",
+  "root_cause": "Buffered gzip output is only flushed on Close; callers that never close deliver truncated streams.",
+  "example": "A service compresses a response body but returns without closing the writer, so the client receives a truncated stream",
+  "fix_example": "Always close the writer before consuming its output, deferring Close immediately after creation.",
+  "trap": "The writer is closed before its output is consumed",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "pkg.go.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (pkg.go.dev); verbatim page text not stored. Source: https://pkg.go.dev/compress/gzip.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

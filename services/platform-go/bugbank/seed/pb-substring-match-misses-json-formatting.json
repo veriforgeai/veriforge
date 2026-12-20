@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-substring-match-misses-json-formatting",
+  "bank": "production",
+  "language": "Python",
+  "class": "substring-match-misses-json-formatting",
+  "category": "api-contract",
+  "trigger": "Substring match on serialized JSON fails when spacing or quoting differs",
+  "guard_missing": "no parsed value comparison, only raw substring checks",
+  "root_cause": "Hardcoded substrings miss when sender spacing differs, so identifiers never match",
+  "example": "Matcher seeks compact JSON fragment but sender emits spaced values",
+  "fix_example": "Parse payload as JSON and compare typed field values instead of raw substrings",
+  "trap": "Parsing and typed comparison make formatting differences irrelevant",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "OCA/mail",
+    "pr_number": 311,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ecino (AGPL-3.0); verbatim comment not stored. Source: https://github.com/OCA/mail/pull/311#discussion_r4768450927 at mail_tracking_brevo/models/mail_tracking_email.py:299.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

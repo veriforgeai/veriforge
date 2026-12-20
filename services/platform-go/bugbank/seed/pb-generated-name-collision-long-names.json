@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-generated-name-collision-long-names",
+  "bank": "production",
+  "language": "Go",
+  "class": "generated-name-collision-long-names",
+  "category": "api-contract",
+  "trigger": "derived resource name exceeds length limit causing collision with another resource",
+  "guard_missing": "no length truncation or hashing applied to generated names",
+  "root_cause": "concatenating two resource names without truncation or hashing can exceed 253-character limit, causing conflicts or rejection",
+  "example": "ReferenceGrant name concatenates ingress and secret names, exceeding 253 char limit",
+  "fix_example": "truncate generated name and append fixed-length hash suffix of inputs, guaranteeing uniqueness within length limit",
+  "trap": "name generation uses fixed-length hash suffix guaranteeing uniqueness",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "knative-extensions/net-gateway-api",
+    "pr_number": 829,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by dprotaso (Apache-2.0); verbatim comment not stored. Source: https://github.com/knative-extensions/net-gateway-api/pull/829#discussion_r1995806024 at pkg/reconciler/ingress/resources/reference_grant.go:31.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

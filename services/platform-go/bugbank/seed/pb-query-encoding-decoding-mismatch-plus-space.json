@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-query-encoding-decoding-mismatch-plus-space",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "query-encoding-decoding-mismatch-plus-space",
+  "category": "api-contract",
+  "trigger": "Query built with URLSearchParams, parsed with decodeURIComponent or manual split",
+  "guard_missing": "no matching encoder-decoder pair for query parsing",
+  "root_cause": "URLSearchParams encodes spaces as plus signs; decodeURIComponent never reverses form encoding, so decoded values retain literal pluses",
+  "example": "URLSearchParams then decodeURIComponent returns plus instead of space",
+  "fix_example": "Build with URLSearchParams and read back through searchParams.get; never mix decodeURIComponent or manual ampersand splitting with form-encoded queries",
+  "trap": "Both building and parsing use URLSearchParams consistently",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "dev.to",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (dev.to); verbatim page text not stored. Source: https://dev.to/autocatsol/space-has-three-encodings-and-your-query-string-picks-one-for-you-43da.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "typescript",
+      "js-runtime-spec"
+    ]
+  }
+}

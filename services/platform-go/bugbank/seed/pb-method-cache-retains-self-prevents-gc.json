@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-method-cache-retains-self-prevents-gc",
+  "bank": "production",
+  "language": "Python",
+  "class": "method-cache-retains-self-prevents-gc",
+  "category": "resource-lifecycle",
+  "trigger": "Caching decorator applied to instance method includes self in cache key",
+  "guard_missing": "No weak reference to self in cache key or per-instance cache storage",
+  "root_cause": "A cache keyed on all arguments including self holds strong references, so instances are never garbage collected.",
+  "example": "Applying an unbounded cache decorator to a method keeps every instance alive forever after first call",
+  "fix_example": "Key the cache per instance with weak references, or store the cache on the instance itself.",
+  "trap": "When cache has bounded LRU eviction so old instance references are eventually dropped",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "discuss.python.org",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (discuss.python.org); verbatim page text not stored. Source: https://discuss.python.org/t/adding-a-method-caching-decorator-to-functools/107164.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

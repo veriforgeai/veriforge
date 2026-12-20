@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cursor-iteration-starves-wal-checkpoint",
+  "bank": "production",
+  "language": "Python",
+  "class": "cursor-iteration-starves-wal-checkpoint",
+  "category": "concurrency",
+  "trigger": "Iterating a cursor holds the read transaction open during slow per-row processing",
+  "guard_missing": "No materialize-all-rows step before processing; no dedicated read connection",
+  "root_cause": "Cursor iteration keeps the read transaction open, pinning WAL frames so checkpoints cannot advance",
+  "example": "Loop reads rows one at a time from cursor during slow per-row work",
+  "fix_example": "Fetch all rows into memory before processing, or use a dedicated read connection so checkpoints advance during slow work",
+  "trap": "When all rows are fetched into memory before any processing starts",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "latest2all.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (latest2all.com); verbatim page text not stored. Source: https://latest2all.com/tutorial/advanced-write-ahead-logging-wal-and-software-transactional-sqlite-wal-mode.html.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

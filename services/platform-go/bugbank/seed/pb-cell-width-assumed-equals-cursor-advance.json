@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cell-width-assumed-equals-cursor-advance",
+  "bank": "production",
+  "language": "Rust",
+  "class": "cell-width-assumed-equals-cursor-advance",
+  "category": "ui-state",
+  "trigger": "Cell width predicts cursor move, failing on symbols with control sequences",
+  "guard_missing": "no invalidation of position tracking for control characters or clusters",
+  "root_cause": "Control sequences inside symbols make cursor advance differ from cell width",
+  "example": "Terminal skips cursor move after newline symbol, corrupting the next row",
+  "fix_example": "Invalidate cached cursor position when a symbol has control characters, then reposition absolutely",
+  "trap": "plain symbols advance the cursor exactly as cell width predicts",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "aymanbagabas/uncurses",
+    "pr_number": 225,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/aymanbagabas/uncurses/pull/225#discussion_r4894256950 at uncurses-ratatui/src/lib.rs:370.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

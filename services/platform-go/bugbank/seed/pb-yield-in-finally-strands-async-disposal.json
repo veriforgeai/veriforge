@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-yield-in-finally-strands-async-disposal",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "yield-in-finally-strands-async-disposal",
+  "category": "resource-lifecycle",
+  "trigger": "Async generator yields inside finally block when caller breaks early",
+  "guard_missing": "No guard preventing yield inside finally during return",
+  "root_cause": "Yield inside finally suspends the generator during return(); for-await ignores done:false, leaving async disposal never executed",
+  "example": "Async generator with yield in finally leaves await using disposal never executed after break",
+  "fix_example": "Never yield inside finally blocks; await cleanup directly so return() runs disposal to completion before the loop exits",
+  "trap": "Finally block contains no yield statements",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "micwyn.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (micwyn.com); verbatim page text not stored. Source: https://micwyn.com/t/1892/yielding-inside-finally-of-an-async-generator-permanently-strands-await-using-sy.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "typescript",
+      "js-runtime-spec"
+    ]
+  }
+}

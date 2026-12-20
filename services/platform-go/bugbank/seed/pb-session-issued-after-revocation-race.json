@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-session-issued-after-revocation-race",
+  "bank": "production",
+  "language": "Go",
+  "class": "session-issued-after-revocation-race",
+  "category": "concurrency",
+  "trigger": "Revocation occurs between validation and session issuance; operations are not atomic.",
+  "guard_missing": "Serialize final validation and session issuance under the same lock as revocation.",
+  "root_cause": "Validation and issuance lack a lock shared with revocation, so callbacks create sessions from revoked approvals.",
+  "example": "OIDC callback creates session after unlink revokes sessions between check and creation.",
+  "fix_example": "Serialize final validation and session issuance under the same lock or epoch used by revocation.",
+  "trap": "Not a bug when validation and issuance share a transactional boundary with revocation.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "KKloudTarus/synapse-ce",
+    "pr_number": 1542,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by pho-veteran (Apache-2.0); verbatim comment not stored. Source: https://github.com/KKloudTarus/synapse-ce/pull/1542#discussion_r4162998835 at internal/usecase/users/service.go:644.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

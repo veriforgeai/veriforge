@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-queryselector-singular-misses-siblings",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "queryselector-singular-misses-siblings",
+  "category": "ui-state",
+  "trigger": "querySelector used to modify all matching elements but only returns first match",
+  "guard_missing": "No iteration over all matching elements; only first element updated",
+  "root_cause": "Singular querySelector clears the active class from only the first matching button, leaving others selected.",
+  "example": "deactivateButtons uses querySelector to remove active class; only first tab button cleared",
+  "fix_example": "Iterate querySelectorAll over all matching buttons and remove the active class from each.",
+  "trap": "When exactly one matching element is guaranteed by markup structure",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "OCA/mail",
+    "pr_number": 177,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by muaazsiddiq (AGPL-3.0); verbatim comment not stored. Source: https://github.com/OCA/mail/pull/177#discussion_r4962892296 at mail_activity_team/static/src/models/activity_menu.esm.js:33.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-recursion-exclusion-not-propagated-to-ancestors",
+  "bank": "production",
+  "language": "Go",
+  "class": "recursion-exclusion-not-propagated-to-ancestors",
+  "category": "resource-lifecycle",
+  "trigger": "Exclusion early-return in a recursive walk stops only the excluded node",
+  "guard_missing": "No propagation of excluded-descendant status up the recursion to skip ancestors",
+  "root_cause": "Excluding a deep folder returns its frame only; ancestors stay processed and stripped",
+  "example": "Excluding a deep folder still strips firewall policies from ancestors before delete fails",
+  "fix_example": "Propagate an excluded-descendant flag up the recursion; skip ancestor processing if any descendant excluded",
+  "trap": "Not a bug when excluded nodes lack ancestors with side effects",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "terraform-google-modules/terraform-google-scheduled-function",
+    "pr_number": 369,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by apeabody (Apache-2.0); verbatim comment not stored. Source: https://github.com/terraform-google-modules/terraform-google-scheduled-function/pull/369#discussion_r4776572803 at modules/project_cleanup/function_source/main.go:842.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

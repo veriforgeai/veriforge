@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-missing-state-check-before-mutating-operation",
+  "bank": "production",
+  "language": "Go",
+  "class": "missing-state-check-before-mutating-operation",
+  "category": "concurrency",
+  "trigger": "Mutating operation issued without verifying current resource state first",
+  "guard_missing": "Check resource status before issuing state-changing operation",
+  "root_cause": "Mutation without status check lets an in-progress operation from a timed-out apply be mistaken for the new one.",
+  "example": "Volume resize issued without checking whether previous resize still in progress",
+  "fix_example": "Read status before mutating; fail or wait when an operation is in progress, never treating stale status as the new baseline.",
+  "trap": "Not a bug when the API rejects concurrent mutations or verifies status per operation.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "civo/terraform-provider-civo",
+    "pr_number": 421,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by alessandroargentieri (MPL-2.0); verbatim comment not stored. Source: https://github.com/civo/terraform-provider-civo/pull/421#discussion_r4350096933 at civo/volume/resource_volume.go:226.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

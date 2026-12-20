@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-class-call-binds-class-as-self",
+  "bank": "production",
+  "language": "Python",
+  "class": "class-call-binds-class-as-self",
+  "category": "api-contract",
+  "trigger": "Calling a method on the class when subclasses override it as an instance method",
+  "guard_missing": "Check that the override is compatible with class-level invocation",
+  "root_cause": "Class-level hook calls bind the class as self, so instance-method overrides in subclasses crash with a missing-argument TypeError.",
+  "example": "Base class invokes hook on the class; subclass overrides hook as instance method, causing TypeError",
+  "fix_example": "Call hooks on instances only, or detect instance-method overrides and invoke them with a bound instance.",
+  "trap": "All overrides are static or class methods, or hooks are only called on instances",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ambient-innovation/ambient-toolbox",
+    "pr_number": 94,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by GitRon (MIT); verbatim comment not stored. Source: https://github.com/ambient-innovation/ambient-toolbox/pull/94#discussion_r4166398110 at ambient_toolbox/mail/backends/whitelist_smtp.py:18.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

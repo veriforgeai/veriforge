@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-decode-failure-silently-returns-zero-value",
+  "bank": "production",
+  "language": "Go",
+  "class": "decode-failure-silently-returns-zero-value",
+  "category": "error-handling",
+  "trigger": "Decode fails, returns zeros without error; caller treats zeros as valid",
+  "guard_missing": "No error return or flag distinguishing decode failure from legitimate zeros",
+  "root_cause": "Decode failure returns zero struct without error, misreporting corrupt state as empty values",
+  "example": "Packed word decode fails; zero limits quoted as insufficient reserves, not state error",
+  "fix_example": "Return error alongside zero values on decode failure; callers must propagate it, not accept zeros",
+  "trap": "Decode returns error alongside zeros; callers check before use",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "KyberNetwork/kyberswap-dex-lib",
+    "pr_number": 2034,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by NgoKimPhu (unknown); verbatim comment not stored. Source: https://github.com/KyberNetwork/kyberswap-dex-lib/pull/2034#discussion_r4911030969 at pkg/liquidity-source/fluid/dex-t1/chain_evolve.go:44.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

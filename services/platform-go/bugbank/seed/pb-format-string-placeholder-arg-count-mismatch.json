@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-format-string-placeholder-arg-count-mismatch",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "format-string-placeholder-arg-count-mismatch",
+  "category": "error-handling",
+  "trigger": "Format string has more placeholders than arguments, leaking literal %s",
+  "guard_missing": "no validation that placeholder count matches supplied argument count",
+  "root_cause": "Templates declare more placeholders than call sites supply, so unfilled ones print literally",
+  "example": "Template with two %s placeholders called with one argument prints a literal %s",
+  "fix_example": "Validate that each template's placeholder count matches the arguments supplied at every call site",
+  "trap": "when the logging library documents and handles missing arguments gracefully",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "aws/aws-advanced-nodejs-wrapper",
+    "pr_number": 685,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sophia-bq (Apache-2.0); verbatim comment not stored. Source: https://github.com/aws/aws-advanced-nodejs-wrapper/pull/685#discussion_r3798854767 at common/lib/utils/messages.ts:59.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

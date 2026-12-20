@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-removed-status-transition-misclassifies-downstream-consumer",
+  "bank": "production",
+  "language": "Go",
+  "class": "removed-status-transition-misclassifies-downstream-consumer",
+  "category": "data-integrity",
+  "trigger": "A status transition is removed; downstream consumers still use old meaning",
+  "guard_missing": "No consumer update accompanies the status semantics change",
+  "root_cause": "Removing the blocked transition leaves dependents open, misclassified as never started",
+  "example": "Blocked status stops being set, so tooling defers open dependents as never started",
+  "fix_example": "Update every status consumer for new semantics, or keep setting blocked status until all migrate",
+  "trap": "All consumers updated to new status semantics in same change",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "teradata-labs/loom",
+    "pr_number": 762,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Ed-Jaramillo (Apache-2.0); verbatim comment not stored. Source: https://github.com/teradata-labs/loom/pull/762#discussion_r4891384997 at pkg/task/manager.go:555.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

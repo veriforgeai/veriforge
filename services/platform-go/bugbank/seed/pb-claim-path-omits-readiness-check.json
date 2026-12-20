@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-claim-path-omits-readiness-check",
+  "bank": "production",
+  "language": "Go",
+  "class": "claim-path-omits-readiness-check",
+  "category": "concurrency",
+  "trigger": "Items wait claimable while ordering is enforced in only one path",
+  "guard_missing": "Claim operation never verifies predecessors finished",
+  "root_cause": "Waiting items stay claimable, but only one scheduling path checks predecessor readiness",
+  "example": "A direct claim by id starts a stage whose predecessors still wait",
+  "fix_example": "Verify predecessor completion inside the claim operation itself, so every claim path enforces ordering",
+  "trap": "Claim operation checks readiness itself, or waiting items hold non-claimable status",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "teradata-labs/loom",
+    "pr_number": 741,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Ed-Jaramillo (Apache-2.0); verbatim comment not stored. Source: https://github.com/teradata-labs/loom/pull/741#discussion_r4865749915 at pkg/orchestration/task_tracked_executor.go:1010.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

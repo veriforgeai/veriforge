@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-html-to-text-loses-structure",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "html-to-text-loses-structure",
+  "category": "api-contract",
+  "trigger": "HTML-to-text conversion joins blocks with single newlines and drops link hrefs",
+  "guard_missing": "No preservation of paragraph breaks and link targets during conversion",
+  "root_cause": "Converter strips tags, joins blocks with one newline, merging paragraphs and dropping hrefs",
+  "example": "Migrated docs merge separate paragraphs into one and lose all hyperlink URLs",
+  "fix_example": "Emit Markdown: separate blocks with blank lines, render links as [text](href), decode all HTML entities",
+  "trap": "Plain-text output where paragraph breaks and link targets are intentionally dropped",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "armitage-labs/creem",
+    "pr_number": 312,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by bob-cyberpunk (MIT); verbatim comment not stored. Source: https://github.com/armitage-labs/creem/pull/312#discussion_r4647460824 at packages/cli/src/lib/migration/lemon-squeezy/map.ts:125.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

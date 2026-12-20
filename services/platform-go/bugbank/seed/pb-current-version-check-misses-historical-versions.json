@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-current-version-check-misses-historical-versions",
+  "bank": "production",
+  "language": "Go",
+  "class": "current-version-check-misses-historical-versions",
+  "category": "security",
+  "trigger": "Ownership verification covers only current version before deleting all historical versions",
+  "guard_missing": "Verify ownership of every historical version before permanent deletion",
+  "root_cause": "Purge authorizes deletion from current-version ownership alone, ignoring foreign historical versions hidden beneath delete markers.",
+  "example": "Purge deletes foreign object hidden beneath delete marker in version history",
+  "fix_example": "Verify ownership of every historical version before any delete; refuse foreign or unverifiable history.",
+  "trap": "When versioning is disabled or all versions share the same owner",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "KKloudTarus/synapse-ce",
+    "pr_number": 1601,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by pho-veteran (Apache-2.0); verbatim comment not stored. Source: https://github.com/KKloudTarus/synapse-ce/pull/1601#discussion_r4366640634 at internal/infrastructure/integration/documentproviders/s3.go:774.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

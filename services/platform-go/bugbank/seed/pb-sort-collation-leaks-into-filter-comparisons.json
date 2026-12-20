@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-sort-collation-leaks-into-filter-comparisons",
+  "bank": "production",
+  "language": "Go",
+  "class": "sort-collation-leaks-into-filter-comparisons",
+  "category": "security",
+  "trigger": "Query collation for sorting also governs filter comparisons, broadening case-sensitive matches",
+  "guard_missing": "No binary collation on identity filters or computed sort key replacing query-wide collation",
+  "root_cause": "Query-wide collation for case-insensitive sorting also governs filter comparisons, broadening tenant matches",
+  "example": "Case-insensitive collation lets one tenant's filter return another tenant's differently-cased records",
+  "fix_example": "Sort on a computed lowercase key; identity filters stay under binary collation",
+  "trap": "Identity columns use binary collation; only the sort key ignores case",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "device-management-toolkit/console",
+    "pr_number": 1491,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/device-management-toolkit/console/pull/1491#discussion_r4921879464 at internal/usecase/nosqldb/mongo/device.go:491.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

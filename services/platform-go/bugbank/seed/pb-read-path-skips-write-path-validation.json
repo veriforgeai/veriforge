@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-read-path-skips-write-path-validation",
+  "bank": "production",
+  "language": "Python",
+  "class": "read-path-skips-write-path-validation",
+  "category": "api-contract",
+  "trigger": "Read path omits schema validation the write path enforces, allowing invalid data to pass.",
+  "guard_missing": "No schema or version validation on the read path",
+  "root_cause": "The read path dropped schema validation that the write path enforces, letting mismatched or incomplete tables pass silently.",
+  "example": "read_table drops the validate_table call, so schema mismatches and missing fields surface later as unrelated errors",
+  "fix_example": "Validate table type and schema version against the manifest on reads, before converting to a frame.",
+  "trap": "When data is already validated at write time and storage is trusted",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "wildlife-dynamics/ecoscope",
+    "pr_number": 954,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by atmorling (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/wildlife-dynamics/ecoscope/pull/954#discussion_r4775420162 at ecoscope/platform/data_sets.py:334.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}
