@@ -222,7 +222,7 @@ When traffic spikes or an installation hits its hourly cap, Veriforge returns `5
 ## User onboarding and least-privilege access
 
 1. Sign in with GitHub. The login grant is identity only
-   (`read:user user:email`); it cannot read any repository.
+   (`read:user user:email`); Organization discovery comes from GitHub App installations and listed repository owners.
 2. Choose an organization or personal account, then choose a repository
    in the dashboard picker. Public repositories are listed without any
    repository grant.
@@ -239,8 +239,6 @@ idempotent PR summary comment is an issue comment). No administration,
 secrets, workflows, or member permissions are requested.
 
 Owner-only GitHub settings (cannot be changed from this repository):
-in the OAuth App settings keep the callback URL unchanged; existing
-user grants keep their old scopes until each user re-authorizes, so ask
-users to sign in again after this change ships. In the GitHub App
+in the OAuth App settings keep the callback URL unchanged; existing broad tokens stay valid after a narrower sign-in, so each user must revoke the old OAuth App authorization in GitHub settings first, then sign in again. Revoking also deletes deploy keys the app generated. In the GitHub App
 settings verify the four permissions above and that installations use
 selected repositories.

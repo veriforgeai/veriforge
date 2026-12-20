@@ -30,7 +30,7 @@ export function mountRepositoryOnboarding(root: HTMLElement, user: AuthUser, nav
   root.replaceChildren(main)
 
   if (choosingRepo) {
-    const intro = el('p', 'Sign-in only identifies you; it cannot read your repositories. Public repositories are listed here. For a private repository, install the GitHub App on that selected repository only, then connect it.')
+    const intro = el('p', 'Sign-in identifies you and lists public repositories plus repositories the installed GitHub App can already access. For a private repository, install the GitHub App on that selected repository only, then connect it.')
     const search = el('input')
     search.type = 'search'
     search.placeholder = 'Search repositories...'
