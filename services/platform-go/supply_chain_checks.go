@@ -218,6 +218,9 @@ func checkWorkflow(file, content string, lines []string, add func(deterministicA
 		// permissions: write-all / inline map / block entries.
 		if m := permissionsLineRe.FindStringSubmatch(line); m != nil {
 			rest := strings.TrimSpace(m[2])
+			if idx := strings.Index(rest, "#"); idx >= 0 {
+				rest = strings.TrimSpace(rest[:idx])
+			}
 			permIndent = indent
 			if rest == "write-all" {
 				add(deterministicAuditFinding{
@@ -302,11 +305,12 @@ type manifestDependency struct {
 }
 
 var (
-	exactVersionRe  = regexp.MustCompile(`^v?(\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?)$`)
-	requirementsRe  = regexp.MustCompile(`^([A-Za-z0-9._-]+)==([0-9][^\s;]+)`)
-	goRequireRe     = regexp.MustCompile(`^\s*(?:require\s+)?([a-z0-9./~-]+\.[a-z]{2,}[^\s]*)\s+(v\d+\.\d+\.\d+[^\s]*)`)
-	cargoDepRe      = regexp.MustCompile(`^\s*([A-Za-z0-9_-]+)\s*=\s*(?:"([^"]+)"|\{[^}]*version\s*=\s*"([^"]+)")`)
-	manifestLineFor = func(lines []string, needle string) (int, string) {
+	looseExactVersionRe = regexp.MustCompile(`^\d+\.\d+(?:\.\d+)?(?:[-+][0-9A-Za-z.-]+)?$`)
+	exactVersionRe      = regexp.MustCompile(`^v?(\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?)$`)
+	requirementsRe      = regexp.MustCompile(`^([A-Za-z0-9._-]+)==([0-9][^\s;]+)`)
+	goRequireRe         = regexp.MustCompile(`^\s*(?:require\s+)?([a-z0-9./~-]+\.[a-z]{2,}[^\s]*)\s+(v\d+\.\d+\.\d+[^\s]*)`)
+	cargoDepRe          = regexp.MustCompile(`^\s*([A-Za-z0-9_-]+)\s*=\s*(?:"([^"]+)"|\{[^}]*version\s*=\s*"([^"]+)")`)
+	manifestLineFor     = func(lines []string, needle string) (int, string) {
 		for i, line := range lines {
 			if strings.Contains(line, needle) {
 				return i + 1, line
@@ -343,7 +347,7 @@ func parseManifestDependencies(files []ReviewContentItem) []manifestDependency {
 				Require         map[string]string `json:"require"`
 				RequireDev      map[string]string `json:"require-dev"`
 			}
-			if json.Unmarshal([]byte(file.Content), &manifest) != nil {
+			if json.Unmarshal([]byte(strings.TrimPrefix(file.Content, "\ufeff")), &manifest) != nil {
 				continue
 			}
 			ecosystem := "npm"
@@ -367,7 +371,7 @@ func parseManifestDependencies(files []ReviewContentItem) []manifestDependency {
 			}
 		case "requirements.txt":
 			for i, line := range lines {
-				if m := requirementsRe.FindStringSubmatch(strings.TrimSpace(line)); m != nil {
+				if m := requirementsRe.FindStringSubmatch(strings.TrimSpace(line)); m != nil && looseExactVersionRe.MatchString(m[2]) {
 					add(manifestDependency{ecosystem: "PyPI", name: m[1], version: m[2], file: file.Path, line: i + 1, evidence: line})
 				}
 			}

@@ -59,7 +59,7 @@ Bank and Security Patterns Bank hints, and exposure-weighted risk ranking.
      `requirements.txt`, `go.mod`, `Cargo.toml`, and `composer.json`
      manifests via the public OSV.dev API (ranges and path/git references
      are skipped because only a pinned version can be proven vulnerable;
-     OSV failures fail open with a warning), excessive GitHub Actions
+     only the package name and pinned version are sent to OSV, never source code or config values; OSV failures fail open with a warning), excessive GitHub Actions
      workflow permissions (`write-all` and per-scope `write`; `id-token:
      write` for OIDC is allowed), `pull_request_target` workflows that
      check out the pull request head, and actions pinned to a mutable ref
