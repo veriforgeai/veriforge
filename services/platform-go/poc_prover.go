@@ -115,6 +115,7 @@ type sandboxBrokerErrResponse struct {
 type pocProverService struct {
 	audits        *auditService
 	hardNegatives *hardNegativeBankService
+	trajectories  *trajectoryBankService
 	sandboxSocket string
 	sandboxClient *http.Client
 	slots         chan struct{}
@@ -126,6 +127,12 @@ type pocProverService struct {
 func (s *pocProverService) setHardNegatives(hardNegatives *hardNegativeBankService) {
 	if s != nil {
 		s.hardNegatives = hardNegatives
+	}
+}
+
+func (s *pocProverService) setTrajectories(trajectories *trajectoryBankService) {
+	if s != nil {
+		s.trajectories = trajectories
 	}
 }
 
@@ -431,6 +438,12 @@ func (s *pocProverService) proveHandler() http.HandlerFunc {
 		}
 		evHash := sha256Hex(fmt.Sprintf("veriforge:poc-evidence:v1:%s\x00%d\x00%s\x00%s", verdict, exitVal, redactedStdout, redactedStderr))
 		scriptHash := sha256Hex("veriforge:poc-script:v1:" + redactedScript)
+
+		// Every completed proof of the audited source is a structured
+		// trajectory (metadata + hashes only, fail-open).
+		if s.trajectories != nil && len(req.Files) == 0 {
+			s.trajectories.recordFromPoc(jobID, rec.Repository, finding, verdict, execMode, markerMatched, evHash, sbxResp.ExitCode, sbxResp.TimedOut, sbxResp.DurationMs)
+		}
 
 		writeJSON(w, http.StatusOK, pocProveResult{
 			ProofID:       proofID,

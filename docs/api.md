@@ -34,6 +34,7 @@ file does.
 | Platform | `POST /v1/outcomes/external` | API key, Bearer, or session | Record metadata-only external program outcomes (`resolved`, `duplicate`, `rejected`, `false_positive`) with pattern IDs (see [external-outcome-workflow.md](external-outcome-workflow.md)) |
 | Platform | `POST /v1/hard-negatives` | API key, Bearer, or session | Record a metadata-only hard negative (`unproven`, `inconclusive`, `rejected`, `false_positive`); code payloads are rejected with `400` (see [hard-negative-bank.md](hard-negative-bank.md)) |
 | Platform | `GET /v1/open/hard-negative-stats` | No | Public aggregate-only Hard Negative Bank counts; also `hard_negative_bank` in `GET /v1/open/bank-stats` |
+| Platform | `GET /v1/internal/trajectories/export.jsonl` | Platform bearer (owner/operator) | Internal-only structured trajectory JSONL export, scoped to the principal's bound repository; unauthenticated `401`, public ingress `404` (see [trajectory-export.md](trajectory-export.md)) |
 | Platform | `POST /v1/reviews` | Bearer + tenant | Submit a review job; `202` queued, `200` on idempotent replay |
 | Platform | `GET /v1/reviews/{job_id}` | Bearer + tenant | Current `review-result`, or structured `404` |
 | Platform | `POST /v1/reviews/{job_id}/cancel` | Bearer + tenant | Cancel a job |

@@ -481,6 +481,54 @@ class ContractTests(unittest.TestCase):
                 with self.assertRaises(jsonschema.ValidationError):
                     jsonschema.validate(invalid, schema)
 
+    def test_trajectory_record_contract_is_closed_and_metadata_only(self):
+        schema = self.load("trajectory-record.schema.json")
+        jsonschema.Draft202012Validator.check_schema(schema)
+        self.assertEqual(schema["type"], "object")
+        self.assertFalse(schema["additionalProperties"])
+        self.assertFalse(schema["properties"]["target_slice"]["additionalProperties"])
+        self.assertIs(schema["properties"]["held_out"]["const"], False)
+        valid = {
+            "version": 1,
+            "id": "traj-0123456789abcdef01234567",
+            "target_slice": {
+                "finding_fingerprint": "a" * 64,
+                "category": "security",
+                "language": "PHP",
+                "pattern_ids": ["sb-php-missing-capability-check"],
+                "repo_hash": "b" * 64,
+            },
+            "label": "unproven",
+            "steps": [
+                {"seq": 1, "kind": "audit_finding", "status": "selected"},
+                {"seq": 2, "kind": "sandbox_execution", "status": "completed", "detail_code": "e2b", "duration_ms": 42},
+            ],
+            "verification_proof": {
+                "canary_matched": False,
+                "evidence_hash": "c" * 64,
+                "sandbox_mode": "e2b",
+                "verdict": "unproven",
+                "exit_code": 10,
+                "timed_out": False,
+            },
+            "source": "poc_prover",
+            "held_out": False,
+            "created_at": "2026-12-20T04:00:00Z",
+        }
+        jsonschema.validate(valid, schema)
+        for invalid in (
+            {**valid, "held_out": True},
+            {**valid, "code": "<?php echo 1;"},
+            {**valid, "target_slice": {**valid["target_slice"], "file": "fixture.php"}},
+            {**valid, "target_slice": {**valid["target_slice"], "repo_hash": "owner/repo"}},
+            {**valid, "label": "unknown"},
+            {**valid, "steps": [{"seq": 1, "kind": "sandbox_execution", "status": "completed", "detail_code": "free prose here"}]},
+            {**valid, "verification_proof": {**valid["verification_proof"], "sandbox_mode": "host"}},
+        ):
+            with self.subTest(invalid=invalid):
+                with self.assertRaises(jsonschema.ValidationError):
+                    jsonschema.validate(invalid, schema)
+
     def test_audit_contracts_are_closed_and_validate_instances(self):
         req_schema = self.load("audit-request.schema.json")
         res_schema = self.load("audit-result.schema.json")

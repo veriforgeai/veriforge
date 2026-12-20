@@ -21,6 +21,7 @@ func setupHardNegativeHandler(t *testing.T) http.Handler {
 	dir := t.TempDir()
 	t.Setenv("VERIFORGE_USERS_DIR", filepath.Join(dir, "users"))
 	t.Setenv("VERIFORGE_EVAL_DATASET_DIR", dir)
+	t.Setenv("VERIFORGE_TRAJECTORY_BANK_PATH", "")
 	t.Setenv("VERIFORGE_AUDIT_STORE_DIR", filepath.Join(dir, "audits"))
 	t.Setenv("VERIFORGE_BUGBANK_ENABLED", "false")
 	t.Setenv("VERIFORGE_RATE_LIMIT_ALLOWLIST", "")
@@ -189,6 +190,7 @@ func TestHardNegativeAutoRecordFromPocProver(t *testing.T) {
 	dir := t.TempDir()
 	t.Setenv("VERIFORGE_USERS_DIR", filepath.Join(dir, "users"))
 	t.Setenv("VERIFORGE_EVAL_DATASET_DIR", dir)
+	t.Setenv("VERIFORGE_TRAJECTORY_BANK_PATH", "")
 	t.Setenv("VERIFORGE_AUDIT_STORE_DIR", filepath.Join(dir, "audits"))
 	t.Setenv("VERIFORGE_BUGBANK_ENABLED", "false")
 	t.Setenv("VERIFORGE_RATE_LIMIT_ALLOWLIST", "")
@@ -306,6 +308,44 @@ func TestHardNegativeAutoRecordFromPocProver(t *testing.T) {
 	stats = hardNegativeStats(t, handler)
 	if stats.Total != 1 || stats.Observations != 2 {
 		t.Fatalf("replacement-file proof must not add a hard negative: %+v", stats)
+	}
+
+	// Completed proofs of the audited source are structured trajectories:
+	// unproven, unproven, proven. The replacement-file proof is excluded.
+	exportReq := httptest.NewRequest(http.MethodGet, "/v1/internal/trajectories/export.jsonl", nil)
+	exportReq.Header.Set("Authorization", "Bearer "+hardNegativeTestToken)
+	exportRec := httptest.NewRecorder()
+	handler.ServeHTTP(exportRec, exportReq)
+	if exportRec.Code != http.StatusOK {
+		t.Fatalf("trajectory export: %d %s", exportRec.Code, exportRec.Body.String())
+	}
+	lines := strings.Split(strings.TrimSpace(exportRec.Body.String()), "\n")
+	if len(lines) != 3 {
+		t.Fatalf("expected 3 trajectory lines, got %d: %s", len(lines), exportRec.Body.String())
+	}
+	wantLabels := []string{"unproven", "unproven", "proven"}
+	for i, line := range lines {
+		var record struct {
+			Label             string `json:"label"`
+			HeldOut           bool   `json:"held_out"`
+			VerificationProof struct {
+				CanaryMatched bool   `json:"canary_matched"`
+				SandboxMode   string `json:"sandbox_mode"`
+				EvidenceHash  string `json:"evidence_hash"`
+			} `json:"verification_proof"`
+		}
+		if err := json.Unmarshal([]byte(line), &record); err != nil {
+			t.Fatal(err)
+		}
+		if record.Label != wantLabels[i] || record.HeldOut || record.VerificationProof.SandboxMode != "e2b" || len(record.VerificationProof.EvidenceHash) != 64 {
+			t.Fatalf("trajectory %d mismatch: %s", i, line)
+		}
+		if wantLabels[i] == "proven" && !record.VerificationProof.CanaryMatched {
+			t.Fatalf("proven trajectory must carry canary_matched=true: %s", line)
+		}
+	}
+	if strings.Contains(exportRec.Body.String(), "wp/fixture-plugin") || strings.Contains(exportRec.Body.String(), "fixture.php") {
+		t.Fatalf("trajectory export must never contain raw repo or file paths: %s", exportRec.Body.String())
 	}
 }
 
