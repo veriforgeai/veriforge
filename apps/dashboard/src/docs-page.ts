@@ -341,12 +341,23 @@ export const DOCS_PRODUCT_TABS: readonly DocsProductTab[] = [
   },
 ] as const
 
+const DOCS_PAGE_PATHS = {
+  review: '/review',
+  verify: '/verify',
+  secure: '/secure',
+  missedFindings: '/missed-findings',
+  workspace: '/workspace',
+  pricing: '/pricing',
+  eval: '/eval',
+  healthz: '/healthz',
+} as const
+
 export const DOCS_OVERVIEW_CARDS: readonly DocsOverviewCard[] = [
   {
     title: 'Open PR Review',
     description:
       'Submit any public GitHub PR URL or unified diff for deterministic citation-verified code review. Explicit chunk & file coverage disclosed on every run — $0 Free tier with a free GitHub or email account, no credit card required.',
-    href: '/review',
+    href: DOCS_PAGE_PATHS.review,
     routeLabel: '/review',
     badge: 'Live',
     icon: 'review',
@@ -359,7 +370,7 @@ export const DOCS_OVERVIEW_CARDS: readonly DocsOverviewCard[] = [
     title: 'Citation Verification',
     description:
       'Paste raw diffs or source files at /verify. Every finding quote is checked verbatim against submitted lines (±5 line drift repair); ungrounded findings are dropped.',
-    href: '/verify',
+    href: DOCS_PAGE_PATHS.verify,
     routeLabel: '/verify',
     badge: 'Live',
     icon: 'verify',
@@ -368,7 +379,7 @@ export const DOCS_OVERVIEW_CARDS: readonly DocsOverviewCard[] = [
     title: 'Security Gateway & SCA',
     description:
       'Browser-local OSV.dev dependency scanning across npm, Go, Rust, and Python manifests plus 9 deterministic static runtime security rules at 0 server quota.',
-    href: '/secure',
+    href: DOCS_PAGE_PATHS.secure,
     routeLabel: '/secure',
     badge: 'Live',
     icon: 'shield',
@@ -387,7 +398,7 @@ export const DOCS_OVERVIEW_CARDS: readonly DocsOverviewCard[] = [
     title: 'Self-Learning Bug Bank',
     description:
       '9,288 curated seed patterns retrieved via 0G qwen3-embedding-8b (4096-dim) + zero-cost IDF-BM25 Hybrid RRF (fail-open to local 384-dim HashedNGramEmbedder), plus operator missed-finding adjudication & promotion.',
-    href: '/missed-findings',
+    href: DOCS_PAGE_PATHS.missedFindings,
     routeLabel: '/missed-findings',
     badge: 'Live',
     icon: 'database',
@@ -761,7 +772,7 @@ export const DOCS_ARCHITECTURE_ROWS: readonly Readonly<{
     service: 'ai-python',
     runtime: 'Python (:8090)',
     interface: 'Internal HTTP only',
-    role: 'Stateless model adapter (default muse-ember-1.1, 300s timeout) for review analysis (/v1/analyze) and coding turns (/v1/code).',
+    role: 'Stateless model adapter (configured reviewer, 300s timeout) for review analysis (/v1/analyze) and coding turns (/v1/code).',
   },
   {
     service: 'security-rust',
@@ -783,64 +794,77 @@ export const DOCS_ARCHITECTURE_ROWS: readonly Readonly<{
   },
 ] as const
 
+const DOCS_API_PATHS = {
+  healthz: '/healthz',
+  openReviews: '/v1/open/reviews',
+  openReviewJob: '/v1/open/reviews/{job_id}',
+  codingTurns: '/v1/open/coding/turns',
+  codingTurnJob: '/v1/open/coding/turns/{job_id}',
+  codingRun: '/v1/open/coding/run',
+  githubAppWebhook: '/v1/webhooks/github-app',
+  missedFindings: '/v1/missed-findings',
+  missedFindingAdjudicate: '/v1/missed-findings/{item_id}/adjudicate',
+  missedFindingExport: '/v1/missed-findings/{item_id}/export',
+} as const
+
 export const DOCS_API_ENDPOINTS: readonly DocsApiRow[] = [
   {
     method: 'GET',
-    path: '/healthz',
+    path: DOCS_API_PATHS.healthz,
     access: 'Public (nginx edge)',
     summary: 'Returns {"service":"dashboard","status":"ok"} to confirm edge reachability.',
   },
   {
     method: 'POST',
-    path: '/v1/open/reviews',
+    path: DOCS_API_PATHS.openReviews,
     access: 'Public · 30 req/hr/IP · 8 MiB max',
     summary: 'Submit {"pull_request_url"} or {"diff"} with optional mode (review | security | qa) and wait flag.',
   },
   {
     method: 'GET',
-    path: '/v1/open/reviews/{job_id}',
+    path: DOCS_API_PATHS.openReviewJob,
     access: 'Public · 0 quota consumed',
     summary: 'Poll open review status, verified findings, coverage metadata, rate_limit, warnings, and bug_bank metadata.',
   },
   {
     method: 'POST',
-    path: '/v1/open/coding/turns',
+    path: DOCS_API_PATHS.codingTurns,
     access: 'Public · shared 30/hr/IP · 2 MiB max',
     summary: 'Queue a stateless Coding Agent turn (message, files <= 50, history <= 20); returns 202 with code-<32hex> job ID.',
   },
   {
     method: 'GET',
-    path: '/v1/open/coding/turns/{job_id}',
+    path: DOCS_API_PATHS.codingTurnJob,
     access: 'Public · 0 quota consumed',
     summary: 'Poll Coding Agent turn reply, plan, discovered_files, proposed writes, and run proposal.',
   },
   {
     method: 'POST',
-    path: '/v1/open/coding/run',
+    path: DOCS_API_PATHS.codingRun,
     access: 'Public · shared 30/hr/IP',
     summary: 'Execute Python (.py) or Node (.js/.mjs) files in a fresh no-internet E2B sandbox (10s timeout, 64 KiB/stream).',
   },
   {
     method: 'POST',
-    path: '/v1/webhooks/github-app',
+    path: DOCS_API_PATHS.githubAppWebhook,
     access: 'GitHub HMAC-SHA256 · 1 MiB max',
     summary: 'Receives pull_request events for veriforge-code-review (20 reviews/hr/installation, 4 workers, queue 32).',
   },
   {
     method: 'GET',
-    path: '/v1/missed-findings',
+    path: DOCS_API_PATHS.missedFindings,
     access: 'Bearer + X-Veriforge-Tenant',
     summary: 'Operator comparison of recorded MergeVet findings vs external bot review comments for a job or PR.',
   },
   {
     method: 'POST',
-    path: '/v1/missed-findings/{item_id}/adjudicate',
+    path: DOCS_API_PATHS.missedFindingAdjudicate,
     access: 'Owner / Operator Bearer',
     summary: 'Record candidate, confirmed, or false_positive verdict bound to recording_revision.',
   },
   {
     method: 'POST',
-    path: '/v1/missed-findings/{item_id}/export',
+    path: DOCS_API_PATHS.missedFindingExport,
     access: 'Owner / Operator Bearer',
     summary: 'Promote an eligible confirmed miss into the eval dataset / production Bug Bank.',
   },
@@ -1573,8 +1597,8 @@ export function mountDocsPage(root: HTMLElement, options: MountDocsOptions = {})
       external?: boolean
     }> = [
       { label: 'Quickstart', href: '/docs#getting-started', icon: 'rocket', sectionId: 'getting-started' },
-      { label: 'Try Live PR Review', route: '/review', href: '/review', icon: 'review' },
-      { label: 'Eval Benchmarks', route: '/eval', href: '/eval', icon: 'eval' },
+      { label: 'Try Live PR Review', route: '/review', href: DOCS_PAGE_PATHS.review, icon: 'review' },
+      { label: 'Eval Benchmarks', route: '/eval', href: DOCS_PAGE_PATHS.eval, icon: 'eval' },
       { label: 'GitHub Repo', route: '↗', href: GITHUB_REPO_URL, icon: 'github', external: true },
     ]
     for (const item of pinnedItems) {
@@ -1684,9 +1708,9 @@ export function mountDocsPage(root: HTMLElement, options: MountDocsOptions = {})
 
     const sideLinks = el('div', undefined, 'vf-docs-side-links')
     const quickLinks: ReadonlyArray<{ label: string; route: string; href: string; external?: boolean; direct?: boolean }> = [
-      { label: 'Workspace', route: '/workspace', href: '/workspace' },
-      { label: 'Pricing', route: '/pricing', href: '/pricing' },
-      { label: 'Health', route: '/healthz', href: '/healthz', direct: true },
+      { label: 'Workspace', route: '/workspace', href: DOCS_PAGE_PATHS.workspace },
+      { label: 'Pricing', route: '/pricing', href: DOCS_PAGE_PATHS.pricing },
+      { label: 'Health', route: '/healthz', href: DOCS_PAGE_PATHS.healthz, direct: true },
       { label: 'GitHub App', route: '↗', href: GITHUB_APP_INSTALL_URL, external: true },
     ]
     for (const ql of quickLinks) {
@@ -2456,7 +2480,7 @@ export function mountDocsPage(root: HTMLElement, options: MountDocsOptions = {})
   const cfgBody = el('tbody')
   const envRows: ReadonlyArray<[string, string, string]> = [
     ['VERIFORGE_AI_MODEL_API_KEY', '(empty — opt-in)', 'API key for OpenAI-compatible model endpoint; required for active model analysis.'],
-    ['VERIFORGE_AI_MODEL', 'muse-ember-1.1', 'Model identifier used by services/ai-python (300s default timeout).'],
+    ['VERIFORGE_AI_MODEL', 'configured reviewer', 'Model identifier used by services/ai-python (300s default timeout).'],
     ['VERIFORGE_OPEN_RATE_LIMIT_PER_IP', '30 / hour', 'Per-IP sliding window shared across /v1/open/reviews, coding/turns, and coding/run.'],
     ['VERIFORGE_RATE_LIMIT_ALLOWLIST', 'localhost (staging IP)', 'Comma-separated IPs/CIDRs exempt from per-IP rate limiting.'],
     ['VERIFORGE_GITHUB_APP_MAX_REVIEWS_PER_HOUR', '20 / hour', 'Per-installation hourly cap for GitHub App PR webhook reviews.'],

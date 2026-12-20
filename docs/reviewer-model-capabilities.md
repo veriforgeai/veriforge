@@ -1,7 +1,7 @@
-# Ember 1.1 capabilities in Veriforge
+# Reviewer model capabilities in Veriforge
 
-Probed live against `https://api.meta.ai/v1` with model `muse-ember-1.1`
-on 2026-12-20, then implemented where measurable. Anything the provider
+Probed live against the configured model provider with the production
+reviewer model on 2026-12-20, then implemented where measurable. Anything the provider
 rejects degrades gracefully: optional request fields are stripped and
 retried once on HTTP 400, and no measurement is claimed for a capability
 that did not answer.
@@ -48,7 +48,7 @@ that did not answer.
 
 ## Queued
 
-- **Multimodal / PDF input**: Ember accepts image, audio, video, and PDF
+- **Multimodal / PDF input**: The reviewer model accepts image, audio, video, and PDF
   input, but Veriforge audit inputs are repository text today; there is
   no clean fit in the audit docs path yet. Queued until an audit input
   surface carries non-text artifacts (for example screenshots or spec

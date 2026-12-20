@@ -2,7 +2,7 @@
 
 ## Objective
 
-Measure three flag-gated retrieval layers incrementally on the **same held-out benchmark** with **identical reviewer prompts** (`muse-ember-1.1`, temperature `0`, deterministic citation verification) and enable in production **only** the layers that beat the previous configuration:
+Measure three flag-gated retrieval layers incrementally on the **same held-out benchmark** with **identical reviewer prompts** (`configured reviewer`, temperature `0`, deterministic citation verification) and enable in production **only** the layers that beat the previous configuration:
 
 - **Config A (Baseline):** Local 384-dim hashed n-gram embedder (`source=local`)
 - **Config B (`+ 0G Embedding`):** 0G router `qwen3-embedding-8b` (4096-dim, 32K ctx, `$0.01/1M` LIST)
