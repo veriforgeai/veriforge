@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"log"
 	"path"
 	"regexp"
 	"sort"
@@ -55,6 +56,7 @@ var (
 	shaPinRe          = regexp.MustCompile(`^[0-9a-f]{40}$`)
 	permissionsLineRe = regexp.MustCompile(`^(\s*)permissions:\s*(.*)$`)
 	permissionEntryRe = regexp.MustCompile(`^\s*([a-z-]+):\s*(write|read|none)\s*(?:#.*)?$`)
+	stepStartRe       = regexp.MustCompile(`^\s*-\s+(?:name|uses|run|id):`)
 	headCheckoutRefRe = regexp.MustCompile(`(?i)ref:\s*["']?\$\{\{\s*github\.(?:event\.pull_request\.head\.(?:sha|ref)|head_ref)`)
 )
 
@@ -86,10 +88,32 @@ func isWorkflowFile(p string) bool {
 // match the exact line before its own redaction step. OSV lookup failures
 // fail open with a warning, never a fabricated finding.
 func supplyChainFindings(ctx context.Context, files []ReviewContentItem, querier osvQuerier, redactEvidence bool) ([]deterministicAuditFinding, []string) {
-	var findings []deterministicAuditFinding
-	var warnings []string
-	add := func(f deterministicAuditFinding) {
-		if len(findings) >= maxSupplyChainFindings {
+	findings := supplyChainLocalFindings(files, redactEvidence)
+	osvFindings, warnings := supplyChainOSVFindings(ctx, files, querier, redactEvidence)
+	findings = append(findings, osvFindings...)
+	sortSupplyChainFindings(findings)
+	if len(findings) > maxSupplyChainFindings {
+		findings = findings[:maxSupplyChainFindings]
+	}
+	return findings, warnings
+}
+
+func sortSupplyChainFindings(findings []deterministicAuditFinding) {
+	sort.Slice(findings, func(i, j int) bool {
+		if findings[i].File != findings[j].File {
+			return findings[i].File < findings[j].File
+		}
+		if findings[i].Line != findings[j].Line {
+			return findings[i].Line < findings[j].Line
+		}
+		return findings[i].Title < findings[j].Title
+	})
+}
+
+func supplyChainCollector(redactEvidence bool) (*[]deterministicAuditFinding, func(deterministicAuditFinding)) {
+	findings := &[]deterministicAuditFinding{}
+	return findings, func(f deterministicAuditFinding) {
+		if len(*findings) >= maxSupplyChainFindings {
 			return
 		}
 		f.Category = "security"
@@ -101,19 +125,35 @@ func supplyChainFindings(ctx context.Context, files []ReviewContentItem, querier
 			f.Evidence = sanitizeSurfaceSnippet(f.Evidence)
 			f.Title = redactSecretsInText(f.Title)
 		}
-		findings = append(findings, f)
+		*findings = append(*findings, f)
 	}
+}
 
+// supplyChainLocalFindings runs the network-free checkers (config secrets,
+// workflow permissions/checkout/pinning). Safe to run synchronously before
+// an audit job is queued.
+func supplyChainLocalFindings(files []ReviewContentItem, redactEvidence bool) []deterministicAuditFinding {
+	findings, add := supplyChainCollector(redactEvidence)
 	for _, file := range files {
 		lines := strings.Split(strings.ReplaceAll(file.Content, "\r\n", "\n"), "\n")
 		if isConfigFile(file.Path) {
 			checkConfigSecrets(file.Path, lines, add)
 		}
 		if isWorkflowFile(file.Path) {
-			checkWorkflow(file.Path, file.Content, lines, add)
+			checkWorkflow(file.Path, lines, add)
 		}
 	}
+	sortSupplyChainFindings(*findings)
+	return *findings
+}
 
+// supplyChainOSVFindings checks exact-pinned manifest dependencies against
+// OSV. Only package name and version leave the platform. Audit callers run
+// this after durable queueing so non-waiting submissions return 202 without
+// waiting on the network.
+func supplyChainOSVFindings(ctx context.Context, files []ReviewContentItem, querier osvQuerier, redactEvidence bool) ([]deterministicAuditFinding, []string) {
+	findings, add := supplyChainCollector(redactEvidence)
+	var warnings []string
 	deps := parseManifestDependencies(files)
 	if len(deps) > 0 && querier != nil {
 		if len(deps) > maxSupplyChainOSVQueries {
@@ -145,16 +185,8 @@ func supplyChainFindings(ctx context.Context, files []ReviewContentItem, querier
 		}
 	}
 
-	sort.Slice(findings, func(i, j int) bool {
-		if findings[i].File != findings[j].File {
-			return findings[i].File < findings[j].File
-		}
-		if findings[i].Line != findings[j].Line {
-			return findings[i].Line < findings[j].Line
-		}
-		return findings[i].Title < findings[j].Title
-	})
-	return findings, warnings
+	sortSupplyChainFindings(*findings)
+	return *findings, warnings
 }
 
 func checkConfigSecrets(file string, lines []string, add func(deterministicAuditFinding)) {
@@ -197,7 +229,7 @@ func checkConfigSecrets(file string, lines []string, add func(deterministicAudit
 	}
 }
 
-func checkWorkflow(file, content string, lines []string, add func(deterministicAuditFinding)) {
+func checkWorkflow(file string, lines []string, add func(deterministicAuditFinding)) {
 	hasPRTarget := false
 	for _, line := range lines {
 		trimmed := strings.TrimSpace(line)
@@ -206,14 +238,22 @@ func checkWorkflow(file, content string, lines []string, add func(deterministicA
 			break
 		}
 	}
-	_ = content
 	permIndent := -1
+	// inCheckoutStep tracks whether the current step is an
+	// actions/checkout step, so a head ref in an env: mapping (which
+	// checks out nothing) is not reported as a head checkout.
+	inCheckoutStep := false
 	for i, line := range lines {
 		trimmed := strings.TrimSpace(line)
 		if trimmed == "" || strings.HasPrefix(trimmed, "#") {
 			continue
 		}
 		indent := len(line) - len(strings.TrimLeft(line, " "))
+		if stepStartRe.MatchString(line) {
+			inCheckoutStep = strings.Contains(line, "actions/checkout")
+		} else if m := workflowUsesRe.FindStringSubmatch(line); m != nil && strings.HasPrefix(m[1], "actions/checkout") {
+			inCheckoutStep = true
+		}
 
 		// permissions: write-all / inline map / block entries.
 		if m := permissionsLineRe.FindStringSubmatch(line); m != nil {
@@ -260,7 +300,7 @@ func checkWorkflow(file, content string, lines []string, add func(deterministicA
 
 		// pull_request_target + checkout of the PR head runs untrusted
 		// code with a privileged token.
-		if hasPRTarget && headCheckoutRefRe.MatchString(line) {
+		if hasPRTarget && inCheckoutStep && headCheckoutRefRe.MatchString(line) {
 			add(deterministicAuditFinding{
 				Severity: "high", File: file, Line: i + 1,
 				Title:    "pull_request_target workflow checks out the pull request head",
@@ -310,13 +350,18 @@ var (
 	requirementsRe      = regexp.MustCompile(`^([A-Za-z0-9._-]+)==([0-9][^\s;]+)`)
 	goRequireRe         = regexp.MustCompile(`^\s*(?:require\s+)?([a-z0-9./~-]+\.[a-z]{2,}[^\s]*)\s+(v\d+\.\d+\.\d+[^\s]*)`)
 	cargoDepRe          = regexp.MustCompile(`^\s*([A-Za-z0-9_-]+)\s*=\s*(?:"([^"]+)"|\{[^}]*version\s*=\s*"([^"]+)")`)
-	manifestLineFor     = func(lines []string, needle string) (int, string) {
+	manifestLineFor     = func(lines []string, name, version string) (int, string) {
 		for i, line := range lines {
-			if strings.Contains(line, needle) {
+			if strings.Contains(line, `"`+name+`"`) && strings.Contains(line, version) {
 				return i + 1, line
 			}
 		}
-		return 1, needle
+		for i, line := range lines {
+			if strings.Contains(line, `"`+name+`"`) {
+				return i + 1, line
+			}
+		}
+		return 1, name
 	}
 )
 
@@ -365,7 +410,7 @@ func parseManifestDependencies(files []ReviewContentItem) []manifestDependency {
 					if m == nil {
 						continue
 					}
-					line, evidence := manifestLineFor(lines, `"`+name+`"`)
+					line, evidence := manifestLineFor(lines, name, raw)
 					add(manifestDependency{ecosystem: ecosystem, name: name, version: m[1], file: file.Path, line: line, evidence: evidence})
 				}
 			}
@@ -376,7 +421,22 @@ func parseManifestDependencies(files []ReviewContentItem) []manifestDependency {
 				}
 			}
 		case "go.mod":
+			inRequireBlock := false
 			for i, line := range lines {
+				trimmed := strings.TrimSpace(line)
+				switch {
+				case trimmed == "require (":
+					inRequireBlock = true
+					continue
+				case trimmed == ")":
+					inRequireBlock = false
+					continue
+				case strings.HasPrefix(trimmed, "exclude") || strings.HasPrefix(trimmed, "replace") || strings.HasPrefix(trimmed, "retract"):
+					continue
+				}
+				if !inRequireBlock && !strings.HasPrefix(trimmed, "require ") {
+					continue
+				}
 				if m := goRequireRe.FindStringSubmatch(line); m != nil && strings.Contains(m[1], ".") {
 					add(manifestDependency{ecosystem: "Go", name: m[1], version: m[2], file: file.Path, line: i + 1, evidence: line})
 				}
@@ -397,7 +457,9 @@ func parseManifestDependencies(files []ReviewContentItem) []manifestDependency {
 					if raw == "" {
 						raw = m[3]
 					}
-					if vm := exactVersionRe.FindStringSubmatch(strings.TrimSpace(raw)); vm != nil {
+					// Cargo "1.2.3" is a compatible range; only "=1.2.3"
+					// is an exact pin that can be proven vulnerable.
+					if vm := exactVersionRe.FindStringSubmatch(strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(raw), "="))); strings.HasPrefix(strings.TrimSpace(raw), "=") && vm != nil {
 						add(manifestDependency{ecosystem: "crates.io", name: m[1], version: vm[1], file: file.Path, line: i + 1, evidence: line})
 					}
 				}
@@ -422,7 +484,12 @@ func applyDeterministicSupplyChainFindings(ctx context.Context, findings []Revie
 		return findings, citations, nil
 	}
 	files := append(append([]ReviewContentItem{}, contents...), contextFiles...)
-	det, _ := supplyChainFindings(ctx, files, defaultSupplyChainOSVQuerier(), false)
+	det, warnings := supplyChainFindings(ctx, files, defaultSupplyChainOSVQuerier(), false)
+	for _, warning := range warnings {
+		// Review results have no warnings channel; keep incomplete
+		// checks visible in the platform log instead of silent.
+		log.Printf("veriforge platform: %s", sanitizeForLog(warning))
+	}
 	if len(det) == 0 {
 		return findings, citations, nil
 	}

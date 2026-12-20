@@ -657,17 +657,17 @@ func (s *auditService) submitHandler() http.HandlerFunc {
 		detFindings = append(detFindings, structureDet...)
 
 		// Stage 1c: deterministic config/supply-chain findings (leaked
-		// secret shapes in config, vulnerable pinned dependencies via
-		// OSV, excessive CI workflow permissions, pull_request_target
-		// head checkout, unpinned actions). Evidence is pre-redacted
-		// because audit records persist deterministic findings.
-		supplyDet, supplyWarnings := supplyChainFindings(r.Context(), req.Files, defaultSupplyChainOSVQuerier(), true)
-		detFindings = append(detFindings, supplyDet...)
+		// secret shapes in config, excessive CI workflow permissions,
+		// pull_request_target head checkout, unpinned actions). Local
+		// checks only here; the OSV dependency stage runs after durable
+		// queueing below so non-waiting submissions return 202 without
+		// waiting on the network. Evidence is pre-redacted because
+		// audit records persist deterministic findings.
+		detFindings = append(detFindings, supplyChainLocalFindings(req.Files, true)...)
 
 		// Stage 2: enforce bundle caps with PR #230 explicit truncation tracking.
 		admittedContents, trunc, warnings := prepareAuditBundleContents(req.Files, surface)
 		warnings = append(warnings, structureWarnings...)
-		warnings = append(warnings, supplyWarnings...)
 		if len(admittedContents) == 0 {
 			writeError(w, http.StatusBadRequest, "invalid_audit_request", "bundle contains no reviewable files within size limits")
 			return
@@ -731,6 +731,31 @@ func (s *auditService) submitHandler() http.HandlerFunc {
 			CreatedAt:             now,
 		}
 		s.saveRecord(rec)
+
+		// OSV dependency checks run only after the job is durably
+		// queued, mirroring external link checks: waiting callers run
+		// them inline, non-waiting (public ingress) callers get their
+		// 202 immediately and findings append to the stored record.
+		{
+			runOSV := func() {
+				osvCtx, cancelOSV := context.WithTimeout(context.Background(), supplyChainOSVTimeout)
+				defer cancelOSV()
+				findings, osvWarnings := supplyChainOSVFindings(osvCtx, req.Files, defaultSupplyChainOSVQuerier(), true)
+				s.appendExternalLinkResults(rec, findings, osvWarnings)
+			}
+			wait := true
+			if req.Wait != nil {
+				wait = *req.Wait
+			}
+			if strings.TrimSpace(r.Header.Get(publicIngressHeader)) == "1" {
+				wait = false
+			}
+			if wait {
+				runOSV()
+			} else {
+				go runOSV()
+			}
+		}
 
 		// External link checks run only after the job is durably
 		// queued: waiting callers run them inline while the model

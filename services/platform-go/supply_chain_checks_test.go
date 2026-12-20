@@ -183,3 +183,23 @@ func TestSupplyChainReviewPathRedactsAfterCitation(t *testing.T) {
 		t.Fatalf("audit job must be skipped, got %+v err %v", merged, err)
 	}
 }
+
+func TestSupplyChainWorkflowEnvHeadRefTrap(t *testing.T) {
+	workflow := "on:\n  pull_request_target:\njobs:\n  x:\n    env:\n      ref: ${{ github.head_ref }}\n    steps:\n      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567\n"
+	findings, _ := supplyChainFindings(context.Background(),
+		[]ReviewContentItem{{Path: ".github/workflows/ci.yml", Content: workflow}}, nil, true)
+	if len(findings) != 0 {
+		t.Fatalf("env head ref without head checkout must be clean, got %v", titlesOf(findings))
+	}
+}
+
+func TestSupplyChainManifestDirectiveTraps(t *testing.T) {
+	files := []ReviewContentItem{
+		{Path: "go.mod", Content: "module example.com/app\n\nrequire github.com/example/kept v1.0.0\n\nexclude github.com/example/excluded v1.2.3\n\nreplace github.com/example/replaced => github.com/example/fork v1.2.3\n"},
+		{Path: "Cargo.toml", Content: "[dependencies]\nranged = \"1.2.3\"\nexact = \"=1.2.3\"\n"},
+	}
+	deps := parseManifestDependencies(files)
+	if len(deps) != 2 {
+		t.Fatalf("expected kept Go dep + exact Cargo dep only, got %+v", deps)
+	}
+}
