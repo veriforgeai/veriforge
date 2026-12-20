@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-double-decode-corrupts-escaped-keys",
+  "bank": "production",
+  "language": "Go",
+  "class": "double-decode-corrupts-escaped-keys",
+  "category": "api-contract",
+  "trigger": "Data already decoded by a parser is decoded again, corrupting escaped sequences",
+  "guard_missing": "No check whether the upstream parser already unescaped the input",
+  "root_cause": "Keys already unescaped by the parser are unescaped again, corrupting literal backslash sequences in tag keys",
+  "example": "JSON object keys are unescaped twice, turning literal backslash-n into a newline",
+  "fix_example": "Clone the already-decoded key instead of unescaping it again; only decode raw string values",
+  "trap": "When the input is known to be raw encoded data, decoding once is correct",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "bgpfix/bgpfix",
+    "pr_number": 42,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/bgpfix/bgpfix/pull/42#discussion_r4798398161 at meta/tags.go:170.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-iterator-err-misses-scan-errors",
+  "bank": "production",
+  "language": "Go",
+  "class": "iterator-err-misses-scan-errors",
+  "category": "error-handling",
+  "trigger": "Loop calls Scan per row then checks only Err after loop",
+  "guard_missing": "Per-row Scan error check missing before Err call",
+  "root_cause": "Rows.Err reports only iteration errors, not Scan conversion failures, so per-row scan errors surface nowhere when return values are ignored.",
+  "example": "Code ignores Scan return values and relies solely on post-loop Err check",
+  "fix_example": "Check the error returned by each Scan call inside the loop and handle it before relying on the post-loop Err check.",
+  "trap": "Scan errors are explicitly handled inside the loop body",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "go.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (go.dev); verbatim page text not stored. Source: https://go.dev/issue/25787.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

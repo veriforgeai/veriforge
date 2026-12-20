@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-authority-parse-strips-port-before-match",
+  "bank": "production",
+  "language": "Rust",
+  "class": "authority-parse-strips-port-before-match",
+  "category": "api-contract",
+  "trigger": "Parsing strips the port before host matching, losing port-specific route matches",
+  "guard_missing": "Matching against both the full host:port value and the stripped host",
+  "root_cause": "Port stripping before matching means port-specific configured hosts never match",
+  "example": "Virtual host domain.com:8443 never matches because request Host header port is stripped",
+  "fix_example": "Match both the full host:port value and the stripped host, preferring the higher-scoring match",
+  "trap": "When no configured routes include a port and host-only matching is sufficient",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kmesh-net/orion",
+    "pr_number": 165,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/kmesh-net/orion/pull/165#discussion_r2858971276 at orion-configuration/src/config/network_filters/http_connection_manager.rs:228.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust",
+      "http-header-trust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-rate-limiter-wait-after-call-bypass",
+  "bank": "production",
+  "language": "Go",
+  "class": "rate-limiter-wait-after-call-bypass",
+  "category": "concurrency",
+  "trigger": "Concurrent workers each call API before rate limiter wait which only runs after responses",
+  "guard_missing": "Rate limiter wait before first API call in each concurrent worker",
+  "root_cause": "Wait runs only after responses, so workers send all first requests simultaneously before any throttling",
+  "example": "Parallel region list calls invoke API before rate limit wait sending all first requests simultaneously",
+  "fix_example": "Wait on the rate limiter before the first API call in each worker, and before each subsequent page",
+  "trap": "Sequential calls where limiter wait after each response still throttles throughput",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "turbot/steampipe-plugin-gcp",
+    "pr_number": 854,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by cbruno10 (Apache-2.0); verbatim comment not stored. Source: https://github.com/turbot/steampipe-plugin-gcp/pull/854#discussion_r4951887024 at gcp/table_gcp_compute_network_endpoint_group.go:295.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

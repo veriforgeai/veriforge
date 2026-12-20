@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-prompt-injection-via-undelimited-untrusted-input",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "prompt-injection-via-undelimited-untrusted-input",
+  "category": "security",
+  "trigger": "Untrusted content interpolated into LLM prompt without delimiters or framing",
+  "guard_missing": "Wrap untrusted content in delimiters with ignore-instructions guidance",
+  "root_cause": "PR title and body interpolated without delimiters, letting embedded instructions hijack classification",
+  "example": "PR classifier passes raw titles and bodies into an LLM prompt without delimiters",
+  "fix_example": "Wrap untrusted content in delimiters with ignore-instructions framing; gate trust on reported confidence",
+  "trap": "Untrusted content delimited with explicit instructions to treat it as data",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Coder-s-OG-s/MergeShip",
+    "pr_number": 698,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Ayush-Patel-56 (MIT); verbatim comment not stored. Source: https://github.com/Coder-s-OG-s/MergeShip/pull/698#discussion_r3566819531 at src/lib/maintainer/pr-classify.ts:34.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

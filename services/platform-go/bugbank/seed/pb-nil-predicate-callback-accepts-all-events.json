@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-nil-predicate-callback-accepts-all-events",
+  "bank": "production",
+  "language": "Go",
+  "class": "nil-predicate-callback-accepts-all-events",
+  "category": "api-contract",
+  "trigger": "predicate.Funcs with only DeleteFunc set returns true for create, update, and generic events",
+  "guard_missing": "No explicit false return for non-delete event callbacks",
+  "root_cause": "Non-delete callbacks are left nil, and the framework treats nil callbacks as accept, so every event type passes.",
+  "example": "PredicateResourceIsDeleted sets only DeleteFunc; nil CreateFunc causes all creates to enqueue reconciliations",
+  "fix_example": "Return false explicitly from the create, update, and generic callbacks so only delete events are accepted.",
+  "trap": "When accepting all event types is the intended predicate behavior.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cloudoperators/greenhouse",
+    "pr_number": 2310,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/cloudoperators/greenhouse/pull/2310#discussion_r4593042597 at pkg/predicates/predicates.go:231.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

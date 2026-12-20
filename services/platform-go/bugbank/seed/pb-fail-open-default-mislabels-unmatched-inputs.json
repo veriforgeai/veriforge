@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-fail-open-default-mislabels-unmatched-inputs",
+  "bank": "production",
+  "language": "Go",
+  "class": "fail-open-default-mislabels-unmatched-inputs",
+  "category": "api-contract",
+  "trigger": "Unmatched inputs fall through to a permissive default branch and receive a known label",
+  "guard_missing": "Default branch positively identifies known case and fails safe otherwise",
+  "root_cause": "Unmatched install paths miss every pattern and fall through to a permissive default assigning a known wrong label.",
+  "example": "Suffixed fork install directory misses every pattern, session labeled as stock editor",
+  "fix_example": "Make the default branch positively identify the known case and return an empty or unknown label otherwise, failing safe.",
+  "trap": "When unmatched inputs should indeed receive the default label",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "jfrog/jfrog-cli-core",
+    "pr_number": 1613,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sankerr (Apache-2.0); verbatim comment not stored. Source: https://github.com/jfrog/jfrog-cli-core/pull/1613#discussion_r3862380199 at common/commands/execution_context.go:423.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

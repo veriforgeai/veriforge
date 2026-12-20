@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-context-flag-bypasses-mandatory-validation",
+  "bank": "production",
+  "language": "Python",
+  "class": "context-flag-bypasses-mandatory-validation",
+  "category": "security",
+  "trigger": "A public context key lets any caller skip a mandatory validation workflow",
+  "guard_missing": "No restriction limits the bypass key to internal callers after validation",
+  "root_cause": "A public context key lets any caller skip the mandatory archive-reason validation",
+  "example": "A model method honors a context key that skips a required confirmation step for any caller",
+  "fix_example": "Keep the bypass in a private helper, set only after the wizard has validated and stored the reason",
+  "trap": "Internal helpers set the flag only after validation has completed",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "nuobit/odoo-addons",
+    "pr_number": 923,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by eantones (AGPL-3.0); verbatim comment not stored. Source: https://github.com/nuobit/odoo-addons/pull/923#discussion_r3356584048 at document_page_archive_reason/models/document_page.py:41.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

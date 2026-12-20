@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unsupported-parameter-sent-to-incompatible-model",
+  "bank": "production",
+  "language": "Python",
+  "class": "unsupported-parameter-sent-to-incompatible-model",
+  "category": "api-contract",
+  "trigger": "Request parameter added conditionally without checking target model compatibility",
+  "guard_missing": "No check that the target model supports the included parameter",
+  "root_cause": "Request parameter added without checking target model support, so incompatible models reject every call.",
+  "example": "Conditionally adding a request field for all targets without checking per-target support, causing rejections on unsupported targets",
+  "fix_example": "Gate the parameter on target model capability; include it only for supporting models.",
+  "trap": "When the parameter is universally supported across all target models",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "genkit-ai/genkit-python",
+    "pr_number": 296,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by hilariie (Apache-2.0); verbatim comment not stored. Source: https://github.com/genkit-ai/genkit-python/pull/296#discussion_r4914081711 at packages/genkit-openai/src/genkit_openai/_models/_responses.py:321.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

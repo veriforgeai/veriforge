@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-asyncio-task-garbage-collected-without-reference",
+  "bank": "production",
+  "language": "Python",
+  "class": "asyncio-task-garbage-collected-without-reference",
+  "category": "resource-lifecycle",
+  "trigger": "Task created via asyncio.create_task without keeping the returned reference in caller scope",
+  "guard_missing": "No strong reference retained to keep the running task alive until completion",
+  "root_cause": "Event loop holds only weak task references, so unreferenced tasks can be collected mid-run.",
+  "example": "Fire-and-forget create_task schedules a coroutine, the garbage collector reclaims the task mid-run, and its work silently stops",
+  "fix_example": "Keep a strong reference until completion, or use a TaskGroup that owns and awaits tasks.",
+  "trap": "Tasks held in a strong reference or TaskGroup stay alive.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "phenomic.io",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (phenomic.io); verbatim page text not stored. Source: https://phenomic.io/using-asyncio-taskgroup-in-python.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

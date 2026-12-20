@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stale-visibility-gate-blocks-hide-cancel",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "stale-visibility-gate-blocks-hide-cancel",
+  "category": "ui-state",
+  "trigger": "Re-entry during delayed-hide window finds handlers gated on stale visibility flag",
+  "guard_missing": "Handlers not gated on intended visibility; pending hide not canceled",
+  "root_cause": "Enter handlers check stale visibility flag; re-entry fails to cancel pending hide",
+  "example": "Re-entry during hide delay skips on visible flag; pending hide fires",
+  "fix_example": "Gate enter handlers on intended visibility; cancel pending hide timer before state check",
+  "trap": "Handlers already track intended visibility; re-entry cancels pending hide",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "EightfoldAI/octuple",
+    "pr_number": 1169,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by agupta-eightfold (MIT); verbatim comment not stored. Source: https://github.com/EightfoldAI/octuple/pull/1169#discussion_r4069188671 at src/components/Tooltip/Tooltip.tsx:689.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

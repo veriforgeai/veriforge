@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-error-match-relies-on-nonexistent-message",
+  "bank": "production",
+  "language": "Go",
+  "class": "error-match-relies-on-nonexistent-message",
+  "category": "error-handling",
+  "trigger": "Error handling matches a message string the external tool never produces",
+  "guard_missing": "No verification that the matched error text actually exists in tool output",
+  "root_cause": "Error handling matches a string the tool never emits, so unattested assets fall through to hard failure.",
+  "example": "Code checks for a string absent from all gh versions, so unattested assets always fail",
+  "fix_example": "Match the documented exit code or HTTP 404 status instead of an output string the tool never emits.",
+  "trap": "When the message is documented and stable across versions, matching it is valid",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "blinklabs-io/cardano-up",
+    "pr_number": 598,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by arepala-uml (Apache-2.0); verbatim comment not stored. Source: https://github.com/blinklabs-io/cardano-up/pull/598#discussion_r4211460760 at pkgmgr/attestation.go:56.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

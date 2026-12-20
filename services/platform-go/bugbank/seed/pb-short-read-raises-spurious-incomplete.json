@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-short-read-raises-spurious-incomplete",
+  "bank": "production",
+  "language": "Python",
+  "class": "short-read-raises-spurious-incomplete",
+  "category": "error-handling",
+  "trigger": "TLS stream readinto returns fewer bytes than the requested length",
+  "guard_missing": "Loop reading until buffer full or EOF before declaring failure",
+  "root_cause": "Single readinto assumes the stream fills the buffer, so short TLS reads raise spurious incomplete-read errors",
+  "example": "Chunked reader calls readinto once; raises incomplete-read on a partial TLS record",
+  "fix_example": "Loop until buffer full or EOF, tracking consumed chunk bytes, before declaring incomplete read",
+  "trap": "No bug when the stream contract guarantees full-buffer reads or EOF",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "bugs.python.org",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (bugs.python.org); verbatim page text not stored. Source: https://bugs.python.org/issue39371.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

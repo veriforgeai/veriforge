@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-absent-magic-falls-through-legacy-decode",
+  "bank": "production",
+  "language": "Rust",
+  "class": "absent-magic-falls-through-legacy-decode",
+  "category": "security",
+  "trigger": "Blob without magic header falls through to a legacy decoder skipping envelope validation",
+  "guard_missing": "Require magic and known envelope version before any legacy fallback decode",
+  "root_cause": "Missing magic header falls through to legacy decoder skipping envelope and payload version validation",
+  "example": "Import strips the header; permissive legacy decoder accepts a downgraded blob without version checks",
+  "fix_example": "Require magic and known envelope version before legacy fallback; use a strict decoder for imports",
+  "trap": "Local migration requires the versionless format, so the fallback is intended",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "massalabs/gossip",
+    "pr_number": 731,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by fleandrei (AGPL-3.0); verbatim comment not stored. Source: https://github.com/massalabs/gossip/pull/731#discussion_r3908142232 at wasm/sessions/src/session_manager.rs:263.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

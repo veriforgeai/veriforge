@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cache-key-misses-exec-identity-change",
+  "bank": "production",
+  "language": "Go",
+  "class": "cache-key-misses-exec-identity-change",
+  "category": "data-integrity",
+  "trigger": "Cache key built from pid and start time, preserved across execve",
+  "guard_missing": "Include key component changing across exec, or skip caching environment reads",
+  "root_cause": "execve preserves pid and start time while replacing environment; stale values persist",
+  "example": "Env cached by pid/start time; re-exec preserves both, hiding newly set LD_PRELOAD",
+  "fix_example": "Remove cache from environment reads, or include key component that changes across exec",
+  "trap": "Fine when cached value cannot change while the key stays constant",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kubescape/node-agent",
+    "pr_number": 1328,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by matthyx (Apache-2.0); verbatim comment not stored. Source: https://github.com/kubescape/node-agent/pull/1328#discussion_r4974301184 at pkg/rulemanager/cel/libraries/process/process.go:44.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

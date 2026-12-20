@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-shared-validator-conflates-different-field-types",
+  "bank": "production",
+  "language": "Python",
+  "class": "shared-validator-conflates-different-field-types",
+  "category": "api-contract",
+  "trigger": "One validator serves two differently-typed fields, so wrong-typed empty values pass as unset",
+  "guard_missing": "No per-field empty check matching each field's own type.",
+  "root_cause": "One shared validator treats empty string and empty list as unset for both fields, accepting wrong-typed empties silently.",
+  "example": "Shared validator maps empty string and empty list to None, letting a list pass for a string field.",
+  "fix_example": "Split the empty check per field so each field only maps its own type's empty value to None.",
+  "trap": "When both fields share one type, a combined empty check is correct.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "genkit-ai/genkit-python",
+    "pr_number": 295,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by genkit-bot (Apache-2.0); verbatim comment not stored. Source: https://github.com/genkit-ai/genkit-python/pull/295#discussion_r4878502890 at packages/genkit-openai/src/genkit_openai/_typing.py:380.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-misspelled-keyword-argument-raises-typeerror",
+  "bank": "production",
+  "language": "Python",
+  "class": "misspelled-keyword-argument-raises-typeerror",
+  "category": "error-handling",
+  "trigger": "Typoed keyword name raises TypeError at the call, replacing the intended error response",
+  "guard_missing": "No check that keyword argument names match the callee signature",
+  "root_cause": "Typoed keyword name makes the exception constructor raise TypeError instead of the intended error response",
+  "example": "Typoed detail keyword in constructor call; the raise throws TypeError and clients get 500 errors",
+  "fix_example": "Fix the keyword name to match the constructor signature; assert intended status code in a test",
+  "trap": "Not a bug when the callee takes arbitrary kwargs or names match the signature",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "carolcal/42-transcendence",
+    "pr_number": 78,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (unknown); verbatim comment not stored. Source: https://github.com/carolcal/42-transcendence/pull/78#discussion_r3562373630 at services/communities/app/handler/api.py:604. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (unknown); verbatim comment not stored. Source: https://github.com/carolcal/42-transcendence/pull/78#discussion_r3562182634 at services/communities/app/handler/api.py:495.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-failure-return-value-bypasses-exception-handling",
+  "bank": "production",
+  "language": "Python",
+  "class": "failure-return-value-bypasses-exception-handling",
+  "category": "error-handling",
+  "trigger": "Function returns failure count instead of raising; exception-only callers miss failure",
+  "guard_missing": "No exception raised when operation times out with pending items",
+  "root_cause": "Flush signals timeout via return value; exception-only callers acknowledge undurable records",
+  "example": "Flush returns undelivered count on timeout; caller catches only exceptions, acknowledges prematurely",
+  "fix_example": "Raise timeout error when undelivered records remain, or provide raising variant",
+  "trap": "Callers always check return value or function raises on failure",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Ronitsabhaya75/Kafka-FDB-Streamline",
+    "pr_number": 30,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by robbie55 (Apache-2.0); verbatim comment not stored. Source: https://github.com/Ronitsabhaya75/Kafka-FDB-Streamline/pull/30#discussion_r4393602404 at src/kafka/producer.py:392.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

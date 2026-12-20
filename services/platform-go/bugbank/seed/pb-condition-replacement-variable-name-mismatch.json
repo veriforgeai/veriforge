@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-condition-replacement-variable-name-mismatch",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "condition-replacement-variable-name-mismatch",
+  "category": "api-contract",
+  "trigger": "A condition checks for one variable name but the replacement targets a different name",
+  "guard_missing": "Ensure the condition and replacement reference the same variable",
+  "root_cause": "Condition tests for one variable name while the replacement regex targets another, leaving the placeholder unresolved",
+  "example": "Code checks for ${workspaceFolder} but replaces ${workspace} in the string",
+  "fix_example": "Make the condition and the replacement regex reference the same variable name so substitution actually occurs",
+  "trap": "Not a bug when the condition and replacement regex reference the same variable name",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Ranch-Hand-Robotics/rde-urdf",
+    "pr_number": 60,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (unknown); verbatim comment not stored. Source: https://github.com/Ranch-Hand-Robotics/rde-urdf/pull/60#discussion_r2569894272 at src/openscad.ts:66.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

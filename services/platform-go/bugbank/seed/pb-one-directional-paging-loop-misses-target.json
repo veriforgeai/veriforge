@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-one-directional-paging-loop-misses-target",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "one-directional-paging-loop-misses-target",
+  "category": "ui-state",
+  "trigger": "Lookup loop pages only older messages; a target newer than the window is never found",
+  "guard_missing": "Route to a window fetch when the target lies outside the loaded direction",
+  "root_cause": "The lookup loop only pages older messages, so a target newer than the loaded window is never found.",
+  "example": "Clicking a quoted message after a history jump pages backward until history is exhausted, never finding the target",
+  "fix_example": "When the target lies outside the loaded window, fetch a window around it instead of paging in one direction.",
+  "trap": "Not a bug when the loaded window always contains the newest message",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "lugvitc/whats4linux",
+    "pr_number": 134,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by celestix (AGPL-3.0); verbatim comment not stored. Source: https://github.com/lugvitc/whats4linux/pull/134#discussion_r4890648397 at frontend/src/screens/ChatDetail.tsx:464.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

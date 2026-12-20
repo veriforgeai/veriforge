@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-nullable-instead-of-optional-schema-field",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "nullable-instead-of-optional-schema-field",
+  "category": "api-contract",
+  "trigger": "Field marked nullable instead of optional; absent values fail validation",
+  "guard_missing": "Use nullish or optional modifier allowing absent and null values",
+  "root_cause": "Nullable means required-but-nullable, so responses omitting the field fail schema validation",
+  "example": "Zod schema uses nullable on an often-omitted field; validation rejects the response",
+  "fix_example": "Use a nullish or optional modifier so absent and explicit null values both pass",
+  "trap": "Field always present in responses; nullability handles explicit nulls",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "superfill-ai/superfill.ai",
+    "pr_number": 115,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (NOASSERTION); verbatim comment not stored. Source: https://github.com/superfill-ai/superfill.ai/pull/115#discussion_r2948372279 at src/lib/ai/schemas.ts:23.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

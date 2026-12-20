@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-one-based-index-zero-based-backoff",
+  "bank": "production",
+  "language": "Go",
+  "class": "one-based-index-zero-based-backoff",
+  "category": "api-contract",
+  "trigger": "One-based delivery count passed to zero-based backoff yields zero delay on first retry",
+  "guard_missing": "Conversion of one-based delivery count to zero-based attempt number before backoff",
+  "root_cause": "One-based count passed to zero-based backoff yields zero delay for the first retry",
+  "example": "JetStream NumDelivered starts at 1; linear backoff multiplies delay by attempt 0, giving no wait",
+  "fix_example": "Convert one-based delivery count to zero-based attempt number before computing backoff delay",
+  "trap": "Backoff function explicitly handles one-based input, with first attempt as attempt 1",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "knative-extensions/eventing-natss",
+    "pr_number": 802,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by dsimansk (Apache-2.0); verbatim comment not stored. Source: https://github.com/knative-extensions/eventing-natss/pull/802#discussion_r4261338977 at pkg/channel/jetstream/utils/consumerconfig.go:120.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

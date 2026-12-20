@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-hardcoded-unicode-table-diverges-from-reference",
+  "bank": "production",
+  "language": "Rust",
+  "class": "hardcoded-unicode-table-diverges-from-reference",
+  "category": "api-contract",
+  "trigger": "Hardcoded classification keeps a reclassified codepoint in old category",
+  "guard_missing": "No use of reference implementation's own Unicode classification",
+  "root_cause": "Table keeps codepoint non-printable after reference reclassified it, so escaped output diverges",
+  "example": "Mongolian Vowel Separator escaped while reference passes it unescaped",
+  "fix_example": "Regenerate classification table from reference Unicode data instead of hardcoding",
+  "trap": "Both implementations use same Unicode version with identical categories",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ioc-project/cognition-protocols",
+    "pr_number": 149,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Tehsmash (Apache-2.0); verbatim comment not stored. Source: https://github.com/ioc-project/cognition-protocols/pull/149#discussion_r4828245102 at packages/ioc-accord-rs/src/py.rs:114.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

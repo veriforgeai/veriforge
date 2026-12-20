@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-error-message-used-as-item-identifier",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "error-message-used-as-item-identifier",
+  "category": "error-handling",
+  "trigger": "A catch block records the error message text as the identity of the failed item",
+  "guard_missing": "No structured item identifier is captured alongside the caught error",
+  "root_cause": "The catch block records the error message as the item identifier, but some errors name no file",
+  "example": "A batch loader reports failures by error message, losing which record failed when the message omits the key",
+  "fix_example": "Capture the item's structured identifier alongside the error instead of relying on the message text",
+  "trap": "When every possible error message reliably contains the item's identifier",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "onset/lameta",
+    "pr_number": 150,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by hatton (MIT); verbatim comment not stored. Source: https://github.com/onset/lameta/pull/150#discussion_r4415845486 at src/model/Project/Project.ts:646.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

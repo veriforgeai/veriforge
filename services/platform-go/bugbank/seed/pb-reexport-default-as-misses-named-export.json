@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-reexport-default-as-misses-named-export",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "reexport-default-as-misses-named-export",
+  "category": "api-contract",
+  "trigger": "Reexport uses default-as syntax for a module providing only a named type export",
+  "guard_missing": "Check that the source module actually provides a default export for the type",
+  "root_cause": "Reexport references a default export the source module does not provide, breaking importer compilation",
+  "example": "Index file reexports an interface as default, but the source module only exports it by name",
+  "fix_example": "Reexport the named type directly with export type { Name } from the module, dropping the default-as form",
+  "trap": "When the source module genuinely provides a default export, the reexport compiles and works",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "vedovelli/ai-dev-team-simulation",
+    "pr_number": 378,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by vedovelli-ai-team-sr (unknown); verbatim comment not stored. Source: https://github.com/vedovelli/ai-dev-team-simulation/pull/378#discussion_r2953150943 at src/components/NotificationGroup/index.ts:2.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

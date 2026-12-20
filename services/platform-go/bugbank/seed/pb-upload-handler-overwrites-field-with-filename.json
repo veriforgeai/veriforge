@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-upload-handler-overwrites-field-with-filename",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "upload-handler-overwrites-field-with-filename",
+  "category": "ui-state",
+  "trigger": "Upload completes on selection; the change handler then writes the file name into the field",
+  "guard_missing": "Skip the field update when the upload already set the field's binary value",
+  "root_cause": "Change handler writes the file name string into the field after upload already set its binary value.",
+  "example": "An upload widget passes the file name to a form field, so save submits a string to a binary field",
+  "fix_example": "Skip the field value update when the upload flow already set the field's binary content.",
+  "trap": "Not a bug when the field stores only a file name with no binary content",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "SenseNet/sn-client",
+    "pr_number": 1396,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by VargaJoe (GPL-2.0); verbatim comment not stored. Source: https://github.com/SenseNet/sn-client/pull/1396#discussion_r892486163 at packages/sn-controls-react/src/fieldcontrols/file-upload.tsx:118.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-orphaned-metric-registration-reports-zero-forever",
+  "bank": "production",
+  "language": "Go",
+  "class": "orphaned-metric-registration-reports-zero-forever",
+  "category": "resource-lifecycle",
+  "trigger": "Metric registered after populating code deleted exports zero forever",
+  "guard_missing": "No cleanup removing registrations whose update sites were deleted",
+  "root_cause": "Registrations outlive deleted update sites; gauges export zero, showing false inactivity",
+  "example": "Removed subsystem's gauges stay registered but never set; dashboards show no activity",
+  "fix_example": "Remove registrations whose update sites were deleted, or repopulate them",
+  "trap": "Metrics still updated somewhere or removed from registry entirely",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "shutter-network/rolling-shutter",
+    "pr_number": 707,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ylembachar (MIT); verbatim comment not stored. Source: https://github.com/shutter-network/rolling-shutter/pull/707#discussion_r3731432429 at rolling-shutter/keyper/keypermetrics/metrics.go:61.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

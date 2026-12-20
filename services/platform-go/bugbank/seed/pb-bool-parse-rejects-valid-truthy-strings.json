@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-bool-parse-rejects-valid-truthy-strings",
+  "bank": "production",
+  "language": "Go",
+  "class": "bool-parse-rejects-valid-truthy-strings",
+  "category": "api-contract",
+  "trigger": "Matching only the exact string true rejects other valid truthy representations like 1 or True",
+  "guard_missing": "Use a standard boolean parser that accepts all documented truthy forms",
+  "root_cause": "Matching only the literal true rejects valid truthy forms like 1, overriding standard boolean parsing",
+  "example": "An env var set to 1 is treated as false because only the literal true matches",
+  "fix_example": "Parse with a standard boolean parser accepting all documented truthy forms, or leave the field unset",
+  "trap": "When the input contract guarantees only the exact literal",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kubernetes-sigs/resource-state-metrics",
+    "pr_number": 45,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by mrueg (Apache-2.0); verbatim comment not stored. Source: https://github.com/kubernetes-sigs/resource-state-metrics/pull/45#discussion_r4478726195 at tests/envtest/e2e_test.go:51.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

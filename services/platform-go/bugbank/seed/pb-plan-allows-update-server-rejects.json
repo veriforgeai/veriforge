@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-plan-allows-update-server-rejects",
+  "bank": "production",
+  "language": "Go",
+  "class": "plan-allows-update-server-rejects",
+  "category": "api-contract",
+  "trigger": "Field removal plans as an update that the server rejects for user-bound keys",
+  "guard_missing": "Fail at plan time or force replacement when the server cannot apply the update in place",
+  "root_cause": "Server rejects resource removal for user-bound keys while the provider plans it as an in-place update",
+  "example": "A provider plans a binding removal as an update; the API rejects it for bound keys, so apply fails",
+  "fix_example": "Detect bound-key resource removal at plan time and force replacement or fail validation before apply",
+  "trap": "Not a bug when the server accepts the update for every key state",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "descope/terraform-provider-descope",
+    "pr_number": 512,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by talaharoni (MIT); verbatim comment not stored. Source: https://github.com/descope/terraform-provider-descope/pull/512#discussion_r4857138708 at internal/models/accesskey/accesskey.go:76.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

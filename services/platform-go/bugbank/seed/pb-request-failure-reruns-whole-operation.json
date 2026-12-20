@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-request-failure-reruns-whole-operation",
+  "bank": "production",
+  "language": "Python",
+  "class": "request-failure-reruns-whole-operation",
+  "category": "error-handling",
+  "trigger": "Single request failure aborts operation; retry loop reruns everything",
+  "guard_missing": "No per-request retry with backoff or non-retryable marking on abort",
+  "root_cause": "Request exceptions abort the episode; run loop reruns everything instead of retrying",
+  "example": "Harness restarts entire evaluation episode after one HTTP call timeout",
+  "fix_example": "Retry transient request errors with backoff per request; mark unrecoverable aborts non-retryable",
+  "trap": "Only failed request is retried or infrastructure aborts marked non-retryable",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "som-shahlab/health-admin-bench",
+    "pr_number": 43,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by suhana13 (Apache-2.0); verbatim comment not stored. Source: https://github.com/som-shahlab/health-admin-bench/pull/43#discussion_r4384789160 at harness/agents/http_remote_agent.py:144.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

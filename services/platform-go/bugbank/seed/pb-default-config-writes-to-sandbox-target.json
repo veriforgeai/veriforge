@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-default-config-writes-to-sandbox-target",
+  "bank": "production",
+  "language": "Python",
+  "class": "default-config-writes-to-sandbox-target",
+  "category": "data-integrity",
+  "trigger": "Default configuration writes to sandbox tables while production readers use canonical tables",
+  "guard_missing": "No default or startup validation ensures writes target production tables",
+  "root_cause": "Default configuration targets sandbox tables, so successful runs leave the production tables readers use stale",
+  "example": "A nightly job with unset config writes to sandbox tables, leaving production dashboards stale despite successful runs",
+  "fix_example": "Make production the default target and require an explicit override for sandbox writes",
+  "trap": "An explicit production override is set in the deployed configuration",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "motherduckdb/labs",
+    "pr_number": 23,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by matsonj (MIT); verbatim comment not stored. Source: https://github.com/motherduckdb/labs/pull/23#discussion_r3327380898 at projects/nba-box-scores-pipeline/src/nba_box_scores_pipeline/entrypoints.py:123.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

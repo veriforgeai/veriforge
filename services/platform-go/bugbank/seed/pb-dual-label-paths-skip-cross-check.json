@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-dual-label-paths-skip-cross-check",
+  "bank": "production",
+  "language": "Go",
+  "class": "dual-label-paths-skip-cross-check",
+  "category": "api-contract",
+  "trigger": "Two code paths each add labels without checking the other, producing duplicate names",
+  "guard_missing": "Each label-adding path must deduplicate against labels from the other path",
+  "root_cause": "Two label-adding paths never deduplicate against each other, so same-named labels are both written and Prometheus rejects the scrape",
+  "example": "Plain labels and expanded list labels with the same name both reach output",
+  "fix_example": "Have each label-adding path remove same-named labels contributed by the other path before writing output",
+  "trap": "When a single unified path handles all label sources",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kubernetes-sigs/resource-state-metrics",
+    "pr_number": 160,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by bavarianbidi (Apache-2.0); verbatim comment not stored. Source: https://github.com/kubernetes-sigs/resource-state-metrics/pull/160#discussion_r4750260117 at internal/compiled.go:213.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

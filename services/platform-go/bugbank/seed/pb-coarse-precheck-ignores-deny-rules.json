@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-coarse-precheck-ignores-deny-rules",
+  "bank": "production",
+  "language": "Go",
+  "class": "coarse-precheck-ignores-deny-rules",
+  "category": "security",
+  "trigger": "Bucket-level allow precheck ignores Deny statements, Resource scope, conditions",
+  "guard_missing": "Authorize tags, resource scope, explicit denies before backend fetch",
+  "root_cause": "Coarse precheck ignores denies, resource scope, conditions, authorizing requests full check rejects",
+  "example": "Anonymous GET for key outside every Resource passes coarse check, costing backend read",
+  "fix_example": "Look up tags; run full authorization with denies, scope, conditions before backend fetch",
+  "trap": "Full authorization with denies and conditions runs before backend fetch",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "SiaFoundation/s3d",
+    "pr_number": 335,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by peterjan (MIT); verbatim comment not stored. Source: https://github.com/SiaFoundation/s3d/pull/335#discussion_r4524629607 at s3/access.go:104.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

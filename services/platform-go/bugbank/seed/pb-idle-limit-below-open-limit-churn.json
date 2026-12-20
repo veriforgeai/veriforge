@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-idle-limit-below-open-limit-churn",
+  "bank": "production",
+  "language": "Go",
+  "class": "idle-limit-below-open-limit-churn",
+  "category": "resource-lifecycle",
+  "trigger": "MaxIdleConns configured smaller than MaxOpenConns while the pool routinely runs above the idle ceiling",
+  "guard_missing": "Idle limit never validated against the open connection limit",
+  "root_cause": "MaxIdleConns below MaxOpenConns closes connections above the idle ceiling on return, forcing reopen churn.",
+  "example": "Service configures idle pool size of two and open size of twenty; each returned connection closes immediately, causing reconnect churn",
+  "fix_example": "Set the idle limit near the open limit so returned connections stay pooled.",
+  "trap": "Idle limit equals open limit, so returned connections always stay pooled",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "database-connection-pooling.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (database-connection-pooling.com); verbatim page text not stored. Source: https://database-connection-pooling.com/pool-architecture-algorithm-fundamentals/go-databasesql-pool-internals/configuring-setmaxopenconns-and-setmaxidleconns.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

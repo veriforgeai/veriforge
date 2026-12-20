@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-ignored-error-causes-wrong-aggregation",
+  "bank": "production",
+  "language": "Go",
+  "class": "ignored-error-causes-wrong-aggregation",
+  "category": "error-handling",
+  "trigger": "Discarded error returns leave counts at zero, silently corrupting reported aggregates",
+  "guard_missing": "Handle or propagate each error before using the returned values",
+  "root_cause": "Goroutines discard collection errors with blank identifiers, so failed API calls yield zero counts and misleading report percentages.",
+  "example": "Ignoring API errors while collecting counts yields misleading percentages computed from zero values",
+  "fix_example": "Capture each error, skip the row or propagate a section-level error so output reflects data availability.",
+  "trap": "When zero is a valid fallback and failures are logged elsewhere",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "bernardolankheet/zabbix-easy",
+    "pr_number": 100,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (GPL-3.0); verbatim comment not stored. Source: https://github.com/bernardolankheet/zabbix-easy/pull/100#discussion_r3120031223 at app/cmd/app/main.go:1338. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (GPL-3.0); verbatim comment not stored. Source: https://github.com/bernardolankheet/zabbix-easy/pull/103#discussion_r3210090260 at app/cmd/app/main.go:1345.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

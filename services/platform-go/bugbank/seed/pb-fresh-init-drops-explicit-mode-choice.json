@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-fresh-init-drops-explicit-mode-choice",
+  "bank": "production",
+  "language": "Rust",
+  "class": "fresh-init-drops-explicit-mode-choice",
+  "category": "api-contract",
+  "trigger": "Fresh init derives root mode, dropping the explicit local choice",
+  "guard_missing": "Carry the authenticated local root choice through admission without widening children",
+  "root_cause": "Root mode derives from a function that cannot represent the explicit local choice",
+  "example": "Bypass flag CLI still gets auto executor, leaving sourced env files blocked",
+  "fix_example": "Carry the authenticated local root choice through admission so fresh callbacks honor the explicit mode",
+  "trap": "Run restored from a session that already persisted the chosen mode",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "matrixorigin/Astra",
+    "pr_number": 1515,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by XuPeng-SH (Apache-2.0); verbatim comment not stored. Source: https://github.com/matrixorigin/Astra/pull/1515#discussion_r4948541214 at crates/runtime/src/server/server_loop_host.rs:14581.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

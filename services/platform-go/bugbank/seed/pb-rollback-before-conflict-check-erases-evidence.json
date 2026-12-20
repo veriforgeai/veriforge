@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-rollback-before-conflict-check-erases-evidence",
+  "bank": "production",
+  "language": "Python",
+  "class": "rollback-before-conflict-check-erases-evidence",
+  "category": "error-handling",
+  "trigger": "Handler rolls back before querying which row caused unique violation",
+  "guard_missing": "No query of conflict state before rollback or in-memory row tracking",
+  "root_cause": "Rollback erases conflicting row; owner query finds nothing, raw error escapes",
+  "example": "Rollback after unique violation erases conflicting row; classification finds no owner",
+  "fix_example": "Query conflicting row before rollback, or track batch rows in memory",
+  "trap": "Conflicting row survives rollback, so post-rollback queries still classify correctly",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Coder-s-OG-s/Trajectory-IR",
+    "pr_number": 554,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Ayush4958 (Apache-2.0); verbatim comment not stored. Source: https://github.com/Coder-s-OG-s/Trajectory-IR/pull/554#discussion_r4574970565 at pkg/trajectory_ir/drivers/postgres/log.py:222.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

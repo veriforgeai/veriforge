@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-expansion-nonempty-assumption-ignores-erasing-flags",
+  "bank": "production",
+  "language": "Go",
+  "class": "expansion-nonempty-assumption-ignores-erasing-flags",
+  "category": "api-contract",
+  "trigger": "Linter infers non-empty expansion from literal text that transformation flags can strip",
+  "guard_missing": "No check that transformations preserve literal text before exempting an expansion",
+  "root_cause": "Erasing flags strip a default word's literal text, so non-empty inference wrongly exempts empty expansions",
+  "example": "A quote-removal flag strips literal quotes from a default word, yielding zero arguments",
+  "fix_example": "Exclude default words with erasing flags from the non-empty exemption; treat as possibly empty",
+  "trap": "Every applied transformation is proven to preserve non-empty literal text",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "z-shell/zsh-lint",
+    "pr_number": 748,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ss-o (GPL-3.0); verbatim comment not stored. Source: https://github.com/z-shell/zsh-lint/pull/748#discussion_r4328799807 at internal/rules/unquoted_var.go:177.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

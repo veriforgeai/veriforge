@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-zero-timeout-accepted-causes-indefinite-hang",
+  "bank": "production",
+  "language": "Python",
+  "class": "zero-timeout-accepted-causes-indefinite-hang",
+  "category": "api-contract",
+  "trigger": "A network-received timeout parameter accepts zero, leaving the run with no timers and no termination",
+  "guard_missing": "No lower-bound check rejecting zero on the received-message path",
+  "root_cause": "The received-message path accepts a zero timeout, leaving the run with no timers scheduled and no termination.",
+  "example": "A forged init with timeout zero is accepted and the run waits forever with no timers scheduled",
+  "fix_example": "Reject zero timeout on received messages while allowing it only on the local start path.",
+  "trap": "When zero is rejected on all external input paths",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ioc-project/cognition-protocols",
+    "pr_number": 113,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by msardara (Apache-2.0); verbatim comment not stored. Source: https://github.com/ioc-project/cognition-protocols/pull/113#discussion_r4627686605 at packages/ioc-concord/src/ioc_concord/engine.py:60.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-journal-recovery-ignores-incomplete-mutations",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "journal-recovery-ignores-incomplete-mutations",
+  "category": "data-integrity",
+  "trigger": "Multi-step mutation journaled per-item; recovery handles only completed items, leaving targets inconsistent",
+  "guard_missing": "No full scan or idempotent roll-forward of journaled targets during recovery",
+  "root_cause": "Journal logs only completed items; mid-mutation crash deletes the entry while unprocessed targets dangle",
+  "example": "Crash after folder A but before B; recovery deletes entry, B keeps dangling reference",
+  "fix_example": "Journal all targets upfront and idempotently roll forward each during recovery before deleting the entry",
+  "trap": "Recovery scans all targets or mutation is single-step atomic",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "lekot/VScodePluginFor1CDev",
+    "pr_number": 345,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by lekot (MIT); verbatim comment not stored. Source: https://github.com/lekot/VScodePluginFor1CDev/pull/345#discussion_r4303438404 at src/infobases/infobaseCatalogMutationService.ts:542.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

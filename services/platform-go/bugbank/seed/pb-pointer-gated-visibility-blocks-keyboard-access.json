@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-pointer-gated-visibility-blocks-keyboard-access",
+  "bank": "production",
+  "language": "Rust",
+  "class": "pointer-gated-visibility-blocks-keyboard-access",
+  "category": "ui-state",
+  "trigger": "Element visibility depends on pointer position, so keyboard traversal removes it early",
+  "guard_missing": "Focus-based keep condition preserving the element during keyboard traversal",
+  "root_cause": "Visibility tracks only pointer position, so tabbing elsewhere removes the element during reconciliation",
+  "example": "Help button near a hovered control disappears when tabbing moves focus to another control",
+  "fix_example": "Keep condition also checks keyboard focus, preserving the element during keyboard traversal",
+  "trap": "Visibility also tracks keyboard focus, so tabbing to the element keeps it rendered",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "limo-cad/Limo-CAD",
+    "pr_number": 432,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jackControls (LGPL-2.1); verbatim comment not stored. Source: https://github.com/limo-cad/Limo-CAD/pull/432#discussion_r4294920438 at desktop/src/session_bridge/native_interface/controller/files/scripts/preview/feature.rs:87.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

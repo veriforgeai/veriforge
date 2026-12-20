@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-utf8-encoding-breaks-raw-byte-search",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "utf8-encoding-breaks-raw-byte-search",
+  "category": "api-contract",
+  "trigger": "Search term is UTF-8 encoded before matching against base64-decoded payload bytes",
+  "guard_missing": "No fallback also matches the raw byte form of the term against decoded payloads",
+  "root_cause": "UTF-8 encoding the search term expands high bytes, so raw byte sequences no longer match decoded payloads.",
+  "example": "Searching for byte 0x90 in a binary payload fails after the term becomes its two-byte UTF-8 form",
+  "fix_example": "Match both forms: the raw term and its UTF-8 encoding against the decoded payload.",
+  "trap": "Not a bug when payloads are UTF-8 text and terms are encoded the same way",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "honeynet/ochi",
+    "pr_number": 205,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by glaslos (GPL-3.0); verbatim comment not stored. Source: https://github.com/honeynet/ochi/pull/205#discussion_r4393562235 at frontend/eventFilter.ts:165.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

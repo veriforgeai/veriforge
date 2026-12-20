@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-accessible-name-mismatch-visible-caption",
+  "bank": "production",
+  "language": "Rust",
+  "class": "accessible-name-mismatch-visible-caption",
+  "category": "ui-state",
+  "trigger": "Hardcoded accessible name diverges from localized visible caption",
+  "guard_missing": "No check aligns accessible name with localized visible label",
+  "root_cause": "Accessible name stays hardcoded in one language while visible caption is localized",
+  "example": "Screen reader announces English name while button shows translated caption, voice control fails",
+  "fix_example": "Derive accessible name from the same localized string as the visible caption",
+  "trap": "Accessible name and visible caption stay identical across all locales",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "limo-cad/Limo-CAD",
+    "pr_number": 525,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jackControls (LGPL-2.1); verbatim comment not stored. Source: https://github.com/limo-cad/Limo-CAD/pull/525#discussion_r4377466988 at desktop/src/session_bridge/native_interface/controller/named_views/panel.rs:213.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

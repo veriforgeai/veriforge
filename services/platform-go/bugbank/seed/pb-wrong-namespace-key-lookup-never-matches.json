@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-wrong-namespace-key-lookup-never-matches",
+  "bank": "production",
+  "language": "Go",
+  "class": "wrong-namespace-key-lookup-never-matches",
+  "category": "resource-lifecycle",
+  "trigger": "Wrong-namespace lookup key never matches, silently disabling guarded logic",
+  "guard_missing": "No validation that the lookup key belongs to the expected namespace",
+  "root_cause": "Annotation key used as a condition type, so the lookup never matches and deletion cleanup never runs",
+  "example": "Deletion guard queries conditions with an annotation key, so lookups miss and cleanup never runs",
+  "fix_example": "Look up conditions by their proper type constant, keeping annotation keys out of condition lookups",
+  "trap": "Condition type constant matching stored conditions lets the guard fire correctly",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "canonical/cluster-api-k8s",
+    "pr_number": 240,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by HomayoonAlimohammadi (Apache-2.0); verbatim comment not stored. Source: https://github.com/canonical/cluster-api-k8s/pull/240#discussion_r3950604802 at controlplane/controllers/machine_controller.go:72.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

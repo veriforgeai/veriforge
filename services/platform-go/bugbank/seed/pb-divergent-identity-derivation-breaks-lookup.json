@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-divergent-identity-derivation-breaks-lookup",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "divergent-identity-derivation-breaks-lookup",
+  "category": "data-integrity",
+  "trigger": "Two paths derive different identity strings for one caller, written state never found",
+  "guard_missing": "Single shared identity derivation for both writer and reader paths",
+  "root_cause": "Writer and reader derive caller identity differently, so the stored marker is never found and lookups always miss.",
+  "example": "Marker written under subject identity, later lookup rebuilds token identity, always misses",
+  "fix_example": "Use one shared identity derivation for both writer and reader paths, excluding rotating tokens from the identity.",
+  "trap": "When both paths derive identity from identical inputs",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kernel/kernel-mcp-server",
+    "pr_number": 207,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by masnwilliams (MIT); verbatim comment not stored. Source: https://github.com/kernel/kernel-mcp-server/pull/207#discussion_r4531346853 at src/app/[transport]/route.ts:330.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

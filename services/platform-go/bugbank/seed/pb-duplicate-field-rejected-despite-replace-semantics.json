@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-duplicate-field-rejected-despite-replace-semantics",
+  "bank": "production",
+  "language": "Rust",
+  "class": "duplicate-field-rejected-despite-replace-semantics",
+  "category": "api-contract",
+  "trigger": "Parser rejects second event field even when identical repeats equal one",
+  "guard_missing": "Validate the effective event name and accept equivalent repeated names",
+  "root_cause": "Parser rejects any second event field instead of replace semantics, failing equivalent repeats",
+  "example": "Two identical event lines precede a matching data payload, yet the stream fails",
+  "fix_example": "Validate the effective event name after replacement and accept repeats equivalent to the payload type",
+  "trap": "Names contradict each other or payload type, so rejection stays correct",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "matrixorigin/Astra",
+    "pr_number": 1520,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by XuPeng-SH (Apache-2.0); verbatim comment not stored. Source: https://github.com/matrixorigin/Astra/pull/1520#discussion_r4943613226 at crates/astra-inference-adapter/src/sse/mod.rs:50.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust",
+      "protocol-spec"
+    ]
+  }
+}

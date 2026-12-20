@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-reason-field-set-to-version-constant",
+  "bank": "production",
+  "language": "Go",
+  "class": "reason-field-set-to-version-constant",
+  "category": "error-handling",
+  "trigger": "Reason field set to an API version constant, leaving intended reason values dead",
+  "guard_missing": "No use of designated reason constants when populating the condition field",
+  "root_cause": "Condition Reason gets the API group version string instead of designated constants, leaving reasons dead",
+  "example": "Reasons set to the group version string, so consumers cannot distinguish failure causes",
+  "fix_example": "Populate Reason from designated reason constants per branch, preserving distinct failure causes for consumers",
+  "trap": "When no consumer reads the reason field, any documented constant value is harmless",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "canonical/cluster-api-k8s",
+    "pr_number": 240,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by HomayoonAlimohammadi (Apache-2.0); verbatim comment not stored. Source: https://github.com/canonical/cluster-api-k8s/pull/240#discussion_r3950607191 at pkg/ck8s/workload_cluster.go:756.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

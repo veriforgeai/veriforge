@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-recovery-gate-accepts-absent-evidence",
+  "bank": "production",
+  "language": "Rust",
+  "class": "recovery-gate-accepts-absent-evidence",
+  "category": "error-handling",
+  "trigger": "Reduction discards delivery evidence; recovery gate treats absence as retry permission",
+  "guard_missing": "Carry delivery evidence through the error and fail closed when missing",
+  "root_cause": "Reduction drops delivery evidence; the gate reads absence as permission to retry",
+  "example": "Deadline mid call leaves reasoning partials; scheduler starts a new inference anyway",
+  "fix_example": "Carry bounded delivery evidence through the error and fail closed when the evidence field is missing",
+  "trap": "Evidence present and shows output occurred, so the gate blocks recovery",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "matrixorigin/Astra",
+    "pr_number": 1520,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by XuPeng-SH (Apache-2.0); verbatim comment not stored. Source: https://github.com/matrixorigin/Astra/pull/1520#discussion_r4942480213 at crates/runtime/src/turn/llm/responses.rs:1236.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

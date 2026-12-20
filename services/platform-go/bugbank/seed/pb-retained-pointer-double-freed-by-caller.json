@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-retained-pointer-double-freed-by-caller",
+  "bank": "production",
+  "language": "Rust",
+  "class": "retained-pointer-double-freed-by-caller",
+  "category": "resource-lifecycle",
+  "trigger": "FFI function returns owned-memory pointer while callers free it per contract",
+  "guard_missing": "No shared ownership or contract change stopping callers freeing retained memory",
+  "root_cause": "Returned pointer aliases statement-owned memory, so caller free plus handle drop frees the same allocation twice",
+  "example": "Handle stores a boxed result, returns its raw pointer; caller free plus handle drop frees it twice",
+  "fix_example": "Transfer ownership to the caller or use refcounted sharing so both free paths release one reference",
+  "trap": "When ownership of the returned pointer truly transfers to the caller alone",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "taosdata/taos-connector-rust",
+    "pr_number": 592,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/taosdata/taos-connector-rust/pull/592#discussion_r3327857069 at taos-ws-sys/src/ws/stmt2.rs:569.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

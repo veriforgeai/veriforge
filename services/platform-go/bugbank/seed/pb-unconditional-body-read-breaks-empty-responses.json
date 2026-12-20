@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unconditional-body-read-breaks-empty-responses",
+  "bank": "production",
+  "language": "Rust",
+  "class": "unconditional-body-read-breaks-empty-responses",
+  "category": "error-handling",
+  "trigger": "Reading response body unconditionally fails on status codes with empty bodies",
+  "guard_missing": "No status check before attempting to read response body",
+  "root_cause": "The refactored fetch always reads the response body, so error statuses with empty bodies like 404 now fail.",
+  "example": "Refactored fetch always reads body; 404 with empty body now fails where original code succeeded",
+  "fix_example": "Check the status code before reading the body, and handle empty-bodied error responses without attempting to parse content.",
+  "trap": "All expected response statuses include a body",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "0xPARC/digital-objects-network",
+    "pr_number": 280,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by robknight (MIT); verbatim comment not stored. Source: https://github.com/0xPARC/digital-objects-network/pull/280#discussion_r4273341454 at libs/eth-clients/src/common.rs:234.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

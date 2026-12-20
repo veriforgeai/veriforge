@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-env-var-misused-as-session-marker",
+  "bank": "production",
+  "language": "Go",
+  "class": "env-var-misused-as-session-marker",
+  "category": "api-contract",
+  "trigger": "Any non-empty client env var value marks the invocation as an agent session",
+  "guard_missing": "No check distinguishes session-scoped markers from config vars that host applications also set",
+  "root_cause": "A config variable that desktop apps also set in human shells is treated as proof of an agent session.",
+  "example": "A desktop app exports the variable into human shells, so human runs are recorded as agent sessions",
+  "fix_example": "Use a spawn-scoped session marker set only by the agent process; drop shared config variables from session detection.",
+  "trap": "Not a bug when the variable is set only by the agent process itself",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "jfrog/jfrog-cli-core",
+    "pr_number": 1602,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by yahavi (Apache-2.0); verbatim comment not stored. Source: https://github.com/jfrog/jfrog-cli-core/pull/1602#discussion_r3742824170 at common/commands/execution_context.go:98.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

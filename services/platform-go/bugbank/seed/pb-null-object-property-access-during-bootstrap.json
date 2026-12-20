@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-null-object-property-access-during-bootstrap",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "null-object-property-access-during-bootstrap",
+  "category": "ui-state",
+  "trigger": "Property accessed on object that is null during asynchronous initialization",
+  "guard_missing": "Null check before accessing property of loading-state object",
+  "root_cause": "User is null while authentication bootstraps, and the member mapping dereferences user.id without any null guard.",
+  "example": "User identifier accessed while authentication context still bootstrapping",
+  "fix_example": "Guard the user reference before mapping members, skipping the admin check until authentication finishes loading.",
+  "trap": "When the component only renders after authentication completes and the user object is guaranteed non-null.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "carolcal/42-transcendence",
+    "pr_number": 71,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (unknown); verbatim comment not stored. Source: https://github.com/carolcal/42-transcendence/pull/71#discussion_r3554285430 at frontend/src/Header/index.jsx:60.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

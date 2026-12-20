@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unmatched-input-defaults-to-specific-type",
+  "bank": "production",
+  "language": "Go",
+  "class": "unmatched-input-defaults-to-specific-type",
+  "category": "api-contract",
+  "trigger": "Substring heuristic classifies input; else branch assigns a specific type to unmatched input",
+  "guard_missing": "No check that unmatched input belongs to the assigned type before proceeding.",
+  "root_cause": "Unmatched paths fall into an else branch assigning a board type without verifying input matches.",
+  "example": "File-type detector treats unrecognized input as one format, skipping checks for other formats.",
+  "fix_example": "Validate unmatched input against each candidate type; prompt when none matches instead of defaulting.",
+  "trap": "Not a bug when every unmatched input belongs to the default type.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "arduino/arduino-flasher-cli",
+    "pr_number": 99,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Xayton (GPL-3.0); verbatim comment not stored. Source: https://github.com/arduino/arduino-flasher-cli/pull/99#discussion_r3728756949 at internal/updater/board_detect.go:56.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

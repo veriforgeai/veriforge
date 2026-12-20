@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stale-condition-gates-before-fresh-probe",
+  "bank": "production",
+  "language": "Go",
+  "class": "stale-condition-gates-before-fresh-probe",
+  "category": "concurrency",
+  "trigger": "Cleanup gated on stale cached condition before fresh probe runs",
+  "guard_missing": "No probe-first ordering; stale condition gates remote cleanup",
+  "root_cause": "Deletion gate reads cached reachability while building phase list, before fresh probe runs",
+  "example": "Prior RemoteReachable=true queues role-binding deletion despite failed fresh probe",
+  "fix_example": "Run reachability probe first, then gate remote-client creation and role-binding deletion on its fresh result",
+  "trap": "When cached condition is guaranteed fresh within same reconcile loop",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cloudoperators/greenhouse",
+    "pr_number": 2310,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/cloudoperators/greenhouse/pull/2310#discussion_r4593506328 at internal/controller/cluster/phases/phases.go:82.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

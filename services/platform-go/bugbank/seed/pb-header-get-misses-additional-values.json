@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-header-get-misses-additional-values",
+  "bank": "production",
+  "language": "Rust",
+  "class": "header-get-misses-additional-values",
+  "category": "security",
+  "trigger": "Security check reads only the first header value, ignoring subsequent values",
+  "guard_missing": "Iterating all header values with get_all before applying the gate",
+  "root_cause": "Header get returns only the first value, so additional User-Agent values bypass the fingerprint consistency gate",
+  "example": "A User-Agent check bypass when a second header value claims a different client",
+  "fix_example": "Read all header values with get_all and apply the gate when any value claims a browser",
+  "trap": "The header is guaranteed single-valued by the protocol or upstream proxy",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "fabriziosalmi/zion",
+    "pr_number": 770,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/fabriziosalmi/zion/pull/770#discussion_r4454442106 at src/dispatch/gates.rs:481.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust",
+      "http-header-trust"
+    ]
+  }
+}

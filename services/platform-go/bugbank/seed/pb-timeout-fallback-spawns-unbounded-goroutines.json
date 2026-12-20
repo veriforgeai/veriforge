@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-timeout-fallback-spawns-unbounded-goroutines",
+  "bank": "production",
+  "language": "Go",
+  "class": "timeout-fallback-spawns-unbounded-goroutines",
+  "category": "concurrency",
+  "trigger": "After a timeout, each blocked item spawns a goroutine that waits to retry",
+  "guard_missing": "No bound on deferred senders when the queue remains full",
+  "root_cause": "After the send timeout, each event on a full queue spawns a deferred-send goroutine, accumulating without bound.",
+  "example": "A full event queue causes one retained goroutine per event after the timeout",
+  "fix_example": "After timeout, drop or coalesce the event instead of spawning a goroutine; or cap deferred senders with a semaphore.",
+  "trap": "When arrival rate is bounded below the drain rate, goroutines do not accumulate",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "bgpfix/bgpfix",
+    "pr_number": 37,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/bgpfix/bgpfix/pull/37#discussion_r4603953113 at pipe/event.go:249.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

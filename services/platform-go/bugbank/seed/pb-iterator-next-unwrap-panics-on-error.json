@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-iterator-next-unwrap-panics-on-error",
+  "bank": "production",
+  "language": "Rust",
+  "class": "iterator-next-unwrap-panics-on-error",
+  "category": "error-handling",
+  "trigger": "Iterator next unwraps a fallible positioning call, panicking instead of yielding an error item",
+  "guard_missing": "No error propagation from the fallible call inside the iterator next implementation",
+  "root_cause": "Iterator next unwraps a fallible positioning call, panicking on bad record ids instead of yielding an error",
+  "example": "An iterator adapter unwraps a fallible seek inside next, crashing the consumer on a bad record id",
+  "fix_example": "Return Some(Err(e)) when the fallible seek fails inside next, instead of unwrapping and panicking",
+  "trap": "The wrapped call is infallible, so the unwrap cannot panic on any input",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "redixhumayun/simpledb",
+    "pr_number": 100,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (unknown); verbatim comment not stored. Source: https://github.com/redixhumayun/simpledb/pull/100#discussion_r3005651609 at src/main.rs:6716.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

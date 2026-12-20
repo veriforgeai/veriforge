@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-default-branch-misattributes-when-cause-clears",
+  "bank": "production",
+  "language": "Go",
+  "class": "default-branch-misattributes-when-cause-clears",
+  "category": "data-integrity",
+  "trigger": "Default branch relabels events with a wrong cause when attribution condition disappears",
+  "guard_missing": "Preserve historical attribution for the window or use a neutral category",
+  "root_cause": "Attribution reads only live bindings, so past refusals get relabeled wrongly once a binding exits",
+  "example": "Stalled binding exits; its refusals are relabeled from reaper-stalled to container-own-limit",
+  "fix_example": "Preserve historical attribution for the window, or use a neutral reason if attribution is incomplete",
+  "trap": "Attribution defined over current state only, so relabeling is intended",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kubescape/node-agent",
+    "pr_number": 1341,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by matthyx (Apache-2.0); verbatim comment not stored. Source: https://github.com/kubescape/node-agent/pull/1341#discussion_r4992766679 at pkg/sandboxpolicy/igbackend/sharedengine.go:1893.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

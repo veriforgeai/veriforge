@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-restart-path-clobbers-paused-timer-state",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "restart-path-clobbers-paused-timer-state",
+  "category": "ui-state",
+  "trigger": "Dedup or repeat path restarts a paused timer and overwrites remaining time",
+  "guard_missing": "Check paused state before restarting timer",
+  "root_cause": "The dedup path restarts the timer without checking paused state, overwriting remaining time so the toast dismisses while hovered.",
+  "example": "Hovered toast restarted by duplicate message vanishes while pointer remains",
+  "fix_example": "Check paused state before restarting; if paused, keep the remaining time and let the resume path handle restarting.",
+  "trap": "When no pause state exists or restart intentionally resets duration",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "honeynet/ochi",
+    "pr_number": 231,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by glaslos (GPL-3.0); verbatim comment not stored. Source: https://github.com/honeynet/ochi/pull/231#discussion_r4393707127 at frontend/toast.ts:102.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

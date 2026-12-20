@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-error-check-reads-stale-variable",
+  "bank": "production",
+  "language": "Go",
+  "class": "error-check-reads-stale-variable",
+  "category": "error-handling",
+  "trigger": "Error check reads a stale variable, so the guarded call's failure passes silently.",
+  "guard_missing": "No fresh error binding from the guarded call before the nil check.",
+  "root_cause": "The checked err variable still holds nil from an earlier call, so the guarded call's failure is never detected.",
+  "example": "Go code checks err after later calls, but err still holds nil from earlier, so a failure is ignored.",
+  "fix_example": "Bind the error from each guarded call in the if initializer so every failure is checked against a fresh value.",
+  "trap": "When the variable is reassigned by each call before checking, the pattern is safe.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "falcosecurity/falco-operator",
+    "pr_number": 257,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by leogr (Apache-2.0); verbatim comment not stored. Source: https://github.com/falcosecurity/falco-operator/pull/257#discussion_r2896752817 at controllers/instance/falco/resourceApplyConfiguration.go:218. Merged near-duplicate pattern: Generalized pattern from public PR review comment by cbruno10 (Apache-2.0); verbatim comment not stored. Source: https://github.com/turbot/steampipe-plugin-gcp/pull/854#discussion_r4686801716 at gcp/network_services_location_list.go:37.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-object-freeze-shallow-nested-mutable",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "object-freeze-shallow-nested-mutable",
+  "category": "data-integrity",
+  "trigger": "Code relies on Object.freeze for deep immutability of an object graph",
+  "guard_missing": "Nested objects are not recursively frozen before immutability is assumed",
+  "root_cause": "Object.freeze is shallow, so nested objects stay mutable and assumed-immutable shared state can still be changed",
+  "example": "Frozen config object still allows mutating its nested defaults sub-object, silently changing shared state",
+  "fix_example": "Deep-freeze nested objects recursively or stop relying on freeze for immutability of nested shared state",
+  "trap": "When only top-level properties need immutability or every nested object is also frozen",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "developer.mozilla.org",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (developer.mozilla.org); verbatim page text not stored. Source: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/freeze. Merged near-duplicate pattern: Generalized pattern from public documentation case study (runebook.dev); verbatim page text not stored. Source: https://runebook.dev/en/docs/javascript/global_objects/object/freeze. Merged near-duplicate pattern: Generalized pattern from public documentation case study (runebook.dev); verbatim page text not stored. Source: https://runebook.dev/en/docs/javascript/global_objects/object/isfrozen. Merged near-duplicate pattern: Generalized pattern from public documentation case study (thelinuxcode.com); verbatim page text not stored. Source: https://thelinuxcode.com/javascript-objectfreeze-a-2026-field-guide-to-safer-state.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "typescript",
+      "js-runtime-spec"
+    ]
+  }
+}

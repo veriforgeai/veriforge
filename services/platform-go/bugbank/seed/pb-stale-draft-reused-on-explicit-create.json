@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stale-draft-reused-on-explicit-create",
+  "bank": "production",
+  "language": "Rust",
+  "class": "stale-draft-reused-on-explicit-create",
+  "category": "ui-state",
+  "trigger": "A reuse guard fires on any existing draft, ignoring requests to create fresh state",
+  "guard_missing": "Intent check distinguishing create from reopen requests before reusing cached drafts",
+  "root_cause": "Reuse guard fires on any existing draft, ignoring create requests, so stale state is returned",
+  "example": "Reopening a panel and pressing create returns the old draft instead of capturing current state",
+  "fix_example": "Limit draft reuse to reopen requests or dirty drafts, and capture fresh state on explicit create",
+  "trap": "When the reuse guard limits reuse to dirty drafts or skips create requests",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "limo-cad/Limo-CAD",
+    "pr_number": 525,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jackControls (LGPL-2.1); verbatim comment not stored. Source: https://github.com/limo-cad/Limo-CAD/pull/525#discussion_r4377466950 at desktop/src/session_bridge/native_interface/controller/named_views.rs:609.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

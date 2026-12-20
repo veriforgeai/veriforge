@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-error-response-omits-correlation-id-hangs",
+  "bank": "production",
+  "language": "Python",
+  "class": "error-response-omits-correlation-id-hangs",
+  "category": "error-handling",
+  "trigger": "Error response omits the request correlation id, so the pending caller never resolves",
+  "guard_missing": "Including the request id in error responses so callers can correlate failures",
+  "root_cause": "Error path drops the request id, so the client discards the response and the pending promise never resolves.",
+  "example": "Stdio sidecar returns an error without the request id; the client's pending promise hangs forever",
+  "fix_example": "Include the parsed request id in every error response so callers can correlate failures.",
+  "trap": "When the client resolves all pending requests on any error response",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "motherduckdb/labs",
+    "pr_number": 56,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by matsonj (MIT); verbatim comment not stored. Source: https://github.com/motherduckdb/labs/pull/56#discussion_r3423196429 at projects/agentic-malloy/scoring/score_sidecar.py:59.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-rename-based-save-requires-writable-directory",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "rename-based-save-requires-writable-directory",
+  "category": "api-contract",
+  "trigger": "Atomic save via temp file and rename needs directory write permission",
+  "guard_missing": "Fall back to in-place writing when directory rejects temp file creation",
+  "root_cause": "Atomic save creates temp file beside target, requiring directory write permission",
+  "example": "Writable file in read-only folder cannot be saved once saves use temp files",
+  "fix_example": "Fall back to in-place writing when temp file creation fails from directory permissions",
+  "trap": "When directory is writable or platform permits rename without directory write",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "onset/lameta",
+    "pr_number": 153,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by hatton (MIT); verbatim comment not stored. Source: https://github.com/onset/lameta/pull/153#discussion_r4417285398 at src/other/patientFile.ts:67.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-json-marshal-error-discarded-blank-identifier",
+  "bank": "production",
+  "language": "Go",
+  "class": "json-marshal-error-discarded-blank-identifier",
+  "category": "error-handling",
+  "trigger": "HTTP handler discards json.Marshal error return via the blank identifier",
+  "guard_missing": "Error check on the json.Marshal return value before writing response",
+  "root_cause": "Marshal error discarded via blank identifier, so failed serialization sends empty body with success status",
+  "example": "respondWithJSON writes response, _ := json.Marshal(payload), sending nil bytes on marshal failure",
+  "fix_example": "Check the marshal error and return an internal-server-error response before writing headers",
+  "trap": "Payload is a fixed struct with only marshalable fields, so marshaling cannot fail",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kiel-live/kiel-live",
+    "pr_number": 356,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (AGPL-3.0); verbatim comment not stored. Source: https://github.com/kiel-live/kiel-live/pull/356#discussion_r2140362364 at gateway/api/utils.go:18.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

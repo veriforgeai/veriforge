@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-collision-repair-lacks-uniqueness-recheck",
+  "bank": "production",
+  "language": "Go",
+  "class": "collision-repair-lacks-uniqueness-recheck",
+  "category": "data-integrity",
+  "trigger": "Appending a suffix to resolve a key collision without rechecking uniqueness",
+  "guard_missing": "Loop until the repaired key is confirmed unique",
+  "root_cause": "Collision repair appends a suffix once without rechecking uniqueness, so the repaired key can itself collide",
+  "example": "Appending a suffix to a colliding key may itself collide; recheck uniqueness after repair",
+  "fix_example": "Loop the suffixing repair until the candidate key is confirmed absent from the used-key set before inserting",
+  "trap": "Not a bug when suffixing loops until the repaired key is confirmed unique",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "agentclash/agentclash",
+    "pr_number": 1246,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Atharva-Kanherkar (MIT); verbatim comment not stored. Source: https://github.com/agentclash/agentclash/pull/1246#discussion_r3761069472 at backend/internal/api/challenge_pack_generate_contract.go:287.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

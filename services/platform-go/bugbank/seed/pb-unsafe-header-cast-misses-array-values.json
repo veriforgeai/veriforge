@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-unsafe-header-cast-misses-array-values",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "unsafe-header-cast-misses-array-values",
+  "category": "api-contract",
+  "trigger": "Header value cast to string when type union includes array",
+  "guard_missing": "Handle string array case before casting header value",
+  "root_cause": "Header value is cast to string although the declared input type allows string arrays, so array values are misparsed.",
+  "example": "Express header cast as string silently treats array as single value",
+  "fix_example": "Handle the string-array case explicitly before casting, rejecting or joining multiple values instead of asserting a single string.",
+  "trap": "When the framework guarantees single string values for all headers.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "bitovi/cascade-mcp",
+    "pr_number": 93,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/bitovi/cascade-mcp/pull/93#discussion_r2723110155 at server/api/api-error-helpers.ts:212.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript",
+      "http-header-trust"
+    ]
+  }
+}

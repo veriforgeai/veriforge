@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-error-message-formula-diverges-from-guard",
+  "bank": "production",
+  "language": "Go",
+  "class": "error-message-formula-diverges-from-guard",
+  "category": "error-handling",
+  "trigger": "Validation guard subtracts terms; its error message omits one term from the limit",
+  "guard_missing": "The message must compute its value from the same expression the guard checks.",
+  "root_cause": "Guard subtracts three terms from board size but the error formula omits one, reporting an inflated max.",
+  "example": "Quota guard subtracts two reserves from capacity; error text subtracts only one in the reported max.",
+  "fix_example": "Compute the reported max from the guard's own expression, subtracting every reserved term.",
+  "trap": "Not a bug when the omitted term is always zero or excluded from reports.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "arduino/arduino-flasher-cli",
+    "pr_number": 93,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Xayton (GPL-3.0); verbatim comment not stored. Source: https://github.com/arduino/arduino-flasher-cli/pull/93#discussion_r3603965048 at internal/updater/flasher.go:126.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unconditional-set-bypasses-explicit-disable",
+  "bank": "production",
+  "language": "Go",
+  "class": "unconditional-set-bypasses-explicit-disable",
+  "category": "api-contract",
+  "trigger": "New code unconditionally creates and sets a value, overriding an explicit nil that disabled it",
+  "guard_missing": "Respecting explicit nil or disabled entries before applying defaults",
+  "root_cause": "Unconditional assignment replaces the guarded lookup, overriding an explicit nil entry that disabled the capability",
+  "example": "OPEN message advertises MP families regardless of explicit CAP_MP disable in LocalCaps",
+  "fix_example": "Respect explicit nil or disabled entries before applying defaults, keeping the override mechanism effective",
+  "trap": "When no explicit disable mechanism exists or the override is intended",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "bgpfix/bgpfix",
+    "pr_number": 43,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/bgpfix/bgpfix/pull/43#discussion_r4889047828 at speaker/speaker.go:233. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/bgpfix/bgpfix/pull/43#discussion_r4889047765 at speaker/speaker.go:200.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

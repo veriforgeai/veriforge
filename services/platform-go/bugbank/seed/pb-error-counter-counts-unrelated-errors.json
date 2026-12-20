@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-error-counter-counts-unrelated-errors",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "error-counter-counts-unrelated-errors",
+  "category": "error-handling",
+  "trigger": "Counter increments on errors from any source, not only intended operation",
+  "guard_missing": "No scope check restricts increments to intended tool errors",
+  "root_cause": "Escalation counter increments on any tool's errors, not just intended operations",
+  "example": "Two unrelated tool errors trip escalation, routing work to costlier fallback model",
+  "fix_example": "Increment only for designated tool errors; reset on each successful iteration",
+  "trap": "Counter only increments for errors from operations it measures",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "motherduckdb/labs",
+    "pr_number": 56,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by matsonj (MIT); verbatim comment not stored. Source: https://github.com/motherduckdb/labs/pull/56#discussion_r3424216686 at projects/agentic-malloy/src/agentic-loop.ts:344.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

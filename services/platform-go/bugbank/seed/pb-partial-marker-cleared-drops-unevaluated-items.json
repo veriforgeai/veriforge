@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-partial-marker-cleared-drops-unevaluated-items",
+  "bank": "production",
+  "language": "Go",
+  "class": "partial-marker-cleared-drops-unevaluated-items",
+  "category": "data-integrity",
+  "trigger": "Recording results for created groups clears the partial marker, dropping unevaluated items",
+  "guard_missing": "Partial marker and unevaluated items not preserved when recording created-group results",
+  "root_cause": "Created-group recording clears the partial marker, so never-evaluated pods drop from status",
+  "example": "Time-limited evaluation returns partial results; created-group recording drops unevaluated items",
+  "fix_example": "Preserve the partial marker and unevaluated items when merging created-group results",
+  "trap": "Every recorded group fully evaluated means no unevaluated items exist to drop",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kubernetes-sigs/cluster-autoscaler",
+    "pr_number": 304,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by scaliby (Apache-2.0); verbatim comment not stored. Source: https://github.com/kubernetes-sigs/cluster-autoscaler/pull/304#discussion_r4963588607 at pkg/core/scaleup/orchestrator/orchestrator.go:569.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

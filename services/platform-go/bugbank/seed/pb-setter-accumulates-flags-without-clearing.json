@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-setter-accumulates-flags-without-clearing",
+  "bank": "production",
+  "language": "Go",
+  "class": "setter-accumulates-flags-without-clearing",
+  "category": "data-integrity",
+  "trigger": "Bitflag setter only sets bits for new value without clearing bits from prior calls",
+  "guard_missing": "No clearing of previously set flag bits before applying the new ones",
+  "root_cause": "Setter only ORs flag bits, never clearing prior ones; repeated calls leave stale bits, getters report wrong views",
+  "example": "Calling mode setter twice leaves bits from first call, so getter reports stale combined state",
+  "fix_example": "Clear previous view bits before applying new ones, and handle the default view so earlier flags cannot leak.",
+  "trap": "Not a bug when the setter is only ever called once per object lifetime",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "bgpfix/bgpfix",
+    "pr_number": 35,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/bgpfix/bgpfix/pull/35#discussion_r4562320827 at bmp/peer.go:166.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

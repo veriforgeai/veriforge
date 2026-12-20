@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-fixed-width-slice-breaks-variable-suffix",
+  "bank": "production",
+  "language": "Python",
+  "class": "fixed-width-slice-breaks-variable-suffix",
+  "category": "api-contract",
+  "trigger": "Fixed-width slicing assumes a constant-length suffix that may vary",
+  "guard_missing": "No delimiter split or variable-width check handles differing-length suffixes",
+  "root_cause": "Fixed-width slicing strips two chars assuming a single-digit cycle suffix, corrupting keys with multi-digit or missing suffixes.",
+  "example": "Stripping a two-char cycle suffix via [:-2] truncates keys whose suffix has three chars",
+  "fix_example": "Split on the cycle delimiter and take the first segment instead of fixed-width slicing.",
+  "trap": "Not a bug when the suffix always matches the assumed width exactly",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "andrzejnovak/combine_postfits",
+    "pr_number": 114,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/andrzejnovak/combine_postfits/pull/114#discussion_r3299520874 at src/combine_postfits/utils.py:143. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/andrzejnovak/combine_postfits/pull/111#discussion_r3290568108 at src/combine_postfits/utils.py:150.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

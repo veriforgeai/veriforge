@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-expanded-filter-cursor-skips-historical-records",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "expanded-filter-cursor-skips-historical-records",
+  "category": "data-integrity",
+  "trigger": "Scope expands; saved cursor resumes past skipped records",
+  "guard_missing": "No cursor reset when the processed record set grows",
+  "root_cause": "Expanded scope keeps a stale cursor, so earlier records are never processed",
+  "example": "Tracker adds account-creation records but keeps its saved paging token, hiding earlier deposits",
+  "fix_example": "Reset the persisted cursor once when the record set expands, e.g. via a stored version field",
+  "trap": "Not a bug if cursor resets or record set stays fixed",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "EdgeApp/edge-currency-accountbased",
+    "pr_number": 1143,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by j0ntz (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/EdgeApp/edge-currency-accountbased/pull/1143#discussion_r4519855855 at src/stellar/StellarEngine.ts:214.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-hardcoded-params-clobber-state-on-update",
+  "bank": "production",
+  "language": "Rust",
+  "class": "hardcoded-params-clobber-state-on-update",
+  "category": "data-integrity",
+  "trigger": "Update handler passes hardcoded default values, overwriting previously persisted field state",
+  "guard_missing": "Forwarding actual field values from the request instead of constants",
+  "root_cause": "Update handler passes hardcoded false flags, overwriting previously persisted field state on every update",
+  "example": "Road update handler passes false for blocked and overtake flags, resetting prior configuration",
+  "fix_example": "Forward the actual field values from the request payload instead of constants, preserving existing state when absent",
+  "trap": "When the hardcoded values match the intended default for all updates",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "TagCopperLight/RoadIA",
+    "pr_number": 55,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (unknown); verbatim comment not stored. Source: https://github.com/TagCopperLight/RoadIA/pull/55#discussion_r3029161689 at server/src/api/websocket.rs:411.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

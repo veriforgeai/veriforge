@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-loop-overwrites-result-returns-last-only",
+  "bank": "production",
+  "language": "Python",
+  "class": "loop-overwrites-result-returns-last-only",
+  "category": "api-contract",
+  "trigger": "Loop assigns a result variable each iteration and returns it after the loop ends",
+  "guard_missing": "No accumulation of per-iteration results into a collection before returning",
+  "root_cause": "The loop reassigns the result variable per record, so only the last record's result survives the return",
+  "example": "Confirm loops over records, overwrites res each iteration, returns only the last record result",
+  "fix_example": "Call super once on the whole recordset, keep its result, then run per-record notifications and return it",
+  "trap": "Returning the last result is correct when all iterations produce equivalent values",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "nuobit/odoo-addons",
+    "pr_number": 755,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (AGPL-3.0); verbatim comment not stored. Source: https://github.com/nuobit/odoo-addons/pull/755#discussion_r2418790138 at connector_common/models/sale_order.py:19.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

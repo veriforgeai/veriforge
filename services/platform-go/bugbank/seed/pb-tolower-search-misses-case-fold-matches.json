@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-tolower-search-misses-case-fold-matches",
+  "bank": "production",
+  "language": "Go",
+  "class": "tolower-search-misses-case-fold-matches",
+  "category": "api-contract",
+  "trigger": "Search lowercases both sides with ToLower, which is not case folding, so fold-equivalent strings miss",
+  "guard_missing": "Use full Unicode case folding on both term and text",
+  "root_cause": "Lowercasing is not Unicode case folding, so fold-equivalent strings compare unequal and legitimate matches are missed.",
+  "example": "A search term with dotted capital I misses text written with dotless ı because lowercasing maps I to i only",
+  "fix_example": "Apply full Unicode case folding to both the search term and the stored text before comparing them.",
+  "trap": "Not a bug when matching is byte-exact or both sides use full case folding",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "lugvitc/whats4linux",
+    "pr_number": 134,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by celestix (AGPL-3.0); verbatim comment not stored. Source: https://github.com/lugvitc/whats4linux/pull/134#discussion_r4890648324 at internal/store/search.go:69.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

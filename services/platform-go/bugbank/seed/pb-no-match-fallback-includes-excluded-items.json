@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-no-match-fallback-includes-excluded-items",
+  "bank": "production",
+  "language": "Rust",
+  "class": "no-match-fallback-includes-excluded-items",
+  "category": "data-integrity",
+  "trigger": "Unmatched items fall back to inclusion, re-including excluded entries",
+  "guard_missing": "No distinction between legacy no-data and intentionally unmatched items",
+  "root_cause": "Items without placements fall back to inclusion, re-adding uninstantiated definitions at origin",
+  "example": "Uninstantiated definition exported at origin alongside the placed instance",
+  "fix_example": "Make solved occurrence list authoritative; fall back only for legacy no-data case",
+  "trap": "Unmatched items should be included, such as legacy models",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "limo-cad/Limo-CAD",
+    "pr_number": 96,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jackControls (LGPL-2.1); verbatim comment not stored. Source: https://github.com/limo-cad/Limo-CAD/pull/96#discussion_r3975097059 at crates/export/src/instances.rs:31.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

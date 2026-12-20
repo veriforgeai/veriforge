@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-empty-value-bypasses-validation-into-path",
+  "bank": "production",
+  "language": "Go",
+  "class": "empty-value-bypasses-validation-into-path",
+  "category": "api-contract",
+  "trigger": "Validation skips empty strings, allowing an empty identifier into an API URL path",
+  "guard_missing": "No rejection of empty values before interpolating them into a URL path",
+  "root_cause": "Validation skips empty values, so an empty name reaches URL path interpolation and yields a malformed API request.",
+  "example": "A JSON annotation with an empty name field passes validation and produces a malformed API list URL",
+  "fix_example": "Reject empty identifiers during validation before any value is interpolated into a request path.",
+  "trap": "When empty values are rejected before reaching path construction",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "k8snetworkplumbingwg/network-resources-injector",
+    "pr_number": 231,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by SchSeba (Apache-2.0); verbatim comment not stored. Source: https://github.com/k8snetworkplumbingwg/network-resources-injector/pull/231#discussion_r3731644813 at pkg/webhook/webhook.go:279.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

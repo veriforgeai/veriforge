@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-replay-protection-bypassed-by-owner-mismatch",
+  "bank": "production",
+  "language": "Python",
+  "class": "replay-protection-bypassed-by-owner-mismatch",
+  "category": "security",
+  "trigger": "Duplicate gate keyed on caller identity; different identity bypasses replay block",
+  "guard_missing": "Pending non-idempotent operations must block regardless of re-submitting caller",
+  "root_cause": "Owner-keyed duplicate gate skips replay flag for other owners; pending writes run twice",
+  "example": "Hook gate returns duplicate-but-not-replay for a different owner; second caller executes pending write",
+  "fix_example": "Treat any pending non-idempotent operation as blocked regardless of which caller re-submits it",
+  "trap": "Different owner identities genuinely represent independent operations that should proceed",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Coder-s-OG-s/Trajectory-IR",
+    "pr_number": 474,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Ayush4958 (Apache-2.0); verbatim comment not stored. Source: https://github.com/Coder-s-OG-s/Trajectory-IR/pull/474#discussion_r4368077115 at integrations/hosthook/session.py:233.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}
