@@ -17,15 +17,27 @@ import {
 } from './auth-client'
 import type { MountAuthPageOptions } from './auth-page'
 
-export const PROTECTED_SHELL_PAGES: ReadonlySet<ShellRoute['page']> = new Set<ShellRoute['page']>([
-  'dashboard',
-  'triage',
+// Access model (must match the platform API):
+// - Public shell pages run on the anonymous open-review surface
+//   (POST /v1/open/reviews, per-IP rate limit plus a shared anonymous
+//   budget) and browser-local checks, so they need no account or API key.
+// - Protected shell pages read or mutate per-account data (dashboard,
+//   triage, settings, analytics, automations, missed findings) and
+//   require a signed-in session. Codebase audit, PoC proof, dedupe, and
+//   outcome recording are authenticated API operations and are never
+//   promised as no-account features.
+export const PUBLIC_SHELL_PAGES: ReadonlySet<ShellRoute['page']> = new Set<ShellRoute['page']>([
   'review',
   'verify',
   'secure',
+  'workspace',
+])
+
+export const PROTECTED_SHELL_PAGES: ReadonlySet<ShellRoute['page']> = new Set<ShellRoute['page']>([
+  'dashboard',
+  'triage',
   'secure-attack-surface',
   'secure-supply-chain',
-  'workspace',
   'automations',
   'slack',
   'analytics',
@@ -34,6 +46,10 @@ export const PROTECTED_SHELL_PAGES: ReadonlySet<ShellRoute['page']> = new Set<Sh
   'settings-billing',
   'missed-findings',
 ])
+
+export function isPublicShellRoute(route: ShellRoute): boolean {
+  return PUBLIC_SHELL_PAGES.has(route.page)
+}
 
 export function isProtectedRoute(route: ShellRoute): boolean {
   return PROTECTED_SHELL_PAGES.has(route.page)
@@ -128,6 +144,30 @@ export function mountProtectedShellRoute(
   } = options
 
   const routeMeta = pageMetaForRoute(route)
+
+  // Public shell pages mount immediately, signed in or not. The shell
+  // subscribes to auth state, so the account area updates in place once
+  // the session bootstrap resolves; no remount (which would drop any
+  // in-progress review input) is needed. The allowlist is explicit:
+  // any route not listed as public falls through to the protected flow.
+  if (isPublicShellRoute(route)) {
+    const shellCleanup = mountShell(root, {
+      route,
+      onNavigate,
+      onSignOut,
+      mountContent: (container) => {
+        void routeLoader.loadInto(token, {
+          container,
+          label: routeMeta.title,
+          load: () => loadShellRouteModule(route, container),
+          onMounted,
+        })
+        return undefined
+      },
+    })
+    routeLoader.registerCleanup(token, shellCleanup)
+    return 'shell'
+  }
 
   if (!isAuthBootstrapped()) {
     mountSessionCheckingState(root, routeMeta.title)
