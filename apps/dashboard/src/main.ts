@@ -29,7 +29,7 @@ import {
   subscribeAuthState,
 } from './auth-client'
 import type { ProofSummary } from './poc-reports'
-import { onboardingPath } from './organization-picker'
+import { afterLogin, onboardingPath } from './organization-picker'
 import type { LandingRoute } from './landing'
 import {
   mountProtectedShellRoute,
@@ -239,7 +239,7 @@ function mountCurrentRoute(): void {
   if (route.page === 'login' || route.page === 'signup') {
     if (isAuthBootstrapped() && getCachedAuthUser()) {
       const nextParam = new URLSearchParams(window.location.search).get('next')
-      navigateTo(sanitizeNextPath(nextParam, '/dashboard'))
+      navigateTo(afterLogin(sanitizeNextPath(nextParam, '/dashboard')))
       return
     }
   }

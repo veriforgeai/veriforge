@@ -1,6 +1,6 @@
-import { buildGitHubAuthStartUrl, fetchMyDashboard, type AuthUser, type UserDashboardPayload } from './auth-client'
+import { buildGitHubAuthStartUrl, type AuthUser } from './auth-client'
 import { isValidGitHubOwner } from './github-names'
-import { GITHUB_APP_INSTALL_URL } from './site-config'
+import { GITHUB_APP_ACCOUNT_PICKER } from './site-config'
 
 export const onboardingPath = '/onboarding'
 
@@ -38,7 +38,7 @@ export function rememberOwner(user: Pick<AuthUser, 'id'>, name: string): void {
   for (const listener of ownerListeners) listener(user.id, selected)
 }
 
-export function ownerChoices(user: AuthUser, orgs: string[], connected: readonly string[]) {
+export function ownerChoices(user: AuthUser, orgs: string[], connected: readonly string[] = [], repositoryOwners: readonly string[] = []) {
   const choices = new Map<string, { name: string; kind: string }>()
   const add = (name: string, kind: string) => {
     if (isValidGitHubOwner(name) && !choices.has(name.toLowerCase())) {
@@ -47,8 +47,9 @@ export function ownerChoices(user: AuthUser, orgs: string[], connected: readonly
   }
   if (user.github_login) add(user.github_login, 'Personal')
   for (const name of orgs) add(name, 'Organization')
-  for (const repo of connected) add(repo.split('/')[0], 'Connected owner')
-  return [...choices.values()]
+  for (const name of repositoryOwners) add(name, 'Repository owner')
+  for (const name of connected) add(name, 'Connected owner')
+  return [...choices.values()].sort((a, b) => a.name.localeCompare(b.name))
 }
 
 export function element<K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = '') {
@@ -58,89 +59,154 @@ export function element<K extends keyof HTMLElementTagNameMap>(tag: K, text = ''
   return node
 }
 
+export function repositoryAccessLink(label = 'Manage automatic reviews on GitHub') {
+  const link = element('a', label)
+  link.href = GITHUB_APP_ACCOUNT_PICKER
+  link.target = '_blank'
+  link.rel = 'noopener noreferrer'
+  link.title = 'Choose an account and repositories for Veriforge Code Review on GitHub'
+  return link
+}
+
+function ownerNames(value: unknown): string[] {
+  if (!Array.isArray(value)) return []
+  return value.filter((name): name is string => typeof name === 'string' && isValidGitHubOwner(name))
+}
+
 async function memberships(user: AuthUser, signal: AbortSignal) {
-  const empty = { names: [] as string[], complete: false }
-  if (!user.github_login) return empty
-  try {
-    const res = await fetch('/v1/me/github/organizations', { signal, cache: 'no-store' })
-    if (!res.ok) return empty
-    const data = await res.json()
-    if (data.user_id !== user.id || !Array.isArray(data.organizations)) return empty
-    return {
-      names: data.organizations.filter((name: unknown) => typeof name === 'string'),
-      complete: data.complete === true,
-    }
-  } catch {
-    return empty
+  const res = await fetch('/v1/me/github/organizations', { signal, cache: 'no-store' })
+  if (res.status === 401 || res.status === 403) return null
+  if (!res.ok) throw new Error('Organization list unavailable')
+  const data = await res.json()
+  if (data.user_id !== user.id || !Array.isArray(data.organizations)) return null
+  return {
+    names: ownerNames(data.organizations),
+    owners: ownerNames(data.repository_owners),
+    connected: ownerNames(data.connected_owners),
+    complete: data.complete === true,
+    accessUrl: typeof data.access_url === 'string' &&
+      /^https:\/\/github\.com\/settings\/connections\/applications\/[A-Za-z0-9_-]+$/.test(data.access_url)
+      ? data.access_url : 'https://github.com/settings/applications',
   }
+}
+
+function pickerIcon(name: 'search' | 'compass' | 'refresh' | 'folder' | 'plus' | 'check') {
+  const paths = {
+    search: 'M16 10a6 6 0 1 1-12 0 6 6 0 1 1 12 0zm-2 4 6 6',
+    compass: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0zm-5-4-6 2-2 6 6-2z',
+    refresh: 'M3 11a9 9 0 0 1 15-5l3 3m0-6v6h-6m6 4a9 9 0 0 1-15 5l-3-3m0 6v-6h6',
+    folder: 'M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
+    plus: 'M5 12h14M12 5v14',
+    check: 'M4 12l5 5L20 6',
+  }
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+  const path = document.createElementNS(svg.namespaceURI, 'path')
+  svg.setAttribute('viewBox', '0 0 24 24')
+  svg.setAttribute('aria-hidden', 'true')
+  path.setAttribute('d', paths[name])
+  svg.append(path)
+  return svg
 }
 
 export function mountOwnerPicker(
   host: HTMLElement, user: AuthUser, signal: AbortSignal,
-  choose: (name: string, dashboard: UserDashboardPayload) => void,
+  choose: (name: string) => void,
   navigate: (path: string) => void, compact = false,
 ) {
   const input = element('input')
   input.type = 'search'
   input.placeholder = 'Search organizations...'
   input.setAttribute('aria-label', 'Search organizations')
+  const search = element('label', '', 'vf-owners-search')
+  search.append(pickerIcon('search'), input)
   const list = element('div', '', 'vf-owners-list')
   const status = element('p', 'Loading organizations…', 'vf-owners-status')
   status.setAttribute('role', 'status')
   const actions = element('div', '', 'vf-owners-actions')
-  const find = element('button', 'Find more organizations')
-  find.type = 'button'
-  find.addEventListener('click', () => navigate(`${onboardingPath}?find=1`))
-  actions.append(find)
-  if (user.github_login) {
-    const refresh = element('a', 'Refresh list')
-    refresh.href = buildGitHubAuthStartUrl({ next: onboardingPath, plan: user.plan })
-    refresh.title = 'Sign in again with GitHub to refresh memberships'
-    actions.append(refresh)
-  }
+  const sync = buildGitHubAuthStartUrl({ next: onboardingPath, plan: user.plan })
+  const find = element('a', 'Find more organizations')
+  find.prepend(pickerIcon('compass'))
+  find.href = 'https://github.com/settings/applications'
+  find.target = '_blank'
+  find.rel = 'noopener noreferrer'
+  find.title = 'Check organization access in your authorized GitHub apps'
+  const refresh = element('button', 'Refresh list')
+  refresh.type = 'button'
+  refresh.prepend(pickerIcon('refresh'))
+  refresh.title = 'Reload the list saved in MergeVet without signing in again'
+  const reconnect = element('a', user.github_login ? 'Sync via GitHub sign-in' : 'Sign in with GitHub', 'vf-owners-sync')
+  reconnect.href = sync
+  reconnect.title = 'Start GitHub authorization to discover new organizations and repositories'
+  if (user.github_login) actions.append(find)
+  actions.append(refresh)
   if (compact) {
     const view = element('button', 'View all organizations')
+    view.prepend(pickerIcon('folder'))
     view.type = 'button'
     view.addEventListener('click', () => navigate(onboardingPath))
     actions.append(view)
+    const add = repositoryAccessLink('Add organization')
+    add.prepend(pickerIcon('plus'))
+    actions.append(add)
   }
-  const add = element('a', 'Add organization')
-  add.href = GITHUB_APP_INSTALL_URL
-  add.target = '_blank'
-  add.rel = 'noopener noreferrer'
-  add.title = 'Manage GitHub App access on GitHub'
-  actions.append(add)
   host.classList.add('vf-owners')
-  host.replaceChildren(input, list, status, actions)
-  if (compact) input.focus()
+  host.replaceChildren(search, list, status, actions)
 
-  void Promise.all([fetchMyDashboard({ signal }), memberships(user, signal)]).then(([dashboard, orgs]) => {
-    if (signal.aborted || dashboard.user.id !== user.id) return
-    const choices = ownerChoices(user, orgs.names, dashboard.repositories.map(repo => repo.full_name))
-    const selected = (activeOwner(user) || user.github_login || '').toLowerCase()
-    function filter() {
-      list.replaceChildren()
-      const q = input.value.trim().toLowerCase()
-      const matches = choices.filter(item => item.name.toLowerCase().includes(q))
-      for (const { name, kind } of matches) {
-        const button = element('button', name)
-        button.type = 'button'
-        const current = name.toLowerCase() === selected
-        button.setAttribute('aria-pressed', String(current))
-        button.title = `${name} · ${kind}`
-        button.append(element('span', current ? '✓' : compact ? '' : kind))
-        button.addEventListener('click', () => choose(name, dashboard))
-        list.append(button)
-      }
-      status.textContent = !matches.length && q ? 'No matching organizations.'
-        : !user.github_login ? 'Use a public owner name or sign in with GitHub.'
-        : !orgs.complete ? 'Organization list incomplete. Refresh with GitHub.'
-        : ''
-      status.hidden = !status.textContent
+  const notice = element('div', '', 'vf-owners-notice')
+  notice.append(element('p', 'Some GitHub results may be missing. You can still choose an account below.'))
+  notice.hidden = true
+  if (!compact) host.prepend(notice)
+  let choices: ReturnType<typeof ownerChoices> = []
+  function filter(refreshed = false) {
+    list.replaceChildren()
+    const selected = (activeOwner(user) || (compact ? user.github_login : '') || '').toLowerCase()
+    const q = input.value.trim().toLowerCase()
+    for (const { name, kind } of choices) {
+      if (!name.toLowerCase().includes(q)) continue
+      const button = element('button', name)
+      button.type = 'button'
+      const current = name.toLowerCase() === selected
+      button.setAttribute('aria-pressed', String(current))
+      button.title = `${name} · ${kind}`
+      if (current) button.append(pickerIcon('check'))
+      button.addEventListener('click', () => choose(name))
+      list.append(button)
     }
-    input.addEventListener('input', filter, { signal })
-    filter()
-  }).catch(() => {
-    if (!signal.aborted) status.textContent = 'Could not load organizations. Please try again.'
-  })
+    status.textContent = !list.childElementCount && q ? 'No match in your saved list.'
+      : refreshed ? 'Reloaded from MergeVet. Sign in again to sync changes from GitHub.'
+      : !compact && user.github_login && choices.length === 1 && notice.hidden ? 'GitHub returned only your personal account.'
+      : ''
+    if (!user.github_login || (compact && (!notice.hidden || refreshed || !list.childElementCount))) {
+      status.append(reconnect)
+    }
+    status.hidden = !status.textContent
+  }
+  async function load(refreshed: boolean) {
+    if (refresh.disabled || signal.aborted) return
+    refresh.disabled = true
+    status.textContent = 'Loading organizations…'
+    status.hidden = false
+    notice.hidden = true
+    const orgs = await memberships(user, signal).catch(() => ({
+      names: [], connected: [], owners: [], complete: false, accessUrl: 'https://github.com/settings/applications',
+    }))
+    if (signal.aborted) return
+    refresh.disabled = false
+    if (!orgs) {
+      choices = []
+      list.replaceChildren()
+      status.textContent = 'Could not load organizations for this account. Reload the page or try again.'
+      status.hidden = false
+      return
+    }
+    find.href = orgs.accessUrl
+    choices = ownerChoices(user, orgs.names, orgs.connected, orgs.owners)
+    notice.hidden = !user.github_login || orgs.complete
+    if (!notice.hidden && !compact) notice.append(reconnect)
+    else if (!compact && user.github_login) actions.append(reconnect)
+    filter(refreshed)
+  }
+  input.addEventListener('input', () => { if (choices.length) filter() }, { signal })
+  refresh.addEventListener('click', () => void load(true), { signal })
+  void load(false)
 }

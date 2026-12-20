@@ -10,6 +10,7 @@ import {
   type UserRepository,
 } from './auth-client'
 import { getOpenReview } from './open-review'
+import { onboardingPath } from './organization-picker'
 import { loadSessionReviews, sessionReviewFromOpenResult, upsertSessionReview, type SessionReviewEntry } from './session-reviews'
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = ''): HTMLElementTagNameMap[K] {
@@ -224,7 +225,7 @@ export function mountVerifyPage(
       filter.placeholder = 'Search repositories'
       filter.setAttribute('aria-label', filter.placeholder)
       filter.value = search
-      bar.append(filter, link('+ Add repository', '/dashboard?section=overview&add=1'))
+      bar.append(filter, link('+ Add repository', onboardingPath))
       const update = () => {
         search = filter.value
         const matches = data.repositories.filter((repo) => repo.full_name.toLowerCase().includes(search.trim().toLowerCase()))

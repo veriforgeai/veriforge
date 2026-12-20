@@ -1,5 +1,6 @@
 export const GITHUB_REPO_URL = 'https://github.com/veriforgeai/veriforge'
 export const GITHUB_APP_INSTALL_URL = 'https://github.com/apps/veriforge-code-review'
+export const GITHUB_APP_ACCOUNT_PICKER = `${GITHUB_APP_INSTALL_URL}/installations/new`
 export const SIERA_LABS_URL = 'https://sieralabs.com'
 
 export const NPM_PACKAGE_URLS = {

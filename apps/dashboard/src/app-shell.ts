@@ -9,7 +9,7 @@ import {
   userInitials,
   type AuthUser,
 } from './auth-client'
-import { createBrandLogo, createBrandMark } from './brand-mark'
+import { createBrandMark } from './brand-mark'
 import type { AppRoute } from './landing'
 import { markOnboardingMilestone } from './onboarding'
 import { activeOwner, mountOwnerPicker, onboardingPath, onOwnerChange } from './organization-picker'
@@ -76,6 +76,7 @@ export type ShellIconName =
   | 'collapse'
   | 'expand'
   | 'chevron-down'
+  | 'switch-owner'
   | 'logout'
   | 'sun'
   | 'moon'
@@ -1028,6 +1029,9 @@ export function createIcon(name: ShellIconName): SVGSVGElement {
     case 'chevron-down':
       addPath('M6 8l4 4 4-4')
       break
+    case 'switch-owner':
+      addPath('M6 7l4-4 4 4M6 13l4 4 4-4')
+      break
     case 'logout':
       addPath('M12.5 6l4 4-4 4M16 10H8M8.5 16H5a1.5 1.5 0 01-1.5-1.5v-9A1.5 1.5 0 015 4h3.5')
       break
@@ -1099,13 +1103,13 @@ export function mountAppShell(root: HTMLElement, options: MountAppShellOptions):
   const home = el('a', undefined, 'vf-sidebar-home')
   home.href = '/'
   home.setAttribute('aria-label', 'MergeVet home')
-  home.append(createBrandLogo())
+  home.append(createBrandMark(22))
   home.addEventListener('click', event => {
     if (!isPlainPrimaryClick(event)) return
     event.preventDefault()
     options.onNavigate('/')
   }, { signal })
-  const orgChevron = createIcon('chevron-down')
+  const orgChevron = createIcon('switch-owner')
   orgChevron.classList.add('vf-org-chevron')
   orgButton.append(orgNameEl, orgChevron)
 
@@ -1120,7 +1124,8 @@ export function mountAppShell(root: HTMLElement, options: MountAppShellOptions):
   const pickerHost = el('div')
   const orgActiveSub = el('span', 'Open Workspace · Active', 'vf-org-popover-sub')
 
-  const orgBillingItem = el('a', 'Billing & API Keys', 'vf-org-popover-item')
+  const orgBillingItem = el('a', undefined, 'vf-org-popover-item')
+  orgBillingItem.append(createIcon('billing'), el('span', 'Billing & API Keys'))
   orgBillingItem.href = '/settings/billing'
   orgBillingItem.addEventListener(
     'click',
@@ -1583,7 +1588,7 @@ export function mountAppShell(root: HTMLElement, options: MountAppShellOptions):
     })
     if (options.route.page === 'dashboard' && !query.has('section')) {
       const add = el('a', 'Add repositories', 'vf-header-add')
-      const addPath = '/dashboard?section=overview&add=1'
+      const addPath = onboardingPath
       add.href = addPath
       add.addEventListener('click', (event) => {
         if (!isPlainPrimaryClick(event)) return

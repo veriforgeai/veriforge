@@ -121,6 +121,7 @@ func sanitizeGitHubRepoHTMLURL(raw string) string {
 }
 
 func (svc *userAccountService) registerGitHubRepoRoutes(mux *http.ServeMux) {
+	mux.HandleFunc("GET /v1/me/github/inventory", svc.withNoStore(svc.handleGitHubInventory))
 	mux.HandleFunc("GET /v1/me/github/organizations", svc.withNoStore(svc.handleGitHubOrganizations))
 	mux.HandleFunc("GET /v1/me/github/repos", svc.withNoStore(svc.handleListGitHubRepos))
 }
@@ -133,10 +134,36 @@ func (svc *userAccountService) handleGitHubOrganizations(w http.ResponseWriter, 
 	svc.store.mu.RLock()
 	session := svc.store.sessions[sha256HexString(readSessionToken(r))]
 	svc.store.mu.RUnlock()
+	accessURL := "https://github.com/settings/applications"
+	if svc.isGitHubOAuthEnabled() && !svc.githubOAuth.cfg.isGitHubApp() {
+		accessURL = "https://github.com/settings/connections/applications/" + url.PathEscape(strings.TrimSpace(svc.githubOAuth.cfg.ClientID))
+	}
+	// Only return owner names on the first screen, not the full dashboard or
+	// private repository names. Saved owners aren't evidence of membership.
+	connected := []string{}
+	seen := make(map[string]bool)
+	dashboard, err := svc.store.getDashboard(user.ID)
+	if err == nil {
+		for _, repo := range dashboard.Repositories {
+			name, _, ok := strings.Cut(repo.FullName, "/")
+			key := strings.ToLower(name)
+			if ok && !seen[key] {
+				connected = append(connected, name)
+				seen[key] = true
+			}
+		}
+	}
+	var owners []string
+	if session.Inventory != nil {
+		owners = session.Inventory.Owners
+	}
 	writeJSON(w, http.StatusOK, map[string]any{
-		"user_id":       user.ID,
-		"organizations": append([]string{}, session.githubOrganizations...),
-		"complete":      session.organizationsLoaded,
+		"connected_owners":  connected,
+		"repository_owners": owners,
+		"user_id":           user.ID,
+		"organizations":     append([]string{}, session.GitHubOrganizations...),
+		"complete":          err == nil && session.OrganizationsLoaded && session.Inventory != nil && session.Inventory.Complete,
+		"access_url":        accessURL,
 	})
 }
 
@@ -265,7 +292,7 @@ func (svc *userAccountService) handleListGitHubRepos(w http.ResponseWriter, r *h
 	items := make([]GitHubRepoPickerItem, 0, len(apiRepos))
 	for _, entry := range apiRepos {
 		fullName := strings.TrimSpace(entry.FullName)
-		if fullName == "" {
+		if entry.Private || !strings.HasPrefix(strings.ToLower(fullName), strings.ToLower(owner)+"/") {
 			continue
 		}
 		branch := strings.TrimSpace(entry.DefaultBranch)

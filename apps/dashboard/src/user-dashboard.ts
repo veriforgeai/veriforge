@@ -17,7 +17,7 @@ import {
 } from './auth-client'
 import { createBrandMark } from './brand-mark'
 import { isValidGitHubOwner, isValidRepoFullName, isValidRepoSegment } from './github-names'
-import { activeOwner, onboardingPath, rememberOwner } from './organization-picker'
+import { onboardingPath, rememberOwner } from './organization-picker'
 
 export { isValidGitHubOwner, isValidRepoFullName }
 
@@ -83,6 +83,67 @@ export type FetchGitHubReposOptions = Readonly<{
   fetchImpl?: typeof fetch
   signal?: AbortSignal
 }>
+
+type DiscoveredRepo = Pick<GitHubRepoPickerItem, 'full_name' | 'default_branch' | 'private'>
+type Inventory = { repositories: DiscoveredRepo[]; complete: boolean }
+
+function allRepositories(connected: readonly UserRepository[], inventory?: Inventory) {
+  const visible = new Map<string, UserRepository | DiscoveredRepo>()
+  for (const repo of connected) visible.set(repo.full_name.toLowerCase(), repo)
+  for (const repo of inventory?.repositories ?? []) {
+    const key = repo.full_name.toLowerCase()
+    if (!visible.has(key)) visible.set(key, repo)
+  }
+  return [...visible.values()]
+}
+
+function connectDiscovery(repo: DiscoveredRepo, userId: string, options: MountUserDashboardOptions, signal: AbortSignal, reload: () => void) {
+  const button = el('button', 'Connect', 'vf-repo-link')
+  button.type = 'button'
+  button.title = 'Save this repository to your workspace. Automatic reviews require GitHub App access.'
+  button.addEventListener('click', async () => {
+    if (button.disabled || signal.aborted) return
+    button.disabled = true
+    button.textContent = 'Connecting…'
+    try {
+      await addUserRepository({
+        expected_user_id: userId, full_name: repo.full_name, default_branch: repo.default_branch, auto_review: true,
+      }, { fetchImpl: options.fetchImpl, signal })
+      if (!signal.aborted) reload()
+    } catch (error) {
+      if (signal.aborted) return
+      button.disabled = false
+      button.textContent = error instanceof AuthApiError ? error.message : 'Could not connect. Retry'
+    }
+  }, { signal })
+  return button
+}
+
+export async function fetchGitHubInventory(userId: string, options: FetchGitHubReposOptions): Promise<Inventory> {
+  const suffix = options.owner ? `?owner=${encodeURIComponent(options.owner)}` : ''
+  const empty = { repositories: [], complete: false }
+  try {
+    const response = await (options.fetchImpl ?? fetch)(`/v1/me/github/inventory${suffix}`, {
+      cache: 'no-store', signal: options.signal,
+    })
+    if (!response.ok) return empty
+    const data = await response.json()
+    if (data.user_id !== userId || !Array.isArray(data.repositories)) return empty
+    const repositories: DiscoveredRepo[] = []
+    for (const repo of data.repositories) {
+      if (typeof repo?.full_name !== 'string' || !isValidRepoFullName(repo.full_name)) continue
+      if (options.owner && repo.full_name.split('/')[0].toLowerCase() !== options.owner.toLowerCase()) continue
+      repositories.push({
+        full_name: repo.full_name,
+        default_branch: typeof repo.default_branch === 'string' && repo.default_branch ? repo.default_branch : 'main',
+        private: repo.private === true,
+      })
+    }
+    return { repositories, complete: data.complete === true }
+  } catch {
+    return empty
+  }
+}
 
 const MAX_PICKER_ERROR_CHARS = 240
 const MAX_PICKER_DESC_CHARS = 140
@@ -536,6 +597,8 @@ function repositoryBrowser(
   data: UserDashboardPayload,
   options: MountUserDashboardOptions,
   signal: AbortSignal,
+  reload: () => void,
+  inventory?: Inventory,
 ): HTMLElement {
   const root = el('div', undefined, 'vf-repository-browser')
   const link = (label: string, href: string) => {
@@ -558,49 +621,11 @@ function repositoryBrowser(
   const detail = el('section', undefined, 'vf-repo-detail')
   detail.setAttribute('aria-live', 'polite')
   const secure = options.view === 'secure'
-  const owner = el('select', undefined, 'vf-repo-owner')
-  owner.id = 'vf-repo-owner'
-  const all = el('option', 'All owners')
-  all.value = ''
-  owner.append(all)
-  const owners = new Map<string, string>()
-  for (const repo of data.repositories) {
-    const name = repo.full_name.split('/')[0]
-    owners.set(name.toLowerCase(), name)
-  }
-  for (const [key, name] of [...owners].sort(([a], [b]) => a.localeCompare(b))) {
-    const option = el('option', name)
-    option.value = key
-    owner.append(option)
-  }
+  const visibleRepos = allRepositories(data.repositories, inventory)
   const prompt = el('div', undefined, 'vf-repo-prompt')
-  const findOwner = el('form', undefined, 'vf-repo-lookup')
-  const organization = el('input')
-  organization.type = 'text'
-  organization.placeholder = 'GitHub organization or username'
-  organization.setAttribute('aria-label', organization.placeholder)
-  organization.required = true
-  organization.maxLength = 39
-  const find = el('button', 'Find repositories', 'vf-repo-link')
-  find.type = 'submit'
-  findOwner.append(organization, find)
-  findOwner.addEventListener('submit', (event) => {
-    event.preventDefault()
-    const name = organization.value.trim()
-    if (!isValidGitHubOwner(name)) {
-      organization.setCustomValidity('Enter a valid GitHub organization or username.')
-      organization.reportValidity()
-      return
-    }
-    const path = `/dashboard?section=overview&add=1&owner=${encodeURIComponent(name)}`
-    if (options.onNavigate) options.onNavigate(path)
-    else window.location.assign(path)
-  }, { signal })
-  organization.addEventListener('input', () => organization.setCustomValidity(''), { signal })
-  prompt.append(createBrandMark(46), el('h2', 'Choose a repository'),
-    el('p', 'Select a connected repository or find public repositories by GitHub organization or username.'),
-    findOwner)
-  const rows = data.repositories.map((repo) => {
+  prompt.append(createBrandMark(42), el('h2', 'Select a repository'),
+    el('p', 'Choose a repository from the list to view its review settings.'))
+  const rows = visibleRepos.map((repo) => {
     const button = el('button', repo.full_name, 'vf-repo-choice')
     button.type = 'button'
     button.setAttribute('aria-pressed', 'false')
@@ -611,6 +636,13 @@ function repositoryBrowser(
         return
       }
       for (const row of rows) row.button.setAttribute('aria-pressed', String(row.button === button))
+      const owner = repo.full_name.split('/')[0]
+      rememberOwner(data.user, owner)
+      if (!('auto_review' in repo)) {
+        detail.replaceChildren(el('h2', repo.full_name),
+          el('p', 'Available on GitHub. Not connected to MergeVet yet.'), connectDiscovery(repo, data.user.id, options, signal, reload))
+        return
+      }
       const info = el('dl', undefined, 'vf-repo-info')
       const details = [
         ['Default branch', repo.default_branch],
@@ -641,7 +673,7 @@ function repositoryBrowser(
   const filter = () => {
     const query = search.value.trim().toLowerCase()
     for (const { row, name, button } of rows) {
-      row.hidden = !name.includes(query) || (!!owner.value && !name.startsWith(`${owner.value}/`))
+      row.hidden = !name.includes(query)
       if (row.hidden && button.getAttribute('aria-pressed') === 'true') {
         button.setAttribute('aria-pressed', 'false')
         detail.replaceChildren(prompt)
@@ -651,18 +683,7 @@ function repositoryBrowser(
     empty.textContent = rows.length ? 'No matching repositories.' : 'No repositories connected.'
   }
   search.addEventListener('input', filter, { signal })
-  owner.addEventListener('change', () => {
-    rememberOwner(data.user, owners.get(owner.value) ?? '')
-    search.value = ''
-    organization.value = owner.value
-    organization.setCustomValidity('')
-    filter()
-  }, { signal })
   const selected = rows.find(({ name }) => name === options.selectedRepo?.toLowerCase())
-  if (!secure) {
-    const active = selected?.name.split('/')[0] ?? activeOwner(data.user).toLowerCase()
-    if (owners.has(active)) owner.value = active
-  }
   filter()
   const headings = el('div', undefined, 'vf-repo-line vf-repo-head')
   headings.append(el('span', 'Repository'))
@@ -673,10 +694,9 @@ function repositoryBrowser(
       search, link('Manage repositories', '/dashboard?section=overview'), list)
   } else {
     const rail = el('section', undefined, 'vf-repo-rail')
-    const label = el('label', 'Organization or owner')
-    label.htmlFor = owner.id
-    rail.append(el('h1', 'Select a repository'), label, owner, search, list,
+    rail.append(el('h1', 'Select a repository'), search, list,
       link('Workspace defaults', '/settings?tab=preferences'))
+    if (inventory && !inventory.complete) rail.append(link('Refresh GitHub access', onboardingPath))
     detail.append(prompt)
     root.append(rail, detail)
     selected?.button.click()
@@ -693,6 +713,7 @@ export function mountUserDashboardPage(
   const { signal } = controller
 
   let data: UserDashboardPayload | null = null
+  let inventory: Inventory | undefined
   let loadEpoch = 0
   let launcherFeedback: { tone: 'error'; message: string } | null = null
   let launcherDraft = ''
@@ -824,10 +845,11 @@ export function mountUserDashboardPage(
     const safeRepos: readonly UserRepository[] = Array.isArray(payload.repositories)
       ? payload.repositories
       : []
-    const isFirstRun = safeRepos.length === 0 && safeReviews.length === 0
-    if (!safeRepos.length) repoFilter = ''
+    const visibleRepos = allRepositories(safeRepos, inventory)
+    const isFirstRun = visibleRepos.length === 0 && safeReviews.length === 0
+    if (!visibleRepos.length) repoFilter = ''
     if (isFirstRun) activeView = 'repos'
-    activeView ??= safeRepos.length ? 'repos' : 'reviews'
+    activeView ??= visibleRepos.length ? 'repos' : 'reviews'
 
     const root = el('div', undefined, 'vf-ud-root vf-user-dash')
     root.dataset.workspaceSlug = workspaceSlug
@@ -955,12 +977,12 @@ export function mountUserDashboardPage(
       return launcherForm
     }
 
-    // Connected Repositories Panel (shared across First-Run & Active states)
+    // Repositories panel shared across first-run and active states.
     const reposPanel = el('section', undefined, 'vf-ud-panel')
     reposPanel.id = 'vf-ud-repos'
     reposPanel.dataset.section = 'repos'
     reposPanel.dataset.focusSection = 'repos'
-    reposPanel.setAttribute('aria-label', 'Connected repositories')
+    reposPanel.setAttribute('aria-label', 'Repositories')
     const reposHead = el('div', undefined, 'vf-ud-panel-head')
     const manualToggle = el('button', manualOpen ? 'Cancel' : 'Add manually', 'vf-ud-btn vf-ud-manual')
     manualToggle.type = 'button'
@@ -984,7 +1006,10 @@ export function mountUserDashboardPage(
     importToggleBtn.dataset.githubPickerToggle = 'true'
     importToggleBtn.setAttribute('aria-expanded', pickerOpen ? 'true' : 'false')
     importToggleBtn.setAttribute('aria-controls', 'vf-ud-github-picker')
-    importToggleBtn.addEventListener('click', toggleGitHubPicker, { signal: rSignal })
+    importToggleBtn.addEventListener('click', () => {
+      if (safeUser.github_login && options.onNavigate) options.onNavigate(onboardingPath)
+      else toggleGitHubPicker()
+    }, { signal: rSignal })
     const repoActions = el('div', undefined, 'vf-ud-repo-actions')
     repoActions.append(importToggleBtn, manualToggle)
 
@@ -1100,10 +1125,15 @@ export function mountUserDashboardPage(
       reposPanel.append(fb)
     }
 
-    if (safeRepos.length > 0) {
+    if (inventory && !inventory.complete) {
+      const retry = el('a', 'GitHub list incomplete. Review access and refresh.', 'vf-ud-footer-link')
+      retry.href = onboardingPath
+      reposPanel.append(retry)
+    }
+    if (visibleRepos.length > 0) {
       const repoList = el('div', undefined, 'vf-ud-list')
-      const rows = safeRepos.map((repo) => {
-        const row = buildRepoRow(repo, rSignal)
+      const rows = visibleRepos.map((repo) => {
+        const row = buildRepoRow(repo, safeUser.id, rSignal)
         repoList.append(row)
         return { row, name: repo.full_name.toLowerCase() }
       })
@@ -1287,7 +1317,7 @@ export function mountUserDashboardPage(
       views.setAttribute('role', 'group')
       views.setAttribute('aria-label', 'Workspace lists')
       for (const [key, label, size, panel] of [
-        ['repos', 'Repositories', safeRepos.length, reposPanel],
+        ['repos', 'Repositories', visibleRepos.length, reposPanel],
         ['reviews', 'Recent reviews', safeReviews.length, reviewsPanel],
       ] as const) {
         const button = el('button', label, 'vf-ud-view')
@@ -1434,13 +1464,19 @@ export function mountUserDashboardPage(
     return item
   }
 
-  function buildRepoRow(repo: UserRepository, rSignal: AbortSignal): HTMLElement {
+  function buildRepoRow(repo: UserRepository | DiscoveredRepo, userId: string, rSignal: AbortSignal): HTMLElement {
     const item = el('article', undefined, 'vf-ud-item')
-    item.dataset.repoId = repo.id
 
     const main = el('div', undefined, 'vf-ud-item-main')
     main.append(el('span', repo.full_name, 'vf-ud-item-title'))
     const meta = el('div', undefined, 'vf-ud-item-meta')
+    if (!('id' in repo)) {
+      meta.append(el('span', repo.default_branch, 'vf-ud-branch'), el('span', repo.private ? 'Private' : 'Public'))
+      main.append(meta)
+      item.append(main, connectDiscovery(repo, userId, options, signal, () => void loadDashboard(true)))
+      return item
+    }
+    item.dataset.repoId = repo.id
     meta.append(
       el('span', repo.default_branch, 'vf-ud-branch'),
       el('span', repo.auto_review ? 'Auto-review' : 'Manual review', repo.auto_review ? 'vf-ud-auto' : ''),
@@ -1912,13 +1948,17 @@ export function mountUserDashboardPage(
     try {
       const payload = await fetchMyDashboard({ fetchImpl: options.fetchImpl, signal })
       if (signal.aborted || requestEpoch !== loadEpoch) return
+      const discovered = options.view !== 'secure' && !options.openImporter && payload.user.github_login
+        ? await fetchGitHubInventory(payload.user.id, { fetchImpl: options.fetchImpl, signal }) : undefined
+      if (signal.aborted || requestEpoch !== loadEpoch) return
       data = payload
-      if (options.view === 'repositories' && !payload.repositories.length && options.onNavigate) {
+      inventory = discovered
+      if (options.view === 'repositories' && !payload.repositories.length && !inventory?.repositories.length && options.onNavigate) {
         options.onNavigate(onboardingPath)
         return
       }
       if (options.view === 'repositories' || options.view === 'secure') {
-        container.replaceChildren(repositoryBrowser(payload, options, resetRenderListeners()))
+        container.replaceChildren(repositoryBrowser(payload, options, resetRenderListeners(), () => void loadDashboard(true), inventory))
         return
       }
       if (options.openImporter && !silent && !pickerLoaded) {
