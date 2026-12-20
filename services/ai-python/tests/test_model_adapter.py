@@ -422,6 +422,21 @@ class ReviewPromptCoverageTests(unittest.TestCase):
         prompt = self.system_prompt()
         self.assertIn("--help must exit 0", prompt)
 
+    def test_prompt_covers_identity_provenance_and_scope(self):
+        prompt = self.system_prompt()
+        for phrase in (
+            "Authorization",
+            "not proof of ownership",
+            "authenticated provider",
+            "password signup which accepts any address",
+            "naming the unverified-email spoof",
+            "even when signup is not shown",
+            "scope constant including repo, write, org or admin access",
+            "violates least privilege",
+            "report the scope constant",
+        ):
+            self.assertIn(phrase, prompt)
+
 
 class SystemPromptCoverageTests(unittest.TestCase):
     """The prompt decides which defect classes the reviewer can find."""
