@@ -246,8 +246,10 @@ export function parseAuditResult(raw: unknown): AuditResult | null {
   const summary = isRecord(surface.summary) ? surface.summary : {}
   const truncation = isRecord(raw.truncation) ? raw.truncation : {}
   const bank = isRecord(raw.bank_context) ? raw.bank_context : {}
-  const findings: AuditFinding[] = (Array.isArray(raw.findings) ? raw.findings : [])
-    .filter(isRecord)
+  if ((raw.findings as unknown[]).some((f) => !isRecord(f) || typeof f.finding_id !== 'string')) {
+    return null
+  }
+  const findings: AuditFinding[] = (raw.findings as Record<string, unknown>[])
     .map((f) => ({
       finding_id: str(f.finding_id),
       rank: num(f.rank),
@@ -342,7 +344,12 @@ export function auditCleanState(
   if (result.status === 'failed' || result.status === 'cancelled') return 'failed'
   if (result.status !== 'completed') return 'pending'
   if (result.findings.length > 0) return 'findings'
-  return result.truncation.partial || result.truncation.truncated ? 'partial-clean' : 'clean'
+  return result.truncation.partial ||
+    result.truncation.truncated ||
+    result.truncation.files_dropped > 0 ||
+    result.truncation.dropped_files.length > 0
+    ? 'partial-clean'
+    : 'clean'
 }
 
 function el<K extends keyof HTMLElementTagNameMap>(
@@ -376,8 +383,8 @@ export function mountAuditPage(
   const maxPolls = options.maxPolls ?? 200
 
   const files: AuditFileInput[] = []
-  const skippedImports: string[] = []
-  let submittedSkipped: string[] = []
+  const skippedImports: { path: string; reason: string }[] = []
+  let submittedSkipped: { path: string; reason: string }[] = []
   let currentJobId = ''
   let pollTimer: ReturnType<typeof setTimeout> | undefined
   let disposed = false
@@ -513,8 +520,9 @@ export function mountAuditPage(
         remove.addEventListener('click', () => {
           files.splice(index, 1)
           if (files.length === 0) {
+            // Pending omissions reset with the bundle; the submitted
+            // snapshot stays attached to the displayed audit result.
             skippedImports.length = 0
-            submittedSkipped = []
           }
           renderFileList()
         }, { signal })
@@ -540,7 +548,7 @@ export function mountAuditPage(
     for (const file of incoming) {
       // A file that is now in the bundle is no longer an omission.
       for (let i = skippedImports.length - 1; i >= 0; i -= 1) {
-        if (skippedImports[i]?.startsWith(`${file.path} (`)) skippedImports.splice(i, 1)
+        if (skippedImports[i]?.path === file.path) skippedImports.splice(i, 1)
       }
       const existing = files.findIndex((f) => f.path === file.path)
       if (existing >= 0) files.splice(existing, 1, file)
@@ -574,7 +582,7 @@ export function mountAuditPage(
     input.value = ''
     if (picked.length === 0) return
     const read: AuditFileInput[] = []
-    const skipped: string[] = []
+    const skipped: { path: string; reason: string }[] = []
     // Aggregate budget enforced before reading: existing bundle bytes plus
     // picked file sizes (replacements do not double-count the old file).
     const encoder = typeof TextEncoder === 'function' ? new TextEncoder() : null
@@ -593,19 +601,19 @@ export function mountAuditPage(
         : rawPath
       const isReplacement = existingBytes.has(path)
       if (!isReplacement && newFileCount >= AUDIT_MAX_FILES) {
-        skipped.push(`${path} (over the ${AUDIT_MAX_FILES}-file cap)`)
+        skipped.push({ path, reason: `over the ${AUDIT_MAX_FILES}-file cap` })
         continue
       }
       const replacedBytes = existingBytes.get(path) ?? 0
       if (budgetedBytes - replacedBytes + file.size > AUDIT_MAX_TOTAL_BYTES) {
-        skipped.push(`${path} (over the 8 MiB aggregate bundle cap)`)
+        skipped.push({ path, reason: 'over the 8 MiB aggregate bundle cap' })
         continue
       }
       try {
         const content = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer())
         // eslint-disable-next-line no-control-regex
         if (content.includes('\u0000') || /[\u0001-\u0008\u000b\u000e-\u001f\u007f]/.test(content)) {
-          skipped.push(`${path} (binary)`)
+          skipped.push({ path, reason: 'binary' })
           continue
         }
         budgetedBytes = budgetedBytes - replacedBytes + file.size
@@ -613,13 +621,13 @@ export function mountAuditPage(
         existingBytes.set(path, file.size)
         read.push({ path, content })
       } catch {
-        skipped.push(`${path} (unreadable)`)
+        skipped.push({ path, reason: 'unreadable' })
       }
     }
     addFiles(read)
     skippedImports.push(...skipped)
     setStatus(
-      `Added ${read.length} file(s).${skipped.length ? ` Skipped: ${skipped.slice(0, 8).join(', ')}${skipped.length > 8 ? '…' : ''}` : ''}`,
+      `Added ${read.length} file(s).${skipped.length ? ` Skipped: ${skipped.slice(0, 8).map((o) => `${o.path} (${o.reason})`).join(', ')}${skipped.length > 8 ? '…' : ''}` : ''}`,
       skipped.length ? 'info' : 'ok',
     )
   }
@@ -769,6 +777,9 @@ export function mountAuditPage(
       warn.append(el('h3', 'Warnings'))
       const list = el('ul')
       for (const warning of result.warnings.slice(0, 20)) list.append(el('li', warning))
+      if (result.warnings.length > 20) {
+        list.append(el('li', `…and ${result.warnings.length - 20} more warning(s) not shown.`))
+      }
       warn.append(list)
       nodes.push(warn)
     }
@@ -780,7 +791,7 @@ export function mountAuditPage(
         el('h3', 'Files omitted before submission'),
         el(
           'p',
-          `These files were not sent to the server, so this audit does not cover them: ${submittedSkipped.slice(0, 10).join(', ')}${submittedSkipped.length > 10 ? '…' : ''}`,
+          `These files were not sent to the server, so this audit does not cover them: ${submittedSkipped.slice(0, 10).map((o) => `${o.path} (${o.reason})`).join(', ')}${submittedSkipped.length > 10 ? '…' : ''}`,
         ),
       )
       nodes.push(omitted)
@@ -863,7 +874,7 @@ export function mountAuditPage(
     const output = [proof.stdout, proof.stderr].filter(Boolean).join('\n')
     if (output) {
       const details = el('details', undefined, 'vf-audit-evidence-details')
-      details.append(el('summary', 'Sandbox output (redacted, truncated)'), el('pre', output.slice(0, 8000), 'vf-audit-evidence'))
+      details.append(el('summary', 'Sandbox output (redacted, truncated)'), el('pre', Array.from(output).slice(0, 8000).join(''), 'vf-audit-evidence'))
       box.append(details)
     }
   }
