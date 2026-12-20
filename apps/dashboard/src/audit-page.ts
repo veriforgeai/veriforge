@@ -368,6 +368,7 @@ export function mountAuditPage(
 
   const files: AuditFileInput[] = []
   const skippedImports: string[] = []
+  let submittedSkipped: string[] = []
   let currentJobId = ''
   let pollTimer: ReturnType<typeof setTimeout> | undefined
   let disposed = false
@@ -564,7 +565,8 @@ export function mountAuditPage(
       files.map((f) => [f.path, encoder ? encoder.encode(f.content).length : f.content.length]),
     )
     let budgetedBytes = [...existingBytes.values()].reduce((a, b) => a + b, 0)
-    for (const file of picked.slice(0, AUDIT_MAX_FILES)) {
+    let newFileCount = files.length
+    for (const file of picked) {
       const rawPath = useRelativePath
         ? (file as File & { webkitRelativePath?: string }).webkitRelativePath || file.name
         : file.name
@@ -572,6 +574,11 @@ export function mountAuditPage(
       const path = useRelativePath && rawPath.includes('/')
         ? rawPath.slice(rawPath.indexOf('/') + 1)
         : rawPath
+      const isReplacement = existingBytes.has(path)
+      if (!isReplacement && newFileCount >= AUDIT_MAX_FILES) {
+        skipped.push(`${path} (over the ${AUDIT_MAX_FILES}-file cap)`)
+        continue
+      }
       const replacedBytes = existingBytes.get(path) ?? 0
       if (budgetedBytes - replacedBytes + file.size > AUDIT_MAX_TOTAL_BYTES) {
         skipped.push(`${path} (over the 8 MiB aggregate bundle cap)`)
@@ -579,19 +586,18 @@ export function mountAuditPage(
       }
       try {
         const content = await file.text()
-        if (content.includes('\u0000')) {
+        // eslint-disable-next-line no-control-regex
+        if (content.includes('\u0000') || /[\u0001-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(content)) {
           skipped.push(`${path} (binary)`)
           continue
         }
         budgetedBytes = budgetedBytes - replacedBytes + file.size
+        if (!isReplacement) newFileCount += 1
         existingBytes.set(path, file.size)
         read.push({ path, content })
       } catch {
         skipped.push(`${path} (unreadable)`)
       }
-    }
-    if (picked.length > AUDIT_MAX_FILES) {
-      skipped.push(`${picked.length - AUDIT_MAX_FILES} file(s) over the 500-file cap`)
     }
     addFiles(read)
     skippedImports.push(...skipped)
@@ -650,7 +656,8 @@ export function mountAuditPage(
   }
 
   function renderUnauthorized(onRetry?: () => void): void {
-    const panel = el('div', undefined, 'vf-audit-alert')
+    resultsBody.querySelector('.vf-audit-auth-panel')?.remove()
+    const panel = el('div', undefined, 'vf-audit-alert vf-audit-auth-panel')
     panel.dataset.kind = 'error'
     panel.append(
       el('h3', 'Sign-in required'),
@@ -749,14 +756,14 @@ export function mountAuditPage(
       nodes.push(warn)
     }
 
-    if (skippedImports.length > 0) {
+    if (submittedSkipped.length > 0) {
       const omitted = el('div', undefined, 'vf-audit-alert')
       omitted.dataset.kind = 'warn'
       omitted.append(
         el('h3', 'Files omitted before submission'),
         el(
           'p',
-          `These files were not sent to the server, so this audit does not cover them: ${skippedImports.slice(0, 10).join(', ')}${skippedImports.length > 10 ? '…' : ''}`,
+          `These files were not sent to the server, so this audit does not cover them: ${submittedSkipped.slice(0, 10).join(', ')}${submittedSkipped.length > 10 ? '…' : ''}`,
         ),
       )
       nodes.push(omitted)
@@ -764,7 +771,7 @@ export function mountAuditPage(
     const clean = auditCleanState(result)
     if (clean === 'failed') {
       nodes.push(el('p', `Audit ${result.status}. No findings were produced; submit again to retry.`, 'vf-audit-empty'))
-    } else if (clean === 'clean' && skippedImports.length === 0) {
+    } else if (clean === 'clean' && submittedSkipped.length === 0) {
       nodes.push(el('p', 'No findings. This complete audit came back clean.', 'vf-audit-empty'))
     } else if (clean === 'clean' || clean === 'partial-clean') {
       nodes.push(
@@ -938,6 +945,8 @@ export function mountAuditPage(
         setStatus(built.error, 'error')
         return
       }
+      submittedSkipped = [...skippedImports]
+      skippedImports.length = 0
       submitBtn.disabled = true
       setStatus('Submitting codebase audit…')
       try {

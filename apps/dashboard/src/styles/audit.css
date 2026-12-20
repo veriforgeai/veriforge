@@ -1,6 +1,6 @@
 /* Codebase Audit (/audit) — premium black, token-driven, mobile-safe. */
 .vf-audit-root { width: 100%; max-width: var(--container-app, 1200px); margin: 0 auto; padding: 0 0 48px; display: grid; gap: 18px; color: var(--text-primary); }
-.vf-audit-root [hidden] { display: none !important; }
+.vf-audit-root [hidden], .vf-audit-btn[hidden], .vf-audit-root input[hidden] { display: none !important; }
 .vf-audit-header h1 { margin: 0 0 6px; font-size: clamp(1.35rem, 2vw, 1.65rem); font-weight: 620; letter-spacing: -0.028em; }
 .vf-audit-subtitle, .vf-audit-note { margin: 0; font-size: 0.84rem; line-height: 1.5; color: var(--text-secondary); overflow-wrap: anywhere; }
 .vf-audit-card, .vf-audit-results, .vf-audit-finding, .vf-audit-alert { border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); background: var(--bg-surface); padding: 18px; display: grid; gap: 12px; min-width: 0; }
