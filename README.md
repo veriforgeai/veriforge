@@ -180,6 +180,14 @@ PyPI, Maven, Packagist, NuGet, RubyGems). See
   observation count, retained 90 days in a `0600` atomic store, and exposed
   publicly as aggregate counts only (`GET /v1/open/hard-negative-stats`,
   also in bank-stats). See [docs/hard-negative-bank.md](docs/hard-negative-bank.md).
+- **Structured trajectories with internal JSONL export.** Every completed
+  sandbox proof and rejected/false-positive disposition is recorded as a
+  metadata-only trajectory (hashed target slice, label, slug-only steps,
+  canary/evidence-hash verification proof; held-out data is never recorded
+  or exported) and served only through the internal owner/operator
+  authenticated `GET /v1/internal/trajectories/export.jsonl`, scoped to the
+  principal's bound repository and blocked on the public ingress listener.
+  See [docs/trajectory-export.md](docs/trajectory-export.md).
 - **Scans source with 21 deterministic security rules.** `POST /v1/scan`
   reports heuristic pattern findings: path traversal (an unsanitized path
   source reaching a file open/write/create) plus 20 precision-first rules

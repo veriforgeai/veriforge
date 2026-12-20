@@ -1,0 +1,194 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://veriforge.sieralabs.com/contracts/trajectory-record.schema.json",
+  "title": "Veriforge Trajectory Record v1",
+  "description": "Structured, metadata-only trajectory of one finding verification: hashed target slice (never raw code, file paths, or finding prose), a label, metadata-only steps with no secrets, and sandbox verification proof by hash. Held-out measurement data is never recorded or exported (held_out is always false). Exported only through the internal authenticated JSONL endpoint.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "id",
+    "target_slice",
+    "label",
+    "steps",
+    "verification_proof",
+    "source",
+    "held_out",
+    "created_at"
+  ],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^traj-[0-9a-f]{24}$"
+    },
+    "target_slice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "finding_fingerprint",
+        "category",
+        "language",
+        "repo_hash"
+      ],
+      "properties": {
+        "finding_fingerprint": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "concurrency",
+            "error-handling",
+            "security",
+            "resource-lifecycle",
+            "api-contract",
+            "ui-state",
+            "data-integrity",
+            "uncategorized"
+          ]
+        },
+        "language": {
+          "type": "string",
+          "enum": [
+            "Go",
+            "Rust",
+            "TypeScript",
+            "JavaScript",
+            "Python",
+            "PHP",
+            "Gno",
+            "Markdown",
+            "CSS",
+            "TOML",
+            "YAML",
+            "Other"
+          ]
+        },
+        "pattern_ids": {
+          "type": "array",
+          "maxItems": 10,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^(pb|sb)-[a-z0-9][a-z0-9-]{1,124}$"
+          }
+        },
+        "repo_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "label": {
+      "type": "string",
+      "enum": [
+        "proven",
+        "unproven",
+        "inconclusive",
+        "rejected",
+        "false_positive",
+        "patch_verified",
+        "patch_failed"
+      ]
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "seq",
+          "kind",
+          "status"
+        ],
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "kind": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,79}$"
+          },
+          "status": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,79}$"
+          },
+          "detail_code": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{1,79}$"
+          },
+          "duration_ms": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "verification_proof": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "canary_matched",
+        "evidence_hash",
+        "sandbox_mode",
+        "verdict",
+        "exit_code",
+        "timed_out"
+      ],
+      "properties": {
+        "canary_matched": {
+          "type": "boolean"
+        },
+        "evidence_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "sandbox_mode": {
+          "type": "string",
+          "enum": [
+            "e2b",
+            "none"
+          ]
+        },
+        "verdict": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{1,79}$"
+        },
+        "exit_code": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "timed_out": {
+          "type": "boolean"
+        }
+      }
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "poc_prover",
+        "outcome",
+        "github_app",
+        "patch_loop"
+      ]
+    },
+    "held_out": {
+      "type": "boolean",
+      "const": false
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

@@ -62,6 +62,7 @@ type outcomeStatsResponse struct {
 type outcomeBankService struct {
 	store         *outcomebank.Store
 	hardNegatives *hardNegativeBankService
+	trajectories  *trajectoryBankService
 	weightCfg     outcomebank.WeightConfig
 	openReviews   *openReviewService
 	audits        *auditService
@@ -75,6 +76,12 @@ type outcomeBankService struct {
 func (s *outcomeBankService) setHardNegatives(hardNegatives *hardNegativeBankService) {
 	if s != nil {
 		s.hardNegatives = hardNegatives
+	}
+}
+
+func (s *outcomeBankService) setTrajectories(trajectories *trajectoryBankService) {
+	if s != nil {
+		s.trajectories = trajectories
 	}
 }
 
@@ -557,14 +564,20 @@ func (s *outcomeBankService) submitHandlerWithMode(externalOnly bool) http.Handl
 			return
 		}
 
-		// Rejected / false-positive dispositions are hard negatives.
-		// Recording is fail-open and metadata-only.
-		if s.hardNegatives != nil {
+		// Rejected / false-positive dispositions are hard negatives and
+		// structured trajectories. Recording is fail-open and
+		// metadata-only.
+		{
 			repoHash := actorHash
 			if repo := strings.TrimSpace(req.Repo); repo != "" {
 				repoHash = outcomebank.HashActor("repo", strings.ToLower(repo))
 			}
-			s.hardNegatives.recordFromOutcome(stored.FindingFingerprint, stored.Category, stored.Language, stored.PatternIDs, stored.Outcome, repoHash, hardNegativeSourceForOutcome(source))
+			if s.hardNegatives != nil {
+				s.hardNegatives.recordFromOutcome(stored.FindingFingerprint, stored.Category, stored.Language, stored.PatternIDs, stored.Outcome, repoHash, hardNegativeSourceForOutcome(source))
+			}
+			if s.trajectories != nil {
+				s.trajectories.recordFromOutcome(stored.FindingFingerprint, stored.Category, stored.Language, stored.PatternIDs, stored.Outcome, repoHash, trajectorySourceForOutcome(source))
+			}
 		}
 
 		statusCode := http.StatusCreated
@@ -703,9 +716,16 @@ func (s *outcomeBankService) recordGitHubAppOutcome(
 		Timestamp:          now,
 		Source:             outcomebank.SourceGitHubApp,
 	})
-	if err == nil && s.hardNegatives != nil {
-		s.hardNegatives.recordFromOutcome(stored.FindingFingerprint, stored.Category, stored.Language, stored.PatternIDs, stored.Outcome,
-			outcomebank.HashActor("repo", strings.ToLower(strings.TrimSpace(repoFullName))), hardnegativesSourceGitHubApp)
+	if err == nil {
+		repoHash := outcomebank.HashActor("repo", strings.ToLower(strings.TrimSpace(repoFullName)))
+		if s.hardNegatives != nil {
+			s.hardNegatives.recordFromOutcome(stored.FindingFingerprint, stored.Category, stored.Language, stored.PatternIDs, stored.Outcome,
+				repoHash, hardnegativesSourceGitHubApp)
+		}
+		if s.trajectories != nil {
+			s.trajectories.recordFromOutcome(stored.FindingFingerprint, stored.Category, stored.Language, stored.PatternIDs, stored.Outcome,
+				repoHash, trajectoriesSourceGitHubApp)
+		}
 	}
 	return stored, updated, true, err
 }
