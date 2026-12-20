@@ -1324,7 +1324,8 @@ func newHandlerWithOrchestratorUsersOutcomesAndRetriever(o *Orchestrator, author
 		auditSvc.retrieverFn = retrieverFn
 	}
 	outcomeBank.setAuditService(auditSvc)
-	hardNegatives := newHardNegativeBankService(newHardNegativeStoreFromEnv(), outcomeBank)
+	hardNegativeStore, hardNegativePersistenceUnavailable := newHardNegativeStoreFromEnv()
+	hardNegatives := newHardNegativeBankService(hardNegativeStore, hardNegativePersistenceUnavailable, outcomeBank)
 	outcomeBank.setHardNegatives(hardNegatives)
 	pocProver := newPocProverService(auditSvc)
 	pocProver.setHardNegatives(hardNegatives)

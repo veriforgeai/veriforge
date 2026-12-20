@@ -102,6 +102,12 @@ identifiers are ever published.
   `inconclusive` separate from `unproven` for exactly that reason.
 - Infrastructure failures (sandbox unavailable, broker errors) are never
   recorded as hard negatives; only completed sandbox evaluations and real
-  reviewer dispositions count.
+  reviewer dispositions count. Proofs run against caller-supplied
+  replacement files are likewise never recorded against the audited
+  finding, because the tested code is not the audited source.
+- If the configured durable store cannot open, auto-recording stays
+  fail-open in memory but explicit `POST /v1/hard-negatives` submissions
+  return `503` instead of acknowledging records that would vanish on
+  restart.
 - Records carry no code, so the bank supports aggregate learning and
   ranking signals, not replay of the original finding.

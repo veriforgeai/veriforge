@@ -66,14 +66,19 @@ type hardNegativeStatsResponse struct {
 }
 
 type hardNegativeBankService struct {
-	store     *hardnegatives.Store
-	outcomes  *outcomeBankService
-	limiter   *ipRateLimiter
-	allowlist *ipAllowlist
-	now       func() time.Time
+	store *hardnegatives.Store
+	// persistenceUnavailable is true when a configured durable store
+	// failed to open and the service fell back to volatile in-memory
+	// storage. Auto-recording stays fail-open, but explicit submissions
+	// must not be acknowledged as durable in that state.
+	persistenceUnavailable bool
+	outcomes               *outcomeBankService
+	limiter                *ipRateLimiter
+	allowlist              *ipAllowlist
+	now                    func() time.Time
 }
 
-func newHardNegativeStoreFromEnv() *hardnegatives.Store {
+func newHardNegativeStoreFromEnv() (*hardnegatives.Store, bool) {
 	cfg := hardnegatives.StoreConfigFromEnv(os.Getenv)
 	store, err := hardnegatives.OpenStore(cfg)
 	if err != nil {
@@ -86,11 +91,11 @@ func newHardNegativeStoreFromEnv() *hardnegatives.Store {
 		fallback, fbErr := hardnegatives.OpenStore(fallbackCfg)
 		if fbErr != nil {
 			log.Printf("veriforge platform: hard-negative bank in-memory fallback failed: %s", sanitizeForLog(fbErr.Error()))
-			return nil
+			return nil, cfg.Path != ""
 		}
-		return fallback
+		return fallback, cfg.Path != ""
 	}
-	return store
+	return store, false
 }
 
 func hardNegativeRateLimitFromEnv() (int, time.Duration) {
@@ -109,14 +114,15 @@ func hardNegativeRateLimitFromEnv() (int, time.Duration) {
 	return limit, window
 }
 
-func newHardNegativeBankService(store *hardnegatives.Store, outcomes *outcomeBankService) *hardNegativeBankService {
+func newHardNegativeBankService(store *hardnegatives.Store, persistenceUnavailable bool, outcomes *outcomeBankService) *hardNegativeBankService {
 	limit, window := hardNegativeRateLimitFromEnv()
 	return &hardNegativeBankService{
-		store:     store,
-		outcomes:  outcomes,
-		limiter:   newIPRateLimiter(limit, window),
-		allowlist: openRateAllowlistFromEnv(),
-		now:       func() time.Time { return time.Now().UTC() },
+		store:                  store,
+		persistenceUnavailable: persistenceUnavailable,
+		outcomes:               outcomes,
+		limiter:                newIPRateLimiter(limit, window),
+		allowlist:              openRateAllowlistFromEnv(),
+		now:                    func() time.Time { return time.Now().UTC() },
 	}
 }
 
@@ -258,8 +264,8 @@ func (s *hardNegativeBankService) submitHandler() http.HandlerFunc {
 		if !ok {
 			return
 		}
-		if s.store == nil {
-			writeError(w, http.StatusServiceUnavailable, "hard_negative_bank_unavailable", "hard-negative bank storage is unavailable")
+		if s.store == nil || s.persistenceUnavailable {
+			writeError(w, http.StatusServiceUnavailable, "hard_negative_bank_unavailable", "hard-negative bank durable storage is unavailable")
 			return
 		}
 

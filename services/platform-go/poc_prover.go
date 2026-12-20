@@ -411,8 +411,11 @@ func (s *pocProverService) proveHandler() http.HandlerFunc {
 
 		// Unproven / inconclusive sandbox proofs are hard negatives.
 		// Recording is fail-open and metadata-only; proven verdicts and
-		// infrastructure failures never reach this path.
-		if s.hardNegatives != nil {
+		// infrastructure failures never reach this path. Caller-supplied
+		// replacement files describe different code than the audited
+		// source, so their verdicts are never recorded against the
+		// original finding.
+		if s.hardNegatives != nil && len(req.Files) == 0 {
 			s.hardNegatives.recordFromPoc(jobID, rec.Repository, finding, verdict, hardNegativeSourcePocProver)
 		}
 

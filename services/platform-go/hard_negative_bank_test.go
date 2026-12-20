@@ -286,4 +286,41 @@ func TestHardNegativeAutoRecordFromPocProver(t *testing.T) {
 	if stats.Total != 1 || stats.Observations != 2 {
 		t.Fatalf("proven verdict must not add a hard negative: %+v", stats)
 	}
+
+	// Caller-supplied replacement files describe different code than the
+	// audited source: an unproven verdict there must not be recorded
+	// against the original finding.
+	mode = "unproven"
+	body, _ := json.Marshal(pocProveRequest{
+		FindingID: completed.Findings[0].FindingID,
+		Files:     []ReviewContentItem{{Path: "fixture.php", Content: vulnerableWPFixture}},
+	})
+	replaceReq := httptest.NewRequest(http.MethodPost, "/v1/audits/"+submitted.JobID+"/prove", bytes.NewReader(body))
+	replaceReq.Header.Set("Authorization", "Bearer "+hardNegativeTestToken)
+	replaceReq.Header.Set("X-Veriforge-Tenant", "tenant-a")
+	replaceRec := httptest.NewRecorder()
+	handler.ServeHTTP(replaceRec, replaceReq)
+	if replaceRec.Code != http.StatusOK {
+		t.Fatalf("replacement prove: %d %s", replaceRec.Code, replaceRec.Body.String())
+	}
+	stats = hardNegativeStats(t, handler)
+	if stats.Total != 1 || stats.Observations != 2 {
+		t.Fatalf("replacement-file proof must not add a hard negative: %+v", stats)
+	}
+}
+
+func TestHardNegativeSubmitFailsClosedWhenDurableStoreUnavailable(t *testing.T) {
+	// Point the configured store path at a directory so opening it fails
+	// and the service falls back to volatile in-memory storage.
+	t.Setenv("VERIFORGE_HARD_NEGATIVE_BANK_PATH", t.TempDir())
+	handler := setupHardNegativeHandler(t)
+	fp := outcomebank.HashFindingFingerprint("audit-1", "fixture.php", 7, "Missing capability check")
+	body := `{"finding_fingerprint":"` + fp + `","verdict":"unproven"}`
+	req := httptest.NewRequest(http.MethodPost, "/v1/hard-negatives", strings.NewReader(body))
+	req.Header.Set("Authorization", "Bearer "+hardNegativeTestToken)
+	rec := httptest.NewRecorder()
+	handler.ServeHTTP(rec, req)
+	if rec.Code != http.StatusServiceUnavailable {
+		t.Fatalf("explicit submission must return 503 when durable storage is unavailable, got %d: %s", rec.Code, rec.Body.String())
+	}
 }
