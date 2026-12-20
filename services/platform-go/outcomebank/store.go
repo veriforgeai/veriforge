@@ -112,6 +112,7 @@ type AggregateStats struct {
 	BySource         map[string]int  `json:"by_source"`
 	WeightedPatterns int             `json:"weighted_patterns"`
 	WeightsEnabled   bool            `json:"weights_enabled"`
+	WeightReadiness  WeightReadiness `json:"weight_readiness"`
 	RetentionPolicy  RetentionPolicy `json:"retention_policy"`
 	UpdatedAt        string          `json:"updated_at,omitempty"`
 }
@@ -335,6 +336,7 @@ func (s *Store) AggregateStats(weightCfg WeightConfig) AggregateStats {
 		},
 	}
 	if s == nil {
+		agg.WeightReadiness = ComputeWeightReadiness(nil, 0, 0, weightCfg)
 		return agg
 	}
 	s.mu.RLock()
@@ -396,6 +398,9 @@ func (s *Store) AggregateStats(weightCfg WeightConfig) AggregateStats {
 			agg.WeightedPatterns++
 		}
 	}
+	// Dry-run readiness gate: reporting only, never enables weights and
+	// never touches held-out data.
+	agg.WeightReadiness = ComputeWeightReadiness(s.patternTallies, agg.Total, agg.DecidedTotal, weightCfg)
 
 	if !s.updatedAt.IsZero() {
 		agg.UpdatedAt = s.updatedAt.UTC().Format(time.RFC3339)

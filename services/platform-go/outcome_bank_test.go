@@ -117,6 +117,9 @@ func TestOutcomeSubmitRequiresAuthAndRejectsCodeFields(t *testing.T) {
 	if stats.Total != 1 || stats.ByOutcome["fixed"] != 1 || stats.AcceptanceRate != 1.0 || stats.WeightsEnabled {
 		t.Fatalf("unexpected stats: %+v", stats)
 	}
+	if stats.WeightReadiness.WeightsEnabled || !stats.WeightReadiness.DryRun || stats.WeightReadiness.EnablementReady || stats.WeightReadiness.MinSamples != 5 {
+		t.Fatalf("readiness gate must report flag OFF dry-run: %+v", stats.WeightReadiness)
+	}
 
 	// bank-stats includes outcome_bank while preserving bug_bank and security_bank.
 	bankRec := httptest.NewRecorder()
