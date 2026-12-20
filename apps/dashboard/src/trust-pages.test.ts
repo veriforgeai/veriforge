@@ -236,9 +236,14 @@ describe('/privacy trust page rendering and disclosures', () => {
 
     expect(allCopy).toContain('12 files / 384 KiB')
     expect(allCopy).toContain('[REDACTED]')
-    expect(allCopy).toContain('qwen3-embedding-8b')
-    expect(allCopy).toContain('HashedNGramEmbedder')
+    expect(allCopy).toContain('Fast hybrid retrieval')
+    expect(allCopy).toContain('automatic fail-open')
+    expect(allCopy).toContain('reviews never block')
     expect(allCopy).toContain('9,288')
+    expect(allCopy).not.toContain('qwen3-embedding-8b')
+    expect(allCopy).not.toContain('HashedNGramEmbedder')
+    expect(allCopy).not.toContain('BM25')
+    expect(allCopy).not.toContain('4096-dim')
     expect(allCopy).toContain('Zero customer code')
     expect(allCopy).toContain('Held-out dataset isolation')
     expect(allCopy).toContain('pull_requests: write')
@@ -246,6 +251,7 @@ describe('/privacy trust page rendering and disclosures', () => {
     expect(allCopy).toContain('checks: write')
     expect(allCopy).toContain(PRIVACY_CONTACT_EMAIL)
     expect(allCopy.toLowerCase()).not.toContain('vb-')
+    expect(allCopy).not.toMatch(/qwen|0GM|0g-embed|IDF|RRF|HashedNGram|similarity floor|384-dim|source=0g/)
 
     withTrustDom((root) => {
       const navigated: string[] = []

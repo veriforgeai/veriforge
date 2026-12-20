@@ -23,9 +23,8 @@ The staging bundle in `docker-compose.staging.yml` passes through a large
 subset of the variables below from the env file: platform auth identities,
 the AI analyze URL, the model base URL/name/API key/timeout (plus the
 optional fallback model), the security tokens, the eval dataset directory,
-the production bug-bank flags (including the optional 0G embedding, 0GM-2.0,
-and reranker layers, all defaulting to off except
-`VERIFORGE_BUGBANK_ENABLED`, which defaults to `true` in Compose), the
+the production Bug Patterns Bank flags (optional retrieval layers default to
+off except `VERIFORGE_BUGBANK_ENABLED`, which defaults to `true` in Compose), the
 retention and capacity settings (`VERIFORGE_PLATFORM_RETENTION`,
 `VERIFORGE_PLATFORM_MAX_JOBS`, `VERIFORGE_PLATFORM_MAX_CONTENT_BYTES`), the
 open-review rate/budget/wait settings, the GitHub App and GitHub OAuth
@@ -82,11 +81,11 @@ ingress overlay (`docker-compose.public.yml`).
 | `VERIFORGE_EVAL_DATASET_MAX_ENTRIES` | No | `10000` | Cap on recorded eval dataset entries (`0` disables; invalid values fall back to the default; at the cap, further recordings receive 503) |
 | `VERIFORGE_EVAL_COMPARATOR_AUTHORS` | No | `coderabbitai[bot],devin-ai-integration[bot]` | Comma-separated external reviewer bots whose PR comments feed the bug bank |
 | `VERIFORGE_BUGBANK_ENABLED` | No | `false` locally, `true` in staging Compose | Flag enabling pre-model retrieval from the production bug bank (`1`, `true`, or `yes`, case-insensitive); binary/local default `false` injects nothing, while `docker-compose.staging.yml` defaults to `true` (overridable to `false` in the staging env) |
-| `VERIFORGE_BUGBANK_PRODUCTION_DIR` | No | `<VERIFORGE_EVAL_DATASET_DIR>/production` | Optional directory of on-disk production bug-bank JSON files (`contracts/bug-bank-entry.schema.json`); when retrieval is enabled, valid on-disk entries are merged with the embedded reviewed seed (on-disk entries win on ID collision), missing or empty directories still serve the embedded seed, and measurement/held-out paths or entries are rejected |
-| `VERIFORGE_BUGBANK_MIN_SIMILARITY` | No | `0.25` | Minimum cosine similarity in `(0, 1]` required before a production bug-bank entry is injected; diffs below the floor receive zero injections |
-| `VERIFORGE_BUGBANK_MAX_ENTRIES` | No | `5` | Maximum compressed bug-bank entries injected per review call (deduplicated by bug class); accepted values are `1..5`, and invalid or out-of-range values fall back to `5` |
-| `VERIFORGE_BUGBANK_MAX_TOKENS` | No | `750` | Maximum estimated prompt tokens across injected bug-bank entries per review call; accepted values are `1..750`, and invalid or out-of-range values fall back to `750` |
-| `VERIFORGE_BUGBANK_HYBRID_RERANK_ENABLED` | No | `true` | Enables zero-cost in-process IDF-BM25 + Reciprocal Rank Fusion code-symbol reranking (`<1 ms`, `$0`) over `0g-embed` top-K recall candidates (`0g-embed+hybrid`); set to `false` or `0` to keep raw embedding order |
+| `VERIFORGE_BUGBANK_PRODUCTION_DIR` | No | `<VERIFORGE_EVAL_DATASET_DIR>/production` | Optional directory of on-disk production Bug Patterns Bank JSON files (`contracts/bug-bank-entry.schema.json`); when retrieval is enabled, valid on-disk entries are merged with the curated patterns shipped in the binary (on-disk entries win on ID collision), missing or empty directories still serve the shipped patterns, and measurement/held-out paths or entries are rejected |
+| `VERIFORGE_BUGBANK_MIN_SIMILARITY` | No | `0.25` | Matching strictness in `(0, 1]` required before a production Bug Patterns Bank entry is injected; diffs that do not meet the operator-set bar receive zero injections |
+| `VERIFORGE_BUGBANK_MAX_ENTRIES` | No | `5` | Upper bound on compressed Bug Patterns Bank entries injected per review call (deduplicated by pattern class); invalid or out-of-range values fall back to the default |
+| `VERIFORGE_BUGBANK_MAX_TOKENS` | No | `750` | Upper bound on estimated prompt tokens across injected Bug Patterns Bank entries per review call; invalid or out-of-range values fall back to the default |
+| `VERIFORGE_BUGBANK_HYBRID_RERANK_ENABLED` | No | `true` | Enables fast in-process hybrid matching over external retrieval candidates; set to `false` or `0` to keep raw retrieval order |
 | `VERIFORGE_OPEN_RATE_LIMIT_PER_IP` | No | `30` | Open review submissions admitted per client IP in each window |
 | `VERIFORGE_OPEN_RATE_WINDOW` | No | `1h` | Sliding per-IP open review rate-limit window, e.g. `10m` |
 | `VERIFORGE_OPEN_BUDGET_HOURLY` | No | `60` | Global cap on anonymous (unauthenticated, non-allowlisted) open reviews admitted per rolling hour across all source IPs, so IP rotation cannot burn unbounded model quota; `0` disables, invalid values fall back to `60`. Exhaustion returns `429 open_budget_exhausted_hourly` with `Retry-After` |
@@ -116,7 +115,7 @@ Missed-finding adjudication and export additionally require a separate identity 
 
 Each submitted open review is atomically rewritten as one `open-<job>.json` record containing the PR URL, repository, findings, timestamps, model status and model identifier, and public CodeRabbit review comments when present (with one two-minute retry after an empty fetch). Comparator comments are retained for comparison only: they enter the bug bank only after an owner or operator confirms the candidate and explicitly exports it. In staging the default directory is inside the existing eval-dataset bind mount and must be writable by UID 10001.
 
-Production bug-bank retrieval (`VERIFORGE_BUGBANK_ENABLED=true`, binary default `false`, staging Compose default `true` and overridable to `false`) merges the embedded reviewed seed shipped in the platform binary (9288 entries: 2 adjudicated Markdown + 9227 promoted public PR-review patterns + 59 adjudicated bug-report patterns) with any validated `bank: "production"` entries in `VERIFORGE_BUGBANK_PRODUCTION_DIR` (optional; on-disk entries win on ID collision so operators can override a seed, and no host directory is required). It never reads the eval-dataset root `vb-*.json` fixtures, `open-reviews/`, `missed-findings/`, or any measurement/held-out bank. Entries use a brutally compressed format (`class`, `trigger`, `guard_missing`, `example`, `trap`, ~60–90 tokens each); curated entries additionally carry `category` (fixed taxonomy), `root_cause`, and `fix_example` together (~110–150 tokens), all 9288 embedded seed entries are curated, while operator-supplied legacy entries may omit all three; offline `provenance` is stored in seed/on-disk metadata only and never included in model prompts. By default, embeddings are computed locally with a zero-dependency deterministic 384-dim signed hashed n-gram TF vector (`HashedNGramEmbedder`, L2-normalized) behind the `bugbank.Embedder` interface — this is not a neural embedding model, and no paid embedding API is called. The optional 0G neural embedding layer (`VERIFORGE_BUGBANK_0G_EMBED_ENABLED`, default `false` in Compose; the hosted deployment enables it) adds external embedding recall with hybrid reranking and fails open to the local embedder on error, timeout, or monthly budget cap.
+Production Bug Patterns Bank retrieval (`VERIFORGE_BUGBANK_ENABLED=true`, binary default `false`, staging Compose default `true` and overridable to `false`) merges the curated patterns shipped in the platform binary (9,288 curated Bug Patterns Bank entries across TypeScript, JavaScript, Python, Go, and Rust, plus markup and config patterns) with any validated `bank: "production"` entries in `VERIFORGE_BUGBANK_PRODUCTION_DIR` (optional; on-disk entries win on ID collision so operators can override a bundled pattern, and no host directory is required). It never reads the eval-dataset root `vb-*.json` fixtures, `open-reviews/`, `missed-findings/`, or any measurement/held-out bank. Entries use a compressed hint format (`class`, `trigger`, `guard_missing`, `example`, `trap`); curated entries additionally carry `category` (fixed taxonomy), `root_cause`, and `fix_example`, while operator-supplied legacy entries may omit all three; offline `provenance` is stored in metadata only and never included in model prompts. Retrieval is hybrid: it uses local deterministic matching by default, and operators may enable an optional external retrieval layer (see [docs/retrieval.md](retrieval.md)) with fast in-process hybrid matching. Either way retrieval fails open to local deterministic retrieval on error, timeout, or monthly budget limit, so reviews never block.
 
 **Rollback note for durable snapshots:** if `VERIFORGE_PLATFORM_STATE_PATH` is set and a Markdown-, CSS-, or JavaScript-assisted review has been persisted, rolling back to a pre-sanitizer platform binary predating Markdown/CSS/JavaScript bug-bank support will fail snapshot load at startup because those older binaries reject `language: "Markdown"`, `language: "CSS"`, or `language: "JavaScript"` in `jobs.<id>.open_input.bug_bank.entries` (setting `VERIFORGE_BUGBANK_ENABLED=false` does not rewrite metadata already on disk; binaries with the snapshot sanitizer drop unknown `bug_bank` languages on snapshot load so rolling back to a sanitizer-enabled pre-CSS binary does not block startup). Before starting an older pre-sanitizer binary against an existing snapshot, stop the platform and either remove the snapshot file or strip `Markdown`, `CSS`, `JavaScript`, and `TOML` entries (removing `open_input.bug_bank` when no entries remain):
 
@@ -146,10 +145,10 @@ trusted network or block the port at the firewall.
 | `VERIFORGE_AI_PORT` | No | `8090` | Listen port (1–65535) |
 | `VERIFORGE_LOG_LEVEL` | No | `INFO` | Python logging level |
 | `VERIFORGE_AI_MODEL_API_KEY` | For model reviews | empty | Empty means inert: deterministic fallback, `model_status: "skipped"` |
-| `VERIFORGE_AI_MODEL_BASE_URL` | No | `https://api.meta.ai/v1` | Model provider base URL |
+| `VERIFORGE_AI_MODEL_BASE_URL` | No | configured provider base URL | Model provider base URL set by the operator |
 | `VERIFORGE_AI_MODEL_NAME` | No | `configured reviewer` | Model name sent to the provider |
 | `VERIFORGE_AI_MODEL_TIMEOUT_SECONDS` | No | `300` | Provider socket timeout (clamped to the 3570s provider cap) |
-| `VERIFORGE_AI_FALLBACK_MODEL_NAME` | For fallback model | empty | Fallback model name (intended for Muse Spark Contributor). Inert unless this AND `VERIFORGE_AI_FALLBACK_MODEL_API_KEY` are set; there is no hardcoded default |
+| `VERIFORGE_AI_FALLBACK_MODEL_NAME` | For fallback model | empty | Fallback model name. Inert unless this AND `VERIFORGE_AI_FALLBACK_MODEL_API_KEY` are set; there is no hardcoded default |
 | `VERIFORGE_AI_FALLBACK_MODEL_API_KEY` | For fallback model | empty | Fallback provider key. Never passed to the platform container |
 | `VERIFORGE_AI_FALLBACK_MODEL_BASE_URL` | No | primary base URL | Fallback provider base URL; must pass the same HTTPS/origin validation as the primary |
 | `VERIFORGE_AI_FALLBACK_MODEL_TIMEOUT_SECONDS` | No | primary timeout | Fallback provider socket timeout (same grammar and clamp as the primary) |
@@ -169,8 +168,7 @@ Model prompts put the stable prefix first (system instructions, mode
 guidance, advisory pattern hints) and per-job material after it, so the
 provider prompt cache can reuse the prefix across reviews. Each model
 call logs `cached_tokens`, `reasoning_tokens`, the effort used, and a
-`cost_usd` estimate at provider list prices (input $0.07/MTok, cached input
-$0.002/MTok, output $0.35/MTok). The fallback model inherits the effort
+`cost_usd` estimate at provider list prices. The fallback model inherits the effort
 and structured-output settings; a provider that rejects either optional
 field with HTTP 400 is retried once without them.
 

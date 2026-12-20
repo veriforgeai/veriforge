@@ -52,21 +52,21 @@ export const PRIVACY_DATA_CARDS: readonly PrivacyCard[] = [
   {
     id: 'secret-masking',
     kicker: 'PRE-DISPATCH PROTECTION',
-    title: 'Secret masking before external model & embedding calls',
+    title: 'Secret masking before external model & retrieval calls',
     summary:
-      'Credentials and secret patterns are masked before any payload leaves the Go platform orchestrator for external inference or retrieval.',
+      'Credentials and secret patterns are masked before any payload leaves MergeVet for external inference or retrieval.',
     bullets: [
       {
         lead: 'Pattern-based redaction ([REDACTED]): ',
         body: 'Before dispatching diffs or fetched context to external LLM inference, MergeVet masks recognized API tokens, secret-shaped plain string literals, Bearer headers, PEM private keys, and secret-named assignments while preserving citation verification with [REDACTED] wildcards.',
       },
       {
-        lead: 'Minimized embedding queries: ',
-        body: 'Before querying 0G qwen3-embedding-8b (4096-dim) for Bug Bank recall, MinimizeDiffForEmbedding extracts only changed diff hunks and declaration signatures, strips credentials via RedactSecretsForExternalQuery, and caps total query length at 6,000 runes.',
+        lead: 'Minimized retrieval queries: ',
+        body: 'Before querying external retrieval for Bug Patterns Bank recall, MergeVet sends only changed diff hunks and declaration signatures, strips credentials, and caps total query length.',
       },
       {
-        lead: 'Automatic fail-open to local retrieval: ',
-        body: 'In-process IDF-BM25 Hybrid RRF reranking runs locally in <1ms with zero external network calls, and any external embedding timeout, error, or monthly budget cap falls back immediately to the local deterministic 384-dim HashedNGramEmbedder.',
+        lead: 'Fast hybrid retrieval with automatic fail-open: ',
+        body: 'Hybrid retrieval runs in-process with zero external network calls, and any external retrieval timeout, error, or budget limit falls back immediately to local deterministic retrieval — reviews never block.',
       },
       {
         lead: 'Honest redaction boundary: ',
@@ -85,16 +85,16 @@ export const PRIVACY_MEMORY_CARDS: readonly PrivacyCard[] = [
       'Your proprietary source code is never written into shared Bug Bank indexes or cross-session memory stores.',
     bullets: [
       {
-        lead: 'Curated-only Bug Bank embeddings: ',
-        body: 'Embedding indexes contain strictly MergeVet’s offline-curated production Bug Bank pattern definitions (9,288 seed entries) — never customer repositories, diffs, file paths, or literals.',
+        lead: 'Curated-only Bug Patterns Bank retrieval: ',
+        body: 'Retrieval indexes contain strictly MergeVet’s offline-curated Bug Patterns Bank pattern definitions (9,288 curated patterns) — never customer repositories, diffs, file paths, or literals.',
       },
       {
         lead: 'Cross-session memory OFF by default: ',
-        body: 'Optional cross-session memory (VERIFORGE_BUGBANK_0GM_ENABLED) is disabled by default; even when evaluated, it never stores customer code and restricts queries to language names and allowlisted structural concept tags.',
+        body: 'Optional cross-session memory is disabled by default; even when evaluated, it never stores customer code and restricts queries to language names and allowlisted structural tags.',
       },
       {
         lead: 'Offline provenance stripped before prompts: ',
-        body: 'Original PR numbers, repository names, and reviewer identities are stripped from curated Bug Patterns Bank entries before injecting up to 5 compressed hints (<= 750 tokens) into any review prompt.',
+        body: 'Original PR numbers, repository names, and reviewer identities are stripped from curated Bug Patterns Bank entries before injecting a bounded set of compressed hints into any review prompt.',
       },
     ],
   },
@@ -240,7 +240,7 @@ export function mountPrivacyPage(
     el('h1', 'Minimal access, secret masking, zero customer code in memory.'),
     el(
       'p',
-      'How MergeVet handles pull request diffs, bounded repository context, external model and embedding calls, GitHub App permissions, and deletion requests.',
+      'How MergeVet handles pull request diffs, bounded repository context, external model and retrieval calls, GitHub App permissions, and deletion requests.',
       'vf-landing-lead',
     ),
   )
@@ -251,7 +251,7 @@ export function mountPrivacyPage(
     el('span', 'TRUST SUMMARY', 'vf-pricing-status-badge'),
     el(
       'p',
-      'Customer code is never written into MergeVet’s cross-session Bug Bank or held-out evaluation datasets. External model and 0G embedding queries are secret-masked and minimized before dispatch.',
+      'Customer code is never written into MergeVet’s cross-session Bug Bank or held-out evaluation datasets. External model and retrieval queries are secret-masked and minimized before dispatch.',
     ),
   )
 
@@ -281,7 +281,7 @@ export function mountPrivacyPage(
     el('h2', 'What we process and how we mask secrets before external calls'),
     el(
       'p',
-      'Every pull request and CLI submission passes through deterministic bounds and pattern-based secret redaction before reaching external inference or embedding endpoints.',
+      'Every pull request and CLI submission passes through deterministic bounds and pattern-based secret redaction before reaching external inference or retrieval endpoints.',
     ),
   )
 

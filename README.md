@@ -114,12 +114,11 @@ submitted excerpts, and the Rust security gateway validates commands and scans
 source text — all behind versioned JSON contracts.
 
 **Language coverage, plainly:** the model reviewer reads whatever text you
-submit, but the curated Bug Bank seed patterns behind it cover five
-programming languages — Go, Rust, TypeScript, JavaScript, and Python — plus
-a handful of Markdown, TOML, and YAML patterns. Gno and CSS file types are
-recognised by the retriever but ship with no seed patterns, and every other
-language gets a model review without Bug Bank pattern hints; they are not
-pattern-covered today. The
+submit, but the curated Bug Patterns Bank behind it covers five programming
+languages — Go, Rust, TypeScript, JavaScript, and Python — plus a handful of
+Markdown, TOML, and YAML patterns. Gno and CSS file types are recognised but
+ship with no curated patterns, and every other language gets a model review
+without Bug Patterns Bank hints; they are not pattern-covered today. The
 workspace dependency check covers eight OSV ecosystems (npm, Go, crates.io,
 PyPI, Maven, Packagist, NuGet, RubyGems). See
 [Limitations](#limitations) for the full list of bounds.
@@ -672,9 +671,9 @@ docker-compose.public.yml  Optional Coolify/Traefik public HTTPS overlay
   edges, and verify findings before acting on them.
 - **Source-available license.** Veriforge is BUSL-1.1, not open source;
   bug bank and security bank data are excluded. See [License](#license).
-- **Language coverage is bounded.** Bug Bank seed patterns cover Go, Rust,
+- **Language coverage is bounded.** Curated Bug Patterns Bank patterns cover Go, Rust,
   TypeScript, JavaScript, and Python, plus a handful of Markdown, TOML, and
-  YAML patterns; Gno and CSS are recognised file types with no seed
+  YAML patterns; Gno and CSS are recognised file types with no curated
   patterns shipped. Other languages still get a model review, but without
   pattern hints. The workspace OSV dependency check covers eight ecosystems —
   npm (`package.json`, `pnpm-lock.yaml`, `yarn.lock`), Go (`go.mod`), crates.io
@@ -718,9 +717,9 @@ docker-compose.public.yml  Optional Coolify/Traefik public HTTPS overlay
   without excerpts in the job), the AI service returns `completed` with
   empty findings via the deterministic fallback. Empty findings therefore
   do not prove a change is defect-free. An optional fallback model
-  (`VERIFORGE_AI_FALLBACK_MODEL_NAME` + key, intended for Muse Spark
-  Contributor) runs only after the primary model times out; it is inert
-  unless both are configured and is never the default review path.
+  (`VERIFORGE_AI_FALLBACK_MODEL_NAME` + key) runs only after the primary model
+  times out; it is inert unless both are configured and is never the default
+  review path.
 - **Dashboard live mode needs a `dashboard-adapter/v1` backend.** In this
   repository only the dashboard defines that contract; the Go platform
   returns the `review-result` contract instead. Compose sets no `VITE_*`
@@ -738,30 +737,26 @@ docker-compose.public.yml  Optional Coolify/Traefik public HTTPS overlay
   dangerous value built in one statement and used in another), and can
   over-report intentional configurations. An empty scan result is not
   proof that source is safe.
-- **Production bug-bank retrieval combines 0G neural embeddings + zero-cost
-  IDF-BM25 Hybrid RRF with automatic fail-open to local deterministic hashed
-  n-grams.** Setting `VERIFORGE_BUGBANK_ENABLED=true` enables pre-model
-  retrieval over compressed production entries (`class` / `trigger` /
-  `guard-missing` / `example` / `trap`, ~60–90 tokens each; curated entries also
-  carry `category` / `root_cause` / `fix_example`, capped at 5 entries / ~750
-  tokens; offline provenance is never sent in prompts). The binary/local default
-  remains opt-in `false`, while `docker-compose.staging.yml` enables it by
-  default (overridable to `false`). When enabled, the platform merges an
-  embedded reviewed seed shipped in the binary (9,288 entries: 2 adjudicated
-  Markdown + 9,227 promoted public PR-review patterns + 59 adjudicated
-  bug-report patterns) with any optional on-disk entries under
+- **Production Bug Patterns Bank retrieval uses fast hybrid lookup with
+  automatic fail-open.** Setting `VERIFORGE_BUGBANK_ENABLED=true` enables
+  pre-model retrieval over compressed curated patterns (`class` / `trigger` /
+  `guard-missing` / `example` / `trap` summaries, kept to a bounded hint
+  budget; offline provenance is never sent in prompts). The binary/local
+  default remains opt-in `false`, while `docker-compose.staging.yml` enables
+  it by default (overridable to `false`). When enabled, the platform combines
+  9,288 curated Bug Patterns Bank patterns shipped with the repository
+  (across Go, Rust, TypeScript, JavaScript, and Python, plus markup and
+  config patterns) with any optional on-disk entries under
   `<VERIFORGE_EVAL_DATASET_DIR>/production/` (on-disk entries win on ID
-  collision). The hosted deployment enables the optional 0G
-  `qwen3-embedding-8b` embedding layer (4096-dim) paired with in-process
-  IDF-BM25 Hybrid RRF reranking (`source=0g-embed+hybrid`); a fresh
-  self-host does not — `VERIFORGE_BUGBANK_0G_EMBED_ENABLED` defaults to
-  `false` in Compose, so retrieval uses the local deterministic 384-dim
-  `HashedNGramEmbedder` until an operator configures a 0G key and enables
-  it. Either way retrieval fails open to the local embedder whenever
-  external embedding is disabled, errors, times out, or reaches the monthly
-  list-price budget cap.
-  Measurement/held-out fixtures are strictly excluded at both load and
-  retrieval time.
+  collision). The hosted deployment enables an optional external retrieval
+  layer paired with fast in-process hybrid matching; a fresh self-host does
+  not, so retrieval uses local deterministic matching until an operator
+  configures external retrieval and enables it (see
+  [docs/configuration.md](docs/configuration.md)). Either way retrieval fails
+  open to local deterministic retrieval whenever external retrieval is
+  disabled, errors, times out, or reaches the monthly budget limit — reviews
+  never block. Measurement/held-out fixtures are strictly excluded at both
+  load and retrieval time.
 - **Storage retention is bounded by default.** The Compose stack stores
   durable state in the dataset volume: terminal jobs are pruned after
   `VERIFORGE_PLATFORM_RETENTION` (default `24h`; explicit `0` disables
@@ -811,7 +806,7 @@ assets built over time, not part of the licensed code. They are used to
 serve paying customers, and our own reviews, through the Veriforge service
 and its API, MCP server, SDK, and CLI as a paid offering; the data itself is
 not licensed, sold, or extractable. The bug bank, the security
-bank (sec bank), pattern seeds, embeddings and indexes, trap and held-out
+bank (sec bank), curated pattern data and retrieval indexes, trap and held-out
 data, and accumulated review/outcome data are not part of the Licensed Work
 and are not licensed under BUSL-1.1, Apache 2.0, or any open source license.
 All rights in that data are reserved by SIERA Labs. Using Veriforge through

@@ -119,7 +119,7 @@ see [hard-negative-bank.md](hard-negative-bank.md).
   - Negative signals: `false_positive` (`-1.2`), `rejected` (`-0.8`).
   - Neutral: `ignored` (`0.0`).
   - Minimum sample threshold: **5 decided outcomes** (`VERIFORGE_OUTCOME_WEIGHT_MIN_SAMPLES`, default `5`); patterns below this threshold stay neutral (`1.0`).
-- Applied only to already-floor-filtered production Bug Patterns Bank candidates during hint ranking. Similarity floors are checked before weighting so irrelevant hints cannot bypass the floor.
+- Applied only to already match-filtered production Bug Patterns Bank candidates during hint ranking. Match filtering runs before weighting so irrelevant hints cannot bypass the bar.
 - **Held-out & measurement banks are never touched or injected.**
 - **Current production flag state**: `OFF` (`false`) because initial dogfood history has 3 outcomes linked to pattern IDs (below the 5-sample minimum); enabling awaits measured held-out verification once live pattern-linked outcomes accumulate.
 

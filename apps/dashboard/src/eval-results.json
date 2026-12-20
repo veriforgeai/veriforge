@@ -175,11 +175,8 @@
       ]
     },
     "production_bug_bank": {
-      "indexed_entries": 9288,
-      "embedded_seed": 9288,
-      "promoted_public_pr_review": 9227,
-      "adjudicated_pr92_misses": 0,
-      "max_hints_injected_per_review": 5
+      "curated_patterns": 9288,
+      "languages": ["TypeScript", "JavaScript", "Python", "Go", "Rust"]
     }
   },
   "limits": {
@@ -190,19 +187,18 @@
     "audit_date_label": "18 Dec 2026 (UTC)",
     "model": "configured reviewer",
     "indexed_bank_at_measurement": 4109,
+    "hybrid_bank_at_measurement": 4730,
     "held_out_bugs": 12,
     "clean_traps": 4,
     "held_out_isolated": true,
-    "pricing_basis": "LIST prices ($0.01/1M qwen3-embedding-8b; $0 local CPU rerank; $2/$12/$3 per 1M 0GM-2.0 input/output/memory)",
     "configs": [
       {
         "id": "A",
-        "label": "A · Local 384-dim baseline",
+        "label": "A · Local deterministic baseline",
         "recall_at_5_hits": 3,
         "recall_at_5_total": 12,
         "hint_hit_count": 11,
         "hint_hit_total": 12,
-        "avg_top_similarity": 0.29,
         "caught": 6,
         "caught_total": 12,
         "traps_clean": 4,
@@ -210,19 +206,16 @@
         "false_positives": 0,
         "retrieval_p50_ms": 2,
         "retrieval_p95_ms": 4,
-        "list_cost_per_review_usd": 0,
-        "production_flag": "FALLBACK",
-        "flag_name": "local-baseline",
-        "verdict": "Always-on deterministic fail-open fallback whenever an external layer times out, errors, or hits the monthly budget cap."
+        "production_status": "FALLBACK",
+        "verdict": "Always-on deterministic fail-open fallback whenever an external retrieval layer times out, errors, or reaches the monthly budget limit."
       },
       {
         "id": "B",
-        "label": "B · + 0G qwen3-embedding-8b (4096-dim)",
+        "label": "B · + External semantic retrieval",
         "recall_at_5_hits": 7,
         "recall_at_5_total": 12,
         "hint_hit_count": 12,
         "hint_hit_total": 12,
-        "avg_top_similarity": 0.577,
         "caught": 8,
         "caught_total": 12,
         "traps_clean": 4,
@@ -230,19 +223,16 @@
         "false_positives": 0,
         "retrieval_p50_ms": 3005,
         "retrieval_p95_ms": 5353,
-        "list_cost_per_review_usd": 0.000005,
-        "production_flag": "ON",
-        "flag_name": "VERIFORGE_BUGBANK_0G_EMBED_ENABLED",
-        "verdict": "Enabled in production: +33.3 pts recall@5 (2.33x baseline), +16.7 pts held-out catch rate, 100% hint hit rate, 0 false positives, ~$0.000005/review at list price."
+        "production_status": "ON",
+        "verdict": "Enabled in production: +33.3 pts recall@5 (2.33x baseline), +16.7 pts held-out catch rate, 100% hint hit rate, 0 false positives."
       },
       {
         "id": "B+Hybrid",
-        "label": "B+Hybrid · + Zero-Cost IDF-BM25 RRF (4,730 bank)",
+        "label": "B+Hybrid · + Fast hybrid matching (4,730-pattern bank)",
         "recall_at_5_hits": 6,
         "recall_at_5_total": 12,
         "hint_hit_count": 12,
         "hint_hit_total": 12,
-        "avg_top_similarity": null,
         "caught": null,
         "caught_total": null,
         "traps_clean": null,
@@ -250,19 +240,16 @@
         "false_positives": null,
         "retrieval_p50_ms": 3006,
         "retrieval_p95_ms": 5354,
-        "list_cost_per_review_usd": 0.000005,
-        "production_flag": "ON",
-        "flag_name": "VERIFORGE_BUGBANK_HYBRID_RERANK_ENABLED",
-        "verdict": "Enabled in production (default ON with Config B): +8.3 pts recall@5 on the expanded 4,730-pattern bank (6/12 vs 5/12 raw 0G 8B on 4,730 bank), 0 regressions, <1ms in-process CPU rerank, $0 marginal cost (source=0g-embed+hybrid)."
+        "production_status": "ON",
+        "verdict": "Enabled in production (default ON with Config B): +8.3 pts recall@5 on the expanded 4,730-pattern bank (6/12 vs 5/12 without hybrid scoring), 0 regressions, fast in-process matching."
       },
       {
         "id": "C",
-        "label": "C · + Local Qwen3-Reranker-0.6B (CPU)",
+        "label": "C · + Local CPU scoring",
         "recall_at_5_hits": 6,
         "recall_at_5_total": 12,
         "hint_hit_count": 12,
         "hint_hit_total": 12,
-        "avg_top_similarity": 0.562,
         "caught": 6,
         "caught_total": 12,
         "traps_clean": 4,
@@ -270,19 +257,16 @@
         "false_positives": 0,
         "retrieval_p50_ms": 71504,
         "retrieval_p95_ms": 94118,
-        "list_cost_per_review_usd": 0.000005,
-        "production_flag": "OFF",
-        "flag_name": "VERIFORGE_BUGBANK_RERANK_ENABLED",
-        "verdict": "Deliberately left OFF: regressed recall@5 (-8.3 pts vs B) and catch rate (-16.7 pts vs B) while adding +68.5s p50 CPU latency on 6 vCPU; stays pluggable for a future hosted/GPU reranker API."
+        "production_status": "OFF",
+        "verdict": "Deliberately left OFF: regressed recall@5 (-8.3 pts vs Config B) and catch rate (-16.7 pts vs Config B) while adding +68.5s p50 CPU latency."
       },
       {
         "id": "D",
-        "label": "D · + 0GM-2.0 memory (over Config B)",
+        "label": "D · + Cross-session memory (over Config B)",
         "recall_at_5_hits": 7,
         "recall_at_5_total": 12,
         "hint_hit_count": 12,
         "hint_hit_total": 12,
-        "avg_top_similarity": 0.577,
         "caught": 7,
         "caught_total": 12,
         "traps_clean": 4,
@@ -290,10 +274,8 @@
         "false_positives": 0,
         "retrieval_p50_ms": 9823,
         "retrieval_p95_ms": 14493,
-        "list_cost_per_review_usd": 0.145519,
-        "production_flag": "OFF",
-        "flag_name": "VERIFORGE_BUGBANK_0GM_ENABLED",
-        "verdict": "Deliberately left OFF: +0.0 pts recall@5 over Config B under strict zero-customer-code concept-tag queries, +6.8s p50 latency, and $0.1455/review list cost (~29,000x Config B; 1 held-out AI timeout)."
+        "production_status": "OFF",
+        "verdict": "Deliberately left OFF: +0.0 pts recall@5 over Config B under strict zero-customer-code concept-tag queries, +6.8s p50 latency, and much higher per-review cost (1 held-out timeout)."
       }
     ],
     "full_n58_retrieval_check": {
@@ -313,12 +295,11 @@
       "configs": [
         {
           "id": "A",
-          "label": "A · Local 384-dim baseline",
+          "label": "A · Local deterministic baseline",
           "recall_at_5_hits": 17,
           "recall_at_5_total": 58,
           "hint_hit_count": 48,
           "hint_hit_total": 58,
-          "avg_top_similarity": 0.293,
           "retrieval_p50_ms": 2.4,
           "retrieval_p95_ms": 7.8,
           "per_language_recall": [
@@ -330,12 +311,11 @@
         },
         {
           "id": "B",
-          "label": "B · 0G qwen3-embedding-8b (4096-dim)",
+          "label": "B · External semantic retrieval",
           "recall_at_5_hits": 26,
           "recall_at_5_total": 58,
           "hint_hit_count": 57,
           "hint_hit_total": 58,
-          "avg_top_similarity": 0.589,
           "retrieval_p50_ms": 1972,
           "retrieval_p95_ms": 2195,
           "per_language_recall": [
@@ -347,12 +327,11 @@
         },
         {
           "id": "B+Hybrid",
-          "label": "B+Hybrid · 0G 8B + IDF-BM25 RRF (<1ms, $0)",
+          "label": "B+Hybrid · Hybrid retrieval (fast in-process matching)",
           "recall_at_5_hits": 29,
           "recall_at_5_total": 58,
           "hint_hit_count": 57,
           "hint_hit_total": 58,
-          "avg_top_similarity": 0.589,
           "retrieval_p50_ms": 1980,
           "retrieval_p95_ms": 2265,
           "per_language_recall": [

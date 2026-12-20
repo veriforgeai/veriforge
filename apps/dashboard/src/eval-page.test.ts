@@ -13,7 +13,6 @@ import {
   formatPercent,
   formatRatio,
   formatRound4Note,
-  formatUsdPerReview,
 } from './eval-page'
 import { routeForPath } from './landing'
 import { isPublicNavActive, PUBLIC_FOOTER_COLUMNS, PUBLIC_NAV_ITEMS } from './public-chrome'
@@ -162,13 +161,8 @@ describe('eval-results.json verified snapshot and invariants', () => {
       { language: 'Python', count: 10 },
     ])
 
-    expect(bank.indexed_entries).toBe(9288)
-    expect(bank.embedded_seed).toBe(9288)
-    expect(bank.promoted_public_pr_review).toBe(9227)
-    expect(bank.adjudicated_pr92_misses).toBe(0)
-    expect(bank.embedded_seed - bank.promoted_public_pr_review).toBe(61)
-    expect(bank.embedded_seed + bank.adjudicated_pr92_misses).toBe(bank.indexed_entries)
-    expect(bank.max_hints_injected_per_review).toBe(5)
+    expect(bank.curated_patterns).toBe(9288)
+    expect(bank.languages).toEqual(['TypeScript', 'JavaScript', 'Python', 'Go', 'Rust'])
   })
 
   it('derives headline stat cards directly from JSON numbers without wrapping primary stats', () => {
@@ -199,8 +193,8 @@ describe('eval-results.json verified snapshot and invariants', () => {
     expect(pythonRow.cells[3]).toContain('held-out replay')
     expect(pythonRow.cells[3]).toContain('3 Python entries')
 
-    expect(formatCount(EVAL_RESULTS.dataset_counts.production_bug_bank.indexed_entries)).toBe('9,288')
-    expect(formatCount(EVAL_RESULTS.dataset_counts.production_bug_bank.promoted_public_pr_review)).toBe('9,227')
+    expect(formatCount(EVAL_RESULTS.dataset_counts.production_bug_bank.curated_patterns)).toBe('9,288')
+    expect(EVAL_RESULTS.dataset_counts.production_bug_bank.languages).toHaveLength(5)
   })
 
   it('enforces unified gold accents and non-wrapping metric & table cells in eval.css', () => {
@@ -250,25 +244,23 @@ describe('retrieval upgrade benchmark (A/B/B+Hybrid/C/D)', () => {
     expect(hybridCfg!.recall_at_5_total).toBe(12)
     expect(hybridCfg!.retrieval_p50_ms).toBe(3006)
     expect(hybridCfg!.retrieval_p95_ms).toBe(5354)
-    expect(hybridCfg!.list_cost_per_review_usd).toBe(0.000005)
-    expect(hybridCfg!.production_flag).toBe('ON')
-    expect(hybridCfg!.flag_name).toBe('VERIFORGE_BUGBANK_HYBRID_RERANK_ENABLED')
+    expect(hybridCfg!.production_status).toBe('ON')
+    expect(hybridCfg!.label).toContain('hybrid matching')
+    expect(JSON.stringify(rb)).not.toMatch(/qwen|0G|BM25|IDF|RRF|4096|384-dim|source=|pricing_basis/)
 
     const rows = buildRetrievalUpgradeTableRows(rb!)
     expect(rows).toHaveLength(5)
     expect(rows[0]!.cells[1]).toBe('3/12 (25%)')
     expect(rows[1]!.cells[1]).toBe('7/12 (58.3%)')
     expect(rows[1]!.className).toBe('is-highlighted')
-    expect(rows[1]!.cells[7]).toContain('ON')
+    expect(rows[1]!.cells[6]).toContain('ON')
     expect(rows[2]!.cells[1]).toBe('6/12 (50%)')
     expect(rows[2]!.className).toBe('is-highlighted')
     expect(rows[2]!.cells[3]).toBe('— (retrieval eval)')
-    expect(rows[2]!.cells[7]).toContain('ON')
-    expect(rows[2]!.cells[7]).toContain('0g-embed+hybrid')
-    expect(rows[3]!.cells[7]).toContain('OFF')
-    expect(rows[4]!.cells[7]).toContain('OFF')
-    expect(formatUsdPerReview(0.000005)).toBe('$0.000005')
-    expect(formatUsdPerReview(0.145519)).toBe('$0.1455')
+    expect(rows[2]!.cells[6]).toContain('ON')
+    expect(rows[2]!.cells[6]).toContain('fast in-process')
+    expect(rows[3]!.cells[6]).toContain('OFF')
+    expect(rows[4]!.cells[6]).toContain('OFF')
     expect(formatLatencyPairMs(3005, 5353)).toBe('3.0s / 5.4s')
     expect(formatLatencyPairMs(3006, 5354)).toBe('3.0s / 5.4s')
     expect(formatLatencyPairMs(2.4, 7.8)).toBe('2.4ms / 7.8ms')
@@ -287,7 +279,7 @@ describe('retrieval upgrade benchmark (A/B/B+Hybrid/C/D)', () => {
     expect(n58Rows).toHaveLength(3)
     expect(n58Rows[0]!.cells[1]).toBe('17/58 (29.3%)')
     expect(n58Rows[0]!.cells[2]).toBe('48/58 (82.8%)')
-    expect(n58Rows[0]!.cells[4]).toBe('2.4ms / 7.8ms')
+    expect(n58Rows[0]!.cells[3]).toBe('2.4ms / 7.8ms')
     expect(n58Rows[1]!.cells[1]).toBe('26/58 (44.8%)')
     expect(n58Rows[1]!.cells[2]).toBe('57/58 (98.3%)')
     expect(n58Rows[2]!.className).toBe('is-highlighted')
@@ -295,10 +287,10 @@ describe('retrieval upgrade benchmark (A/B/B+Hybrid/C/D)', () => {
     expect(n58Rows[2]!.cells[1]).toContain('+20.7 pts vs A')
     expect(n58Rows[2]!.cells[1]).toContain('+5.2 pts vs B')
     expect(n58Rows[2]!.cells[1]).toContain('0 regressions')
-    expect(n58Rows[2]!.cells[5]).toContain('Go 10/21')
-    expect(n58Rows[2]!.cells[5]).toContain('Python 6/8')
-    expect(n58Rows[2]!.cells[5]).toContain('Rust 2/10')
-    expect(n58Rows[2]!.cells[5]).toContain('TypeScript 11/19')
+    expect(n58Rows[2]!.cells[4]).toContain('Go 10/21')
+    expect(n58Rows[2]!.cells[4]).toContain('Python 6/8')
+    expect(n58Rows[2]!.cells[4]).toContain('Rust 2/10')
+    expect(n58Rows[2]!.cells[4]).toContain('TypeScript 11/19')
   })
 })
 
