@@ -1,0 +1,4 @@
+2024-01-01T00:00:00Z model usage: prompt_tokens=1000 completion_tokens=200 total_tokens=1200 cached_tokens=0 reasoning_tokens=0 cost_usd=0.000000 effort=medium structured=true
+2024-01-01T00:05:00Z model usage: prompt_tokens=500 completion_tokens=100 total_tokens=600 cached_tokens=500 reasoning_tokens=0 cost_usd=0.000000 effort=low structured=false
+not a usage line at all
+model usage: prompt_tokens=abc completion_tokens=10 total_tokens=20 cached_tokens=0 reasoning_tokens=0 cost_usd=0.000000 effort=low structured=false

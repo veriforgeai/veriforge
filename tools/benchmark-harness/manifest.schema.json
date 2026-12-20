@@ -1,0 +1,70 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "veriforge-benchmark-manifest-v1",
+  "title": "Benchmark sample manifest",
+  "description": "Documented shape of a benchmark sample manifest. The validator in bench_harness/manifest.py is hand-rolled and enforces the same rules: strict schema (no unknown keys), version must be 1, inline content keys forbidden, content_ref never opened by tooling. Note that this schema alone is not sufficient: some rules are semantic and cannot be expressed in JSON Schema, notably the rejection of duplicate sample_id values (and the counts and error reporting); schema validation must therefore be followed by the hand-rolled semantic validator in bench_harness/manifest.py.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "benchmark_id", "freeze_ref", "systems", "samples"],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "const": 1,
+      "description": "Manifest format version; must be 1."
+    },
+    "benchmark_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Stable identifier of the benchmark run."
+    },
+    "freeze_ref": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Path or identifier of the freeze-point snapshot this benchmark must run against."
+    },
+    "systems": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "Systems under comparison; one shared sample list for all systems (structural, not a convention).",
+      "items": {
+        "type": "string",
+        "enum": ["veriforge", "coderabbit", "greptile"]
+      }
+    },
+    "samples": {
+      "type": "array",
+      "description": "Samples; content is referenced, never inlined.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["sample_id", "language", "kind", "source_type", "content_ref"],
+        "properties": {
+          "sample_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Unique sample identifier within the manifest."
+          },
+          "language": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Programming language of the sample."
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["bug", "security", "trap", "clean"]
+          },
+          "source_type": {
+            "type": "string",
+            "enum": ["held_out", "public", "synthetic"]
+          },
+          "content_ref": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Opaque reference to the sample content. Harness tooling never opens it; dry-run mode must never resolve it. Inline keys such as 'code', 'content', 'diff', 'patch', 'source', or 'body' are forbidden."
+          }
+        }
+      }
+    }
+  }
+}

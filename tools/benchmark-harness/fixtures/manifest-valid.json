@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "benchmark_id": "synthetic-fixture-benchmark",
+  "freeze_ref": "fixtures/freeze-example.json",
+  "systems": ["veriforge", "coderabbit", "greptile"],
+  "samples": [
+    {
+      "sample_id": "fx-001",
+      "language": "python",
+      "kind": "bug",
+      "source_type": "synthetic",
+      "content_ref": "synthetic://fixture/fx-001"
+    },
+    {
+      "sample_id": "fx-002",
+      "language": "go",
+      "kind": "security",
+      "source_type": "synthetic",
+      "content_ref": "synthetic://fixture/fx-002"
+    },
+    {
+      "sample_id": "fx-003",
+      "language": "python",
+      "kind": "trap",
+      "source_type": "synthetic",
+      "content_ref": "synthetic://fixture/fx-003"
+    },
+    {
+      "sample_id": "fx-004",
+      "language": "rust",
+      "kind": "clean",
+      "source_type": "synthetic",
+      "content_ref": "synthetic://fixture/fx-004"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "bank_stats": null,
+  "bank_stats_note": "synthetic fixture freeze; bank stats not captured in this example",
+  "branch": "synthetic-fixture-branch",
+  "captured_at": "2024-01-01T00:00:00+00:00",
+  "changed_path_count": 0,
+  "commit": "0000000000000000000000000000000000000001",
+  "dirty": false,
+  "env_flags": {"VERIFORGE_METERING_LOG": "set"},
+  "model": "fixture-model",
+  "pricing": {
+    "input_usd_per_mtok": 0.07,
+    "cached_input_usd_per_mtok": 0.002,
+    "output_usd_per_mtok": 0.35
+  }
+}
