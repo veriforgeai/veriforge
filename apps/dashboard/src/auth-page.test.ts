@@ -272,6 +272,37 @@ describe('auth-page validation, rendering, and submission', () => {
 
       const proBtn = root.findAll((el) => el.dataset.planOption === 'pro')[0]!
       expect(proBtn.getAttribute('aria-checked')).toBe('true')
+      expect(proBtn.textContent).toContain('$15/mo')
+      expect(proBtn.textContent).not.toContain('/seat')
+      expect(proBtn.textContent).toContain('Waitlist')
+
+      const teamBtn = root.findAll((el) => el.dataset.planOption === 'team')[0]!
+      expect(teamBtn.textContent).toContain('$30/seat/mo')
+      expect(teamBtn.textContent).toContain('Waitlist')
+
+      const waitlistNote = root.findAll((el) => el.id === 'vf-auth-plan-waitlist')[0]!
+      expect(waitlistNote.hidden).toBe(false)
+      expect(waitlistNote.textContent).toMatch(/waitlist/i)
+      expect(waitlistNote.textContent).toMatch(/no charge today/i)
+      expect(waitlistNote.textContent).toMatch(/billing is not live/i)
+      expect(root.findAll((el) => el.className.includes('vf-auth-submit'))[0]!.textContent).toBe(
+        'Join Waitlist & Create Account',
+      )
+
+      const freeBtn = root.findAll((el) => el.dataset.planOption === 'free')[0]!
+      freeBtn.click()
+      expect(root.findAll((el) => el.className.includes('vf-auth-submit'))[0]!.textContent).toBe(
+        'Create Personal Dashboard',
+      )
+      expect(waitlistNote.hidden).toBe(true)
+      teamBtn.click()
+      expect(root.findAll((el) => el.className.includes('vf-auth-submit'))[0]!.textContent).toBe(
+        'Join Waitlist & Create Account',
+      )
+      expect(waitlistNote.hidden).toBe(false)
+      expect(waitlistNote.textContent).toContain('$30/seat/month')
+      proBtn.click()
+      expect(waitlistNote.textContent).toContain('$15/month')
 
       const nameInput = root.findAll((el) => el.id === 'vf-auth-display-name')[0]!
       const emailInput = root.findAll((el) => el.id === 'vf-auth-email')[0]!
@@ -799,6 +830,57 @@ describe('auth-page validation, rendering, and submission', () => {
         new_password: 'manual-pass-1234',
       })
       cleanup()
+    })
+  })
+
+  it('uses clear empty-state placeholders and correct autocomplete attributes instead of password dots', async () => {
+    await withFakeDom(async (root) => {
+      const fetchMock: typeof fetch = async () => new Response('{}', { status: 404 })
+
+      const cleanupSignup = mountAuthPage(root as unknown as HTMLElement, {
+        mode: 'signup',
+        probeHealth: false,
+        fetchImpl: fetchMock,
+      })
+      const signupPass = root.findAll((el) => el.id === 'vf-auth-password')[0]!
+      expect(signupPass.placeholder).toBe('Create a password')
+      expect(signupPass.placeholder).not.toContain('•')
+      expect(signupPass.value).toBe('')
+      expect(signupPass.autocomplete).toBe('new-password')
+      cleanupSignup()
+
+      const cleanupLogin = mountAuthPage(root as unknown as HTMLElement, {
+        mode: 'login',
+        probeHealth: false,
+        fetchImpl: fetchMock,
+      })
+      const loginPass = root.findAll((el) => el.id === 'vf-auth-password')[0]!
+      expect(loginPass.placeholder).toBe('Enter your password')
+      expect(loginPass.placeholder).not.toContain('•')
+      expect(loginPass.value).toBe('')
+      expect(loginPass.autocomplete).toBe('current-password')
+      cleanupLogin()
+
+      const win = globalThis.window as unknown as {
+        location: { search: string; pathname: string; hash?: string }
+        history: { replaceState: (_s: unknown, _t: string, url: string) => void }
+      }
+      win.location.pathname = '/reset-password'
+      win.location.search = '?token=secret-reset-token-123'
+      win.location.hash = ''
+      const cleanupReset = mountResetPasswordPage(root as unknown as HTMLElement, {
+        probeHealth: false,
+        fetchImpl: fetchMock,
+      })
+      const newPw = root.findAll((el) => el.id === 'vf-reset-new-password')[0]!
+      const confirmPw = root.findAll((el) => el.id === 'vf-reset-confirm-password')[0]!
+      expect(newPw.placeholder).toBe('Create a new password')
+      expect(confirmPw.placeholder).toBe('Re-enter new password')
+      expect(newPw.autocomplete).toBe('new-password')
+      expect(confirmPw.autocomplete).toBe('new-password')
+      expect(newPw.placeholder).not.toContain('•')
+      expect(confirmPw.placeholder).not.toContain('•')
+      cleanupReset()
     })
   })
 })

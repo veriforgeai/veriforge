@@ -4,9 +4,9 @@ import {
   formatAcceptanceRate,
   formatBankCount,
   categoriesWithRemainder,
+  outcomeCategoriesWithRemainder,
   outcomeDispositionRows,
   outcomeLanguageRow,
-  topBreakdownEntries,
   type BankAggregate,
   type OutcomeBankAggregate,
 } from './bank-stats'
@@ -26,7 +26,7 @@ import {
   type OpenReviewStatus,
   type OpenReviewTruncation,
 } from './open-review'
-import { createPublicFooter, createPublicHeader } from './public-chrome'
+import { createPublicFooter, createPublicHeader, syncPublicNavActive } from './public-chrome'
 import { GITHUB_APP_INSTALL_URL, GITHUB_REPO_URL, INSTALL_COMMANDS, PRICING_FACTS, SIERA_LABS_URL } from './site-config'
 
 export { GITHUB_REPO_URL, INSTALL_COMMANDS, PRICING_FACTS }
@@ -90,6 +90,8 @@ export type AppRoute =
   | Readonly<{ page: 'eval' }>
   | Readonly<{ page: 'privacy' }>
   | Readonly<{ page: 'support' }>
+  | Readonly<{ page: 'changelog' }>
+  | Readonly<{ page: 'status' }>
   | Readonly<{ page: 'docs'; sectionId?: string }>
   | Readonly<{ page: 'dashboard' }>
   | Readonly<{ page: 'admin' }>
@@ -112,22 +114,22 @@ export type AppRoute =
   | Readonly<{ page: 'login' }>
   | Readonly<{ page: 'signup' }>
 
+const SIMPLE_PUBLIC_ROUTES: readonly (readonly [string, AppRoute])[] = [
+  ['/pricing', { page: 'pricing' }],
+  ['/eval', { page: 'eval' }],
+  ['/privacy', { page: 'privacy' }],
+  ['/support', { page: 'support' }],
+  ['/changelog', { page: 'changelog' }],
+  ['/status', { page: 'status' }],
+  ['/docs', { page: 'docs' }],
+]
+
 export function routeForPath(pathname: string): AppRoute {
   if (pathname === '/') return { page: 'landing', notFound: false, pathname }
-  if (pathname === '/pricing' || pathname === '/pricing/') {
-    return { page: 'pricing' }
-  }
-  if (pathname === '/eval' || pathname === '/eval/') {
-    return { page: 'eval' }
-  }
-  if (pathname === '/privacy' || pathname === '/privacy/') {
-    return { page: 'privacy' }
-  }
-  if (pathname === '/support' || pathname === '/support/') {
-    return { page: 'support' }
-  }
-  if (pathname === '/docs' || pathname === '/docs/') {
-    return { page: 'docs' }
+  for (const [routePath, route] of SIMPLE_PUBLIC_ROUTES) {
+    if (pathname === routePath || pathname === `${routePath}/`) {
+      return route
+    }
   }
   if (pathname.startsWith('/docs/')) {
     const slug = pathname.slice('/docs/'.length).replace(/\/+$/, '')
@@ -1582,23 +1584,76 @@ function buildProofBand(signal: AbortSignal, onNavigate?: (path: string) => void
 // Aggregate counts only, served by /v1/open/bank-stats. The security bank
 // lives in a private repository; only its signed aggregate snapshot reaches
 // the platform, so pattern contents are never published here.
-function bankStatCard(title: string): {
+type BankCardHandle<TAgg> = Readonly<{
   card: HTMLElement
-  fill: (agg: BankAggregate) => void
-} {
+  setLoading: () => void
+  fill: (agg: TAgg) => void
+  fail: () => void
+}>
+
+function createBankStatCard<TAgg extends { available: boolean; total: number }>(
+  title: string,
+  summary: string,
+  onRetry: () => void,
+  buildItems: (agg: TAgg) => readonly (readonly [string, string])[],
+  extra: Readonly<{ outcome?: boolean }> = {},
+): BankCardHandle<TAgg> {
   const card = el('article', undefined, 'vf-bank-stat-card')
   card.dataset.reveal = ''
-  const totalEl = el('p', 'Not available', 'vf-bank-stat-total')
+  if (extra.outcome) card.dataset.outcomeBankCard = 'true'
+  const totalEl = el('p', 'Loading…', 'vf-bank-stat-total is-loading')
+  totalEl.setAttribute('role', 'status')
+  const retryBtn = el('button', 'Retry', 'vf-bank-stat-retry') as HTMLButtonElement
+  retryBtn.type = 'button'
+  retryBtn.hidden = true
+  retryBtn.addEventListener('click', onRetry)
   const rows = el('ul', undefined, 'vf-bank-stat-rows')
   const detail = el('details') as HTMLDetailsElement
   detail.open = true
   detail.hidden = true
-  detail.append(el('summary', 'Index & categories'), rows)
-  card.append(el('span', title, 'vf-bank-stat-kicker'), totalEl, detail)
-  const fill = (agg: BankAggregate): void => {
-    if (!agg.available) return
+  detail.append(el('summary', summary), rows)
+  card.append(el('span', title, 'vf-bank-stat-kicker'), totalEl, retryBtn, detail)
+
+  const setLoading = (): void => {
+    card.setAttribute('aria-busy', 'true')
+    totalEl.textContent = 'Loading…'
+    totalEl.classList.add('is-loading')
+    totalEl.classList.remove('is-unavailable')
+    detail.hidden = true
+    retryBtn.hidden = true
+  }
+  const fail = (): void => {
+    card.setAttribute('aria-busy', 'false')
+    totalEl.textContent = 'Not available'
+    totalEl.classList.remove('is-loading')
+    totalEl.classList.add('is-unavailable')
+    detail.hidden = true
+    retryBtn.hidden = false
+  }
+  const fill = (agg: TAgg): void => {
+    if (!agg.available) {
+      fail()
+      return
+    }
+    card.setAttribute('aria-busy', 'false')
     totalEl.textContent = formatBankCount(agg.total)
+    totalEl.classList.remove('is-loading', 'is-unavailable')
+    retryBtn.hidden = true
     detail.hidden = false
+    rows.replaceChildren(
+      ...buildItems(agg).map(([k, v]) => {
+        const li = el('li')
+        li.append(el('span', k), el('strong', v))
+        return li
+      }),
+    )
+  }
+  setLoading()
+  return { card, setLoading, fill, fail }
+}
+
+function bankStatCard(title: string, onRetry: () => void): BankCardHandle<BankAggregate> {
+  return createBankStatCard<BankAggregate>(title, 'Index & categories', onRetry, (agg) => {
     const items: (readonly [string, string])[] = [
       ['Index coverage', agg.coverage || `${agg.indexed}/${agg.index_total}`],
     ]
@@ -1610,60 +1665,36 @@ function bankStatCard(title: string): {
     if (typeof agg.updated_at === 'string' && agg.updated_at.length > 0) {
       items.push(['Updated', agg.updated_at.slice(0, 10)])
     }
-    rows.replaceChildren(
-      ...items.map(([k, v]) => {
-        const li = el('li')
-        li.append(el('span', k), el('strong', v))
-        return li
-      }),
-    )
-  }
-  return { card, fill }
+    return items
+  })
 }
 
-function outcomeBankStatCard(): {
-  card: HTMLElement
-  fill: (agg: OutcomeBankAggregate) => void
-} {
-  const card = el('article', undefined, 'vf-bank-stat-card')
-  card.dataset.reveal = ''
-  card.dataset.outcomeBankCard = 'true'
-  const totalEl = el('p', 'Not available', 'vf-bank-stat-total')
-  const rows = el('ul', undefined, 'vf-bank-stat-rows')
-  const detail = el('details') as HTMLDetailsElement
-  detail.open = true
-  detail.hidden = true
-  detail.append(el('summary', 'Outcome breakdown'), rows)
-  card.append(el('span', 'Recorded outcomes', 'vf-bank-stat-kicker'), totalEl, detail)
-  const fill = (agg: OutcomeBankAggregate): void => {
-    if (!agg.available) return
-    totalEl.textContent = formatBankCount(agg.total)
-    detail.hidden = false
-    const items: (readonly [string, string])[] = [
-      ['Acceptance rate', formatAcceptanceRate(agg)],
-      ...outcomeDispositionRows(agg),
-    ]
-    const topCats = topBreakdownEntries(agg.by_category, 4)
-    if (topCats.length > 0) {
-      items.push(['Top categories', ''])
-      for (const [cat, n] of topCats) {
-        items.push([cat, formatBankCount(n)])
+function outcomeBankStatCard(onRetry: () => void): BankCardHandle<OutcomeBankAggregate> {
+  return createBankStatCard<OutcomeBankAggregate>(
+    'Recorded outcomes',
+    'Outcome breakdown',
+    onRetry,
+    (agg) => {
+      const items: (readonly [string, string])[] = [
+        ['Acceptance rate', formatAcceptanceRate(agg)],
+        ...outcomeDispositionRows(agg),
+      ]
+      const catRows = outcomeCategoriesWithRemainder(agg, 4)
+      if (catRows.length > 0) {
+        items.push(['Top categories + remainder', ''])
+        for (const [cat, n] of catRows) {
+          items.push([cat, formatBankCount(n)])
+        }
       }
-    }
-    const langRow = outcomeLanguageRow(agg)
-    if (langRow) items.push(langRow)
-    if (typeof agg.updated_at === 'string' && agg.updated_at.length > 0) {
-      items.push(['Updated', agg.updated_at.slice(0, 10)])
-    }
-    rows.replaceChildren(
-      ...items.map(([k, v]) => {
-        const li = el('li')
-        li.append(el('span', k), el('strong', v))
-        return li
-      }),
-    )
-  }
-  return { card, fill }
+      const langRow = outcomeLanguageRow(agg)
+      if (langRow) items.push(langRow)
+      if (typeof agg.updated_at === 'string' && agg.updated_at.length > 0) {
+        items.push(['Updated', agg.updated_at.slice(0, 10)])
+      }
+      return items
+    },
+    { outcome: true },
+  )
 }
 
 function buildBankStatsSection(signal: AbortSignal): HTMLElement {
@@ -1681,25 +1712,42 @@ function buildBankStatsSection(signal: AbortSignal): HTMLElement {
     'vf-bank-stats-sub',
   )
   const grid = el('div', undefined, 'vf-bank-stats-grid')
-  const bug = bankStatCard('Bug patterns')
-  const sec = bankStatCard('Security patterns')
-  const out = outcomeBankStatCard()
+  const status = el('p', 'Loading public data…', 'vf-landing-eyebrow vf-bank-stats-status')
+  status.setAttribute('role', 'status')
+  let loadGeneration = 0
+  const load = (refresh = false): void => {
+    loadGeneration += 1
+    const generation = loadGeneration
+    bug.setLoading()
+    sec.setLoading()
+    out.setLoading()
+    status.textContent = 'Loading public data…'
+    void fetchBankStats(signal, { refresh }).then((stats) => {
+      if (signal.aborted || generation !== loadGeneration) return
+      if (!stats) {
+        status.textContent = 'Public API · Data unavailable — use Retry to try again'
+        bug.fail()
+        sec.fail()
+        out.fail()
+        return
+      }
+      status.textContent = `Public API · ${stats.generated_at ? stats.generated_at.slice(0, 10) : 'Aggregate counts'}`
+      bug.fill(stats.bug_bank)
+      sec.fill(stats.security_bank)
+      if (stats.outcome_bank) {
+        out.fill(stats.outcome_bank)
+      } else {
+        out.fail()
+      }
+    })
+  }
+  const bug = bankStatCard('Bug patterns', () => load(true))
+  const sec = bankStatCard('Security patterns', () => load(true))
+  const out = outcomeBankStatCard(() => load(true))
   grid.append(bug.card, sec.card, out.card)
-  const status = el('p', 'Loading public data…', 'vf-landing-eyebrow')
   container.append(status, head, sub, grid)
   section.append(container)
-  void fetchBankStats(signal).then((stats) => {
-    if (signal.aborted) return
-    status.textContent = stats
-      ? `Public API · ${stats.generated_at ? stats.generated_at.slice(0, 10) : 'Aggregate counts'}`
-      : 'Public API · Data unavailable'
-    if (!stats) return
-    bug.fill(stats.bug_bank)
-    sec.fill(stats.security_bank)
-    if (stats.outcome_bank) {
-      out.fill(stats.outcome_bank)
-    }
-  })
+  load()
   return section
 }
 
@@ -2141,7 +2189,7 @@ function buildFaqSection(): HTMLElement {
   faqHead.dataset.reveal = ''
   faqHead.append(
     el('p', 'QUESTIONS', 'vf-landing-eyebrow'),
-    el('h2', 'Common questions'),
+    el('h2', 'Frequently asked questions'),
   )
 
   const faqList = el('div', undefined, 'vf-landing-faq-list')
@@ -2241,10 +2289,17 @@ export function mountLandingPage(
   updateNotFoundBanner(route.notFound, route.pathname)
   notFoundContainer.append(notFoundBanner)
 
+  const currentNavPath = (pathname: string): string => {
+    const hash =
+      typeof window !== 'undefined' && typeof window.location?.hash === 'string' ? window.location.hash : ''
+    return `${pathname}${hash}`
+  }
+
   const handleInPageSection = (section: LandingSection | undefined, targetPath: string): void => {
     if (window.location.pathname !== targetPath || window.location.hash !== '') {
       window.history.pushState(null, '', targetPath)
     }
+    syncPublicNavActive(header, currentNavPath(window.location.pathname))
     updateNotFoundBanner(false, targetPath)
     if (section) {
       scrollToSection(section, true, true)
@@ -2254,7 +2309,7 @@ export function mountLandingPage(
   }
 
   const header = createPublicHeader({
-    activePath: '/',
+    activePath: currentNavPath(route.pathname),
     signal: mountSignal,
     onNavigate: options.onNavigate,
     onBrandClick: () => {
@@ -2282,6 +2337,7 @@ export function mountLandingPage(
   mountLandingLivingUi(wrapper, mountSignal)
 
   const applyLandingRouteUpdate = (nextRoute: LandingRoute): void => {
+    syncPublicNavActive(header, currentNavPath(nextRoute.pathname))
     updateNotFoundBanner(nextRoute.notFound, nextRoute.pathname)
     if (nextRoute.section) {
       scrollToSection(nextRoute.section, false)

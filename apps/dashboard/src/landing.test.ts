@@ -3,6 +3,10 @@ import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import evaluation from './eval-results.json'
 import { SAMPLE_PR_URL } from './open-review'
+import { CHANGELOG_MILESTONES } from './changelog-page'
+import { describeHealthState, mountStatusPage, statusBankRows } from './status-page'
+import { fetchBankStats } from './bank-stats'
+import { pageMetaForRoute, resolveAppRoute } from './app-shell'
 const landingCss = readFileSync(new URL('./styles/landing.css', import.meta.url), 'utf-8')
 const publicChromeCss = readFileSync(new URL('./styles/public-chrome.css', import.meta.url), 'utf-8')
 import {
@@ -34,6 +38,7 @@ import {
   truncateNotFoundPath,
   VERIFIED_PROOF_METRICS,
   type DemoReviewResult,
+  type LandingRoute,
 } from './landing'
 
 function jsonResponse(body: unknown, status = 200, headers: Record<string, string> = {}): Response {
@@ -913,12 +918,14 @@ function findStubElements(root: StubElement, predicate: (el: StubElement) => boo
   return out
 }
 
-function withLandingDom<T>(fn: (root: StubElement) => T): T {
+function installLandingDom(
+  root: StubElement,
+  initialLocation: { pathname?: string; hash?: string } = {},
+): () => void {
   const origDocument = globalThis.document
   const origWindow = globalThis.window
   const store = new Map<string, string>()
 
-  const root = new StubElement('div')
   const stubDocument = {
     title: '',
     activeElement: null as unknown,
@@ -928,7 +935,7 @@ function withLandingDom<T>(fn: (root: StubElement) => T): T {
     getElementById: (id: string) => findStubElements(root, (el) => el.id === id)[0] ?? null,
   }
   const stubWindow = {
-    location: { pathname: '/', hash: '' },
+    location: { pathname: initialLocation.pathname ?? '/', hash: initialLocation.hash ?? '' },
     history: { pushState: () => {} },
     sessionStorage: {
       getItem: (key: string) => store.get(key) ?? null,
@@ -950,11 +957,22 @@ function withLandingDom<T>(fn: (root: StubElement) => T): T {
 
   ;(globalThis as unknown as { document: unknown }).document = stubDocument
   ;(globalThis as unknown as { window: unknown }).window = stubWindow
+  return () => {
+    ;(globalThis as unknown as { document: unknown }).document = origDocument
+    ;(globalThis as unknown as { window: unknown }).window = origWindow
+  }
+}
+
+function withLandingDom<T>(
+  fn: (root: StubElement) => T,
+  initialLocation: { pathname?: string; hash?: string } = {},
+): T {
+  const root = new StubElement('div')
+  const restore = installLandingDom(root, initialLocation)
   try {
     return fn(root)
   } finally {
-    ;(globalThis as unknown as { document: unknown }).document = origDocument
-    ;(globalThis as unknown as { window: unknown }).window = origWindow
+    restore()
   }
 }
 
@@ -1255,8 +1273,13 @@ describe('true zero-code SaaS product homepage', () => {
         { page: 'landing', notFound: false, pathname: '/' },
       )
       const main = findStubElements(root, (el) => el.tagName === 'MAIN')[0]!
-      const totals = findStubElements(main, (node) => node.className === 'vf-bank-stat-total')
-      expect(totals.map(node => node.textContent)).toEqual(['Not available', 'Not available', 'Not available'])
+      const totals = findStubElements(main, (node) => node.className.includes('vf-bank-stat-total'))
+      expect(totals.map(node => node.textContent)).toEqual(['Loading…', 'Loading…', 'Loading…'])
+      expect(totals.every((node) => node.className.includes('is-loading'))).toBe(true)
+      expect(totals.every((node) => node.textContent !== 'Not available')).toBe(true)
+      const bankCards = findStubElements(main, (node) => node.className.includes('vf-bank-stat-card'))
+      expect(bankCards).toHaveLength(3)
+      expect(bankCards.every((node) => node.getAttribute('aria-busy') === 'true')).toBe(true)
 
       const growthPill = findStubElements(main, (el) => el.className.includes('vf-growth-pill'))[0]!
       expect(growthPill).toBeDefined()
@@ -1268,5 +1291,323 @@ describe('true zero-code SaaS product homepage', () => {
 
       cleanup()
     })
+  })
+})
+
+describe('status, changelog, and route wiring', () => {
+  it('resolves /status and /changelog as real public routes rather than soft 404s', () => {
+    for (const path of ['/status', '/status/', '/changelog', '/changelog/']) {
+      const route = routeForPath(path)
+      expect(route.page === 'landing' && route.notFound).toBe(false)
+      expect(route.page === 'status' || route.page === 'changelog').toBe(true)
+      const shellRoute = resolveAppRoute(path)
+      expect(shellRoute.page).toBe(route.page)
+      expect(pageMetaForRoute(shellRoute).documentTitle).toMatch(/— MergeVet$/)
+    }
+  })
+
+  it('describes health states and bank aggregates in plain language', () => {
+    expect(describeHealthState({ kind: 'checking' })).toEqual({
+      value: 'Checking…',
+      detail: 'Waiting for the edge health check.',
+    })
+    expect(
+      describeHealthState({ kind: 'ok', service: 'edge', checkedAt: '2026-12-21T00:00:00Z' }),
+    ).toEqual({
+      value: 'Operational',
+      detail: 'edge responded OK at 2026-12-21T00:00:00Z.',
+    })
+    expect(
+      describeHealthState({
+        kind: 'error',
+        message: 'Health endpoint returned HTTP 503.',
+        checkedAt: '2026-12-21T00:00:00Z',
+      }),
+    ).toEqual({
+      value: 'Unavailable',
+      detail: 'Health endpoint returned HTTP 503. Checked at 2026-12-21T00:00:00Z.',
+    })
+
+    const rows = statusBankRows({
+      generated_at: '2026-12-21T00:00:00Z',
+      bug_bank: {
+        bank: 'bug',
+        total: 9288,
+        by_category: {},
+        by_author_kind: {},
+        indexed: 9288,
+        index_total: 9288,
+        coverage: '100%',
+        wave_count: 108,
+        available: true,
+      },
+      security_bank: {
+        bank: 'security',
+        total: 0,
+        by_category: {},
+        by_author_kind: {},
+        indexed: 0,
+        index_total: 0,
+        coverage: '',
+        wave_count: 0,
+        available: false,
+      },
+      outcome_bank: {
+        bank: 'outcome',
+        available: true,
+        total: 47,
+        decided_total: 40,
+        acceptance_rate: 0.5,
+        by_outcome: {},
+        by_category: {},
+        by_language: {},
+        by_source: {},
+        weighted_patterns: 0,
+        weights_enabled: false,
+      },
+    })
+    expect(rows.map((row) => [row.id, row.value])).toEqual([
+      ['bug_bank', '9,288'],
+      ['security_bank', 'Unavailable'],
+      ['outcome_bank', '47'],
+    ])
+    expect(rows[0]!.detail).toContain('100%')
+    expect(rows[2]!.detail).toContain('Acceptance rate')
+  })
+
+  it('lists repo-derived changelog milestones with no invented dates or versions', () => {
+    expect(CHANGELOG_MILESTONES.length).toBeGreaterThanOrEqual(6)
+    const serialized = JSON.stringify(CHANGELOG_MILESTONES)
+    expect(serialized).not.toMatch(/\bv?\d+\.\d+\.\d+\b/)
+    expect(serialized).not.toMatch(/\b20\d\d-\d\d-\d\d\b/)
+    for (const milestone of CHANGELOG_MILESTONES) {
+      expect(milestone.href.startsWith('/docs#') || milestone.href === '/eval').toBe(true)
+      expect(milestone.title.trim().length).toBeGreaterThan(0)
+      expect(milestone.summary.trim().length).toBeGreaterThan(0)
+    }
+  })
+
+  it('keeps the new public pages free of model names, internal stack strings, and bounty wording', () => {
+    for (const file of ['status-page.ts', 'changelog-page.ts']) {
+      const source = readFileSync(new URL(`./${file}`, import.meta.url), 'utf-8')
+      expect(source.toLowerCase()).not.toContain('bounty')
+      expect(source).not.toMatch(/claude|chatgpt|openai|anthropic|gemini|kimi|opus|sonnet|\bgpt-/i)
+      expect(source).not.toContain('JSON.stringify')
+    }
+  })
+})
+
+describe('bank stats loading, retry, and outcome reconciliation', () => {
+  it('shows Loading instead of Not available, then offers Retry after a real fetch failure and reconciles outcome categories', async () => {
+    const origFetch = globalThis.fetch
+    const root = new StubElement('div')
+    const restore = installLandingDom(root)
+    let calls = 0
+    let rejectFirst: ((reason?: unknown) => void) | undefined
+    const payload = {
+      generated_at: '2026-12-21T00:00:00Z',
+      bug_bank: {
+        bank: 'bug',
+        total: 9288,
+        by_category: { 'error-handling': 5000, security: 4288 },
+        by_author_kind: { human: 9288 },
+        indexed: 9288,
+        index_total: 9288,
+        coverage: '100%',
+        wave_count: 108,
+        available: true,
+      },
+      security_bank: {
+        bank: 'security',
+        total: 1200,
+        by_category: { xss: 700, auth: 500 },
+        by_author_kind: { human: 1200 },
+        indexed: 1200,
+        index_total: 1200,
+        coverage: '100%',
+        wave_count: 12,
+        available: true,
+      },
+      outcome_bank: {
+        bank: 'outcome',
+        available: true,
+        total: 47,
+        decided_total: 40,
+        acceptance_rate: 0.5,
+        by_outcome: { fixed: 38, false_positive: 7 },
+        by_category: {
+          'error-handling': 20,
+          security: 12,
+          performance: 8,
+          'api-design': 6,
+          testing: 1,
+        },
+        by_language: { TypeScript: 30 },
+        by_source: { review: 47 },
+        weighted_patterns: 0,
+        weights_enabled: false,
+      },
+    }
+    globalThis.fetch = (async () => {
+      calls += 1
+      if (calls === 1) {
+        return await new Promise<Response>((_, reject) => {
+          rejectFirst = reject
+        })
+      }
+      return new Response(JSON.stringify(payload), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    }) as typeof fetch
+
+    try {
+      const cleanup = mountLandingPage(
+        root as unknown as HTMLElement,
+        { page: 'landing', notFound: false, pathname: '/' },
+        { onNavigate: () => {} },
+      )
+      const totals = () =>
+        findStubElements(root, (el) => el.className.includes('vf-bank-stat-total'))
+      const retries = () =>
+        findStubElements(root, (el) => el.className.includes('vf-bank-stat-retry'))
+
+      expect(totals().map((node) => node.textContent)).toEqual(['Loading…', 'Loading…', 'Loading…'])
+      expect(retries().every((node) => node.hidden === true)).toBe(true)
+
+      rejectFirst!(new Error('offline'))
+      await new Promise((resolve) => setTimeout(resolve, 20))
+
+      expect(totals().map((node) => node.textContent)).toEqual([
+        'Not available',
+        'Not available',
+        'Not available',
+      ])
+      expect(retries().every((node) => node.hidden === false)).toBe(true)
+      expect(findStubElements(root, (el) => el.className.includes('vf-bank-stats-status'))[0]!.textContent).toContain(
+        'Data unavailable',
+      )
+
+      retries()[0]!.click()
+      expect(totals().map((node) => node.textContent)).toEqual(['Loading…', 'Loading…', 'Loading…'])
+      expect(retries().every((node) => node.hidden === true)).toBe(true)
+
+      await new Promise((resolve) => setTimeout(resolve, 20))
+
+      expect(totals().map((node) => node.textContent)).toEqual(['9,288', '1,200', '47'])
+      const outcomeCard = findStubElements(root, (el) => el.dataset.outcomeBankCard === 'true')[0]!
+      const outcomeText = outcomeCard.textContent
+      expect(outcomeText).toContain('Top categories + remainder')
+      expect(outcomeText).toContain('other categories1')
+      expect(outcomeText).not.toContain('testing')
+      cleanup()
+    } finally {
+      globalThis.fetch = origFetch
+      restore()
+    }
+  })
+})
+
+describe('status page freshness and FAQ fragment navigation', () => {
+  it('fetches fresh bank aggregates on initial status mount and updates footer health on recheck', async () => {
+    const origFetch = globalThis.fetch
+    const root = new StubElement('div')
+    const restore = installLandingDom(root)
+    const payload = {
+      generated_at: '2026-12-21T00:00:00Z',
+      bug_bank: {
+        bank: 'bug',
+        total: 9288,
+        by_category: { 'error-handling': 5000, security: 4288 },
+        by_author_kind: { human: 9288 },
+        indexed: 9288,
+        index_total: 9288,
+        coverage: '100%',
+        wave_count: 108,
+        available: true,
+      },
+      security_bank: {
+        bank: 'security',
+        total: 1200,
+        by_category: { xss: 700, auth: 500 },
+        by_author_kind: { human: 1200 },
+        indexed: 1200,
+        index_total: 1200,
+        coverage: '100%',
+        wave_count: 12,
+        available: true,
+      },
+    }
+    let bankCalls = 0
+    globalThis.fetch = (async () => {
+      bankCalls += 1
+      return new Response(JSON.stringify(payload), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    }) as typeof fetch
+    let healthCalls = 0
+    const healthFetch = async (): Promise<Response> => {
+      healthCalls += 1
+      return new Response(JSON.stringify({ service: healthCalls === 1 ? 'edge-one' : 'edge-two' }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    }
+    try {
+      await fetchBankStats(undefined, { refresh: true })
+      expect(bankCalls).toBe(1)
+      const cleanup = mountStatusPage(root as unknown as HTMLElement, {
+        fetchImpl: healthFetch,
+        probeHealth: false,
+      })
+      await new Promise((resolve) => setTimeout(resolve, 30))
+      expect(bankCalls).toBe(2)
+      const footerPill = () =>
+        findStubElements(root, (el) => el.className.includes('vf-footer-status-pill'))[0]!
+      expect(footerPill().textContent).toContain('Edge operational (edge-one)')
+      const recheck = findStubElements(root, (el) => el.className.includes('vf-status-recheck'))[0]!
+      recheck.click()
+      await new Promise((resolve) => setTimeout(resolve, 30))
+      expect(bankCalls).toBe(3)
+      expect(footerPill().textContent).toContain('Edge operational (edge-two)')
+      cleanup()
+    } finally {
+      globalThis.fetch = origFetch
+      restore()
+    }
+  })
+
+  it('marks the FAQ nav link active on /#faq and clears it after hash navigation', async () => {
+    const root = new StubElement('div')
+    const restore = installLandingDom(root, { hash: '#faq' })
+    try {
+      let updater: ((nextRoute: LandingRoute) => void) | undefined
+      const cleanup = mountLandingPage(
+        root as unknown as HTMLElement,
+        { page: 'landing', notFound: false, pathname: '/' },
+        {
+          onNavigate: () => {},
+          onRegisterRouteUpdater: (fn) => {
+            updater = fn
+          },
+        },
+      )
+      const activeFaq = () =>
+        findStubElements(
+          root,
+          (el) =>
+            el.getAttribute('data-public-nav-href') === '/#faq' &&
+            el.getAttribute('aria-current') === 'page',
+        )
+      expect(activeFaq().length).toBeGreaterThan(0)
+      ;(globalThis.window.location as { hash: string }).hash = ''
+      updater?.({ page: 'landing', notFound: false, pathname: '/' })
+      expect(activeFaq()).toHaveLength(0)
+      await new Promise((resolve) => setTimeout(resolve, 0))
+      cleanup()
+    } finally {
+      restore()
+    }
   })
 })

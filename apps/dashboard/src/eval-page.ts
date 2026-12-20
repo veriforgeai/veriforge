@@ -3,9 +3,9 @@ import {
   formatAcceptanceRate,
   formatBankCount,
   categoriesWithRemainder,
+  outcomeCategoriesWithRemainder,
   outcomeDispositionRows,
   outcomeLanguageRow,
-  topBreakdownEntries,
 } from './bank-stats'
 import evalResultsData from './eval-results.json'
 import { observeReveals } from './motion'
@@ -837,7 +837,7 @@ export function mountEvalPage(
       ['Acceptance rate', `${formatAcceptanceRate(out)} (${formatBankCount(out.decided_total)} decided)`],
       ...outcomeDispositionRows(out),
       ['Learning-loop weights', out.weights_enabled ? `ON (${formatBankCount(out.weighted_patterns)} patterns)` : 'OFF (default safe)'],
-      ...topBreakdownEntries(out.by_category, 4).map(([cat, n]) => [cat, formatBankCount(n)] as const),
+      ...outcomeCategoriesWithRemainder(out, 4).map(([cat, n]) => [cat, formatBankCount(n)] as const),
     ]
     const langRow = outcomeLanguageRow(out)
     if (langRow) rows.push(langRow)

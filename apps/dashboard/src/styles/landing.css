@@ -2033,6 +2033,48 @@
   font-weight: 700;
   margin: 8px 0 0;
 }
+.vf-bank-stat-total.is-loading {
+  color: var(--text-tertiary);
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.05) 0%,
+    rgba(255, 255, 255, 0.14) 50%,
+    rgba(255, 255, 255, 0.05) 100%
+  );
+  background-size: 200% 100%;
+  border-radius: 8px;
+  animation: vf-skeleton-sweep 1.4s ease-in-out infinite;
+}
+.vf-bank-stat-total.is-unavailable {
+  color: var(--text-tertiary);
+}
+.vf-bank-stat-retry {
+  margin-top: 10px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-hover);
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.vf-bank-stat-retry[hidden] {
+  display: none;
+}
+@keyframes vf-skeleton-sweep {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vf-bank-stat-total.is-loading {
+    animation: none;
+  }
+}
 .vf-bank-stat-rows {
   list-style: none;
   margin: 0;

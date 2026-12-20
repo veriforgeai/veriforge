@@ -1,7 +1,7 @@
 import { getCachedAuthUser, subscribeAuthState, type AuthUser } from './auth-client'
 import { fetchBankStats, formatBankCount } from './bank-stats'
 import { createBrandLogo } from './brand-mark'
-import { probeServiceHealth } from './health'
+import { probeServiceHealth, type FetchLike, type HealthCheckState } from './health'
 import {
   GITHUB_APP_INSTALL_URL,
   GITHUB_REPO_URL,
@@ -47,6 +47,9 @@ export const PUBLIC_NAV_ITEMS: readonly PublicNavItem[] = [
   { label: 'Audit', href: '/audit' },
   { label: 'Docs', href: '/docs' },
   { label: 'Pricing', href: '/pricing' },
+  { label: 'Dashboard', href: '/dashboard' },
+  { label: 'FAQ', href: '/#faq' },
+  { label: 'Changelog', href: '/changelog' },
 ] as const
 
 export const PUBLIC_FOOTER_COLUMNS: readonly FooterColumn[] = [
@@ -68,6 +71,7 @@ export const PUBLIC_FOOTER_COLUMNS: readonly FooterColumn[] = [
       { label: 'Documentation', href: '/docs' },
       { label: 'Pricing & Limits', href: '/pricing' },
       { label: 'Evaluation Results', href: '/eval' },
+      { label: 'Changelog', href: '/changelog' },
       { label: 'Install GitHub App', href: GITHUB_APP_INSTALL_URL, external: true },
       { label: 'GitHub Repository', href: GITHUB_REPO_URL, external: true },
       { label: 'CLI Package', href: NPM_PACKAGE_URLS.cli, external: true },
@@ -83,7 +87,7 @@ export const PUBLIC_FOOTER_COLUMNS: readonly FooterColumn[] = [
       { label: 'Support', href: '/support' },
       { label: 'Settings & Capabilities', href: '/settings' },
       { label: 'Honest Limitations', href: '/docs#limitations' },
-      { label: 'System Status', href: '/healthz', direct: true },
+      { label: 'System Status', href: '/status' },
     ],
   },
 ] as const
@@ -183,6 +187,17 @@ function normalizePath(path: string): string {
 
 export function isPublicNavActive(activePath: string | undefined, href: string): boolean {
   if (!activePath) return false
+  if (href.includes('#')) {
+    if (activePath === href) return true
+    const [hrefPath, hrefHash] = href.split('#')
+    const [activePathname, activeHash] = activePath.split('#')
+    return Boolean(
+      hrefHash &&
+        activeHash &&
+        hrefHash === activeHash &&
+        normalizePath(activePathname ?? '/') === normalizePath(hrefPath ?? '/'),
+    )
+  }
   const current = normalizePath(activePath)
   const target = normalizePath(href)
   if (target === '/docs') {
@@ -365,6 +380,7 @@ export function createPublicHeader(options: PublicHeaderOptions): HTMLElement {
     const active = !item.external && isPublicNavActive(options.activePath, item.href)
     for (const menu of [nav, mobileMenu]) {
       const link = el('a', item.label)
+      link.setAttribute('data-public-nav-href', item.href)
       if (active) {
         link.setAttribute('aria-current', 'page')
         link.classList.add('is-active')
@@ -413,11 +429,34 @@ export function createPublicHeader(options: PublicHeaderOptions): HTMLElement {
 export type PublicFooterOptions = Readonly<{
   signal?: AbortSignal
   onNavigate?: (path: string) => void
-  fetchImpl?: typeof fetch
+  fetchImpl?: FetchLike
   probeHealth?: boolean
 }>
 
-export function createPublicFooter(options: PublicFooterOptions = {}): HTMLElement {
+export type PublicFooterElement = HTMLElement &
+  Readonly<{ updateHealthState: (state: HealthCheckState) => void }>
+
+export function syncPublicNavActive(root: HTMLElement, activePath: string | undefined): void {
+  const visit = (node: HTMLElement): void => {
+    const href = typeof node.getAttribute === 'function' ? node.getAttribute('data-public-nav-href') : null
+    if (href !== null) {
+      const active = isPublicNavActive(activePath, href)
+      if (active) {
+        node.setAttribute('aria-current', 'page')
+        node.classList.add('is-active')
+      } else {
+        node.setAttribute('aria-current', 'false')
+        node.classList.remove('is-active')
+      }
+    }
+    for (const child of Array.from(node.children ?? [])) {
+      visit(child as HTMLElement)
+    }
+  }
+  visit(root)
+}
+
+export function createPublicFooter(options: PublicFooterOptions = {}): PublicFooterElement {
   const footer = el('footer', undefined, 'vf-site-footer')
   footer.setAttribute('aria-label', 'Site footer')
 
@@ -437,11 +476,11 @@ export function createPublicFooter(options: PublicFooterOptions = {}): HTMLEleme
   )
 
   const statusLink = el('a', undefined, 'vf-footer-status-pill')
-  // The pill reports live service health, so it must lead to the health
-  // endpoint, not to the auth-gated settings page.
-  statusLink.href = '/healthz'
+  // The pill reports live service health and opens the human-readable
+  // status page; /healthz remains the machine-readable endpoint.
+  statusLink.href = '/status'
   statusLink.setAttribute('aria-label', 'System status')
-  bindLink(statusLink, { href: '/healthz', direct: true }, options.onNavigate, undefined, undefined, options.signal)
+  bindLink(statusLink, { href: '/status' }, options.onNavigate, undefined, undefined, options.signal)
   const statusDot = el('span', undefined, 'vf-footer-status-dot is-checking')
   statusDot.setAttribute('aria-hidden', 'true')
   const statusText = el('span', 'Checking status…')
@@ -484,23 +523,30 @@ export function createPublicFooter(options: PublicFooterOptions = {}): HTMLEleme
   container.append(grid, bottom)
   footer.append(container)
 
+  const updateHealthState = (state: HealthCheckState): void => {
+    statusDot.classList.remove('is-checking', 'is-ok', 'is-error')
+    if (state.kind === 'ok') {
+      statusDot.classList.add('is-ok')
+      statusText.textContent = `Edge operational (${state.service})`
+    } else if (state.kind === 'error') {
+      statusDot.classList.add('is-error')
+      statusText.textContent = 'Health probe unavailable'
+    } else {
+      statusDot.classList.add('is-checking')
+      statusText.textContent = 'Checking status…'
+    }
+  }
+
   const resolvedFetch = options.fetchImpl ?? (typeof fetch === 'function' ? fetch : undefined)
   if (options.probeHealth !== false && resolvedFetch) {
     void probeServiceHealth(resolvedFetch, options.signal).then((state) => {
       if (options.signal?.aborted) return
-      statusDot.classList.remove('is-checking', 'is-ok', 'is-error')
-      if (state.kind === 'ok') {
-        statusDot.classList.add('is-ok')
-        statusText.textContent = `Edge operational (${state.service})`
-      } else if (state.kind === 'error') {
-        statusDot.classList.add('is-error')
-        statusText.textContent = 'Health probe unavailable'
-      }
+      updateHealthState(state)
     })
   } else {
     statusDot.classList.remove('is-checking')
     statusText.textContent = 'Service status'
   }
 
-  return footer
+  return Object.assign(footer, { updateHealthState })
 }

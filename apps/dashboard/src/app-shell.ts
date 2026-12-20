@@ -313,6 +313,8 @@ export function resolveActiveNavId(route: ShellRoute): ShellNavId | undefined {
     case 'eval':
     case 'privacy':
     case 'support':
+    case 'changelog':
+    case 'status':
     case 'login':
     case 'signup':
     case 'forgot-password':
@@ -568,6 +570,20 @@ export function pageMetaForRoute(route: ShellRoute): PageMeta {
         title: 'Support & Troubleshooting',
         subtitle: 'Quick-start guides, GitHub App & CLI diagnostics, missed-finding reporting, and direct contact.',
         documentTitle: 'Support & Troubleshooting — MergeVet',
+      }
+    case 'changelog':
+      return {
+        eyebrow: 'Changelog',
+        title: 'Recent Milestones',
+        subtitle: 'Shipped capabilities linked to their source documentation and evaluation pages.',
+        documentTitle: 'Changelog — MergeVet',
+      }
+    case 'status':
+      return {
+        eyebrow: 'System Status',
+        title: 'Service Health & Public Data Status',
+        subtitle: 'Human-readable edge health and public bank aggregates.',
+        documentTitle: 'System Status — MergeVet',
       }
     case 'docs':
       return {
@@ -2285,13 +2301,21 @@ function resolveDocsSlugLightweight(slug: string | undefined): string | undefine
  * Lightweight pathname matcher used by the main entrypoint so static route
  * matching does not pull `landing.ts` or `docs-page.ts` into the entry bundle.
  */
+const SIMPLE_PUBLIC_ROUTES: readonly (readonly [string, ShellRoute])[] = [
+  ['/pricing', { page: 'pricing' }],
+  ['/eval', { page: 'eval' }],
+  ['/privacy', { page: 'privacy' }],
+  ['/support', { page: 'support' }],
+  ['/changelog', { page: 'changelog' }],
+  ['/status', { page: 'status' }],
+  ['/docs', { page: 'docs' }],
+]
+
 export function resolveAppRoute(pathname: string): ShellRoute {
   if (pathname === '/') return { page: 'landing', notFound: false, pathname }
-  if (pathname === '/pricing' || pathname === '/pricing/') return { page: 'pricing' }
-  if (pathname === '/eval' || pathname === '/eval/') return { page: 'eval' }
-  if (pathname === '/privacy' || pathname === '/privacy/') return { page: 'privacy' }
-  if (pathname === '/support' || pathname === '/support/') return { page: 'support' }
-  if (pathname === '/docs' || pathname === '/docs/') return { page: 'docs' }
+  for (const [routePath, route] of SIMPLE_PUBLIC_ROUTES) {
+    if (pathname === routePath || pathname === `${routePath}/`) return route
+  }
   if (pathname.startsWith('/docs/')) {
     // Preserve exact parity with landing.ts routeForPath: empty trailing-slash slugs like "/docs//" return 404.
     const slug = pathname.slice('/docs/'.length).replace(/\/+$/, '')

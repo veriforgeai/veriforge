@@ -57,6 +57,7 @@ export type BankStats = Readonly<{
 
 export const BANK_STATS_URL = '/v1/open/bank-stats'
 export const OUTCOME_STATS_URL = '/v1/open/outcome-stats'
+export const BANK_STATS_TIMEOUT_MS = 10_000
 
 let cached: Promise<BankStats | null> | null = null
 
@@ -118,33 +119,63 @@ export function isValidOutcomeBankAggregate(data: unknown): data is OutcomeBankA
   )
 }
 
-export function fetchBankStats(signal?: AbortSignal): Promise<BankStats | null> {
+export type FetchBankStatsOptions = Readonly<{ refresh?: boolean; timeoutMs?: number }>
+
+export function fetchBankStats(
+  signal?: AbortSignal,
+  options: FetchBankStatsOptions = {},
+): Promise<BankStats | null> {
+  if (signal?.aborted) return Promise.resolve(null)
+  if (options.refresh) cached = null
   if (!cached) {
-    cached = (async () => {
+    const controller = new AbortController()
+    const timeoutMs = Math.max(0, options.timeoutMs ?? BANK_STATS_TIMEOUT_MS)
+    const timer = setTimeout(() => controller.abort(), timeoutMs)
+    const timedOut = new Promise<null>((resolve) => {
+      controller.signal.addEventListener('abort', () => resolve(null), { once: true })
+    })
+    const request = (async () => {
       try {
-        const res = await fetch(BANK_STATS_URL, { signal })
-        if (!res.ok) return null
-        const raw: unknown = await res.json()
-        if (!isPlainRecord(raw) || !isValidBankAggregate(raw.bug_bank) || !isValidBankAggregate(raw.security_bank)) {
-          return null
-        }
-        const outcomeBank = isValidOutcomeBankAggregate(raw.outcome_bank) ? raw.outcome_bank : undefined
-        return {
-          bug_bank: raw.bug_bank,
-          security_bank: raw.security_bank,
-          ...(outcomeBank ? { outcome_bank: outcomeBank } : {}),
-          generated_at: typeof raw.generated_at === 'string' ? raw.generated_at : '',
-        }
+        return await Promise.race([
+          (async () => {
+            const res = await fetch(BANK_STATS_URL, { signal: controller.signal })
+            if (!res.ok) return null
+            const raw: unknown = await res.json()
+            if (!isPlainRecord(raw) || !isValidBankAggregate(raw.bug_bank) || !isValidBankAggregate(raw.security_bank)) {
+              return null
+            }
+            const outcomeBank = isValidOutcomeBankAggregate(raw.outcome_bank) ? raw.outcome_bank : undefined
+            return {
+              bug_bank: raw.bug_bank,
+              security_bank: raw.security_bank,
+              ...(outcomeBank ? { outcome_bank: outcomeBank } : {}),
+              generated_at: typeof raw.generated_at === 'string' ? raw.generated_at : '',
+            }
+          })(),
+          timedOut,
+        ])
       } catch {
         return null
+      } finally {
+        clearTimeout(timer)
       }
     })()
+    cached = request
     // Do not cache failures across page views.
-    void cached.then((v) => {
-      if (v === null) cached = null
+    void request.then((v) => {
+      if (v === null && cached === request) cached = null
     })
   }
-  return cached
+  const pending = cached
+  if (!signal) return pending
+  return new Promise((resolve) => {
+    const onAbort = (): void => resolve(null)
+    signal.addEventListener('abort', onAbort, { once: true })
+    void pending.then((v) => {
+      signal.removeEventListener('abort', onAbort)
+      resolve(signal.aborted ? null : v)
+    })
+  })
 }
 
 export async function fetchOutcomeStats(signal?: AbortSignal): Promise<OutcomeBankAggregate | null> {
@@ -270,4 +301,24 @@ export function categoriesWithRemainder(
   const shown = top.reduce((sum, [, n]) => sum + n, 0)
   const rest = agg.total - shown
   return rest > 0 ? [...top, ['other categories', rest] as const] : top
+}
+
+// Outcome category rows reconcile with the aggregate total: top categories,
+// then any remaining categorized counts, then any unaccounted remainder.
+export function outcomeCategoriesWithRemainder(
+  agg: OutcomeBankAggregate,
+  limit = 4,
+): readonly (readonly [string, number])[] {
+  const top = topBreakdownEntries(agg.by_category, limit)
+  const shown = top.reduce((sum, [, n]) => sum + n, 0)
+  const accounted = Object.values(agg.by_category ?? {}).reduce(
+    (sum, n) => sum + (typeof n === 'number' && n > 0 ? n : 0),
+    0,
+  )
+  const rows: (readonly [string, number])[] = [...top]
+  const otherCategories = Math.max(0, Math.min(accounted - shown, agg.total - shown))
+  if (otherCategories > 0) rows.push(['other categories', otherCategories])
+  const uncategorized = agg.total - shown - otherCategories
+  if (uncategorized > 0) rows.push(['uncategorized', uncategorized])
+  return rows
 }

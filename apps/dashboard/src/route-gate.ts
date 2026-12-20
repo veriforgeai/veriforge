@@ -15,7 +15,6 @@ import {
   setCachedAuthUser,
   type AuthUser,
 } from './auth-client'
-import type { MountAuthPageOptions } from './auth-page'
 
 // Access model (must match the platform API):
 // - Public shell pages run on the anonymous open-review surface
@@ -104,9 +103,7 @@ export function mountSessionCheckingState(
   root.replaceChildren(page)
 }
 
-export type AuthPageModule = Readonly<{
-  mountAuthPage: (root: HTMLElement, options: MountAuthPageOptions) => () => void
-}>
+export type RouteNavigateOptions = Readonly<{ replace?: boolean }>
 
 export type MountProtectedShellRouteOptions = Readonly<{
   root: HTMLElement
@@ -114,7 +111,7 @@ export type MountProtectedShellRouteOptions = Readonly<{
   currentTarget: string
   token: number
   routeLoader: AsyncRouteLoader
-  onNavigate: (path: string) => void
+  onNavigate: (path: string, options?: RouteNavigateOptions) => void
   onSignOut: () => Promise<void> | void
   onAuthenticated: (user: AuthUser, nextPath: string) => void
   onMounted?: () => void
@@ -122,11 +119,13 @@ export type MountProtectedShellRouteOptions = Readonly<{
     route: ShellRoute,
     container: HTMLElement,
   ) => Promise<() => AsyncRouteCleanup>
-  loadAuthPageModule?: () => Promise<AuthPageModule>
   mountShell?: (root: HTMLElement, options: MountAppShellOptions) => () => void
 }>
 
-export type ProtectedRouteDecision = 'checking' | 'auth-page' | 'shell'
+// Gate pattern: protected routes redirect anonymous visitors to
+// /login?next=<encoded path+search+hash>, matching /onboarding in main.ts.
+// Login/next handling stays in one place and protected content never renders.
+export type ProtectedRouteDecision = 'checking' | 'redirect' | 'shell'
 
 export function mountProtectedShellRoute(
   options: MountProtectedShellRouteOptions,
@@ -142,7 +141,6 @@ export function mountProtectedShellRoute(
     onAuthenticated,
     onMounted,
     loadShellRouteModule,
-    loadAuthPageModule = () => import('./auth-page'),
     mountShell = mountAppShell,
   } = options
 
@@ -178,23 +176,8 @@ export function mountProtectedShellRoute(
   }
 
   if (!getCachedAuthUser()) {
-    void routeLoader.loadInto(token, {
-      container: root,
-      label: 'Sign In',
-      fullPage: true,
-      load: () =>
-        loadAuthPageModule().then((mod) => () =>
-          mod.mountAuthPage(root, {
-            mode: 'login',
-            next: currentTarget,
-            notice: `Sign in to open ${routeMeta.title}.`,
-            onNavigate,
-            onAuthenticated,
-          }),
-        ),
-      onMounted,
-    })
-    return 'auth-page'
+    onNavigate(`/login?next=${encodeURIComponent(currentTarget)}`, { replace: true })
+    return 'redirect'
   }
 
   const shellCleanup = mountShell(root, {
