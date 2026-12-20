@@ -31,7 +31,7 @@ export function mountRepositoryOnboarding(root: HTMLElement, user: AuthUser, nav
   root.replaceChildren(main)
 
   if (choosingRepo) {
-    const intro = el('p', 'Select a connected repository or connect a public one. Connecting enables auto-review in your workspace.')
+    const intro = el('p', 'Connect saves a repository to your workspace. Automatic PR reviews also require GitHub App access to that repository.')
     const search = el('input')
     search.type = 'search'
     search.placeholder = 'Search repositories...'

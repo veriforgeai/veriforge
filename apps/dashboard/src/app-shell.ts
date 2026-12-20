@@ -12,7 +12,7 @@ import {
 import { createBrandLogo, createBrandMark } from './brand-mark'
 import type { AppRoute } from './landing'
 import { markOnboardingMilestone } from './onboarding'
-import { activeOwner, mountOwnerPicker, onboardingPath } from './organization-picker'
+import { activeOwner, mountOwnerPicker, onboardingPath, onOwnerChange } from './organization-picker'
 import { GITHUB_APP_INSTALL_URL, GITHUB_REPO_URL, INSTALL_COMMANDS } from './site-config'
 import { showToast } from './toast'
 
@@ -1330,6 +1330,18 @@ export function mountAppShell(root: HTMLElement, options: MountAppShellOptions):
     { once: true },
   )
 
+  function updateOwnerLabel(user: AuthUser, selected: string): void {
+    const slug = typeof user.workspace_slug === 'string' ? user.workspace_slug.trim() : ''
+    const name = selected || user.github_login || slug || 'personal'
+    const plan = `${planDisplayLabel(normalizePlan(user.plan))} plan`
+    orgNameEl.textContent = name
+    orgButton.title = `${name} — ${plan}`
+    orgActiveSub.textContent = plan
+  }
+  onOwnerChange(signal, (userId, name) => {
+    if (renderedUser?.id === userId) updateOwnerLabel(renderedUser, name)
+  })
+
   function renderAccountArea(activeUser: AuthUser | null, hydrated: boolean): void {
     if (renderedUser?.id !== activeUser?.id || renderedUser?.github_login !== activeUser?.github_login) {
       closeOrgPopover()
@@ -1340,14 +1352,7 @@ export function mountAppShell(root: HTMLElement, options: MountAppShellOptions):
     const accountSignal = accountRenderController.signal
 
     if (activeUser) {
-      const rawSlug =
-        typeof activeUser.workspace_slug === 'string' ? activeUser.workspace_slug.trim() : ''
-      const workspaceName = activeOwner(activeUser) || activeUser.github_login || rawSlug || 'personal'
-      const safePlan = normalizePlan(activeUser.plan)
-      const planText = `${planDisplayLabel(safePlan)} plan`
-      orgNameEl.textContent = workspaceName
-      orgButton.title = `${workspaceName} — ${planText}`
-      orgActiveSub.textContent = planText
+      updateOwnerLabel(activeUser, activeOwner(activeUser))
     } else if (!hydrated) {
       orgNameEl.textContent = 'Loading workspace…'
       orgButton.title = 'Loading workspace…'

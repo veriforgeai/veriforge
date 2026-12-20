@@ -17,14 +17,25 @@ export function activeOwner(user: AuthUser): string {
   }
 }
 
-export function rememberOwner(user: AuthUser, name: string): void {
+type OwnerListener = (userId: string, name: string) => void
+const ownerListeners = new Set<OwnerListener>()
+
+export function onOwnerChange(signal: AbortSignal, listener: OwnerListener): void {
+  if (signal.aborted) return
+  ownerListeners.add(listener)
+  signal.addEventListener('abort', () => ownerListeners.delete(listener), { once: true })
+}
+
+export function rememberOwner(user: Pick<AuthUser, 'id'>, name: string): void {
+  const selected = isValidGitHubOwner(name) ? name : ''
   try {
     const key = `mergevet.owner.${user.id}`
-    if (isValidGitHubOwner(name)) sessionStorage.setItem(key, name)
+    if (selected) sessionStorage.setItem(key, selected)
     else sessionStorage.removeItem(key)
   } catch {
     // Repository deep links still work without browser storage.
   }
+  for (const listener of ownerListeners) listener(user.id, selected)
 }
 
 export function ownerChoices(user: AuthUser, orgs: string[], connected: readonly string[]) {

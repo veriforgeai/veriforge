@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
+import { rememberOwner } from './organization-picker'
 import {
   buildCommandPaletteItems,
   createAsyncRouteLoader,
@@ -1043,6 +1044,15 @@ describe('app-shell navigation model', () => {
 
       // Prefer the linked GitHub identity over the workspace slug.
       expect(root.findAll((el) => el.classList.contains('vf-org-name'))[0]!.textContent).toBe('adalovelace')
+      const label = root.findAll(el => el.classList.contains('vf-org-name'))[0]!
+      const picker = root.findAll(el => el.classList.contains('vf-org-switcher'))[0]!
+      rememberOwner({ id: 'usr_gh_99' }, 'another-org')
+      expect(label.textContent).toBe('another-org')
+      expect(picker.title).toBe('another-org — Free plan')
+      rememberOwner({ id: 'other-user' }, 'unrelated')
+      expect(label.textContent).toBe('another-org')
+      rememberOwner({ id: 'usr_gh_99' }, '')
+      expect(label.textContent).toBe('adalovelace')
       expect(root.findAll((el) => el.classList.contains('vf-sidebar-home'))[0]!.href).toBe('/')
       expect(root.findAll((el) => el.classList.contains('vf-org-popover-sub'))[0]!.textContent).toBe('Free plan')
 
