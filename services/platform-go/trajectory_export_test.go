@@ -19,6 +19,8 @@ func setupTrajectoryHandler(t *testing.T) http.Handler {
 	dir := t.TempDir()
 	t.Setenv("VERIFORGE_USERS_DIR", filepath.Join(dir, "users"))
 	t.Setenv("VERIFORGE_EVAL_DATASET_DIR", dir)
+	t.Setenv("VERIFORGE_TRAJECTORY_BANK_PATH", "")
+	t.Setenv("VERIFORGE_HARD_NEGATIVE_BANK_PATH", "")
 	t.Setenv("VERIFORGE_AUDIT_STORE_DIR", filepath.Join(dir, "audits"))
 	t.Setenv("VERIFORGE_BUGBANK_ENABLED", "false")
 	t.Setenv("VERIFORGE_RATE_LIMIT_ALLOWLIST", "")
@@ -53,8 +55,9 @@ func TestTrajectoryExportInternalAuthAndJSONL(t *testing.T) {
 	handler := setupTrajectoryHandler(t)
 	fp := outcomebank.HashFindingFingerprint("open-1", "fixture.php", 7, "Missing capability check")
 
-	// Record a false-positive disposition for the bound repository.
-	body := `{"finding_fingerprint":"` + fp + `","outcome":"false_positive","category":"security","language":"PHP","repo":"wp/fixture-plugin"}`
+	// Record a repo-less false-positive disposition: the principal bound
+	// repository fallback must keep it exportable under that repository.
+	body := `{"finding_fingerprint":"` + fp + `","outcome":"false_positive","category":"security","language":"PHP"}`
 	req := httptest.NewRequest(http.MethodPost, "/v1/outcomes", strings.NewReader(body))
 	req.Header.Set("Authorization", "Bearer "+hardNegativeTestToken)
 	rec := httptest.NewRecorder()

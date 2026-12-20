@@ -185,6 +185,10 @@ type authenticatedOutcomeActor struct {
 	actorRaw      string
 	defaultSource outcomebank.Source
 	rateKey       string
+	// boundRepository is the platform principal's bound repository, used
+	// as the repo-hash fallback so repo-less submissions stay exportable
+	// under that repository. Empty for user/dashboard actors.
+	boundRepository string
 }
 
 func (s *outcomeBankService) authenticateOutcomeRequest(w http.ResponseWriter, r *http.Request) (authenticatedOutcomeActor, bool) {
@@ -211,10 +215,11 @@ func (s *outcomeBankService) authenticateOutcomeRequest(w http.ResponseWriter, r
 		if s.authorizer != nil {
 			if principal, ok := s.authorizer.Authenticate(r); ok {
 				return authenticatedOutcomeActor{
-					actorKind:     "tenant",
-					actorRaw:      principal.TenantID + ":" + principal.ID,
-					defaultSource: outcomebank.SourceAPI,
-					rateKey:       "tenant:" + principal.TenantID,
+					actorKind:       "tenant",
+					actorRaw:        principal.TenantID + ":" + principal.ID,
+					defaultSource:   outcomebank.SourceAPI,
+					rateKey:         "tenant:" + principal.TenantID,
+					boundRepository: principal.Repository,
 				}, true
 			}
 		}
@@ -571,6 +576,8 @@ func (s *outcomeBankService) submitHandlerWithMode(externalOnly bool) http.Handl
 			repoHash := actorHash
 			if repo := strings.TrimSpace(req.Repo); repo != "" {
 				repoHash = outcomebank.HashActor("repo", strings.ToLower(repo))
+			} else if actor.boundRepository != "" {
+				repoHash = outcomebank.HashActor("repo", strings.ToLower(strings.TrimSpace(actor.boundRepository)))
 			}
 			if s.hardNegatives != nil {
 				s.hardNegatives.recordFromOutcome(stored.FindingFingerprint, stored.Category, stored.Language, stored.PatternIDs, stored.Outcome, repoHash, hardNegativeSourceForOutcome(source))
