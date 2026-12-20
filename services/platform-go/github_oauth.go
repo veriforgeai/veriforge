@@ -42,7 +42,7 @@ const (
 	githubOAuthMaxBodyBytes      = int64(64 << 10) // 64 KiB
 	githubOAuthHTTPTimeout       = 15 * time.Second
 	githubOAuthUserAgent         = "Veriforge-OAuth"
-	githubOAuthScope             = "read:user user:email"
+	githubOAuthScope             = "read:user user:email read:org"
 	githubOAuthAPIVersion        = "2022-11-28"
 )
 
@@ -389,6 +389,46 @@ func (g *githubOAuthService) fetchUser(ctx context.Context, accessToken string) 
 	return ghUser, nil
 }
 
+// Memberships are picker suggestions, never authorization to read repositories.
+// Keep login usable if an organization restricts OAuth or GitHub is unavailable.
+func (g *githubOAuthService) fetchOrganizations(ctx context.Context, accessToken string) ([]string, bool) {
+	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+	organizations := make([]string, 0)
+	for page := 1; page <= 10; page++ {
+		endpoint := fmt.Sprintf("%s/user/orgs?per_page=100&page=%d", g.cfg.apiBaseURL(), page)
+		req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
+		if err != nil {
+			return organizations, false
+		}
+		req.Header.Set("Authorization", "Bearer "+accessToken)
+		req.Header.Set("Accept", "application/vnd.github+json")
+		req.Header.Set("User-Agent", githubOAuthUserAgent)
+		req.Header.Set("X-GitHub-Api-Version", githubOAuthAPIVersion)
+		resp, err := g.client().Do(req)
+		if err != nil {
+			return organizations, false
+		}
+		body, err := readBoundedHTTPBody(resp.Body, githubReposMaxBodyBytes)
+		resp.Body.Close()
+		var entries []struct {
+			Login string `json:"login"`
+		}
+		if err != nil || resp.StatusCode != http.StatusOK || json.Unmarshal(body, &entries) != nil || entries == nil {
+			return organizations, false
+		}
+		for _, entry := range entries {
+			if login, valid := validateGitHubOwnerParam(entry.Login); valid {
+				organizations = append(organizations, login)
+			}
+		}
+		if len(entries) < 100 {
+			return organizations, true
+		}
+	}
+	return organizations, false
+}
+
 func (g *githubOAuthService) fetchVerifiedEmail(ctx context.Context, accessToken string) (string, error) {
 	ctx, cancel := context.WithTimeout(ctx, githubOAuthHTTPTimeout)
 	defer cancel()
@@ -589,6 +629,8 @@ func (svc *userAccountService) handleGitHubOAuthCallback(w http.ResponseWriter, 
 		return
 	}
 
+	orgs, complete := svc.githubOAuth.fetchOrganizations(r.Context(), accessToken)
+	svc.store.setSessionOrganizations(rawToken, orgs, complete)
 	setSessionCookie(w, r, rawToken)
 	http.Redirect(w, r, sanitizeOAuthNext(stateEntry.Next), http.StatusFound)
 }

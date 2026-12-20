@@ -105,6 +105,20 @@ type userSessionRecord struct {
 	UserID    string    `json:"user_id"`
 	CreatedAt time.Time `json:"created_at"`
 	ExpiresAt time.Time `json:"expires_at"`
+	// Only the current GitHub login may see its membership snapshot. Never persist it.
+	githubOrganizations []string
+	organizationsLoaded bool
+}
+
+func (s *userAccountStore) setSessionOrganizations(rawToken string, names []string, complete bool) {
+	key := sha256HexString(rawToken)
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if session, ok := s.sessions[key]; ok {
+		session.githubOrganizations = names
+		session.organizationsLoaded = complete
+		s.sessions[key] = session
+	}
 }
 
 type UserReviewRecord struct {

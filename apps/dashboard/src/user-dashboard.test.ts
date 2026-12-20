@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it } from 'vitest'
 import { resetAuthClientState, type UserDashboardPayload } from './auth-client'
+import { afterLogin, ownerChoices } from './organization-picker'
 import {
   fetchGitHubRepos,
   formatReviewMode,
@@ -242,6 +243,39 @@ afterEach(() => {
 })
 
 describe('repository selection after login', () => {
+  it('asks for an owner before loading any repositories, including with recent reviews', async () => {
+    await withFakeDom(async ({ root }) => {
+      const payload = sampleDashboard()
+      const calls: string[] = []
+      const destinations: string[] = []
+      const dispose = mountUserDashboardPage(root as unknown as HTMLElement, {
+        view: 'repositories',
+        onNavigate: path => destinations.push(path),
+        fetchImpl: async (input, init) => {
+          const url = String(input)
+          calls.push(`${init?.method ?? 'GET'} ${url}`)
+          return Response.json({ ...payload, user: { ...payload.user, github_login: 'ada' }, repositories: [] })
+        },
+      })
+      await flush()
+      expect(calls).toEqual(['GET /v1/me/dashboard'])
+      expect(destinations).toEqual(['/onboarding'])
+      dispose()
+    })
+  })
+
+  it('keeps deep links and distinguishes memberships from connected owners and workspace slugs', () => {
+    expect(afterLogin('/dashboard')).toBe('/onboarding')
+    expect(afterLogin('/review?mode=qa')).toBe('/review?mode=qa')
+    const { user } = sampleDashboard()
+    expect(ownerChoices(user, [], [])).toEqual([])
+    expect(ownerChoices({ ...user, github_login: 'Ada' }, ['Org', 'invalid/path'], ['org/code', 'other/repo'])).toEqual([
+      { name: 'Ada', kind: 'Personal' },
+      { name: 'Org', kind: 'Organization' },
+      { name: 'other', kind: 'Connected owner' },
+    ])
+  })
+
   it('scopes repo choices to a connected owner and clears a selection hidden by search', async () => {
     await withFakeDom(async ({ root }) => {
       const payload = sampleDashboard()

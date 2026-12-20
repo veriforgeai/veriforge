@@ -37,6 +37,8 @@ func newMockGitHubServer(t *testing.T, state *mockGitHubState) *httptest.Server 
 
 		w.Header().Set("Content-Type", "application/json")
 		switch r.URL.Path {
+		case "/user/orgs":
+			_, _ = w.Write([]byte(`[{"login":"example-org"},{"login":"second-org"},{"login":"bad/path"}]`))
 		case "/login/oauth/access_token":
 			if err := r.ParseForm(); err != nil {
 				http.Error(w, "bad form", http.StatusBadRequest)
@@ -271,8 +273,8 @@ func TestGitHubOAuthHappyPathAndIsolation(t *testing.T) {
 	if got := locURL.Query().Get("redirect_uri"); got != "https://veriforge.sieralabs.com/v1/auth/github/callback" {
 		t.Fatalf("redirect_uri=%q", got)
 	}
-	if got := locURL.Query().Get("scope"); got != "read:user user:email" {
-		t.Fatalf("scope=%q, want 'read:user user:email'", got)
+	if got := locURL.Query().Get("scope"); got != "read:user user:email read:org" {
+		t.Fatalf("unexpected scope=%q", got)
 	}
 
 	// Capture log output to assert no secrets leak.
@@ -330,6 +332,15 @@ func TestGitHubOAuthHappyPathAndIsolation(t *testing.T) {
 	}
 	if dash.User.GitHubLogin != "octo-alice" {
 		t.Fatalf("github_login=%q, want octo-alice", dash.User.GitHubLogin)
+	}
+	orgsURL := "http://veriforge.sieralabs.com/v1/me/github/organizations"
+	orgs := doJSONRequest(t, mux, http.MethodGet, orgsURL, nil, sessCookie, nil)
+	if orgs.Code != http.StatusOK || !strings.Contains(orgs.Body.String(), `"organizations":["example-org","second-org"]`) ||
+		!strings.Contains(orgs.Body.String(), `"complete":true`) || strings.Contains(dashRec.Body.String(), "example-org") {
+		t.Fatal("expected validated organizations only in the session's organization picker")
+	}
+	if anonymous := doJSONRequest(t, mux, http.MethodGet, orgsURL, nil, nil, nil); anonymous.Code != http.StatusUnauthorized {
+		t.Fatal("organization list must require sign-in")
 	}
 	if dash.User.AvatarURL != "https://avatars.githubusercontent.com/u/424242?v=4" {
 		t.Fatalf("avatar_url=%q", dash.User.AvatarURL)

@@ -1,0 +1,125 @@
+import { addUserRepository, fetchMyDashboard, type AuthUser, type UserDashboardPayload } from './auth-client'
+import { createBrandLogo } from './brand-mark'
+import { isValidGitHubOwner } from './github-names'
+import { element as el, mountOwnerPicker, onboardingPath, rememberOwner } from './organization-picker'
+import { fetchGitHubRepos } from './user-dashboard'
+import { GITHUB_APP_INSTALL_URL } from './site-config'
+
+export function mountRepositoryOnboarding(root: HTMLElement, user: AuthUser, navigate: (path: string) => void) {
+  const controller = new AbortController()
+  const { signal } = controller
+  const params = new URLSearchParams(window.location.search)
+  const owner = params.get('owner')?.trim() || ''
+  const choosingRepo = isValidGitHubOwner(owner)
+  document.title = `${choosingRepo ? 'Select repository' : 'Choose organization'} — MergeVet`
+  const main = el('main', '', 'vf-org-onboarding')
+  const brand = el('a')
+  brand.href = '/'
+  brand.setAttribute('aria-label', 'MergeVet home')
+  brand.append(createBrandLogo())
+  const panel = el('section')
+  const back = el('a', '← All organizations')
+  back.href = onboardingPath
+  const title = el('h1', choosingRepo ? `Repositories for ${owner}` : 'Choose an organization')
+  panel.append(el('small', choosingRepo ? '02 / 02  ·  Repository' : '01 / 02  ·  Account'))
+  panel.append(title)
+  const body = el('div')
+  panel.append(body)
+  const skip = el('a', 'Continue without choosing a repository')
+  skip.href = '/dashboard?section=overview'
+  main.append(brand, panel, skip)
+  root.replaceChildren(main)
+
+  if (choosingRepo) {
+    const intro = el('p', 'Select a connected repository or connect a public one. Connecting enables auto-review in your workspace.')
+    const search = el('input')
+    search.type = 'search'
+    search.placeholder = 'Search repositories...'
+    search.setAttribute('aria-label', 'Search repositories')
+    const list = el('div', '', 'vf-owners-list')
+    const status = el('p', 'Loading repositories…', 'vf-owners-status')
+    status.setAttribute('role', 'status')
+    const app = el('a', 'Manage GitHub App access ↗')
+    app.href = GITHUB_APP_INSTALL_URL
+    app.target = '_blank'
+    app.rel = 'noopener noreferrer'
+    body.classList.add('vf-owners')
+    body.append(intro, search, list, status, back, app)
+    let busy = false
+    const display = (dashboard: UserDashboardPayload, found: Awaited<ReturnType<typeof fetchGitHubRepos>> | null) => {
+      if (signal.aborted || dashboard.user.id !== user.id) return
+      const repos = new Map<string, { name: string; branch: string; connected: boolean }>()
+      const include = (repo: { full_name: string; default_branch: string }, connected: boolean) => {
+        const key = repo.full_name.toLowerCase()
+        if (!key.startsWith(`${owner.toLowerCase()}/`) || repos.has(key)) return
+        repos.set(key, { name: repo.full_name, branch: repo.default_branch, connected })
+      }
+      for (const repo of dashboard.repositories) include(repo, true)
+      for (const repo of found?.repositories ?? []) include(repo, repo.already_connected)
+      const filter = () => {
+        list.replaceChildren()
+        const q = search.value.trim().toLowerCase()
+        for (const [key, repo] of repos) {
+          if (!key.includes(q)) continue
+          const row = el('button', repo.name)
+          row.type = 'button'
+          row.append(el('span', repo.connected ? 'Open →' : '+ Connect'))
+          row.addEventListener('click', async () => {
+            if (busy || signal.aborted) return
+            busy = true
+            search.disabled = true
+            row.disabled = true
+            try {
+              if (!repo.connected) {
+                status.textContent = `Connecting ${repo.name}…`
+                await addUserRepository({ full_name: repo.name, default_branch: repo.branch, auto_review: true }, { signal })
+              }
+              if (signal.aborted) return
+              rememberOwner(user, owner)
+              navigate(`/dashboard?repo=${encodeURIComponent(repo.name)}`)
+            } catch (error) {
+              if (signal.aborted) return
+              busy = false
+              search.disabled = row.disabled = false
+              status.textContent = error instanceof Error ? error.message : 'Could not connect repository.'
+            }
+          })
+          list.append(row)
+        }
+        status.textContent = !found ? 'GitHub lookup unavailable. Only connected repositories are shown.'
+          : !list.childElementCount ? q ? 'No matching repositories.' : 'No public or connected repositories found for this owner.'
+          : 'Includes up to 30 recently updated public repositories. Private repositories are not discovered here.'
+      }
+      search.addEventListener('input', filter, { signal })
+      filter()
+    }
+    void Promise.all([fetchMyDashboard({ signal }), fetchGitHubRepos({ owner, signal }).catch(() => null)])
+      .then(([dashboard, found]) => display(dashboard, found))
+      .catch(() => { if (!signal.aborted) status.textContent = 'Could not load your workspace. Try again.' })
+  } else if (params.has('find')) {
+    title.textContent = 'Find a public owner'
+    const form = el('form', '', 'vf-owners')
+    const name = el('input')
+    name.placeholder = 'GitHub organization or username'
+    name.setAttribute('aria-label', name.placeholder)
+    name.required = true
+    name.maxLength = 39
+    name.addEventListener('input', () => name.setCustomValidity(''))
+    form.append(el('p', 'Look up public repositories. This does not grant organization membership.'), name, el('button', 'Find repositories →'), back)
+    form.addEventListener('submit', event => {
+      event.preventDefault()
+      if (isValidGitHubOwner(name.value)) navigate(`${onboardingPath}?owner=${encodeURIComponent(name.value.trim())}`)
+      else {
+        name.setCustomValidity('Enter a valid GitHub owner name.')
+        name.reportValidity()
+      }
+    })
+    body.append(form)
+    name.focus()
+  } else {
+    const picker = el('div')
+    body.append(el('p', 'Select your personal account or a GitHub organization to see its repositories.'), picker)
+    mountOwnerPicker(picker, user, signal, name => navigate(`${onboardingPath}?owner=${encodeURIComponent(name)}`), navigate)
+  }
+  return () => controller.abort()
+}

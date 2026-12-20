@@ -1041,8 +1041,9 @@ describe('app-shell navigation model', () => {
         mountContent: () => {},
       })
 
-      // Workspace switcher shows clean workspace slug + "Free plan" (never "Free Plan · Isolated")
-      expect(root.findAll((el) => el.classList.contains('vf-org-name'))[0]!.textContent).toBe('ada-workspace')
+      // Prefer the linked GitHub identity over the workspace slug.
+      expect(root.findAll((el) => el.classList.contains('vf-org-name'))[0]!.textContent).toBe('adalovelace')
+      expect(root.findAll((el) => el.classList.contains('vf-sidebar-home'))[0]!.href).toBe('/')
       expect(root.findAll((el) => el.classList.contains('vf-org-popover-sub'))[0]!.textContent).toBe('Free plan')
 
       // Footer card keeps 2 clean lines (display name + Free pill / email) without repeating slug or @github
