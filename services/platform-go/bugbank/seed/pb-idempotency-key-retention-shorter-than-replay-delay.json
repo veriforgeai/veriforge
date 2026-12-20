@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-idempotency-key-retention-shorter-than-replay-delay",
+  "bank": "production",
+  "language": "Go",
+  "class": "idempotency-key-retention-shorter-than-replay-delay",
+  "category": "data-integrity",
+  "trigger": "pipeline replays stale records after restart when provider forgot key",
+  "guard_missing": "key retention window must exceed maximum possible replay delay",
+  "root_cause": "Provider evicts the idempotency key before restart replay arrives, so the replay is treated as new and charged twice.",
+  "example": "provider evicts key after hours, restart replays orders, customers charged twice",
+  "fix_example": "Retain idempotency keys longer than the worst-case replay delay, computed from checkpoint interval, restart delay, and source lateness.",
+  "trap": "when retention window covers all possible replay delays",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "arxiv.org",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (arxiv.org); verbatim page text not stored. Source: https://arxiv.org/pdf/2611.31298v1.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

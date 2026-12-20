@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-major-version-strip-misses-subpackage-paths",
+  "bank": "production",
+  "language": "Go",
+  "class": "major-version-strip-misses-subpackage-paths",
+  "category": "api-contract",
+  "trigger": "Version-strip regex expects a dot, missing slash-terminated versions in subpackage paths",
+  "guard_missing": "No pattern matching version segments ended by a slash rather than a dot",
+  "root_cause": "Strip regex matches only dot-terminated versions, missing slash-terminated ones in subpackages, leaving names unstripped.",
+  "example": "Types in versioned module subpackages keep the version segment, diverging from unversioned names",
+  "fix_example": "Extend the pattern to match slash-terminated version segments, covering subpackage paths.",
+  "trap": "Only the segment directly before the type name ever needs stripping",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "antst/go-apispec",
+    "pr_number": 61,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/antst/go-apispec/pull/61#discussion_r3453635392 at internal/spec/mapper.go:827.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

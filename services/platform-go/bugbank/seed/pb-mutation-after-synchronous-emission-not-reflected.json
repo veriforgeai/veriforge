@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-mutation-after-synchronous-emission-not-reflected",
+  "bank": "production",
+  "language": "Go",
+  "class": "mutation-after-synchronous-emission-not-reflected",
+  "category": "concurrency",
+  "trigger": "Data mutated after synchronous event serialization never appears in the event",
+  "guard_missing": "No ordering guarantee that mutations finish before event encoding reads state",
+  "root_cause": "Keeper facts filled in OnFinish, after the request event was already synchronously encoded in the response pass",
+  "example": "A hook fills facts in OnFinish, but the emitter already encoded the record during OnResponse",
+  "fix_example": "Compute facts before event encoding runs, or defer emission until the mutating hook completes",
+  "trap": "Lazy state reads at send time instead of synchronous encoding at emit time",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "rossoctl/cortex",
+    "pr_number": 2549,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by clawgenti (Apache-2.0); verbatim comment not stored. Source: https://github.com/rossoctl/cortex/pull/2549#discussion_r4992128982 at core/plugins/contextguru/plugin.go:1344.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

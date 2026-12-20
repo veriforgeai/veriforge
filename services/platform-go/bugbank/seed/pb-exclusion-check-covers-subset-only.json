@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-exclusion-check-covers-subset-only",
+  "bank": "production",
+  "language": "Go",
+  "class": "exclusion-check-covers-subset-only",
+  "category": "resource-lifecycle",
+  "trigger": "A reservation check excludes only one category, missing other resource sources",
+  "guard_missing": "No inclusion of all registry entries when computing reserved resources",
+  "root_cause": "Excluding only native ports lets other packages' saved host ports be reassigned and fail to bind",
+  "example": "Only native ports are reserved, allowing a stopped Docker package to lose its port",
+  "fix_example": "Collect saved host ports from all registry entries, not only native ones, when computing reserved ports",
+  "trap": "When the registry holds only native ports, excluding native entries covers every reserved port",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "blinklabs-io/cardano-up",
+    "pr_number": 598,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by arepala-uml (Apache-2.0); verbatim comment not stored. Source: https://github.com/blinklabs-io/cardano-up/pull/598#discussion_r4211460786 at pkgmgr/ports.go:53.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

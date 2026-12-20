@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-diagnostic-not-retracted-after-fallback-success",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "diagnostic-not-retracted-after-fallback-success",
+  "category": "error-handling",
+  "trigger": "Failed candidate reports a diagnostic immediately, before remaining fallbacks are tried.",
+  "guard_missing": "Defer reporting candidate failures until every fallback has failed.",
+  "root_cause": "Failed candidate reports its diagnostic immediately; later success never retracts the warning.",
+  "example": "Config loader logs missing candidate files, then succeeds via a search path, leaving a false warning.",
+  "fix_example": "Keep candidate failures local; publish diagnostics only after every candidate fails.",
+  "trap": "Not a bug when diagnostics are retracted or emitted only after all candidates fail.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "bird-chinese-community/BIRD-LSP",
+    "pr_number": 235,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jianghazel (GPL-3.0); verbatim comment not stored. Source: https://github.com/bird-chinese-community/BIRD-LSP/pull/235#discussion_r4468586986 at packages/@birdcc/core/src/cross-file.ts:509.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

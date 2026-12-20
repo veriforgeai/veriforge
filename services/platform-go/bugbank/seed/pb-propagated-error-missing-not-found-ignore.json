@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-propagated-error-missing-not-found-ignore",
+  "bank": "production",
+  "language": "Go",
+  "class": "propagated-error-missing-not-found-ignore",
+  "category": "error-handling",
+  "trigger": "Error return changed from item to error without updating ignore configuration",
+  "guard_missing": "Not-found error codes added to ShouldIgnoreErrorFunc list",
+  "root_cause": "Handler now returns errors properly, but the ignore list lacks the service's not-found code, so queries fail.",
+  "example": "Get handler now returns error instead of item, but ignore list lacks new error code",
+  "fix_example": "Add the service's not-found error codes to the get config's ignore-error list so missing items yield empty results.",
+  "trap": "When the ignore list already contains the service's not-found codes, returning the error is correct.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "turbot/steampipe-plugin-azure",
+    "pr_number": 1037,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by cbruno10 (Apache-2.0); verbatim comment not stored. Source: https://github.com/turbot/steampipe-plugin-azure/pull/1037#discussion_r4760374723 at azure/table_azure_policy_assignment.go:205. Merged near-duplicate pattern: Generalized pattern from public PR review comment by cbruno10 (Apache-2.0); verbatim comment not stored. Source: https://github.com/turbot/steampipe-plugin-azure/pull/1037#discussion_r4760374710 at azure/table_azure_security_center_subscription_pricing.go:141.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

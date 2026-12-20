@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-first-trace-frame-misattributes-culprit",
+  "bank": "production",
+  "language": "Go",
+  "class": "first-trace-frame-misattributes-culprit",
+  "category": "api-contract",
+  "trigger": "Attribution reads first trace frame while culprit sits in later frame",
+  "guard_missing": "No selection of the frame identifying the vulnerable dependency",
+  "root_cause": "Frame zero is entry point, so first-frame read attributes vulnerability to wrong module",
+  "example": "Scanner reads entry-point frame, tells users to update their own module",
+  "fix_example": "Select last non-empty module frame, or frame marking vulnerable symbol, instead of first",
+  "trap": "When trace holds single module or frames ordered culprit-first",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "grafana/plugin-validator",
+    "pr_number": 614,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by mckn (Apache-2.0); verbatim comment not stored. Source: https://github.com/grafana/plugin-validator/pull/614#discussion_r3420705218 at pkg/analysis/passes/govulncheck/govulncheck.go:251.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

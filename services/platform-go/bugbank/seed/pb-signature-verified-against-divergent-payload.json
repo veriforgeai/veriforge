@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-signature-verified-against-divergent-payload",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "signature-verified-against-divergent-payload",
+  "category": "error-handling",
+  "trigger": "Tool signs an editable payload but verifies against unchanged stored references",
+  "guard_missing": "No consistency check that verification references match the signed payload",
+  "root_cause": "Edited payload is signed but verification compares against unchanged stored reference",
+  "example": "Signing tester lets users edit transaction hex, then verifies against original body hash",
+  "fix_example": "Derive verification references from the signed payload, or reject edits diverging from the stored draft",
+  "trap": "Not a bug when verification data derives from the signed payload",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "OneKeyHQ/cross-inpage-provider",
+    "pr_number": 500,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sidmorizon (NOASSERTION); verbatim comment not stored. Source: https://github.com/OneKeyHQ/cross-inpage-provider/pull/500#discussion_r4692998361 at packages/example/components/chains/cardano/originalCbor.ts:68. Merged near-duplicate pattern: Generalized pattern from public PR review comment by sidmorizon (NOASSERTION); verbatim comment not stored. Source: https://github.com/OneKeyHQ/cross-inpage-provider/pull/500#discussion_r4692997410 at packages/example/components/chains/cardano/originalCbor.ts:68.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

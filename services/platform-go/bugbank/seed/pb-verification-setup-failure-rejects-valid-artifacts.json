@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-verification-setup-failure-rejects-valid-artifacts",
+  "bank": "production",
+  "language": "Go",
+  "class": "verification-setup-failure-rejects-valid-artifacts",
+  "category": "error-handling",
+  "trigger": "Trust-root initialization needs a writable path; its failure counts as verification failure",
+  "guard_missing": "No warn-and-skip fallback when trust-root setup fails for environmental reasons",
+  "root_cause": "Trust-root init failure under read-only home counts as verification failure, rejecting valid artifacts",
+  "example": "Read-only path breaks cache init, so valid artifacts are rejected while tampered ones only warn",
+  "fix_example": "Warn and skip attestation on environmental setup failure; keep digest and signer mismatches as hard failures",
+  "trap": "Not a bug when setup failure should block all installs",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "blinklabs-io/cardano-up",
+    "pr_number": 598,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by arepala-uml (Apache-2.0); verbatim comment not stored. Source: https://github.com/blinklabs-io/cardano-up/pull/598#discussion_r4223057893 at pkgmgr/attestation.go:280.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

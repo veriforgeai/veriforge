@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-list-call-without-limit-unbounded-response",
+  "bank": "production",
+  "language": "Go",
+  "class": "list-call-without-limit-unbounded-response",
+  "category": "resource-lifecycle",
+  "trigger": "A list call inside a request-serving handler omits limit and pagination options",
+  "guard_missing": "No page-size limit or cursor pagination bounds the list request",
+  "root_cause": "The list call omits limit and pagination, so broad selectors return entire collections inside a request-serving handler.",
+  "example": "A request handler lists every row matching a broad filter with no limit, stalling on large collections",
+  "fix_example": "Paginate with a limit and continue token, returning early once a matching ready item is found.",
+  "trap": "The collection is known to be small, or the server caps list results",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "brendandburns/early-watch",
+    "pr_number": 106,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/brendandburns/early-watch/pull/106#discussion_r3176986379 at pkg/webhook/admission.go:1129.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

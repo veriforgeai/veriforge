@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-exclusion-continue-skips-placeholder-emission",
+  "bank": "production",
+  "language": "Go",
+  "class": "exclusion-continue-skips-placeholder-emission",
+  "category": "api-contract",
+  "trigger": "Exclusion branch skips placeholder emission, so filtered items lack steps dependents reference",
+  "guard_missing": "No placeholder step emitted on the exclusion path before the continue",
+  "root_cause": "Exclusion continues before placeholder emission; dependent steps on the excluded key never run.",
+  "example": "Build graph skips placeholders for excluded items, so dependent steps on their keys never run",
+  "fix_example": "Emit the placeholder step on the exclusion path before continuing, so dependent references resolve.",
+  "trap": "Not a bug when excluded items are unreferenced or placeholders emit on all paths",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "buildkite-plugins/monorepo-diff-buildkite-plugin",
+    "pr_number": 192,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by petetomasik (MIT); verbatim comment not stored. Source: https://github.com/buildkite-plugins/monorepo-diff-buildkite-plugin/pull/192#discussion_r3633167918 at pipeline.go:375.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

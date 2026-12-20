@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-config-change-deletes-running-operation",
+  "bank": "production",
+  "language": "Go",
+  "class": "config-change-deletes-running-operation",
+  "category": "resource-lifecycle",
+  "trigger": "Input change triggers immediate deletion of an in-progress operation without waiting for completion",
+  "guard_missing": "Wait for running operations to reach a terminal state before replacing them",
+  "root_cause": "An input change marks the running migration outdated and deletes its Job before it reaches a terminal state",
+  "example": "Image version change deletes a running database migration, leaving the schema partially migrated",
+  "fix_example": "Keep started Jobs until they reach a terminal state, then reconcile the newest desired identity",
+  "trap": "When the running operation is safely interruptible and idempotent",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "openfga/helm-charts",
+    "pr_number": 309,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Siddhant-K-code (Apache-2.0); verbatim comment not stored. Source: https://github.com/openfga/helm-charts/pull/309#discussion_r4081463718 at operator/internal/controller/migration_controller.go:91.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

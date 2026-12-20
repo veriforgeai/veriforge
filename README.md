@@ -86,8 +86,8 @@ npx @sieralabsveriforge/cli review
 }
 ```
 
-Reviews are backed by two curated pattern banks — **9,288 Bug Patterns Bank +
-6,718 Security Patterns Bank = 16,006 patterns** (live count at
+Reviews are backed by two curated pattern banks — **9,549 Bug Patterns Bank +
+9,438 Security Patterns Bank = 18,987 patterns** (live count at
 [bank-stats](https://veriforge.sieralabs.com/v1/open/bank-stats), checked
 2026-12-20; the banks grow in curation waves, so the live number wins).
 Fixture results, TypeScript round 4 (local model, no pattern-bank material):
@@ -744,7 +744,7 @@ docker-compose.public.yml  Optional Coolify/Traefik public HTTPS overlay
   budget; offline provenance is never sent in prompts). The binary/local
   default remains opt-in `false`, while `docker-compose.staging.yml` enables
   it by default (overridable to `false`). When enabled, the platform combines
-  9,288 curated Bug Patterns Bank patterns shipped with the repository
+  9,549 curated Bug Patterns Bank patterns shipped with the repository
   (across Go, Rust, TypeScript, JavaScript, and Python, plus markup and
   config patterns) with any optional on-disk entries under
   `<VERIFORGE_EVAL_DATASET_DIR>/production/` (on-disk entries win on ID

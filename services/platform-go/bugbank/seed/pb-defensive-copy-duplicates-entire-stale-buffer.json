@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-defensive-copy-duplicates-entire-stale-buffer",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "defensive-copy-duplicates-entire-stale-buffer",
+  "category": "resource-lifecycle",
+  "trigger": "Protecting queued slices copies the whole previous buffer for every smaller chunk",
+  "guard_missing": "No allocation sized per chunk instead of copying the whole stale buffer",
+  "root_cause": "Defensive copy duplicates the entire stale scratch buffer per chunk, even for much smaller chunks.",
+  "example": "After one large chunk, small chunks copy the whole megabyte buffer, amplifying memory traffic thousandfold.",
+  "fix_example": "Allocate a fresh buffer sized to each chunk instead of copying the whole stale buffer.",
+  "trap": "Not a bug when chunks never shrink or copies stay cheap at expected sizes.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "atlassian-labs/atlaspack",
+    "pr_number": 1203,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by OscarCookeAbbott (Apache-2.0); verbatim comment not stored. Source: https://github.com/atlassian-labs/atlaspack/pull/1203#discussion_r4907310522 at packages/core/core/src/requests/WriteBundleRequest.ts:660.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

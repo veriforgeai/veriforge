@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-null-mismatch-classified-as-warning",
+  "bank": "production",
+  "language": "Go",
+  "class": "null-mismatch-classified-as-warning",
+  "category": "api-contract",
+  "trigger": "Comparison maps null-value mismatches to warning-only diff types",
+  "guard_missing": "No fail-severity diff type for null-value mismatches",
+  "root_cause": "Null mismatches reuse missing/extra diff types rated warnings, so failures pass CI",
+  "example": "Checker rates null result versus baseline object as warning, CI passes",
+  "fix_example": "Add distinct null-mismatch diff type defaulting to fail; keep missing/extra as warnings",
+  "trap": "Null equals empty for that field, so warning is intended",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "mantle-xyz/mantle-v2",
+    "pr_number": 390,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ariescodescream (MIT); verbatim comment not stored. Source: https://github.com/mantle-xyz/mantle-v2/pull/390#discussion_r4180344565 at op-rpc-compat/pkg/diff/compare.go:168.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

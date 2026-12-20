@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-early-return-silently-disables-explicit-prop",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "early-return-silently-disables-explicit-prop",
+  "category": "ui-state",
+  "trigger": "Early return when focus already inside precedes selector resolution",
+  "guard_missing": "Early return only when no selector given or element resolved",
+  "root_cause": "Early return runs before resolving configured selector, so explicit prop never honored",
+  "example": "Autofocus child places focus inside trap; guard returns immediately, preferred selector never honored",
+  "fix_example": "Return early only when no selector configured or focus matches resolved element",
+  "trap": "No explicit selector configured, so early return changes nothing",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "EightfoldAI/octuple",
+    "pr_number": 1169,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by agupta-eightfold (MIT); verbatim comment not stored. Source: https://github.com/EightfoldAI/octuple/pull/1169#discussion_r4069187779 at src/shared/FocusTrap/hooks/useFocusTrap.ts:72.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

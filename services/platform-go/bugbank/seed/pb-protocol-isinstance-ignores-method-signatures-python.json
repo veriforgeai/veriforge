@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-protocol-isinstance-ignores-method-signatures-python",
+  "bank": "production",
+  "language": "Python",
+  "class": "protocol-isinstance-ignores-method-signatures",
+  "category": "api-contract",
+  "trigger": "runtime_checkable Protocol isinstance used as pre-call guard",
+  "guard_missing": "signature and arity verification before method invocation",
+  "root_cause": "runtime_checkable isinstance checks only member presence, not signatures, so wrong-arity implementations pass the guard and fail at call time.",
+  "example": "isinstance returns True for wrong-arity method, subsequent call raises TypeError",
+  "fix_example": "Verify callability and signature compatibility before invocation, e.g. inspect.signature binding, or catch TypeError at the call boundary.",
+  "trap": "when code only checks attribute presence without calling methods",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "yaohehe.github.io",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (yaohehe.github.io); verbatim page text not stored. Source: https://yaohehe.github.io/2026-11-29-python-protocol-isinstance-passes-the-call-fails-en.html. Merged near-duplicate pattern: Generalized pattern from public documentation case study (python-type-hints.com); verbatim page text not stored. Source: https://python-type-hints.com/advanced-typing-patterns-generics/protocol-and-structural-subtyping/runtime-checkable-protocol-pitfalls/.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

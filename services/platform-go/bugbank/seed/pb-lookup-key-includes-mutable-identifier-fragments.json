@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-lookup-key-includes-mutable-identifier-fragments",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "lookup-key-includes-mutable-identifier-fragments",
+  "category": "data-integrity",
+  "trigger": "Keying stored data by a mutable version identifier splits records when it changes",
+  "guard_missing": "No stable key independent of the mutable identifier; no migration for old records",
+  "root_cause": "Mutable bundle identifier in the key splits the folder per deploy; stale copies overwrite newer content",
+  "example": "A folder cache keyed by bundle ID creates a new folder per deploy, orphaning prior edits",
+  "fix_example": "Key folders by the stable content GUID alone; record bundle separately and prompt on reopen when changed",
+  "trap": "When the identifier is immutable for the lifetime of the stored data",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "posit-dev/publisher",
+    "pr_number": 4527,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by nealrichardson (MIT); verbatim comment not stored. Source: https://github.com/posit-dev/publisher/pull/4527#discussion_r4978481108 at extensions/vscode/src/connect_content_folder.ts:119.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

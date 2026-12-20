@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-serialized-bytes-comparison-unsound-across-processes",
+  "bank": "production",
+  "language": "Python",
+  "class": "serialized-bytes-comparison-unsound-across-processes",
+  "category": "data-integrity",
+  "trigger": "Comparing serialized bytes fails across processes for identical values",
+  "guard_missing": "Compare deserialized values or canonicalize serialization before comparing blobs",
+  "root_cause": "Pickled bytes differ across processes for equal values, skipping revalidation, keeping stale data",
+  "example": "Cache refresh compares stored blobs; unstable encoding skips revalidation, keeps stale data",
+  "fix_example": "Compare deserialized values or canonicalize serialization first, or refresh unconditionally",
+  "trap": "Not a bug when serialization is deterministic within one process",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "RevenueCat/meta-memcache-py",
+    "pr_number": 115,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by xmartinez (MIT); verbatim comment not stored. Source: https://github.com/RevenueCat/meta-memcache-py/pull/115#discussion_r4258871207 at src/meta_memcache/extras/probabilistic_hot_cache.py:371.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

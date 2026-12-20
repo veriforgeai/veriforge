@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-react-hook-called-at-module-scope",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "react-hook-called-at-module-scope",
+  "category": "ui-state",
+  "trigger": "A React hook is invoked at module top level, outside any component render",
+  "guard_missing": "Module scope has no guard keeping hook calls inside component renders",
+  "root_cause": "The hook runs at module scope where React has no hook dispatcher, throwing as soon as the file is imported",
+  "example": "Importing a module that calls a hook at top level throws TypeError because no dispatcher exists outside render",
+  "fix_example": "Read the same configuration through a plain non-hook function instead of calling the hook at module scope",
+  "trap": "Plain non-hook functions called at module scope are unaffected",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "newjersey/navigator.business.nj.gov",
+    "pr_number": 13165,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by hinzed1127 (MIT); verbatim comment not stored. Source: https://github.com/newjersey/navigator.business.nj.gov/pull/13165#discussion_r4624175451 at web/cypress/support/page_objects/landingPage.ts:3.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

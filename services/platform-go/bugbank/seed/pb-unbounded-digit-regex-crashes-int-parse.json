@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unbounded-digit-regex-crashes-int-parse",
+  "bank": "production",
+  "language": "Python",
+  "class": "unbounded-digit-regex-crashes-int-parse",
+  "category": "error-handling",
+  "trigger": "A regex accepts arbitrarily long digit strings that exceed the integer conversion limit of the runtime",
+  "guard_missing": "No length cap on the digit pattern before passing to int",
+  "root_cause": "The digit regex accepts unbounded length, so int conversion raises an uncaught ValueError that crashes message processing.",
+  "example": "A peer sends a 5000-digit budget value that hits the 4300-digit int limit and raises ValueError",
+  "fix_example": "Cap the digit pattern length, or convert the failure into an invalid-message error rather than crashing.",
+  "trap": "When the digit pattern is bounded to a reasonable maximum length",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ioc-project/cognition-protocols",
+    "pr_number": 113,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by msardara (Apache-2.0); verbatim comment not stored. Source: https://github.com/ioc-project/cognition-protocols/pull/113#discussion_r4627686669 at packages/ioc-concord/src/ioc_concord/wire.py:433.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-omitempty-prevents-field-removal-update",
+  "bank": "production",
+  "language": "Go",
+  "class": "omitempty-prevents-field-removal-update",
+  "category": "data-integrity",
+  "trigger": "Update request struct uses omitempty, preventing explicit clearing of a field",
+  "guard_missing": "Pointer types or separate clear messages allowing explicit field removal",
+  "root_cause": "Update request serialization drops empty fields via omitempty, so clearing updates never reach the server and stale values persist",
+  "example": "A provider cannot remove a list parameter because omitempty drops the empty list",
+  "fix_example": "Use pointer types or explicit clear messages so empty values are sent, or force replacement when a field is cleared",
+  "trap": "The API treats absent fields as clear requests rather than no-change",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "exoscale/terraform-provider-exoscale",
+    "pr_number": 632,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by pierre-emmanuelJ (MPL-2.0); verbatim comment not stored. Source: https://github.com/exoscale/terraform-provider-exoscale/pull/632#discussion_r4768928969 at pkg/resources/ai/resources_deployment.go:400.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

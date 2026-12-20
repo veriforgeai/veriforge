@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-user-overridable-name-lacks-uniqueness-check",
+  "bank": "production",
+  "language": "Go",
+  "class": "user-overridable-name-lacks-uniqueness-check",
+  "category": "data-integrity",
+  "trigger": "User annotation overrides generated resource name without cross-tenant uniqueness validation",
+  "guard_missing": "Ownership check that the shared resource belongs to the current tenant",
+  "root_cause": "Stream name override removes namespace uniqueness, letting two brokers share one stream and lose events",
+  "example": "Brokers in different namespaces set the same stream name and silently share one stream",
+  "fix_example": "Verify the stream's subjects belong to this broker, or prefix names per broker namespace",
+  "trap": "Overridable name scoped per-tenant by construction, so collisions are impossible",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "knative-extensions/eventing-natss",
+    "pr_number": 814,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by dsimansk (Apache-2.0); verbatim comment not stored. Source: https://github.com/knative-extensions/eventing-natss/pull/814#discussion_r4413081870 at pkg/broker/controller/reconciler.go:109.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

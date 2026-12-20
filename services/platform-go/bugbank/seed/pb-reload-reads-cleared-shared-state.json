@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-reload-reads-cleared-shared-state",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "reload-reads-cleared-shared-state",
+  "category": "ui-state",
+  "trigger": "Reload after a close handler reads shared state that handler already cleared",
+  "guard_missing": "Guard the reload against empty or cleared shared state before any load",
+  "root_cause": "Reload runs after the close handler emptied the shared project holder, loading an undefined directory.",
+  "example": "Changing a setting after project close reloads from an emptied holder and lands on an error page",
+  "fix_example": "Guard the reload against a cleared or empty project holder, redirecting to the start screen instead of loading.",
+  "trap": "When the reload re-initializes state or the prior handler leaves the holder populated",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "onset/lameta",
+    "pr_number": 148,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by hatton (MIT); verbatim comment not stored. Source: https://github.com/onset/lameta/pull/148#discussion_r4415624784 at src/containers/HomePage.tsx:179.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

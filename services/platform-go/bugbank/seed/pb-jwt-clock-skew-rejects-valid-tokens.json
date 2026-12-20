@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-jwt-clock-skew-rejects-valid-tokens",
+  "bank": "production",
+  "language": "Python",
+  "class": "jwt-clock-skew-rejects-valid-tokens",
+  "category": "security",
+  "trigger": "Validating JWTs across servers with clock drift and zero tolerance",
+  "guard_missing": "No clockTolerance configured in token verification",
+  "root_cause": "Validators on drifted clocks compare token timestamps against local time with zero tolerance, rejecting fresh tokens or accepting expired ones.",
+  "example": "Server clock ahead rejects freshly issued JWTs as not-yet-valid, causing intermittent 401 errors",
+  "fix_example": "Configure a small clock-skew tolerance in token verification and synchronize server clocks via NTP so skew stays within tolerance.",
+  "trap": "Single-server deployments with synchronized clocks",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "webcoderspeed.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (webcoderspeed.com); verbatim page text not stored. Source: https://webcoderspeed.com/blog/scaling/clock-skew-breaking-tokens.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-config-reread-mid-request-generation-mismatch",
+  "bank": "production",
+  "language": "Rust",
+  "class": "config-reread-mid-request-generation-mismatch",
+  "category": "concurrency",
+  "trigger": "Reading mutable configuration mid-request instead of using the dispatch-time snapshot causes generation mismatch after a reload.",
+  "guard_missing": "Pass the request-time config snapshot through all async call chains.",
+  "root_cause": "Re-reading config mid-request pairs the old-generation rule with a new-generation breaker map.",
+  "example": "Config reload mid-request swaps the health map, letting a removed upstream rule bypass its circuit breaker.",
+  "fix_example": "Resolve the breaker from the dispatch snapshot passed down the async chain.",
+  "trap": "Not a bug when configuration is immutable for the lifetime of a request.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "fabriziosalmi/zion",
+    "pr_number": 458,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/fabriziosalmi/zion/pull/458#discussion_r4150873395 at src/dispatch.rs:2034.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-alternate-path-bypasses-label-validation",
+  "bank": "production",
+  "language": "Go",
+  "class": "alternate-path-bypasses-label-validation",
+  "category": "api-contract",
+  "trigger": "Secondary output path builds label keys without the primary path's validation rules",
+  "guard_missing": "Shared validation and deduplication layer for all label construction",
+  "root_cause": "Alternate path builds label keys directly, bypassing validation, so invalid names reach the scrape",
+  "example": "Starlark samples use raw sanitizeKey, emitting invalid repeated labels that break scraping",
+  "fix_example": "Route all label construction through the shared validation and deduplication layer before writing samples",
+  "trap": "Alternate path routes labels through the same validation layer as the primary path",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kubernetes-sigs/resource-state-metrics",
+    "pr_number": 160,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by bavarianbidi (Apache-2.0); verbatim comment not stored. Source: https://github.com/kubernetes-sigs/resource-state-metrics/pull/160#discussion_r4750259948 at internal/family.go:233.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

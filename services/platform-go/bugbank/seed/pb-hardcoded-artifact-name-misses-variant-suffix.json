@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-hardcoded-artifact-name-misses-variant-suffix",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "hardcoded-artifact-name-misses-variant-suffix",
+  "category": "api-contract",
+  "trigger": "An artifact lookup uses a base filename while the build appends a channel or variant suffix",
+  "guard_missing": "No fallback matches the suffixed artifact name produced for prerelease channels",
+  "root_cause": "The lookup searches for the base artifact name while the build appends a channel suffix for prerelease builds",
+  "example": "A launcher searches for 'app.exe' but the beta build pipeline outputs 'app beta.exe'",
+  "fix_example": "Match the suffixed artifact names the build produces for each channel, with a fallback to the base name",
+  "trap": "When the build system never appends suffixes to the artifact name",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "onset/lameta",
+    "pr_number": 156,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by hatton (MIT); verbatim comment not stored. Source: https://github.com/onset/lameta/pull/156#discussion_r4417992863 at scripts/test-launch.ts:44.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-key-derivation-ignores-negotiated-capability-flag",
+  "bank": "production",
+  "language": "Rust",
+  "class": "key-derivation-ignores-negotiated-capability-flag",
+  "category": "security",
+  "trigger": "Key derivation chosen by verifier version, ignoring negotiated capability flag",
+  "guard_missing": "Branch derivation on negotiated capability before verifier version",
+  "root_cause": "Derivation branches on verifier version alone, ignoring the negotiated logon capability flag",
+  "example": "Challenge negotiating modern derivation still gets legacy hash; one flag ignored",
+  "fix_example": "Branch combo-key derivation on negotiated logon capability first, including PBKDF2, before verifier version",
+  "trap": "Verifier version and negotiated mode always agree for supported servers",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "telekom/sutura",
+    "pr_number": 1856,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by geoHeil (Apache-2.0); verbatim comment not stored. Source: https://github.com/telekom/sutura/pull/1856#discussion_r4523633480 at vendor/rust-oracledb/src/messages/auth.rs:144.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

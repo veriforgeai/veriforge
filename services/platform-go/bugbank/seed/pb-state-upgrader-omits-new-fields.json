@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-state-upgrader-omits-new-fields",
+  "bank": "production",
+  "language": "Go",
+  "class": "state-upgrader-omits-new-fields",
+  "category": "data-integrity",
+  "trigger": "Schema migration adds fields but upgrader does not populate them for old states",
+  "guard_missing": "Set default values for newly added fields during state upgrade",
+  "root_cause": "State upgrader leaves newly added object fields at zero value, so setting the upgraded state fails for old states.",
+  "example": "Terraform state upgrader from v0 to v1 omits three new object fields, causing Set to fail",
+  "fix_example": "Populate every newly added field with schema-valid defaults during the state upgrade before setting the new state.",
+  "trap": "When new fields have proper zero-value defaults that satisfy the schema.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "exoscale/terraform-provider-exoscale",
+    "pr_number": 680,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by quentinalbertone (MPL-2.0); verbatim comment not stored. Source: https://github.com/exoscale/terraform-provider-exoscale/pull/680#discussion_r4947677322 at pkg/resources/sks/resources_sks_nodepool.go:581.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

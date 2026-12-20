@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unmarshal-ignores-unknown-fields-missing-validation",
+  "bank": "production",
+  "language": "Go",
+  "class": "unmarshal-ignores-unknown-fields-missing-validation",
+  "category": "api-contract",
+  "trigger": "YAML unmarshal silently ignores unknown fields, decoding nested input into a zero-value struct",
+  "guard_missing": "No validation that required fields are non-empty post-deserialization",
+  "root_cause": "Unknown fields ignored, nested input decodes into a zero-value struct overwriting host config",
+  "example": "Full config pasted instead of extracted section yields an empty struct overwriting host settings",
+  "fix_example": "Validate required fields non-empty post-deserialization, reject unknown fields, or accept nested full-file shape",
+  "trap": "When the input format exactly matches the target struct fields",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "rancher/elemental-operator",
+    "pr_number": 1059,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by atanasdinov (Apache-2.0); verbatim comment not stored. Source: https://github.com/rancher/elemental-operator/pull/1059#discussion_r4945103085 at controllers/machineinventory_controller.go:446.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

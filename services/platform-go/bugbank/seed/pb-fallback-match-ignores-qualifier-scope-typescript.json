@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-fallback-match-ignores-qualifier-scope-typescript",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "fallback-match-ignores-qualifier-scope",
+  "category": "api-contract",
+  "trigger": "Qualified name fallback matches bare name anywhere, accepting wrong scope",
+  "guard_missing": "No exact qualified-name match required before falling back to bare-name search",
+  "root_cause": "Bare-name fallback ignores the supplied table qualifier, accepting columns from the wrong scope",
+  "example": "orders.amount accepted because bare amount exists in different table",
+  "fix_example": "Require an exact table.column match when a qualifier is given; reserve bare-name matching for unqualified names",
+  "trap": "When column names are unique across scopes, so bare-name fallback cannot resolve to a wrong table",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "motherduckdb/labs",
+    "pr_number": 67,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by matsonj (MIT); verbatim comment not stored. Source: https://github.com/motherduckdb/labs/pull/67#discussion_r3439494227 at projects/agentic-malloy/src/glossary.ts:145. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/antst/go-apispec/pull/61#discussion_r3453995465 at internal/spec/field_inference.go:265.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

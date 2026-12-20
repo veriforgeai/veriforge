@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-global-flag-overrides-explicit-permission-choice",
+  "bank": "production",
+  "language": "Rust",
+  "class": "global-flag-overrides-explicit-permission-choice",
+  "category": "security",
+  "trigger": "A global flag returns early, silently discarding the explicit restricted mode",
+  "guard_missing": "Reject conflicting explicit options with a usage error before the session",
+  "root_cause": "Bypass flag returns before the explicit mode is read, silently widening restricted choice",
+  "example": "Operator requests plan mode, but a wrapper global bypass flag resolves full access",
+  "fix_example": "Detect conflicting explicit options and reject them with a usage error before starting the session",
+  "trap": "No restricted mode requested; global flag is the only input",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "matrixorigin/Astra",
+    "pr_number": 1515,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by XuPeng-SH (Apache-2.0); verbatim comment not stored. Source: https://github.com/matrixorigin/Astra/pull/1515#discussion_r4958901821 at crates/astra-cli/src/cli/command_router.rs:1085.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

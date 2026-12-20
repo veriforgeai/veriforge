@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-identity-comparison-uses-recreated-uid",
+  "bank": "production",
+  "language": "Go",
+  "class": "identity-comparison-uses-recreated-uid",
+  "category": "data-integrity",
+  "trigger": "Identity match compares API UID that changes on recreation while stable runtime UID persists",
+  "guard_missing": "No comparison against stable runtime identifier that survives API object recreation",
+  "root_cause": "Recreated mirror pods get new API UIDs while runtime UIDs persist, so identity matching fails and bindings are wrongly withdrawn.",
+  "example": "Mirror pod recreated with new API UID; binding match fails despite same kubelet runtime UID",
+  "fix_example": "Compare stable runtime pod UIDs instead of API UIDs so recreation preserves the binding match.",
+  "trap": "Identity source is stable across object recreation",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kubescape/node-agent",
+    "pr_number": 1327,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by matthyx (Apache-2.0); verbatim comment not stored. Source: https://github.com/kubescape/node-agent/pull/1327#discussion_r4968748355 at pkg/sandboxpolicy/types.go:123.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

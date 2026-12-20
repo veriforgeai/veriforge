@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stored-preference-applied-without-auth-check",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "stored-preference-applied-without-auth-check",
+  "category": "ui-state",
+  "trigger": "Saved voice preference resolved without auth check, muting signed-out users",
+  "guard_missing": "Check authentication before honoring a stored preference that suppresses native behavior",
+  "root_cause": "Stored voice preference honored without auth check, muting host audio for signed-out users",
+  "example": "Signed-out user with remembered premium voice gets silence; fallback never checks login",
+  "fix_example": "Gate the stored-preference branch on an auth check, falling back to default provider",
+  "trap": "Not a bug when branch checks auth or sign-out clears prefs",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Pedal-Intelligence/saypi-userscript",
+    "pr_number": 608,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by rosscado (NOASSERTION); verbatim comment not stored. Source: https://github.com/Pedal-Intelligence/saypi-userscript/pull/608#discussion_r3939900354 at src/tts/SpeechSynthesisModule.ts:474.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

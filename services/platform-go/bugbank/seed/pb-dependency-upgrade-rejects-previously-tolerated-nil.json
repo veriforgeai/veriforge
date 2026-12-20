@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-dependency-upgrade-rejects-previously-tolerated-nil",
+  "bank": "production",
+  "language": "Go",
+  "class": "dependency-upgrade-rejects-previously-tolerated-nil",
+  "category": "api-contract",
+  "trigger": "Library upgrade turns previously tolerated nil argument into error",
+  "guard_missing": "Never return nil where upgraded constructor rejects nil; supply default client",
+  "root_cause": "Upgraded constructor rejects nil; helper returns nil when no token configured",
+  "example": "After library upgrade, requests without credentials fail; helper returns nil now rejected",
+  "fix_example": "Never return nil from client helper; fall back to default HTTP client",
+  "trap": "When call path always supplies non-nil client or library accepts nil",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "open-component-model/ocm",
+    "pr_number": 2184,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by frewilhelm (Apache-2.0); verbatim comment not stored. Source: https://github.com/open-component-model/ocm/pull/2184#discussion_r4605200537 at api/ocm/extensions/accessmethods/github/method.go:200.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

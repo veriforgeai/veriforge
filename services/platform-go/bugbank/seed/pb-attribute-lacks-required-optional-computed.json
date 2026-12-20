@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-attribute-lacks-required-optional-computed",
+  "bank": "production",
+  "language": "Go",
+  "class": "attribute-lacks-required-optional-computed",
+  "category": "api-contract",
+  "trigger": "Schema attribute declared with Required false and no Optional or Computed flag set",
+  "guard_missing": "Attribute declaration omits the Optional flag, leaving no usage mode set",
+  "root_cause": "Attribute sets Required false without Optional or Computed, leaving no usage mode, so SDK validation fails.",
+  "example": "A provider schema field marked Required false without Optional true fails SDK internal validation",
+  "fix_example": "Declare one usage mode per attribute: set Optional true or Computed when Required is false.",
+  "trap": "Not a bug when the attribute sets Optional or Computed as its usage mode",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "imperva/terraform-provider-incapsula",
+    "pr_number": 558,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Hadar-imperva (MPL-2.0); verbatim comment not stored. Source: https://github.com/imperva/terraform-provider-incapsula/pull/558#discussion_r2086070813 at incapsula/data_source_ssl_instructions.go:42.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

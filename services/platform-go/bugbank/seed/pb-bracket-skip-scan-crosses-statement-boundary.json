@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-bracket-skip-scan-crosses-statement-boundary",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "bracket-skip-scan-crosses-statement-boundary",
+  "category": "api-contract",
+  "trigger": "Scan skips bracketed region, crossing into a previous statement",
+  "guard_missing": "No stop at statement keywords before bracket skip",
+  "root_cause": "Bracket skip jumps parenthesized regions, ignoring statement keywords, crossing into prior statements",
+  "example": "Cursor in second SELECT list; skipped parentheses reach first SELECT table",
+  "fix_example": "Stop backward scan at statement keywords before bracket skipping, then search forward",
+  "trap": "Region and target keyword share one statement, no boundary crossed",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "gravity-ui/websql-autocomplete",
+    "pr_number": 325,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by roberthovsepyan (Apache-2.0); verbatim comment not stored. Source: https://github.com/gravity-ui/websql-autocomplete/pull/325#discussion_r4613237259 at src/autocomplete/shared/tables.ts:168.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

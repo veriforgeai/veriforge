@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-discovery-regex-matches-nested-manifests",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "discovery-regex-matches-nested-manifests",
+  "category": "data-integrity",
+  "trigger": "Discovery regex dot-plus crosses directory boundaries, matching nested fixture manifests",
+  "guard_missing": "No check that a matched path is an actual package root directory",
+  "root_cause": "Regex matches manifests at any depth, so nested fixtures are collected as real installed packages",
+  "example": "Regex matching any package.json under node_modules collects test fixtures as real packages",
+  "fix_example": "Anchor each match to an actual package root, requiring install directory name to match the declared package",
+  "trap": "When recursive manifest discovery is intentional and fixtures are filtered downstream",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "snyk/snyk-docker-plugin",
+    "pr_number": 879,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by parker-snyk (NOASSERTION); verbatim comment not stored. Source: https://github.com/snyk/snyk-docker-plugin/pull/879#discussion_r3552314263 at lib/analyzer/applications/node.ts:98.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

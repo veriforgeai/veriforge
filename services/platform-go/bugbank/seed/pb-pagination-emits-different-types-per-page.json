@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-pagination-emits-different-types-per-page",
+  "bank": "production",
+  "language": "Go",
+  "class": "pagination-emits-different-types-per-page",
+  "category": "api-contract",
+  "trigger": "Paginated listing streams one item type on page one and another on later pages",
+  "guard_missing": "Construct the same item type in every page loop before streaming",
+  "root_cause": "First page streams a wrapper struct while later pages stream the raw API struct, breaking consumer type assertions",
+  "example": "Consumers type-assert the first page's wrapper struct and panic when a later page yields the raw API struct",
+  "fix_example": "Construct the same wrapper item type in every page loop before streaming, so all pages emit an identical shape",
+  "trap": "When every page loop builds and streams the same item type",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "turbot/steampipe-plugin-azure",
+    "pr_number": 1031,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by cbruno10 (Apache-2.0); verbatim comment not stored. Source: https://github.com/turbot/steampipe-plugin-azure/pull/1031#discussion_r4683510191 at azure/table_azure_app_service_function_app_slot.go:30.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

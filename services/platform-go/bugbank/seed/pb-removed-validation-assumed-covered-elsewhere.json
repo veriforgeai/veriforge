@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-removed-validation-assumed-covered-elsewhere",
+  "bank": "production",
+  "language": "Go",
+  "class": "removed-validation-assumed-covered-elsewhere",
+  "category": "api-contract",
+  "trigger": "Refactoring removed explicit checks on assumed broader validation that never materialized",
+  "guard_missing": "No verification that broader validation rejects the invalid combination",
+  "root_cause": "Removed parent-required checks; broader coverage does not exist, so invalid state persists",
+  "example": "Targeting a parentless child saves; the follow-up command then fails on invalid state",
+  "fix_example": "Reinstate combination checks at the command boundary or extend the shared validator to reject invalid combinations",
+  "trap": "Shared validator rejecting the combination makes removing duplicate checks safe",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "gardener/gardenctl-v2",
+    "pr_number": 766,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by grolu (Apache-2.0); verbatim comment not stored. Source: https://github.com/gardener/gardenctl-v2/pull/766#discussion_r3683411271 at pkg/target/manager.go:730.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

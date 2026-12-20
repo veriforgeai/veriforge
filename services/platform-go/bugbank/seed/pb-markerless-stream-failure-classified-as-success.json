@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-markerless-stream-failure-classified-as-success",
+  "bank": "production",
+  "language": "Go",
+  "class": "markerless-stream-failure-classified-as-success",
+  "category": "error-handling",
+  "trigger": "A streamed reply that failed without recording an error marker is classified as normal",
+  "guard_missing": "Record stream error events on the result and treat marker-less endings as failed",
+  "root_cause": "Mid-stream errors are only logged, never recorded on the row, so marker-less failed streams classify as successful",
+  "example": "Mid-stream error event only logged, so the failure is counted as successful interaction",
+  "fix_example": "Record stream errors on the result, or count streamed replies with empty finish reason as failed",
+  "trap": "When the parser always records a terminal error marker on failed streams",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "rossoctl/cortex",
+    "pr_number": 2551,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by clawgenti (Apache-2.0); verbatim comment not stored. Source: https://github.com/rossoctl/cortex/pull/2551#discussion_r4983697089 at core/sessionexport/toolturn.go:171. Merged near-duplicate pattern: Generalized pattern from public PR review comment by clawgenti (Apache-2.0); verbatim comment not stored. Source: https://github.com/rossoctl/cortex/pull/2551#discussion_r4983575229 at core/sessionexport/toolturn.go:172.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

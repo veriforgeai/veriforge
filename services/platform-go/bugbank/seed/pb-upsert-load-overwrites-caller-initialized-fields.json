@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-upsert-load-overwrites-caller-initialized-fields",
+  "bank": "production",
+  "language": "Go",
+  "class": "upsert-load-overwrites-caller-initialized-fields",
+  "category": "data-integrity",
+  "trigger": "Upsert loads the persisted object over caller-initialized fields before the callback",
+  "guard_missing": "Fields for existing objects belong inside the mutation callback, not the literal",
+  "root_cause": "Persisted object loaded over literal-initialized fields pre-callback, so existing objects keep stale values",
+  "example": "Desired spec set in the literal is discarded on update; existing objects keep stale references",
+  "fix_example": "Assign desired fields in the mutation callback so they apply post-load on create and update",
+  "trap": "Not a bug when the mutation callback assigns the field after the load",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cloudoperators/greenhouse",
+    "pr_number": 2278,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/cloudoperators/greenhouse/pull/2278#discussion_r4392036471 at internal/controller/organization/service_proxy.go:163.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

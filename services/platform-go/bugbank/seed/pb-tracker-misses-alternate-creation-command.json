@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-tracker-misses-alternate-creation-command",
+  "bank": "production",
+  "language": "Go",
+  "class": "tracker-misses-alternate-creation-command",
+  "category": "api-contract",
+  "trigger": "Static analysis tracks variable state but misses alternate creation commands",
+  "guard_missing": "No handling for alternate commands that produce the same state",
+  "root_cause": "Tracking ignores alternate creation commands like emulate-wrapped typeset and zselect -A, so associative arrays go unrecorded",
+  "example": "A linter tracks associative array declarations but ignores emulate and zselect paths",
+  "fix_example": "Extend the tracker to recognize every state-creating command, including wrapped and module-provided variants",
+  "trap": "The command is already in the tracker's table or rejects the flag at runtime",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "z-shell/zsh-lint",
+    "pr_number": 574,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ss-o (GPL-3.0); verbatim comment not stored. Source: https://github.com/z-shell/zsh-lint/pull/574#discussion_r4146337489 at internal/scope/associative.go:36.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

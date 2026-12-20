@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-retry-deadline-not-shared-across-callers",
+  "bank": "production",
+  "language": "Rust",
+  "class": "retry-deadline-not-shared-across-callers",
+  "category": "concurrency",
+  "trigger": "Per-invocation retry deadline lets callers sharing a store each re-hit the throttled service",
+  "guard_missing": "Record retry deadline with the pending attempt under shared lock, rejecting early callers",
+  "root_cause": "Deadline stored per invocation, so callers sharing one store re-hit the throttled service",
+  "example": "Two stores sharing a directory renew tokens after a 429, doubling rate-limited requests",
+  "fix_example": "Record retry deadline with the pending attempt under the shared lock; reject early callers",
+  "trap": "Single caller owns the store, so a per-invocation deadline covers every retry",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "matrixorigin/Astra",
+    "pr_number": 1537,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by XuPeng-SH (Apache-2.0); verbatim comment not stored. Source: https://github.com/matrixorigin/Astra/pull/1537#discussion_r4960013094 at crates/astra-credentials/src/native/recovery.rs:361.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

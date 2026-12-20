@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-clock-slew-tolerance-masks-reversal",
+  "bank": "production",
+  "language": "Go",
+  "class": "clock-slew-tolerance-masks-reversal",
+  "category": "concurrency",
+  "trigger": "Backward clock step within tolerance accepted, not flagged as rollback",
+  "guard_missing": "No unconditional negative-delta check treating backward steps as rollback",
+  "root_cause": "Slew tolerance accepts sub-second backward steps, so reversed timestamps compare ordered",
+  "example": "Sub-second backward step lets a dead process masquerade as its successor",
+  "fix_example": "Treat any negative delta as rollback regardless of tolerance; drift check only for long intervals",
+  "trap": "Any negative delta classified as rollback before tolerance applies",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kubescape/node-agent",
+    "pr_number": 1322,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by matthyx (Apache-2.0); verbatim comment not stored. Source: https://github.com/kubescape/node-agent/pull/1322#discussion_r4973700975 at pkg/processtree/creator/wallclock.go:61.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

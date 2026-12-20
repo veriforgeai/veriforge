@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-chunking-breaks-semantically-atomic-units",
+  "bank": "production",
+  "language": "Go",
+  "class": "chunking-breaks-semantically-atomic-units",
+  "category": "api-contract",
+  "trigger": "A size-based splitting loop applies to units where splitting changes semantics",
+  "guard_missing": "No distinction between splittable and atomic segment types before chunking",
+  "root_cause": "Uniform chunking of every segment type splits atomic set segments, changing path semantics on the wire",
+  "example": "An AS_SET segment is split into multiple sets, changing membership per hop",
+  "fix_example": "Limit automatic chunking to sequence segments and reject oversized atomic segments through an error-returning validation path",
+  "trap": "When all segment types are safely splittable, uniform chunking is correct",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "bgpfix/bgpfix",
+    "pr_number": 27,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/bgpfix/bgpfix/pull/27#discussion_r4358656152 at attrs/aspath.go:388.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-fixed-24h-offset-ignores-schedule-variation",
+  "bank": "production",
+  "language": "Go",
+  "class": "fixed-24h-offset-ignores-schedule-variation",
+  "category": "data-integrity",
+  "trigger": "Fixed 24-hour offset computes next-day times, ignoring schedule variation",
+  "guard_missing": "Lookup of the target day's actual schedule instead of fixed offset",
+  "root_cause": "Fixed 24-hour offset assumes identical schedules, but transit schedules vary by weekday and season",
+  "example": "Transit app adds 24 hours to past departure times but weekend schedules differ from weekdays",
+  "fix_example": "Look up the target day's actual schedule from calendar data instead of a fixed 24-hour offset",
+  "trap": "Schedule guaranteed uniform across all days makes a fixed offset safe",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kiel-live/kiel-live",
+    "pr_number": 557,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by lukashass (AGPL-3.0); verbatim comment not stored. Source: https://github.com/kiel-live/kiel-live/pull/557#discussion_r2846318894 at collectors/gtfs/main.go:316.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

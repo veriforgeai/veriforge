@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-response-line-iteration-hides-truncation",
+  "bank": "production",
+  "language": "Python",
+  "class": "response-line-iteration-hides-truncation",
+  "category": "error-handling",
+  "trigger": "Iterating over HTTP response body lines instead of reading fully",
+  "guard_missing": "No validation that received bytes match expected content length",
+  "root_cause": "Iterating response lines ends silently at a dropped connection, so truncated bodies parse as complete with no error raised.",
+  "example": "Processing NDJSON streams line by line silently accepts truncated responses as complete",
+  "fix_example": "Read the full body with one unbounded read that raises on truncation, or verify received bytes against the expected content length.",
+  "trap": "Using a single unbounded read call which raises on truncation",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "bigiron.cc",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (bigiron.cc); verbatim page text not stored. Source: https://bigiron.cc/guides/python-http-client-hides-truncated-streams-ndjson-and-sse-clients.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

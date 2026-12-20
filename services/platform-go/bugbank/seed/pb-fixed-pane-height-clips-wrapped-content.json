@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-fixed-pane-height-clips-wrapped-content",
+  "bank": "production",
+  "language": "Go",
+  "class": "fixed-pane-height-clips-wrapped-content",
+  "category": "ui-state",
+  "trigger": "Hardcoded pane height under-allocates for two-line wrapped rows, clipping visible content",
+  "guard_missing": "No height derivation from the wrapped line count of rows actually rendered",
+  "root_cause": "Pane height hardcoded at seven lines while wrapped metric rows need eight, clipping the deadline suffix.",
+  "example": "Dashboard pane sized for single-line rows clips a deadline suffix when metric rows wrap",
+  "fix_example": "Derive pane height from wrapped line counts of rendered rows, or lay out rows to avoid wrapping.",
+  "trap": "No wrapping: content truncated beforehand, or height derived from measured content",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "blinklabs-io/nview",
+    "pr_number": 561,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by wcatz (Apache-2.0); verbatim comment not stored. Source: https://github.com/blinklabs-io/nview/pull/561#discussion_r4638295561 at main.go:76.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

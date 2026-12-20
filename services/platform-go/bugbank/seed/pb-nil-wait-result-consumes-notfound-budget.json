@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-nil-wait-result-consumes-notfound-budget",
+  "bank": "production",
+  "language": "Go",
+  "class": "nil-wait-result-consumes-notfound-budget",
+  "category": "error-handling",
+  "trigger": "Wait callback returns nil for retryable pending state, burning retry allowance",
+  "guard_missing": "Return a non-nil placeholder for pending state so waiter keeps polling",
+  "root_cause": "Pending retryable state returns nil, which waiter counts against not-found allowance, aborting early",
+  "example": "Database waiter treats retryable 404s as pending but returns nil, aborting polling early",
+  "fix_example": "Return a non-nil placeholder result for pending state so waiter keeps polling within timeout",
+  "trap": "Not a bug when waiter ignores nil or state is terminal",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "RedisLabs/terraform-provider-rediscloud",
+    "pr_number": 1160,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by teostoykov (Apache-2.0); verbatim comment not stored. Source: https://github.com/RedisLabs/terraform-provider-rediscloud/pull/1160#discussion_r4927093960 at provider/utils/wait.go:112.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

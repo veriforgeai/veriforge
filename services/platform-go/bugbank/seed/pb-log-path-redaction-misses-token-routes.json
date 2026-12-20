@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-log-path-redaction-misses-token-routes",
+  "bank": "production",
+  "language": "Go",
+  "class": "log-path-redaction-misses-token-routes",
+  "category": "security",
+  "trigger": "Log redaction covers one URL prefix, omitting other token routes",
+  "guard_missing": "No redaction rule covers other token-bearing route prefixes",
+  "root_cause": "Redaction covers one token prefix, so other token routes log verbatim",
+  "example": "Middleware redacts share prefix but logs invite URLs verbatim, leaking tokens",
+  "fix_example": "Redact every token route prefix with tests, or redact token-pattern segments",
+  "trap": "All token routes redacted, or no secrets in request paths",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "agentclash/agentclash",
+    "pr_number": 1256,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Atharva-Kanherkar (MIT); verbatim comment not stored. Source: https://github.com/agentclash/agentclash/pull/1256#discussion_r3784138075 at backend/internal/api/middleware.go:103.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

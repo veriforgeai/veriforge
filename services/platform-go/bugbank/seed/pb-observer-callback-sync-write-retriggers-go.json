@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-observer-callback-sync-write-retriggers-go",
+  "bank": "production",
+  "language": "Go",
+  "class": "observer-callback-sync-write-retriggers",
+  "category": "ui-state",
+  "trigger": "Callback synchronously mutates the observed target during notification",
+  "guard_missing": "No deferral of the write to next animation frame",
+  "root_cause": "Callback synchronously mutates the observed element during notification, retriggering observation within the same frame.",
+  "example": "ResizeObserver callback sets element style width from entry contentRect, retriggering observation",
+  "fix_example": "Defer the style write to the next frame via requestAnimationFrame, outside the current notification cycle.",
+  "trap": "Callback reads dimensions only and never mutates the observed element during notification.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "observerviewport.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (observerviewport.com); verbatim page text not stored. Source: https://observerviewport.com/core-observer-fundamentals-browser-apis/resizeobserver-mechanics-triggers/fixing-resizeobserver-loop-limit-exceeded/. Merged near-duplicate pattern: Generalized pattern from public documentation case study (observerviewport.com); verbatim page text not stored. Source: https://observerviewport.com/core-observer-fundamentals-browser-apis/resizeobserver-mechanics-triggers/fixing-resizeobserver-loop-limit-exceeded.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go",
+      "js-runtime-spec"
+    ]
+  }
+}

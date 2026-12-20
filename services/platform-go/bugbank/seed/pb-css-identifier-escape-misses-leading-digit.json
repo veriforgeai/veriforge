@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-css-identifier-escape-misses-leading-digit",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "css-identifier-escape-misses-leading-digit",
+  "category": "api-contract",
+  "trigger": "Hand-rolled CSS escaping backslash-prefixes characters, yielding invalid selectors for digit-led ids",
+  "guard_missing": "No full CSSOM escape algorithm handling leading digits and special cases",
+  "root_cause": "Escaping leaves leading digits unescaped, producing selectors invalid under CSS identifier grammar",
+  "example": "Id starting with a digit gets a plain backslash, so querySelector finds no node",
+  "fix_example": "Use the runtime CSS.escape or implement full CSSOM escaping including hex escapes for leading digits",
+  "trap": "When identifiers start with a letter, underscore, or hyphen and use only word characters",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "superfill-ai/superfill.ai",
+    "pr_number": 115,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (NOASSERTION); verbatim comment not stored. Source: https://github.com/superfill-ai/superfill.ai/pull/115#discussion_r2913258032 at src/lib/cdp/cdp-field-fingerprint.ts:38. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (NOASSERTION); verbatim comment not stored. Source: https://github.com/superfill-ai/superfill.ai/pull/115#discussion_r2918794978 at src/lib/cdp/cdp-field-fingerprint.ts:33.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

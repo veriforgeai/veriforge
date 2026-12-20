@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cover-traffic-not-rearmed-on-import",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "cover-traffic-not-rearmed-on-import",
+  "category": "resource-lifecycle",
+  "trigger": "Import stops cover traffic and never restarts it while the export path re-arms",
+  "guard_missing": "Missing re-arm of the masking mechanism when the import lifecycle finishes",
+  "root_cause": "Import stops cover traffic and never re-arms it, leaving a detectable silence-then-burst pattern revealing a restore",
+  "example": "Backup tool pauses decoy writes during export and resumes them, but restore path never resumes",
+  "fix_example": "Re-arm cover traffic when import lifecycle finishes, mirroring the export path, with closing-mode flag set",
+  "trap": "When the process is intentionally terminal, masking off is by design",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "massalabs/gossip",
+    "pr_number": 731,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by fleandrei (AGPL-3.0); verbatim comment not stored. Source: https://github.com/massalabs/gossip/pull/731#discussion_r3908170706 at gossip-sdk/src/db/secure-storage-worker-api.ts:1058.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

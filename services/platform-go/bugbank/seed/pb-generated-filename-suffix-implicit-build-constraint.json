@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-generated-filename-suffix-implicit-build-constraint",
+  "bank": "production",
+  "language": "Go",
+  "class": "generated-filename-suffix-implicit-build-constraint",
+  "category": "api-contract",
+  "trigger": "Generator emits a Go filename ending in a GOOS, GOARCH, or test identifier",
+  "guard_missing": "Generated filenames not checked against toolchain build-constraint suffixes",
+  "root_cause": "GOOS, GOARCH, or test suffixes are treated as build constraints, so generated files are silently excluded",
+  "example": "Generator names a file widget_js.go; the toolchain skips it on Linux, leaving types undefined",
+  "fix_example": "Reject or rename generated filenames ending in GOOS, GOARCH, or _test identifiers before writing files",
+  "trap": "Suffix matches no GOOS, GOARCH, or test identifier recognized by the toolchain",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "speakeasy-api/openapi-generation",
+    "pr_number": 10,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by TristanSpeakEasy (AGPL-3.0); verbatim comment not stored. Source: https://github.com/speakeasy-api/openapi-generation/pull/10#discussion_r4955405746 at internal/namer/namer.go:185.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

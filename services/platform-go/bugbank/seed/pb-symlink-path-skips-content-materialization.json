@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-symlink-path-skips-content-materialization",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "symlink-path-skips-content-materialization",
+  "category": "security",
+  "trigger": "Symlink restore mode bypasses decryption and template rendering for sensitive files",
+  "guard_missing": "Force copy and materialize for template or encrypted files always",
+  "root_cause": "Symlink mode bypasses materialization guard, exposing raw templates or ciphertext at destination",
+  "example": "A restore function symlinks encrypted files directly, exposing ciphertext at the destination",
+  "fix_example": "Force copy plus materialize for template or encrypted files in symlink mode, applying recorded permissions",
+  "trap": "When symlinked files contain no templates or encrypted content",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Pranav-Karra-3301/tuck",
+    "pr_number": 98,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/Pranav-Karra-3301/tuck/pull/98#discussion_r3357200274 at src/commands/restore.ts:324.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

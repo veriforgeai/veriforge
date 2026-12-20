@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-lexicographic-sort-misorders-numeric-prefixes",
+  "bank": "production",
+  "language": "Python",
+  "class": "lexicographic-sort-misorders-numeric-prefixes",
+  "category": "ui-state",
+  "trigger": "Filenames with numeric prefixes sorted as strings order 100 before 98",
+  "guard_missing": "No natural sort comparing numeric prefix segments before lexical tie-breaking",
+  "root_cause": "Lexicographic filename sort orders numeric prefixes as strings, placing three-digit shots before earlier two-digit shots.",
+  "example": "Gallery thumbnails display shot 100 before shots 98 and 99 due to string sorting",
+  "fix_example": "Sort by the numeric prefix then letter, using the full filename as a deterministic tie-breaker.",
+  "trap": "All numeric prefixes share the same width or zero-padded formatting.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "dashpay/dash-evo-tool",
+    "pr_number": 1350,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by thepastaclaw (MIT); verbatim comment not stored. Source: https://github.com/dashpay/dash-evo-tool/pull/1350#discussion_r4962170642 at .claude/skills/visual-diff/scripts/evidence_gallery.py:182.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

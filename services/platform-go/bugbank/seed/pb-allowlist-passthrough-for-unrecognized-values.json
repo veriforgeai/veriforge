@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-allowlist-passthrough-for-unrecognized-values",
+  "bank": "production",
+  "language": "Go",
+  "class": "allowlist-passthrough-for-unrecognized-values",
+  "category": "api-contract",
+  "trigger": "Allowlist returns unrecognized input verbatim instead of rejecting or mapping to unknown",
+  "guard_missing": "No default case that rejects or normalizes values outside the allowlist",
+  "root_cause": "Unrecognized env values pass through an allowlist verbatim instead of mapping to a bounded unknown label",
+  "example": "TERM_PROGRAM=FooBar.app passes through as client=foobar, bypassing the intended allowlist bound",
+  "fix_example": "Return a fixed unknown value for inputs outside the allowlist instead of passing them through verbatim",
+  "trap": "When passthrough is intentional and downstream consumers handle arbitrary values",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "jfrog/jfrog-cli-core",
+    "pr_number": 1613,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sankerr (Apache-2.0); verbatim comment not stored. Source: https://github.com/jfrog/jfrog-cli-core/pull/1613#discussion_r3862380205 at common/commands/execution_context.go:372.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

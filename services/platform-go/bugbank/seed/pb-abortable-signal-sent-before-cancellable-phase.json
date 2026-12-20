@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-abortable-signal-sent-before-cancellable-phase",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "abortable-signal-sent-before-cancellable-phase",
+  "category": "concurrency",
+  "trigger": "Notifying callers an operation is cancellable before the cancellable phase begins",
+  "guard_missing": "Delay abortable notification until cancellable initialization has started",
+  "root_cause": "Abortable notification fires before cancellable setup, so cancellation during uncancellable awaits hangs",
+  "example": "Firing onAbortable before async setup lets cancellation hang on uncancellable awaits",
+  "fix_example": "Delay abortable notification until cancellable initialization starts, or make setup itself abortable",
+  "trap": "Not a bug when all setup steps before notification support cancellation",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "OneKeyHQ/hardware-js-sdk",
+    "pr_number": 1024,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sidmorizon (unknown); verbatim comment not stored. Source: https://github.com/OneKeyHQ/hardware-js-sdk/pull/1024#discussion_r4918115535 at packages/hwk-trezor-connector-webusb/src/TrezorWebUsbConnector.ts:111.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

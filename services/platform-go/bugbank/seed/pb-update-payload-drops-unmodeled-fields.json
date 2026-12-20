@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-update-payload-drops-unmodeled-fields",
+  "bank": "production",
+  "language": "Go",
+  "class": "update-payload-drops-unmodeled-fields",
+  "category": "data-integrity",
+  "trigger": "Update sends only modeled fields while backend replaces whole resource",
+  "guard_missing": "No carry-forward of server values for unmodeled fields",
+  "root_cause": "Payload lacks unmodeled fields while backend replaces resource, erasing out-of-band settings",
+  "example": "Provider update sends only schema fields, erasing out-of-band settings on apply",
+  "fix_example": "Carry forward current server values for fields absent from model",
+  "trap": "Safe when backend merges updates or model covers every field",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "descope/terraform-provider-descope",
+    "pr_number": 520,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by davidbemer (MIT); verbatim comment not stored. Source: https://github.com/descope/terraform-provider-descope/pull/520#discussion_r4959747900 at internal/resources/resource.go:49.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

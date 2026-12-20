@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-disconnect-cancellation-mislabeled-as-explicit-release",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "disconnect-cancellation-mislabeled-as-explicit-release",
+  "category": "error-handling",
+  "trigger": "Transport disconnect passes explicit-release reason, hiding uncertain outcomes",
+  "guard_missing": "Disconnect reason not passed on every transport",
+  "root_cause": "Some transports pass explicit-release reason on disconnect, hiding uncertain outcomes",
+  "example": "Mid-operation disconnect reports clean release; caller retries completed work",
+  "fix_example": "Pass disconnect reason on every transport; reserve explicit reason for user release",
+  "trap": "Operation never reached the device, so plain release failure is accurate",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "OneKeyHQ/hardware-js-sdk",
+    "pr_number": 1024,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sidmorizon (unknown); verbatim comment not stored. Source: https://github.com/OneKeyHQ/hardware-js-sdk/pull/1024#discussion_r4918114699 at packages/hwk-trezor-adapter/src/adapter/TrezorAdapter.ts:787. Merged near-duplicate pattern: Generalized pattern from public PR review comment by sidmorizon (unknown); verbatim comment not stored. Source: https://github.com/OneKeyHQ/hardware-js-sdk/pull/1024#discussion_r4918113839 at packages/hwk-ledger-adapter/src/adapter/LedgerAdapter.ts:410.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-path-normalization-omits-symlink-targets",
+  "bank": "production",
+  "language": "Go",
+  "class": "path-normalization-omits-symlink-targets",
+  "category": "api-contract",
+  "trigger": "Trailing separators trimmed from input paths but not from symlink targets read via readlink",
+  "guard_missing": "Symlink target from readlink not normalized before path traversal",
+  "root_cause": "Readlink targets skip trailing-separator trimming applied to inputs, dangling chains evade overlap detection",
+  "example": "Dangling link chain with trailing slash in stored target evades overlap detection",
+  "fix_example": "Trim trailing separators from readlink targets before traversal, preserving root, and add a two-link chain test",
+  "trap": "Symlink targets stored without trailing separators or normalization applied uniformly",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "dsx-ai-factory/nvkr",
+    "pr_number": 976,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by depohmel (Apache-2.0); verbatim comment not stored. Source: https://github.com/dsx-ai-factory/nvkr/pull/976#discussion_r4980435656 at pkg/nvkr/validation/out.go:99.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

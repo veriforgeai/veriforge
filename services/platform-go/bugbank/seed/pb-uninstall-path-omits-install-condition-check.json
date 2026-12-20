@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-uninstall-path-omits-install-condition-check",
+  "bank": "production",
+  "language": "Go",
+  "class": "uninstall-path-omits-install-condition-check",
+  "category": "resource-lifecycle",
+  "trigger": "Teardown processes every step while install skips steps whose condition is false",
+  "guard_missing": "No condition evaluation in the stop path before acting on each step",
+  "root_cause": "Teardown iterates all steps without evaluating install conditions, acting on resources never created",
+  "example": "Disabled step installs cleanly but teardown fails looking up the never-created resource",
+  "fix_example": "Evaluate each step's condition in the stop path and skip steps whose condition is false, mirroring install",
+  "trap": "Not a bug when teardown intentionally processes all steps regardless of conditions",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "blinklabs-io/cardano-up",
+    "pr_number": 578,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by wolf31o2 (Apache-2.0); verbatim comment not stored. Source: https://github.com/blinklabs-io/cardano-up/pull/578#discussion_r3829976133 at pkgmgr/package.go:656.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

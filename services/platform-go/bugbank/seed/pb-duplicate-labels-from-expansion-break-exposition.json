@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-duplicate-labels-from-expansion-break-exposition",
+  "bank": "production",
+  "language": "Go",
+  "class": "duplicate-labels-from-expansion-break-exposition",
+  "category": "api-contract",
+  "trigger": "Map expansion and key sanitization produce duplicate label names; parser rejects entire metrics output",
+  "guard_missing": "No dedup step before labels are written to exposition",
+  "root_cause": "Map expansion and key sanitization can emit duplicate label names, which exposition parsers reject, breaking the entire output.",
+  "example": "Labels a-b and a_b both sanitize to a_b; expfmt rejects duplicate label name",
+  "fix_example": "Deduplicate labels before writing, reserve identity labels, pick user-label winners by explicit priority, and log dropped keys.",
+  "trap": "Label keys are validated unique before writing",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kubernetes-sigs/resource-state-metrics",
+    "pr_number": 160,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by bavarianbidi (Apache-2.0); verbatim comment not stored. Source: https://github.com/kubernetes-sigs/resource-state-metrics/pull/160#discussion_r4744166713 at internal/compiled.go:353.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

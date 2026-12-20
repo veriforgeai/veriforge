@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-symlink-target-not-recursively-resolved",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "symlink-target-not-recursively-resolved",
+  "category": "api-contract",
+  "trigger": "Resolution swaps matched prefix for target segments, never re-examining target prefixes",
+  "guard_missing": "No recursive re-canonicalization of resolved targets against the symlink graph",
+  "root_cause": "Targets are never re-canonicalized, so nested symlinked prefixes inside them stay unresolved",
+  "example": "Resolving /lib64/foo with /lib64 pointing to /lib/x and /lib to /usr/lib yields /lib/x/foo",
+  "fix_example": "Feed resolved segments back through per-prefix symlink resolution recursively until no graph key matches, with a depth cap",
+  "trap": "When targets never reside under another symlinked directory in the graph",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "snyk/snyk-docker-plugin",
+    "pr_number": 871,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by parker-snyk (NOASSERTION); verbatim comment not stored. Source: https://github.com/snyk/snyk-docker-plugin/pull/871#discussion_r3423262293 at lib/analyzer/package-managers/path-canonicalization.ts:41.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

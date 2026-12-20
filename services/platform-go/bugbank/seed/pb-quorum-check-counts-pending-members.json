@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-quorum-check-counts-pending-members",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "quorum-check-counts-pending-members",
+  "category": "api-contract",
+  "trigger": "Multisig validation counts newly added signers who have not yet accepted",
+  "guard_missing": "Compare required signatures against effective accepted signer count after removals",
+  "root_cause": "Validation counts unaccepted pending signers toward quorum, letting removals drop accepted below required",
+  "example": "Removing a signer passes validation but fails on chain; replacement has not accepted",
+  "fix_example": "Compare required signatures against accepted signers remaining after removals, excluding pending additions",
+  "trap": "Not a bug when every listed signer is already active",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "PolymeshAssociation/polymesh-sdk",
+    "pr_number": 1719,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by F-OBrien (Apache-2.0); verbatim comment not stored. Source: https://github.com/PolymeshAssociation/polymesh-sdk/pull/1719#discussion_r4962771982 at src/api/procedures/modifyMultiSig.ts:171.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

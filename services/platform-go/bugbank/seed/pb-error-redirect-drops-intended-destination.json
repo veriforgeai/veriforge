@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-error-redirect-drops-intended-destination",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "error-redirect-drops-intended-destination",
+  "category": "ui-state",
+  "trigger": "Error handler redirects to a default route without preserving the originally requested path",
+  "guard_missing": "Carry the original destination through error redirect paths",
+  "root_cause": "Error redirects navigate to a default route without carrying the originally requested path through the retry",
+  "example": "OAuth callback fails, redirects home; successful retry also lands home instead of the original page",
+  "fix_example": "Pass the originally requested path through both error redirects so a successful retry lands on it",
+  "trap": "When the error path intentionally resets all navigation state",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "openMF/mifos-x-web-app-react",
+    "pr_number": 358,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by devvaansh (MPL-2.0); verbatim comment not stored. Source: https://github.com/openMF/mifos-x-web-app-react/pull/358#discussion_r4986557100 at src/pages/login/Callback.tsx:91.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

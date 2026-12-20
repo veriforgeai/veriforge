@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-absolute-index-not-rebased-before-lookup",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "absolute-index-not-rebased-before-lookup",
+  "category": "ui-state",
+  "trigger": "Virtualized list passes absolute indexes; local lookup skips offset subtraction",
+  "guard_missing": "Subtract first-item offset before indexing local rows",
+  "root_cause": "List passes absolute indexes; neighbor lookups index local rows without subtracting offset",
+  "example": "Absolute indexes reach callback; local neighbor lookups miss, marking every row a boundary",
+  "fix_example": "Subtract first-item index before indexing local rows, or compute group flags in rows memo",
+  "trap": "Safe when callback subtracts offset or list starts at zero",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "lugvitc/whats4linux",
+    "pr_number": 133,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by celestix (AGPL-3.0); verbatim comment not stored. Source: https://github.com/lugvitc/whats4linux/pull/133#discussion_r4890649866 at frontend/src/components/chat/MessageList.tsx:155.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

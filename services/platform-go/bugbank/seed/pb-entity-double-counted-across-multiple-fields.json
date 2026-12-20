@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-entity-double-counted-across-multiple-fields",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "entity-double-counted-across-multiple-fields",
+  "category": "data-integrity",
+  "trigger": "Tally counts entries from several fields per entity, not distinct entities",
+  "guard_missing": "No deduplication by entity identity before tallying entries across fields",
+  "root_cause": "Tally counts field entries per session, not distinct sessions, double counting shared names",
+  "example": "Vote counter sums two tables, so an entity in both counts twice",
+  "fix_example": "Deduplicate by session identity before tallying, so each session contributes one vote per name",
+  "trap": "Each entity legitimately contributes multiple weighted entries by design",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "onset/lameta",
+    "pr_number": 165,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by hatton (MIT); verbatim comment not stored. Source: https://github.com/onset/lameta/pull/165#discussion_r4432509322 at src/problems/lametaChecks.ts:267.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

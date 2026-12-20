@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-nonnull-filter-drops-unresolved-key-rows",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "nonnull-filter-drops-unresolved-key-rows",
+  "category": "data-integrity",
+  "trigger": "Filter requires non-null identity keys, excluding unresolved rows",
+  "guard_missing": "Filter on holder presence rather than optionally resolved identity key",
+  "root_cause": "Filter demands non-null identity keys; legitimately unresolved rows lack them and are excluded",
+  "example": "History query demands non-null identity ids; transfers with unresolved identities vanish",
+  "fix_example": "Test whether each side has a holder rather than resolved identity key",
+  "trap": "Key guaranteed populated for every row, so non-null filter excludes nothing",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "PolymeshAssociation/polymesh-sdk",
+    "pr_number": 1698,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by F-OBrien (Apache-2.0); verbatim comment not stored. Source: https://github.com/PolymeshAssociation/polymesh-sdk/pull/1698#discussion_r4706263459 at src/middleware/queries/portfolios.ts:92.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

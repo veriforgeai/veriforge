@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-refspec-destination-not-parsed",
+  "bank": "production",
+  "language": "Rust",
+  "class": "refspec-destination-not-parsed",
+  "category": "security",
+  "trigger": "Push refspec src:dst format not parsed; only final path component checked against protected list",
+  "guard_missing": "No parsing of the destination side of the refspec colon separator",
+  "root_cause": "Refspec destination after the colon is never parsed, so the protected-branch check inspects the wrong path component",
+  "example": "git push origin HEAD:main checks last slash component HEAD:main instead of destination main",
+  "fix_example": "Split each refspec at the colon and validate the destination side, covering shorthand and fully-qualified forms",
+  "trap": "When all push refspecs use shorthand form without explicit destination",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "matrixorigin/Astra",
+    "pr_number": 1525,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by XuPeng-SH (Apache-2.0); verbatim comment not stored. Source: https://github.com/matrixorigin/Astra/pull/1525#discussion_r4948934765 at crates/astra-sandbox/src/git_safety.rs:298.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

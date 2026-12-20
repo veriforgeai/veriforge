@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-clone-shares-mutable-state-with-original",
+  "bank": "production",
+  "language": "Go",
+  "class": "clone-shares-mutable-state-with-original",
+  "category": "resource-lifecycle",
+  "trigger": "Clone copies a pointer field, so mutations through clone affect original",
+  "guard_missing": "No deep copy of shared mutable references during cloning",
+  "root_cause": "Clone copies HTTP client pointer; setting logger on clone mutates original's shared client",
+  "example": "WithLogHandler shares HTTP client, so original also logs through new handler",
+  "fix_example": "Deep-copy HTTP client inside clone before mutating logger, rebuilding derived client from copy",
+  "trap": "When fields are immutable or documented as shared between clones",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "exoscale/egoscale",
+    "pr_number": 842,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by pierre-emmanuelJ (Apache-2.0); verbatim comment not stored. Source: https://github.com/exoscale/egoscale/pull/842#discussion_r4536598450 at v3/client.go:280.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

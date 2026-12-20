@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-newline-count-misses-final-unterminated-line",
+  "bank": "production",
+  "language": "Go",
+  "class": "newline-count-misses-final-unterminated-line",
+  "category": "error-handling",
+  "trigger": "Counting lines by newline bytes undercounts by one when the final line lacks a trailing newline.",
+  "guard_missing": "No check for a non-empty held tail when counting lines at stream close.",
+  "root_cause": "The counter increments only on newline bytes, so a final line written without a trailing newline is never counted.",
+  "example": "A line counter increments on each newline byte, missing the final line written without a newline.",
+  "fix_example": "Have Close report whether it wrote a held tail; add one to the count when the tail was non-empty.",
+  "trap": "When all output always ends with a newline character.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "rossoctl/cortex",
+    "pr_number": 2547,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by clawgenti (Apache-2.0); verbatim comment not stored. Source: https://github.com/rossoctl/cortex/pull/2547#discussion_r4964092021 at cmd/agentop/cli/export_lines.go:46.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

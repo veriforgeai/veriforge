@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-not-found-error-returned-triggers-retry",
+  "bank": "production",
+  "language": "Go",
+  "class": "not-found-error-returned-triggers-retry",
+  "category": "error-handling",
+  "trigger": "Returning NotFound as an error causes endless exponential-backoff requeue of a deleted resource",
+  "guard_missing": "Missing check to return success rather than error for a deleted resource",
+  "root_cause": "The NotFound error return makes the controller retry the deleted resource forever with exponential backoff",
+  "example": "Kubernetes controller returns the NotFound error, retrying forever for an already-deleted resource",
+  "fix_example": "On NotFound return success with an empty result, since the resource is gone",
+  "trap": "When the error is transient and retrying is the correct recovery behavior",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "canonical/cluster-api-k8s",
+    "pr_number": 240,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by HomayoonAlimohammadi (Apache-2.0); verbatim comment not stored. Source: https://github.com/canonical/cluster-api-k8s/pull/240#discussion_r3950599923 at controlplane/controllers/ck8scontrolplane_controller.go:86.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

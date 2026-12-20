@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unchanged-id-guard-skips-needed-reload",
+  "bank": "production",
+  "language": "Rust",
+  "class": "unchanged-id-guard-skips-needed-reload",
+  "category": "data-integrity",
+  "trigger": "Reload guard compares document identity; in-place replacement preserves identity while changing content",
+  "guard_missing": "No content-generation or heartbeat check to detect in-place replacement",
+  "root_cause": "In-place replacement preserves session identity, so the identity-comparing guard skips refresh, serving stale data",
+  "example": "File Open replaces document keeping session UUID; read model still serves previous data",
+  "fix_example": "Reconcile acknowledged model changes even when document UUID is unchanged, using a content generation counter",
+  "trap": "Identity change always accompanies content change",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "limo-cad/Limo-CAD",
+    "pr_number": 91,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jackControls (LGPL-2.1); verbatim comment not stored. Source: https://github.com/limo-cad/Limo-CAD/pull/91#discussion_r3970184575 at mcp-server/src/main.rs:419.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

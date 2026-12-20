@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-algebraic-rewrite-breaks-expression-equivalence",
+  "bank": "production",
+  "language": "Go",
+  "class": "algebraic-rewrite-breaks-expression-equivalence",
+  "category": "data-integrity",
+  "trigger": "Expression rewritten into an algebraically non-equivalent form, changing the computed result",
+  "guard_missing": "Missing proof that the rewritten expression equals the original mathematically",
+  "root_cause": "Regrouping is not algebraically equivalent, so the computed worst-case bound changes value",
+  "example": "Bound formula regrouped during cleanup, but the new grouping evaluates to a different value",
+  "fix_example": "Restore the original expression or an equivalent regrouping like n*(n+2)-1, verified by expansion",
+  "trap": "When both forms expand to the same polynomial, the rewrite is equivalent and safe",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "canonical/starlark",
+    "pr_number": 457,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by marco6 (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/canonical/starlark/pull/457#discussion_r1910003714 at lib/json/json.go:388.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

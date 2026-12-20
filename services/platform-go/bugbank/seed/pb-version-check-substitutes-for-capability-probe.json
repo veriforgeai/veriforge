@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-version-check-substitutes-for-capability-probe",
+  "bank": "production",
+  "language": "Go",
+  "class": "version-check-substitutes-for-capability-probe",
+  "category": "api-contract",
+  "trigger": "Feature availability inferred from version number instead of probing the actual endpoint",
+  "guard_missing": "No runtime probe to confirm the feature exists before using it",
+  "root_cause": "Version-only check misses config-gated availability, so unsupported targets fail mid-transfer.",
+  "example": "Version >= 7.184.0 assumes API exists, but server returns 404 for non-SaaS",
+  "fix_example": "Probe the endpoint at runtime and fall back to the alternative method when unavailable.",
+  "trap": "When the version guarantee is documented and enforced by the vendor",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "jfrog/jfrog-cli-core",
+    "pr_number": 1646,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by hramisetty (Apache-2.0); verbatim comment not stored. Source: https://github.com/jfrog/jfrog-cli-core/pull/1646#discussion_r4911050854 at artifactory/commands/transferconfig/importer_native.go:181.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

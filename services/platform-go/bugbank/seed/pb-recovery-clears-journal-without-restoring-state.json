@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-recovery-clears-journal-without-restoring-state",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "recovery-clears-journal-without-restoring-state",
+  "category": "data-integrity",
+  "trigger": "Crash recovery erases the journal entry without completing the interrupted mutation",
+  "guard_missing": "Restore the interrupted mutation or return error before clearing journal evidence",
+  "root_cause": "Recovery clears the journal without completing or verifying the mutation, leaving inconsistent state",
+  "example": "Recovery marks interrupted credential change recovered, deletes journal, secret stays gone",
+  "fix_example": "Complete or verifiably compensate the mutation before clearing its journal; otherwise return an error",
+  "trap": "Recovery verifiably completes the mutation before clearing the journal entry",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "lekot/VScodePluginFor1CDev",
+    "pr_number": 345,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by lekot (MIT); verbatim comment not stored. Source: https://github.com/lekot/VScodePluginFor1CDev/pull/345#discussion_r4303270568 at src/infobases/infobaseCatalogMutationService.ts:653.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

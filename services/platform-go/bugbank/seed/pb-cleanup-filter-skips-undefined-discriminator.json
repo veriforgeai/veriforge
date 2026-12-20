@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cleanup-filter-skips-undefined-discriminator",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "cleanup-filter-skips-undefined-discriminator",
+  "category": "resource-lifecycle",
+  "trigger": "Cancellation filters pending entries by field some connects leave unset",
+  "guard_missing": "Transport not recorded for every connect; unset fields not matched",
+  "root_cause": "Shutdown filter compares transport field; direct connects leave it unset and escape",
+  "example": "Shutdown loop skips pending connects with undefined transport; late handshake succeeds after disconnect",
+  "fix_example": "Record transport for every pending connect, or treat unset transport as matching",
+  "trap": "Every pending entry records its transport, so filter matches all",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "OneKeyHQ/hardware-js-sdk",
+    "pr_number": 1024,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sidmorizon (unknown); verbatim comment not stored. Source: https://github.com/OneKeyHQ/hardware-js-sdk/pull/1024#discussion_r4918115177 at packages/hwk-trezor-adapter/src/adapter/TrezorAdapter.ts:789.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

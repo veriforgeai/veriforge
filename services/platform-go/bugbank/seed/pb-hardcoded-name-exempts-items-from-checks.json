@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-hardcoded-name-exempts-items-from-checks",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "hardcoded-name-exempts-items-from-checks",
+  "category": "api-contract",
+  "trigger": "Validation checks skip items whose name matches a hardcoded special-case string",
+  "guard_missing": "No configuration scoping limits the name-based exemption to its intended context",
+  "root_cause": "A hardcoded name exempts matching items from validation checks regardless of which configuration enabled them",
+  "example": "A lint rule skips files named 'generated' regardless of which project config enabled the rule",
+  "fix_example": "Scope the name-based exemption to its intended configuration instead of applying it globally",
+  "trap": "When the exemption is intentionally global and documented for all configurations",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "onset/lameta",
+    "pr_number": 166,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by hatton (MIT); verbatim comment not stored. Source: https://github.com/onset/lameta/pull/166#discussion_r4433463178 at src/problems/exportedFileChecks.ts:44.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

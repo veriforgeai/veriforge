@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-validation-counts-files-missing-from-disk",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "validation-counts-files-missing-from-disk",
+  "category": "data-integrity",
+  "trigger": "Check counts cached file records for files gone from disk",
+  "guard_missing": "Count only files satisfying exporter's existence and extension conditions",
+  "root_cause": "Check counts in-memory records without verifying disk existence; exporter skips missing files",
+  "example": "Recording deleted externally; check still counts its record, empty export passes validation",
+  "fix_example": "Count only files satisfying exporter's existence and extension conditions; share one filter",
+  "trap": "When in-memory records mirror disk state or exporter includes missing files",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "onset/lameta",
+    "pr_number": 165,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by hatton (MIT); verbatim comment not stored. Source: https://github.com/onset/lameta/pull/165#discussion_r4432509266 at src/problems/lametaChecks.ts:102.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

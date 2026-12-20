@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-raw-identifier-interpolated-without-quoting",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "raw-identifier-interpolated-without-quoting",
+  "category": "security",
+  "trigger": "User-supplied name interpolated directly into SQL and file paths without sanitization",
+  "guard_missing": "No quoting, validation, or sanitization of identifier before use in queries",
+  "root_cause": "Table names are interpolated raw into SQL statements, source identifiers, and file paths without quoting or validation",
+  "example": "Table name with spaces or reserved words breaks DESCRIBE and generated file names",
+  "fix_example": "Quote SQL identifiers and validate or sanitize names before use as source identifiers and file stems",
+  "trap": "When identifiers are from a trusted, pre-validated source with known-safe characters",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "motherduckdb/labs",
+    "pr_number": 65,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by matsonj (MIT); verbatim comment not stored. Source: https://github.com/motherduckdb/labs/pull/65#discussion_r3437996764 at projects/agentic-malloy/src/layer-build.ts:486.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cached-draft-reused-without-dirty-check",
+  "bank": "production",
+  "language": "Rust",
+  "class": "cached-draft-reused-without-dirty-check",
+  "category": "ui-state",
+  "trigger": "Opening with no target reuses cached draft over current selection",
+  "guard_missing": "No dirty check gates cached draft reuse over active selection",
+  "root_cause": "Opening without target reuses cached draft without dirty check, ignoring active selection",
+  "example": "Editor reopens showing stale cached draft while document targets a different item",
+  "fix_example": "Reuse cached draft only when dirty; else use current active selection",
+  "trap": "Draft is dirty or open path always passes a target",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "limo-cad/Limo-CAD",
+    "pr_number": 525,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jackControls (LGPL-2.1); verbatim comment not stored. Source: https://github.com/limo-cad/Limo-CAD/pull/525#discussion_r4377466962 at desktop/src/session_bridge/native_interface/controller/named_views.rs:449.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

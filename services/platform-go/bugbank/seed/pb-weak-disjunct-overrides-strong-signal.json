@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-weak-disjunct-overrides-strong-signal",
+  "bank": "production",
+  "language": "Go",
+  "class": "weak-disjunct-overrides-strong-signal",
+  "category": "api-contract",
+  "trigger": "Broad OR disjunct shadows specific disjuncts' cases",
+  "guard_missing": "No specificity ordering preventing broad disjuncts shadowing stronger evidence",
+  "root_cause": "Agent-name disjunct above host markers shadows stronger evidence, mislabeling client",
+  "example": "Checking agent name before host markers mislabels VS Code terminals as Cursor",
+  "fix_example": "Remove agent-name disjunct so host markers alone determine client label",
+  "trap": "Marker only in that editor's terminals, so agent name implies window",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "jfrog/jfrog-cli-core",
+    "pr_number": 1613,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sankerr (Apache-2.0); verbatim comment not stored. Source: https://github.com/jfrog/jfrog-cli-core/pull/1613#discussion_r3862380190 at common/commands/execution_context.go:309.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

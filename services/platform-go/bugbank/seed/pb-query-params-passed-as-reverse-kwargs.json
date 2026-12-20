@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-query-params-passed-as-reverse-kwargs",
+  "bank": "production",
+  "language": "Python",
+  "class": "query-params-passed-as-reverse-kwargs",
+  "category": "api-contract",
+  "trigger": "Query params passed as kwargs to URL reverse, which accepts only path parameters",
+  "guard_missing": "No query string appended after the reversed URL is produced",
+  "root_cause": "Query params go as kwargs to URL reverse, which resolves only path patterns, causing a NoReverseMatch crash.",
+  "example": "Login redirect passing referer as a reverse kwarg crashes with a no-match error for logged-out users",
+  "fix_example": "Reverse the base URL first, then append the query string instead of passing it as kwargs.",
+  "trap": "Not a bug when the query string is appended onto the reversed URL afterwards",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "apluslms/mooc-grader",
+    "pr_number": 139,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by markkuriekkinen (unknown); verbatim comment not stored. Source: https://github.com/apluslms/mooc-grader/pull/139#discussion_r1034974509 at util/auth.py:13.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-broadened-condition-retains-single-case-content",
+  "bank": "production",
+  "language": "Go",
+  "class": "broadened-condition-retains-single-case-content",
+  "category": "ui-state",
+  "trigger": "Condition widened to cover more cases but dependent content still reflects only the original case",
+  "guard_missing": "Conditional construction of dependent content matching each triggering case",
+  "root_cause": "Visibility condition widened to more cases, but the description text still always renders the original case's message",
+  "example": "Section shown for guest issues still displays admin-specific description text",
+  "fix_example": "Build the description conditionally from whichever issues triggered the section, admin, guest, or both",
+  "trap": "When the content is generic enough to apply to all triggering cases",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "bernardolankheet/zabbix-easy",
+    "pr_number": 82,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (GPL-3.0); verbatim comment not stored. Source: https://github.com/bernardolankheet/zabbix-easy/pull/82#discussion_r3015751181 at app/cmd/app/main.go:4046.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-str-bytes-comparison-always-reports-mismatch",
+  "bank": "production",
+  "language": "Python",
+  "class": "str-bytes-comparison-always-reports-mismatch",
+  "category": "api-contract",
+  "trigger": "Guard compares a value that may be str against bytes output, so valid input always fails",
+  "guard_missing": "Normalize both operands to the same type before comparing",
+  "root_cause": "Check compares a possibly-str value against bytes output; Python 3 str never equals bytes, so valid input raises.",
+  "example": "A validation compares a user-supplied string with encoded bytes; str never equals bytes, so valid input is rejected",
+  "fix_example": "Encode str operands to bytes on both sides before comparing key material.",
+  "trap": "Both operands already share one type, so the comparison is meaningful",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "IdentityPython/JWTConnect-Python-CryptoJWT",
+    "pr_number": 197,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by peppelinux (Apache-2.0); verbatim comment not stored. Source: https://github.com/IdentityPython/JWTConnect-Python-CryptoJWT/pull/197#discussion_r2972328830 at src/cryptojwt/jwk/hmac.py:66.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}
