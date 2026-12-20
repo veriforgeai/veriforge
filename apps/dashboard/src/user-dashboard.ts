@@ -17,7 +17,8 @@ import {
 } from './auth-client'
 import { createBrandMark } from './brand-mark'
 import { isValidGitHubOwner, isValidRepoFullName, isValidRepoSegment } from './github-names'
-import { onboardingPath, rememberOwner } from './organization-picker'
+import { githubAppInstallChecklist, onboardingPath, rememberOwner } from './organization-picker'
+import { GITHUB_APP_ACCOUNT_PICKER } from './site-config'
 
 export { isValidGitHubOwner, isValidRepoFullName }
 
@@ -593,6 +594,17 @@ export type MountUserDashboardOptions = Readonly<{
   fetchImpl?: typeof fetch
 }>
 
+function githubAppInstallLink(repoFullName: string, installUrl = '') {
+  const guide = el('div', undefined, 'vf-ud-install-guide')
+  const link = el('a', 'Install GitHub App', 'vf-ds-btn vf-ds-btn-outline vf-ud-btn vf-ud-btn-github') as HTMLAnchorElement
+  link.href = sanitizeGitHubAppInstallUrl(installUrl) ?? GITHUB_APP_ACCOUNT_PICKER
+  link.target = '_blank'
+  link.rel = 'noopener noreferrer'
+  link.dataset.installGithubApp = repoFullName
+  guide.append(link, githubAppInstallChecklist())
+  return guide
+}
+
 function repositoryBrowser(
   data: UserDashboardPayload,
   options: MountUserDashboardOptions,
@@ -643,10 +655,11 @@ function repositoryBrowser(
           el('p', 'Available on GitHub. Not connected to MergeVet yet.'), connectDiscovery(repo, data.user.id, options, signal, reload))
         return
       }
+      const appMissing = repo.auto_review && repo.github_app_installed === false
       const info = el('dl', undefined, 'vf-repo-info')
       const details = [
         ['Default branch', repo.default_branch],
-        ['Auto-review', repo.auto_review ? 'Enabled' : 'Disabled'],
+        ['Auto-review', appMissing ? 'Not active — GitHub App not installed' : repo.auto_review ? 'Enabled' : 'Disabled'],
       ] as const
       for (const [label, value] of details) info.append(el('dt', label), el('dd', value))
       detail.replaceChildren(
@@ -654,6 +667,7 @@ function repositoryBrowser(
         link('Create review rule', `/scopes?repo=${encodeURIComponent(repo.full_name)}`),
         link('Manage repositories', '/dashboard?section=overview'),
       )
+      if (appMissing) detail.append(githubAppInstallLink(repo.full_name))
     }, { signal })
     const row = el('div', undefined, 'vf-repo-line')
     if (secure) {
@@ -1477,9 +1491,14 @@ export function mountUserDashboardPage(
       return item
     }
     item.dataset.repoId = repo.id
+    const appMissing = repo.auto_review && repo.github_app_installed === false
     meta.append(
       el('span', repo.default_branch, 'vf-ud-branch'),
-      el('span', repo.auto_review ? 'Auto-review' : 'Manual review', repo.auto_review ? 'vf-ud-auto' : ''),
+      el(
+        'span',
+        appMissing ? 'GitHub App not installed' : repo.auto_review ? 'Auto-review' : 'Manual review',
+        appMissing ? 'vf-ud-app-missing' : repo.auto_review ? 'vf-ud-auto' : '',
+      ),
     )
     main.append(meta)
 
@@ -1529,6 +1548,7 @@ export function mountUserDashboardPage(
       { signal: rSignal },
     )
     actions.append(delBtn)
+    if (appMissing) actions.prepend(githubAppInstallLink(repo.full_name, pickerAppInstallUrl))
 
     item.append(main, actions)
     return item
@@ -1716,7 +1736,7 @@ export function mountUserDashboardPage(
       appLink.setAttribute('rel', 'noopener noreferrer')
       appLink.dataset.githubAppLink = 'true'
       appLink.dataset.focusKey = 'github-picker-app-link'
-      head.append(appLink)
+      head.append(appLink, githubAppInstallChecklist())
     }
 
     const ownerForm = el('form', undefined, 'vf-ud-picker-owner-form') as HTMLFormElement

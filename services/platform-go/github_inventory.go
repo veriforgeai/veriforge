@@ -19,6 +19,7 @@ type githubInventory struct {
 	Repositories []githubInventoryRepo `json:"repositories"`
 	Owners       []string              `json:"owners"`
 	Complete     bool                  `json:"complete"`
+	ScopeLimited bool                  `json:"scope_limited,omitempty"`
 }
 
 type githubOwner struct {
@@ -118,6 +119,7 @@ func (svc *userAccountService) fetchInventory(ctx context.Context, token string)
 			scopes := "," + strings.ReplaceAll(headers.Get("X-OAuth-Scopes"), " ", "") + ","
 			if !strings.Contains(scopes, ",repo,") {
 				complete = false
+				result.ScopeLimited = true
 			}
 		}
 		for _, entry := range entries {
@@ -166,5 +168,6 @@ func (svc *userAccountService) handleGitHubInventory(w http.ResponseWriter, r *h
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"user_id": user.ID, "repositories": repos, "complete": inventory != nil && inventory.Complete,
+		"scope_limited": inventory != nil && inventory.ScopeLimited,
 	})
 }

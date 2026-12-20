@@ -53,6 +53,7 @@ const (
 	githubAppJWTLifetime             = 9 * time.Minute
 	githubAppTokenRefreshMargin      = 5 * time.Minute
 	githubAppMaxTokenCacheEntries    = 1000
+	githubAppInstallStatusTTL        = 2 * time.Minute
 	githubAppCommentPageSize         = 100
 	githubAppMaxCommentFindings      = 20
 	githubAppMaxCommentTitleRunes    = 240
@@ -83,6 +84,12 @@ type githubAppCachedToken struct {
 	expiresAt time.Time
 }
 
+type githubAppCachedInstallStatus struct {
+	installed bool
+	known     bool
+	checkedAt time.Time
+}
+
 type githubAppService struct {
 	openReviews     *openReviewService
 	outcomes        *outcomeBankService
@@ -105,6 +112,9 @@ type githubAppService struct {
 
 	tokenMu sync.Mutex
 	tokens  map[int64]githubAppCachedToken
+
+	installMu    sync.Mutex
+	installCache map[string]githubAppCachedInstallStatus
 
 	queueMu  sync.Mutex
 	running  int
@@ -312,6 +322,7 @@ func newGitHubAppService(openReviews *openReviewService, cfg githubAppConfig) *g
 		retryBaseDelay:  githubAppRetryBaseDelay,
 		now:             time.Now,
 		tokens:          make(map[int64]githubAppCachedToken),
+		installCache:    make(map[string]githubAppCachedInstallStatus),
 		inFlight:        make(map[string]struct{}),
 	}
 	if openReviews != nil {
@@ -626,6 +637,102 @@ func (s *githubAppService) installationToken(ctx context.Context, installationID
 	s.tokenMu.Unlock()
 
 	return parsed.Token, nil
+}
+
+// ownerInstallationStatus reports with app-level authentication whether the
+// GitHub App is installed on a user or organization account. known is false
+// when app auth is unavailable or GitHub cannot answer, so callers never
+// present an unverified result as installed or missing.
+func (s *githubAppService) ownerInstallationStatus(ctx context.Context, owner string) (installed, known bool) {
+	owner = strings.TrimSpace(owner)
+	if owner == "" || !githubNamePattern.MatchString(owner) {
+		return false, false
+	}
+	return s.installationStatus(ctx, strings.ToLower(owner), []string{
+		fmt.Sprintf("/users/%s/installation", url.PathEscape(owner)),
+		fmt.Sprintf("/orgs/%s/installation", url.PathEscape(owner)),
+	})
+}
+
+// repositoryInstallationStatus reports with app-level authentication whether
+// the GitHub App is installed on the repository itself, so selected-repository
+// installations do not mark excluded repositories as covered.
+func (s *githubAppService) repositoryInstallationStatus(ctx context.Context, fullName string) (installed, known bool) {
+	owner, repo, ok := strings.Cut(strings.TrimSpace(fullName), "/")
+	if !ok || !githubNamePattern.MatchString(owner) || !githubNamePattern.MatchString(repo) {
+		return false, false
+	}
+	return s.installationStatus(ctx, strings.ToLower(owner+"/"+repo), []string{
+		fmt.Sprintf("/repos/%s/%s/installation", url.PathEscape(owner), url.PathEscape(repo)),
+	})
+}
+
+func (s *githubAppService) installationStatus(ctx context.Context, key string, paths []string) (installed, known bool) {
+	if s.appID == "" || s.privateKey == nil || s.apiBase == "" || s.client == nil {
+		return false, false
+	}
+	now := s.currentTime()
+	s.installMu.Lock()
+	if cached, ok := s.installCache[key]; ok && now.Sub(cached.checkedAt) < githubAppInstallStatusTTL {
+		s.installMu.Unlock()
+		return cached.installed, cached.known
+	}
+	s.installMu.Unlock()
+
+	jwtToken, err := s.mintJWT(now)
+	if err != nil {
+		return false, false
+	}
+	base := strings.TrimRight(s.apiBase, "/")
+	status := 0
+	var body []byte
+	for _, path := range paths {
+		endpoint := base + path
+		status, body, _, err = s.doGitHubRequestWithRetry(ctx, func() (*http.Request, error) {
+			return newGitHubAPIRequest(ctx, http.MethodGet, endpoint, "application/vnd.github+json", jwtToken, nil)
+		}, githubAppMaxAPIResponseBytes, func(status int) bool {
+			return status == http.StatusOK || status == http.StatusNotFound
+		}, "installation status")
+		if err != nil {
+			return false, false
+		}
+		if status != http.StatusNotFound {
+			break
+		}
+	}
+	switch status {
+	case http.StatusOK:
+		installed, known = githubInstallationActive(body), true
+	case http.StatusNotFound:
+		installed, known = false, true
+	default:
+		return false, false
+	}
+
+	s.installMu.Lock()
+	if len(s.installCache) >= githubAppMaxTokenCacheEntries {
+		for id, entry := range s.installCache {
+			if now.Sub(entry.checkedAt) >= githubAppInstallStatusTTL {
+				delete(s.installCache, id)
+			}
+		}
+		if len(s.installCache) >= githubAppMaxTokenCacheEntries {
+			s.installCache = make(map[string]githubAppCachedInstallStatus)
+		}
+	}
+	s.installCache[key] = githubAppCachedInstallStatus{installed: installed, known: known, checkedAt: now}
+	s.installMu.Unlock()
+	return installed, known
+}
+
+func githubInstallationActive(body []byte) bool {
+	var payload struct {
+		SuspendedAt *string `json:"suspended_at"`
+	}
+	if err := json.Unmarshal(body, &payload); err != nil {
+		return false
+	}
+	return payload.SuspendedAt == nil || strings.TrimSpace(*payload.SuspendedAt) == ""
 }
 
 func (s *githubAppService) webhookHandler() http.HandlerFunc {

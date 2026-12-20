@@ -1336,6 +1336,7 @@ func newHandlerWithOrchestratorUsersOutcomesAndRetriever(o *Orchestrator, author
 	advisoryDedupe := newAdvisoryDedupeService(auditSvc)
 	githubApp := newGitHubAppServiceFromEnv(openReviews)
 	githubApp.setOutcomeBank(outcomeBank)
+	userAccounts.setGitHubApp(githubApp)
 	// Missed-finding reads use the review_read authorization and mutations
 	// use the owner/operator missed_adjudicate authorization, gated like the
 	// other privileged review endpoints. There is no public mutation path.

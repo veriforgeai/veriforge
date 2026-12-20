@@ -1,7 +1,7 @@
 import { addUserRepository, fetchMyDashboard, type AuthUser, type UserDashboardPayload } from './auth-client'
 import { createBrandLogo } from './brand-mark'
 import { isValidGitHubOwner } from './github-names'
-import { element as el, mountOwnerPicker, onboardingPath, rememberOwner, repositoryAccessLink } from './organization-picker'
+import { element as el, githubAppInstallChecklist, mountOwnerPicker, onboardingPath, rememberOwner, repositoryAccessLink } from './organization-picker'
 import { fetchGitHubInventory, fetchGitHubRepos } from './user-dashboard'
 
 export function mountRepositoryOnboarding(root: HTMLElement, user: AuthUser, navigate: (path: string) => void) {
@@ -39,7 +39,13 @@ export function mountRepositoryOnboarding(root: HTMLElement, user: AuthUser, nav
     const status = el('p', 'Loading repositories…', 'vf-owners-status')
     status.setAttribute('role', 'status')
     body.classList.add('vf-owners')
-    body.append(intro, search, list, status, back, repositoryAccessLink())
+    const installGuide = el('div', '', 'vf-owners-install-guide')
+    installGuide.append(
+      el('p', 'Need private repository access? Install the GitHub App on that repository only.'),
+      githubAppInstallChecklist(),
+      repositoryAccessLink(),
+    )
+    body.append(intro, search, list, status, back, installGuide)
     let busy = false
     const display = (dashboard: UserDashboardPayload, found: Awaited<ReturnType<typeof fetchGitHubRepos>> | null,
       inventory: Awaited<ReturnType<typeof fetchGitHubInventory>> | null) => {

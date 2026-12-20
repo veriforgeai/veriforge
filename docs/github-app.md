@@ -222,7 +222,12 @@ When traffic spikes or an installation hits its hourly cap, Veriforge returns `5
 ## User onboarding and least-privilege access
 
 1. Sign in with GitHub. The login grant is identity only
-   (`read:user user:email`); Organization discovery comes from GitHub App installations and listed repository owners.
+   (`read:user user:email`); it identifies the user and does not grant
+   organization or private repository access. Organization discovery
+   comes from GitHub App installations, listed repository owners, and
+   public organization memberships (`GET /users/{login}/orgs`), which
+   need no extra OAuth scope. Private organization memberships require
+   the organization to approve an installation of the GitHub App.
 2. Choose an organization or personal account, then choose a repository
    in the dashboard picker. Public repositories are listed without any
    repository grant.
@@ -232,6 +237,30 @@ When traffic spikes or an installation hits its hourly cap, Veriforge returns `5
 4. Open a pull request in a selected repository; the review comment is
    posted by the GitHub App installation token, scoped to that
    installation only.
+
+### GitHub App install page repository-access default (known limitation)
+
+GitHub controls the repository-access choice on the install page. Opening
+the plain install URL (`https://github.com/apps/veriforge-code-review/installations/new`)
+selects **All repositories** by default; Veriforge does not change or
+override that default.
+
+GitHub's install flow also accepts preselect query parameters on the
+`/installations/new/permissions` URL: `suggested_target_id` (the numeric
+account ID) and one or more `repository_ids[]` entries (numeric repository
+IDs, up to 100). Veriforge does not pass these parameters: the dashboard
+flow currently has no numeric GitHub account or repository IDs to build
+them from, and preselecting an owner's whole repository list would amount
+to **All repositories** anyway. The behavior is therefore unchanged from
+GitHub's default.
+
+Because the default cannot be fixed from this repository, the product
+shows an explicit checklist before every GitHub App redirect (onboarding
+repository picker, organization picker notice, and dashboard repository
+picker): choose **Only select repositories** — not **All repositories** —
+and tick the exact repositories to review. Do not describe the GitHub
+default as fixed unless the install flow starts passing GitHub's
+preselect parameters.
 
 GitHub App permissions: `contents: read`, `metadata: read`,
 `pull_requests: write` (review comments), `issues: write` (the

@@ -432,6 +432,13 @@
   flex-wrap: wrap;
 }
 
+.vf-user-dash .vf-ud-install-guide {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
 .vf-user-dash .vf-ud-search {
   flex: 1 1 200px;
   max-width: 340px;
@@ -463,6 +470,11 @@
 
 .vf-user-dash [data-repo-id] .vf-ud-item-meta > :last-child {
   min-width: 110px;
+}
+
+.vf-user-dash .vf-ud-app-missing {
+  color: var(--status-warn);
+  font-weight: 600;
 }
 
 .vf-user-dash .vf-ud-auto::before {

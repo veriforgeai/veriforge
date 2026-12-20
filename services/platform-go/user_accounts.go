@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"crypto/pbkdf2"
 	"crypto/rand"
 	"crypto/sha256"
@@ -142,11 +143,12 @@ type UserReviewRecord struct {
 }
 
 type UserRepositoryRecord struct {
-	ID            string    `json:"id"`
-	FullName      string    `json:"full_name"`
-	DefaultBranch string    `json:"default_branch"`
-	AutoReview    bool      `json:"auto_review"`
-	AddedAt       time.Time `json:"added_at"`
+	ID                 string    `json:"id"`
+	FullName           string    `json:"full_name"`
+	DefaultBranch      string    `json:"default_branch"`
+	AutoReview         bool      `json:"auto_review"`
+	AddedAt            time.Time `json:"added_at"`
+	GitHubAppInstalled *bool     `json:"github_app_installed,omitempty"`
 }
 
 type UserPreferences struct {
@@ -1296,6 +1298,7 @@ type userAccountService struct {
 	dodo                  *dodoPaymentsService
 	now                   func() time.Time
 	initErr               error
+	githubApp             *githubAppService
 	slackHTTPClient       *http.Client
 	slackAllowedHosts     []string
 	githubReposAPIBaseURL string
@@ -1678,7 +1681,41 @@ func (svc *userAccountService) handleGetDashboard(w http.ResponseWriter, r *http
 		writeUserError(w, http.StatusInternalServerError, "failed to load dashboard")
 		return
 	}
+	svc.annotateGitHubAppInstallation(r.Context(), dashboard.Repositories)
 	writeJSON(w, http.StatusOK, dashboard)
+}
+
+func (svc *userAccountService) setGitHubApp(app *githubAppService) {
+	svc.githubApp = app
+}
+
+// annotateGitHubAppInstallation marks connected auto-review repositories with
+// the live installation state of the GitHub App for the repository itself.
+// When GitHub cannot be reached the field stays unset instead of guessing.
+func (svc *userAccountService) annotateGitHubAppInstallation(ctx context.Context, repos []UserRepositoryRecord) {
+	if svc.githubApp == nil || len(repos) == 0 {
+		return
+	}
+	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+	checked := 0
+	for i := range repos {
+		if !repos[i].AutoReview {
+			continue
+		}
+		if _, _, ok := strings.Cut(strings.TrimSpace(repos[i].FullName), "/"); !ok {
+			continue
+		}
+		if checked >= 8 {
+			continue
+		}
+		checked++
+		installed, known := svc.githubApp.repositoryInstallationStatus(ctx, repos[i].FullName)
+		if known {
+			value := installed
+			repos[i].GitHubAppInstalled = &value
+		}
+	}
 }
 
 type upsertReviewRequest struct {
