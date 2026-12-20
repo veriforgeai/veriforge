@@ -40,6 +40,30 @@
 [veriforge.sieralabs.com/review](https://veriforge.sieralabs.com/review) and
 get an evidence-backed review — no signup, no API key.
 
+**Access, plainly:**
+
+- **Anonymous open review** (`/review`, `/verify`, `/secure`, `/workspace`,
+  `POST /v1/open/reviews`, CLI, SDK, MCP): no account or API key. Bounded by
+  30 submissions/hour per IP, a shared anonymous budget of 60/hour and
+  300/day across all IPs, anonymous in-flight caps, and at most 50 files /
+  2,000,000 characters per review. Exhaustion returns `429` with
+  `Retry-After`; it never silently queues forever.
+- **Free account** (GitHub or email, no credit card): saved history,
+  dashboard/triage/settings, Personal API Keys, and a monthly quota of
+  50 reviews. Authenticated API-key traffic bypasses the anonymous budget
+  and counts against the monthly quota instead. Pro raises the quota to
+  200/month and Team to 500/seat/month pooled (1,000 minimum); paid
+  checkout is waitlist-only today, so no card is collected.
+- **Authenticated on every plan:** full-codebase audit
+  (`POST /v1/audits`), sandbox PoC proof (`POST /v1/audits/{job_id}/prove`),
+  advisory dedupe (`POST /v1/audits/dedupe`), and outcome recording
+  (`POST /v1/outcomes`, `POST /v1/outcomes/external`) require an API key,
+  bearer token, or dashboard session and return `401` without one. Audits
+  count against the same monthly review quota. They are never no-account
+  features.
+- **GitHub App:** install on selected repositories for automatic PR
+  comments, capped at 20 reviews/hour per installation.
+
 **CLI, one line** — review your local uncommitted changes before you push:
 
 ```bash

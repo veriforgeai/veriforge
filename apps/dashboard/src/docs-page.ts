@@ -1918,7 +1918,7 @@ export function mountDocsPage(root: HTMLElement, options: MountDocsOptions = {})
     '02',
     'Getting Started',
     'Run your first citation-verified review in 60 seconds',
-    'Follow the 4-step workflow below using the hosted web dashboard (free GitHub/Email account, no credit card), local CLI, Open HTTP API, TypeScript SDK, or stdio MCP server.',
+    'Follow the 4-step workflow below using the hosted web dashboard (open review needs no account; a free GitHub/Email account adds history, API keys, and codebase audit), local CLI, Open HTTP API, TypeScript SDK, or stdio MCP server.',
   )
 
   const stepper = el('ol', undefined, 'vf-docs-stepper')
@@ -1932,7 +1932,7 @@ export function mountDocsPage(root: HTMLElement, options: MountDocsOptions = {})
     el('h3', 'Pick your entry surface'),
     el(
       'p',
-      'Sign in free at /review (public GitHub PR URLs) or /verify (raw unified diffs) for an isolated browser workspace, or run directly from your terminal and CI with the CLI or Personal API Key.',
+      'Open /review (public GitHub PR URLs) or /verify (raw unified diffs) in your browser — no account or API key needed. Anonymous reviews are rate-limited per IP and share a global anonymous budget; sign in free for saved history, a monthly review quota, Personal API Keys, and codebase audit + PoC proof, or run from your terminal and CI with the CLI.',
     ),
   )
   const st1Actions = el('div', undefined, 'vf-docs-inline-actions')
@@ -2049,7 +2049,7 @@ export function mountDocsPage(root: HTMLElement, options: MountDocsOptions = {})
     el('h3', 'Automate pull requests & audit dependencies'),
     el(
       'p',
-      'Install veriforge-code-review on GitHub for automatic idempotent PR comments (20/hr/installation), or launch /secure and /workspace for zero-quota browser OSV audits and sandbox-verified finding triage.',
+      'Install veriforge-code-review on GitHub for automatic idempotent PR comments (20/hr/installation), or launch /secure and /workspace for zero-quota browser OSV checks. Sandbox-verified finding triage (codebase audit + PoC proof) is an authenticated API operation — use a free account or Personal API Key.',
     ),
   )
   st4.append(st4Body)

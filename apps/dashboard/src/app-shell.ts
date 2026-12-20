@@ -539,7 +539,7 @@ export function pageMetaForRoute(route: ShellRoute): PageMeta {
       return {
         eyebrow: 'Veriforge',
         title: 'Open Code Review',
-        subtitle: 'Verified findings, security audits, and isolated sandbox execution with no API key.',
+        subtitle: 'Open code review with no account or API key. Codebase audit and sandbox PoC proof need a free account or API key.',
         documentTitle: 'Veriforge — open code review, no API key',
       }
   }
