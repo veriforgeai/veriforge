@@ -25,13 +25,24 @@ export type AuthPlanOption = Readonly<{
   id: AuthPlan
   label: string
   price: string
+  waitlist?: boolean
 }>
 
 export const AUTH_PLAN_OPTIONS: readonly AuthPlanOption[] = [
   { id: 'free', label: 'Free', price: '$0' },
-  { id: 'pro', label: 'Pro', price: '$15/seat/mo' },
-  { id: 'team', label: 'Team', price: '$30/seat/mo' },
+  { id: 'pro', label: 'Pro', price: '$15/mo', waitlist: true },
+  { id: 'team', label: 'Team', price: '$30/seat/mo', waitlist: true },
 ] as const
+
+export function authPlanWaitlistNotice(plan: AuthPlan): string {
+  if (plan === 'pro') {
+    return 'Pro is on the waitlist — $15/month with 200 reviews/month. Billing is not live yet: no charge today and no checkout starts.'
+  }
+  if (plan === 'team') {
+    return 'Team is on the waitlist — $30/seat/month with a 2-seat minimum (500 reviews per seat, pooled). Billing is not live yet: no charge today and no checkout starts.'
+  }
+  return ''
+}
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -339,7 +350,7 @@ export function mountAuthPage(
   passwordInput.name = 'password'
   passwordInput.type = 'password'
   passwordInput.required = true
-  passwordInput.placeholder = '••••••••'
+  passwordInput.placeholder = 'Enter your password'
   passwordField.append(passwordLabelRow, passwordInput)
 
   // Plan tier pills (signup only)
@@ -349,6 +360,7 @@ export function mountAuthPage(
   const planGroup = el('div', undefined, 'vf-plan-selector')
   planGroup.setAttribute('role', 'radiogroup')
   planGroup.setAttribute('aria-labelledby', 'vf-auth-plan-label')
+  planGroup.setAttribute('aria-describedby', 'vf-auth-plan-waitlist')
 
   const planButtons = new Map<AuthPlan, HTMLButtonElement>()
   for (const option of AUTH_PLAN_OPTIONS) {
@@ -360,6 +372,9 @@ export function mountAuthPage(
       el('span', option.label, 'vf-plan-option-name'),
       el('span', option.price, 'vf-plan-option-price'),
     )
+    if (option.waitlist) {
+      btn.append(el('span', 'Waitlist', 'vf-plan-option-badge'))
+    }
     btn.addEventListener(
       'click',
       () => {
@@ -371,7 +386,12 @@ export function mountAuthPage(
     planButtons.set(option.id, btn)
     planGroup.append(btn)
   }
-  planField.append(planLabel, planGroup)
+  const planWaitlistNote = el('p', '', 'vf-auth-plan-waitlist')
+  planWaitlistNote.id = 'vf-auth-plan-waitlist'
+  planWaitlistNote.setAttribute('role', 'status')
+  planWaitlistNote.setAttribute('aria-live', 'polite')
+  planWaitlistNote.hidden = true
+  planField.append(planLabel, planGroup, planWaitlistNote)
 
   const errorBanner = el('div', undefined, 'vf-auth-error')
   errorBanner.setAttribute('role', 'alert')
@@ -431,13 +451,40 @@ export function mountAuthPage(
     })
   }
 
+  function selectedWaitlistPlan(): boolean {
+    if (activeMode !== 'signup') return false
+    return (
+      AUTH_PLAN_OPTIONS.find((option) => option.id === selectedPlan)?.waitlist === true
+    )
+  }
+
   function syncPlanUi(): void {
     for (const [id, btn] of planButtons) {
       const selected = id === selectedPlan
       btn.classList.toggle('is-selected', selected)
       btn.setAttribute('aria-checked', selected ? 'true' : 'false')
     }
+    const waitlist = selectedWaitlistPlan()
+    planWaitlistNote.textContent = waitlist ? authPlanWaitlistNotice(selectedPlan) : ''
+    planWaitlistNote.hidden = !waitlist
     syncGitHubHref()
+    updateSubmitLabel()
+  }
+
+  function updateSubmitLabel(): void {
+    const isSignup = activeMode === 'signup'
+    if (isSignup && selectedWaitlistPlan()) {
+      submitBtn.textContent = submitting ? 'Creating account…' : 'Join Waitlist & Create Account'
+    } else {
+      submitBtn.textContent = submitting
+        ? isSignup
+          ? 'Creating personal dashboard…'
+          : 'Signing in…'
+        : isSignup
+          ? 'Create Personal Dashboard'
+          : 'Sign In'
+    }
+    submitBtn.disabled = submitting
   }
 
   function syncModeUi(): void {
@@ -460,20 +507,13 @@ export function mountAuthPage(
     passwordHint.hidden = !isSignup
     forgotPasswordLink.hidden = isSignup
     passwordInput.autocomplete = isSignup ? 'new-password' : 'current-password'
+    passwordInput.placeholder = isSignup ? 'Create a password' : 'Enter your password'
     if (isSignup) {
       passwordInput.setAttribute('aria-describedby', 'vf-auth-password-hint')
     } else {
       passwordInput.removeAttribute?.('aria-describedby')
     }
 
-    submitBtn.textContent = submitting
-      ? isSignup
-        ? 'Creating personal dashboard…'
-        : 'Signing in…'
-      : isSignup
-        ? 'Create Personal Dashboard'
-        : 'Sign In'
-    submitBtn.disabled = submitting
     syncPlanUi()
   }
 
@@ -941,7 +981,7 @@ export function mountResetPasswordPage(
   newPwInput.name = 'new_password'
   newPwInput.type = 'password'
   newPwInput.required = true
-  newPwInput.placeholder = '••••••••'
+  newPwInput.placeholder = 'Create a new password'
   newPwInput.autocomplete = 'new-password'
   newPwField.append(newPwLabel, newPwInput)
 
@@ -953,7 +993,7 @@ export function mountResetPasswordPage(
   confirmPwInput.name = 'confirm_password'
   confirmPwInput.type = 'password'
   confirmPwInput.required = true
-  confirmPwInput.placeholder = '••••••••'
+  confirmPwInput.placeholder = 'Re-enter new password'
   confirmPwInput.autocomplete = 'new-password'
   confirmPwField.append(confirmPwLabel, confirmPwInput)
 

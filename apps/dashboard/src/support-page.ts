@@ -112,7 +112,7 @@ export const SUPPORT_TROUBLESHOOTING_CARDS: readonly SupportTroubleshootingCard[
       },
       {
         lead: 'Verify live service health: ',
-        body: 'Check /healthz or /settings to confirm edge, platform orchestrator, and AI review service availability.',
+        body: 'Check /status for the human-readable status page, or /healthz for the raw machine-readable health endpoint.',
       },
     ],
   },
@@ -351,7 +351,7 @@ export function mountSupportPage(
     ['GitHub Issues', GITHUB_ISSUES_URL],
     ['Support & Security Email', SUPPORT_CONTACT_EMAIL],
     ['GitHub App Installation', GITHUB_APP_INSTALL_URL],
-    ['Live Edge Health Check', '/healthz'],
+    ['System Status', '/status'],
   ]
   for (const [k, v] of contactRows) {
     const li = el('li')

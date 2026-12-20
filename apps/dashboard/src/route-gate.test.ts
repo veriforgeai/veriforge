@@ -364,33 +364,29 @@ describe('dashboard auth gate & shell isolation', () => {
     })
   })
 
-  it('NEVER mounts app shell for unauthenticated users across protected routes and renders full-page login preserving next', async () => {
+  it('redirects unauthenticated users to /login?next= across protected routes without rendering shell or protected content', async () => {
     await withFakeDom(async ({ root }) => {
       setCachedAuthUser(null, true)
       const routeLoader = createAsyncRouteLoader()
       const mountShellSpy = vi.fn((_r: HTMLElement, _opts: MountAppShellOptions) => () => {})
       const loadRouteSpy = vi.fn(async () => () => undefined)
-      const mockProvidersFetch: typeof fetch = async () =>
-        new Response(JSON.stringify({ github: true }), {
-          status: 200,
-          headers: { 'Content-Type': 'application/json' },
-        })
 
       const targets = [
         '/dashboard',
         '/triage',
         '/audit',
         '/poc',
-        '/secure/attack-surface',
+        '/secure/attack-surface?tab=supply#deps',
         '/secure/supply-chain',
         '/settings',
         '/settings/billing',
       ]
 
       for (const target of targets) {
-        const pathname = target.split('?')[0]!
+        const pathname = target.split(/[?#]/)[0]!
         const route = resolveAppRoute(pathname)
         const { token } = routeLoader.beginNavigation()
+        const navigated: string[] = []
 
         const decision = mountProtectedShellRoute({
           root: root as unknown as HTMLElement,
@@ -398,44 +394,50 @@ describe('dashboard auth gate & shell isolation', () => {
           currentTarget: target,
           token,
           routeLoader,
-          onNavigate: () => {},
+          onNavigate: (path) => navigated.push(path),
           onSignOut: () => {},
           onAuthenticated: () => {},
           loadShellRouteModule: loadRouteSpy,
-          loadAuthPageModule: async () => ({
-            mountAuthPage: (r, opts) =>
-              mountAuthPage(r, { ...opts, fetchImpl: mockProvidersFetch, probeHealth: false }),
-          }),
           mountShell: mountShellSpy,
         })
 
-        expect(decision).toBe('auth-page')
+        expect(decision).toBe('redirect')
         await flushMicrotasks()
 
+        expect(navigated).toEqual([`/login?next=${encodeURIComponent(target)}`])
         expect(mountShellSpy).not.toHaveBeenCalled()
         expect(loadRouteSpy).not.toHaveBeenCalled()
         expect(root.findAll((el) => el.className.includes('vf-sidebar'))).toHaveLength(0)
         expect(root.findAll((el) => el.className.includes('vf-topbar'))).toHaveLength(0)
         expect(root.findAll((el) => el.className.includes('vf-cmd-palette'))).toHaveLength(0)
-        expect(root.findAll((el) => el.className.includes('vf-auth-root'))).toHaveLength(1)
-
-        const notice = root.findAll((el) => el.className.includes('vf-auth-notice'))[0]!
-        expect(notice.hidden).toBe(false)
-        expect(notice.textContent).toMatch(/^Sign in to open .+\.$/)
-
-        const ghLink = root.findAll((el) => el.dataset.authProvider === 'github')[0]!
-        expect(ghLink.href).toBe(
-          `/v1/auth/github/start?plan=free&next=${encodeURIComponent(target === '/dashboard' ? '/onboarding' : target)}`,
-        )
-
-        if (target !== '/dashboard') {
-          const nextHint = root.findAll((el) => el.className.includes('vf-auth-next-hint'))[0]!
-          expect(nextHint.hidden).toBe(false)
-          expect(nextHint.textContent).toContain(target)
-        }
+        expect(root.findAll((el) => el.className.includes('vf-auth-root'))).toHaveLength(0)
       }
 
       routeLoader.beginNavigation()
+    })
+  })
+
+  it('encodes query and hash into the /login next parameter', async () => {
+    await withFakeDom(async ({ root }) => {
+      setCachedAuthUser(null, true)
+      const routeLoader = createAsyncRouteLoader()
+      const { token } = routeLoader.beginNavigation()
+      const navigated: string[] = []
+      const decision = mountProtectedShellRoute({
+        root: root as unknown as HTMLElement,
+        route: resolveAppRoute('/audit'),
+        currentTarget: '/audit?owner=acme&page=2#findings',
+        token,
+        routeLoader,
+        onNavigate: (path) => navigated.push(path),
+        onSignOut: () => {},
+        onAuthenticated: () => {},
+        loadShellRouteModule: async () => () => undefined,
+      })
+      expect(decision).toBe('redirect')
+      expect(navigated).toEqual([
+        `/login?next=${encodeURIComponent('/audit?owner=acme&page=2#findings')}`,
+      ])
     })
   })
 

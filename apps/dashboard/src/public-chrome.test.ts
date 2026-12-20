@@ -259,20 +259,30 @@ function withStubDom<T>(fn: (store: Map<string, string>, ctx: StubDomContext) =>
 }
 
 describe('public-chrome navigation and SaaS footer data', () => {
-  it('resolves active nav paths including trailing slashes and /docs subpaths', () => {
+  it('resolves active nav paths including trailing slashes, /docs subpaths, and FAQ hash anchors', () => {
     expect(isPublicNavActive('/pricing', '/pricing')).toBe(true)
     expect(isPublicNavActive('/pricing/', '/pricing')).toBe(true)
     expect(isPublicNavActive('/docs', '/docs')).toBe(true)
     expect(isPublicNavActive('/docs/api', '/docs')).toBe(true)
     expect(isPublicNavActive('/review', '/pricing')).toBe(false)
     expect(isPublicNavActive(undefined, '/pricing')).toBe(false)
+    expect(isPublicNavActive('/#faq', '/#faq')).toBe(true)
+    expect(isPublicNavActive('/', '/#faq')).toBe(false)
+    expect(isPublicNavActive('/pricing', '/#faq')).toBe(false)
   })
 
   it('ensures every public nav item points to a valid route or external URL', () => {
     const labels = PUBLIC_NAV_ITEMS.map((item) => item.label)
+    const hrefs = PUBLIC_NAV_ITEMS.map((item) => item.href)
     expect(labels).toContain('Reviews')
     expect(labels).toContain('Docs')
     expect(labels).toContain('Pricing')
+    expect(labels).toContain('Dashboard')
+    expect(labels).toContain('FAQ')
+    expect(labels).toContain('Changelog')
+    expect(hrefs).toContain('/dashboard')
+    expect(hrefs).toContain('/#faq')
+    expect(hrefs).toContain('/changelog')
     expect(labels).not.toContain('GitHub')
 
     for (const item of PUBLIC_NAV_ITEMS) {
@@ -280,7 +290,8 @@ describe('public-chrome navigation and SaaS footer data', () => {
         expect(item.href).toMatch(/^https:\/\//)
         continue
       }
-      const route = routeForPath(item.href)
+      const pathOnly = item.href.split('#', 1)[0] || '/'
+      const route = routeForPath(pathOnly)
       expect(route.page === 'landing' && route.notFound).toBe(false)
     }
   })
@@ -325,10 +336,12 @@ describe('public-chrome navigation and SaaS footer data', () => {
     expect(hrefs).toContain('/docs')
     expect(hrefs).toContain('/docs#limitations')
     expect(hrefs).toContain('/pricing')
+    expect(hrefs).toContain('/changelog')
     expect(hrefs).toContain('/privacy')
     expect(hrefs).toContain('/support')
     expect(hrefs).toContain('/settings')
-    expect(hrefs).toContain('/healthz')
+    expect(hrefs).toContain('/status')
+    expect(hrefs).not.toContain('/healthz')
     expect(hrefs).toContain(GITHUB_REPO_URL)
     expect(hrefs).toContain(GITHUB_APP_INSTALL_URL)
     expect(hrefs).toContain(SIERA_LABS_URL)
@@ -339,10 +352,6 @@ describe('public-chrome navigation and SaaS footer data', () => {
     for (const link of allLinks) {
       if (link.external) {
         expect(link.href).toMatch(/^https:\/\//)
-        continue
-      }
-      if (link.direct) {
-        expect(link.href).toBe('/healthz')
         continue
       }
       const pathOnly = link.href.split('#', 1)[0] ?? '/'
@@ -488,6 +497,10 @@ describe('public-chrome announcement bar and polished sticky navbar', () => {
       const menuBtn = findElements(header, (node) => node.className.includes('vf-landing-menu-btn'))[0]!
       const mobileMenu = findElements(header, (node) => node.id === 'vf-public-mobile-nav')[0]!
       const mobileLinks = findElements(mobileMenu, (node) => node.tagName === 'A')
+      const mobileLinkHrefs = mobileLinks.map((node) => node.href)
+      expect(mobileLinkHrefs).toContain('/dashboard')
+      expect(mobileLinkHrefs).toContain('/#faq')
+      expect(mobileLinkHrefs).toContain('/changelog')
       expect(mobileMenu.hidden).toBe(true)
 
       // Open menu, focus a link inside it, press Escape -> focus restores to menuBtn
@@ -568,7 +581,9 @@ describe('public-chrome announcement bar and polished sticky navbar', () => {
       expect(authedLink.hidden).toBe(true)
       expect(authedCta.textContent).toBe('My Dashboard')
       expect(authedCta.href).toBe('/dashboard')
-      expect(findElements(authedHeader, (node) => node.href === '/dashboard')).toHaveLength(1)
+      const dashboardLinks = findElements(authedHeader, (node) => node.href === '/dashboard')
+      expect(dashboardLinks).toHaveLength(3)
+      expect(dashboardLinks).toContain(authedCta)
       expect(findElements(authedHeader, (node) => node.href === '/login' && !node.hidden)).toHaveLength(0)
       authedCta.click()
 
@@ -610,8 +625,9 @@ describe('public-chrome announcement bar and polished sticky navbar', () => {
 
 describe('footer status pill', () => {
   it('links the live status pill to the health endpoint, not the auth-gated settings page', () => {
-    expect(publicChromeSource).toContain("statusLink.href = '/healthz'")
+    expect(publicChromeSource).toContain("statusLink.href = '/status'")
+    expect(publicChromeSource).not.toContain("statusLink.href = '/healthz'")
     expect(publicChromeSource).not.toContain("statusLink.href = '/settings'")
-    expect(publicChromeSource).toMatch(/bindLink\(statusLink, \{ href: '\/healthz', direct: true \}/)
+    expect(publicChromeSource).toMatch(/bindLink\(statusLink, \{ href: '\/status' \}/)
   })
 })

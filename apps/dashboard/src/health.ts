@@ -5,8 +5,10 @@ export type HealthCheckState =
 
 export const HEALTH_PROBE_TIMEOUT_MS = 8_000
 
+export type FetchLike = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>
+
 export async function probeServiceHealth(
-  fetchImpl: typeof fetch = fetch,
+  fetchImpl: FetchLike = fetch,
   signal?: AbortSignal,
   timeoutMs = HEALTH_PROBE_TIMEOUT_MS,
 ): Promise<HealthCheckState> {

@@ -1,7 +1,7 @@
 import { getCachedAuthUser, subscribeAuthState, type AuthUser } from './auth-client'
 import { fetchBankStats, formatBankCount } from './bank-stats'
 import { createBrandLogo } from './brand-mark'
-import { probeServiceHealth } from './health'
+import { probeServiceHealth, type FetchLike } from './health'
 import {
   GITHUB_APP_INSTALL_URL,
   GITHUB_REPO_URL,
@@ -47,6 +47,9 @@ export const PUBLIC_NAV_ITEMS: readonly PublicNavItem[] = [
   { label: 'Audit', href: '/audit' },
   { label: 'Docs', href: '/docs' },
   { label: 'Pricing', href: '/pricing' },
+  { label: 'Dashboard', href: '/dashboard' },
+  { label: 'FAQ', href: '/#faq' },
+  { label: 'Changelog', href: '/changelog' },
 ] as const
 
 export const PUBLIC_FOOTER_COLUMNS: readonly FooterColumn[] = [
@@ -68,6 +71,7 @@ export const PUBLIC_FOOTER_COLUMNS: readonly FooterColumn[] = [
       { label: 'Documentation', href: '/docs' },
       { label: 'Pricing & Limits', href: '/pricing' },
       { label: 'Evaluation Results', href: '/eval' },
+      { label: 'Changelog', href: '/changelog' },
       { label: 'Install GitHub App', href: GITHUB_APP_INSTALL_URL, external: true },
       { label: 'GitHub Repository', href: GITHUB_REPO_URL, external: true },
       { label: 'CLI Package', href: NPM_PACKAGE_URLS.cli, external: true },
@@ -83,7 +87,7 @@ export const PUBLIC_FOOTER_COLUMNS: readonly FooterColumn[] = [
       { label: 'Support', href: '/support' },
       { label: 'Settings & Capabilities', href: '/settings' },
       { label: 'Honest Limitations', href: '/docs#limitations' },
-      { label: 'System Status', href: '/healthz', direct: true },
+      { label: 'System Status', href: '/status' },
     ],
   },
 ] as const
@@ -183,6 +187,7 @@ function normalizePath(path: string): string {
 
 export function isPublicNavActive(activePath: string | undefined, href: string): boolean {
   if (!activePath) return false
+  if (href.includes('#')) return activePath === href
   const current = normalizePath(activePath)
   const target = normalizePath(href)
   if (target === '/docs') {
@@ -413,7 +418,7 @@ export function createPublicHeader(options: PublicHeaderOptions): HTMLElement {
 export type PublicFooterOptions = Readonly<{
   signal?: AbortSignal
   onNavigate?: (path: string) => void
-  fetchImpl?: typeof fetch
+  fetchImpl?: FetchLike
   probeHealth?: boolean
 }>
 
@@ -437,11 +442,11 @@ export function createPublicFooter(options: PublicFooterOptions = {}): HTMLEleme
   )
 
   const statusLink = el('a', undefined, 'vf-footer-status-pill')
-  // The pill reports live service health, so it must lead to the health
-  // endpoint, not to the auth-gated settings page.
-  statusLink.href = '/healthz'
+  // The pill reports live service health and opens the human-readable
+  // status page; /healthz remains the machine-readable endpoint.
+  statusLink.href = '/status'
   statusLink.setAttribute('aria-label', 'System status')
-  bindLink(statusLink, { href: '/healthz', direct: true }, options.onNavigate, undefined, undefined, options.signal)
+  bindLink(statusLink, { href: '/status' }, options.onNavigate, undefined, undefined, options.signal)
   const statusDot = el('span', undefined, 'vf-footer-status-dot is-checking')
   statusDot.setAttribute('aria-hidden', 'true')
   const statusText = el('span', 'Checking status…')

@@ -118,11 +118,18 @@ export function isValidOutcomeBankAggregate(data: unknown): data is OutcomeBankA
   )
 }
 
-export function fetchBankStats(signal?: AbortSignal): Promise<BankStats | null> {
+export type FetchBankStatsOptions = Readonly<{ refresh?: boolean }>
+
+export function fetchBankStats(
+  signal?: AbortSignal,
+  options: FetchBankStatsOptions = {},
+): Promise<BankStats | null> {
+  if (signal?.aborted) return Promise.resolve(null)
+  if (options.refresh) cached = null
   if (!cached) {
-    cached = (async () => {
+    const request = (async () => {
       try {
-        const res = await fetch(BANK_STATS_URL, { signal })
+        const res = await fetch(BANK_STATS_URL)
         if (!res.ok) return null
         const raw: unknown = await res.json()
         if (!isPlainRecord(raw) || !isValidBankAggregate(raw.bug_bank) || !isValidBankAggregate(raw.security_bank)) {
@@ -139,12 +146,22 @@ export function fetchBankStats(signal?: AbortSignal): Promise<BankStats | null> 
         return null
       }
     })()
+    cached = request
     // Do not cache failures across page views.
-    void cached.then((v) => {
-      if (v === null) cached = null
+    void request.then((v) => {
+      if (v === null && cached === request) cached = null
     })
   }
-  return cached
+  const pending = cached
+  if (!signal) return pending
+  return new Promise((resolve) => {
+    const onAbort = (): void => resolve(null)
+    signal.addEventListener('abort', onAbort, { once: true })
+    void pending.then((v) => {
+      signal.removeEventListener('abort', onAbort)
+      resolve(signal.aborted ? null : v)
+    })
+  })
 }
 
 export async function fetchOutcomeStats(signal?: AbortSignal): Promise<OutcomeBankAggregate | null> {
@@ -270,4 +287,24 @@ export function categoriesWithRemainder(
   const shown = top.reduce((sum, [, n]) => sum + n, 0)
   const rest = agg.total - shown
   return rest > 0 ? [...top, ['other categories', rest] as const] : top
+}
+
+// Outcome category rows reconcile with the aggregate total: top categories,
+// then any remaining categorized counts, then any unaccounted remainder.
+export function outcomeCategoriesWithRemainder(
+  agg: OutcomeBankAggregate,
+  limit = 4,
+): readonly (readonly [string, number])[] {
+  const top = topBreakdownEntries(agg.by_category, limit)
+  const shown = top.reduce((sum, [, n]) => sum + n, 0)
+  const accounted = Object.values(agg.by_category ?? {}).reduce(
+    (sum, n) => sum + (typeof n === 'number' && n > 0 ? n : 0),
+    0,
+  )
+  const rows: (readonly [string, number])[] = [...top]
+  const otherCategories = Math.max(0, Math.min(accounted - shown, agg.total - shown))
+  if (otherCategories > 0) rows.push(['other categories', otherCategories])
+  const uncategorized = agg.total - shown - otherCategories
+  if (uncategorized > 0) rows.push(['uncategorized', uncategorized])
+  return rows
 }

@@ -151,11 +151,11 @@ export const BILLING_PLAN_CATALOG: readonly PlanTierDefinition[] = [
   {
     id: 'team',
     name: 'Team',
-    priceDisplay: '$49',
-    cadenceDisplay: '/team/mo',
-    tagline: 'High-volume team quotas, multi-repo governance, and full CLI/MCP automation.',
+    priceDisplay: '$30',
+    cadenceDisplay: '/seat/mo · 2-seat min · 500/seat pooled',
+    tagline: 'Pooled team quotas, multi-repo governance, and full CLI/MCP automation.',
     features: [
-      'Team-wide quotas with predictable flat monthly pricing',
+      '500 reviews / seat / month pooled (2-seat minimum, 1,000 pooled minimum)',
       'Expanded tracked repositories and scoped personal keys',
       'Priority security scanning and spend cap safeguards',
     ],

@@ -218,6 +218,41 @@
   align-items: stretch;
 }
 
+.vf-status-value {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.vf-status-value[data-status-state='ok'] {
+  color: var(--brand-gold);
+}
+
+.vf-status-value[data-status-state='unavailable'] {
+  color: var(--status-danger);
+}
+
+.vf-status-detail {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--text-tertiary);
+}
+
+.vf-status-recheck {
+  margin-top: 18px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--border-hover);
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 .vf-eval-card {
   display: flex;
   flex-direction: column;

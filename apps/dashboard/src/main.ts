@@ -348,6 +348,34 @@ function mountCurrentRoute(): void {
     return
   }
 
+  if (route.page === 'changelog') {
+    void routeLoader.loadInto(token, {
+      container: root,
+      label: 'Changelog',
+      fullPage: true,
+      load: () =>
+        Promise.all([import('./styles/eval.css'), import('./changelog-page')]).then(
+          ([, mod]) => () => mod.mountChangelogPage(root, { onNavigate: navigateTo }),
+        ),
+      onMounted: scrollToCurrentHash,
+    })
+    return
+  }
+
+  if (route.page === 'status') {
+    void routeLoader.loadInto(token, {
+      container: root,
+      label: 'System Status',
+      fullPage: true,
+      load: () =>
+        Promise.all([import('./styles/eval.css'), import('./status-page')]).then(
+          ([, mod]) => () => mod.mountStatusPage(root, { onNavigate: navigateTo }),
+        ),
+      onMounted: scrollToCurrentHash,
+    })
+    return
+  }
+
   if (route.page === 'docs') {
     void routeLoader.loadInto(token, {
       container: root,
