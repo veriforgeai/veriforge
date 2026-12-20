@@ -103,7 +103,7 @@ caller-submitted `github_app_inferred` sources.
 
 ### `GET /v1/open/outcome-stats` (Public, Aggregate-Only)
 
-Returns live aggregate counts (`total`, `decided_total`, `acceptance_rate`, `by_outcome`, `by_category`, `by_language`, `by_source`, `weighted_patterns`, `weights_enabled`, `retention_policy`, `updated_at`) with `Cache-Control: no-store`. Also surfaced as `outcome_bank` in `GET /v1/open/bank-stats` alongside `bug_bank` and `security_bank`.
+Returns live aggregate counts (`total`, `decided_total`, `acceptance_rate`, `by_outcome`, `by_category`, `by_language`, `by_source`, `weighted_patterns`, `weights_enabled`, `weight_readiness`, `retention_policy`, `updated_at`) with `Cache-Control: no-store`. Also surfaced as `outcome_bank` in `GET /v1/open/bank-stats` alongside `bug_bank` and `security_bank`.
 
 `acceptance_rate` is computed over decided outcomes only: `(accepted + fixed) / (accepted + fixed + rejected + false_positive)`, excluding `ignored`.
 
@@ -118,6 +118,10 @@ Returns live aggregate counts (`total`, `decided_total`, `acceptance_rate`, `by_
 - Applied only to already-floor-filtered production Bug Patterns Bank candidates during hint ranking. Similarity floors are checked before weighting so irrelevant hints cannot bypass the floor.
 - **Held-out & measurement banks are never touched or injected.**
 - **Current production flag state**: `OFF` (`false`) because initial dogfood history has 3 outcomes linked to pattern IDs (below the 5-sample minimum); enabling awaits measured held-out verification once live pattern-linked outcomes accumulate.
+
+### Readiness gate (dry-run, reporting only)
+
+`weight_readiness` in the stats response is a dry-run report; computing it never enables weights, never changes hint ranking, and never touches held-out data. It reports per-pattern decided counts against the minimum-sample threshold (`min_samples`, default 5), how many patterns meet it (`patterns_meeting_threshold`), the dry-run multiplier each pattern *would* receive, and the blockers keeping enablement closed (`weights_flag_off`, `no_pattern_meets_min_samples`, `held_out_measurement_pending`). `enablement_ready` stays `false` until a separate held-out measurement passes and an operator flips the flag; volume alone never enables weighting. The per-pattern list is capped at 100 entries (most decided first); the counts always cover every pattern.
 
 ## Dogfood Seed (`seed_dogfood`)
 

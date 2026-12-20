@@ -29,6 +29,7 @@ func setupOutcomeTestHandler(t *testing.T, includeSeed bool) (http.Handler, *Orc
 	}
 	t.Setenv("VERIFORGE_USERS_DIR", filepath.Join(dir, "users"))
 	t.Setenv("VERIFORGE_OUTCOME_WEIGHTS_ENABLED", "false")
+	t.Setenv("VERIFORGE_OUTCOME_WEIGHT_MIN_SAMPLES", "5")
 	t.Setenv("VERIFORGE_RATE_LIMIT_ALLOWLIST", "")
 	t.Setenv("VERIFORGE_OUTCOME_RATE_LIMIT", "5")
 	t.Setenv("VERIFORGE_GITHUB_APP_WEBHOOK_SECRET", "test-ghapp-secret")
@@ -116,6 +117,9 @@ func TestOutcomeSubmitRequiresAuthAndRejectsCodeFields(t *testing.T) {
 	}
 	if stats.Total != 1 || stats.ByOutcome["fixed"] != 1 || stats.AcceptanceRate != 1.0 || stats.WeightsEnabled {
 		t.Fatalf("unexpected stats: %+v", stats)
+	}
+	if stats.WeightReadiness.WeightsEnabled || !stats.WeightReadiness.DryRun || stats.WeightReadiness.EnablementReady || stats.WeightReadiness.MinSamples != 5 {
+		t.Fatalf("readiness gate must report flag OFF dry-run: %+v", stats.WeightReadiness)
 	}
 
 	// bank-stats includes outcome_bank while preserving bug_bank and security_bank.

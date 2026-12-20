@@ -112,6 +112,7 @@ type AggregateStats struct {
 	BySource         map[string]int  `json:"by_source"`
 	WeightedPatterns int             `json:"weighted_patterns"`
 	WeightsEnabled   bool            `json:"weights_enabled"`
+	WeightReadiness  WeightReadiness `json:"weight_readiness"`
 	RetentionPolicy  RetentionPolicy `json:"retention_policy"`
 	UpdatedAt        string          `json:"updated_at,omitempty"`
 }
@@ -335,6 +336,7 @@ func (s *Store) AggregateStats(weightCfg WeightConfig) AggregateStats {
 		},
 	}
 	if s == nil {
+		agg.WeightReadiness = ComputeWeightReadiness(nil, 0, 0, weightCfg)
 		return agg
 	}
 	s.mu.RLock()
@@ -347,9 +349,18 @@ func (s *Store) AggregateStats(weightCfg WeightConfig) AggregateStats {
 	}
 
 	minMonth := cutoffMonthKey(s.now(), s.aggregateRetentionMonths)
+	// Readiness tallies derive from the same retained window as the
+	// totals below, never from the cached patternTallies (which can
+	// hold rollups that have since aged out of retention).
+	retainedTallies := make(map[string]PatternTally)
 	for month, rollup := range s.monthlyRollups {
 		if month < minMonth || rollup == nil {
 			continue
+		}
+		for pid, tally := range rollup.PatternTallies {
+			merged := retainedTallies[pid]
+			merged.Merge(tally)
+			retainedTallies[pid] = merged
 		}
 		agg.Total += rollup.Total
 		for k, v := range rollup.ByOutcome {
@@ -378,6 +389,11 @@ func (s *Store) AggregateStats(weightCfg WeightConfig) AggregateStats {
 		agg.ByCategory[rec.Category]++
 		agg.ByLanguage[rec.Language]++
 		agg.BySource[string(rec.Source)]++
+		for _, pid := range rec.PatternIDs {
+			tally := retainedTallies[pid]
+			tally.Add(rec.Outcome)
+			retainedTallies[pid] = tally
+		}
 	}
 
 	positive := agg.ByOutcome[string(OutcomeAccepted)] + agg.ByOutcome[string(OutcomeFixed)]
@@ -391,11 +407,14 @@ func (s *Store) AggregateStats(weightCfg WeightConfig) AggregateStats {
 	if minSamples < 1 {
 		minSamples = DefaultWeightMinSamples
 	}
-	for _, tally := range s.patternTallies {
+	for _, tally := range retainedTallies {
 		if tally.DecidedCount() >= minSamples {
 			agg.WeightedPatterns++
 		}
 	}
+	// Dry-run readiness gate: reporting only, never enables weights and
+	// never touches held-out data.
+	agg.WeightReadiness = ComputeWeightReadiness(retainedTallies, agg.Total, agg.DecidedTotal, weightCfg)
 
 	if !s.updatedAt.IsZero() {
 		agg.UpdatedAt = s.updatedAt.UTC().Format(time.RFC3339)
