@@ -398,7 +398,7 @@ func (g *githubOAuthService) fetchUser(ctx context.Context, accessToken string) 
 
 // Memberships are picker suggestions, never authorization to read repositories.
 // Keep login usable if an organization restricts OAuth or GitHub is unavailable.
-func (g *githubOAuthService) fetchOrganizations(ctx context.Context, accessToken string) ([]string, bool) {
+func (g *githubOAuthService) fetchOrganizations(ctx context.Context, accessToken, login string) ([]string, bool) {
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
 	// Active memberships and organizations accessible to the OAuth app can
@@ -414,9 +414,16 @@ func (g *githubOAuthService) fetchOrganizations(ctx context.Context, accessToken
 	}()
 	names, complete := g.listOrganizations(ctx, accessToken, false)
 	active := <-memberships
+	merged := append(names, active.names...)
+	if (!complete || !active.complete) && login != "" && !g.cfg.isGitHubApp() {
+		// An identity-only OAuth App token cannot list private memberships.
+		// Public organization memberships need no extra scope.
+		publicOrgs, _ := g.listPublicOrganizations(ctx, accessToken, login)
+		merged = append(merged, publicOrgs...)
+	}
 	seen := make(map[string]bool)
 	var organizations []string
-	for _, name := range append(names, active.names...) {
+	for _, name := range merged {
 		key := strings.ToLower(name)
 		if !seen[key] {
 			seen[key] = true
@@ -424,6 +431,34 @@ func (g *githubOAuthService) fetchOrganizations(ctx context.Context, accessToken
 		}
 	}
 	return organizations, complete && active.complete
+}
+
+func (g *githubOAuthService) listPublicOrganizations(ctx context.Context, accessToken, login string) ([]string, bool) {
+	cleanLogin, valid := validateGitHubOwnerParam(login)
+	if !valid {
+		return nil, false
+	}
+	var organizations []string
+	for page := 1; page <= 10; page++ {
+		endpoint := fmt.Sprintf("%s/users/%s/orgs?per_page=100&page=%d", g.cfg.apiBaseURL(), url.PathEscape(cleanLogin), page)
+		var entries []githubOwner
+		headers, err := g.discoveryPage(ctx, accessToken, endpoint, &entries)
+		if err != nil || entries == nil {
+			return organizations, false
+		}
+		for _, entry := range entries {
+			if name, ok := validateGitHubOwnerParam(entry.Login); ok {
+				organizations = append(organizations, name)
+			}
+		}
+		if githubPartialResults(headers) {
+			return organizations, false
+		}
+		if len(entries) < 100 {
+			return organizations, true
+		}
+	}
+	return organizations, false
 }
 
 func (g *githubOAuthService) listOrganizations(ctx context.Context, accessToken string, memberships bool) ([]string, bool) {
@@ -672,7 +707,7 @@ func (svc *userAccountService) handleGitHubOAuthCallback(w http.ResponseWriter, 
 
 	repos := make(chan githubInventory, 1)
 	go func() { repos <- svc.fetchInventory(r.Context(), accessToken) }()
-	orgs, complete := svc.githubOAuth.fetchOrganizations(r.Context(), accessToken)
+	orgs, complete := svc.githubOAuth.fetchOrganizations(r.Context(), accessToken, ghUser.Login)
 	svc.store.setSessionOrganizations(rawToken, orgs, complete, <-repos)
 	setSessionCookie(w, r, rawToken)
 	http.Redirect(w, r, sanitizeOAuthNext(stateEntry.Next), http.StatusFound)

@@ -87,3 +87,121 @@ func TestGitHubAppUserInstallations(t *testing.T) {
 		t.Fatal("expected only active, user-accessible installation owners")
 	}
 }
+
+func TestGitHubAppOwnerInstallationStatusSupportsOrganizations(t *testing.T) {
+	key := generateTestRSAKey(t)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if len(r.Header.Get("Authorization")) <= len("Bearer ") {
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+		switch r.URL.Path {
+		case "/users/ada/installation":
+			w.WriteHeader(http.StatusNotFound)
+		case "/orgs/acme/installation":
+			_, _ = w.Write([]byte(`{"id":7}`))
+		case "/users/ghost/installation", "/orgs/ghost/installation":
+			w.WriteHeader(http.StatusNotFound)
+		default:
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	defer server.Close()
+	svc := newGitHubAppService(nil, githubAppConfig{AppID: "123456", PrivateKey: key, APIBase: server.URL})
+	if installed, known := svc.ownerInstallationStatus(t.Context(), "acme"); !installed || !known {
+		t.Fatalf("expected org installation to be found, got installed=%v known=%v", installed, known)
+	}
+	if installed, known := svc.ownerInstallationStatus(t.Context(), "ghost"); installed || !known {
+		t.Fatalf("expected missing installation to be known false, got installed=%v known=%v", installed, known)
+	}
+}
+
+func TestGitHubAppInstallationStatusChecksRepositoryAccessAndSuspension(t *testing.T) {
+	key := generateTestRSAKey(t)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if len(r.Header.Get("Authorization")) <= len("Bearer ") {
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+		switch r.URL.Path {
+		case "/users/acme/installation":
+			_, _ = w.Write([]byte(`{"id":7}`))
+		case "/repos/acme/connected/installation":
+			_, _ = w.Write([]byte(`{"id":7}`))
+		case "/repos/acme/excluded/installation":
+			w.WriteHeader(http.StatusNotFound)
+		case "/repos/acme/suspended/installation":
+			_, _ = w.Write([]byte(`{"id":7,"suspended_at":"2026-12-01T00:00:00Z"}`))
+		default:
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	defer server.Close()
+	svc := newGitHubAppService(nil, githubAppConfig{AppID: "123456", PrivateKey: key, APIBase: server.URL})
+	if installed, known := svc.repositoryInstallationStatus(t.Context(), "acme/connected"); !installed || !known {
+		t.Fatalf("expected selected repository installation, got installed=%v known=%v", installed, known)
+	}
+	if installed, known := svc.repositoryInstallationStatus(t.Context(), "acme/excluded"); installed || !known {
+		t.Fatalf("expected excluded repository to be known not installed, got installed=%v known=%v", installed, known)
+	}
+	if installed, known := svc.repositoryInstallationStatus(t.Context(), "acme/suspended"); installed || !known {
+		t.Fatalf("expected suspended repository installation to be known not installed, got installed=%v known=%v", installed, known)
+	}
+	repos := []UserRepositoryRecord{
+		{FullName: "acme/connected", AutoReview: true},
+		{FullName: "acme/excluded", AutoReview: true},
+		{FullName: "acme/suspended", AutoReview: true},
+	}
+	accounts := userAccountService{githubApp: svc}
+	accounts.annotateGitHubAppInstallation(t.Context(), repos)
+	if repos[0].GitHubAppInstalled == nil || !*repos[0].GitHubAppInstalled {
+		t.Fatal("expected connected repository to be annotated installed")
+	}
+	if repos[1].GitHubAppInstalled == nil || *repos[1].GitHubAppInstalled {
+		t.Fatal("expected excluded repository to be annotated not installed")
+	}
+	if repos[2].GitHubAppInstalled == nil || *repos[2].GitHubAppInstalled {
+		t.Fatal("expected suspended repository to be annotated not installed")
+	}
+}
+
+func TestGitHubOAuthFetchOrganizationsPublicFallbackWithoutOrgScope(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/users/ada/orgs" {
+			_, _ = w.Write([]byte(`[{"login":"public-org"}]`))
+			return
+		}
+		w.WriteHeader(http.StatusForbidden)
+	}))
+	defer server.Close()
+	svc := newGitHubOAuthService(githubOAuthConfig{APIBaseURL: server.URL, ClientID: "OvTest"})
+	names, complete := svc.fetchOrganizations(t.Context(), "token", "ada")
+	if complete || len(names) != 1 || names[0] != "public-org" {
+		t.Fatalf("unexpected organizations=%v complete=%v", names, complete)
+	}
+}
+
+func TestGitHubOAuthFetchOrganizationsKeepsPartialPublicOrgPages(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/users/ada/orgs" {
+			page := r.URL.Query().Get("page")
+			if page == "1" {
+				entries := make([]map[string]string, 0, 100)
+				for i := 1; i <= 100; i++ {
+					entries = append(entries, map[string]string{"login": fmt.Sprintf("org-%03d", i)})
+				}
+				_ = json.NewEncoder(w).Encode(entries)
+				return
+			}
+			w.WriteHeader(http.StatusInternalServerError)
+			return
+		}
+		w.WriteHeader(http.StatusForbidden)
+	}))
+	defer server.Close()
+	svc := newGitHubOAuthService(githubOAuthConfig{APIBaseURL: server.URL, ClientID: "OvTest"})
+	names, complete := svc.fetchOrganizations(t.Context(), "token", "ada")
+	if complete || len(names) != 100 || names[0] != "org-001" || names[99] != "org-100" {
+		t.Fatalf("expected first page kept with complete=false, got count=%d complete=%v", len(names), complete)
+	}
+}

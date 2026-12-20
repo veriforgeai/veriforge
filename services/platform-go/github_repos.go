@@ -163,6 +163,7 @@ func (svc *userAccountService) handleGitHubOrganizations(w http.ResponseWriter, 
 		"user_id":           user.ID,
 		"organizations":     append([]string{}, session.GitHubOrganizations...),
 		"complete":          err == nil && session.OrganizationsLoaded && session.Inventory != nil && session.Inventory.Complete,
+		"scope_limited":     session.Inventory != nil && session.Inventory.ScopeLimited,
 		"access_url":        accessURL,
 	})
 }

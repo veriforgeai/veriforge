@@ -68,6 +68,20 @@ export function repositoryAccessLink(label = 'Manage automatic reviews on GitHub
   return link
 }
 
+export function githubAppInstallChecklist() {
+  const box = element('div', '', 'vf-install-checklist')
+  box.append(
+    element('p', 'GitHub opens the install page with All repositories selected. Before installing, choose Only select repositories and tick the exact repositories Veriforge should review.'),
+  )
+  const steps = element('ol')
+  steps.append(
+    element('li', 'Choose Only select repositories — not All repositories.'),
+    element('li', 'Tick the exact repositories to review, then click Install.'),
+  )
+  box.append(steps)
+  return box
+}
+
 function ownerNames(value: unknown): string[] {
   if (!Array.isArray(value)) return []
   return value.filter((name): name is string => typeof name === 'string' && isValidGitHubOwner(name))
@@ -84,6 +98,7 @@ async function memberships(user: AuthUser, signal: AbortSignal) {
     owners: ownerNames(data.repository_owners),
     connected: ownerNames(data.connected_owners),
     complete: data.complete === true,
+    scopeLimited: data.scope_limited === true,
     accessUrl: typeof data.access_url === 'string' &&
       /^https:\/\/github\.com\/settings\/connections\/applications\/[A-Za-z0-9_-]+$/.test(data.access_url)
       ? data.access_url : 'https://github.com/settings/applications',
@@ -153,9 +168,23 @@ export function mountOwnerPicker(
   host.replaceChildren(search, list, status, actions)
 
   const notice = element('div', '', 'vf-owners-notice')
-  notice.append(element('p', 'Some GitHub results may be missing. You can still choose an account below.'))
   notice.hidden = true
   if (!compact) host.prepend(notice)
+  function renderNotice(orgs: { scopeLimited: boolean }) {
+    notice.replaceChildren()
+    if (orgs.scopeLimited) {
+      notice.append(
+        element('p', 'GitHub sign-in only identifies your account (read:user, user:email). It does not grant access to organizations or private repositories.'),
+        element('p', 'To review organization repositories, install the Veriforge GitHub App on that organization and choose Only select repositories with the exact repositories ticked. Organization and repository access comes only from the GitHub App installations you approve.'),
+        githubAppInstallChecklist(),
+      )
+      const install = repositoryAccessLink('Install GitHub App for an organization')
+      install.classList.add('vf-owners-install')
+      notice.append(install)
+      return
+    }
+    notice.append(element('p', 'Some GitHub results may be missing. You can still choose an account below.'))
+  }
   let choices: ReturnType<typeof ownerChoices> = []
   function filter(refreshed = false) {
     list.replaceChildren()
@@ -188,7 +217,8 @@ export function mountOwnerPicker(
     status.hidden = false
     notice.hidden = true
     const orgs = await memberships(user, signal).catch(() => ({
-      names: [], connected: [], owners: [], complete: false, accessUrl: 'https://github.com/settings/applications',
+      names: [], connected: [], owners: [], complete: false, scopeLimited: false,
+      accessUrl: 'https://github.com/settings/applications',
     }))
     if (signal.aborted) return
     refresh.disabled = false
@@ -201,7 +231,8 @@ export function mountOwnerPicker(
     }
     find.href = orgs.accessUrl
     choices = ownerChoices(user, orgs.names, orgs.connected, orgs.owners)
-    notice.hidden = !user.github_login || orgs.complete
+    renderNotice(orgs)
+    notice.hidden = !user.github_login || (orgs.complete && !orgs.scopeLimited)
     if (!notice.hidden && !compact) notice.append(reconnect)
     else if (!compact && user.github_login) actions.append(reconnect)
     filter(refreshed)

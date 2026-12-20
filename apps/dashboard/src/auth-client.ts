@@ -47,6 +47,7 @@ export type UserRepository = Readonly<{
   full_name: string
   default_branch: string
   auto_review: boolean
+  github_app_installed?: boolean
   added_at: string
 }>
 
@@ -346,11 +347,14 @@ export function parseUserRepository(raw: unknown, status = 502): UserRepository 
     typeof raw.default_branch === 'string' && raw.default_branch.trim()
       ? raw.default_branch.trim()
       : 'main'
+  const githubAppInstalled =
+    typeof raw.github_app_installed === 'boolean' ? raw.github_app_installed : undefined
   return {
     id,
     full_name: fullName,
     default_branch: defaultBranch,
     auto_review: typeof raw.auto_review === 'boolean' ? raw.auto_review : true,
+    ...(githubAppInstalled === undefined ? {} : { github_app_installed: githubAppInstalled }),
     added_at: typeof raw.added_at === 'string' ? raw.added_at : '',
   }
 }

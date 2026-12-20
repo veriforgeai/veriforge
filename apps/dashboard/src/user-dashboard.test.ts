@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it } from 'vitest'
 import { resetAuthClientState, type UserDashboardPayload } from './auth-client'
-import { afterLogin, ownerChoices } from './organization-picker'
+import { afterLogin, mountOwnerPicker, ownerChoices } from './organization-picker'
 import {
   fetchGitHubInventory,
   fetchGitHubRepos,
@@ -35,6 +35,15 @@ class StubText {
 class StubEl {
   readonly tagName: string
   className = ''
+  classList = {
+    add: (...names: string[]) => {
+      const current = this.className.split(/\s+/).filter(Boolean)
+      for (const name of names) {
+        if (!current.includes(name)) current.push(name)
+      }
+      this.className = current.join(' ')
+    },
+  }
   id = ''
   name = ''
   type = ''
@@ -92,6 +101,11 @@ class StubEl {
       if (typeof n === 'string') this.children.push(new StubText(n))
       else this.children.push(n)
     }
+  }
+
+  prepend(...nodes: Array<StubEl | StubText | string>): void {
+    const added = nodes.map((n) => (typeof n === 'string' ? new StubText(n) : n))
+    this.children.unshift(...added)
   }
 
   replaceChildren(...nodes: Array<StubEl | StubText | string>): void {
@@ -1590,6 +1604,126 @@ describe('user-dashboard personal isolated tenant UI', () => {
       expect(footer.textContent).toContain('Manage in Settings →')
 
       cleanup()
+    })
+  })
+})
+
+describe('GitHub App install guidance and least-privilege owner discovery', () => {
+  async function withFetch<T>(fetchImpl: typeof fetch, fn: () => Promise<T>): Promise<T> {
+    const original = globalThis.fetch
+    globalThis.fetch = fetchImpl
+    try {
+      return await fn()
+    } finally {
+      globalThis.fetch = original
+    }
+  }
+
+  it('routes scope-limited sign-in users to GitHub App installation with the selected-repositories checklist', async () => {
+    await withFakeDom(async ({ root }) => {
+      const calls: string[] = []
+      await withFetch(async (input) => {
+        calls.push(String(input))
+        return Response.json({
+          user_id: 'usr_42',
+          organizations: [],
+          repository_owners: [],
+          connected_owners: [],
+          complete: false,
+          scope_limited: true,
+          access_url: 'https://github.com/settings/applications',
+        })
+      }, async () => {
+        const controller = new AbortController()
+        mountOwnerPicker(
+          root as unknown as HTMLElement,
+          { ...sampleDashboard().user, github_login: 'ada' },
+          controller.signal,
+          () => {},
+          () => {},
+        )
+        await flush()
+        controller.abort()
+      })
+      expect(calls).toEqual(['/v1/me/github/organizations'])
+      expect(root.textContent).toContain('GitHub sign-in only identifies your account (read:user, user:email)')
+      expect(root.textContent).toContain('Before installing, choose Only select repositories')
+      expect(root.textContent).toContain('Choose Only select repositories — not All repositories.')
+      const notice = root.findAll((el) => el.className.includes('vf-owners-notice'))[0]!
+      expect(notice.hidden).toBe(false)
+      const install = root.findAll((el) => el.tagName === 'A' && el.textContent === 'Install GitHub App for an organization')
+      expect(install).toHaveLength(1)
+      expect(install[0]!.href).toBe('https://github.com/apps/veriforge-code-review/installations/new')
+      expect(install[0]!.rel).toBe('noopener noreferrer')
+    })
+  })
+
+  it('hides the missing-results warning when organization discovery is complete', async () => {
+    await withFakeDom(async ({ root }) => {
+      await withFetch(async () => Response.json({
+        user_id: 'usr_42',
+        organizations: ['acme'],
+        repository_owners: [],
+        connected_owners: [],
+        complete: true,
+        scope_limited: false,
+        access_url: 'https://github.com/settings/applications',
+      }), async () => {
+        const controller = new AbortController()
+        mountOwnerPicker(
+          root as unknown as HTMLElement,
+          { ...sampleDashboard().user, github_login: 'ada' },
+          controller.signal,
+          () => {},
+          () => {},
+        )
+        await flush()
+        controller.abort()
+      })
+      const notice = root.findAll((el) => el.className.includes('vf-owners-notice'))[0]!
+      expect(notice.hidden).toBe(true)
+      expect(root.textContent).toContain('acme')
+    })
+  })
+
+  it('marks auto-review inactive with an install action when the GitHub App is not installed for the owner', async () => {
+    await withFakeDom(async ({ root }) => {
+      const payload = sampleDashboard()
+      const dispose = mountUserDashboardPage(root as unknown as HTMLElement, {
+        view: 'overview',
+        fetchImpl: async (url) => {
+          if (String(url).endsWith('/inventory')) {
+            return Response.json({ user_id: payload.user.id, complete: true, repositories: [] })
+          }
+          return Response.json({
+            ...payload,
+            user: { ...payload.user, github_login: 'ada' },
+            repositories: [
+              {
+                ...payload.repositories[0]!,
+                id: 'repo_missing',
+                full_name: 'sieralab/code-monster',
+                auto_review: true,
+                github_app_installed: false,
+              },
+              {
+                ...payload.repositories[0]!,
+                id: 'repo_installed',
+                full_name: 'sieralab/reader',
+                auto_review: true,
+                github_app_installed: true,
+              },
+            ],
+          })
+        },
+      })
+      await flush()
+      expect(root.findAll((el) => el.textContent === 'GitHub App not installed')).not.toHaveLength(0)
+      expect(root.findAll((el) => el.className.includes('vf-ud-auto')).map((el) => el.textContent)).toEqual(['Auto-review'])
+      const install = root.findAll((el) => el.tagName === 'A' && el.textContent === 'Install GitHub App')
+      expect(install.map((el) => el.dataset.installGithubApp)).toEqual(['sieralab/code-monster'])
+      expect(install[0]!.href).toBe('https://github.com/apps/veriforge-code-review/installations/new')
+      dispose()
     })
   })
 })
