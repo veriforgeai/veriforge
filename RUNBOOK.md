@@ -403,3 +403,4 @@ still caught.
 2026-12-20 11:29 WIB — [access-claims] — PR #266 merged 001c603f CI 7/7 — claim copy alignment PR started
 2026-12-20 23:04 WIB — [qa-login] — start: QA fixes for identity-only OAuth org picker, GitHub App install default checklist, dashboard app-installed status in /root/veriforge-qa-login-fix from origin/main 3fb54e74 — in progress.
 2026-12-20 23:55 WIB — [qa-login] — code+tests+docs done: identity-only org notice + install CTA, public-org fallback keeping partial pages, /users+/orgs app installation status, "Only select repositories" checklist beside install CTAs, docs/github-app.md install-default note; Go full suite ok, dashboard 598/598 + build clean, Veriforge 0 findings, CodeRabbit findings fixed, browser 390/1280 pass, local release E2E 200/200/302/401
+2026-12-20 23:47 WIB — [build] — admin dashboard lane: protected /admin overview aggregates, allowlist gate — tests pass, CodeRabbit local 2 findings fixed

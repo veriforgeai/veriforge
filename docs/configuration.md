@@ -203,6 +203,15 @@ bytes. The gateway fails closed at startup when the token is missing or
 invalid, compares tokens in constant time, and never logs or returns them.
 Leave `VERIFORGE_SECURITY_ADMIN_TOKEN` empty to disable the admin endpoints.
 
+## Admin dashboard
+
+| Variable | Required | Default | Purpose |
+| --- | --- | --- | --- |
+| `ADMIN_GITHUB_LOGINS` | No | empty = deny all | Comma-separated GitHub logins allowed to open `/admin` and `GET /v1/admin/overview` |
+| `ADMIN_EMAILS` | No | empty = deny all | Comma-separated account emails allowed to open `/admin` and `GET /v1/admin/overview` |
+
+The admin overview returns aggregates only. An empty allowlist denies every signed-in user.
+
 ## Dashboard and Compose
 
 | Variable | Where | Purpose |
