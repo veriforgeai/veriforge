@@ -56,7 +56,9 @@ get an evidence-backed review — no signup, no API key.
   checkout is waitlist-only today, so no card is collected.
 - **Authenticated on every plan:** full-codebase audit
   (`POST /v1/audits`), sandbox PoC proof (`POST /v1/audits/{job_id}/prove`),
-  advisory dedupe (`POST /v1/audits/dedupe`), and outcome recording
+  fail-before / pass-after patch verification
+  (`POST /v1/audits/{job_id}/patch-prove`), advisory dedupe
+  (`POST /v1/audits/dedupe`), and outcome recording
   (`POST /v1/outcomes`, `POST /v1/outcomes/external`) require an API key,
   bearer token, or dashboard session and return `401` without one. Audits
   count against the same monthly review quota. They are never no-account
@@ -180,6 +182,16 @@ PyPI, Maven, Packagist, NuGet, RubyGems). See
   observation count, retained 90 days in a `0600` atomic store, and exposed
   publicly as aggregate counts only (`GET /v1/open/hard-negative-stats`,
   also in bank-stats). See [docs/hard-negative-bank.md](docs/hard-negative-bank.md).
+- **Fail-before / pass-after patch verification.** Authenticated
+  `POST /v1/audits/{job_id}/patch-prove` first reproduces the exploit on
+  the original code with a real per-run canary, then tries candidate
+  patches on sandbox copies only (audited files are never mutated) until
+  the canary is absent. Iterations default to 5 with a hard cap of 8;
+  execution is E2B-only and fails closed with `503` / `unproven`. A trap
+  original that never reproduces stays `unproven` with zero patch
+  iterations, and a broken patch stays `inconclusive` — a patch is
+  `proven` only when the canary fires before and is absent after. See
+  [docs/poc-prover.md](docs/poc-prover.md).
 - **Structured trajectories with internal JSONL export.** Every completed
   sandbox proof and rejected/false-positive disposition is recorded as a
   metadata-only trajectory (hashed target slice, label, slug-only steps,

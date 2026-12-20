@@ -202,36 +202,53 @@ func decodePocProveRequest(w http.ResponseWriter, r *http.Request) (pocProveRequ
 	}
 	req.FindingID = strings.TrimSpace(req.FindingID)
 	req.Language = strings.ToLower(strings.TrimSpace(req.Language))
-	if req.Language != "" && req.Language != "auto" && req.Language != "python" && req.Language != "node" && req.Language != "php" {
-		return req, errors.New("language must be auto, python, node, or php")
+	if err := validatePocFindingSelection(req.FindingID, req.FindingIndex, req.Language); err != nil {
+		return req, err
 	}
-	if req.FindingID == "" && req.FindingIndex == nil {
-		return req, errors.New("provide finding_id or finding_index")
+	if err := validatePocFileSet(req.Files); err != nil {
+		return req, err
 	}
-	if req.FindingID != "" && req.FindingIndex != nil {
-		return req, errors.New("provide either finding_id or finding_index, not both")
+	return req, nil
+}
+
+func validatePocFindingSelection(findingID string, findingIndex *int, language string) error {
+	if language != "" && language != "auto" && language != "python" && language != "node" && language != "php" {
+		return errors.New("language must be auto, python, node, or php")
 	}
-	if req.FindingIndex != nil && (*req.FindingIndex < 0 || *req.FindingIndex >= maxAuditFindingsPerResult) {
-		return req, errors.New("finding_index is out of range")
+	if findingID == "" && findingIndex == nil {
+		return errors.New("provide finding_id or finding_index")
 	}
-	if len(req.Files) > maxCodingFiles {
-		return req, fmt.Errorf("files must contain at most %d items", maxCodingFiles)
+	if findingID != "" && findingIndex != nil {
+		return errors.New("provide either finding_id or finding_index, not both")
 	}
-	seen := make(map[string]bool, len(req.Files))
+	if findingIndex != nil && (*findingIndex < 0 || *findingIndex >= maxAuditFindingsPerResult) {
+		return errors.New("finding_index is out of range")
+	}
+	return nil
+}
+
+// validatePocFileSet applies the shared sandbox file-set bounds: path
+// safety, reserved harness entrypoints, duplicates, directory-prefix
+// collisions, NUL bytes, and per-file/total character caps.
+func validatePocFileSet(files []ReviewContentItem) error {
+	if len(files) > maxCodingFiles {
+		return fmt.Errorf("files must contain at most %d items", maxCodingFiles)
+	}
+	seen := make(map[string]bool, len(files))
 	parentDirs := make(map[string]bool)
 	totalChars := 0
-	for _, f := range req.Files {
+	for _, f := range files {
 		if err := validateAuditPath(f.Path); err != nil {
-			return req, fmt.Errorf("invalid file path %q: %w", sanitizeForLog(f.Path), err)
+			return fmt.Errorf("invalid file path %q: %w", sanitizeForLog(f.Path), err)
 		}
 		if err := validateCodingPath(f.Path, "file path"); err != nil {
-			return req, err
+			return err
 		}
 		if f.Path == pocPythonEntrypoint || f.Path == pocNodeEntrypoint || f.Path == pocPHPEntrypoint {
-			return req, errors.New("file path collides with reserved PoC harness entrypoint")
+			return errors.New("file path collides with reserved PoC harness entrypoint")
 		}
 		if seen[f.Path] {
-			return req, fmt.Errorf("duplicate file path %q", sanitizeForLog(f.Path))
+			return fmt.Errorf("duplicate file path %q", sanitizeForLog(f.Path))
 		}
 		seen[f.Path] = true
 		parts := strings.Split(f.Path, "/")
@@ -239,23 +256,23 @@ func decodePocProveRequest(w http.ResponseWriter, r *http.Request) (pocProveRequ
 			parentDirs[strings.Join(parts[:i], "/")] = true
 		}
 		if strings.ContainsRune(f.Content, '\x00') {
-			return req, errors.New("file content must not contain NUL bytes")
+			return errors.New("file content must not contain NUL bytes")
 		}
 		chars := utf8.RuneCountInString(f.Content)
 		if chars > maxCodingFileChars {
-			return req, fmt.Errorf("file %q exceeds maximum length of %d characters", sanitizeForLog(f.Path), maxCodingFileChars)
+			return fmt.Errorf("file %q exceeds maximum length of %d characters", sanitizeForLog(f.Path), maxCodingFileChars)
 		}
 		totalChars += chars
 		if totalChars > maxCodingTotalChars {
-			return req, fmt.Errorf("total file content exceeds maximum of %d characters", maxCodingTotalChars)
+			return fmt.Errorf("total file content exceeds maximum of %d characters", maxCodingTotalChars)
 		}
 	}
-	for p := range seen {
-		if parentDirs[p] {
-			return req, fmt.Errorf("file path %q collides with a directory prefix", sanitizeForLog(p))
+	for path := range seen {
+		if parentDirs[path] {
+			return fmt.Errorf("file path %q collides with a directory prefix", sanitizeForLog(path))
 		}
 	}
-	return req, nil
+	return nil
 }
 
 func (s *pocProverService) writeUnavailable(w http.ResponseWriter, code, message string) {
@@ -442,7 +459,7 @@ func (s *pocProverService) proveHandler() http.HandlerFunc {
 		// Every completed proof of the audited source is a structured
 		// trajectory (metadata + hashes only, fail-open).
 		if s.trajectories != nil && len(req.Files) == 0 {
-			s.trajectories.recordFromPoc(jobID, rec.Repository, finding, verdict, execMode, markerMatched, evHash, sbxResp.ExitCode, sbxResp.TimedOut, sbxResp.DurationMs)
+			s.trajectories.recordFromPoc(jobID, rec.Repository, finding, verdict, execMode, markerMatched, evHash, sbxResp.ExitCode, sbxResp.TimedOut, sbxResp.DurationMs, trajectoriesSourcePocProver)
 		}
 
 		writeJSON(w, http.StatusOK, pocProveResult{

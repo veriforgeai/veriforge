@@ -607,3 +607,77 @@ test("submitAudit, getAudit, proveFinding, and dedupeAdvisory authenticate and v
   assert.equal(preserved.status, "queued");
   assert.equal(pollAttempt, 1);
 });
+
+test("provePatchLoop authenticates, validates the iteration cap, and posts candidate patches", async () => {
+  const calls: Array<{ url: string; auth: string | null; body?: unknown }> = [];
+  const client = new VeriforgeClient({
+    baseUrl: "https://platform.example.test",
+    apiKey: "vf-test-key",
+    fetch: async (input, init) => {
+      const headers = new Headers(init?.headers);
+      calls.push({
+        url: String(input),
+        auth: headers.get("authorization"),
+        body: typeof init?.body === "string" ? JSON.parse(init.body) : undefined,
+      });
+      const run = {
+        verdict: "proven",
+        verdict_reason: "ok",
+        marker_matched: true,
+        evidence_hash: "a".repeat(64),
+        language: "php",
+        execution_mode: "php_e2b_harness",
+        exit_code: 0,
+        timed_out: false,
+        duration_ms: 10,
+      };
+      return new Response(JSON.stringify({
+        proof_id: "poc-0123456789abcdef01234567",
+        job_id: "audit-0123456789abcdef01234567",
+        finding_id: "audf-0123456789abcdef",
+        verdict: "proven",
+        verdict_reason: "patch verified",
+        iterations_used: 1,
+        max_iterations: 5,
+        before: run,
+        attempts: [{ iteration: 1, ...run, verdict: "unproven", marker_matched: false, exit_code: 10 }],
+        sandbox_runtime: "e2b",
+        rate_limit: { limit: 30, remaining: 29, reset_at: "2026-12-19T19:00:00Z", unlimited: false },
+        created_at: "2026-12-19T18:00:00Z",
+      }), { status: 200 });
+    },
+  });
+
+  await assert.rejects(
+    client.provePatchLoop({
+      jobId: "audit-0123456789abcdef01234567",
+      findingId: "audf-0123456789abcdef",
+      maxIterations: 9,
+      patchIterations: [{ files: [{ path: "plugin.php", content: "<?php // safe" }] }],
+    }),
+    /between 1 and 8/,
+  );
+  await assert.rejects(
+    client.provePatchLoop({
+      jobId: "audit-0123456789abcdef01234567",
+      findingId: "audf-0123456789abcdef",
+      patchIterations: [],
+    }),
+    /between 1 and 8/,
+  );
+  assert.equal(calls.length, 0);
+
+  const result = await client.provePatchLoop({
+    jobId: "audit-0123456789abcdef01234567",
+    findingId: "audf-0123456789abcdef",
+    patchIterations: [{ files: [{ path: "plugin.php", content: "<?php // safe" }] }],
+  });
+  assert.equal(result.verdict, "proven");
+  assert.equal(result.before.marker_matched, true);
+  assert.equal(result.attempts[0]?.marker_matched, false);
+  assert.equal(calls.length, 1);
+  assert.match(calls[0]!.url, /\/v1\/audits\/audit-0123456789abcdef01234567\/patch-prove$/);
+  assert.equal(calls[0]?.auth, "Bearer vf-test-key");
+  const body = calls[0]?.body as { patch_iterations?: unknown[] };
+  assert.equal(body.patch_iterations?.length, 1);
+});

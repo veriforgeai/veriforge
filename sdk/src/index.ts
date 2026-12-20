@@ -16,6 +16,8 @@ const cwePattern = /^CWE-[0-9]{1,5}$/;
 const bugReportIdPattern = /^bug-[0-9a-f]{24}$/;
 const BUG_REPORT_REQUEST_TIMEOUT_MS = 30_000;
 const PROVE_REQUEST_TIMEOUT_MS = 120_000;
+const PATCH_PROVE_REQUEST_TIMEOUT_MS = 300_000;
+const MAX_PATCH_ITERATIONS = 8;
 const MAX_AUDIT_FILES = 500;
 const MAX_AUDIT_BODY_BYTES = 8 * 1024 * 1024;
 const MAX_AUDIT_PATH_CHARS = 512;
@@ -186,6 +188,43 @@ export interface ProveFindingResult {
     script: string;
     script_hash: string;
   };
+  rate_limit: OpenRateLimit;
+  created_at: string;
+}
+
+export interface PatchProveInput {
+  jobId: string;
+  findingId?: string;
+  findingIndex?: number;
+  language?: ProveLanguage;
+  files?: AuditFileInput[];
+  maxIterations?: number;
+  patchIterations: Array<{ files: AuditFileInput[] }>;
+}
+
+export interface PatchProveRunSummary {
+  verdict: ProveVerdict;
+  verdict_reason: string;
+  marker_matched: boolean;
+  evidence_hash: string;
+  language: string;
+  execution_mode: string;
+  exit_code: number | null;
+  timed_out: boolean;
+  duration_ms: number;
+}
+
+export interface PatchProveResult {
+  proof_id: string;
+  job_id: string;
+  finding_id: string;
+  verdict: ProveVerdict;
+  verdict_reason: string;
+  iterations_used: number;
+  max_iterations: number;
+  before: PatchProveRunSummary;
+  attempts: Array<PatchProveRunSummary & { iteration: number }>;
+  sandbox_runtime: "e2b";
   rate_limit: OpenRateLimit;
   created_at: string;
 }
@@ -696,6 +735,73 @@ export class VeriforgeClient {
       headers: { authorization: `Bearer ${this.apiKey}` },
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(PROVE_REQUEST_TIMEOUT_MS),
+    });
+  }
+
+  /**
+   * Fail-before / pass-after patch verification: the exploit must
+   * reproduce with a real per-run canary on the original code, then a
+   * candidate patch must make the canary absent on a sandbox copy.
+   * Iterations default to 5 with a hard cap of 8; execution is E2B-only
+   * and fails closed (503, verdict unproven) when unavailable.
+   */
+  async provePatchLoop(input: PatchProveInput): Promise<PatchProveResult> {
+    if (!this.apiKey) {
+      throw new TypeError("apiKey (or VERIFORGE_API_KEY) is required to patch-verify an audit finding");
+    }
+    if (!input || !auditJobPattern.test(input.jobId)) {
+      throw new TypeError("jobId must be an audit job id (audit-<24-hex>)");
+    }
+    const hasFindingId = input.findingId !== undefined && input.findingId.trim() !== "";
+    const hasFindingIndex = input.findingIndex !== undefined;
+    if (hasFindingId === hasFindingIndex) {
+      throw new TypeError("provide exactly one of findingId or findingIndex");
+    }
+    const body: Record<string, unknown> = {};
+    if (hasFindingId) {
+      const fid = input.findingId!.trim();
+      if (!auditFindingIdPattern.test(fid)) {
+        throw new TypeError("findingId must match audf-<16-hex>");
+      }
+      body.finding_id = fid;
+    } else {
+      if (!Number.isInteger(input.findingIndex) || input.findingIndex! < 0 || input.findingIndex! > 199) {
+        throw new TypeError("findingIndex must be an integer between 0 and 199");
+      }
+      body.finding_index = input.findingIndex;
+    }
+    if (input.language !== undefined) {
+      if (!PROVE_LANGUAGES.includes(input.language)) {
+        throw new TypeError(`language must be one of ${PROVE_LANGUAGES.join(", ")}`);
+      }
+      body.language = input.language;
+    }
+    if (input.files !== undefined) {
+      if (!Array.isArray(input.files) || input.files.length > MAX_PROVE_FILES) {
+        throw new TypeError(`files must contain at most ${MAX_PROVE_FILES} items`);
+      }
+      body.files = validateAuditFilesInput(input.files, MAX_PROVE_FILES, MAX_PROVE_FILE_CHARS);
+    }
+    if (input.maxIterations !== undefined) {
+      if (!Number.isInteger(input.maxIterations) || input.maxIterations < 1 || input.maxIterations > MAX_PATCH_ITERATIONS) {
+        throw new TypeError(`maxIterations must be an integer between 1 and ${MAX_PATCH_ITERATIONS}`);
+      }
+      body.max_iterations = input.maxIterations;
+    }
+    if (!Array.isArray(input.patchIterations) || input.patchIterations.length < 1 || input.patchIterations.length > MAX_PATCH_ITERATIONS) {
+      throw new TypeError(`patchIterations must contain between 1 and ${MAX_PATCH_ITERATIONS} candidate patches`);
+    }
+    body.patch_iterations = input.patchIterations.map((iteration, index) => {
+      if (!iteration || !Array.isArray(iteration.files) || iteration.files.length < 1 || iteration.files.length > MAX_PROVE_FILES) {
+        throw new TypeError(`patchIterations[${index}].files must contain between 1 and ${MAX_PROVE_FILES} items`);
+      }
+      return { files: validateAuditFilesInput(iteration.files, MAX_PROVE_FILES, MAX_PROVE_FILE_CHARS) };
+    });
+    return this.request<PatchProveResult>(`/v1/audits/${encodeURIComponent(input.jobId)}/patch-prove`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${this.apiKey}` },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(PATCH_PROVE_REQUEST_TIMEOUT_MS),
     });
   }
 

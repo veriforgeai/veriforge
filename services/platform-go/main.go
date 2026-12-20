@@ -1362,6 +1362,7 @@ func newHandlerWithOrchestratorUsersOutcomesAndRetriever(o *Orchestrator, author
 	mux.HandleFunc("POST /v1/audits/dedupe", advisoryDedupe.dedupeHandler())
 	mux.HandleFunc("GET /v1/audits/{job_id}", auditSvc.statusHandler())
 	mux.HandleFunc("POST /v1/audits/{job_id}/prove", pocProver.proveHandler())
+	mux.HandleFunc("POST /v1/audits/{job_id}/patch-prove", pocProver.patchProveHandler())
 	mux.HandleFunc("POST /v1/reviews", reviewsHandlerWith(o, authorizer))
 	mux.HandleFunc("GET /v1/reviews/{job_id}", reviewStatusHandler(o, authorizer))
 	mux.HandleFunc("POST /v1/reviews/{job_id}/cancel", cancelHandler(o, authorizer))
