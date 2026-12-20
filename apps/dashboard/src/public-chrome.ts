@@ -45,6 +45,7 @@ export const PUBLIC_NAV_ITEMS: readonly PublicNavItem[] = [
   { label: 'Reviews', href: '/review' },
   { label: 'Verify', href: '/verify' },
   { label: 'Secure', href: '/secure' },
+  { label: 'Audit', href: '/audit' },
   { label: 'Workspace', href: '/workspace' },
   { label: 'Docs', href: '/docs' },
   { label: 'Pricing', href: '/pricing' },
@@ -57,8 +58,8 @@ export const PUBLIC_FOOTER_COLUMNS: readonly FooterColumn[] = [
     heading: 'Product',
     links: [
       { label: 'PR Review', href: '/review' },
-      { label: 'Codebase Audit', href: '/docs' },
-      { label: 'PoC Proof', href: '/docs' },
+      { label: 'Codebase Audit', href: '/audit' },
+      { label: 'PoC Proof', href: '/audit#poc-proof' },
       { label: 'Verify Code', href: '/verify' },
       { label: 'Security Audit', href: '/secure' },
       { label: 'Missed Findings', href: '/missed-findings' },

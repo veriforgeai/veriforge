@@ -280,11 +280,12 @@ const SAMPLE_REVIEW_ENTRY: SessionReviewEntry = {
   recorded_at: '2026-12-17T12:00:00Z',
 }
 
-const ALL_11_PROTECTED_PATHS = [
+const ALL_12_PROTECTED_PATHS = [
   '/dashboard',
   '/triage',
   '/secure/attack-surface',
   '/secure/supply-chain',
+  '/audit',
   '/automations',
   '/slack',
   '/analytics',
@@ -305,9 +306,9 @@ afterEach(() => {
 
 describe('dashboard auth gate & shell isolation', () => {
   it('classifies account routes as protected and open-review routes as public', () => {
-    expect(PROTECTED_SHELL_PAGES.size).toBe(11)
+    expect(PROTECTED_SHELL_PAGES.size).toBe(12)
     expect(PUBLIC_SHELL_PAGES.size).toBe(4)
-    for (const path of ALL_11_PROTECTED_PATHS) {
+    for (const path of ALL_12_PROTECTED_PATHS) {
       expect(isProtectedPathname(path)).toBe(true)
       expect(shouldRemountAfterAuthBootstrap(path, null)).toBe(true)
       expect(shouldRemountAfterAuthBootstrap(path, SAMPLE_USER)).toBe(true)

@@ -106,6 +106,10 @@ function loadShellRouteModule(
       return import('./workspace').then(
         (mod) => () => mod.mountWorkspacePage(container, { focus: 'all', onNavigate: navigateTo }),
       )
+    case 'audit':
+      return Promise.all([import('./styles/audit.css'), import('./audit-page')]).then(
+        ([, mod]) => () => mod.mountAuditPage(container, { onNavigate: navigateTo }),
+      )
     case 'secure-attack-surface':
       return Promise.all([
         import('./styles/security-intel.css'),

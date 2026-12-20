@@ -331,7 +331,7 @@ describe('app-shell navigation model', () => {
     expect(GITHUB_APP_INSTALL_URL).toBe('https://github.com/apps/veriforge-code-review')
   })
 
-  it('exposes the 8-item primary sidebar + Scopes & Organization settings bottom group with 100% live routes', () => {
+  it('exposes the 9-item primary sidebar + Scopes & Organization settings bottom group with 100% live routes', () => {
     const primaryGroup = SHELL_NAV_GROUPS.find((group) => group.section === 'primary')
     const secondaryGroup = SHELL_NAV_GROUPS.find((group) => group.section === 'secondary')
 
@@ -340,6 +340,7 @@ describe('app-shell navigation model', () => {
       { id: 'review', label: 'Review', href: '/review' },
       { id: 'verify', label: 'Verify', href: '/verify' },
       { id: 'secure', label: 'Secure', href: '/secure' },
+      { id: 'audit', label: 'Codebase Audit', href: '/audit' },
       { id: 'workspace', label: 'Coding Agent', href: '/workspace' },
       { id: 'automations', label: 'Automations', href: '/automations' },
       { id: 'slack', label: 'Slack Bot', href: '/slack' },
@@ -435,7 +436,7 @@ describe('app-shell navigation model', () => {
     expect(resolveSubTabs({ page: 'scopes' })).toEqual([])
   })
 
-  it('mounts 8 primary sidebar items + 3 bottom items with active parent highlighting and hub sub-tabs', () => {
+  it('mounts 9 primary sidebar items + 3 bottom items with active parent highlighting and hub sub-tabs', () => {
     withInteractiveFakeDom(({ root }) => {
       const navigated: string[] = []
 
@@ -455,6 +456,7 @@ describe('app-shell navigation model', () => {
         'Review',
         'Verify',
         'Secure',
+        'Codebase Audit',
         'Coding Agent',
         'Automations',
         'Slack Bot',

@@ -70,6 +70,17 @@ Bank and Security Patterns Bank hints, and exposure-weighted risk ranking.
      (`unauthenticated > authenticated > admin`), then severity descending,
      then `file`, `line`, `title`.
 
+## Dashboard UI
+
+The dashboard route `/audit` (sign-in required) submits a pasted, uploaded,
+or directory-picked bundle with the caps above mirrored client-side, polls
+`GET /v1/audits/{job_id}`, and renders the surface map, risk-ranked findings,
+truncation/partial warnings, and per-finding PoC proof
+(`POST /v1/audits/{job_id}/prove`; architecture findings are marked not
+provable). It uses the dashboard session cookie, or an optional personal
+API key held in memory only for the page mount. External link checking is
+an explicit opt-in toggle, default off.
+
 ## Authentication & Quotas
 
 `POST /v1/audits` and `GET /v1/audits/{job_id}` are **authenticated-only**
