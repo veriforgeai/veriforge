@@ -2270,3 +2270,54 @@ describe('additional OSV ecosystems', () => {
     expect(result.findings.some((finding) => finding.vulnerabilityId === 'GHSA-test-0001')).toBe(true)
   })
 })
+
+describe('dependency omission honesty', () => {
+  it('notes compound-range dependencies that are neither queried nor flagged', async () => {
+    const neverFetch = async () => {
+      throw new Error('OSV must not be queried for compound ranges')
+    }
+    const compoundOnly = await queryOsvDependencies(
+      [{ name: 'php-option', versionSpec: '>=2.0,<3.0', line: 1 }],
+      'npm',
+      'package.json',
+      { fetchImpl: neverFetch as unknown as typeof fetch },
+    )
+    expect(compoundOnly.lookup).toBe('skipped')
+    expect(compoundOnly.notes.join(' ')).toContain('compound or unresolvable version ranges')
+    expect(compoundOnly.notes.join(' ')).toContain('1 dependency declaration')
+
+    const mixed = await queryOsvDependencies(
+      [
+        { name: 'pinned', versionSpec: '1.2.3', exactVersion: '1.2.3', line: 1 },
+        { name: 'ranged', versionSpec: '>=2.0,<3.0', line: 2 },
+        { name: 'loose', versionSpec: '~3.1.0', exactVersion: '3.1.0', isRangeMinimum: true, line: 3 },
+      ],
+      'npm',
+      'package.json',
+      {
+        fetchImpl: async (input) => {
+          if (String(input) === OSV_QUERYBATCH_URL) return jsonResponse({ results: [{}, {}] })
+          throw new Error(`Unexpected URL ${String(input)}`)
+        },
+      },
+    )
+    expect(mixed.notes.some((note) => note.includes('compound or unresolvable version ranges'))).toBe(true)
+    expect(mixed.notes.some((note) => note.includes('1 dependency declaration'))).toBe(true)
+  })
+
+  it('labels the package.json line-index cap instead of reporting silent line numbers', () => {
+    const big = JSON.stringify({
+      name: 'big',
+      dependencies: { lodash: '4.17.20' },
+      description: 'x'.repeat(520_000),
+    })
+    const parsed = parsePackageJsonManifest(big)
+    expect(parsed.parseError).toBeUndefined()
+    expect(parsed.dependencies).toHaveLength(1)
+    expect((parsed.parseNotes ?? []).join(' ')).toContain('line numbers')
+    expect((parsed.parseNotes ?? []).join(' ')).toContain('512,000')
+
+    const small = parsePackageJsonManifest('{"name":"small","dependencies":{"a":"1.0.0"}}')
+    expect(small.parseNotes).toBeUndefined()
+  })
+})

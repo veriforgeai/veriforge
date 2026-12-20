@@ -993,7 +993,6 @@ export function mountAppShell(root: HTMLElement, options: MountAppShellOptions):
   const orgWrap = el('div', undefined, 'vf-org-switcher-wrap')
   const orgButton = el('button', undefined, 'vf-org-switcher') as HTMLButtonElement
   orgButton.type = 'button'
-  orgButton.setAttribute('aria-haspopup', 'menu')
   orgButton.setAttribute('aria-expanded', 'false')
   orgButton.title = 'veriforgeai — Open Workspace'
 
@@ -1006,7 +1005,11 @@ export function mountAppShell(root: HTMLElement, options: MountAppShellOptions):
   orgButton.append(createBrandMark(), orgMeta, orgChevron)
 
   const orgPopover = el('div', undefined, 'vf-org-popover')
-  orgPopover.setAttribute('role', 'menu')
+  // Plain link list, not a menu: the items are ordinary anchors reachable
+  // with Tab, so menu semantics (which promise arrow-key traversal) would
+  // overpromise keyboard behavior this popover does not implement.
+  orgPopover.setAttribute('role', 'group')
+  orgPopover.setAttribute('aria-label', 'Workspace shortcuts')
   orgPopover.hidden = true
 
   const orgActiveName = el('strong', 'veriforgeai')
@@ -1016,7 +1019,6 @@ export function mountAppShell(root: HTMLElement, options: MountAppShellOptions):
 
   const orgReposItem = el('a', 'Repositories', 'vf-org-popover-item')
   orgReposItem.href = '/dashboard'
-  orgReposItem.setAttribute('role', 'menuitem')
   orgReposItem.addEventListener(
     'click',
     (event) => {
@@ -1031,7 +1033,6 @@ export function mountAppShell(root: HTMLElement, options: MountAppShellOptions):
 
   const orgSettingsItem = el('a', 'Organization settings', 'vf-org-popover-item')
   orgSettingsItem.href = '/settings'
-  orgSettingsItem.setAttribute('role', 'menuitem')
   orgSettingsItem.addEventListener(
     'click',
     (event) => {
@@ -1046,7 +1047,6 @@ export function mountAppShell(root: HTMLElement, options: MountAppShellOptions):
 
   const orgBillingItem = el('a', 'Billing & API Keys', 'vf-org-popover-item')
   orgBillingItem.href = '/settings/billing'
-  orgBillingItem.setAttribute('role', 'menuitem')
   orgBillingItem.addEventListener(
     'click',
     (event) => {
@@ -1061,7 +1061,6 @@ export function mountAppShell(root: HTMLElement, options: MountAppShellOptions):
 
   const orgHomeItem = el('a', 'Landing Page', 'vf-org-popover-item')
   orgHomeItem.href = '/'
-  orgHomeItem.setAttribute('role', 'menuitem')
   orgHomeItem.addEventListener(
     'click',
     (event) => {
@@ -1078,7 +1077,6 @@ export function mountAppShell(root: HTMLElement, options: MountAppShellOptions):
   orgGhItem.href = GITHUB_APP_INSTALL_URL
   orgGhItem.target = '_blank'
   orgGhItem.rel = 'noopener noreferrer'
-  orgGhItem.setAttribute('role', 'menuitem')
   orgGhItem.addEventListener(
     'click',
     () => {

@@ -516,8 +516,11 @@ export function createPublicFooter(options: PublicFooterOptions = {}): HTMLEleme
   )
 
   const statusLink = el('a', undefined, 'vf-footer-status-pill')
-  statusLink.href = '/settings'
-  bindLink(statusLink, { href: '/settings' }, options.onNavigate, undefined, undefined, options.signal)
+  // The pill reports live service health, so it must lead to the health
+  // endpoint, not to the auth-gated settings page.
+  statusLink.href = '/healthz'
+  statusLink.setAttribute('aria-label', 'System status')
+  bindLink(statusLink, { href: '/healthz', direct: true }, options.onNavigate, undefined, undefined, options.signal)
   const statusDot = el('span', undefined, 'vf-footer-status-dot is-checking')
   statusDot.setAttribute('aria-hidden', 'true')
   const statusText = el('span', 'Checking status…')

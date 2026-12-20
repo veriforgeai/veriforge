@@ -611,3 +611,11 @@ describe('public-chrome announcement bar and polished sticky navbar', () => {
     expect(publicChromeCss).not.toContain('#e88b48')
   })
 })
+
+describe('footer status pill', () => {
+  it('links the live status pill to the health endpoint, not the auth-gated settings page', () => {
+    expect(publicChromeSource).toContain("statusLink.href = '/healthz'")
+    expect(publicChromeSource).not.toContain("statusLink.href = '/settings'")
+    expect(publicChromeSource).toMatch(/bindLink\(statusLink, \{ href: '\/healthz', direct: true \}/)
+  })
+})

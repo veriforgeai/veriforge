@@ -178,15 +178,29 @@ export function isTerminalOpenStatus(status: string): boolean {
   return terminalStatuses.has(status)
 }
 
+function describeRetryAfter(retryAfter: string | null): string {
+  const trimmed = retryAfter?.trim()
+  if (!trimmed) return ' Try again after the rate-limit reset.'
+  return /^\d+$/.test(trimmed)
+    ? ` Try again in about ${trimmed} seconds.`
+    : ` Try again after ${trimmed}.`
+}
+
 export function openReviewErrorMessage(status: number, payload: unknown, retryAfter: string | null): string {
   const record = payload !== null && typeof payload === 'object' && !Array.isArray(payload) ? (payload as Record<string, unknown>) : undefined
   const error = record?.error !== null && typeof record?.error === 'object' && !Array.isArray(record.error) ? (record.error as Record<string, unknown>) : undefined
   if (status === 429) {
-    const trimmedRetry = retryAfter?.trim()
-    if (!trimmedRetry) return 'Rate limit reached for this IP. Try again after the rate-limit reset.'
-    return /^\d+$/.test(trimmedRetry)
-      ? `Rate limit reached for this IP. Try again in about ${trimmedRetry} seconds.`
-      : `Rate limit reached for this IP. Try again after ${trimmedRetry}.`
+    const retry = describeRetryAfter(retryAfter)
+    const code = typeof error?.code === 'string' ? error.code : undefined
+    if (code === 'open_budget_exhausted_hourly' || code === 'open_budget_exhausted_daily') {
+      return `The shared anonymous review budget is exhausted (60 requests/hour and 300/day across all anonymous users).${retry} Or sign in and use an API key to draw on plan quota.`
+    }
+    if (code === 'open_concurrency_limit') {
+      return `Too many anonymous open reviews are already in flight.${retry} Or sign in and use an API key to review on plan quota.`
+    }
+    // The per-IP limit applies to signed-in API-key requests too, so
+    // signing in does not help here — do not suggest it.
+    return `Rate limit reached for this IP (30 reviews/hour).${retry}`
   }
   if (typeof error?.message === 'string' && error.message.trim()) return error.message
   if (status >= 500) return 'The review service could not prepare this pull request. Try again shortly.'
