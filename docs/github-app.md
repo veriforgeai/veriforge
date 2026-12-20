@@ -246,7 +246,7 @@ selects **All repositories** by default; Veriforge does not change or
 override that default.
 
 GitHub's install flow also accepts preselect query parameters on the
-`/installations/new/permissions` URL: `suggested_target_id` (the numeric
+install-permissions URL on github.com: `suggested_target_id` (the numeric
 account ID) and one or more `repository_ids[]` entries (numeric repository
 IDs, up to 100). Veriforge does not pass these parameters: the dashboard
 flow currently has no numeric GitHub account or repository IDs to build
