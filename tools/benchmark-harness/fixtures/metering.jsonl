@@ -1,0 +1,4 @@
+{"ts": "2024-01-01T00:00:00Z", "plan": "free", "input_chars": 10000}
+{"ts": "2024-01-01T00:01:00Z", "plan": "free", "input_chars": 20000, "open_budget_hourly_remaining": 4, "open_budget_daily_remaining": 40}
+{"ts": "2024-01-01T00:02:00Z", "plan": "pro", "input_chars": 30000}
+{"ts": "2024-01-01T00:03:00Z", "plan": "team", "input_chars": 15000}

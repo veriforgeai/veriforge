@@ -1,0 +1,53 @@
+{
+  "bug_bank": {
+    "total": 12,
+    "by_category": {"null_deref": 5, "off_by_one": 7},
+    "by_author_kind": {"human": 9, "tool": 3},
+    "by_source_type": {"public": 12},
+    "indexed": 12,
+    "index_total": 12,
+    "coverage": 1.0,
+    "wave_count": 2,
+    "waves": [{"wave": 1, "count": 6}, {"wave": 2, "count": 6}],
+    "updated_at": "2024-01-01T00:00:00Z",
+    "available": true,
+    "pattern_contents": "FIXTURE-NEVER-INLINED-PATTERN",
+    "unknown_debug_payload": {"raw": "FIXTURE-NEVER-INLINED-PATTERN"}
+  },
+  "security_bank": {
+    "total": 4,
+    "by_category": {"injection": 4},
+    "by_author_kind": {"human": 4},
+    "by_source_type": {"public": 4},
+    "indexed": 4,
+    "index_total": 4,
+    "coverage": 1.0,
+    "wave_count": 1,
+    "waves": [{"wave": 1, "count": 4}],
+    "updated_at": "2024-01-01T00:00:00Z",
+    "available": true
+  },
+  "outcome_bank": {
+    "total": 16,
+    "by_category": {"null_deref": 5, "off_by_one": 7, "injection": 4},
+    "by_author_kind": {"human": 13, "tool": 3},
+    "by_source_type": {"public": 16},
+    "indexed": 16,
+    "index_total": 16,
+    "coverage": 1.0,
+    "wave_count": 3,
+    "waves": [{"wave": 1, "count": 6}, {"wave": 2, "count": 6}, {"wave": 3, "count": 4}],
+    "updated_at": "2024-01-01T00:00:00Z",
+    "available": true,
+    "decided_total": 10,
+    "acceptance_rate": 0.6,
+    "by_outcome": {"accepted": 6, "rejected": 4},
+    "by_language": {"python": 8, "go": 5, "rust": 3},
+    "by_source": {"public": 16},
+    "weighted_patterns": {"null_deref": 1.5},
+    "weights_enabled": true,
+    "leaked_pattern": "FIXTURE-NEVER-INLINED-PATTERN"
+  },
+  "generated_at": "2024-01-01T00:00:00Z",
+  "debug_extra": "FIXTURE-NEVER-INLINED-PATTERN"
+}
