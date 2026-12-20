@@ -656,9 +656,18 @@ func (s *auditService) submitHandler() http.HandlerFunc {
 		structureDet, structureWarnings := structureFindingsWithOptions(req.Files, nil, true, structureOptions{})
 		detFindings = append(detFindings, structureDet...)
 
+		// Stage 1c: deterministic config/supply-chain findings (leaked
+		// secret shapes in config, vulnerable pinned dependencies via
+		// OSV, excessive CI workflow permissions, pull_request_target
+		// head checkout, unpinned actions). Evidence is pre-redacted
+		// because audit records persist deterministic findings.
+		supplyDet, supplyWarnings := supplyChainFindings(r.Context(), req.Files, defaultSupplyChainOSVQuerier(), true)
+		detFindings = append(detFindings, supplyDet...)
+
 		// Stage 2: enforce bundle caps with PR #230 explicit truncation tracking.
 		admittedContents, trunc, warnings := prepareAuditBundleContents(req.Files, surface)
 		warnings = append(warnings, structureWarnings...)
+		warnings = append(warnings, supplyWarnings...)
 		if len(admittedContents) == 0 {
 			writeError(w, http.StatusBadRequest, "invalid_audit_request", "bundle contains no reviewable files within size limits")
 			return
