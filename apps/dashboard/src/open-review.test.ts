@@ -1052,3 +1052,50 @@ describe('truncation hard warning', () => {
     expect(openReviewSource).toContain('PARTIAL review — truncated input')
   })
 })
+
+describe('openReviewErrorMessage 429 honesty', () => {
+  it('distinguishes the global anonymous budget from the per-IP limit', () => {
+    const hourly = openReviewErrorMessage(
+      429,
+      { error: { code: 'open_budget_exhausted_hourly', message: 'global hourly budget exhausted' } },
+      '90',
+    )
+    expect(hourly).toContain('shared anonymous review budget')
+    expect(hourly).toContain('60 requests/hour and 300/day')
+    expect(hourly).toContain('about 90 seconds')
+    expect(hourly).toContain('sign in')
+    expect(hourly).not.toContain('for this IP')
+
+    const daily = openReviewErrorMessage(
+      429,
+      { error: { code: 'open_budget_exhausted_daily', message: 'global daily budget exhausted' } },
+      null,
+    )
+    expect(daily).toContain('shared anonymous review budget')
+    expect(daily).not.toContain('for this IP')
+  })
+
+  it('reports anonymous concurrency limits distinctly', () => {
+    const message = openReviewErrorMessage(
+      429,
+      { error: { code: 'open_concurrency_limit', message: 'too many reviews in flight' } },
+      '5',
+    )
+    expect(message).toContain('already in flight')
+    expect(message).not.toContain('for this IP')
+  })
+
+  it('keeps per-IP rate-limit copy without false sign-in advice', () => {
+    const message = openReviewErrorMessage(
+      429,
+      { error: { code: 'rate_limited', message: 'open review rate limit exceeded for this IP' } },
+      '120',
+    )
+    expect(message).toContain('for this IP')
+    expect(message).toContain('30 reviews/hour')
+    expect(message).toContain('about 120 seconds')
+    // The per-IP limit also applies to signed-in API-key requests, so
+    // suggesting sign-in would be false advice.
+    expect(message.toLowerCase()).not.toContain('sign in')
+  })
+})

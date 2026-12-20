@@ -2,11 +2,13 @@ import { mountCodingAgent, type CodingAgentBridge } from './coding-agent'
 import {
   emptyFindingsMessage,
   findingBadges,
+  isPartialReview,
   isTerminalOpenStatus,
   mergePolledOpenReview,
   modelSummary,
   openReviewCoverageSummary,
   openReviewErrorMessage,
+  truncationBannerLines,
   type OpenReviewFinding,
   type OpenReviewMode,
   type OpenReviewResult,
@@ -738,7 +740,7 @@ export function buildMarkdownReport(
         : 0
     const modelStatus = optionalTrimmedString(result?.model_status)
     const model = optionalTrimmedString(result?.model)
-    const truncated = Boolean(result?.truncated)
+    const truncated = result ? isPartialReview(result) : false
     lines.push(
       `- Job ID: ${jobId}`,
       `- Status: ${collapseMarkdownNewlines(status ?? 'unknown')}`,
@@ -748,6 +750,12 @@ export function buildMarkdownReport(
     )
     if (coverage) {
       lines.push(`- ${openReviewCoverageSummary(coverage)}`)
+    }
+    if (truncated && result) {
+      lines.push('', '> **Partial review — input truncated.**')
+      for (const line of truncationBannerLines(result).slice(1)) {
+        lines.push(`> ${collapseMarkdownNewlines(line)}`)
+      }
     }
   } else if (optionalTrimmedString(reviewStatusNote)) {
     lines.push(`- Review core: ${collapseMarkdownNewlines(optionalTrimmedString(reviewStatusNote)!)}`)
@@ -797,7 +805,9 @@ export function buildMarkdownReport(
     lines.push(`The review ended with status \`${status}\` before findings were returned.`)
   } else if (!findings.length) {
     if (hasReviewResult) {
-      lines.push(emptyFindingsMessage(optionalTrimmedString(result?.model_status)))
+      lines.push(
+        emptyFindingsMessage(optionalTrimmedString(result?.model_status), result ? isPartialReview(result) : false),
+      )
       if (securityResult) {
         lines.push('', emptySecurityFindingsMessage(securityResult))
       }
@@ -1571,6 +1581,7 @@ export function mountWorkspacePage(
       btn.type = 'button'
       btn.setAttribute('role', 'tab')
       btn.setAttribute('aria-selected', String(tab.id === activeTab))
+      btn.tabIndex = tab.id === activeTab ? 0 : -1
       btn.title = tab.description
       btn.addEventListener('click', () => {
         setActiveTab(tab.id)
@@ -1578,6 +1589,22 @@ export function mountWorkspacePage(
       tabButtons.set(tab.id, btn)
       tabBar.append(btn)
     }
+    // The tablist role promises arrow-key traversal; implement it with
+    // automatic activation (selection follows focus) and a roving tabindex.
+    tabBar.addEventListener('keydown', (event) => {
+      const tabs = WORKSPACE_TABS.filter((tab) => tabButtons.has(tab.id))
+      if (tabs.length === 0) return
+      const currentIndex = Math.max(0, tabs.findIndex((tab) => tab.id === activeTab))
+      let nextIndex: number
+      if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % tabs.length
+      else if (event.key === 'ArrowLeft') nextIndex = (currentIndex - 1 + tabs.length) % tabs.length
+      else if (event.key === 'Home') nextIndex = 0
+      else if (event.key === 'End') nextIndex = tabs.length - 1
+      else return
+      event.preventDefault()
+      setActiveTab(tabs[nextIndex]!.id)
+      tabButtons.get(tabs[nextIndex]!.id)?.focus()
+    })
   } else {
     tabBar.hidden = true
   }
@@ -2315,6 +2342,17 @@ export function mountWorkspacePage(
     secureDrawer.tabIndex = -1
     secureDrawer.setAttribute('tabindex', '-1')
     secureDrawer.hidden = true
+    // The drawer takes focus when opened, so Escape dismisses it with the
+    // same close path as the Close button (including focus restoration).
+    secureDrawer.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !activeDrawerState) return
+      const returnKey = drawerReturnFocusKey
+      drawerReturnFocusKey = undefined
+      activeDrawerState = null
+      renderSecureDrawer(false)
+      renderSecureFindingsTable(false)
+      focusSecureTarget(returnKey, secureSection)
+    })
 
     secureSection.append(toolbar, secureStatusBanner, tableWrap, secureDrawer)
     grid.classList.add('vf-secure-workbench-wrap')
@@ -2387,6 +2425,7 @@ export function mountWorkspacePage(
       grid.hidden = showAgent
       tabButtons.forEach((btn, id) => {
         btn.setAttribute('aria-selected', String(id === activeTab))
+        btn.tabIndex = id === activeTab ? 0 : -1
       })
     }
     runButton.textContent = isSecurityMode ? 'Run Deep Scan' : 'Verify Code'
@@ -2890,6 +2929,15 @@ export function mountWorkspacePage(
     }
     findingsPanel.append(summary)
 
+    if (completedReview && isPartialReview(completedReview)) {
+      const banner = el('div', undefined, 'open-truncation-banner')
+      banner.setAttribute('role', 'alert')
+      const [title, ...rest] = truncationBannerLines(completedReview)
+      banner.append(el('p', title, 'open-truncation-title'))
+      for (const line of rest) banner.append(el('p', line))
+      findingsPanel.append(banner)
+    }
+
     if (reviewState.kind === 'running') {
       const runningBox = el('div', undefined, 'workspace-running-box')
       const statusNode = el('p', reviewState.statusMessage, 'muted')
@@ -2984,9 +3032,16 @@ export function mountWorkspacePage(
 
     if (!findings.length) {
       if (completedReview && completedReview.status === 'completed') {
+        const partial = isPartialReview(completedReview)
         const emptyClass =
-          completedReview.model_status === 'reviewed' ? 'open-no-findings' : 'workspace-empty-nonreviewed'
-        findingsPanel.append(el('p', emptyFindingsMessage(completedReview.model_status), emptyClass))
+          completedReview.model_status === 'reviewed'
+            ? partial
+              ? 'open-no-findings open-no-findings-partial'
+              : 'open-no-findings'
+            : 'workspace-empty-nonreviewed'
+        findingsPanel.append(
+          el('p', emptyFindingsMessage(completedReview.model_status, partial), emptyClass),
+        )
       }
       if (completedSecurity) {
         const secEmptyClass =

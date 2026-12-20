@@ -1647,3 +1647,17 @@ describe('createAsyncRouteLoader (code-split route mounting & race-condition gua
     })
   })
 })
+
+describe('org popover semantics', () => {
+  it('does not promise menu keyboard behavior it does not implement', () => {
+    const appShellSource = readFileSync(
+      fileURLToPath(new URL('./app-shell.ts', import.meta.url)),
+      'utf8',
+    )
+    // The popover items are ordinary tab-reachable anchors, so menu roles
+    // (which promise arrow-key traversal) must not be used.
+    expect(appShellSource).not.toContain("setAttribute('role', 'menu')")
+    expect(appShellSource).not.toContain("'menuitem'")
+    expect(appShellSource).toContain("'Workspace shortcuts'")
+  })
+})

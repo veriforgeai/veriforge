@@ -4,6 +4,9 @@ import { describe, expect, it } from 'vitest'
 import {
   auditCleanState,
   auditErrorMessage,
+  auditPollDelayMs,
+  parseRetryAfterSeconds,
+  describeDroppedFiles,
   buildAuditRequest,
   isProvableFinding,
   isTerminalAuditStatus,
@@ -314,5 +317,48 @@ describe('tandem review regressions', () => {
     })
     expect(built.ok).toBe(false)
     if (!built.ok) expect(built.error).toContain('JSON escaping')
+  })
+})
+
+describe('audit 429 Retry-After and truncation honesty', () => {
+  it('shows Retry-After seconds on 429 when the backend sends them', () => {
+    expect(auditErrorMessage(429, undefined, 45)).toContain('about 45 seconds')
+    expect(auditErrorMessage(429, undefined, 45)).toContain('Rate limited (429)')
+    expect(auditErrorMessage(429)).toContain('Rate limited (429)')
+    expect(auditErrorMessage(429)).not.toContain('seconds')
+  })
+
+  it('caps the dropped-file list but always states the full dropped count', () => {
+    const dropped = Array.from({ length: 14 }, (_, i) => `src/file${i}.php`)
+    const line = describeDroppedFiles({ files_dropped: 14, dropped_files: dropped })
+    expect(line).toContain('14 dropped:')
+    expect(line).toContain('src/file0.php')
+    expect(line).toContain('src/file9.php')
+    expect(line).not.toContain('src/file10.php')
+    expect(line).toContain('and 4 more not listed')
+
+    const complete = describeDroppedFiles({ files_dropped: 2, dropped_files: ['a.php', 'b.php'] })
+    expect(complete).toBe('2 dropped: a.php, b.php')
+    expect(complete).not.toContain('more not listed')
+
+    expect(describeDroppedFiles({ files_dropped: 3, dropped_files: [] })).toBe('3 dropped')
+  })
+})
+
+
+describe('Retry-After parsing and poll delay', () => {
+  it('parses delta-seconds and HTTP-date forms, rejects garbage', () => {
+    expect(parseRetryAfterSeconds('42')).toBe(42)
+    const now = Date.parse('Sun, 20 Dec 2026 05:00:00 GMT')
+    expect(parseRetryAfterSeconds('Sun, 20 Dec 2026 05:01:30 GMT', now)).toBe(90)
+    expect(parseRetryAfterSeconds('Sun, 20 Dec 2026 04:59:00 GMT', now)).toBe(0)
+    expect(parseRetryAfterSeconds('soon')).toBeNull()
+    expect(parseRetryAfterSeconds(null)).toBeNull()
+  })
+  it('caps poll delay so a huge Retry-After cannot overflow setTimeout', () => {
+    expect(auditPollDelayMs(3000, null)).toBe(3000)
+    expect(auditPollDelayMs(3000, 10)).toBe(10000)
+    expect(auditPollDelayMs(3000, 999999999)).toBe(5 * 60 * 1000)
+    expect(auditPollDelayMs(600000, 60)).toBe(600000)
   })
 })

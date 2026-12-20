@@ -1529,3 +1529,104 @@ describe('/secure Deep Scan Findings Table & Light/Dark token compliance', () =>
     }
   })
 })
+
+describe('buildMarkdownReport truncation honesty', () => {
+  const truncatedResult: OpenReviewResult = {
+    job_id: 'open-0123456789abcdef01234567',
+    status: 'completed',
+    findings: [],
+    model_status: 'reviewed',
+    repository: 'inline/diff',
+    commit_sha: '0000000',
+    mode: 'review',
+    files_reviewed: 12,
+    truncated: true,
+    rate_limit: { limit: 30, remaining: 29, reset_at: '2026-12-20T06:00:00Z' },
+  }
+
+  it('never reports a clean verdict when the review input was truncated', () => {
+    const report = buildMarkdownReport(truncatedResult, 'big-repo.diff')
+    expect(report).toContain('- Truncated input: yes')
+    expect(report).toContain('Partial review — input truncated.')
+    expect(report).toContain('not a clean verdict')
+    expect(report).not.toContain('No findings returned for this pull request.')
+  })
+
+  it('includes truncation counts when the backend reports them', () => {
+    const report = buildMarkdownReport(
+      {
+        ...truncatedResult,
+        truncation: {
+          truncated: true,
+          partial: true,
+          reasons: ['max_files'],
+          limits: { max_files: 50, max_characters: 2_000_000, max_chunks: 20 },
+          files_received: 80,
+          files_reviewed: 50,
+          files_dropped: 30,
+          dropped_files: ['src/a.ts', 'src/b.ts'],
+          dropped_files_omitted: 28,
+          partial_files: [],
+          partial_files_omitted: 0,
+          characters_received: 3_000_000,
+          characters_reviewed: 1_900_000,
+          characters_dropped: 1_100_000,
+          chunks_received: 25,
+          chunks_reviewed: 20,
+          chunks_dropped: 5,
+          received_counts_are_lower_bounds: false,
+          summary: 'Bundle exceeded the review limits.',
+        },
+      },
+      'big-repo.diff',
+    )
+    expect(report).toContain('Partial review — input truncated.')
+    expect(report).toContain('Bundle exceeded the review limits.')
+    expect(report).toContain('Dropped files: src/a.ts, src/b.ts and 28 more')
+    expect(report).not.toContain('No findings returned for this pull request.')
+  })
+
+  it('treats nested-only partial flags as truncated even when top-level truncated is false', () => {
+    const report = buildMarkdownReport(
+      {
+        ...truncatedResult,
+        truncated: false,
+        truncation: {
+          truncated: false,
+          partial: true,
+          reasons: ['max_files'],
+          limits: { max_files: 50, max_characters: 2_000_000, max_chunks: 20 },
+          files_received: 80,
+          files_reviewed: 50,
+          files_dropped: 30,
+          dropped_files: [],
+          dropped_files_omitted: 30,
+          partial_files: [],
+          partial_files_omitted: 0,
+          characters_received: 3_000_000,
+          characters_reviewed: 1_900_000,
+          characters_dropped: 1_100_000,
+          chunks_received: 25,
+          chunks_reviewed: 20,
+          chunks_dropped: 5,
+          received_counts_are_lower_bounds: false,
+          summary: 'Bundle exceeded the review limits.',
+        },
+      },
+      'big-repo.diff',
+    )
+    expect(report).toContain('- Truncated input: yes')
+    expect(report).toContain('Partial review — input truncated.')
+    expect(report).not.toContain('No findings returned for this pull request.')
+  })
+
+  it('keeps the clean verdict wording for complete zero-finding reviews', () => {
+    const report = buildMarkdownReport(
+      { ...truncatedResult, truncated: false },
+      'small.diff',
+    )
+    expect(report).toContain('- Truncated input: no')
+    expect(report).toContain('No findings returned for this pull request.')
+    expect(report).not.toContain('Partial review')
+  })
+})

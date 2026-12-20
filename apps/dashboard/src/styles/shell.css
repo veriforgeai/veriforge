@@ -1119,7 +1119,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 2px 7px;
+  min-height: 24px;
+  padding: 4px 8px;
   border-radius: var(--radius-xs);
   background: var(--bg-elevated);
   border: 1px solid var(--border-hover);

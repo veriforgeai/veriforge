@@ -424,6 +424,7 @@ type PackageJsonManifestParseResult = Readonly<{
   dependencies: readonly ParsedDependency[]
   installScripts: readonly PackageJsonInstallScript[]
   parseError?: string
+  parseNotes?: readonly string[]
 }>
 
 function sanitizePackageJsonParseError(error: unknown): string {
@@ -527,7 +528,19 @@ export function parsePackageJsonManifest(text: string): PackageJsonManifestParse
     }
   }
 
-  return { dependencies, installScripts }
+  return {
+    dependencies,
+    installScripts,
+    // The line indexer caps its scan; past the cap, key line numbers fall
+    // back to approximations, so say so instead of reporting them silently.
+    ...(normalizedText.length > MAX_JSON_LINE_SCAN_CHARS
+      ? {
+          parseNotes: [
+            `Manifest exceeds ${MAX_JSON_LINE_SCAN_CHARS.toLocaleString('en-US')} characters; line numbers reported for entries after that point may be inaccurate.`,
+          ],
+        }
+      : {}),
+  }
 }
 
 export function parsePackageJsonDependencies(text: string): ParsedDependency[] {
@@ -2348,6 +2361,26 @@ async function mapWithConcurrency<T, R>(
   return results
 }
 
+/**
+ * Dependency declarations that are neither queryable nor flagged anywhere:
+ * no exact version, no unpinned marker, no non-registry source, and no
+ * local replace. Without this count they would silently receive less
+ * coverage than pinned or range-minimum declarations.
+ */
+function countUnresolvedRangeDeps(dependencies: readonly ParsedDependency[]): number {
+  return dependencies.filter(
+    (dep) =>
+      !dep.exactVersion && !dep.isUnpinned && !dep.nonRegistrySource && !dep.localReplaceTarget,
+  ).length
+}
+
+function unresolvedRangeNote(count: number): string {
+  return (
+    `${count} dependency declaration(s) with compound or unresolvable version ranges were not checked against OSV.dev and are not flagged; ` +
+    'pin them to exact versions so they are included in vulnerability checks.'
+  )
+}
+
 export async function queryOsvDependencies(
   dependencies: readonly ParsedDependency[],
   ecosystem: DependencyEcosystem,
@@ -2379,7 +2412,16 @@ export async function queryOsvDependencies(
 
   if (!queryable.length) {
     notes.push('No pinned or single-minimum dependency versions were available to query against OSV.dev.')
+    const unresolvedSpecCount = countUnresolvedRangeDeps(dependencies)
+    if (unresolvedSpecCount > 0) {
+      notes.push(unresolvedRangeNote(unresolvedSpecCount))
+    }
     return { findings: [], queried: 0, vulnerablePackages: 0, lookup: 'skipped', notes }
+  }
+
+  const unresolvedSpecCount = countUnresolvedRangeDeps(dependencies)
+  if (unresolvedSpecCount > 0) {
+    notes.push(unresolvedRangeNote(unresolvedSpecCount))
   }
 
   const capped = queryable.slice(0, MAX_OSV_QUERIED_DEPS)
@@ -3865,6 +3907,7 @@ export async function runWorkspaceSecurityChecks(
 
   if (detected.manifestKind === 'package.json') {
     const parsed = parsePackageJsonManifest(input.text)
+    for (const note of parsed.parseNotes ?? []) depNotes.push(note)
     if (parsed.parseError) {
       depNotes.push(parsed.parseError)
       allFindings.push({

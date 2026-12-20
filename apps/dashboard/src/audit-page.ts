@@ -85,12 +85,31 @@ export type ProveResult = Readonly<{
   duration_ms: number
 }>
 
+/** Parse a Retry-After header: delta-seconds or HTTP-date. Returns null when absent/unparseable. */
+export function parseRetryAfterSeconds(header: string | null | undefined, nowMs = Date.now()): number | null {
+  const value = header?.trim()
+  if (!value) return null
+  if (/^\d+$/.test(value)) return Number(value)
+  const dateMs = Date.parse(value)
+  if (Number.isNaN(dateMs)) return null
+  return Math.max(0, Math.ceil((dateMs - nowMs) / 1000))
+}
+
+/** Next poll delay honoring Retry-After, capped so setTimeout never overflows or stalls for hours. */
+export function auditPollDelayMs(pollIntervalMs: number, retryAfterSeconds: number | null | undefined): number {
+  const MAX_POLL_DELAY_MS = 5 * 60 * 1000
+  if (!retryAfterSeconds || !Number.isFinite(retryAfterSeconds)) return pollIntervalMs
+  return Math.max(pollIntervalMs, Math.min(MAX_POLL_DELAY_MS, retryAfterSeconds * 1000))
+}
+
 export class AuditApiError extends Error {
   readonly status: number
-  constructor(message: string, status: number) {
+  readonly retryAfterSeconds: number | null
+  constructor(message: string, status: number, retryAfterSeconds: number | null = null) {
     super(message)
     this.name = 'AuditApiError'
     this.status = status
+    this.retryAfterSeconds = retryAfterSeconds
   }
 }
 
@@ -203,12 +222,20 @@ export function isProvableFinding(finding: Pick<AuditFinding, 'category'>): bool
   return finding.category !== 'architecture'
 }
 
-export function auditErrorMessage(status: number, serverMessage?: string): string {
+export function auditErrorMessage(
+  status: number,
+  serverMessage?: string,
+  retryAfterSeconds?: number | null,
+): string {
   if (status === 401) {
     return 'Not authenticated (401). Sign in again, or paste a personal API key with the review scope below — create one under Settings → Billing & API Keys. The key stays in this tab only and is never stored.'
   }
   if (status === 429) {
-    return 'Rate limited (429). Wait for the audit window to reset, then submit again.'
+    const wait =
+      typeof retryAfterSeconds === 'number' && Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0
+        ? ` Try again in about ${Math.ceil(retryAfterSeconds)} seconds.`
+        : ' Wait for the audit window to reset, then submit again.'
+    return `Rate limited (429).${wait}`
   }
   if (status === 503) {
     return 'Service unavailable (503). The prover fails closed when its isolated sandbox is unavailable — no proof is claimed.'
@@ -337,8 +364,21 @@ export function isTerminalAuditStatus(status: string): boolean {
   return status === 'completed' || status === 'failed' || status === 'cancelled'
 }
 
-/** Honest clean verdict: only complete, completed, zero-finding audits. */
-export function auditCleanState(
+/**
+ * Dropped-file list capped at 10 paths, always stating the full dropped
+ * count so a truncated list is never mistaken for the complete set.
+ */
+export function describeDroppedFiles(
+  truncation: Pick<AuditResult['truncation'], 'files_dropped' | 'dropped_files'>,
+): string {
+  const listed = truncation.dropped_files.slice(0, 10)
+  const total = Math.max(truncation.files_dropped, truncation.dropped_files.length)
+  if (listed.length === 0) return `${total} dropped`
+  const hidden = total - listed.length
+  return `${total} dropped: ${listed.join(', ')}${hidden > 0 ? ` — and ${hidden} more not listed` : ''}`
+}
+
+/** Honest clean verdict: only complete, completed, zero-finding audits. */export function auditCleanState(
   result: AuditResult,
 ): 'clean' | 'partial-clean' | 'findings' | 'pending' | 'failed' {
   if (result.status === 'failed' || result.status === 'cancelled') return 'failed'
@@ -672,7 +712,12 @@ export function mountAuditPage(
     }
     if (!response.ok) {
       const serverMessage = isRecord(data) && typeof data.error === 'string' ? data.error : undefined
-      const error = new AuditApiError(auditErrorMessage(response.status, serverMessage), response.status)
+      const retryAfterSeconds = parseRetryAfterSeconds(response.headers.get('Retry-After'))
+      const error = new AuditApiError(
+        auditErrorMessage(response.status, serverMessage, retryAfterSeconds),
+        response.status,
+        retryAfterSeconds,
+      )
       // Carry a parseable fail-closed prove body (503 + verdict unproven).
       ;(error as AuditApiError & { data?: unknown }).data = data
       throw error
@@ -762,10 +807,7 @@ export function mountAuditPage(
           'p',
           `${result.truncation.summary || 'Part of the bundle was not reviewed.'} ` +
             `Reviewed ${result.truncation.files_reviewed} of ${result.truncation.files_received} file(s); ` +
-            `${result.truncation.files_dropped} dropped` +
-            (result.truncation.dropped_files.length
-              ? `: ${result.truncation.dropped_files.slice(0, 10).join(', ')}`
-              : '') +
+            describeDroppedFiles(result.truncation) +
             '. Do not treat a clean result here as complete.',
         ),
       )
@@ -926,6 +968,9 @@ export function mountAuditPage(
 
   async function poll(jobId: string, attempt: number): Promise<void> {
     if (disposed || signal.aborted || jobId !== currentJobId) return
+    // A 429 carries a Retry-After; honor it before the next poll instead
+    // of hammering the rate limiter at the regular interval.
+    let nextDelayMs = pollIntervalMs
     try {
       const { data } = await apiJson(`/v1/audits/${encodeURIComponent(jobId)}`, { method: 'GET' })
       const result = parseAuditResult(data)
@@ -959,13 +1004,16 @@ export function mountAuditPage(
         submitBtn.disabled = false
         return
       }
+      if (status === 429 && error instanceof AuditApiError && error.retryAfterSeconds) {
+        nextDelayMs = auditPollDelayMs(pollIntervalMs, error.retryAfterSeconds)
+      }
     }
     if (attempt + 1 >= maxPolls) {
       setStatus(`Still running after ${maxPolls} polls. Job ${jobId} — reload later or query GET /v1/audits/${jobId} via the API.`, 'error')
       submitBtn.disabled = false
       return
     }
-    pollTimer = setTimeout(() => void poll(jobId, attempt + 1), pollIntervalMs)
+    pollTimer = setTimeout(() => void poll(jobId, attempt + 1), nextDelayMs)
   }
 
   submitBtn.addEventListener('click', () => {
