@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-range-check-rejects-valid-200-response",
+  "bank": "production",
+  "language": "Rust",
+  "class": "range-check-rejects-valid-200-response",
+  "category": "api-contract",
+  "trigger": "Rejecting 200 for ranged requests breaks zero-offset downloads.",
+  "guard_missing": "No allowance for 200 full-body responses at zero offset.",
+  "root_cause": "Pre-check rejects every 200 for ranged requests, though servers may ignore Range.",
+  "example": "Server ignores Range, returns 200 with full body; zero-offset download fails.",
+  "fix_example": "Allow 200 full-body responses when the range starts at zero; validate ranged responses otherwise.",
+  "trap": "Protocol contract guarantees 206 for every ranged request.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "dragonflyoss/client",
+    "pr_number": 1994,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by yxxhero (Apache-2.0); verbatim comment not stored. Source: https://github.com/dragonflyoss/client/pull/1994#discussion_r3811023434 at dragonfly-client-backend/src/opencsg.rs:532.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust",
+      "protocol-spec"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-probe-cannot-distinguish-owning-identity",
+  "bank": "production",
+  "language": "Rust",
+  "class": "probe-cannot-distinguish-owning-identity",
+  "category": "api-contract",
+  "trigger": "A liveness probe identifies the application but not which profile or instance owns it",
+  "guard_missing": "Probe must return owning identity, not just application presence",
+  "root_cause": "Port probe detects the application but not the owning profile, so a different profile's server triggers a wrong duplicate-instance abort.",
+  "example": "A port probe detects ActivityWatch but cannot tell default from named profile, causing wrong abort",
+  "fix_example": "Return the owning profile identity from the probe and compare it against the current profile before aborting.",
+  "trap": "When only one instance can ever exist per application",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ActivityWatch/aw-tauri",
+    "pr_number": 352,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by TimeToBuildBob (MPL-2.0); verbatim comment not stored. Source: https://github.com/ActivityWatch/aw-tauri/pull/352#discussion_r4976374121 at src-tauri/src/port_fallback.rs:134.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

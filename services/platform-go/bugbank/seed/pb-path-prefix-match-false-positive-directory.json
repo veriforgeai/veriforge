@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-path-prefix-match-false-positive-directory",
+  "bank": "production",
+  "language": "Rust",
+  "class": "path-prefix-match-false-positive-directory",
+  "category": "api-contract",
+  "trigger": "Substring prefix match anywhere in path falsely claims inherited APPIMAGE ownership",
+  "guard_missing": "Match path components exactly, not substring prefix anywhere",
+  "root_cause": "Prefix match on any component accepts similar-named dirs, attributing foreign APPIMAGE var",
+  "example": "Dir appimage_extracted_backup matches AppImage prefix, foreign APPIMAGE var attributed",
+  "fix_example": "Require component to match full mount or extraction directory pattern, not bare string prefix",
+  "trap": "When the prefix is a guaranteed unique path component",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ActivityWatch/aw-tauri",
+    "pr_number": 382,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by TimeToBuildBob (MPL-2.0); verbatim comment not stored. Source: https://github.com/ActivityWatch/aw-tauri/pull/382#discussion_r4964368809 at src-tauri/src/autostart_entry.rs:57.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

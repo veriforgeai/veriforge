@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-expiry-not-rechecked-after-blocking-wait",
+  "bank": "production",
+  "language": "Go",
+  "class": "expiry-not-rechecked-after-blocking-wait",
+  "category": "concurrency",
+  "trigger": "Expiry checked at request entry never rechecked after blocking cache gets or shared waits",
+  "guard_missing": "Missing clock recheck when each caller receives cached or shared result",
+  "root_cause": "Expiry checked once at entry, never rechecked after blocking cache gets or shared singleflight waits complete",
+  "example": "Token cache validates expiry with entry timestamp, so slow fills hand callers already-expired tokens",
+  "fix_example": "Carry ExpiresAt through shared call and recheck clock after each wait and at result receipt, retrying once",
+  "trap": "Not a bug when expiry rechecked against fresh clock at receipt",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "agentnameservice/ans",
+    "pr_number": 179,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by kperry-godaddy (Apache-2.0); verbatim comment not stored. Source: https://github.com/agentnameservice/ans/pull/179#discussion_r4937630639 at internal/tl/service/statustoken.go:167.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

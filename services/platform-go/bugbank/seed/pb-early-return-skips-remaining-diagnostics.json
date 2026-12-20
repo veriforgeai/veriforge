@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-early-return-skips-remaining-diagnostics",
+  "bank": "production",
+  "language": "Go",
+  "class": "early-return-skips-remaining-diagnostics",
+  "category": "error-handling",
+  "trigger": "A fault-tolerant checker returns early on one operand error without visiting siblings",
+  "guard_missing": "No visit of remaining operands with an any-type before returning",
+  "root_cause": "The checker returns immediately on an invalid left operand without visiting the right operand, omitting its diagnostics.",
+  "example": "Type checker reports invalid left operand but misses unbound variable on the right",
+  "fix_example": "Visit the remaining operand with an any-type before returning so its independent diagnostics are still collected.",
+  "trap": "Checker intentionally fails fast and documents single-error behavior",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "formancehq/numscript",
+    "pr_number": 199,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by NumaryBot (MIT); verbatim comment not stored. Source: https://github.com/formancehq/numscript/pull/199#discussion_r4134141479 at internal/typecheck/typecheck.go:388.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

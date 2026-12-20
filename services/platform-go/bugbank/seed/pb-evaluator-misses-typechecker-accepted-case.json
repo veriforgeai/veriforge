@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-evaluator-misses-typechecker-accepted-case",
+  "bank": "production",
+  "language": "Go",
+  "class": "evaluator-misses-typechecker-accepted-case",
+  "category": "api-contract",
+  "trigger": "Typechecker accepts constructs the evaluator cannot handle, causing panic",
+  "guard_missing": "No evaluator branch handling the construct that the typechecker permits",
+  "root_cause": "Typechecker accepts account comparisons but the evaluator has no case, so evaluation panics",
+  "example": "Account comparison passes typechecking but hits a panic in the boolean evaluator",
+  "fix_example": "Add an evaluator branch resolving account variables for comparison equality and inequality, with regression tests",
+  "trap": "Not a bug when the evaluator handles all typechecker-accepted constructs",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "formancehq/numscript",
+    "pr_number": 250,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by NumaryBot (MIT); verbatim comment not stored. Source: https://github.com/formancehq/numscript/pull/250#discussion_r4934064571 at internal/prove/prop/eval.go:20.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

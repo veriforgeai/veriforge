@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-structured-clone-drops-prototype-chain",
+  "bank": "production",
+  "language": "Go",
+  "class": "structured-clone-drops-prototype-chain",
+  "category": "api-contract",
+  "trigger": "structuredClone deep-copies a class instance, then the copy loses its prototype",
+  "guard_missing": "Re-run the constructor or provide a clone method that restores behavior",
+  "root_cause": "structuredClone copies only own enumerable properties, dropping the prototype chain, so methods and instanceof checks fail",
+  "example": "Deep-copying a class instance returns a plain object; methods and instanceof checks fail",
+  "fix_example": "Re-run the constructor or implement a clone method rebuilding instances, restoring private fields and computed properties.",
+  "trap": "No bug when the clone is plain data with no class methods to lose",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "kamol.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (kamol.dev); verbatim page text not stored. Source: https://kamol.dev/blog/structuredclone-limitations-vs-json-roundtrip/.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go",
+      "js-runtime-spec"
+    ]
+  }
+}

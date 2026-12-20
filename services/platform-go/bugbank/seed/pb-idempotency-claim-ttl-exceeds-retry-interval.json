@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-idempotency-claim-ttl-exceeds-retry-interval",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "idempotency-claim-ttl-exceeds-retry-interval",
+  "category": "data-integrity",
+  "trigger": "Claim TTL outlasts provider retry delay after handler crash",
+  "guard_missing": "No bound tying claim TTL to retry schedule",
+  "root_cause": "Claim TTL outlasts the provider's first retry after a crash, so the retry is skipped and the event is lost.",
+  "example": "Handler claims event for 120s; provider retries at 35s after crash; retry skipped, event lost",
+  "fix_example": "Bound the claim TTL below the earliest retry delay, or release the claim on timeout so retries reprocess.",
+  "trap": "When claim TTL is shorter than earliest retry delay",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "dev.to",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (dev.to); verbatim page text not stored. Source: https://dev.to/daniel_pertu/our-webhook-claims-an-event-for-120-seconds-and-the-provider-retries-after-5-so-i-replayed-a-187m.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "typescript"
+    ]
+  }
+}

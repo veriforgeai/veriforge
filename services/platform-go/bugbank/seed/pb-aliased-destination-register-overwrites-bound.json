@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-aliased-destination-register-overwrites-bound",
+  "bank": "production",
+  "language": "Go",
+  "class": "aliased-destination-register-overwrites-bound",
+  "category": "data-integrity",
+  "trigger": "Unverified bytecode lets pull destination register alias a bound register",
+  "guard_missing": "No index comparison between destination and bound registers before the pull",
+  "root_cause": "Lacking index comparison, aliased destination writes overwrite bounds, permitting excessive debits",
+  "example": "Output register aliasing a limit register lets a VM write raise the limit",
+  "fix_example": "Reject destination registers equal to bound registers before pulls, returning an internal error",
+  "trap": "Not a bug when verification rejects aliased registers before execution",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "formancehq/numscript",
+    "pr_number": 217,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by NumaryBot (MIT); verbatim comment not stored. Source: https://github.com/formancehq/numscript/pull/217#discussion_r4338318165 at internal/vm/vm.go:166.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unchecked-sequence-accounting-overflows-and-regresses",
+  "bank": "production",
+  "language": "Rust",
+  "class": "unchecked-sequence-accounting-overflows-and-regresses",
+  "category": "data-integrity",
+  "trigger": "Sequence numbers feed unchecked arithmetic, overflowing at max and accepting decreases",
+  "guard_missing": "No checked increment or monotonicity validation on incoming sequence values",
+  "root_cause": "Unchecked addition and replacement: overflow panics or wraps, decreases corrupt loss accounting",
+  "example": "Gap accounting computes prev+1, panics at max sequence, reports false loss",
+  "fix_example": "Use checked addition for gap computation and reject non-monotonic sequence values before updating the last-delivered tracker",
+  "trap": "Trusted bounded source never reaches max or decreases",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "aimdb-dev/aimdb",
+    "pr_number": 201,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by thaodt (Apache-2.0); verbatim comment not stored. Source: https://github.com/aimdb-dev/aimdb/pull/201#discussion_r3742974162 at aimdb-core/src/session/client.rs:389.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

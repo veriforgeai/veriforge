@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-spread-retains-base-field-when-omitted",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "spread-retains-base-field-when-omitted",
+  "category": "api-contract",
+  "trigger": "Spread keeps base field when override omits it, creating invalid pair",
+  "guard_missing": "Overwrite inherited fields explicitly including with undefined when merging configs",
+  "root_cause": "Spread retains parent's api field when child omits it, creating incompatible pair",
+  "example": "Sub-agent config spread keeps parent's API mode while switching provider, model creation throws",
+  "fix_example": "Explicitly overwrite inherited fields like api including with undefined when merging parent and child configs",
+  "trap": "Not a bug when base field always compatible or explicitly set",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "oguzbilgic/kern-ai",
+    "pr_number": 438,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (unknown); verbatim comment not stored. Source: https://github.com/oguzbilgic/kern-ai/pull/438#discussion_r4205840273 at src/plugins/subagents/registry.ts:100.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

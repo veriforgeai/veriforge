@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-covering-check-misses-partial-overlap-duplicates",
+  "bank": "production",
+  "language": "Rust",
+  "class": "covering-check-misses-partial-overlap-duplicates",
+  "category": "api-contract",
+  "trigger": "Partially overlapping subscriptions both match and deliver the same publish twice",
+  "guard_missing": "Handle partial overlaps; tag subscriptions and keep only the lowest matching identifier",
+  "root_cause": "Dedup removes only fully covered filters, so overlapping subscriptions both match and deliver twice",
+  "example": "Partially overlapping topic filters both stay subscribed, and one publish reaches the record twice",
+  "fix_example": "Tag subscriptions and keep the lowest matching identifier per publish, or document the divergence",
+  "trap": "Not a bug when overlapping entries are each meant to receive the message",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "aimdb-dev/aimdb",
+    "pr_number": 267,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by lxsaah (Apache-2.0); verbatim comment not stored. Source: https://github.com/aimdb-dev/aimdb/pull/267#discussion_r4118181054 at aimdb-core/src/router.rs:205.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

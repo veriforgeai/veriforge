@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-string-split-path-returns-empty-dotdot",
+  "bank": "production",
+  "language": "Go",
+  "class": "string-split-path-returns-empty-dotdot",
+  "category": "api-contract",
+  "trigger": "Splitting path strings on separators to extract file names or extensions",
+  "guard_missing": "Component-aware path API returning None for non-name segments",
+  "root_cause": "String splitting on separators ignores path component rules, returning empty strings or dot-dot segments as file names.",
+  "example": "Using rsplit('/') on 'logs/' yields empty string instead of None for missing file name",
+  "fix_example": "Parse paths by components with a standard path API instead of splitting strings on separators.",
+  "trap": "When input is guaranteed to be a well-formed file path with no trailing separators",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "rustbites.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (rustbites.com); verbatim page text not stored. Source: https://rustbites.com/tags/path/.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

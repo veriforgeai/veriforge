@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-visibility-timer-ignores-document-hidden",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "visibility-timer-ignores-document-hidden",
+  "category": "ui-state",
+  "trigger": "Engagement timer keeps running after tab hidden because the observer never fires.",
+  "guard_missing": "Cancel the timer when document visibility state changes to hidden.",
+  "root_cause": "IntersectionObserver does not fire on tab backgrounding, so the engagement timer keeps running while the document is hidden.",
+  "example": "A view impression is counted one second after the user switches away from the tab.",
+  "fix_example": "Cancel or reject the timer when document.visibilityState is not visible; report the measured visible interval.",
+  "trap": "Timer cancelled on visibilitychange, or the metric only counts visible time.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "divinevideo/divine-web",
+    "pr_number": 634,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by NotThatKindOfDrLiz (MPL-2.0); verbatim comment not stored. Source: https://github.com/divinevideo/divine-web/pull/634#discussion_r3824910009 at src/hooks/useVideoMetricsTracker.ts:248.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

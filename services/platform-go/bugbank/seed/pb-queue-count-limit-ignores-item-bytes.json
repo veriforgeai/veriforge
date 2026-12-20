@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-queue-count-limit-ignores-item-bytes",
+  "bank": "production",
+  "language": "Rust",
+  "class": "queue-count-limit-ignores-item-bytes",
+  "category": "resource-lifecycle",
+  "trigger": "Queue bounded by item count but items have unconstrained size, allowing memory exhaustion",
+  "guard_missing": "No per-item byte limit enforced before enqueueing variable-size payloads",
+  "root_cause": "Queue caps frame count only; each frame is unbounded byte vector, so queued memory grows without limit",
+  "example": "WebSocket frame queue caps at 1024 frames but each frame is unbounded byte vector",
+  "fix_example": "Enforce per-frame byte limit before copying payloads into queue; treat oversized frames as overflow and reset connection",
+  "trap": "Not a bug when items have intrinsic size limits or queue is byte-bounded",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "aimdb-dev/aimdb",
+    "pr_number": 201,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by thaodt (Apache-2.0); verbatim comment not stored. Source: https://github.com/aimdb-dev/aimdb/pull/201#discussion_r3698299059 at aimdb-wasm-adapter/src/ws_bridge.rs:395.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

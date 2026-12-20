@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stale-leader-writes-without-fencing-token",
+  "bank": "production",
+  "language": "Go",
+  "class": "stale-leader-writes-without-fencing-token",
+  "category": "data-integrity",
+  "trigger": "Old leader resumes after lease expiry with live connection",
+  "guard_missing": "No fencing token validation at storage write boundary",
+  "root_cause": "A stale leader resumes after lease expiry with a live connection and keeps writing, since storage never checks leadership terms.",
+  "example": "Leader election uses leases but writes lack fencing tokens, allowing split-brain writes from stale leaders",
+  "fix_example": "Attach a monotonically increasing fencing token to every leader write and reject stale tokens at the storage boundary.",
+  "trap": "Single-leader systems with no failover do not need fencing",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "woodruff.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (woodruff.dev); verbatim page text not stored. Source: https://woodruff.dev/blog/fencing-tokens-and-generation-clock-in-net-stop-zombie-leaders-from-writing/.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

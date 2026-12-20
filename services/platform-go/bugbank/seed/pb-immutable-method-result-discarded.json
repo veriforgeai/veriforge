@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-immutable-method-result-discarded",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "immutable-method-result-discarded",
+  "category": "api-contract",
+  "trigger": "Pure method called for its return value but result is neither assigned nor exported",
+  "guard_missing": "No assignment captures the returned new instance from the immutable operation",
+  "root_cause": "Immutable extend result discarded as a bare statement, so the module exports nothing and the schema never exists",
+  "example": "Schema extend called as a bare statement, so the extended schema is never used or exported",
+  "fix_example": "Capture the returned schema in an exported constant and derive the input and output types from that constant",
+  "trap": "The method mutates in place and returns the same reference for chaining",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "OpenNBS/NoteBlockWorld",
+    "pr_number": 76,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (AGPL-3.0); verbatim comment not stored. Source: https://github.com/OpenNBS/NoteBlockWorld/pull/76#discussion_r3118532571 at packages/validation/src/song/SongSearchQuery.dto.ts:7.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

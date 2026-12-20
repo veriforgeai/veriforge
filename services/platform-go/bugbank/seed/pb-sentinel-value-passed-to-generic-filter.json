@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-sentinel-value-passed-to-generic-filter",
+  "bank": "production",
+  "language": "Go",
+  "class": "sentinel-value-passed-to-generic-filter",
+  "category": "api-contract",
+  "trigger": "Sentinel value forwarded to a backend parameter that interprets it differently.",
+  "guard_missing": "No special-casing of sentinel values before mapping to backend parameters.",
+  "root_cause": "Adapter forwards sentinel 'remote' as a geocoded location string, so backend filters out remote-friendly jobs.",
+  "example": "API accepts location=remote but adapter sends geocoded string, returning zero results.",
+  "fix_example": "Special-case sentinels before backend mapping: translate 'remote' to virtual-location filter or post-filter on virtual flag.",
+  "trap": "When backend natively supports the sentinel through the same parameter.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "amikai/openings-mcp",
+    "pr_number": 292,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by amikai (MIT); verbatim comment not stored. Source: https://github.com/amikai/openings-mcp/pull/292#discussion_r3773706850 at internal/ats/dayforce.go:305.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

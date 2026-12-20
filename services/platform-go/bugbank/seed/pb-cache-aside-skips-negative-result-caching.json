@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cache-aside-skips-negative-result-caching",
+  "bank": "production",
+  "language": "Go",
+  "class": "cache-aside-skips-negative-result-caching",
+  "category": "data-integrity",
+  "trigger": "Cache-aside lookup returns no result for a missing key",
+  "guard_missing": "No sentinel cached for absent lookup results",
+  "root_cause": "Cache-aside only stores successful lookups, so requests for absent keys always reach the database, enabling penetration.",
+  "example": "Getter only caches successful lookups, so requests for missing keys always hit the database",
+  "fix_example": "Cache a sentinel marker for absent results with a short TTL, returning the absence without hitting the origin.",
+  "trap": "When missing keys are rare and the database tolerates extra queries",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "ankit-rana.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (ankit-rana.com); verbatim page text not stored. Source: https://ankit-rana.com/logs/50-negative-caching-misses-cost-more/.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

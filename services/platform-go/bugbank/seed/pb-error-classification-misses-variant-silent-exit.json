@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-error-classification-misses-variant-silent-exit",
+  "bank": "production",
+  "language": "Rust",
+  "class": "error-classification-misses-variant-silent-exit",
+  "category": "error-handling",
+  "trigger": "Classifier maps one variant only; others exit silently without notification",
+  "guard_missing": "Classify all expected error variants and notify on each",
+  "root_cause": "Only AddrInUse maps to conflict; PermissionDenied bind failures exit silently without notice",
+  "example": "Only AddrInUse shows dialog; SO_EXCLUSIVEADDRUSE PermissionDenied exits silently",
+  "fix_example": "Classify PermissionDenied and other expected bind failures as port conflicts, show dialog for each",
+  "trap": "When unclassified errors are intentionally fatal with no user action",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ActivityWatch/aw-tauri",
+    "pr_number": 352,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by TimeToBuildBob (MPL-2.0); verbatim comment not stored. Source: https://github.com/ActivityWatch/aw-tauri/pull/352#discussion_r4983063337 at src-tauri/src/lib.rs:1804.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

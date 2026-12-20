@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stale-sentinel-file-causes-restart-loop",
+  "bank": "production",
+  "language": "Rust",
+  "class": "stale-sentinel-file-causes-restart-loop",
+  "category": "resource-lifecycle",
+  "trigger": "Container restart recreates the process; the stale shutdown sentinel makes it exit again",
+  "guard_missing": "Cleanup of sentinel file before container exit or on restart",
+  "root_cause": "Sentinel file is never deleted, so a kubelet restart after sidecar exit re-triggers shutdown repeatedly",
+  "example": "Sidecar exits on shutdown file; kubelet restarts it; stale file causes immediate re-exit loop",
+  "fix_example": "Delete the sentinel file when the sidecar exits, or remove any stale sentinel at startup before the wait loop",
+  "trap": "Container uses restartPolicy Never or sentinel is removed on exit",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "stackabletech/spark-k8s-operator",
+    "pr_number": 822,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sweb (NOASSERTION); verbatim comment not stored. Source: https://github.com/stackabletech/spark-k8s-operator/pull/822#discussion_r4926335080 at rust/operator-binary/src/product_logging/mod.rs:54.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

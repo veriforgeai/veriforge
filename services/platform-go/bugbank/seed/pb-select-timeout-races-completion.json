@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-select-timeout-races-completion",
+  "bank": "production",
+  "language": "Rust",
+  "class": "select-timeout-races-completion",
+  "category": "concurrency",
+  "trigger": "Select picks timeout branch when both timeout and completion are ready",
+  "guard_missing": "No post-select recheck of completion state before acting on timeout",
+  "root_cause": "Select picks randomly among ready branches; deadline can win despite completion",
+  "example": "Biased select fires deadline branch despite sink opening first, closing healthy connection",
+  "fix_example": "Recheck completion flag after select before acting on timeout, or use biased select",
+  "trap": "Timeout priority over simultaneous completion is documented behavior",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "manic-systems/circus",
+    "pr_number": 368,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by NotAShelf (MPL-2.0); verbatim comment not stored. Source: https://github.com/manic-systems/circus/pull/368#discussion_r4837845932 at crates/queue-runner/src/rpc/server.rs:387.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

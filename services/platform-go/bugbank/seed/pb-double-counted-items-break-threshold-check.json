@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-double-counted-items-break-threshold-check",
+  "bank": "production",
+  "language": "Rust",
+  "class": "double-counted-items-break-threshold-check",
+  "category": "data-integrity",
+  "trigger": "Items in two collections cause size comparisons to produce wrong results",
+  "guard_missing": "Ensure items appear in only one collection or adjust comparison",
+  "root_cause": "Waiters in both active and parked sets inflate counts, breaking size thresholds",
+  "example": "Waiters in both active and parked sets make size check hit zero early",
+  "fix_example": "Keep each item in one collection only, or exclude waiters from compared counts",
+  "trap": "Collections disjoint by construction, so size comparisons accurate",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "manic-systems/circus",
+    "pr_number": 395,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by NotAShelf (MPL-2.0); verbatim comment not stored. Source: https://github.com/manic-systems/circus/pull/395#discussion_r4903291699 at crates/queue-runner/src/worker.rs:1113.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

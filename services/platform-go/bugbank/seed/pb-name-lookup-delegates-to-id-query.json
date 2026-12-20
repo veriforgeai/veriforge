@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-name-lookup-delegates-to-id-query",
+  "bank": "production",
+  "language": "Go",
+  "class": "name-lookup-delegates-to-id-query",
+  "category": "api-contract",
+  "trigger": "A function accepting a name argument delegates to a query that expects an ID",
+  "guard_missing": "a check that the argument kind matches the identifier type the delegated query expects",
+  "root_cause": "The name argument is routed into a query expecting an ID, so name lookups fail with not found errors.",
+  "example": "A refactor routes a wrapper's name argument into an ID query, so callers passing names get not found errors",
+  "fix_example": "Rename the function to take an ID and update callers, or restore the naming convention query for name arguments.",
+  "trap": "When the delegated query accepts names and IDs interchangeably",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "massdriver-cloud/mass",
+    "pr_number": 185,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/massdriver-cloud/mass/pull/185#discussion_r2441437054 at pkg/api/package.go:37.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

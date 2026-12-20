@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-number-only-normalization-misses-numeric-strings",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "number-only-normalization-misses-numeric-strings",
+  "category": "api-contract",
+  "trigger": "Normalization gated on typeof number skips string-encoded numbers",
+  "guard_missing": "No string-to-number coercion before the type check",
+  "root_cause": "Only numeric values convert; string timestamps reach the comparator unparsed, yielding NaN",
+  "example": "Unix timestamp as a JSON string bypasses date conversion, yielding NaN",
+  "fix_example": "Coerce numeric strings to numbers before the type check, then convert to ISO",
+  "trap": "Validation guarantees only numeric types reach normalization",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "PrivadoID/js-sdk",
+    "pr_number": 412,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/PrivadoID/js-sdk/pull/412#discussion_r3420342450 at src/storage/filters/jsonQuery.ts:336.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

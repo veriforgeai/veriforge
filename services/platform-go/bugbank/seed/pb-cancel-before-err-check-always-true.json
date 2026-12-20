@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cancel-before-err-check-always-true",
+  "bank": "production",
+  "language": "Go",
+  "class": "cancel-before-err-check-always-true",
+  "category": "concurrency",
+  "trigger": "Cancel runs before error check, making it always true",
+  "guard_missing": "Capture context error before cancel, or compare against deadline error",
+  "root_cause": "Cancel before error check makes it always true, retrying all failures as timeouts",
+  "example": "Retry loop cancels context then tests error, retrying all failures as timeouts",
+  "fix_example": "Capture context error before cancel, or use errors.Is for deadline detection",
+  "trap": "Cancel called after error read, check reflects real cause",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "arangodb-helper/arangodb",
+    "pr_number": 480,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/arangodb-helper/arangodb/pull/480#discussion_r2853292407 at agency/read.go:91. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/arangodb-helper/arangodb/pull/480#discussion_r2853292305 at agency/write.go:96.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

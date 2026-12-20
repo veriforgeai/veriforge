@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unvalidated-assumed-default-yields-silent-empty",
+  "bank": "production",
+  "language": "Go",
+  "class": "unvalidated-assumed-default-yields-silent-empty",
+  "category": "error-handling",
+  "trigger": "Assumed default parameter unvalidated; server returns empty success for unsupported values",
+  "guard_missing": "Probe or validate the assumed value before trusting empty responses",
+  "root_cause": "Assumed default culture unvalidated; server returns empty success for unsupported cultures, masking failures",
+  "example": "Client defaults to an unserved locale, reporting zero results instead of failing",
+  "fix_example": "On empty results for an assumed default, probe an endpoint that errors on unsupported values",
+  "trap": "Server errors loudly on unsupported values, so empty means no data",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "amikai/openings-mcp",
+    "pr_number": 292,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by amikai (MIT); verbatim comment not stored. Source: https://github.com/amikai/openings-mcp/pull/292#discussion_r3772472363 at internal/ats/dayforce.go:272.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

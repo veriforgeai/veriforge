@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-optional-group-backtracking-captures-wrong-segment",
+  "bank": "production",
+  "language": "Go",
+  "class": "optional-group-backtracking-captures-wrong-segment",
+  "category": "api-contract",
+  "trigger": "Optional regex group backtracks on short paths, capturing wrong segment",
+  "guard_missing": "Reject ambiguous short paths or anchor optional group",
+  "root_cause": "Optional regex group backtracks on short paths, letting culture segment displace namespace capture",
+  "example": "URL regex with optional locale prefix parses two-segment path with locale as namespace",
+  "fix_example": "Reject two-segment paths whose first segment looks like culture when optional culture group did not capture",
+  "trap": "Not a bug when path lengths unambiguous or misparse harmless",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "amikai/openings-mcp",
+    "pr_number": 292,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by amikai (MIT); verbatim comment not stored. Source: https://github.com/amikai/openings-mcp/pull/292#discussion_r3772307734 at internal/ats/dayforce.go:188.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

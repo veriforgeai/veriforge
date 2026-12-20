@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-client-auth-enforced-before-ca-populated",
+  "bank": "production",
+  "language": "Go",
+  "class": "client-auth-enforced-before-ca-populated",
+  "category": "security",
+  "trigger": "TLS server requires client certificates while CA pool is still empty",
+  "guard_missing": "Populate CA pool synchronously or gate readiness before enabling client certs",
+  "root_cause": "Client certificate verification enforced while CA pool empty pending first ConfigMap reconcile",
+  "example": "Metrics endpoint rejects scrapes with unknown CA until ConfigMap populates pool",
+  "fix_example": "Populate CA pool synchronously before starting listener, letting reconciler only keep it updated",
+  "trap": "Not a bug when CA pool loaded before listener starts",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "operator-framework/operator-marketplace",
+    "pr_number": 684,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by anik120 (Apache-2.0); verbatim comment not stored. Source: https://github.com/operator-framework/operator-marketplace/pull/684#discussion_r2515238115 at pkg/metrics/metrics.go:60.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

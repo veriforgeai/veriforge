@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-zst-address-collision-bypasses-identity-check",
+  "bank": "production",
+  "language": "Rust",
+  "class": "zst-address-collision-bypasses-identity-check",
+  "category": "resource-lifecycle",
+  "trigger": "Identity check compares only data addresses, so zero-sized allocators collide",
+  "guard_missing": "No type identifier paired with the raw address comparison",
+  "root_cause": "Comparing only data addresses lets distinct zero-sized allocators share one address and collide",
+  "example": "Raw pointer comparison misses zero-sized statics sharing one address",
+  "fix_example": "Compare data address plus TypeId pairs instead of bare addresses or vtable pointers",
+  "trap": "Safe when type identity is compared or values cannot share addresses",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Traverse-Research/hassle-rs",
+    "pr_number": 113,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by MarijnS95 (MIT); verbatim comment not stored. Source: https://github.com/Traverse-Research/hassle-rs/pull/113#discussion_r4166571575 at src/malloc.rs:310.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-error-arm-skips-saved-fallback",
+  "bank": "production",
+  "language": "Rust",
+  "class": "error-arm-skips-saved-fallback",
+  "category": "error-handling",
+  "trigger": "Probe match arm returns conflict without consulting a saved fallback that other arms honor",
+  "guard_missing": "The busy-port arm never checks the saved fallback before aborting startup",
+  "root_cause": "The busy-port arm returns a conflict without consulting the saved fallback port other arms honor",
+  "example": "Port resolver aborts when the requested port is held, ignoring a saved fallback port",
+  "fix_example": "In the busy-port arm, check the saved fallback port before returning a conflict; use it when available",
+  "trap": "No saved fallback exists, or the design intentionally refuses all fallbacks on port conflicts",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ActivityWatch/aw-tauri",
+    "pr_number": 352,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by TimeToBuildBob (MPL-2.0); verbatim comment not stored. Source: https://github.com/ActivityWatch/aw-tauri/pull/352#discussion_r4989961884 at src-tauri/src/port_fallback.rs:123.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

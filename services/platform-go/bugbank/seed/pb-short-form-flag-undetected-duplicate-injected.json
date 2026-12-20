@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-short-form-flag-undetected-duplicate-injected",
+  "bank": "production",
+  "language": "Rust",
+  "class": "short-form-flag-undetected-duplicate-injected",
+  "category": "api-contract",
+  "trigger": "Scanning checks only long-form flags, misses short forms, injects duplicate",
+  "guard_missing": "Detection of short-form flag variants before injecting the default argument",
+  "root_cause": "Port detection matches only long-form; short-form port undetected, duplicate injected",
+  "example": "Checks --port but misses -p, prepends --port causing clap duplicate rejection",
+  "fix_example": "Detect both long and short flag forms, including attached values, before injecting the default argument",
+  "trap": "The argument parser accepts repeated flags with the last value winning",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ActivityWatch/aw-tauri",
+    "pr_number": 352,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by TimeToBuildBob (MPL-2.0); verbatim comment not stored. Source: https://github.com/ActivityWatch/aw-tauri/pull/352#discussion_r4983063322 at src-tauri/src/manager.rs:1158.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

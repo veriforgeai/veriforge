@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-analysis-misses-calls-in-loop-conditions",
+  "bank": "production",
+  "language": "Rust",
+  "class": "analysis-misses-calls-in-loop-conditions",
+  "category": "api-contract",
+  "trigger": "Call graph collector ignores calls in for-loop condition expressions.",
+  "guard_missing": "Loop conditions not traversed when collecting callees.",
+  "root_cause": "Collector skips loop conditions; calls there go unmarked, so optimization emits wrong code.",
+  "example": "Collector visits loop body and init but skips the condition expression.",
+  "fix_example": "Traverse all expression positions including loop conditions when collecting callees, reusing a shared expression iterator.",
+  "trap": "Analysis intentionally tracks only top-level statement expressions.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "paritytech/revive",
+    "pr_number": 725,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by elle-j (Apache-2.0); verbatim comment not stored. Source: https://github.com/paritytech/revive/pull/725#discussion_r4552573718 at crates/newyork/src/type_inference.rs:750. Merged near-duplicate pattern: Generalized pattern from public PR review comment by elle-j (Apache-2.0); verbatim comment not stored. Source: https://github.com/paritytech/revive/pull/725#discussion_r4552508153 at crates/newyork/src/type_inference.rs:750.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

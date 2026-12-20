@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-one-time-marker-reapplied-every-launch",
+  "bank": "production",
+  "language": "Rust",
+  "class": "one-time-marker-reapplied-every-launch",
+  "category": "data-integrity",
+  "trigger": "A persistent first-run marker file overrides user-edited config on every subsequent launch",
+  "guard_missing": "The marker is never consumed or deleted after its value is written to config",
+  "root_cause": "A persistent first-run marker is never consumed, so it overrides edited config on every launch",
+  "example": "Installer writes an opt-out marker; user re-enables the setting; next launch forces it off again",
+  "fix_example": "Delete the marker after its value is persisted, or let an explicit config key take precedence",
+  "trap": "Marker deleted after first use, or explicit config keys always take precedence",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ActivityWatch/aw-tauri",
+    "pr_number": 393,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by TimeToBuildBob (MPL-2.0); verbatim comment not stored. Source: https://github.com/ActivityWatch/aw-tauri/pull/393#discussion_r4982446543 at src-tauri/src/lib.rs:1096.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

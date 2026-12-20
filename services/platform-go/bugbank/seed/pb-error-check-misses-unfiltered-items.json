@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-error-check-misses-unfiltered-items",
+  "bank": "production",
+  "language": "Go",
+  "class": "error-check-misses-unfiltered-items",
+  "category": "error-handling",
+  "trigger": "Failure detection loops only over selected items while cleanup targets items outside that set",
+  "guard_missing": "Failure check covering all items subject to cleanup, not just selected ones",
+  "root_cause": "Failure detection iterates only selected nodes while cleanup targets unselected ones, so failures go unreported",
+  "example": "Worker failure on a deselected node goes unreported because the check only iterates selected nodes",
+  "fix_example": "Check worker status for every cleanup-targeted node and report the failing node name in the status message",
+  "trap": "Cleanup and failure detection operate on the same item set",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ROCm/gpu-operator",
+    "pr_number": 681,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by yansun1996 (Apache-2.0); verbatim comment not stored. Source: https://github.com/ROCm/gpu-operator/pull/681#discussion_r4921579170 at internal/controllers/device_config_reconciler.go:734.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

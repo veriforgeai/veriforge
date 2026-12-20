@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-dev-entrypoint-bypasses-shared-build-config",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "dev-entrypoint-bypasses-shared-build-config",
+  "category": "ui-state",
+  "trigger": "Dev script wrapper CLI disables config loading, shared config skipped",
+  "guard_missing": "Dev entrypoint loading the same configuration file as the production build",
+  "root_cause": "Wrapper CLI disables config loading; base-path plugin never applies in dev",
+  "example": "Docs dev server via wrapper CLI skips project config, base-path links break",
+  "fix_example": "Invoke build tool directly in dev script so dev loads same config as production",
+  "trap": "Dev command already loads same config as production build",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "casper-ecosystem/casper-js-sdk",
+    "pr_number": 712,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by davidatwhiletrue (Apache-2.0); verbatim comment not stored. Source: https://github.com/casper-ecosystem/casper-js-sdk/pull/712#discussion_r4873979701 at site/vite.config.ts:44.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

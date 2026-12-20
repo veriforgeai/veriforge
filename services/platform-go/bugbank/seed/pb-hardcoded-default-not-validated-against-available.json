@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-hardcoded-default-not-validated-against-available",
+  "bank": "production",
+  "language": "Python",
+  "class": "hardcoded-default-not-validated-against-available",
+  "category": "api-contract",
+  "trigger": "Hardcoded fallback used without checking membership in fetched available set",
+  "guard_missing": "Validate hardcoded default against available options; fall back to valid one",
+  "root_cause": "Hardcoded default version unchecked against fetched available set, so retired versions still selected",
+  "example": "Pinned version constant used as default even when server no longer offers it",
+  "fix_example": "Validate default against fetched available versions; fall back to supported default or latest when absent",
+  "trap": "Available options static and guaranteed to include the default",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "lifebit-ai/cloudos-cli",
+    "pr_number": 398,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by dapineyro (GPL-3.0); verbatim comment not stored. Source: https://github.com/lifebit-ai/cloudos-cli/pull/398#discussion_r4855016309 at cloudos_cli/utils/nextflow_version.py:258.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

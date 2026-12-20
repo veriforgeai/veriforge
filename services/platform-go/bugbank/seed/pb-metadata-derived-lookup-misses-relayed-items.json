@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-metadata-derived-lookup-misses-relayed-items",
+  "bank": "production",
+  "language": "Go",
+  "class": "metadata-derived-lookup-misses-relayed-items",
+  "category": "data-integrity",
+  "trigger": "Lookup derives identity from item metadata that relayed items never update",
+  "guard_missing": "No stored record of the context where the item was accepted",
+  "root_cause": "Lookup derives view and sequence from proposal metadata, which carried proposals never update",
+  "example": "Vote in one view carries another view's metadata, so lookup misses it",
+  "fix_example": "Record accepting view and sequence with the stored proposal at acceptance, not from metadata",
+  "trap": "Lookup key recorded at acceptance time rather than derived from metadata",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "hyperledger/SmartBFT",
+    "pr_number": 830,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by pfi79 (Apache-2.0); verbatim comment not stored. Source: https://github.com/hyperledger/SmartBFT/pull/830#discussion_r4931176795 at internal/bft/util.go:255.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-startup-check-missing-role-gate",
+  "bank": "production",
+  "language": "Rust",
+  "class": "startup-check-missing-role-gate",
+  "category": "error-handling",
+  "trigger": "Fail-stop startup verification runs for roles that can never serve the verified resource",
+  "guard_missing": "Gate the startup check on whether the node role actually serves the verified feature",
+  "root_cause": "Startup verification runs for every role, so nodes unable to serve the archive refuse to boot on failure",
+  "example": "A follower node refuses to boot; an archive check fails on history it cannot serve",
+  "fix_example": "Gate startup verification on the node role actually serving the verified resource before failing startup",
+  "trap": "Not a bug when every role consumes the resource or checks never block startup",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "alpenlabs/alpen",
+    "pr_number": 2478,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by storopoli (Apache-2.0); verbatim comment not stored. Source: https://github.com/alpenlabs/alpen/pull/2478#discussion_r4694308962 at bin/strata/src/context.rs:92.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

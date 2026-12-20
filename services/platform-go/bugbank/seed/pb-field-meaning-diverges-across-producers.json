@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-field-meaning-diverges-across-producers",
+  "bank": "production",
+  "language": "Rust",
+  "class": "field-meaning-diverges-across-producers",
+  "category": "api-contract",
+  "trigger": "One output field carries different values depending on which command produced the record",
+  "guard_missing": "No shared schema enforces a single meaning for the field across all writers",
+  "root_cause": "One command writes the full public key into a field sibling commands fill with a short key identifier.",
+  "example": "One command writes a full credential into a field while sibling commands write only a short identifier",
+  "fix_example": "Keep the field holding the full public key in every record, plus a separate nullable key identifier field.",
+  "trap": "Writers populate the field with one meaning and consumers share one contract",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "tkhq/tk",
+    "pr_number": 130,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by emostov (Apache-2.0); verbatim comment not stored. Source: https://github.com/tkhq/tk/pull/130#discussion_r4979692576 at src/keygen.rs:43.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

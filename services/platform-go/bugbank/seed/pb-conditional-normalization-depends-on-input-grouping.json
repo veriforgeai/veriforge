@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-conditional-normalization-depends-on-input-grouping",
+  "bank": "production",
+  "language": "Rust",
+  "class": "conditional-normalization-depends-on-input-grouping",
+  "category": "api-contract",
+  "trigger": "Normalization triggers only below a field-line threshold, so grouping changes matching",
+  "guard_missing": "No content-based normalization independent of input grouping into field lines",
+  "root_cause": "Splitting triggers only under the expected line count, so grouping changes matching",
+  "example": "Combined headers split correctly, but the same values on multiple lines skip normalization",
+  "fix_example": "Normalize combined header members for matching regardless of line counts, keeping singleton headers and opaque values",
+  "trap": "Safe for single-value headers where each line holds one opaque value",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pact-foundation/pact-reference",
+    "pr_number": 568,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/pact-foundation/pact-reference/pull/568#discussion_r4300899307 at rust/pact_matching/src/headers.rs:181.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

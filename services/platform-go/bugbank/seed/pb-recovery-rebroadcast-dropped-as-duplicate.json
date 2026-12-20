@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-recovery-rebroadcast-dropped-as-duplicate",
+  "bank": "production",
+  "language": "Go",
+  "class": "recovery-rebroadcast-dropped-as-duplicate",
+  "category": "concurrency",
+  "trigger": "Restarted component resends state; peers suppress the duplicate without replying",
+  "guard_missing": "Peers do not answer duplicates with current state; no retry exists",
+  "root_cause": "Resumed view rebroadcasts vote once; peers silently suppress duplicates, so quorum stalls",
+  "example": "Restarted node resends vote once; peers stay silent, quorum never forms",
+  "fix_example": "Answer duplicate same-sequence votes with the current vote, or add explicit retry for recovery",
+  "trap": "Peers answer duplicates with current vote, or a timeout drives recovery",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "hyperledger/SmartBFT",
+    "pr_number": 830,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by pfi79 (Apache-2.0); verbatim comment not stored. Source: https://github.com/hyperledger/SmartBFT/pull/830#discussion_r4931176685 at internal/bft/view.go:174.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

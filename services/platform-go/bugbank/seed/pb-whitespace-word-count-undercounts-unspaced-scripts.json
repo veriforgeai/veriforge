@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-whitespace-word-count-undercounts-unspaced-scripts",
+  "bank": "production",
+  "language": "Go",
+  "class": "whitespace-word-count-undercounts-unspaced-scripts",
+  "category": "data-integrity",
+  "trigger": "Counting words by whitespace splitting undercounts scripts written without spaces",
+  "guard_missing": "No script-aware word count for text without whitespace separators",
+  "root_cause": "Whitespace-split counts near-zero tokens for unspaced scripts, marking fully extracted pages as thin",
+  "example": "A thinness check counts space-separated tokens, marking fully extracted CJK pages as thin",
+  "fix_example": "Segment unspaced scripts by character or dictionary before comparing against the thinness threshold",
+  "trap": "Content is guaranteed whitespace-separated words, so space splitting counts correctly",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "zoharbabin/web-researcher-mcp",
+    "pr_number": 360,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/zoharbabin/web-researcher-mcp/pull/360#discussion_r3510187693 at internal/tools/brand_research.go:932.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

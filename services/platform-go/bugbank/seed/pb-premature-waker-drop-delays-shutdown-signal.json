@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-premature-waker-drop-delays-shutdown-signal",
+  "bank": "production",
+  "language": "Rust",
+  "class": "premature-waker-drop-delays-shutdown-signal",
+  "category": "concurrency",
+  "trigger": "Waker destroyed after shutdown request before worker processes wakeup",
+  "guard_missing": "Keep waker alive until worker confirms exit before destruction",
+  "root_cause": "Drop destroys sole waker after shutdown request; wakeup lost before worker receipt",
+  "example": "Dropping ReactorControl destroys sole mio Waker, losing shutdown event, timeout fallback",
+  "fix_example": "Keep waker alive in shared state until worker confirms exit, then release",
+  "trap": "Waker delivery guaranteed by event loop even after handle drop",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pubky/mainline",
+    "pr_number": 125,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ok300 (MIT); verbatim comment not stored. Source: https://github.com/pubky/mainline/pull/125#discussion_r4062977380 at mainline-next/src/reactor/handle.rs:165.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

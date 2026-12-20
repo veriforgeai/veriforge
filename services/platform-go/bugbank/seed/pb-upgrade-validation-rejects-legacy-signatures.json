@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-upgrade-validation-rejects-legacy-signatures",
+  "bank": "production",
+  "language": "Go",
+  "class": "upgrade-validation-rejects-legacy-signatures",
+  "category": "api-contract",
+  "trigger": "New verification rejects old-version signatures, so lagging nodes never rejoin",
+  "guard_missing": "No exemption accepts legacy-format artifacts during mixed-version operation",
+  "root_cause": "New verification rejects pre-upgrade decisions lacking a view, so lagging nodes stall quorum",
+  "example": "After upgrade, lagging nodes reject majority's legacy decisions; cluster cannot agree",
+  "fix_example": "Accept legacy signatures without a view after pre-upgrade checkpoints, or report missing view separately",
+  "trap": "Verification accepts legacy artifacts, or all nodes upgrade at one decision",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "hyperledger/SmartBFT",
+    "pr_number": 821,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by tock-ibm (Apache-2.0); verbatim comment not stored. Source: https://github.com/hyperledger/SmartBFT/pull/821#discussion_r4914108260 at internal/bft/viewchanger.go:774.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

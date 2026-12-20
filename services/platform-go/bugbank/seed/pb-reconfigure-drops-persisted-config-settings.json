@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-reconfigure-drops-persisted-config-settings",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "reconfigure-drops-persisted-config-settings",
+  "category": "data-integrity",
+  "trigger": "Reconfiguration deletes saved connection fields when only key or model changed",
+  "guard_missing": "Preserve omitted settings for same-connection updates, reset only on replacement",
+  "root_cause": "Reconfiguration unconditionally deletes saved connection fields even when only key or model changed",
+  "example": "New key flags wipe custom gateway URL, requests go to hosted default",
+  "fix_example": "Preserve omitted settings for same-connection updates; reset only when connection is replaced",
+  "trap": "Not a bug when update replaces connection or no settings exist",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "oguzbilgic/kern-ai",
+    "pr_number": 438,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (unknown); verbatim comment not stored. Source: https://github.com/oguzbilgic/kern-ai/pull/438#discussion_r4205840154 at src/init.ts:403. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (unknown); verbatim comment not stored. Source: https://github.com/oguzbilgic/kern-ai/pull/427#discussion_r4113520425 at src/init.ts:321.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

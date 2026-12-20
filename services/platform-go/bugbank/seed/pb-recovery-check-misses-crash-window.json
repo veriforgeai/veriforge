@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-recovery-check-misses-crash-window",
+  "bank": "production",
+  "language": "Rust",
+  "class": "recovery-check-misses-crash-window",
+  "category": "data-integrity",
+  "trigger": "Recovery checks one state indicator, missing operations crashed mid-transition",
+  "guard_missing": "Cross-reference multiple state indicators to detect all interrupted operations",
+  "root_cause": "Recovery inspects only journal phase, missing operations crashed after phase update before completion",
+  "example": "Doctor checks journal phase only, missing operations stuck Running during Publish",
+  "fix_example": "Cross-reference operation status with journal phase; recover operations still running in intermediate phases",
+  "trap": "State machine has no intermediate phases leaving inconsistent state",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "libra-tools/libra",
+    "pr_number": 485,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by genedna (MIT); verbatim comment not stored. Source: https://github.com/libra-tools/libra/pull/485#discussion_r3994924910 at src/internal/operation/doctor.rs:230.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

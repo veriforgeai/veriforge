@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-stateful-regex-lastindex-alternating-validation-go",
+  "bank": "production",
+  "language": "Go",
+  "class": "stateful-regex-lastindex-alternating-validation",
+  "category": "api-contract",
+  "trigger": "Reusing a global or sticky regex across repeated validation test calls",
+  "guard_missing": "lastIndex not reset between calls; global flag left on shared regex",
+  "root_cause": "Global or sticky regexes carry lastIndex state across test calls, so repeated validation of identical input alternates.",
+  "example": "Shared validator regex with g flag rejects every second valid submission",
+  "fix_example": "Reset lastIndex before each test, drop the global flag for validation, or construct a fresh regex per call.",
+  "trap": "Regex instantiated fresh per call or used without g or y flags remains stateless",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "www.refontelearning.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (www.refontelearning.com); verbatim page text not stored. Source: https://www.refontelearning.com/blog/javascript-regexp-test-lastindex-stateful-validation. Merged near-duplicate pattern: Generalized pattern from public documentation case study (testinput.com); verbatim page text not stored. Source: https://testinput.com/blog/regex-test-failing-every-second-input-fix-g-flag/.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go",
+      "js-runtime-spec"
+    ]
+  }
+}

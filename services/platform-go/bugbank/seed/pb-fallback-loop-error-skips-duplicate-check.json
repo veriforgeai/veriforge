@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-fallback-loop-error-skips-duplicate-check",
+  "bank": "production",
+  "language": "Rust",
+  "class": "fallback-loop-error-skips-duplicate-check",
+  "category": "error-handling",
+  "trigger": "Probe errors make the loop skip the candidate without the duplicate-instance check",
+  "guard_missing": "The error path bypasses the same-profile check applied on success",
+  "root_cause": "The fallback loop's error arm skips candidates without the same-profile duplicate check run on success",
+  "example": "Bind probe errors on a fallback port; the loop moves on and a second same-profile instance starts",
+  "fix_example": "Run the same-profile check on every candidate outcome, including probe errors, before skipping or accepting a port",
+  "trap": "Probe errors always mean the port is genuinely unusable for any instance",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ActivityWatch/aw-tauri",
+    "pr_number": 352,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by TimeToBuildBob (MPL-2.0); verbatim comment not stored. Source: https://github.com/ActivityWatch/aw-tauri/pull/352#discussion_r4982791711 at src-tauri/src/port_fallback.rs:158.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

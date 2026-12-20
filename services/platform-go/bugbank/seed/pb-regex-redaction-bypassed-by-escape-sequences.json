@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-regex-redaction-bypassed-by-escape-sequences",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "regex-redaction-bypassed-by-escape-sequences",
+  "category": "security",
+  "trigger": "A redaction regex that treats escapes as boundaries leaks secret text past the boundary",
+  "guard_missing": "No handling for literal backslash sequences that resemble line boundaries",
+  "root_cause": "Literal backslash-n sequences count as line boundaries, so secrets with them are only partially masked",
+  "example": "A password containing a literal backslash-n bypasses redaction via a false line boundary",
+  "fix_example": "Distinguish escaped newlines from literal backslash sequences; when ambiguous, mask to end of value",
+  "trap": "When the input format guarantees no literal backslash sequences appear in values",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "workos/cli",
+    "pr_number": 279,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by gjtorikian (NOASSERTION); verbatim comment not stored. Source: https://github.com/workos/cli/pull/279#discussion_r4845656198 at src/utils/redact.ts:67.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript",
+      "token-redaction"
+    ]
+  }
+}

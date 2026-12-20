@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-vary-high-cardinality-header-fragments-cache",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "vary-high-cardinality-header-fragments-cache",
+  "category": "data-integrity",
+  "trigger": "Vary on raw User-Agent gives every distinct header string its own cache object",
+  "guard_missing": "No normalization of the varied header to a small set of values",
+  "root_cause": "Varying on the raw User-Agent string gives every distinct header value its own cache object, collapsing hit rates.",
+  "example": "A CDN varies on User-Agent, so each crawler version misses cache and hits uncached origin routes",
+  "fix_example": "Normalize the varied header to a small set of values upstream, or share one cached response across audiences.",
+  "trap": "When the header has few distinct values or responses truly differ per value",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "divinevideo/divine-web",
+    "pr_number": 653,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by realmeylisdev (MPL-2.0); verbatim comment not stored. Source: https://github.com/divinevideo/divine-web/pull/653#discussion_r3829022491 at compute-js/src/templateCachePolicy.js:1.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-duplicated-lookup-diverges-from-canonical",
+  "bank": "production",
+  "language": "Go",
+  "class": "duplicated-lookup-diverges-from-canonical",
+  "category": "data-integrity",
+  "trigger": "Duplicate lookup honors labels while the canonical cache path ignores them",
+  "guard_missing": "No shared helper for namespace resolution across cache and reconciler",
+  "root_cause": "Reconciler honors labeled namespaces while the cache watches fixed ones, missing secret events",
+  "example": "Reconciler picks namespaces from labels while the cache hardcodes defaults, skipping events",
+  "fix_example": "Extract namespace resolution into one shared helper for cache and reconciler",
+  "trap": "Both paths use different namespace sources for valid architectural reasons",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "opendatahub-io/opendatahub-operator",
+    "pr_number": 4402,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by davidebianchi (Apache-2.0); verbatim comment not stored. Source: https://github.com/opendatahub-io/opendatahub-operator/pull/4402#discussion_r4892223169 at internal/controller/services/secretgenerator/secretgenerator_controller.go:130.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}
