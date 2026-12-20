@@ -263,13 +263,13 @@ func (d adminOverviewDeps) snapshot(ctx context.Context, now time.Time) adminOve
 	}
 
 	return adminOverviewResponse{
-		GeneratedAt:     now.Format(time.RFC3339),
-		ServiceHealth:   health,
-		Banks:           banks,
-		WaveStatus:      wave,
-		ReviewJobs:      d.reviewJobStats(),
-		QuotaUsage:      d.quotaUsage(now),
-		AnonymousBudget: d.anonymousBudget(now),
+		GeneratedAt:            now.Format(time.RFC3339),
+		ServiceHealth:          health,
+		Banks:                  banks,
+		WaveStatus:             wave,
+		ReviewJobs:             d.reviewJobStats(),
+		QuotaUsage:             d.quotaUsage(now),
+		AnonymousBudget:        d.anonymousBudget(now),
 		Metering:               readAdminMetering(),
 		GitHubAppInstallations: d.installationsSummary(ctx),
 	}

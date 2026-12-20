@@ -46,18 +46,18 @@ const (
 	githubAppRetryMaxDelay          = 2 * time.Second
 	defaultGitHubAppMaxCommentPages = 50
 
-	githubAppMaxWebhookBodyBytes     = int64(1 << 20)
-	githubAppMaxPrivateKeyBytes      = int64(64 << 10)
-	githubAppMaxAPIResponseBytes     = int64(4 << 20)
-	githubAppJWTClockSkew            = 60 * time.Second
-	githubAppJWTLifetime             = 9 * time.Minute
-	githubAppTokenRefreshMargin      = 5 * time.Minute
-	githubAppMaxTokenCacheEntries    = 1000
-	githubAppInstallStatusTTL        = 2 * time.Minute
+	githubAppMaxWebhookBodyBytes  = int64(1 << 20)
+	githubAppMaxPrivateKeyBytes   = int64(64 << 10)
+	githubAppMaxAPIResponseBytes  = int64(4 << 20)
+	githubAppJWTClockSkew         = 60 * time.Second
+	githubAppJWTLifetime          = 9 * time.Minute
+	githubAppTokenRefreshMargin   = 5 * time.Minute
+	githubAppMaxTokenCacheEntries = 1000
+	githubAppInstallStatusTTL     = 2 * time.Minute
 
-	githubAppInstallationsCacheTTL = 5 * time.Minute
-	githubAppInstallationsPerPage  = 100
-	githubAppInstallationsMaxPages = 100
+	githubAppInstallationsCacheTTL   = 5 * time.Minute
+	githubAppInstallationsPerPage    = 100
+	githubAppInstallationsMaxPages   = 100
 	githubAppCommentPageSize         = 100
 	githubAppMaxCommentFindings      = 20
 	githubAppMaxCommentTitleRunes    = 240
@@ -120,8 +120,8 @@ type githubAppService struct {
 	installMu    sync.Mutex
 	installCache map[string]githubAppCachedInstallStatus
 
-	installationsMu      sync.Mutex
-	installationsCache   *githubAppInstallationsSummary
+	installationsMu    sync.Mutex
+	installationsCache *githubAppInstallationsSummary
 
 	queueMu  sync.Mutex
 	running  int
