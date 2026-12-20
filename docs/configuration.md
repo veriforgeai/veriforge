@@ -147,7 +147,7 @@ trusted network or block the port at the firewall.
 | `VERIFORGE_LOG_LEVEL` | No | `INFO` | Python logging level |
 | `VERIFORGE_AI_MODEL_API_KEY` | For model reviews | empty | Empty means inert: deterministic fallback, `model_status: "skipped"` |
 | `VERIFORGE_AI_MODEL_BASE_URL` | No | `https://api.meta.ai/v1` | Model provider base URL |
-| `VERIFORGE_AI_MODEL_NAME` | No | `muse-ember-1.1` | Model name sent to the provider |
+| `VERIFORGE_AI_MODEL_NAME` | No | `configured reviewer` | Model name sent to the provider |
 | `VERIFORGE_AI_MODEL_TIMEOUT_SECONDS` | No | `300` | Provider socket timeout (clamped to the 3570s provider cap) |
 | `VERIFORGE_AI_FALLBACK_MODEL_NAME` | For fallback model | empty | Fallback model name (intended for Muse Spark Contributor). Inert unless this AND `VERIFORGE_AI_FALLBACK_MODEL_API_KEY` are set; there is no hardcoded default |
 | `VERIFORGE_AI_FALLBACK_MODEL_API_KEY` | For fallback model | empty | Fallback provider key. Never passed to the platform container |
@@ -169,7 +169,7 @@ Model prompts put the stable prefix first (system instructions, mode
 guidance, advisory pattern hints) and per-job material after it, so the
 provider prompt cache can reuse the prefix across reviews. Each model
 call logs `cached_tokens`, `reasoning_tokens`, the effort used, and a
-`cost_usd` estimate at Ember list prices (input $0.07/MTok, cached input
+`cost_usd` estimate at provider list prices (input $0.07/MTok, cached input
 $0.002/MTok, output $0.35/MTok). The fallback model inherits the effort
 and structured-output settings; a provider that rejects either optional
 field with HTTP 400 is retried once without them.

@@ -90,9 +90,9 @@ Reviews are backed by two curated pattern banks — **9,288 Bug Patterns Bank +
 6,718 Security Patterns Bank = 16,006 patterns** (live count at
 [bank-stats](https://veriforge.sieralabs.com/v1/open/bank-stats), checked
 2026-12-20; the banks grow in curation waves, so the live number wins).
-Fixture results, TypeScript round 4 ([RESULT-round4.md](RESULT-round4.md),
-local model, no pattern-bank material): **8/8 planted bugs caught, 6/6 clean
-traps with zero findings**, 18.4 s mean latency.
+Fixture results, TypeScript round 4 (local model, no pattern-bank material):
+**8/8 planted bugs caught, 6/6 clean traps with zero findings**, 18.4 s mean
+latency.
 
 Example finding output (CLI human mode; findings show severity and title,
 with file, line, and the evidence behind the finding when the result

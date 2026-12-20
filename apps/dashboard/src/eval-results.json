@@ -5,7 +5,7 @@
     "live_updating": false,
     "audit_date": "2026-12-16",
     "audit_date_label": "16 Dec 2026 (UTC)",
-    "model": "muse-ember-1.1",
+    "model": "configured reviewer",
     "commit": "e2ad6f2",
     "pr_range": "PRs #100-#102",
     "temperature": 0
@@ -188,7 +188,7 @@
   "retrieval_upgrade_benchmark": {
     "audit_date": "2026-12-18",
     "audit_date_label": "18 Dec 2026 (UTC)",
-    "model": "muse-ember-1.1",
+    "model": "configured reviewer",
     "indexed_bank_at_measurement": 4109,
     "held_out_bugs": 12,
     "clean_traps": 4,

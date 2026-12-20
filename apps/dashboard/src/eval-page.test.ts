@@ -28,7 +28,7 @@ describe('eval-results.json verified snapshot and invariants', () => {
     expect(EVAL_RESULTS.snapshot.dated_snapshot).toBe(true)
     expect(EVAL_RESULTS.snapshot.live_updating).toBe(false)
     expect(EVAL_RESULTS.snapshot.audit_date_label).toBe('16 Dec 2026 (UTC)')
-    expect(EVAL_RESULTS.snapshot.model).toBe('muse-ember-1.1')
+    expect(EVAL_RESULTS.snapshot.model).toBe('configured reviewer')
     expect(EVAL_RESULTS.snapshot.commit).toBe('e2ad6f2')
     expect(EVAL_RESULTS.snapshot.pr_range).toBe('PRs #100-#102')
     expect(EVAL_RESULTS.snapshot.temperature).toBe(0)
