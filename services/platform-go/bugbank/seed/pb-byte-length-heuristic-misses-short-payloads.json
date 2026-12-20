@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-byte-length-heuristic-misses-short-payloads",
+  "bank": "production",
+  "language": "Go",
+  "class": "byte-length-heuristic-misses-short-payloads",
+  "category": "api-contract",
+  "trigger": "Body-empty check uses byte length above two, letting short valid JSON bypass decoding.",
+  "guard_missing": "No proper empty-body detection; short non-empty payloads skip validation, reaching handlers.",
+  "root_cause": "Byte-length heuristic treats payloads up to two bytes as empty, skipping decode and validation.",
+  "example": "HTTP handler skips JSON decoding when len(data) <= 2; bodies like `{` or `42` reach handlers.",
+  "fix_example": "Decode every nonempty body; reserve skipping for genuinely empty bodies on bodyless endpoints.",
+  "trap": "Not a bug when only truly empty bodies skip decoding; nonempty bodies decode.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "patterninc/heimdall",
+    "pr_number": 199,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/patterninc/heimdall/pull/199#discussion_r4814546449 at internal/pkg/heimdall/handler.go:112.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

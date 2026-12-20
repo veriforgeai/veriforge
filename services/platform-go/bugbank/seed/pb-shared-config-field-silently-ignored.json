@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-shared-config-field-silently-ignored",
+  "bank": "production",
+  "language": "Go",
+  "class": "shared-config-field-silently-ignored",
+  "category": "api-contract",
+  "trigger": "Shared options struct causes setting to be accepted but ignored by wrong binary",
+  "guard_missing": "no startup validation that config fields apply to the running binary",
+  "root_cause": "A shared options struct lets every binary accept the field, but only one reads it; the others silently ignore it.",
+  "example": "SamplerFields added to shared Options; honeyelb accepts it but never uses it",
+  "fix_example": "Validate at startup that each config field applies to the running binary, warning or failing on inapplicable settings.",
+  "trap": "when each binary has its own dedicated options struct",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "honeycombio/honeyaws",
+    "pr_number": 283,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by MikeGoldsmith (Apache-2.0); verbatim comment not stored. Source: https://github.com/honeycombio/honeyaws/pull/283#discussion_r4563349963 at options/options.go:15.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

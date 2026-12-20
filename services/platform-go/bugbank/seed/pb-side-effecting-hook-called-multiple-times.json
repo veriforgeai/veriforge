@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-side-effecting-hook-called-multiple-times",
+  "bank": "production",
+  "language": "Python",
+  "class": "side-effecting-hook-called-multiple-times",
+  "category": "api-contract",
+  "trigger": "Conditional chain invokes the same side-effecting hook repeatedly, discarding intermediate results",
+  "guard_missing": "Hook result is not stored once before branching on its type",
+  "root_cause": "Conditional chain re-invokes the side-effecting hook per branch instead of storing its result once.",
+  "example": "A filler-name hook called four times in an if-elif chain increments a usage counter four times",
+  "fix_example": "Call the hook once, store the result, then branch on the stored value's type.",
+  "trap": "When the hook is pure and produces no observable side effects",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ManualForArchipelago/Manual",
+    "pr_number": 223,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by silasary (MIT); verbatim comment not stored. Source: https://github.com/ManualForArchipelago/Manual/pull/223#discussion_r3533933635 at src/__init__.py:87.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

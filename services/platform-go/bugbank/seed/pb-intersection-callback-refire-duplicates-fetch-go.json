@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-intersection-callback-refire-duplicates-fetch-go",
+  "bank": "production",
+  "language": "Go",
+  "class": "intersection-callback-refire-duplicates-fetch",
+  "category": "ui-state",
+  "trigger": "Threshold oscillation re-fires callback after source swap while element stays observed",
+  "guard_missing": "No unobserve call or hydrated flag prevents re-entry after the swap",
+  "root_cause": "Element stays observed after the swap, so threshold oscillation re-fires the callback, duplicating the fetch",
+  "example": "Lazy loader swaps in real image URL; fast scroll re-fires callback, issuing a second request",
+  "fix_example": "Call unobserve immediately after the swap, or guard the handler with a hydrated flag against re-entry",
+  "trap": "When the handler unobserves after swap or guards re-entry with a hydrated flag",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "observerviewport.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (observerviewport.com); verbatim page text not stored. Source: https://observerviewport.com/implementation-patterns-for-viewport-resize-tracking/lazy-loading-images-media/building-a-lazy-image-loader-with-intersectionobserver/.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

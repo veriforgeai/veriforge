@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-missing-predecessor-falls-back-to-self-diff",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "missing-predecessor-falls-back-to-self-diff",
+  "category": "ui-state",
+  "trigger": "Diff view substitutes self-comparison when predecessor version data has not been loaded",
+  "guard_missing": "Load the predecessor on demand or disable diff for frontier versions",
+  "root_cause": "Predecessor lookup falls back to self-comparison when the prior version is unloaded, hiding real changes.",
+  "example": "Version history shows no changes because v1 is not loaded, comparing v2 to itself",
+  "fix_example": "Load the missing predecessor on demand or disable the diff action for frontier versions.",
+  "trap": "When all versions are loaded or the diff explicitly handles missing predecessors",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "KKloudTarus/synapse-ce",
+    "pr_number": 1541,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by pho-veteran (Apache-2.0); verbatim comment not stored. Source: https://github.com/KKloudTarus/synapse-ce/pull/1541#discussion_r4162990172 at web/src/pages/Settings/Templates/VersionHistory.tsx:102.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

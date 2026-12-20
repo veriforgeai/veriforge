@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-validation-misses-range-constraint",
+  "bank": "production",
+  "language": "Go",
+  "class": "validation-misses-range-constraint",
+  "category": "api-contract",
+  "trigger": "Input validation checks finiteness but not range; out-of-range values reach database",
+  "guard_missing": "No bounds check matching downstream schema constraints before insert",
+  "root_cause": "Input validation checks finiteness but not range, letting out-of-range coordinates reach database constraints.",
+  "example": "stopHasCoordinates checks nil and finite but allows lat=95; DB CHECK constraint fails",
+  "fix_example": "Add a shared bounds check covering latitude and longitude ranges, which also rejects NaN and Inf.",
+  "trap": "When the database schema has no range constraints on the column",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "OneBusAway/maglev",
+    "pr_number": 2422,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Ahmedhossamdev (NOASSERTION); verbatim comment not stored. Source: https://github.com/OneBusAway/maglev/pull/2422#discussion_r4926717673 at gtfsdb/helpers.go:1304.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-nat-sentinel-serialized-as-string",
+  "bank": "production",
+  "language": "Python",
+  "class": "nat-sentinel-serialized-as-string",
+  "category": "api-contract",
+  "trigger": "Pandas NaT is a datetime subclass, bypassing null checks and serializing as the string NaT",
+  "guard_missing": "No explicit NaT check before datetime isinstance branch",
+  "root_cause": "NaT subclasses datetime, so it passes the date isinstance branch and serializes as the string NaT instead of null.",
+  "example": "A JSON serializer checks isinstance(obj, date) but pd.NaT passes, producing the string NaT instead of null",
+  "fix_example": "Check for the NaT sentinel before the datetime branch and return null for it.",
+  "trap": "When NaT values are explicitly filtered before reaching the serializer",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "wildlife-dynamics/ecoscope",
+    "pr_number": 1017,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by atmorling (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/wildlife-dynamics/ecoscope/pull/1017#discussion_r4969231147 at ecoscope/platform/tasks/transformation/_sanitize.py:61.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

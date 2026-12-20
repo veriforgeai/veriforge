@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unescaped-dash-value-parsed-as-flag",
+  "bank": "production",
+  "language": "Go",
+  "class": "unescaped-dash-value-parsed-as-flag",
+  "category": "api-contract",
+  "trigger": "Constructed command passes dash-prefixed value unescaped, parser misreads flag boundaries",
+  "guard_missing": "Escape or quote dash-prefixed values in constructed command strings",
+  "root_cause": "Dash-prefixed joined value is parsed as a new flag, leaving the preceding option without its argument.",
+  "example": "Ansible runner receives --cmdline --check unescaped, parser reports missing argument for cmdline",
+  "fix_example": "Escape or quote the constructed value so leading dashes stay inside one argument instead of starting a new flag.",
+  "trap": "Not a bug when the value is escaped or quoted so dashes remain data.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "crossplane-contrib/provider-ansible",
+    "pr_number": 418,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by fahedouch (Apache-2.0); verbatim comment not stored. Source: https://github.com/crossplane-contrib/provider-ansible/pull/418#discussion_r4800893269 at internal/ansible/ansible.go:181.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

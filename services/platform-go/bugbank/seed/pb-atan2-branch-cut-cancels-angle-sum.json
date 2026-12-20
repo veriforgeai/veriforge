@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-atan2-branch-cut-cancels-angle-sum",
+  "bank": "production",
+  "language": "Rust",
+  "class": "atan2-branch-cut-cancels-angle-sum",
+  "category": "data-integrity",
+  "trigger": "Summing pairwise atan2 angle legs cancels near branch cut",
+  "guard_missing": "No check for legs straddling the atan2 branch cut",
+  "root_cause": "Summing two atan2 legs across the branch cut cancels them, reading a near-full sweep as zero",
+  "example": "Computing circle sweep by summing two projected atan2 legs yields zero for near-full arcs",
+  "fix_example": "Use the already-computed parameter difference for circle edges instead of reconstructing sweep from midpoint angles",
+  "trap": "Single-leg angles or legs within one branch half are fine",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "andymai/brepkit",
+    "pr_number": 3047,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (AGPL-3.0); verbatim comment not stored. Source: https://github.com/andymai/brepkit/pull/3047#discussion_r4945976559 at crates/operations/src/measure/helpers.rs:498.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

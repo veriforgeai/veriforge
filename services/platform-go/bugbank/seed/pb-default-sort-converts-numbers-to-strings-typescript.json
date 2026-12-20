@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-default-sort-converts-numbers-to-strings-typescript",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "default-sort-converts-numbers-to-strings",
+  "category": "api-contract",
+  "trigger": "calling sort() on a numeric array without passing a comparator",
+  "guard_missing": "no numeric comparator supplied, so elements compared as strings",
+  "root_cause": "Default sort converts elements to strings and compares UTF-16 code units, so numeric arrays order lexicographically instead of numerically",
+  "example": "ranking feature sorts numeric ratings with bare sort(), ordering 9 after 100 lexicographically",
+  "fix_example": "Pass an explicit numeric comparator, (a, b) => a - b, whenever sorting numbers; never rely on the default string ordering",
+  "trap": "Not a bug when elements are strings or a numeric comparator is passed",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "bytefork.tools",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (bytefork.tools); verbatim page text not stored. Source: https://bytefork.tools/blog/sort-without-comparator-sorts-numbers-as-strings.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "typescript",
+      "js-runtime-spec"
+    ]
+  }
+}

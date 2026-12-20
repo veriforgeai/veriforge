@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-non-owner-closes-shared-channel-panics",
+  "bank": "production",
+  "language": "Go",
+  "class": "non-owner-closes-shared-channel-panics",
+  "category": "concurrency",
+  "trigger": "Callee closes shared channel it does not own; second close panics",
+  "guard_missing": "Directional channel type preventing close by non-owner",
+  "root_cause": "Workers receive a bidirectional channel and close it; a second close or send panics.",
+  "example": "Pass chan<- T to workers so only the coordinator closes the results channel",
+  "fix_example": "Pass send-only channel types to workers so only the owning coordinator can close the channel.",
+  "trap": "When a single owner closes the channel after all workers finish, no second close occurs.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "corebackend.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (corebackend.dev); verbatim page text not stored. Source: https://corebackend.dev/labs/go-concurrency/chapter-6/.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

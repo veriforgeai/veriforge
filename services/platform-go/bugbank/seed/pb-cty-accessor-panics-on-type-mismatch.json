@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cty-accessor-panics-on-type-mismatch",
+  "bank": "production",
+  "language": "Go",
+  "class": "cty-accessor-panics-on-type-mismatch",
+  "category": "error-handling",
+  "trigger": "Calling a type-specific cty accessor on a value of an incompatible type",
+  "guard_missing": "Type check before calling type-specific cty accessor methods",
+  "root_cause": "Code calls the string accessor on a map-typed cty value, which panics on type mismatch instead of erroring.",
+  "example": "Calling AsString() on a cty.Map value panics instead of returning an error",
+  "fix_example": "Check the value's type before calling a type-specific accessor, and use methods matching the actual type.",
+  "trap": "When the value type is guaranteed correct by schema validation upstream",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "blackstork-io/blackstork-cli",
+    "pr_number": 189,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by dobarx (NOASSERTION); verbatim comment not stored. Source: https://github.com/blackstork-io/blackstork-cli/pull/189#discussion_r1614713701 at internal/builtin/data_http.go:246.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

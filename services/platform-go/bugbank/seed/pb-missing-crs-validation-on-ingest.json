@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-missing-crs-validation-on-ingest",
+  "bank": "production",
+  "language": "Python",
+  "class": "missing-crs-validation-on-ingest",
+  "category": "data-integrity",
+  "trigger": "Spatial data ingested without verifying coordinate reference system matches expectations",
+  "guard_missing": "CRS comparison against declared projection during data ingestion",
+  "root_cause": "Ingest never verifies the frame CRS against the declared projection, so foreign-CRS coordinates pass through silently.",
+  "example": "Geospatial pipeline accepts frames in any CRS, returning metre coordinates to lon/lat consumers",
+  "fix_example": "Reproject spatial frames to the declared CRS during ingestion, or reject frames whose CRS differs.",
+  "trap": "Not a bug when all ingested frames are guaranteed to already use the declared CRS.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "wildlife-dynamics/ecoscope",
+    "pr_number": 883,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Yun-Wu (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/wildlife-dynamics/ecoscope/pull/883#discussion_r4604094202 at ecoscope/platform/data_sets.py:172.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

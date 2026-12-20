@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stale-snapshot-deletes-live-confirmed-entry",
+  "bank": "production",
+  "language": "Go",
+  "class": "stale-snapshot-deletes-live-confirmed-entry",
+  "category": "data-integrity",
+  "trigger": "Object confirmed live by notification and GET is removed by a stale higher-watermark snapshot",
+  "guard_missing": "No retention of GET-confirmed objects until a newer snapshot establishes their absence",
+  "root_cause": "Stale snapshot removes an object confirmed live by notification and GET, emitting a false delete",
+  "example": "Late add hydrates the object; a stale pre-write relist snapshot emits a false delete",
+  "fix_example": "Retain GET-confirmed objects until a newer snapshot proves absence, or GET-verify omissions before delete",
+  "trap": "Watermarks always postdate confirmed writes or omissions are GET-verified",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "grafana/grafana-app-sdk",
+    "pr_number": 1765,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by RafaelPaulovic (Apache-2.0); verbatim comment not stored. Source: https://github.com/grafana/grafana-app-sdk/pull/1765#discussion_r4860604588 at operator/informer_bus_recovery_snapshot.go:48.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

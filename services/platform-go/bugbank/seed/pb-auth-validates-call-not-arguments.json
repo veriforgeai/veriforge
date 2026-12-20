@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-auth-validates-call-not-arguments",
+  "bank": "production",
+  "language": "Rust",
+  "class": "auth-validates-call-not-arguments",
+  "category": "security",
+  "trigger": "Auth verifies the preceding instruction but never inspects its arguments",
+  "guard_missing": "No cross-check of current instruction arguments against verified preceding instruction data",
+  "root_cause": "Auth checks only the instruction discriminator, never its data, leaving arguments attacker-controlled",
+  "example": "Next instruction uses attacker-controlled arguments decoupled from the verified state",
+  "fix_example": "Pass the verified pending account into the instruction and validate arguments against its state",
+  "trap": "Instruction data is also validated, or arguments derive from verified state",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "anagrambuild/swig-wallet",
+    "pr_number": 156,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by tracy-codes (unknown); verbatim comment not stored. Source: https://github.com/anagrambuild/swig-wallet/pull/156#discussion_r3249295975 at program/src/actions/recover_authority_v1.rs:113.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

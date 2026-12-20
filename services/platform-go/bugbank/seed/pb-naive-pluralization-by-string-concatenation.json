@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-naive-pluralization-by-string-concatenation",
+  "bank": "production",
+  "language": "Go",
+  "class": "naive-pluralization-by-string-concatenation",
+  "category": "api-contract",
+  "trigger": "Deriving plural resource names by appending 's' to the singular form",
+  "guard_missing": "No lookup table or API discovery for correct plural resource names",
+  "root_cause": "Plural resource names built by appending 's' assume regular English pluralization, yielding invalid names for irregular nouns.",
+  "example": "Appending 's' to 'storageclass' produces 'storageclasss' instead of the correct 'storageclasses'",
+  "fix_example": "Pass explicit singular and plural resource names as separate parameters instead of deriving the plural by concatenation.",
+  "trap": "When all resource names follow regular English pluralization rules",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kubevirt/kubevirt-velero-plugin",
+    "pr_number": 453,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sseago (Apache-2.0); verbatim comment not stored. Source: https://github.com/kubevirt/kubevirt-velero-plugin/pull/453#discussion_r4038824184 at pkg/util/kvgraph/util.go:255.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

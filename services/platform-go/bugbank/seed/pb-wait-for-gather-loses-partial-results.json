@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-wait-for-gather-loses-partial-results",
+  "bank": "production",
+  "language": "Python",
+  "class": "wait-for-gather-loses-partial-results",
+  "category": "concurrency",
+  "trigger": "wrapping asyncio.gather in wait_for with timeout discards completed results",
+  "guard_missing": "using asyncio.wait to preserve finished tasks before timeout",
+  "root_cause": "wait_for cancels the entire gather on timeout, cancelling child tasks and discarding results that already finished before the deadline",
+  "example": "await wait_for(gather(*tasks), timeout) raises TimeoutError and loses all finished task results",
+  "fix_example": "Create tasks explicitly, await asyncio.wait with a timeout, keep finished results, and cancel only the still-pending tasks",
+  "trap": "batch is all-or-nothing and partial results are not needed",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "aliahmed.si",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (aliahmed.si); verbatim page text not stored. Source: https://aliahmed.si/blog/asyncio-gather-timeout-partial-results.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

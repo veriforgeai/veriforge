@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-dead-fallback-silently-misclassifies-mapped-values",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "dead-fallback-silently-misclassifies-mapped-values",
+  "category": "data-integrity",
+  "trigger": "Fallback keyed on field absence never runs; source always populates it",
+  "guard_missing": "No verification that the always-populated field mirrors the parent-level setting",
+  "root_cause": "Fallback keys on absence, but field always populated, so product settings misread",
+  "example": "Migration reads an always-false variant price flag, importing flexible-price products as fixed",
+  "fix_example": "Read the pay-what-you-want flag from the product-level setting rather than the always-populated variant field",
+  "trap": "Field is genuinely optional; absent values correctly trigger the fallback",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "armitage-labs/creem",
+    "pr_number": 382,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by mmailaender (MIT); verbatim comment not stored. Source: https://github.com/armitage-labs/creem/pull/382#discussion_r4944155771 at packages/cli/src/lib/migration/gumroad/map.ts:418.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unchecked-error-in-goroutine-assignment",
+  "bank": "production",
+  "language": "Go",
+  "class": "unchecked-error-in-goroutine-assignment",
+  "category": "error-handling",
+  "trigger": "Error from fallible call inside goroutine ignored before assigning result to shared slice",
+  "guard_missing": "no error check before writing result into indexed slice position",
+  "root_cause": "The goroutine assigns the call result into the shared slice before checking the error, storing a nil entry on failure.",
+  "example": "Goroutine calls GetBucket, assigns result to bucketList[idx] without checking err first",
+  "fix_example": "Check the error immediately after the call and return before writing the result into the shared slice slot.",
+  "trap": "when the error is checked before the result is written to the slice",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "huaweicloud/huaweicloud-csi-driver",
+    "pr_number": 154,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by chengxiangdong (Apache-2.0); verbatim comment not stored. Source: https://github.com/huaweicloud/huaweicloud-csi-driver/pull/154#discussion_r1706611011 at pkg/obs/services/buckets.go:239.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

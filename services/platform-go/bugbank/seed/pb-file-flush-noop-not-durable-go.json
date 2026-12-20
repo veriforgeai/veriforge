@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-file-flush-noop-not-durable-go",
+  "bank": "production",
+  "language": "Go",
+  "class": "file-flush-noop-not-durable",
+  "category": "data-integrity",
+  "trigger": "Code calls flush on a File expecting writes to reach stable storage.",
+  "guard_missing": "No sync_all call forces the kernel page cache to disk.",
+  "root_cause": "File flush is a no-op that only reaches the kernel page cache, so unsynced writes are lost on power failure.",
+  "example": "A database flushes each commit believing writes are durable, then a power loss destroys every unsynced write.",
+  "fix_example": "Call sync_all (fsync) after flushing when durability is required, forcing the kernel page cache to stable storage.",
+  "trap": "when a separate sync_all call provides durability and the flush is only incidental",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "bonsaidb.io",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (bonsaidb.io); verbatim page text not stored. Source: https://bonsaidb.io/blog/durable-writes/.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

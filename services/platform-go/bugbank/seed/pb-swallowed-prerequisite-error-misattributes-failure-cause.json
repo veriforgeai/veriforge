@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-swallowed-prerequisite-error-misattributes-failure-cause",
+  "bank": "production",
+  "language": "Rust",
+  "class": "swallowed-prerequisite-error-misattributes-failure-cause",
+  "category": "error-handling",
+  "trigger": "Swallowed cleanup error leaves the next failure misattributed",
+  "guard_missing": "no error propagation from failed prerequisite removal before dependent removal",
+  "root_cause": "Discarded marker removal error makes the following failure report a misleading cause",
+  "example": "File removal error ignored, then directory removal failure reported as root cause",
+  "fix_example": "Report the marker removal error before directory removal, so messages attribute the true cause",
+  "trap": "ignored error is harmless and the later message is accurate",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "athola/skrills",
+    "pr_number": 244,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by athola (MIT); verbatim comment not stored. Source: https://github.com/athola/skrills/pull/244#discussion_r4673553948 at crates/sync/src/adapters/cursor/mod.rs:1108.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

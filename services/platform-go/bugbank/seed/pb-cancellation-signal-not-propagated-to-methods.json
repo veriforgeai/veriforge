@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cancellation-signal-not-propagated-to-methods",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "cancellation-signal-not-propagated-to-methods",
+  "category": "concurrency",
+  "trigger": "AbortSignal not passed to long-running session methods, so cancellation waits for completion",
+  "guard_missing": "no signal parameter on build session exec and commit methods",
+  "root_cause": "cancellation signal never reaches long-running session methods, so cancelled turn blocks until exec or commit finishes",
+  "example": "cancelled turn waits 900s for docker exec because ctx.signal never reaches buildSession",
+  "fix_example": "pass AbortSignal into session exec and commit methods, aborting underlying process when signal fires",
+  "trap": "underlying operations already cancellable through another mechanism",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "inflexa-ai/inflexa",
+    "pr_number": 753,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by vivere-dally (Apache-2.0); verbatim comment not stored. Source: https://github.com/inflexa-ai/inflexa/pull/753#discussion_r4394197375 at harness/src/tools/install-from-source.ts:391.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

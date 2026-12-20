@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-regex-match-result-ignored-validation-bypass",
+  "bank": "production",
+  "language": "Go",
+  "class": "regex-match-result-ignored-validation-bypass",
+  "category": "security",
+  "trigger": "Validation checks only the regex error return, ignoring whether the value matched.",
+  "guard_missing": "The boolean match result is discarded instead of rejecting non-matching input.",
+  "root_cause": "Validation checks only the regex error and discards the match boolean, so non-matching values pass.",
+  "example": "Tenant identifier failing the pattern still passes validation because only the regex error was checked.",
+  "fix_example": "Capture the match boolean; reject the value when the pattern fails, not only on regex errors.",
+  "trap": "Not a bug when the pattern always matches or the error return encodes mismatch.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "grafana/mimir-prometheus",
+    "pr_number": 1202,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/grafana/mimir-prometheus/pull/1202#discussion_r3386269115 at storage/remote/azuread/azuread.go:265.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

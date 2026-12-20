@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-iterator-stops-when-inner-iterator-exhausted",
+  "bank": "production",
+  "language": "Rust",
+  "class": "iterator-stops-when-inner-iterator-exhausted",
+  "category": "api-contract",
+  "trigger": "Outer iterator returns None when inner iterator exhausts despite remaining outer items",
+  "guard_missing": "Advance to next outer item when inner iterator is exhausted",
+  "root_cause": "Outer next() returns the inner iterator's None directly, ending iteration while unread outer items remain.",
+  "example": "Stripe iterator returns None, ending iteration early while more stripes remain unread",
+  "fix_example": "On inner exhaustion, advance to the next outer item, rebuild the inner iterator, and continue instead of returning None.",
+  "trap": "When the inner iterator is the only data source with no outer items",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "datafusion-contrib/datafusion-orc",
+    "pr_number": 25,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Jefffrey (Apache-2.0); verbatim comment not stored. Source: https://github.com/datafusion-contrib/datafusion-orc/pull/25#discussion_r1382552475 at src/arrow_reader.rs:126.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

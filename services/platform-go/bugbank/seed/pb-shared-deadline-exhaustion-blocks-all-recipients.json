@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-shared-deadline-exhaustion-blocks-all-recipients",
+  "bank": "production",
+  "language": "Go",
+  "class": "shared-deadline-exhaustion-blocks-all-recipients",
+  "category": "concurrency",
+  "trigger": "Filter predicates share one event deadline; a slow predicate exhausts it before dispatch",
+  "guard_missing": "Per-registration timeout tracking so one filter's overrun leaves other recipients eligible",
+  "root_cause": "A slow filter predicate exhausts the shared event deadline, skipping dispatch for all recipients",
+  "example": "A slow ignore check consumes the shared budget and no handler receives the item",
+  "fix_example": "Track timeouts per registration so one handler's overrun leaves other recipients eligible",
+  "trap": "Each recipient has its own deadline or predicates stay well within budget",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "grafana/grafana-app-sdk",
+    "pr_number": 1761,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by RafaelPaulovic (Apache-2.0); verbatim comment not stored. Source: https://github.com/grafana/grafana-app-sdk/pull/1761#discussion_r4873262337 at operator/informer_controller.go:493.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

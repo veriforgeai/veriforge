@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-dependency-resolution-misses-subdirectory-packages",
+  "bank": "production",
+  "language": "Python",
+  "class": "dependency-resolution-misses-subdirectory-packages",
+  "category": "api-contract",
+  "trigger": "dependency resolver only checks root directory, missing packages in subdirectories",
+  "guard_missing": "no recursive search for package manifest files in subdirectories",
+  "root_cause": "dependency resolution only checks snapshot root for a manifest, so subdirectory packages get no dependencies installed",
+  "example": "R package in subdirectory gets no dependencies installed because only root DESCRIPTION is checked",
+  "fix_example": "resolve dependencies from package's own directory, or document root-only limit in tool description",
+  "trap": "all packages guaranteed to reside at snapshot root",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "inflexa-ai/inflexa",
+    "pr_number": 753,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by vivere-dally (Apache-2.0); verbatim comment not stored. Source: https://github.com/inflexa-ai/inflexa/pull/753#discussion_r4394197411 at images/sandbox-provisioner/provision.py:1901.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

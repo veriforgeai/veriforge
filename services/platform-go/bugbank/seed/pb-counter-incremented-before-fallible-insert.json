@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-counter-incremented-before-fallible-insert",
+  "bank": "production",
+  "language": "Python",
+  "class": "counter-incremented-before-fallible-insert",
+  "category": "data-integrity",
+  "trigger": "Metering counter in fast store incremented before fallible authoritative insert",
+  "guard_missing": "No ordering or compensation ensuring counter updates only after insert succeeds",
+  "root_cause": "Counter increments before authoritative insert; failed insert leaves counter charged, no record",
+  "example": "Usage counter in cache charged before insert; failed insert leaves stores diverged",
+  "fix_example": "Do authoritative insert first, then increment counter after write succeeds, or compensate on failure",
+  "trap": "Not a bug when stores update atomically or counter tolerates drift",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "CBIIT/nci-webtools-dceg-linkage",
+    "pr_number": 252,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/CBIIT/nci-webtools-dceg-linkage/pull/252#discussion_r3492774862 at server/ApiAccess.py:386.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-read-after-write-hits-lagging-replica",
+  "bank": "production",
+  "language": "Go",
+  "class": "read-after-write-hits-lagging-replica",
+  "category": "data-integrity",
+  "trigger": "Read routed to replica before prior write applied",
+  "guard_missing": "Route read-after-write to primary or check replica lag",
+  "root_cause": "Asynchronous replication acknowledges writes on the primary before replicas apply them, so routed reads see snapshots predating the write",
+  "example": "User updates profile then reads stale data from lagging replica",
+  "fix_example": "Route read-after-write traffic to the primary, or verify replica lag against the session's last write position before serving reads",
+  "trap": "Synchronous replication or reads always on primary",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "database-read-replicas.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (database-read-replicas.com); verbatim page text not stored. Source: https://database-read-replicas.com/database-replication-fundamentals-architecture/evaluating-consistency-models-for-distributed-reads/read-your-writes-consistency-with-read-replicas. Merged near-duplicate pattern: Generalized pattern from public documentation case study (ishu.dev); verbatim page text not stored. Source: https://ishu.dev/post/read-replica-lag-read-after-write-lsn-routing-2026-11-28. Merged near-duplicate pattern: Generalized pattern from public documentation case study (blog.oneenv.io); verbatim page text not stored. Source: https://blog.oneenv.io/articles/read-replica-routing-avoiding-read-after-write-bugs-in-a-monolith. Merged near-duplicate pattern: Generalized pattern from public documentation case study (baodev.studio); verbatim page text not stored. Source: https://baodev.studio/blog/read-replica-lag-stale-read-bug/. Merged near-duplicate pattern: Generalized pattern from public documentation case study (monpg.app); verbatim page text not stored. Source: https://monpg.app/blog/postgresql-read-replica-staleness. Merged near-duplicate pattern: Generalized pattern from public documentation case study (kubailabs.com); verbatim page text not stored. Source: https://kubailabs.com/read-replicas-the-bug-factory-you-built/. Merged near-duplicate pattern: Generalized pattern from public documentation case study (dev.to); verbatim page text not stored. Source: https://dev.to/delehq/why-your-app-shows-stale-data-right-after-a-write-understanding-read-replica-lag-2bk6.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

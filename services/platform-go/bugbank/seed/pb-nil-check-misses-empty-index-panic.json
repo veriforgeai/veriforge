@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-nil-check-misses-empty-index-panic",
+  "bank": "production",
+  "language": "Go",
+  "class": "nil-check-misses-empty-index-panic",
+  "category": "error-handling",
+  "trigger": "Checking a slice for nil instead of length before indexing its first element",
+  "guard_missing": "Length check on slice before accessing element at index zero",
+  "root_cause": "Nil check passes for an empty non-nil slice, so indexing element zero panics out of bounds.",
+  "example": "A function returns an empty non-nil slice; caller checks only for nil then accesses element zero, panicking",
+  "fix_example": "Check whether the slice length is zero, covering nil and empty cases, before accessing the first element.",
+  "trap": "When the slice is guaranteed non-empty by construction or the index is bounds-checked",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "dell/csi-powerstore",
+    "pr_number": 541,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by donatwork (Apache-2.0); verbatim comment not stored. Source: https://github.com/dell/csi-powerstore/pull/541#discussion_r2286170163 at pkg/node/node.go:735.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

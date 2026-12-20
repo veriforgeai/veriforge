@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-not-found-blocker-treated-as-unfinished",
+  "bank": "production",
+  "language": "Go",
+  "class": "not-found-blocker-treated-as-unfinished",
+  "category": "error-handling",
+  "trigger": "Deleted dependency lookup returns error, marking dependent task as not ready",
+  "guard_missing": "Not-found handling that treats deleted blockers as satisfied",
+  "root_cause": "Deleted blockers return not-found errors from filtered lookups, which the readiness check misreads as unfinished dependencies.",
+  "example": "Readiness check queries a deleted predecessor, gets not-found, and reports the task as blocked",
+  "fix_example": "Treat not-found blockers as satisfied in readiness checks and fail closed on other read errors.",
+  "trap": "Not a bug when readiness intentionally requires every blocker row to exist and be finished.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "teradata-labs/loom",
+    "pr_number": 741,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Ed-Jaramillo (Apache-2.0); verbatim comment not stored. Source: https://github.com/teradata-labs/loom/pull/741#discussion_r4865749902 at pkg/task/manager.go:619.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

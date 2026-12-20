@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-point-checks-miss-between-point-deviation",
+  "bank": "production",
+  "language": "Rust",
+  "class": "point-checks-miss-between-point-deviation",
+  "category": "api-contract",
+  "trigger": "Property checked only at sampled points with unbounded gaps",
+  "guard_missing": "A residual bound over each whole span, not just sampled points",
+  "root_cause": "Point-sampled checks cannot bound spans between samples, so deviating arcs pass as circular",
+  "example": "Rational arc passes all point checks yet deviates far between samples",
+  "fix_example": "Bound the homogeneous circle residual over each whole knot span rather than at sampled points only",
+  "trap": "Property is linear in the parameter, so point checks suffice",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "andymai/brepkit",
+    "pr_number": 3052,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (AGPL-3.0); verbatim comment not stored. Source: https://github.com/andymai/brepkit/pull/3052#discussion_r4949535632 at crates/operations/src/measure/volume.rs:643.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

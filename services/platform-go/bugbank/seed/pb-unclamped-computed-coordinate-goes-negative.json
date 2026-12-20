@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unclamped-computed-coordinate-goes-negative",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "unclamped-computed-coordinate-goes-negative",
+  "category": "ui-state",
+  "trigger": "Position computed from viewport minus constants can go negative on small screens",
+  "guard_missing": "Clamping of computed coordinates to valid bounds before use",
+  "root_cause": "Spawn coordinates from viewport minus fixed constants lack clamping, going negative on narrow screens",
+  "example": "Spawn x = random * (innerWidth - sidebar - 60) + 20; narrow windows yield negative x",
+  "fix_example": "Clamp computed coordinates to valid bounds, or derive bounds from the actual layout element",
+  "trap": "CSS minimum viewport width exceeds assumed constants, keeping coordinates non-negative",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "doemefu/very-cool-karaoke-client",
+    "pr_number": 102,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/doemefu/very-cool-karaoke-client/pull/102#discussion_r3276508763 at app/components/ReactionBar.tsx:41.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

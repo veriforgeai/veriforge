@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-search-method-ignores-operator",
+  "bank": "production",
+  "language": "Python",
+  "class": "search-method-ignores-operator",
+  "category": "api-contract",
+  "trigger": "Custom search method tests operand truthiness while ignoring the comparison operator",
+  "guard_missing": "Operator parameter never inspected; normalized operand set always truthy",
+  "root_cause": "Search method tests operand truthiness while ignoring the operator, so negative searches return positive results.",
+  "example": "is_failed_message search ignores 'not in' operator; negative searches return positive results",
+  "fix_example": "Build the positive domain, then negate it when the operator requests the complement.",
+  "trap": "When the search method only ever receives one operator variant",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "OCA/mail",
+    "pr_number": 310,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by cristina-hidalgo-tecnativa (AGPL-3.0); verbatim comment not stored. Source: https://github.com/OCA/mail/pull/310#discussion_r4358851360 at mail_recipient_tracking/models/mail_message.py:101.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

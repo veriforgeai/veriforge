@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-ffi-c-char-signedness-hardcoded-i8",
+  "bank": "production",
+  "language": "Rust",
+  "class": "ffi-c-char-signedness-hardcoded-i8",
+  "category": "api-contract",
+  "trigger": "FFI signature hardcodes i8 for C char with platform-dependent signedness",
+  "guard_missing": "no use of platform-dependent c_char alias in extern type",
+  "root_cause": "hardcoded i8 for C char breaks unsigned-char targets",
+  "example": "binding declares *const i8; unsigned-char targets reject signature",
+  "fix_example": "use platform-dependent c_char alias instead of hardcoded i8",
+  "trap": "all targets share one char signedness; hardcoded type compiles",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "libseccomp-rs/libseccomp-rs",
+    "pr_number": 254,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ManaSugi (NOASSERTION); verbatim comment not stored. Source: https://github.com/libseccomp-rs/libseccomp-rs/pull/254#discussion_r1487246080 at libseccomp/src/syscall.rs:194.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-uncoalesced-pending-request-triggers-redundant-reload",
+  "bank": "production",
+  "language": "Go",
+  "class": "uncoalesced-pending-request-triggers-redundant-reload",
+  "category": "concurrency",
+  "trigger": "A second recovery request stays buffered through a cooldown, forcing a redundant reload",
+  "guard_missing": "Coalescing of requests already pending when a reload starts",
+  "root_cause": "Second request stays buffered through a cooldown whose reload already covered it, forcing a redundant relist",
+  "example": "Two ambiguous notifications in one cooldown cause two full reloads; the second finds nothing new",
+  "fix_example": "Coalesce requests pending when a reload starts, preserving requests arriving during the reload",
+  "trap": "Each buffered request represents work the triggered reload could not have covered",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "grafana/grafana-app-sdk",
+    "pr_number": 1765,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by RafaelPaulovic (Apache-2.0); verbatim comment not stored. Source: https://github.com/grafana/grafana-app-sdk/pull/1765#discussion_r4859247563 at operator/informer_bus_recovery_snapshot.go:54.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

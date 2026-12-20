@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-connection-swap-without-listener-handoff",
+  "bank": "production",
+  "language": "Go",
+  "class": "connection-swap-without-listener-handoff",
+  "category": "concurrency",
+  "trigger": "Session reuse swaps the connection without restarting listeners, leaving the new socket unconsumed",
+  "guard_missing": "No listener handoff or restart when a reused session replaces the connection",
+  "root_cause": "Reuse swaps the connection but starts listeners only on creation, leaving the new socket unread",
+  "example": "Pool swaps the socket on reuse but keeps the old reader goroutine; new messages never arrive",
+  "fix_example": "Restart or hand off listeners to the new connection on reuse, or reject the reuse entirely",
+  "trap": "The swap also migrates or restarts every listener on the old connection",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "device-management-toolkit/console",
+    "pr_number": 1503,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/device-management-toolkit/console/pull/1503#discussion_r4971347008 at internal/usecase/devices/interceptor.go:94.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

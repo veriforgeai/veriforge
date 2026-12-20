@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-intersection-observer-leaks-detached-nodes-go",
+  "bank": "production",
+  "language": "Go",
+  "class": "intersection-observer-leaks-detached-nodes",
+  "category": "resource-lifecycle",
+  "trigger": "target removed from DOM while observer still active",
+  "guard_missing": "no unobserve or disconnect before element leaves DOM",
+  "root_cause": "The observer holds strong references to targets; removing elements without unobserving leaves detached nodes retained and uncollectable",
+  "example": "scroll list removes items without unobserving; observer retains detached nodes",
+  "fix_example": "Call unobserve on each target before removal, or disconnect the observer during teardown, so detached nodes can be collected",
+  "trap": "Targets are unobserved or the observer is disconnected before elements leave the DOM",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "media-delivery.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (media-delivery.com); verbatim page text not stored. Source: https://media-delivery.com/lazy-loading-preloading-fetch-priorities/advanced-intersectionobserver-patterns-for-media/unobserving-media-elements-to-prevent-memory-leaks/. Merged near-duplicate pattern: Generalized pattern from public documentation case study (media-delivery.com); verbatim page text not stored. Source: https://media-delivery.com/lazy-loading-preloading-fetch-priorities/advanced-intersectionobserver-patterns-for-media/unobserving-media-elements-to-prevent-memory-leaks. Merged near-duplicate pattern: Generalized pattern from public documentation case study (web-framework-components.com); verbatim page text not stored. Source: https://web-framework-components.com/core-architecture-lifecycle-management/observer-teardown-memory-safety/. Merged near-duplicate pattern: Generalized pattern from public documentation case study (web-framework-components.com); verbatim page text not stored. Source: https://web-framework-components.com/core-architecture-lifecycle-management/observer-teardown-memory-safety.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

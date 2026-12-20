@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-decode-error-sentinel-rejects-valid-char",
+  "bank": "production",
+  "language": "Go",
+  "class": "decode-error-sentinel-rejects-valid-char",
+  "category": "api-contract",
+  "trigger": "loop stops on decoder error sentinel representing valid character",
+  "guard_missing": "no width check distinguishing invalid bytes from multibyte encodings",
+  "root_cause": "breaks on any U+FFFD; sentinel check ignores decode width",
+  "example": "scanner treats decoder error as invalid, rejecting legitimate content",
+  "fix_example": "check error sentinel with decode width; only invalid single-byte stops",
+  "trap": "format forbids codepoint entirely; rejecting on sight correct",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "lestrrat-go/helium",
+    "pr_number": 474,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/lestrrat-go/helium/pull/474#discussion_r3420006138 at internal/strcursor/utf8cursor.go:823.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-flush-loop-starves-under-continuous-producer",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "flush-loop-starves-under-continuous-producer",
+  "category": "concurrency",
+  "trigger": "Flush loop awaits empty state while producers keep adding work",
+  "guard_missing": "No iteration cap or snapshot bound on loop exit condition",
+  "root_cause": "Loop re-checks pending state each await; producers refill it, so exit never holds",
+  "example": "Heartbeat buffer flush awaits in-flight requests; samples arrive each await, loop never exits",
+  "fix_example": "Snapshot pending work and in-flight requests at entry; stop once snapshot drains rather than live re-checks",
+  "trap": "When producer is stopped before flush and no new work arrives",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ActivityWatch/aw-client-js",
+    "pr_number": 54,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by TimeToBuildBob (MIT); verbatim comment not stored. Source: https://github.com/ActivityWatch/aw-client-js/pull/54#discussion_r4761032662 at src/heartbeat-buffer.ts:112.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

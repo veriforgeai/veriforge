@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-future-slot-misread-by-freshness-check",
+  "bank": "production",
+  "language": "Rust",
+  "class": "future-slot-misread-by-freshness-check",
+  "category": "api-contract",
+  "trigger": "message slot represents future duty time, not creation time",
+  "guard_missing": "consumer lacks role-awareness interpreting slot as creation timestamp",
+  "root_cause": "future duty slot read as creation time; false duplicate detection",
+  "example": "future-dated proposal slot flags restarted process as running twin",
+  "fix_example": "make freshness check role-aware; exclude future-duty-slot roles from freshness evidence",
+  "trap": "all roles use current-slot semantics; no misinterpretation",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "sigp/anchor",
+    "pr_number": 1106,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by shane-moore (Apache-2.0); verbatim comment not stored. Source: https://github.com/sigp/anchor/pull/1106#discussion_r3555669823 at anchor/message_validator/src/lib.rs:1002.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

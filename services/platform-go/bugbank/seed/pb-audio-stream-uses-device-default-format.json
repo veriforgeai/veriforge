@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-audio-stream-uses-device-default-format",
+  "bank": "production",
+  "language": "Rust",
+  "class": "audio-stream-uses-device-default-format",
+  "category": "api-contract",
+  "trigger": "Audio stream configured from device defaults while callback reads at requested sample rate",
+  "guard_missing": "No validation that stream config matches the format used by the callback",
+  "root_cause": "Stream opens with device default format while the callback reads at the requested rate, corrupting playback.",
+  "example": "Stream opens at device default 48kHz while queue reads at requested 44.1kHz, corrupting playback",
+  "fix_example": "Configure the stream from the requested format, or validate that device defaults match it before opening.",
+  "trap": "When device default format always matches requested format by construction",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Sendspin/sendspin-rs",
+    "pr_number": 62,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by maximmaxim345 (Apache-2.0); verbatim comment not stored. Source: https://github.com/Sendspin/sendspin-rs/pull/62#discussion_r3414518174 at src/audio/synced_player.rs:512.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

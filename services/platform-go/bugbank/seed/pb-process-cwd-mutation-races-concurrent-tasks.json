@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-process-cwd-mutation-races-concurrent-tasks",
+  "bank": "production",
+  "language": "Python",
+  "class": "process-cwd-mutation-races-concurrent-tasks",
+  "category": "concurrency",
+  "trigger": "Code changes process-wide cwd across an await while other tasks run",
+  "guard_missing": "No lock serializes tasks around the directory change",
+  "root_cause": "cwd changes across an await let concurrent tasks resolve relative paths wrongly",
+  "example": "Executor awaits inside chdir block; concurrent task resolves paths against wrong directory",
+  "fix_example": "Serialize directory changes with a shared async lock, or resolve absolute paths before any await",
+  "trap": "Tasks never run concurrently, or the change holds no await",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "temple-compute/horus-runtime",
+    "pr_number": 84,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (AGPL-3.0); verbatim comment not stored. Source: https://github.com/temple-compute/horus-runtime/pull/84#discussion_r3455440763 at src/horus_builtin/executor/python_fn.py:70.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

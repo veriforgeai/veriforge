@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-float-format-trailing-zero-breaks-match",
+  "bank": "production",
+  "language": "Python",
+  "class": "float-format-trailing-zero-breaks-match",
+  "category": "data-integrity",
+  "trigger": "str() on integer-valued floats yields trailing .0, breaking string key matching",
+  "guard_missing": "No canonical numeric formatting before string conversion for options",
+  "root_cause": "str() renders integer-valued floats with .0, so option strings miss metadata keys",
+  "example": "Numeric option 100 becomes 100.0 via str(), missing metadata key 100",
+  "fix_example": "Format numeric options canonically, dropping trailing .0 for integer-valued floats, before string conversion",
+  "trap": "When all values are genuinely non-integer floats needing decimal representation",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "wildlife-dynamics/ecoscope",
+    "pr_number": 954,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by atmorling (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/wildlife-dynamics/ecoscope/pull/954#discussion_r4775420206 at ecoscope/platform/column_roles.py:117.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

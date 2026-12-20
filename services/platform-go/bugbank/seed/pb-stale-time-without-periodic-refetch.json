@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stale-time-without-periodic-refetch",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "stale-time-without-periodic-refetch",
+  "category": "data-integrity",
+  "trigger": "Cache staleTime marks data stale but no refetch is scheduled",
+  "guard_missing": "No periodic refetch or invalidation to update stale cached data",
+  "root_cause": "staleTime schedules no refetch; mounted provider with focused tab serves stale settings indefinitely",
+  "example": "Settings hook sets staleTime 60s; provider stays mounted, serving old values indefinitely",
+  "fix_example": "Add refetchInterval matching staleTime so mounted providers refetch periodically, or invalidate query on settings change",
+  "trap": "When query unmounts and remounts often, each mount triggers refetch",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "The-Boring-Education/TBE-Web",
+    "pr_number": 1427,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (unknown); verbatim comment not stored. Source: https://github.com/The-Boring-Education/TBE-Web/pull/1427#discussion_r4811400612 at packages/hooks/src/useSiteSettings.ts:26.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

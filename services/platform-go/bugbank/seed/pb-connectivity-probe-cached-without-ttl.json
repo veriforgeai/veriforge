@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-connectivity-probe-cached-without-ttl",
+  "bank": "production",
+  "language": "Rust",
+  "class": "connectivity-probe-cached-without-ttl",
+  "category": "data-integrity",
+  "trigger": "Network probe result cached once for process lifetime.",
+  "guard_missing": "No TTL or revalidation refreshes the cached result when network state changes.",
+  "root_cause": "OnceLock caches the first probe result for process lifetime, never revalidating on network changes.",
+  "example": "Service caches its startup network check forever, refusing features after connectivity returns.",
+  "fix_example": "Cache the probe result with a TTL, revalidate after expiry, skip probing when a proxy env var is set.",
+  "trap": "Not a bug when the cached value is immutable, like a compile-time constant.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "athola/skrills",
+    "pr_number": 244,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by athola (MIT); verbatim comment not stored. Source: https://github.com/athola/skrills/pull/244#discussion_r4673553904 at crates/state/src/network.rs:109.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

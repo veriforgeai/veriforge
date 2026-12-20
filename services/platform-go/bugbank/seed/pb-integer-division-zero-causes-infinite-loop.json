@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-integer-division-zero-causes-infinite-loop",
+  "bank": "production",
+  "language": "Rust",
+  "class": "integer-division-zero-causes-infinite-loop",
+  "category": "concurrency",
+  "trigger": "When integer division in a rate or quota calculation rounds down to zero",
+  "guard_missing": "No minimum bound check on the computed refill or grant amount",
+  "root_cause": "Integer division truncates refill to zero for small rates, so token grants never arrive and writers loop forever.",
+  "example": "Rate limiter refill truncates to zero for small rates; the writer loops forever waiting for tokens",
+  "fix_example": "Validate that rate times refill period meets the minimum grant using wide arithmetic, and return an error rather than panicking.",
+  "trap": "When the rate is high enough that the division always yields at least one",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "zaidoon1/rust-rocksdb",
+    "pr_number": 317,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by zaidoon1 (Apache-2.0); verbatim comment not stored. Source: https://github.com/zaidoon1/rust-rocksdb/pull/317#discussion_r4503204039 at src/rate_limiter.rs:167.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

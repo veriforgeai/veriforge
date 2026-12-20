@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-map-delete-object-key-identity-miss",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "map-delete-object-key-identity-miss",
+  "category": "resource-lifecycle",
+  "trigger": "deleting object-keyed Map entry with new equal-shaped object",
+  "guard_missing": "original key reference not retained; delete result unchecked",
+  "root_cause": "Map keys compare by reference identity, so deleting with a rebuilt equal-shaped object misses, returns false, and entries accumulate",
+  "example": "request tracker deletes with rebuilt object; removal fails, entries accumulate",
+  "fix_example": "Retain the original key reference for deletion, or key by a primitive identifier; check delete's boolean result to catch misses",
+  "trap": "Not a bug when keys are primitives or the exact stored reference is reused",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "thelinuxcode.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (thelinuxcode.com); verbatim page text not stored. Source: https://thelinuxcode.com/javascript-mapdelete-in-practice-precise-removals-safer-state-and-real-world-patterns.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "typescript",
+      "js-runtime-spec"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-validation-accepts-unsupported-choice-value",
+  "bank": "production",
+  "language": "Python",
+  "class": "validation-accepts-unsupported-choice-value",
+  "category": "api-contract",
+  "trigger": "input validation accepts a value that downstream processing cannot handle",
+  "guard_missing": "no alignment between accepted choices and supported handler cases",
+  "root_cause": "choice list derives from full format enum, accepting input-only formats that downstream writers reject only at write time",
+  "example": "CLI flag accepts an input-only format as output, then errors at write time",
+  "fix_example": "restrict accepted choices to values with downstream handlers, rejecting unsupported values at validation boundary instead of write time",
+  "trap": "all accepted values have corresponding downstream handlers",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "jacksonpradolima/gsp-py",
+    "pr_number": 247,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jacksonpradolima (MIT); verbatim comment not stored. Source: https://github.com/jacksonpradolima/gsp-py/pull/247#discussion_r2778206392 at gsppy/cli.py:768.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

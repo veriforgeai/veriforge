@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-snapshot-cutoff-filters-absent-object-events",
+  "bank": "production",
+  "language": "Go",
+  "class": "snapshot-cutoff-filters-absent-object-events",
+  "category": "concurrency",
+  "trigger": "List snapshot cutoff rejects later events for objects the snapshot never contained.",
+  "guard_missing": "Missing guard limiting the watermark check to objects the snapshot contained.",
+  "root_cause": "Delete cutoff compares against list version even for objects added after the list, discarding valid deletes.",
+  "example": "Relist omits an object, live add accepted, then its delete is discarded by the old watermark.",
+  "fix_example": "Apply list-version cutoff to deletes only when no current object exists; else compare object version.",
+  "trap": "Not a bug when the watermark filters only events for snapshotted objects.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "grafana/grafana-app-sdk",
+    "pr_number": 1765,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/grafana/grafana-app-sdk/pull/1765#discussion_r4858197724 at operator/informer_bus_recovery_snapshot.go:40.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

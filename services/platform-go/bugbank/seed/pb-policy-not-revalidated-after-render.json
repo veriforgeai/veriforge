@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-policy-not-revalidated-after-render",
+  "bank": "production",
+  "language": "Go",
+  "class": "policy-not-revalidated-after-render",
+  "category": "concurrency",
+  "trigger": "Content rendered under old policy sends after policy changes without revalidation",
+  "guard_missing": "Missing policy revision check at admission before sending rendered content",
+  "root_cause": "Admission never revalidates the rendered policy, so mid-flight tightening goes unenforced",
+  "example": "A notification rendered under permissive policy sends after an admin tightens policy mid-flight",
+  "fix_example": "Carry rendered policy revision into admission; compare against current policy under lock, refuse stale sends retryably",
+  "trap": "Rendering and sending occur atomically under the same lock",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "KKloudTarus/synapse-ce",
+    "pr_number": 1566,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by pho-veteran (Apache-2.0); verbatim comment not stored. Source: https://github.com/KKloudTarus/synapse-ce/pull/1566#discussion_r4217558916 at internal/usecase/notification/service.go:666.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

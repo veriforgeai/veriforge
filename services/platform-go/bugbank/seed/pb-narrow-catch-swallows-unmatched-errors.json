@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-narrow-catch-swallows-unmatched-errors",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "narrow-catch-swallows-unmatched-errors",
+  "category": "error-handling",
+  "trigger": "Catch block handles one error type and ignores all others silently",
+  "guard_missing": "Else branch rethrows or logs unmatched error types",
+  "root_cause": "Catch block rethrows only one error type; all others fall through and are silently dropped.",
+  "example": "WebSocket handler catches HttpException but silently drops all other errors",
+  "fix_example": "Add an else branch that rethrows or wraps unmatched errors so no exception type is silently swallowed.",
+  "trap": "All possible error types are explicitly handled in catch branches",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "jsgods-rs-tandem/rs-tandem",
+    "pr_number": 184,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by alesdrobysh (MIT); verbatim comment not stored. Source: https://github.com/jsgods-rs-tandem/rs-tandem/pull/184#discussion_r2997608503 at packages/backend/src/ai/ai.gateway.ts:63.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-negative-stock-passes-availability-check",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "negative-stock-passes-availability-check",
+  "category": "ui-state",
+  "trigger": "Availability logic treats a negative-stock backorder line as in stock",
+  "guard_missing": "No unavailability marking when available quantity is negative",
+  "root_cause": "Availability ignores negative stock; line stays selected while validation rejects every value",
+  "example": "Backordered line starts selected; all stepper values fail validation, leaving add disabled",
+  "fix_example": "Mark the line unavailable up front when available quantity is negative, matching below-minimum handling",
+  "trap": "Not a bug when negative availability marks the line unavailable",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "VirtoCommerce/vc-frontend",
+    "pr_number": 2785,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ivan-kalachikov (NOASSERTION); verbatim comment not stored. Source: https://github.com/VirtoCommerce/vc-frontend/pull/2785#discussion_r4966895478 at client-app/core/utilities/orders/reorder.ts:76.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

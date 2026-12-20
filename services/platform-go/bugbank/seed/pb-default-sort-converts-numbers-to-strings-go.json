@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-default-sort-converts-numbers-to-strings-go",
+  "bank": "production",
+  "language": "Go",
+  "class": "default-sort-converts-numbers-to-strings",
+  "category": "api-contract",
+  "trigger": "Array.sort called without comparator on numbers; elements compared as strings",
+  "guard_missing": "No numeric comparator function passed to sort call",
+  "root_cause": "Array.sort without a comparator converts elements to strings and compares UTF-16 code units, ordering numbers lexicographically.",
+  "example": "Number array sorted without comparator orders 100 before 25 lexicographically",
+  "fix_example": "Pass an explicit numeric comparator when sorting numbers; the default comparison converts elements to strings.",
+  "trap": "when the array contains only strings or a numeric comparator is supplied",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "bytefork.tools",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (bytefork.tools); verbatim page text not stored. Source: https://bytefork.tools/blog/sort-without-comparator-sorts-numbers-as-strings/.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

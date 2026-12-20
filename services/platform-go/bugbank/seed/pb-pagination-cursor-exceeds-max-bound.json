@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-pagination-cursor-exceeds-max-bound",
+  "bank": "production",
+  "language": "Rust",
+  "class": "pagination-cursor-exceeds-max-bound",
+  "category": "api-contract",
+  "trigger": "A server pagination offset exceeds the maximum value the API accepts",
+  "guard_missing": "No clamping or validation of next offset against documented maximum",
+  "root_cause": "Server next offset exceeds API maximum; sent unclamped, the next page request fails",
+  "example": "API returns next offset above documented maximum; following page request rejected",
+  "fix_example": "Clamp parsed next offset against documented maximum and total; return no page once bound exceeded",
+  "trap": "When the API accepts any offset without a documented maximum",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Automattic/wordpress-rs",
+    "pr_number": 1848,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jkmassel (MPL-2.0); verbatim comment not stored. Source: https://github.com/Automattic/wordpress-rs/pull/1848#discussion_r4920545825 at wp_api/src/wp_com/reader_sites.rs:593.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-empty-string-map-key-collision",
+  "bank": "production",
+  "language": "Go",
+  "class": "empty-string-map-key-collision",
+  "category": "data-integrity",
+  "trigger": "Map keyed by optional identifier that can be empty string",
+  "guard_missing": "check for empty key before inserting into map",
+  "root_cause": "Empty identifiers share one map key, so inserts overwrite each other and every lookup returns the last value.",
+  "example": "Multiple items with empty IDs all map to the same key, overwriting each other",
+  "fix_example": "Insert only non-empty IDs into the map; pair empty-ID results positionally with the preceding assistant message's calls.",
+  "trap": "Identifier is guaranteed non-empty by upstream system",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "teradata-labs/loom",
+    "pr_number": 536,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Ed-Jaramillo (Apache-2.0); verbatim comment not stored. Source: https://github.com/teradata-labs/loom/pull/536#discussion_r4446935164 at pkg/llm/ollama/client.go:411.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

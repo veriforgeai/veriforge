@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-template-placeholder-in-single-quoted-string",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "template-placeholder-in-single-quoted-string",
+  "category": "error-handling",
+  "trigger": "String with interpolation syntax uses single quotes instead of backticks",
+  "guard_missing": "use template literal backticks for interpolated strings",
+  "root_cause": "Single quotes render the interpolation placeholder literally, so the error message shows syntax instead of the value.",
+  "example": "Error message contains literal placeholder text instead of the variable value",
+  "fix_example": "Use a template literal with backticks so the placeholder interpolates the configured timeout value into the message.",
+  "trap": "String intentionally contains literal dollar-brace text",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "twilio/rtc-diagnostics",
+    "pr_number": 41,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by charliesantos (NOASSERTION); verbatim comment not stored. Source: https://github.com/twilio/rtc-diagnostics/pull/41#discussion_r455312855 at lib/BitrateTest.ts:191.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

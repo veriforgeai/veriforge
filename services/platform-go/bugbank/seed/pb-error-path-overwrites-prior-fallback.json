@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-error-path-overwrites-prior-fallback",
+  "bank": "production",
+  "language": "Go",
+  "class": "error-path-overwrites-prior-fallback",
+  "category": "error-handling",
+  "trigger": "Error handler sets a fallback value that a later unconditional assignment overwrites",
+  "guard_missing": "No guard stops the success-path assignment from clobbering the error-path fallback",
+  "root_cause": "The unconditional success-path assignment runs after the error branch, overwriting the fallback appended on fetch failure.",
+  "example": "Batch fetch failure appends a default agency, then the next line reassigns the list from nil",
+  "fix_example": "Move the success-path assignment into an else branch, or return early after appending the fallback on error.",
+  "trap": "Fallback assignment is the last write before return",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "OneBusAway/maglev",
+    "pr_number": 2349,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Ahmedhossamdev (NOASSERTION); verbatim comment not stored. Source: https://github.com/OneBusAway/maglev/pull/2349#discussion_r4921798739 at internal/restapi/arrival_and_departure_for_stop_handler.go:634.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

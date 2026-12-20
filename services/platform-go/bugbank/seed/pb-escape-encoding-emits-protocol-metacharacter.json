@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-escape-encoding-emits-protocol-metacharacter",
+  "bank": "production",
+  "language": "Go",
+  "class": "escape-encoding-emits-protocol-metacharacter",
+  "category": "api-contract",
+  "trigger": "escape output alphabet contains protocol-special character",
+  "guard_missing": "no validation that escaped names exclude protocol wildcards",
+  "root_cause": "escape output contains protocol wildcard; ordinary names rejected",
+  "example": "name mapper hex escapes contain wildcard; brokers reject names",
+  "fix_example": "choose escape alphabet excluding protocol metacharacters, or validate encoded names",
+  "trap": "escape alphabet avoids all special protocol characters",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "livekit/psrpc",
+    "pr_number": 129,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by paulwe (Apache-2.0); verbatim comment not stored. Source: https://github.com/livekit/psrpc/pull/129#discussion_r3940484275 at internal/bus/bus_mqtt.go:62.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

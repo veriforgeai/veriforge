@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unit-type-rejects-empty-object",
+  "bank": "production",
+  "language": "Rust",
+  "class": "unit-type-rejects-empty-object",
+  "category": "api-contract",
+  "trigger": "Deserializing unit type from JSON object with empty parameters field fails",
+  "guard_missing": "use empty struct type that accepts object with no fields",
+  "root_cause": "Unit type deserialization rejects JSON objects, so replies carrying an empty parameters object fail before the success arm.",
+  "example": "serde_json rejects an object for Rust unit type when a parameters field is present",
+  "fix_example": "Deserialize parameters into an empty struct type that accepts an object with no fields, still returning unit to callers.",
+  "trap": "Server always sends truly empty body with no parameters key",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "z-galaxy/zlink",
+    "pr_number": 409,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by zeenix (MIT); verbatim comment not stored. Source: https://github.com/z-galaxy/zlink/pull/409#discussion_r4950285686 at zlink-macros/src/proxy/method_impl.rs:160.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

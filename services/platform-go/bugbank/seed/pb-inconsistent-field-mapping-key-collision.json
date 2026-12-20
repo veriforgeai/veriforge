@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-inconsistent-field-mapping-key-collision",
+  "bank": "production",
+  "language": "Python",
+  "class": "inconsistent-field-mapping-key-collision",
+  "category": "data-integrity",
+  "trigger": "Same entity key built from different source field names across code paths",
+  "guard_missing": "No unified field name mapping; webhook and API fields read independently",
+  "root_cause": "Key built from one source's field names collides for events arriving via another source, dropping them as duplicates.",
+  "example": "brevo_id uses message-id from webhooks but messageId from API; resynced events collide",
+  "fix_example": "Build the key from normalized fields with cross-source fallbacks, include the recipient, and reject empty parts.",
+  "trap": "When all data sources use identical field names by contract",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "OCA/mail",
+    "pr_number": 311,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ecino (AGPL-3.0); verbatim comment not stored. Source: https://github.com/OCA/mail/pull/311#discussion_r4768296344 at mail_tracking_brevo/models/mail_tracking_email.py:207.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

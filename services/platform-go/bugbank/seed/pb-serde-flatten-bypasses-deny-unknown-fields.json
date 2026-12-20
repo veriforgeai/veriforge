@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-serde-flatten-bypasses-deny-unknown-fields",
+  "bank": "production",
+  "language": "Rust",
+  "class": "serde-flatten-bypasses-deny-unknown-fields",
+  "category": "api-contract",
+  "trigger": "Flattened field captures unknown JSON keys, bypassing parent deny_unknown_fields",
+  "guard_missing": "No validation that the flattened struct rejects unrecognized fields",
+  "root_cause": "Flattened field captures unknown JSON keys, so the parent's deny_unknown_fields check never sees them",
+  "example": "AppConfig with deny_unknown_fields and flattened Settings still accepts an extra key",
+  "fix_example": "Validate the flattened struct's keys explicitly, or avoid flatten when strict unknown-field rejection is required",
+  "trap": "When no flatten is used, deny_unknown_fields rejects unknown keys as expected",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "arcmutex.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (arcmutex.com); verbatim page text not stored. Source: https://arcmutex.com/content/serde-deny-unknown-fields-flatten-interaction.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "rust"
+    ]
+  }
+}

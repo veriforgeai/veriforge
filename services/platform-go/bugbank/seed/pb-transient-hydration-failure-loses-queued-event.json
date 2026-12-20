@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-transient-hydration-failure-loses-queued-event",
+  "bank": "production",
+  "language": "Go",
+  "class": "transient-hydration-failure-loses-queued-event",
+  "category": "data-integrity",
+  "trigger": "Queued event hydration fails transiently and no retry state retains it afterward",
+  "guard_missing": "Bounded per-key retry state that keeps the announced version until hydration succeeds",
+  "root_cause": "Transient GET failure drops the queued event without retry state; the notification never arrives",
+  "example": "Write committed after a snapshot; its only notification fails one GET and is lost",
+  "fix_example": "Keep per-key retry state holding the announced version; retry hydration until success or snapshot coverage",
+  "trap": "Every hydration failure path retains retry state or schedules a follow-up list",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "grafana/grafana-app-sdk",
+    "pr_number": 1765,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by RafaelPaulovic (Apache-2.0); verbatim comment not stored. Source: https://github.com/grafana/grafana-app-sdk/pull/1765#discussion_r4880806574 at operator/informer_bus_recovery_snapshot.go:68.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

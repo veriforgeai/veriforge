@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-ffi-bindings-omit-documented-helper-method",
+  "bank": "production",
+  "language": "Rust",
+  "class": "ffi-bindings-omit-documented-helper-method",
+  "category": "api-contract",
+  "trigger": "FFI bindings need export annotations; unannotated methods invisible to foreign targets",
+  "guard_missing": "No export annotation on documented helper method meant for foreign callers",
+  "root_cause": "Unannotated helper is omitted from foreign bindings that documentation references",
+  "example": "Documented Rust helper lacks UniFFI export; Swift apps reimplement logic, missing edge cases",
+  "fix_example": "Export a free function wrapping the method with the export attribute for foreign callers",
+  "trap": "Method is internal-only, never referenced in foreign-facing documentation",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Automattic/wordpress-rs",
+    "pr_number": 1843,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jkmassel (MPL-2.0); verbatim comment not stored. Source: https://github.com/Automattic/wordpress-rs/pull/1843#discussion_r4847453343 at wp_api/src/wp_com/reader_saved.rs:402.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

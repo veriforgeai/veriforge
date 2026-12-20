@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-retry-reuses-artifact-from-failed-attempt",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "retry-reuses-artifact-from-failed-attempt",
+  "category": "error-handling",
+  "trigger": "A failed attempt writes a new baseline the retry compares against and passes",
+  "guard_missing": "No retry suppression after a missing baseline was written by the failed attempt",
+  "root_cause": "Missing-baseline failure writes the baseline; retry compares against that unreviewed image and passes",
+  "example": "Snapshot matcher saves a missing baseline on failure; the retry passes against that unreviewed image",
+  "fix_example": "Treat missing baseline as fatal across retries: suppress retry or discard the written baseline",
+  "trap": "Retries suppressed or written baseline discarded when the first attempt fails",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "dichovsky/png-visual-compare",
+    "pr_number": 152,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by dichovsky (MIT); verbatim comment not stored. Source: https://github.com/dichovsky/png-visual-compare/pull/152#discussion_r4106510880 at src/playwright.ts:97.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

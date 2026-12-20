@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-raw-random-bytes-unreduced-crypto-scalar",
+  "bank": "production",
+  "language": "Go",
+  "class": "raw-random-bytes-unreduced-crypto-scalar",
+  "category": "security",
+  "trigger": "Cryptographic scalar generated from raw random bytes without reduction modulo group order",
+  "guard_missing": "Sample scalar uniformly from valid range using group order",
+  "root_cause": "Scalar generated from 32 raw random bytes without reduction modulo the group order, allowing zero and out-of-range values.",
+  "example": "SPAKE2+ scalar from raw random bytes yields zero or values exceeding curve order",
+  "fix_example": "Sample uniformly below the curve order with rejection sampling, retry on zero, and left-pad to the group byte size.",
+  "trap": "Not a bug when the bytes are already reduced modulo the group order.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cybergarage/go-matter",
+    "pr_number": 6,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/cybergarage/go-matter/pull/6#discussion_r3068070346 at matter/crypto/pake.go:62.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

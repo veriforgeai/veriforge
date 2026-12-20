@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-weight-normalization-insufficient-against-underflow",
+  "bank": "production",
+  "language": "Rust",
+  "class": "weight-normalization-insufficient-against-underflow",
+  "category": "api-contract",
+  "trigger": "Weight normalization by maximum still lets coefficient products underflow",
+  "guard_missing": "A lower bound on normalized weight ratios before forming coefficient products",
+  "root_cause": "Max normalization still lets coefficient products underflow to zero, defeating the circularity check",
+  "example": "Extreme weight ratios underflow basis products after normalization, letting a noncircular spline pass",
+  "fix_example": "Reject normalized weight ranges whose products can underflow before forming coefficient products",
+  "trap": "Weight ratios stay moderate, so normalized products remain representable",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "andymai/brepkit",
+    "pr_number": 3052,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (AGPL-3.0); verbatim comment not stored. Source: https://github.com/andymai/brepkit/pull/3052#discussion_r4950603720 at crates/operations/src/measure/volume.rs:659.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

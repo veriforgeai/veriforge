@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-event-subscription-enumeration-race-window",
+  "bank": "production",
+  "language": "Rust",
+  "class": "event-subscription-enumeration-race-window",
+  "category": "concurrency",
+  "trigger": "Subscribing to events before enumerating initial state creates a duplicate-processing window",
+  "guard_missing": "Check existing entries before processing events received during initial enumeration",
+  "root_cause": "Registration precedes enumeration; a device appearing between both is processed twice and unplugged on reinsert",
+  "example": "Device appearing between watcher registration and listing gets processed twice, causing spurious unplug",
+  "fix_example": "Check for an existing entry before processing a hotplug event during initial enumeration",
+  "trap": "Events subscribed only after initial enumeration completes",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cyberus-technology/usbvfiod",
+    "pr_number": 358,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by lbeierlieb (Apache-2.0); verbatim comment not stored. Source: https://github.com/cyberus-technology/usbvfiod/pull/358#discussion_r4447866531 at src/bin/policy_daemon.rs:235.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

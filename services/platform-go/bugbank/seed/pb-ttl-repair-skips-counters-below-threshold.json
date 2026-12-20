@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-ttl-repair-skips-counters-below-threshold",
+  "bank": "production",
+  "language": "Python",
+  "class": "ttl-repair-skips-counters-below-threshold",
+  "category": "resource-lifecycle",
+  "trigger": "Retried increment or failed expiry leaves counters below limit without TTL",
+  "guard_missing": "Check TTL for every value above one, not only above limit",
+  "root_cause": "TTL repair runs only above the limit, stranding lower keys without expiry",
+  "example": "Rate limiter repairs TTL only above limit, stranding mid-count keys forever",
+  "fix_example": "Check TTL on every increment past the first; set expiry when missing, or expire atomically",
+  "trap": "Increment and expire are atomic, or backend guarantees TTL persistence",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ynput/ayon-backend",
+    "pr_number": 1381,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (NOASSERTION); verbatim comment not stored. Source: https://github.com/ynput/ayon-backend/pull/1381#discussion_r4930022724 at ayon_server/api/dependencies.py:733.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

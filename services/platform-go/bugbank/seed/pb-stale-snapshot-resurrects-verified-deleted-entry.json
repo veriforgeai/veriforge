@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stale-snapshot-resurrects-verified-deleted-entry",
+  "bank": "production",
+  "language": "Go",
+  "class": "stale-snapshot-resurrects-verified-deleted-entry",
+  "category": "data-integrity",
+  "trigger": "Confirmed delete leaves no absence record, so a stale snapshot row resurrects the object",
+  "guard_missing": "A retained confirmed-absence record with GET verification of later snapshot rows",
+  "root_cause": "Confirmed delete leaves no absence record, so a stale pre-delete snapshot row resurrects the object",
+  "example": "Delete confirmed by NotFound; a pre-delete relist snapshot emits a false add",
+  "fix_example": "Retain the confirmed absence record and GET-verify later snapshot rows before delivering an add",
+  "trap": "Snapshots always postdate confirmed deletes or returning rows are re-verified with GET",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "grafana/grafana-app-sdk",
+    "pr_number": 1765,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by RafaelPaulovic (Apache-2.0); verbatim comment not stored. Source: https://github.com/grafana/grafana-app-sdk/pull/1765#discussion_r4861199729 at operator/informer_bus_recovery_snapshot.go:224.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

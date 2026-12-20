@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-serde-untagged-first-match-drops-fields-go",
+  "bank": "production",
+  "language": "Go",
+  "class": "serde-untagged-first-match-drops-fields",
+  "category": "api-contract",
+  "trigger": "Untagged enum variants share overlapping fields; first matching variant silently wins",
+  "guard_missing": "No deny_unknown_fields attribute or explicit tag discriminator on the enum",
+  "root_cause": "Untagged variants overlap; serde matches the first variant whose fields are present and silently ignores the rest",
+  "example": "Heartbeat JSON with seq and node deserializes as Ping, dropping the node field",
+  "fix_example": "Add an explicit tag discriminator or deny_unknown_fields per variant so overlapping payloads fail loudly",
+  "trap": "When variants have disjoint fields or an explicit tag discriminator is present",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "rust.nicedx.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (rust.nicedx.com); verbatim page text not stored. Source: https://rust.nicedx.com/serde-untagged-vs-internally-tagged-pitfalls/.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}
