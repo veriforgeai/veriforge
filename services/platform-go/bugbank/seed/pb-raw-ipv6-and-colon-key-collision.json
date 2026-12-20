@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-raw-ipv6-and-colon-key-collision",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "raw-ipv6-and-colon-key-collision",
+  "category": "security",
+  "trigger": "Rate-limit key uses raw IPv6 address and colon-joins it with unvalidated user ID.",
+  "guard_missing": "Normalize IPv6 addresses to subnet prefixes and encode composite keys unambiguously.",
+  "root_cause": "Rate-limit key joins raw IPv6 address and unvalidated user id with colons, enabling subnet rotation and key collisions.",
+  "example": "Joining raw `request.ip` and `userId` with `:` lets attackers rotate IIDs and collide keys.",
+  "fix_example": "Normalize the IP to its subnet prefix and encode the address-user pair unambiguously, e.g. as a JSON array.",
+  "trap": "User IDs cannot contain colons and IPv6 addresses are already normalized.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "DouglasNeuroInformatics/OpenDataCapture",
+    "pr_number": 1955,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by gdevenyi (Apache-2.0); verbatim comment not stored. Source: https://github.com/DouglasNeuroInformatics/OpenDataCapture/pull/1955#discussion_r4702910460 at apps/api/src/core/decorators/throttle-refresh-request.decorator.ts:42.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-receiver-closes-channel-causes-send-panic",
+  "bank": "production",
+  "language": "Go",
+  "class": "receiver-closes-channel-causes-send-panic",
+  "category": "concurrency",
+  "trigger": "Receiver closes a data channel to signal stop while sender goroutines still send",
+  "guard_missing": "Use a separate done/context channel to signal stop; only senders close data channels",
+  "root_cause": "Receiver closes the data channel to signal stop while senders may still be mid-send, causing a panic.",
+  "example": "// receiver calls close(ch) on timeout while sender goroutine executes ch <- val, panicking",
+  "fix_example": "Signal stop through a separate done or context channel; only senders close data channels.",
+  "trap": "Channel is closed only by the sole sender after all sends complete.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "nadir.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (nadir.dev); verbatim page text not stored. Source: https://nadir.dev/learn/go/send-on-closed-channel.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

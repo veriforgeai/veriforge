@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-return-in-foreach-continues-loop",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "return-in-foreach-continues-loop",
+  "category": "api-contract",
+  "trigger": "Early return inside Array.forEach callback only exits current iteration, not the loop or function",
+  "guard_missing": "Use for...of loop or Array.some/every when early exit is required",
+  "root_cause": "Return inside a forEach callback exits only that iteration, so traversal continues past a null root.",
+  "example": "forEach callback returns early on null state, but subsequent elements still execute",
+  "fix_example": "Replace forEach with a for-of loop so early return exits iteration on a null root.",
+  "trap": "When skipping only the current element (like continue) is the intended behavior",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "certinia/debug-log-analyzer",
+    "pr_number": 655,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by lcottercertinia (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/certinia/debug-log-analyzer/pull/655#discussion_r2314125772 at lana/src/salesforce/ApexParser/ApexSymbolLocator.ts:36.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript",
+      "js-runtime-spec"
+    ]
+  }
+}

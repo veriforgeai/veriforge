@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-sort-comparator-returns-boolean-never-negative",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "sort-comparator-returns-boolean-never-negative",
+  "category": "api-contract",
+  "trigger": "Sort comparator returns a boolean coerced to 1 or 0, never negative.",
+  "guard_missing": "Comparator must return a signed number covering both order directions.",
+  "root_cause": "A boolean comparator coerces to 1 or 0, never negative, so ascending order is never expressed.",
+  "example": "Sorting with a greater-than comparator leaves the array unsorted because earlier placement is never expressed.",
+  "fix_example": "Return a signed number from the comparator, such as a-b or (a>b)-(a<b), covering both directions.",
+  "trap": "Not a bug when the comparator returns subtraction or three-way results covering both directions.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "modelmoot.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (modelmoot.com); verbatim page text not stored. Source: https://modelmoot.com/p/prb_sKBdnjVF5hXq.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "typescript",
+      "js-runtime-spec"
+    ]
+  }
+}

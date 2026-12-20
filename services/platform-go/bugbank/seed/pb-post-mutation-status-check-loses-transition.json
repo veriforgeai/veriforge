@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-post-mutation-status-check-loses-transition",
+  "bank": "production",
+  "language": "Python",
+  "class": "post-mutation-status-check-loses-transition",
+  "category": "data-integrity",
+  "trigger": "Code inspects status after mutating to terminal instead of before mutation.",
+  "guard_missing": "Capture the pre-mutation transition state before updating the status field.",
+  "root_cause": "Status checked after the terminal mutation cannot distinguish scheduler-cancelled stops from externally stopped jobs.",
+  "example": "Checking job.status == STOPPED after transition misattributes externally stopped jobs as scheduler-cancelled.",
+  "fix_example": "Capture the pre-mutation status before the transition call and thread that flag into the terminal counter.",
+  "trap": "Only one transition path can ever reach that terminal status.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Qiskit/qiskit-serverless",
+    "pr_number": 2671,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ElePT (Apache-2.0); verbatim comment not stored. Source: https://github.com/Qiskit/qiskit-serverless/pull/2671#discussion_r4857561369 at gateway/scheduler/tasks/update_fleets_jobs_statuses.py:275.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

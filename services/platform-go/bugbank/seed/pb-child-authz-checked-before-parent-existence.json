@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-child-authz-checked-before-parent-existence",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "child-authz-checked-before-parent-existence",
+  "category": "security",
+  "trigger": "Child authorization checked before parent existence and access verified",
+  "guard_missing": "Verify parent existence and scope before checking child permissions",
+  "root_cause": "Child auth runs before parent checks, yielding 500 instead of 404",
+  "example": "Deleting nonexistent parent queries child permissions first, throws 403 instead of 404",
+  "fix_example": "Verify parent existence and scope first; return child count from delete path",
+  "trap": "Caller always holds permissions on both parent and child",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "DouglasNeuroInformatics/OpenDataCapture",
+    "pr_number": 1881,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by gdevenyi (Apache-2.0); verbatim comment not stored. Source: https://github.com/DouglasNeuroInformatics/OpenDataCapture/pull/1881#discussion_r4553234307 at apps/api/src/subjects/subjects.controller.ts:32.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

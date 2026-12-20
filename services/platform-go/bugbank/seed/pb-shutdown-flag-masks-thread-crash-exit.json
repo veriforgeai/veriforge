@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-shutdown-flag-masks-thread-crash-exit",
+  "bank": "production",
+  "language": "Python",
+  "class": "shutdown-flag-masks-thread-crash-exit",
+  "category": "concurrency",
+  "trigger": "Liveness check returns empty once the shutdown flag is set.",
+  "guard_missing": "Check thread liveness unconditionally in teardown, not gated on shutdown flag.",
+  "root_cause": "dead_loops() returns empty once shutdown flag is set, masking thread crashes before or during signal handling.",
+  "example": "Worker thread crashes near SIGTERM; dead_loops() returns [] and process exits zero.",
+  "fix_example": "Check liveness unconditionally in dead_loops(), or add a crash-check path not gated on the shutdown flag.",
+  "trap": "Threads are intentionally terminated by shutdown signal before liveness check.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Qiskit/qiskit-serverless",
+    "pr_number": 2671,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ElePT (Apache-2.0); verbatim comment not stored. Source: https://github.com/Qiskit/qiskit-serverless/pull/2671#discussion_r4857499152 at gateway/scheduler/main.py:143.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

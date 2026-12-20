@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-callback-gate-opened-before-async-return",
+  "bank": "production",
+  "language": "Rust",
+  "class": "callback-gate-opened-before-async-return",
+  "category": "concurrency",
+  "trigger": "Opening the callback gate before async submission returns lets callbacks fire prematurely.",
+  "guard_missing": "Open the callback gate only after the submission function finishes registering the job.",
+  "root_cause": "Gate opens before the async submission returns, letting worker callbacks fire before the caller receives the job ID.",
+  "example": "A worker thread invokes progress callbacks before the caller receives the returned job ID.",
+  "fix_example": "Open the gate only after submission returns, or add a caller-side start acknowledgement handshake.",
+  "trap": "Callbacks do not depend on state returned by the submission call.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ling0322/libwaifu",
+    "pr_number": 168,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ling0322 (MIT); verbatim comment not stored. Source: https://github.com/ling0322/libwaifu/pull/168#discussion_r4504971295 at waifu/src/c_api.rs:745.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

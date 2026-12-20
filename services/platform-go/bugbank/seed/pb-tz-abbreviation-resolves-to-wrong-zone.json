@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-tz-abbreviation-resolves-to-wrong-zone",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "tz-abbreviation-resolves-to-wrong-zone",
+  "category": "api-contract",
+  "trigger": "Passing a timezone abbreviation like EST as a formatter timeZone option.",
+  "guard_missing": "No check that the resolved IANA zone matches the intended city across DST.",
+  "root_cause": "Abbreviations like EST canonicalize to fixed-offset zones, so DST-aware city times drift by an hour.",
+  "example": "Requesting EST formats with a fixed-offset zone, so summer times drift an hour from the intended city.",
+  "fix_example": "Pass a full IANA city identifier as timeZone and verify the resolved zone matches the intended city.",
+  "trap": "Not a bug when full IANA city identifiers are passed with correct DST handling.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "dev.to",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (dev.to); verbatim page text not stored. Source: https://dev.to/wozo/intldatetimeformat-gotchas-when-showing-a-citys-local-time-16ac.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "typescript"
+    ]
+  }
+}

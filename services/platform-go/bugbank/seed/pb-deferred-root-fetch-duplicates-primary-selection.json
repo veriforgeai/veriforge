@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-deferred-root-fetch-duplicates-primary-selection",
+  "bank": "production",
+  "language": "Rust",
+  "class": "deferred-root-fetch-duplicates-primary-selection",
+  "category": "data-integrity",
+  "trigger": "Planner emits deferred root fetch for field already in primary.",
+  "guard_missing": "Reuse primary root selection instead of re-fetching and index-merging patches.",
+  "root_cause": "Deferred root field in primary gets re-fetched; index merging misassigns on order shift.",
+  "example": "Primary and deferred both call topProducts; index merging corrupts results on order shift.",
+  "fix_example": "Detect root fields already in primary fetch, attach deferred selections there instead of duplicate fetch.",
+  "trap": "Not a bug when deferred root field absent from primary.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "graphql-hive/router",
+    "pr_number": 1907,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by enisdenjo (MIT); verbatim comment not stored. Source: https://github.com/graphql-hive/router/pull/1907#discussion_r4755199607 at bin/router/src/query_planner/planner/fetch/fetch_graph.rs:1590.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

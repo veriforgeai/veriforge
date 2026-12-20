@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-dict-compared-to-empty-string-always-true",
+  "bank": "production",
+  "language": "Python",
+  "class": "dict-compared-to-empty-string-always-true",
+  "category": "error-handling",
+  "trigger": "Comparing a dict response against an empty string always evaluates to true",
+  "guard_missing": "Check the actual response type or rely on request error handling",
+  "root_cause": "The request helper returns a dict, so comparing it against an empty string is always true and success raises.",
+  "example": "Checking if response != \"\" raises an error on every successful dict response",
+  "fix_example": "Drop the string comparison; wrap the request in try/except and let the helper raise on error status codes.",
+  "trap": "The called function actually returns a string rather than a dict",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "frenck/python-adguardhome",
+    "pr_number": 172,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/frenck/python-adguardhome/pull/172#discussion_r2543837895 at src/adguardhome/rewrite.py:46.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

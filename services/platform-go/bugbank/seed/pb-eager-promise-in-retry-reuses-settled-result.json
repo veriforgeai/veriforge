@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-eager-promise-in-retry-reuses-settled-result",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "eager-promise-in-retry-reuses-settled-result",
+  "category": "concurrency",
+  "trigger": "An eager Promise is wrapped in RxJS from() with retry().",
+  "guard_missing": "Missing defer() factory wrapper so each retry re-invokes the async call.",
+  "root_cause": "Promise created eagerly before from(), so retry resubscribes to the same settled promise, never re-invoking the call.",
+  "example": "from(this.context.acquireTokenSilent(req)).pipe(retry(3)) resubscribes to the same settled Promise.",
+  "fix_example": "Wrap the call in a defer factory so each retry re-invokes the async operation with a fresh promise.",
+  "trap": "Source is a cold observable or defer factory that re-invokes per subscription.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "microsoft/service-fabric-explorer",
+    "pr_number": 1040,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jeffj6123 (MIT); verbatim comment not stored. Source: https://github.com/microsoft/service-fabric-explorer/pull/1040#discussion_r4064375223 at src/SfxWeb/src/app/services/msal.service.ts:125.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-frame-callback-stacks-before-unmount",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "frame-callback-stacks-before-unmount",
+  "category": "ui-state",
+  "trigger": "A per-frame camera callback triggers an alert while scheduling unmount via state update",
+  "guard_missing": "No synchronous ref or state flag suppresses repeated callbacks before the component unmounts",
+  "root_cause": "Per-frame scan callback calls Alert before the camera unmounts, stacking duplicate alerts across frames",
+  "example": "Calling setOpen(false) then Alert.alert() in onBarcodeScanned fires multiple alerts before the camera unmounts",
+  "fix_example": "Gate the alert behind state and fire it from an effect, so it renders once per bad scan",
+  "trap": "Not a bug when the callback is debounced or synchronously gated by a ref",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "helium/wallet-app",
+    "pr_number": 1048,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by bryzettler (Apache-2.0); verbatim comment not stored. Source: https://github.com/helium/wallet-app/pull/1048#discussion_r3865901886 at src/features/keystone/SignTx/SignTxModal.tsx:146.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

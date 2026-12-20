@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-invalid-byte-length-falls-back-to-zeros",
+  "bank": "production",
+  "language": "Rust",
+  "class": "invalid-byte-length-falls-back-to-zeros",
+  "category": "data-integrity",
+  "trigger": "Fixed-size byte conversion fails on wrong length, silently falling back to zeros.",
+  "guard_missing": "Propagate a validation or corruption error instead of substituting zeros.",
+  "root_cause": "Failed 32-byte conversion collapses to None and becomes zeros, serving corrupt hashes as valid.",
+  "example": "A truncated hash or MAC field silently becomes all-zero bytes in signed output.",
+  "fix_example": "Propagate the length-validation error instead of defaulting to zeros; distinguish absent from invalid values.",
+  "trap": "Not a bug when all-zero array is the documented sentinel for absent values.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "gamesgamesgamesgamesgames/happyview",
+    "pr_number": 68,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/gamesgamesgamesgamesgames/happyview/pull/68#discussion_r3532835214 at src/spaces/routes.rs:1255.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

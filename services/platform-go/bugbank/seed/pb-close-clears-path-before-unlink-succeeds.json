@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-close-clears-path-before-unlink-succeeds",
+  "bank": "production",
+  "language": "Go",
+  "class": "close-clears-path-before-unlink-succeeds",
+  "category": "resource-lifecycle",
+  "trigger": "Close clears the file path and handle even when unlinking the temporary file fails.",
+  "guard_missing": "State is not preserved or retried when file removal returns an error.",
+  "root_cause": "Close clears stored path even when removal fails, so later close calls skip cleanup and leak the file.",
+  "example": "Spool.Close sets s.path empty after removeFile fails, so subsequent Close calls skip cleanup.",
+  "fix_example": "Preserve the path on removal failure, surface or count the cleanup error, and retry removal on a later close.",
+  "trap": "Not a bug when the temp file is already unlinked at creation.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "laplaque/ai-anonymizing-proxy",
+    "pr_number": 159,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by laplaque (MIT); verbatim comment not stored. Source: https://github.com/laplaque/ai-anonymizing-proxy/pull/159#discussion_r4308425988 at internal/proxy/proxy.go:634.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-enum-reverse-mapping-doubles-object-keys",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "enum-reverse-mapping-doubles-object-keys",
+  "category": "data-integrity",
+  "trigger": "Iterating a numeric enum with Object.keys or Object.values includes reverse-mapping entries.",
+  "guard_missing": "Enumeration lacks a filter excluding numeric reverse-mapping keys from enum members.",
+  "root_cause": "Numeric enums emit a reverse mapping, so Object.keys and Object.values return twice the declared members.",
+  "example": "Object.values on a three-member numeric enum renders six options with numeric labels.",
+  "fix_example": "Filter out numeric reverse-mapping keys when enumerating, or use a string enum or as-const object.",
+  "trap": "Not a bug for string enums or as-const objects, which lack reverse mapping.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "bestpractic.org",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (bestpractic.org); verbatim page text not stored. Source: https://bestpractic.org/blog/typescript-enum-reverse-mapping. Merged near-duplicate pattern: Generalized pattern from public documentation case study (dev.to); verbatim page text not stored. Source: https://dev.to/parsajiravand/the-typescript-enum-keyword-does-two-things-you-only-asked-for-one-300l. Merged near-duplicate pattern: Generalized pattern from public documentation case study (snipshift.dev); verbatim page text not stored. Source: https://snipshift.dev/blog/typescript-enum-to-array.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "typescript",
+      "js-runtime-spec"
+    ]
+  }
+}

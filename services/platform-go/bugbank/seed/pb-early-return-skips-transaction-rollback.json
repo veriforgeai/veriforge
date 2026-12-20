@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-early-return-skips-transaction-rollback",
+  "bank": "production",
+  "language": "Go",
+  "class": "early-return-skips-transaction-rollback",
+  "category": "resource-lifecycle",
+  "trigger": "Early return after beginning a transaction without commit or rollback.",
+  "guard_missing": "Deferred rollback registered immediately after the transaction begins.",
+  "root_cause": "An early return after BeginTx skips Commit and Rollback, leaving the connection checked out and row locks held.",
+  "example": "Validation failure returns after BeginTx, leaving connection checked out and row locks held.",
+  "fix_example": "Register a deferred rollback immediately after the transaction begins so every exit path releases the connection.",
+  "trap": "Every exit path commits or rolls back, or deferred rollback exists.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "importstatic.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (importstatic.com); verbatim page text not stored. Source: https://importstatic.com/go/go-sql-transaction-rollback-leak.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-rounded-unit-zero-bypasses-minimum-check",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "rounded-unit-zero-bypasses-minimum-check",
+  "category": "api-contract",
+  "trigger": "A small positive float is rounded to integer units before minimum validation.",
+  "guard_missing": "Sub-unit positive values are not rejected or compared before rounding.",
+  "root_cause": "Rounding collateral to integer cents before validation lets sub-cent values round to zero and bypass the minimum notional check.",
+  "example": "Rounding 0.004 * 100 yields 0, triggering an early return that skips minimum notional.",
+  "fix_example": "Compare the unrounded product against the minimum, or reject sub-unit positive values before rounding to integer units.",
+  "trap": "A separate lower bound already rejects values below one unit.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "feedforagents/feed",
+    "pr_number": 2639,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by nalaa-tralalaa (MIT); verbatim comment not stored. Source: https://github.com/feedforagents/feed/pull/2639#discussion_r4810003162 at packages/mcp/src/tool-catalog.ts:411.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

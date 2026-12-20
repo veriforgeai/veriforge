@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-candidate-selection-omits-reserved-path-check",
+  "bank": "production",
+  "language": "Go",
+  "class": "candidate-selection-omits-reserved-path-check",
+  "category": "concurrency",
+  "trigger": "Name selection checks only primary instance key while reservation checks path too",
+  "guard_missing": "No reserved-path check during candidate name selection loop",
+  "root_cause": "Candidate selection checks only instance names, ignoring reserved paths, so retries repeatedly pick an already-reserved directory.",
+  "example": "Retry loop picks same colliding directory repeatedly until max attempts exhaust",
+  "fix_example": "Include reserved worktree paths in the candidate selection check so a path conflict advances to the next name.",
+  "trap": "Instance names and directory paths have a strict one-to-one mapping.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "xenforo-ltd/cli",
+    "pr_number": 30,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jerpr (MIT); verbatim comment not stored. Source: https://github.com/xenforo-ltd/cli/pull/30#discussion_r4252157790 at cmd/xf/worktree.go:747.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

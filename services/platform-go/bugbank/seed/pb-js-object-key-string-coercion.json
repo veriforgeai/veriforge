@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-js-object-key-string-coercion",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "js-object-key-string-coercion",
+  "category": "data-integrity",
+  "trigger": "Plain JS object used as map with non-string keys such as numbers or objects.",
+  "guard_missing": "Using Map instead of plain object when keys are non-strings or objects.",
+  "root_cause": "Object keys are coerced to strings, so distinct non-string keys collide and overwrite each other.",
+  "example": "Storing cache[objKey] coerces objKey to \"[object Object]\", causing collisions and missed lookups.",
+  "fix_example": "Use a Map instead of a plain object when keys are non-strings or objects.",
+  "trap": "Keys are guaranteed to be plain string identifiers.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "minhvo.is-a.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (minhvo.is-a.dev); verbatim page text not stored. Source: https://minhvo.is-a.dev/blogs/javascript-map-set-weakmap-and-weakset. Merged near-duplicate pattern: Generalized pattern from public documentation case study (joeattardi.dev); verbatim page text not stored. Source: https://joeattardi.dev/javascript-maps-vs-plain-javascript-objects.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "typescript",
+      "js-runtime-spec"
+    ]
+  }
+}

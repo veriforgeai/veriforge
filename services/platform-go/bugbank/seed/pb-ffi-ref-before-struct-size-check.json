@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-ffi-ref-before-struct-size-check",
+  "bank": "production",
+  "language": "Rust",
+  "class": "ffi-ref-before-struct-size-check",
+  "category": "api-contract",
+  "trigger": "FFI entry point dereferences raw pointer into Rust reference before reading struct_size",
+  "guard_missing": "Read struct_size via raw pointer addr_of before constructing any Rust reference",
+  "root_cause": "as_ref forms a reference to the larger struct before struct_size is read, which is UB for legacy-sized callers.",
+  "example": "Calling ptr.as_ref() on an ABI struct before checking struct_size causes UB for legacy callers.",
+  "fix_example": "Read the size field through the raw pointer before forming any reference, then copy the declared bytes.",
+  "trap": "Not a bug when the ABI guarantees all callers allocate the full struct size.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ling0322/libwaifu",
+    "pr_number": 174,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ling0322 (MIT); verbatim comment not stored. Source: https://github.com/ling0322/libwaifu/pull/174#discussion_r4508586306 at waifu/src/c_api.rs:1160.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

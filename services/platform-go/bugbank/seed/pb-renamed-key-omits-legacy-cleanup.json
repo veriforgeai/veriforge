@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-renamed-key-omits-legacy-cleanup",
+  "bank": "production",
+  "language": "Go",
+  "class": "renamed-key-omits-legacy-cleanup",
+  "category": "data-integrity",
+  "trigger": "Reconciliation switches to new label key without removing old key",
+  "guard_missing": "No cleanup deletes deprecated key during reconciliation of upgraded resources",
+  "root_cause": "Renamed label key stops reconciliation deleting legacy key, leaving stale labels",
+  "example": "Updating labels[newKey] leaves labels[oldKey] intact on resources from older versions",
+  "fix_example": "Delete legacy key during reconciliation alongside new key through one migration release",
+  "trap": "Not a bug during deliberate dual-key migration window",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "otterscale/tenant-operator",
+    "pr_number": 128,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/otterscale/tenant-operator/pull/128#discussion_r3503080600 at internal/workspace/namespace.go:83.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-hasattr-len-crashes-on-scalar-tensor",
+  "bank": "production",
+  "language": "Python",
+  "class": "hasattr-len-crashes-on-scalar-tensor",
+  "category": "error-handling",
+  "trigger": "Code guards len(x) with hasattr(x, \"__len__\") on a 0-d tensor",
+  "guard_missing": "Check tensor ndim > 0 or use numel() instead of hasattr(__len__)",
+  "root_cause": "PyTorch tensors define __len__ even when 0-d, so hasattr passes but len() still raises TypeError on scalar tensors.",
+  "example": "A 0-d PyTorch tensor has __len__ defined, so len(tensor) still raises TypeError",
+  "fix_example": "Use tensor.numel() or check ndim > 0 before calling len() instead of relying on hasattr(__len__).",
+  "trap": "Input is guaranteed to have at least one dimension",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "JdeRobot/PerceptionMetrics",
+    "pr_number": 509,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (GPL-3.0); verbatim comment not stored. Source: https://github.com/JdeRobot/PerceptionMetrics/pull/509#discussion_r2992606053 at tabs/inference.py:104.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

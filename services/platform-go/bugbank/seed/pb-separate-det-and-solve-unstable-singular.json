@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-separate-det-and-solve-unstable-singular",
+  "bank": "production",
+  "language": "Python",
+  "class": "separate-det-and-solve-unstable-singular",
+  "category": "data-integrity",
+  "trigger": "Expression multiplies determinant by matrix inverse from a separate linear solve.",
+  "guard_missing": "Compute adjugate or SVD form directly, not separate det and solve calls.",
+  "root_cause": "Separate det and solve computations are numerically unstable for near-singular M; large intermediates fail to cancel.",
+  "example": "det(M) * solve(M, rhs) overflows or gives NaN for near-singular M.",
+  "fix_example": "Compute adjugate form det(M) * M^-1 directly via SVD or LU, not separate det and solve.",
+  "trap": "M is guaranteed well-conditioned and strictly invertible by construction.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Qiskit/ffsim",
+    "pr_number": 684,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by kevinsung (Apache-2.0); verbatim comment not stored. Source: https://github.com/Qiskit/ffsim/pull/684#discussion_r4086135095 at python/ffsim/variational/ucj_energy.py:950.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

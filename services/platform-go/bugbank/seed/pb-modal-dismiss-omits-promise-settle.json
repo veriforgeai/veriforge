@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-modal-dismiss-omits-promise-settle",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "modal-dismiss-omits-promise-settle",
+  "category": "resource-lifecycle",
+  "trigger": "Modal sheet dismissed via backdrop tap or swipe without emitting completion events.",
+  "guard_missing": "onDismiss handler does not settle the pending promise or detach its event listeners.",
+  "root_cause": "Sheet dismissal via backdrop or swipe emits no event, so pending promise never settles and listeners leak.",
+  "example": "Promise settled only by custom events hangs forever when user swipes to dismiss.",
+  "fix_example": "Capture resolver per request, settle from dismiss handler too, and detach listeners on settle.",
+  "trap": "Not a bug when backdrop dismissal disabled or triggers same close event.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "helium/wallet-app",
+    "pr_number": 1048,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by bryzettler (Apache-2.0); verbatim comment not stored. Source: https://github.com/helium/wallet-app/pull/1048#discussion_r3865901871 at src/features/keystone/KeystoneModal.tsx:101.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

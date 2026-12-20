@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-broad-patch-error-triggers-full-overwrite",
+  "bank": "production",
+  "language": "Go",
+  "class": "broad-patch-error-triggers-full-overwrite",
+  "category": "data-integrity",
+  "trigger": "Falling back to a full overwrite on any patch error deletes sibling keys on transient failures.",
+  "guard_missing": "Fall back to full write only when the patch fails with not-found.",
+  "root_cause": "Any patch error triggers a full-write fallback that replaces the entire secret, deleting sibling keys.",
+  "example": "A permission or proxy error during JSONMergePatch triggers WriteWithContext, wiping other secret keys.",
+  "fix_example": "Fall back to a full write only on not-found errors; return all other patch errors.",
+  "trap": "The endpoint only ever stores a single key.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "linode-obs/latr",
+    "pr_number": 58,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/linode-obs/latr/pull/58#discussion_r2978786504 at internal/vault/client.go:114. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/linode-obs/latr/pull/58#discussion_r2978811554 at internal/vault/client.go:96.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

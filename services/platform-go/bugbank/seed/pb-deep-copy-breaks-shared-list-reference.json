@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-deep-copy-breaks-shared-list-reference",
+  "bank": "production",
+  "language": "Rust",
+  "class": "deep-copy-breaks-shared-list-reference",
+  "category": "resource-lifecycle",
+  "trigger": "A tree-copying helper clones an entry containing a back-reference to its enclosing list before appending.",
+  "guard_missing": "Memoize visited objects during deep copy or omit back-references before cloning.",
+  "root_cause": "Copy helper assumes a plain tree, breaking a shared back-reference so the enclosing list duplicates on every append.",
+  "example": "Sanitizing a retry record copies its parent attempt list on every retry, doubling memory.",
+  "fix_example": "Memoize visited objects during deep copy, or omit back-references before cloning.",
+  "trap": "Input is a plain acyclic tree with no shared or cyclic references.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "docs.litellm.ai",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (docs.litellm.ai); verbatim page text not stored. Source: https://docs.litellm.ai/blog/retry-breadcrumb-oom-incident.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "rust"
+    ]
+  }
+}

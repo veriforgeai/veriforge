@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-any-called-on-scalar-bool",
+  "bank": "production",
+  "language": "Python",
+  "class": "any-called-on-scalar-bool",
+  "category": "error-handling",
+  "trigger": "Two Python lists are compared with != or == and passed to any().",
+  "guard_missing": "List inequality returns a scalar bool rather than an iterable of booleans.",
+  "root_cause": "Python list != returns a scalar bool; wrapping it in any() raises TypeError because bool is not iterable.",
+  "example": "Calling any(list_a != list_b) raises TypeError because bool is not iterable.",
+  "fix_example": "Use direct != comparison for lists, or np.array_equal() for numpy arrays, without wrapping in any().",
+  "trap": "Both operands are NumPy arrays whose != operator returns an elementwise boolean array.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "MannLabs/scPortrait",
+    "pr_number": 330,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/MannLabs/scPortrait/pull/330#discussion_r2768293848 at src/scportrait/tools/sdata/write/_write.py:82.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

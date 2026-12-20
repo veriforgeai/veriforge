@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-feature-flag-cached-at-module-load",
+  "bank": "production",
+  "language": "Go",
+  "class": "feature-flag-cached-at-module-load",
+  "category": "data-integrity",
+  "trigger": "Feature flag value read once at module load into a static constant.",
+  "guard_missing": "Evaluate the flag client dynamically per request instead of caching at startup.",
+  "root_cause": "Flag value is copied into a module-level constant at startup; later flag changes are never observed until restart.",
+  "example": "Module caches flagClient.getBoolean in a constant at startup, returning it forever.",
+  "fix_example": "Evaluate the flag client dynamically per request instead of caching the value at module load.",
+  "trap": "Not a bug when the setting is intentionally static configuration requiring a process restart.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "debugly.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (debugly.dev); verbatim page text not stored. Source: https://debugly.dev/feature-flag-read-once-at-boot/.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

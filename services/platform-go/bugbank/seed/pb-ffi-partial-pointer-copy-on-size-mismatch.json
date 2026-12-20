@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-ffi-partial-pointer-copy-on-size-mismatch",
+  "bank": "production",
+  "language": "Rust",
+  "class": "ffi-partial-pointer-copy-on-size-mismatch",
+  "category": "api-contract",
+  "trigger": "Versioned FFI struct copy uses min(caller_size, sizeof(T)) without checking field boundaries",
+  "guard_missing": "Check that each trailing pointer field fits completely before copying its bytes",
+  "root_cause": "A size-clamped copy can split a trailing pointer field, fabricating a non-null pointer.",
+  "example": "Copying 52 bytes into a 56-byte struct fabricates a partial non-null pointer that crashes on dereference",
+  "fix_example": "Copy a trailing pointer only when its full width fits the declared size, else leave null.",
+  "trap": "When caller size matches exact struct versions or trailing fields are primitive integers",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ling0322/libwaifu",
+    "pr_number": 174,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ling0322 (MIT); verbatim comment not stored. Source: https://github.com/ling0322/libwaifu/pull/174#discussion_r4508586312 at waifu/src/c_api.rs:857.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-sync-pool-reuse-without-reset",
+  "bank": "production",
+  "language": "Go",
+  "class": "sync-pool-reuse-without-reset",
+  "category": "resource-lifecycle",
+  "trigger": "Pooled buffer or object is returned to sync.Pool and reused without calling Reset",
+  "guard_missing": "Reset or clear the pooled object state before Put or immediately after Get",
+  "root_cause": "Pool returns objects with prior state intact; appending without reset leaks data across requests.",
+  "example": "buf := pool.Get().(*bytes.Buffer); buf.WriteString(msg); pool.Put(buf) // appends to prior data on next Get",
+  "fix_example": "Reset or clear the pooled object before Put, or immediately after Get.",
+  "trap": "Pooled objects are immutable or completely overwritten before any read or append.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "bst-docs.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (bst-docs.com); verbatim page text not stored. Source: https://bst-docs.com/slides/slide/golang-sync-pool-object-reuse-34111. Merged near-duplicate pattern: Generalized pattern from public documentation case study (daily.dev); verbatim page text not stored. Source: https://daily.dev/posts/Ovru6S28P.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

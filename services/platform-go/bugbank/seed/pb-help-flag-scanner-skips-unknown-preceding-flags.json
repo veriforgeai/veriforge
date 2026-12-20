@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-help-flag-scanner-skips-unknown-preceding-flags",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "help-flag-scanner-skips-unknown-preceding-flags",
+  "category": "api-contract",
+  "trigger": "Pre-parse help scanner skips unknown flags and still triggers help on a later `-h`",
+  "guard_missing": "Abort help scanning when encountering an unknown long or short flag",
+  "root_cause": "Scanner skips unknown flags and keeps scanning, so a later clustered help flag still triggers help.",
+  "example": "Running `cmd --bogus -hp` skips `--bogus`, detects `-h`, and exits 0 with help instead of failing.",
+  "fix_example": "Abort the help scan on any unknown long or short flag before a clustered help flag.",
+  "trap": "CLI intentionally prints help regardless of any invalid flags provided",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "feedforagents/feed",
+    "pr_number": 2610,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by nalaa-tralalaa (MIT); verbatim comment not stored. Source: https://github.com/feedforagents/feed/pull/2610#discussion_r4793419704 at packages/cli/src/runner.ts:247.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

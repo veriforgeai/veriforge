@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-django-on-commit-wrong-db-alias-go",
+  "bank": "production",
+  "language": "Go",
+  "class": "django-on-commit-wrong-db-alias",
+  "category": "concurrency",
+  "trigger": "Registering transaction.on_commit without using= inside a non-default atomic(using=...) block.",
+  "guard_missing": "Passing the same database alias to on_commit(using=...) as the enclosing atomic block.",
+  "root_cause": "on_commit defaults to the default alias, binding the callback to the wrong transaction so it fires before the real commit.",
+  "example": "Write runs in atomic(using=\"orders\"), but on_commit() defaults to \"default\" and fires before commit.",
+  "fix_example": "Pass the same database alias to the commit hook as the enclosing transaction block uses.",
+  "trap": "Application uses only the default database connection.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "debugly.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (debugly.dev); verbatim page text not stored. Source: https://debugly.dev/django-on-commit-wrong-database-alias/.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

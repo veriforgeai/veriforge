@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-pre-marked-state-leaks-on-noop",
+  "bank": "production",
+  "language": "Rust",
+  "class": "pre-marked-state-leaks-on-noop",
+  "category": "resource-lifecycle",
+  "trigger": "State is marked active before a spawned task, but cleanup only runs when a stream closes.",
+  "guard_missing": "Clear the mark when the spawned operation finishes without opening a stream.",
+  "root_cause": "The mark is set before replay but cleared only on stream close, so zero-stream replays leak entries.",
+  "example": "Marking a group re-sent before replay leaks the entry if replay opens zero streams.",
+  "fix_example": "Mark only once the replacement stream exists, or clear the mark when replay opens nothing.",
+  "trap": "Not a bug when the mark has a short TTL or clears on every exit",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "moqtail/moqtail",
+    "pr_number": 511,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by zafergurel (Apache-2.0); verbatim comment not stored. Source: https://github.com/moqtail/moqtail/pull/511#discussion_r4762680030 at apps/relay/src/server/ssts/controller.rs:439.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

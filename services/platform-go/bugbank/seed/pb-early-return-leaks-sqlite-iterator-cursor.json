@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-early-return-leaks-sqlite-iterator-cursor",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "early-return-leaks-sqlite-iterator-cursor",
+  "category": "resource-lifecycle",
+  "trigger": "Early return from SQLite iterate loop leaves cursor open, blocking checkpoints.",
+  "guard_missing": "No cursor finalization or finally cleanup before early return.",
+  "root_cause": "Early return abandons cached statement cursor without finalization, holding read snapshot open.",
+  "example": "Resolver returns from cached iterate loop, leaving read transaction active.",
+  "fix_example": "Use dedicated prepared statement, finalize in finally block so early returns release cursor.",
+  "trap": "Not a bug when iterator fully exhausted or closed before return.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "gmickel/gno",
+    "pr_number": 380,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by gmickel (MIT); verbatim comment not stored. Source: https://github.com/gmickel/gno/pull/380#discussion_r4932968366 at src/store/sqlite/graph-link-bulk-resolver.ts:197.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-user-listener-registered-before-state-updater",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "user-listener-registered-before-state-updater",
+  "category": "ui-state",
+  "trigger": "User listeners registered on emitter before internal state-updating listeners",
+  "guard_missing": "No ordering ensures internal state handlers run before user callbacks",
+  "root_cause": "User listeners run first, so callbacks read stale component state",
+  "example": "User event callback reads component properties before internal listener updates them",
+  "fix_example": "Register internal state-updating listeners before exposing emitter to user callbacks",
+  "trap": "Emitter updates internal state synchronously before dispatching registered listeners",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "moqtail/moqtail",
+    "pr_number": 519,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by zafergurel (Apache-2.0); verbatim comment not stored. Source: https://github.com/moqtail/moqtail/pull/519#discussion_r4818574768 at libs/moqtail-ts/src/player/component/element.ts:209.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

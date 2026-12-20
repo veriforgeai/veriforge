@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-csv-strict-parse-skips-width-check",
+  "bank": "production",
+  "language": "Go",
+  "class": "csv-strict-parse-skips-width-check",
+  "category": "api-contract",
+  "trigger": "Strict CSV parsing returns rows with missing or extra fields",
+  "guard_missing": "No per-record field-count check before building row dictionary",
+  "root_cause": "Strict parsing still yields rows with missing or extra fields, which consumers mistake for valid fixed-width records.",
+  "example": "Two-field record against three-column header yields None treated as data",
+  "fix_example": "Check each record's field count against the header before building the row dictionary.",
+  "trap": "Not a bug when the contract permits variable-width records or consumers validate field count explicitly.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "www.refontelearning.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (www.refontelearning.com); verbatim page text not stored. Source: https://www.refontelearning.com/blog/python-csv-strict-row-width-validation.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

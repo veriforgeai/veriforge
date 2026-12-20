@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-regex-validated-as-str-compiled-bytes",
+  "bank": "production",
+  "language": "Python",
+  "class": "regex-validated-as-str-compiled-bytes",
+  "category": "api-contract",
+  "trigger": "Validation compiles user regex as string while runtime compiles same pattern as bytes",
+  "guard_missing": "Compile regex using the same string or bytes representation in both validation and runtime",
+  "root_cause": "Validation compiles text regexes while runtime compiles bytes, so text-valid patterns can crash at runtime.",
+  "example": "Pattern (?u)\\w+ passes str re.compile validation then crashes bytes re.compile at runtime",
+  "fix_example": "Compile with the same string or bytes representation in validation and runtime, via one shared helper.",
+  "trap": "Pattern contains only syntax valid in both string and bytes regexes",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "innogames/polysh",
+    "pr_number": 34,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by kofrezo (GPL-2.0); verbatim comment not stored. Source: https://github.com/innogames/polysh/pull/34#discussion_r4102667538 at src/polysh/remote_dispatcher.py:79.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

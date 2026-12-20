@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-dns-cache-ttl-forever-prevents-failover",
+  "bank": "production",
+  "language": "Go",
+  "class": "dns-cache-ttl-forever-prevents-failover",
+  "category": "data-integrity",
+  "trigger": "DNS cache set to infinite TTL never re-resolves hostname after endpoint migration",
+  "guard_missing": "No upper bound enforced on DNS cache entry lifetime",
+  "root_cause": "Infinite DNS cache TTL pins the resolved address so failover traffic keeps flowing to the retired host",
+  "example": "Runtime caches resolved address indefinitely; endpoint failover leaves service sending traffic to retired host",
+  "fix_example": "Bound the DNS cache TTL and connection max lifetime so new connections re-resolve after endpoint changes",
+  "trap": "When endpoint address is immutable for the process lifetime",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "minhle.xyz",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (minhle.xyz); verbatim page text not stored. Source: https://minhle.xyz/blog/jvm-dns-cache-ttl-failover-stale-ip. Merged near-duplicate pattern: Generalized pattern from public documentation case study (dev.to); verbatim page text not stored. Source: https://dev.to/claire_nguyen/an-8-minute-outage-from-a-dead-nlb-and-a-jvm-that-cached-dns-forever-4dmj.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

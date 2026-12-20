@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-terraform-plan-decode-fails-on-unknown",
+  "bank": "production",
+  "language": "Go",
+  "class": "terraform-plan-decode-fails-on-unknown",
+  "category": "api-contract",
+  "trigger": "Decoding an entire Terraform plan into Go structs fails when nested attributes are unknown",
+  "guard_missing": "Read only the specific needed attributes instead of decoding the full plan struct",
+  "root_cause": "Decoding the whole plan into concrete structs fails because nested unknown values cannot be represented",
+  "example": "A nested config references another resource output, failing ModifyPlan with Value Conversion Error",
+  "fix_example": "Read only needed scalar attributes via GetAttribute, or decode into unknown-capable framework types",
+  "trap": "All nested attributes in the plan are guaranteed known before ModifyPlan runs",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "tidbcloud/terraform-provider-tidbcloud",
+    "pr_number": 265,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sdojjy (Apache-2.0); verbatim comment not stored. Source: https://github.com/tidbcloud/terraform-provider-tidbcloud/pull/265#discussion_r4595262417 at internal/provider/dedicated_changefeed_resource.go:708.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

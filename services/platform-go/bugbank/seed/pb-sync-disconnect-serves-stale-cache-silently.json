@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-sync-disconnect-serves-stale-cache-silently",
+  "bank": "production",
+  "language": "Go",
+  "class": "sync-disconnect-serves-stale-cache-silently",
+  "category": "data-integrity",
+  "trigger": "Sync stream disconnects; client keeps serving last cached configuration",
+  "guard_missing": "No staleness or disconnect status check guards cache-serving path",
+  "root_cause": "Sync disconnect leaves the client serving its last cached snapshot with no staleness signal to callers",
+  "example": "Flag client serves hours-old cached rules after sync drops; kill-switch never reaches pods",
+  "fix_example": "Track sync connection state and expose a staleness flag so callers can reject or alert on stale evaluations",
+  "trap": "Brief staleness during transient blips with reconnection and status events is intended degradation.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "perun.au",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (perun.au); verbatim page text not stored. Source: https://perun.au/insights/flagd-production.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

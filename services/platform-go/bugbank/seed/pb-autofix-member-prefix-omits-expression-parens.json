@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-autofix-member-prefix-omits-expression-parens",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "autofix-member-prefix-omits-expression-parens",
+  "category": "api-contract",
+  "trigger": "An autofix builds a member access prefix by concatenating raw expression text",
+  "guard_missing": "Wrap low-precedence expressions in parentheses before appending a member property",
+  "root_cause": "Autofix concatenates raw expression text with a member prefix, binding the property to the last ternary branch",
+  "example": "Rewriting a ternary expression without parentheses binds the property access to the last branch",
+  "fix_example": "Wrap non-primary expressions in parentheses before appending the member prefix, and gate autofix on helper presence",
+  "trap": "The matched AST node is guaranteed to be a primary expression",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "obsidianmd/eslint-plugin",
+    "pr_number": 174,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/obsidianmd/eslint-plugin/pull/174#discussion_r3509716462 at lib/rules/preferCreateEl.ts:78.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

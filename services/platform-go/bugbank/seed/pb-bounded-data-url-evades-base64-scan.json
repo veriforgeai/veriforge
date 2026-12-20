@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-bounded-data-url-evades-base64-scan",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "bounded-data-url-evades-base64-scan",
+  "category": "security",
+  "trigger": "Regex caps characters between data: and ;base64 with a small quantifier.",
+  "guard_missing": "No unbounded parameter match or pre-scan normalization for long media-type parameter lists.",
+  "root_cause": "Regex bounds media-type parameters to 200 chars, so longer lists bypass the base64 data URL scan.",
+  "example": "Data URL with 200+ chars of media-type parameters before ;base64 bypasses a {0,200} regex.",
+  "fix_example": "Remove the character bound or use unbounded match for media-type parameters before ;base64.",
+  "trap": "Not a bug when input is length-bounded or parsed with a real URL parser.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "SmolDapp/tokenAssets",
+    "pr_number": 1261,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/SmolDapp/tokenAssets/pull/1261#discussion_r3536427281 at .github/scripts/forbidden-svg-pattern.mjs:1.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

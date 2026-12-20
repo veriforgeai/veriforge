@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unknown-status-fails-report-not-exit",
+  "bank": "production",
+  "language": "Go",
+  "class": "unknown-status-fails-report-not-exit",
+  "category": "error-handling",
+  "trigger": "Report counts unknown statuses as failures; exit-code counter ignores them",
+  "guard_missing": "Unknown statuses not normalized to failure before exit-code tally",
+  "root_cause": "Unknown results increment report failures but never set failed status for exit code",
+  "example": "ToJUnit increments NumFailed on unknown status; runner exits zero, ResultFailed unset",
+  "fix_example": "Normalize unknown results to failed status in shared run path before counting",
+  "trap": "Not a bug when unknown statuses normalized before both counters run",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "openshift-eng/openshift-tests-extension",
+    "pr_number": 82,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by not-stbenjam (Apache-2.0); verbatim comment not stored. Source: https://github.com/openshift-eng/openshift-tests-extension/pull/82#discussion_r4186578209 at pkg/extension/extensiontests/result.go:72.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-union-undefined-param-breaks-decorator-metadata",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "union-undefined-param-breaks-decorator-metadata",
+  "category": "api-contract",
+  "trigger": "Decorated parameter typed as union with undefined emits Object",
+  "guard_missing": "Missing optional parameter syntax instead of explicit undefined union",
+  "root_cause": "Union-with-undefined parameter type makes decorator metadata emit Object, producing empty schema",
+  "example": "string | undefined on NestJS header parameter causes SWC to emit empty schema",
+  "fix_example": "Declare parameter optional with question-mark syntax so metadata emits real type",
+  "trap": "Not a bug when decorator metadata or runtime reflection unused",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "DouglasNeuroInformatics/OpenDataCapture",
+    "pr_number": 1955,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by gdevenyi (Apache-2.0); verbatim comment not stored. Source: https://github.com/DouglasNeuroInformatics/OpenDataCapture/pull/1955#discussion_r4702910481 at apps/api/src/auth/auth.controller.ts:37.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript",
+      "js-runtime-spec"
+    ]
+  }
+}

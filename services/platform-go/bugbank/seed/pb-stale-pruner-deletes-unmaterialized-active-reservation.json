@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stale-pruner-deletes-unmaterialized-active-reservation",
+  "bank": "production",
+  "language": "Go",
+  "class": "stale-pruner-deletes-unmaterialized-active-reservation",
+  "category": "concurrency",
+  "trigger": "Cleanup prunes registry entries whose target directory does not yet exist",
+  "guard_missing": "No distinction between stale entries and active pre-creation reservations",
+  "root_cause": "Prune deletes registry entries whose directories are missing, including active reservations recorded before checkout creation.",
+  "example": "Concurrent prune deletes active reservation before checkout directory is created",
+  "fix_example": "Prune must distinguish active reservations from stale entries, skipping entries whose checkout is still pending.",
+  "trap": "Reservations are only recorded after target directories exist on disk",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "xenforo-ltd/cli",
+    "pr_number": 30,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jerpr (MIT); verbatim comment not stored. Source: https://github.com/xenforo-ltd/cli/pull/30#discussion_r4252157781 at internal/worktree/registry.go:211.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

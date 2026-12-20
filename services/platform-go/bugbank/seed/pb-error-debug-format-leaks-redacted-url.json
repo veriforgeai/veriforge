@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-error-debug-format-leaks-redacted-url",
+  "bank": "production",
+  "language": "Rust",
+  "class": "error-debug-format-leaks-redacted-url",
+  "category": "security",
+  "trigger": "Telemetry records raw Debug or Display error strings containing sensitive URLs",
+  "guard_missing": "Redact or omit raw error strings that embed unredacted request URLs and query parameters",
+  "root_cause": "Span status records raw transport error Debug text embedding the unredacted request URL and its sensitive query parameters",
+  "example": "Recording reqwest::Error debug text on a span status leaks sensitive query parameters",
+  "fix_example": "Record only the error type on the span; strip URLs and query strings from error text before setting status",
+  "trap": "The HTTP client error type already strips or redacts URLs in its formatter",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "open-telemetry/opentelemetry-rust-contrib",
+    "pr_number": 700,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by utpilla (Apache-2.0); verbatim comment not stored. Source: https://github.com/open-telemetry/opentelemetry-rust-contrib/pull/700#discussion_r4974327075 at opentelemetry-instrumentation-tower/src/http/client.rs:667.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

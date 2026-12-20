@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-drag-autoscroll-reenables-tail-follow",
+  "bank": "production",
+  "language": "Rust",
+  "class": "drag-autoscroll-reenables-tail-follow",
+  "category": "ui-state",
+  "trigger": "Scroll-down edge handler re-enables tail-follow at bottom during active drag selection.",
+  "guard_missing": "Suppress tail-follow re-engagement while drag selection in progress.",
+  "root_cause": "Scroll-down at bottom re-enables tail-follow during drag, so streaming lines extend selection.",
+  "example": "Dragging to bottom re-enables auto-scroll, streaming updates extend selection over new lines.",
+  "fix_example": "Suppress tail-follow re-engagement while drag active, restoring follow only after drag ends.",
+  "trap": "Not a bug when tail-follow enabled only on explicit scroll.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "edTheGuy00/fdemon",
+    "pr_number": 72,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by edTheGuy00 (MIT); verbatim comment not stored. Source: https://github.com/edTheGuy00/fdemon/pull/72#discussion_r3521196508 at crates/fdemon-app/src/handler/update.rs:3656.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

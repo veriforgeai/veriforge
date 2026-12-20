@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-sql-identifier-prefixing-qualifies-keywords",
+  "bank": "production",
+  "language": "Python",
+  "class": "sql-identifier-prefixing-qualifies-keywords",
+  "category": "api-contract",
+  "trigger": "Prefixing every bare SQL word with a table alias, including keywords.",
+  "guard_missing": "Skip SQL keywords, operators, and type names when prefixing columns.",
+  "root_cause": "Prefixing qualifies every bare word including keywords and type names, producing unparseable VQL.",
+  "example": "Qualifying COUNT(DISTINCT customer_id) yields COUNT(sales.DISTINCT sales.customer_id), which fails parsing.",
+  "fix_example": "Qualify only single bare column identifiers; skip keywords, operators, and type names.",
+  "trap": "Safe with a SQL AST parser distinguishing columns from keywords.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "apache/ossie-converters",
+    "pr_number": 150,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jbonofre (Apache-2.0); verbatim comment not stored. Source: https://github.com/apache/ossie-converters/pull/150#discussion_r4918975267 at denodo/src/ossie_denodo/ossie_to_vql.py:519.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

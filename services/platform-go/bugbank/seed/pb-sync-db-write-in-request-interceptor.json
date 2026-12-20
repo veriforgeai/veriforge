@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-sync-db-write-in-request-interceptor",
+  "bank": "production",
+  "language": "Go",
+  "class": "sync-db-write-in-request-interceptor",
+  "category": "resource-lifecycle",
+  "trigger": "Sync DB insert inside a request interceptor on every request.",
+  "guard_missing": "Offload audit and replay persistence to an async queue or background worker.",
+  "root_cause": "Sync DB insert in the interceptor holds a pooled connection per request, exhausting the shared pool under load.",
+  "example": "Signature-verification interceptor writes payloads to DB synchronously, exhausting the pool under traffic.",
+  "fix_example": "Offload non-critical persistence to async queue or background worker so request thread returns immediately.",
+  "trap": "Persistence stays asynchronous or bounded by a separate non-critical pool.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "www.besthub.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (www.besthub.dev); verbatim page text not stored. Source: https://www.besthub.dev/articles/postmortem-how-a-synchronous-db-insert-in-a-signature-interceptor-exhausted-the-connection-pool-634183387613.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

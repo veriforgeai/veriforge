@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-untrusted-cast-bypasses-null-sentinel-check",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "untrusted-cast-bypasses-null-sentinel-check",
+  "category": "api-contract",
+  "trigger": "As-casts on untrusted frames bypass null sentinel checks",
+  "guard_missing": "No runtime schema validation before checking sentinel fields",
+  "root_cause": "As-casts erase runtime shape; malformed frames leave sentinels undefined, bypassing null equality",
+  "example": "Frame done=true leaves terminalRowCount undefined, bypassing null equality",
+  "fix_example": "Validate each decoded frame against a runtime schema, rejecting malformed envelopes",
+  "trap": "Decoder or transport already validates every frame against a schema",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "DouglasNeuroInformatics/OpenDataCapture",
+    "pr_number": 1912,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by gdevenyi (Apache-2.0); verbatim comment not stored. Source: https://github.com/DouglasNeuroInformatics/OpenDataCapture/pull/1912#discussion_r4553244016 at apps/web/src/utils/export.ts:76.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

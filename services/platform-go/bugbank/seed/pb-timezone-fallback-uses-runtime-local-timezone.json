@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-timezone-fallback-uses-runtime-local-timezone",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "timezone-fallback-uses-runtime-local-timezone",
+  "category": "api-contract",
+  "trigger": "Timezone conversion fails and the catch fallback returns a Date parsed without timezone.",
+  "guard_missing": "Constructing a UTC Date or default timezone in the catch block.",
+  "root_cause": "Catch fallback parses the Date in the server's local timezone, silently shifting the intended instant.",
+  "example": "Catch block returns localDate, shifting timestamps to the server runtime timezone.",
+  "fix_example": "On conversion failure, log the error and fall back to explicit UTC or a configured default timezone.",
+  "trap": "When the server runtime timezone is guaranteed to match the intended fallback.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "watt-mind/coach",
+    "pr_number": 166,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/watt-mind/coach/pull/166#discussion_r2788079038 at server/utils/date.ts:158. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/watt-mind/coach/pull/195#discussion_r2839439880 at server/utils/fitbit.ts:352.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

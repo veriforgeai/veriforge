@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-signal-handler-acquires-non-reentrant-lock",
+  "bank": "production",
+  "language": "Python",
+  "class": "signal-handler-acquires-non-reentrant-lock",
+  "category": "concurrency",
+  "trigger": "Signal handler acquires a lock that the interrupted main thread may already hold.",
+  "guard_missing": "Handler only sets a flag or queues work; it never takes locks.",
+  "root_cause": "The handler runs in the main thread and can acquire a lock the interrupted code already holds, deadlocking.",
+  "example": "A SIGTERM handler locks a shared state mutex to flush logs while main code holds it, hanging forever.",
+  "fix_example": "Handler only sets a flag or queues work for later; it never acquires locks.",
+  "trap": "Handlers that only set an event or flag without blocking are safe.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "docs.python.org",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (docs.python.org); verbatim page text not stored. Source: https://docs.python.org/id/3.15/library/signal.html.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

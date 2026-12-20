@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-atomic-value-inconsistent-type-panic",
+  "bank": "production",
+  "language": "Go",
+  "class": "atomic-value-inconsistent-type-panic",
+  "category": "concurrency",
+  "trigger": "atomic.Value.CompareAndSwap or Store is called with nil or a different concrete type.",
+  "guard_missing": "Use a single consistent non-nil concrete type for all operations on that atomic.Value.",
+  "root_cause": "atomic.Value demands one consistent concrete type; CompareAndSwap with a mismatched type or nil panics at runtime.",
+  "example": "val.Store(concreteA{}); val.CompareAndSwap(concreteA{}, nil) panics at runtime.",
+  "fix_example": "Use a single consistent non-nil concrete type for every Store and CompareAndSwap on that value.",
+  "trap": "When all stored values share the exact same non-nil concrete type or wrapper struct.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "pkg.go.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (pkg.go.dev); verbatim page text not stored. Source: https://pkg.go.dev/sync/atomic.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

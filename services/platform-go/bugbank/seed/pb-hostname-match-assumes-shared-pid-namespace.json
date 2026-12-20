@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-hostname-match-assumes-shared-pid-namespace",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "hostname-match-assumes-shared-pid-namespace",
+  "category": "concurrency",
+  "trigger": "Lock ownership checks assume equal hostnames share a PID namespace and probe owner PIDs.",
+  "guard_missing": "Include a PID-namespace or boot/container identifier before treating a missing PID as dead.",
+  "root_cause": "Equal hostnames are equated with shared PID namespace, so an invisible live owner PID reads as dead.",
+  "example": "Two containers sharing a hostname have separate PID namespaces, so each breaks the other's lock.",
+  "fix_example": "Record boot ID and PID namespace with the owner; trust the PID only when both match, else judge by age.",
+  "trap": "Not a bug when processes are guaranteed the same PID namespace.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "svayatta/agent-custody",
+    "pr_number": 473,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ch4r10t33r (Apache-2.0); verbatim comment not stored. Source: https://github.com/svayatta/agent-custody/pull/473#discussion_r4810735628 at packages/state/src/storage.ts:257.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

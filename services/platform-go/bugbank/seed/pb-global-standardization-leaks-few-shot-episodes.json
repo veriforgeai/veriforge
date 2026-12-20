@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-global-standardization-leaks-few-shot-episodes",
+  "bank": "production",
+  "language": "Python",
+  "class": "global-standardization-leaks-few-shot-episodes",
+  "category": "data-integrity",
+  "trigger": "Features standardized on full training split before few-shot evaluation",
+  "guard_missing": "Pass unstandardized features to few-shot evaluation; fit standardization per episode",
+  "root_cause": "Full-split standardization before few-shot episodes leaks global mean and variance",
+  "example": "Standardizing x_train globally leaks full-split mean and variance into 1-shot episodes",
+  "fix_example": "Pass unstandardized splits to few-shot evaluation; fit standardizer per episode on support data",
+  "trap": "Not a bug when global full-split standardization is intended protocol",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "torchgeo/geo-eval-harness",
+    "pr_number": 1013,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by isaaccorley (MIT); verbatim comment not stored. Source: https://github.com/torchgeo/geo-eval-harness/pull/1013#discussion_r4741015025 at src/geo_eval_harness/main.py:984.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

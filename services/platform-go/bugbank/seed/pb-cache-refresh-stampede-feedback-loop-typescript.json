@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cache-refresh-stampede-feedback-loop-typescript",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "cache-refresh-stampede-feedback-loop",
+  "category": "concurrency",
+  "trigger": "Origin slowdown expires cache entries spawning ever more concurrent refreshes",
+  "guard_missing": "No bound or coalescing on concurrent refreshes of an expired key",
+  "root_cause": "Origin slowdown expires entries, spawning unbounded concurrent refreshes that further slow the origin in a feedback loop",
+  "example": "Expired cache entry makes every caller spawn a database refresh amplifying origin slowdown into a crash loop",
+  "fix_example": "Bound and coalesce concurrent refreshes per key, serving stale entries while one refresh is in flight",
+  "trap": "Cheap origin queries with bounded concurrency never amplify",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "honeycomb.io",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (honeycomb.io); verbatim page text not stored. Source: https://honeycomb.io/blog/postmortem-rds-clogs-cache-refresh-crash-loops.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "typescript"
+    ]
+  }
+}

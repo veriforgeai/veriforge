@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-bufwriter-drop-ignores-flush-error",
+  "bank": "production",
+  "language": "Rust",
+  "class": "bufwriter-drop-ignores-flush-error",
+  "category": "error-handling",
+  "trigger": "Dropping a buffered writer without explicitly calling flush first.",
+  "guard_missing": "Explicit flush call with error handling before the writer is dropped.",
+  "root_cause": "Dropping a buffered writer attempts a flush but silently ignores any errors, losing buffered data without notification.",
+  "example": "Writing to a BufWriter and letting it go out of scope silently discards write errors.",
+  "fix_example": "Call flush explicitly and check its Result before the writer is dropped, so errors are handled.",
+  "trap": "Calling flush and checking its Result before the writer is dropped.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "docs.rs",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (docs.rs); verbatim page text not stored. Source: https://docs.rs/rustc-std-workspace-alloc/latest/rustc_std_workspace_alloc/io/struct.BufWriter.html. Merged near-duplicate pattern: Generalized pattern from public documentation case study (docs.rs); verbatim page text not stored. Source: https://docs.rs/automatic/0.0.5/automatic/runner/io/struct.BufWriter.html. Merged near-duplicate pattern: Generalized pattern from public documentation case study (docs.rs); verbatim page text not stored. Source: https://docs.rs/lib/latest/lib/io/struct.BufWriter.html. Merged near-duplicate pattern: Generalized pattern from public documentation case study (docs.adacore.com); verbatim page text not stored. Source: https://docs.adacore.com/live/wave/rust/html/rust_ug/_static/src/std/io/buffered/bufwriter.rs.html.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "rust"
+    ]
+  }
+}

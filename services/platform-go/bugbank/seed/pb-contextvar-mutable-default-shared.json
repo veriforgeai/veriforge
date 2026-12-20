@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-contextvar-mutable-default-shared",
+  "bank": "production",
+  "language": "Python",
+  "class": "contextvar-mutable-default-shared",
+  "category": "concurrency",
+  "trigger": "A ContextVar is initialized with a mutable default like an empty dict",
+  "guard_missing": "Missing immutable default or per-context factory initialization",
+  "root_cause": "ContextVar default is a mutable dict shared by every context that reads it before any set call.",
+  "example": "ContextVar(\"ctx\", default={}) lets one task mutate the dict seen by all other tasks",
+  "fix_example": "Use an immutable default or per-context initialization, and never expose the shared mutable default to callers.",
+  "trap": "Default is never mutated and callers always call .set() with a new dict",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "databrickslabs/blueprint",
+    "pr_number": 245,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by asnare (NOASSERTION); verbatim comment not stored. Source: https://github.com/databrickslabs/blueprint/pull/245#discussion_r2166070117 at src/databricks/labs/blueprint/_logging_context.py:29.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

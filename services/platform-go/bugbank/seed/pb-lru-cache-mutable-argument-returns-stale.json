@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-lru-cache-mutable-argument-returns-stale",
+  "bank": "production",
+  "language": "Python",
+  "class": "lru-cache-mutable-argument-returns-stale",
+  "category": "data-integrity",
+  "trigger": "Cached function receives a mutable argument that is later modified.",
+  "guard_missing": "Copy or convert the argument to an immutable hashable value before caching.",
+  "root_cause": "Cache keys derive from arguments; mutating a mutable argument afterward returns a stale cached result.",
+  "example": "Memoized function takes a shared list, caller appends to it, and later calls return old results.",
+  "fix_example": "Convert mutable arguments to an immutable hashable copy before caching, or avoid caching functions depending on mutable state.",
+  "trap": "Arguments are immutable and the function depends on no external state.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "runebook.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (runebook.dev); verbatim page text not stored. Source: https://runebook.dev/en/docs/python/library/functools/functools.lru_cache.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

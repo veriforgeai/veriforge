@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unvalidated-cli-enum-fails-silently-downstream",
+  "bank": "production",
+  "language": "Go",
+  "class": "unvalidated-cli-enum-fails-silently-downstream",
+  "category": "api-contract",
+  "trigger": "Parsing a CLI enum flag without validating it before forwarding downstream.",
+  "guard_missing": "Validating the flag against allowed values at startup.",
+  "root_cause": "CLI enum flag is never validated, so invalid values reach nodeSelector and stall pod scheduling silently.",
+  "example": "An invalid GPU sharing strategy flag is placed in nodeSelector, stalling scheduling.",
+  "fix_example": "Validate the flag against allowed values at startup and exit with an error before building pod specs.",
+  "trap": "Not a bug when the flag is a free-form string intentionally passed through unvalidated.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "PlainsightAI/openfilter-pipelines-controller",
+    "pr_number": 111,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jmiller-plainsight (Apache-2.0); verbatim comment not stored. Source: https://github.com/PlainsightAI/openfilter-pipelines-controller/pull/111#discussion_r3776277694 at cmd/main.go:189.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

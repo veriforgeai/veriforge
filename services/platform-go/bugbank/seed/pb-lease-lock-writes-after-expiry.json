@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-lease-lock-writes-after-expiry",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "lease-lock-writes-after-expiry",
+  "category": "concurrency",
+  "trigger": "A process acquires a fixed-TTL lease lock, pauses past expiry, then writes without re-checking",
+  "guard_missing": "Missing lease renewal during long operations and missing ownership verification before writing",
+  "root_cause": "Lock lease never renewed and writes skip ownership re-check, so a paused holder writes after expiry",
+  "example": "A worker pauses longer than LOCK_STALE_MS, another host acquires the lock, and both append to the file",
+  "fix_example": "Renew the lease while the step runs and re-check lock ownership immediately before appending",
+  "trap": "Not a bug if all operations complete well within the lease TTL",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "svayatta/agent-custody",
+    "pr_number": 473,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ch4r10t33r (Apache-2.0); verbatim comment not stored. Source: https://github.com/svayatta/agent-custody/pull/473#discussion_r4810735631 at packages/state/src/storage.ts:115.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

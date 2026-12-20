@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-node-setimmediate-called-in-browser-code",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "node-setimmediate-called-in-browser-code",
+  "category": "api-contract",
+  "trigger": "Browser-targeted code schedules callbacks using Node-only setImmediate.",
+  "guard_missing": "Use Promise.resolve().then or setTimeout instead of setImmediate.",
+  "root_cause": "Client code schedules callbacks with Node-only setImmediate, throwing ReferenceError in browsers.",
+  "example": "A client state setter defers listener callbacks with setImmediate, throwing ReferenceError in browsers.",
+  "fix_example": "Defer via Promise.resolve().then(callback) or setTimeout(callback, 0) instead of setImmediate.",
+  "trap": "The module targets Node.js exclusively or ships a setImmediate polyfill.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "replit/crosis",
+    "pr_number": 167,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by masad-frost (MIT); verbatim comment not stored. Source: https://github.com/replit/crosis/pull/167#discussion_r1128433592 at src/client.ts:877.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}
