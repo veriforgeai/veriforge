@@ -29,6 +29,7 @@ func setupOutcomeTestHandler(t *testing.T, includeSeed bool) (http.Handler, *Orc
 	}
 	t.Setenv("VERIFORGE_USERS_DIR", filepath.Join(dir, "users"))
 	t.Setenv("VERIFORGE_OUTCOME_WEIGHTS_ENABLED", "false")
+	t.Setenv("VERIFORGE_OUTCOME_WEIGHT_MIN_SAMPLES", "5")
 	t.Setenv("VERIFORGE_RATE_LIMIT_ALLOWLIST", "")
 	t.Setenv("VERIFORGE_OUTCOME_RATE_LIMIT", "5")
 	t.Setenv("VERIFORGE_GITHUB_APP_WEBHOOK_SECRET", "test-ghapp-secret")
