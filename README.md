@@ -128,7 +128,12 @@ PyPI, Maven, Packagist, NuGet, RubyGems). See
   can install the Veriforge GitHub App (`POST /v1/webhooks/github-app`) to get
   automated PR head review comments routed through the open-review recording
   pipeline. See [docs/github-app.md](docs/github-app.md).
-- **Sandbox-verified finding triage: codebase audit + PoC proof.** Authenticated
+- **Sandbox-verified finding triage: codebase audit + PoC proof.** The
+  dashboard route  (sign-in required; session cookie or an optional
+  personal API key held in memory only) submits a pasted/uploaded bundle,
+  polls the job, and renders the surface map, risk-ranked findings,
+  honest truncation warnings, and per-finding PoC proof verdicts.
+  Authenticated
   `POST /v1/audits` scans a whole repository or plugin bundle (deterministic
   attack-surface map, architecture structure findings for docs-versus-code,
   example-versus-schema, broken internal anchors and links, and

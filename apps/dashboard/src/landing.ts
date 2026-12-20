@@ -97,6 +97,7 @@ export type AppRoute =
   | Readonly<{ page: 'review' }>
   | Readonly<{ page: 'verify' }>
   | Readonly<{ page: 'secure' }>
+  | Readonly<{ page: 'audit' }>
   | Readonly<{ page: 'secure-attack-surface' }>
   | Readonly<{ page: 'secure-supply-chain' }>
   | Readonly<{ page: 'workspace' }>
@@ -140,6 +141,7 @@ export function routeForPath(pathname: string): AppRoute {
   if (pathname === '/review' || pathname === '/review/') return { page: 'review' }
   if (pathname === '/verify' || pathname === '/verify/') return { page: 'verify' }
   if (pathname === '/secure' || pathname === '/secure/') return { page: 'secure' }
+  if (pathname === '/audit' || pathname === '/audit/') return { page: 'audit' }
   if (pathname === '/secure/attack-surface' || pathname === '/secure/attack-surface/') {
     return { page: 'secure-attack-surface' }
   }

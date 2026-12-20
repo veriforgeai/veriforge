@@ -32,6 +32,7 @@ export type ShellNavId =
   | 'review'
   | 'verify'
   | 'secure'
+  | 'audit'
   | 'workspace'
   | 'automations'
   | 'slack'
@@ -187,6 +188,13 @@ export const SHELL_NAV_GROUPS: readonly ShellNavGroup[] = [
         icon: 'secure',
       },
       {
+        id: 'audit',
+        label: 'Codebase Audit',
+        href: '/audit',
+        description: 'Full codebase audit, attack-surface map, and verified PoC proof',
+        icon: 'secure',
+      },
+      {
         id: 'workspace',
         label: 'Coding Agent',
         href: '/workspace',
@@ -260,6 +268,8 @@ export function resolveActiveNavId(route: ShellRoute): ShellNavId | undefined {
     case 'secure-attack-surface':
     case 'secure-supply-chain':
       return 'secure'
+    case 'audit':
+      return 'audit'
     case 'workspace':
       return 'workspace'
     case 'automations':
@@ -412,6 +422,13 @@ export function pageMetaForRoute(route: ShellRoute): PageMeta {
         title: 'Attack surface',
         subtitle: 'Map HTTP entry points, auth controls, data sinks, and secret configs across tracked repositories.',
         documentTitle: 'Attack surface — Veriforge',
+      }
+    case 'audit':
+      return {
+        eyebrow: 'Secure',
+        title: 'Codebase Audit',
+        subtitle: 'Full codebase audit with attack-surface map, risk-ranked findings, and verified PoC proof.',
+        documentTitle: 'Codebase Audit — Veriforge',
       }
     case 'secure-supply-chain':
       return {
@@ -623,6 +640,14 @@ export function buildCommandPaletteItems(
       section: 'Security & Settings',
       keywords: ['secure', 'security', 'deep', 'scan', 'findings', 'deep scan', 'deep scan findings', 'audit', 'osv', 'live'],
       href: '/secure',
+    },
+    {
+      id: 'nav-audit',
+      label: 'Codebase Audit',
+      description: 'Full codebase audit, attack-surface map, and verified PoC proof',
+      section: 'Security & Settings',
+      keywords: ['audit', 'codebase', 'poc', 'proof', 'surface', 'live'],
+      href: '/audit',
     },
     {
       id: 'sub-supply-chain',
@@ -2189,6 +2214,7 @@ export function resolveAppRoute(pathname: string): ShellRoute {
   if (pathname === '/review' || pathname === '/review/') return { page: 'review' }
   if (pathname === '/verify' || pathname === '/verify/') return { page: 'verify' }
   if (pathname === '/secure' || pathname === '/secure/') return { page: 'secure' }
+  if (pathname === '/audit' || pathname === '/audit/') return { page: 'audit' }
   if (pathname === '/secure/attack-surface' || pathname === '/secure/attack-surface/') {
     return { page: 'secure-attack-surface' }
   }

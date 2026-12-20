@@ -38,6 +38,7 @@ export const PROTECTED_SHELL_PAGES: ReadonlySet<ShellRoute['page']> = new Set<Sh
   'triage',
   'secure-attack-surface',
   'secure-supply-chain',
+  'audit',
   'automations',
   'slack',
   'analytics',
