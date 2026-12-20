@@ -74,6 +74,20 @@ func TestStoreRecordSnapshotRepoScopeAndPersistence(t *testing.T) {
 	if got := reopened.Count(); got != 2 {
 		t.Fatalf("expected 2 retained trajectories, got %d", got)
 	}
+
+	// Recording with an existing ID is idempotent.
+	dup := testRecord("wp/fixture-plugin", LabelProven)
+	dup.ID = snapshot[0].ID
+	stored, err := reopened.Record(dup)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if stored.ID != snapshot[0].ID || stored.Label != LabelUnproven {
+		t.Fatalf("duplicate ID must return the stored record: %+v", stored)
+	}
+	if got := reopened.Count(); got != 2 {
+		t.Fatalf("duplicate ID must not append, count=%d", got)
+	}
 }
 
 func TestRecordValidationRejectsHeldOutAndProse(t *testing.T) {

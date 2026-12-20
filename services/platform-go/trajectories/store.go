@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log"
 	"os"
 	"path/filepath"
 	"sort"
@@ -142,6 +143,13 @@ func (s *Store) Record(rec Record) (Record, error) {
 	if rec.CreatedAt.Before(s.now().UTC().Add(-time.Duration(s.retentionDays) * 24 * time.Hour)) {
 		return Record{}, errors.New("trajectory record is already past the retention window")
 	}
+	// Idempotent by record ID: a retry with the same ID returns the
+	// stored trajectory instead of appending a duplicate.
+	for _, existing := range s.records {
+		if existing.ID == rec.ID {
+			return cloneRecord(existing), nil
+		}
+	}
 	prevRecords := cloneRecords(s.records)
 	prevUpdated := s.updatedAt
 	stored := cloneRecord(rec)
@@ -215,7 +223,9 @@ func (s *Store) pruneExpired() {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.applyRetentionLocked(s.now()) && s.path != "" {
-		_, _ = s.persistLocked()
+		if _, err := s.persistLocked(); err != nil {
+			log.Printf("veriforge platform: trajectory retention prune could not be persisted: %v", err)
+		}
 	}
 }
 
@@ -274,11 +284,16 @@ func (s *Store) loadLocked() (bool, error) {
 	}
 	s.updatedAt = disk.UpdatedAt.UTC()
 	s.records = make([]Record, 0, len(disk.Records))
+	skipped := 0
 	for _, rec := range disk.Records {
 		if err := rec.Validate(); err != nil {
+			skipped++
 			continue
 		}
 		s.records = append(s.records, cloneRecord(rec))
+	}
+	if skipped > 0 {
+		log.Printf("veriforge platform: trajectory bank skipped %d invalid persisted record(s) on load", skipped)
 	}
 	return true, nil
 }

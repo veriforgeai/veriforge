@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"log"
 	"net/http"
@@ -204,15 +205,11 @@ func (s *trajectoryBankService) exportHandler() http.HandlerFunc {
 		repoHash := outcomebank.HashActor("repo", strings.ToLower(strings.TrimSpace(principal.Repository)))
 		records := s.store.Snapshot(repoHash, limit)
 
-		persistence := "durable"
-		if s.persistenceUnavailable {
-			persistence = "volatile"
-		}
-		w.Header().Set("Content-Type", "application/x-ndjson")
-		w.Header().Set("X-Veriforge-Trajectory-Persistence", persistence)
-		w.Header().Set("X-Veriforge-Trajectory-Count", strconv.Itoa(len(records)))
-		w.WriteHeader(http.StatusOK)
-		encoder := json.NewEncoder(w)
+		// Build the full JSONL body first so the count header always
+		// matches the lines actually written.
+		var body bytes.Buffer
+		encoder := json.NewEncoder(&body)
+		written := 0
 		for _, rec := range records {
 			if rec.HeldOut {
 				continue
@@ -228,7 +225,21 @@ func (s *trajectoryBankService) exportHandler() http.HandlerFunc {
 			if err := json.Unmarshal([]byte(redacted), &roundTrip); err != nil {
 				continue
 			}
-			_ = encoder.Encode(roundTrip)
+			if err := encoder.Encode(roundTrip); err != nil {
+				continue
+			}
+			written++
+		}
+		persistence := "durable"
+		if s.persistenceUnavailable {
+			persistence = "volatile"
+		}
+		w.Header().Set("Content-Type", "application/x-ndjson")
+		w.Header().Set("X-Veriforge-Trajectory-Persistence", persistence)
+		w.Header().Set("X-Veriforge-Trajectory-Count", strconv.Itoa(written))
+		w.WriteHeader(http.StatusOK)
+		if _, err := w.Write(body.Bytes()); err != nil {
+			log.Printf("veriforge platform: trajectory export write failed: %s", sanitizeForLog(err.Error()))
 		}
 	}
 }
