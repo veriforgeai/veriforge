@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://veriforge.dev/contracts/poc-patch-loop-request.schema.json",
+  "title": "Veriforge PoC patch-loop request",
+  "description": "Authenticated request body for POST /v1/audits/{job_id}/patch-prove. The exploit must reproduce with a real per-run canary on the original code (fail-before), then candidate patches are tried on sandbox copies only until the canary is absent (pass-after). Iterations default to 5 with a hard cap of 8. Everything executes exclusively inside an isolated E2B cloud sandbox.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "patch_iterations"
+  ],
+  "oneOf": [
+    {
+      "required": [
+        "finding_id"
+      ]
+    },
+    {
+      "required": [
+        "finding_index"
+      ]
+    }
+  ],
+  "properties": {
+    "finding_id": {
+      "type": "string",
+      "pattern": "^audf-[0-9a-f]{16}$"
+    },
+    "finding_index": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 199
+    },
+    "language": {
+      "type": "string",
+      "enum": [
+        "auto",
+        "python",
+        "node",
+        "php"
+      ]
+    },
+    "files": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "content"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "content": {
+            "type": "string",
+            "maxLength": 100000
+          }
+        }
+      }
+    },
+    "max_iterations": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 8,
+      "default": 5
+    },
+    "patch_iterations": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "files"
+        ],
+        "properties": {
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 50,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "content"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512
+                },
+                "content": {
+                  "type": "string",
+                  "maxLength": 100000
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

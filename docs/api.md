@@ -30,6 +30,7 @@ file does.
 | Platform | `POST /v1/audits` | API key, Bearer, or session | Submit a repository/plugin bundle for full-codebase audit mode (see [audit-mode.md](audit-mode.md)) |
 | Platform | `GET /v1/audits/{job_id}` | API key, Bearer, or session | Poll/fetch full-codebase `audit-result` with surface map, risk-ranked findings, and truncation metadata |
 | Platform | `POST /v1/audits/{job_id}/prove` | API key, Bearer, or session | Generate and execute a finding PoC exclusively inside an isolated E2B sandbox (see [poc-prover.md](poc-prover.md)) |
+| Platform | `POST /v1/audits/{job_id}/patch-prove` | API key, Bearer, or session | Fail-before / pass-after patch verification in E2B only: canary must reproduce on the original code and be absent on a patched sandbox copy; iterations default 5, hard cap 8, fail-closed `503` (see [poc-prover.md](poc-prover.md)) |
 | Platform | `POST /v1/audits/dedupe` | API key, Bearer, or session | Read-only pre-submit duplicate check against public OSV.dev advisories/CVEs (see [external-outcome-workflow.md](external-outcome-workflow.md)) |
 | Platform | `POST /v1/outcomes/external` | API key, Bearer, or session | Record metadata-only external program outcomes (`resolved`, `duplicate`, `rejected`, `false_positive`) with pattern IDs (see [external-outcome-workflow.md](external-outcome-workflow.md)) |
 | Platform | `POST /v1/hard-negatives` | API key, Bearer, or session | Record a metadata-only hard negative (`unproven`, `inconclusive`, `rejected`, `false_positive`); code payloads are rejected with `400` (see [hard-negative-bank.md](hard-negative-bank.md)) |
@@ -247,7 +248,8 @@ The `sdk/` workspace contains `@sieralabsveriforge/sdk`, a typed TypeScript
 client for the open endpoints (`submitPullRequestReview`, `submitDiffReview`,
 `getOpenReview`, `reportBug`, `getOutcomeStats`) and authenticated endpoints
 (`recordOutcome`, `submitAudit`, `getAudit`, `proveFinding`,
-`dedupeAdvisory`, authenticated via `apiKey` / `VERIFORGE_API_KEY`). The
+`provePatchLoop`, `dedupeAdvisory`, authenticated via `apiKey` /
+`VERIFORGE_API_KEY`). The
 `mcp/` workspace contains `@sieralabsveriforge/mcp`, a stdio MCP server exposing
 `veriforge_review_pull_request`, `veriforge_review_diff`,
 `veriforge_get_review`, `veriforge_report_bug`, `veriforge_outcome_stats`,

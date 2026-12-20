@@ -529,6 +529,72 @@ class ContractTests(unittest.TestCase):
                 with self.assertRaises(jsonschema.ValidationError):
                     jsonschema.validate(invalid, schema)
 
+    def test_poc_patch_loop_contracts_are_closed_and_capped(self):
+        request = self.load("poc-patch-loop-request.schema.json")
+        result = self.load("poc-patch-loop-result.schema.json")
+        jsonschema.Draft202012Validator.check_schema(request)
+        jsonschema.Draft202012Validator.check_schema(result)
+        self.assertFalse(request["additionalProperties"])
+        self.assertFalse(result["additionalProperties"])
+        self.assertEqual(request["properties"]["max_iterations"]["maximum"], 8)
+        self.assertEqual(request["properties"]["patch_iterations"]["maxItems"], 8)
+        self.assertEqual(result["properties"]["sandbox_runtime"]["const"], "e2b")
+        valid_request = {
+            "finding_id": "audf-0123456789abcdef",
+            "max_iterations": 5,
+            "patch_iterations": [
+                {"files": [{"path": "plugin.php", "content": "<?php // patched"}]}
+            ],
+        }
+        jsonschema.validate(valid_request, request)
+        for invalid in (
+            {**valid_request, "max_iterations": 9},
+            {**valid_request, "patch_iterations": []},
+            {**valid_request, "finding_index": 0},
+            {**valid_request, "unknown": 1},
+            {"patch_iterations": valid_request["patch_iterations"]},
+        ):
+            with self.subTest(invalid=invalid):
+                with self.assertRaises(jsonschema.ValidationError):
+                    jsonschema.validate(invalid, request)
+        run = {
+            "verdict": "proven",
+            "verdict_reason": "canary matched",
+            "marker_matched": True,
+            "evidence_hash": "a" * 64,
+            "language": "php",
+            "execution_mode": "php_e2b_harness",
+            "exit_code": 0,
+            "timed_out": False,
+            "duration_ms": 10,
+        }
+        valid_result = {
+            "proof_id": "poc-0123456789abcdef01234567",
+            "job_id": "audit-0123456789abcdef01234567",
+            "finding_id": "audf-0123456789abcdef",
+            "verdict": "proven",
+            "verdict_reason": "patch verified",
+            "iterations_used": 1,
+            "max_iterations": 5,
+            "before": run,
+            "attempts": [
+                {**run, "iteration": 1, "verdict": "unproven", "marker_matched": False, "exit_code": 10}
+            ],
+            "sandbox_runtime": "e2b",
+            "rate_limit": {"limit": 30, "remaining": 29, "reset_at": "2026-12-20T04:00:00Z", "unlimited": False},
+            "created_at": "2026-12-20T04:00:00Z",
+        }
+        jsonschema.validate(valid_result, result)
+        for invalid in (
+            {**valid_result, "sandbox_runtime": "host"},
+            {**valid_result, "iterations_used": 9},
+            {**valid_result, "patch_code": "<?php echo 1;"},
+            {**valid_result, "before": {**run, "stdout": "raw output"}},
+        ):
+            with self.subTest(invalid=invalid):
+                with self.assertRaises(jsonschema.ValidationError):
+                    jsonschema.validate(invalid, result)
+
     def test_audit_contracts_are_closed_and_validate_instances(self):
         req_schema = self.load("audit-request.schema.json")
         res_schema = self.load("audit-result.schema.json")

@@ -16,6 +16,10 @@ import (
 
 const trajectoriesSourceGitHubApp = trajectories.SourceGitHubApp
 
+const trajectoriesSourcePocProver = trajectories.SourcePocProver
+
+const trajectoriesSourcePatchLoop = trajectories.SourcePatchLoop
+
 func trajectorySourceForOutcome(source outcomebank.Source) trajectories.Source {
 	if source == outcomebank.SourceGitHubApp {
 		return trajectories.SourceGitHubApp
@@ -100,6 +104,7 @@ func (s *trajectoryBankService) recordFromPoc(
 	exitCode *int,
 	timedOut bool,
 	durationMs int64,
+	source trajectories.Source,
 ) {
 	label := trajectories.Label(verdict)
 	if !trajectories.ValidLabels[label] {
@@ -126,7 +131,7 @@ func (s *trajectoryBankService) recordFromPoc(
 			ExitCode:      exitCode,
 			TimedOut:      timedOut,
 		},
-		Source:  trajectories.SourcePocProver,
+		Source:  source,
 		HeldOut: false,
 	})
 }

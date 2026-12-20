@@ -32,6 +32,12 @@ submits an unauthenticated bug report to `POST /v1/open/bug-reports` and returns
 `{ id, status: "received", ... }`. `getBugReport(id)` fetches a submitted report
 by ID from `GET /v1/open/bug-reports/{id}`.
 
+Authenticated methods (pass `apiKey` or set `VERIFORGE_API_KEY`) include
+`submitAudit`, `getAudit`, `proveFinding`, `provePatchLoop`
+(fail-before / pass-after patch verification in E2B only; iterations
+default to 5 with a hard cap of 8), `recordOutcome`, and
+`dedupeAdvisory`.
+
 The default base URL is the public Veriforge service.
 Set `VERIFORGE_BASE_URL` (or pass `baseUrl`) when calling from another machine.
 Remote base URLs must use HTTPS; plaintext HTTP is accepted only for loopback

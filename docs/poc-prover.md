@@ -67,6 +67,44 @@ as metadata-only hard negatives (fail-open; proven verdicts and sandbox
 infrastructure failures are never recorded). See
 [hard-negative-bank.md](hard-negative-bank.md).
 
+### `POST /v1/audits/{job_id}/patch-prove` (Authenticated)
+
+Fail-before / pass-after patch verification with the same authentication,
+job-ownership, and E2B-only isolation as the prove endpoint.
+
+- Request schema: [`contracts/poc-patch-loop-request.schema.json`](../contracts/poc-patch-loop-request.schema.json)
+- Response schema: [`contracts/poc-patch-loop-result.schema.json`](../contracts/poc-patch-loop-result.schema.json)
+
+```json
+{
+  "finding_id": "audf-0123456789abcdef",
+  "max_iterations": 5,
+  "patch_iterations": [
+    { "files": [{ "path": "plugin.php", "content": "<?php // patched copy" }] }
+  ]
+}
+```
+
+The exploit must first reproduce on the original code with a real per-run
+canary (**fail-before**). Candidate patches are then overlaid onto a
+sandbox copy of the bundle only — the audited files are never mutated —
+and re-run with a fresh canary per iteration (**pass-after**) until the
+canary is absent. `verdict: "proven"` means the patch is verified:
+canary present before, absent after. Iterations default to 5 with a hard
+cap of 8 (`max_iterations` above 8 is rejected with `400`).
+
+Honest verdicts: a trap original that never reproduces stays `unproven`
+with `iterations_used: 0` (no patch can verify against an exploit that
+never fired); a still-vulnerable patch ends `unproven`; a broken patch
+ends `inconclusive`; sandbox unavailability at any stage fails closed
+with `503` and `verdict: "unproven"`. Patch source code is never echoed
+in the response — only per-run verdict, `marker_matched`, and
+`evidence_hash` summaries. Audited-source runs record a
+`patch_verified` / `patch_failed` trajectory (see
+[trajectory-export.md](trajectory-export.md)); a non-reproducing original
+records a metadata-only hard negative. The TypeScript SDK exposes this as
+`provePatchLoop`; there is no CLI or MCP wrapper yet.
+
 ## Configuration
 
 | Environment variable | Default | Purpose |
