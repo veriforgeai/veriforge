@@ -1,0 +1,114 @@
+{
+  "$id": "https://veriforge.sieralabs.com/contracts/hard-negative-record.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Metadata-only hard-negative record for the Veriforge Hard Negative Bank: a finding that sandbox proof or reviewer disposition did not support. Source code, diffs, file paths, finding prose, and raw repository or user identifiers are strictly excluded.",
+  "properties": {
+    "category": {
+      "enum": [
+        "concurrency",
+        "error-handling",
+        "security",
+        "resource-lifecycle",
+        "api-contract",
+        "ui-state",
+        "data-integrity",
+        "uncategorized"
+      ],
+      "type": "string"
+    },
+    "finding_fingerprint": {
+      "description": "Lowercase SHA-256 hex digest identifying the finding without storing source code or finding text.",
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "id": {
+      "pattern": "^hn-[0-9a-f]{24}$",
+      "type": "string"
+    },
+    "language": {
+      "enum": [
+        "Go",
+        "Rust",
+        "TypeScript",
+        "JavaScript",
+        "Python",
+        "PHP",
+        "Gno",
+        "Markdown",
+        "CSS",
+        "TOML",
+        "YAML",
+        "Other"
+      ],
+      "type": "string"
+    },
+    "observations": {
+      "description": "How many times this fingerprint + verdict was observed. Repeats update one record instead of inflating totals.",
+      "minimum": 1,
+      "type": "integer"
+    },
+    "pattern_ids": {
+      "description": "Optional pattern identifiers injected as hints for the review that produced this finding.",
+      "items": {
+        "pattern": "^(pb|sb)-[a-z0-9][a-z0-9-]{1,124}$",
+        "type": "string"
+      },
+      "maxItems": 10,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "reason": {
+      "description": "Bounded machine-readable reason slug. Free prose is never accepted.",
+      "pattern": "^[a-z][a-z0-9_]{2,79}$",
+      "type": "string"
+    },
+    "repo_hash": {
+      "description": "Lowercase SHA-256 hex digest of the repository or authenticated actor scope. Raw repository names are never stored.",
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "source": {
+      "enum": [
+        "poc_prover",
+        "outcome",
+        "github_app",
+        "api",
+        "patch_loop"
+      ],
+      "type": "string"
+    },
+    "timestamp": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "verdict": {
+      "enum": [
+        "unproven",
+        "inconclusive",
+        "rejected",
+        "false_positive"
+      ],
+      "type": "string"
+    },
+    "version": {
+      "const": 1,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "version",
+    "id",
+    "finding_fingerprint",
+    "category",
+    "language",
+    "verdict",
+    "reason",
+    "repo_hash",
+    "source",
+    "observations",
+    "timestamp"
+  ],
+  "title": "Veriforge Hard Negative Record v1",
+  "type": "object"
+}

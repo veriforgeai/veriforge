@@ -1324,7 +1324,10 @@ func newHandlerWithOrchestratorUsersOutcomesAndRetriever(o *Orchestrator, author
 		auditSvc.retrieverFn = retrieverFn
 	}
 	outcomeBank.setAuditService(auditSvc)
+	hardNegatives := newHardNegativeBankService(newHardNegativeStoreFromEnv(), outcomeBank)
+	outcomeBank.setHardNegatives(hardNegatives)
 	pocProver := newPocProverService(auditSvc)
+	pocProver.setHardNegatives(hardNegatives)
 	advisoryDedupe := newAdvisoryDedupeService(auditSvc)
 	githubApp := newGitHubAppServiceFromEnv(openReviews)
 	githubApp.setOutcomeBank(outcomeBank)
@@ -1343,8 +1346,10 @@ func newHandlerWithOrchestratorUsersOutcomesAndRetriever(o *Orchestrator, author
 	mux.HandleFunc("POST /v1/open/coding/turns", codingAgent.submitTurnHandler())
 	mux.HandleFunc("GET /v1/open/coding/turns/{job_id}", codingAgent.getTurnHandler())
 	mux.HandleFunc("POST /v1/open/coding/run", codingAgent.runHandler())
-	mux.HandleFunc("GET /v1/open/bank-stats", bankStatsHandlerWithOutcomes(outcomeBank))
+	mux.HandleFunc("GET /v1/open/bank-stats", bankStatsHandlerWithOutcomesAndHardNegatives(outcomeBank, hardNegatives))
 	mux.HandleFunc("GET /v1/open/outcome-stats", outcomeBank.statsHandler())
+	mux.HandleFunc("GET /v1/open/hard-negative-stats", hardNegatives.statsHandler())
+	mux.HandleFunc("POST /v1/hard-negatives", hardNegatives.submitHandler())
 	mux.HandleFunc("POST /v1/outcomes", outcomeBank.submitHandler())
 	mux.HandleFunc("POST /v1/outcomes/external", outcomeBank.externalSubmitHandler())
 	mux.HandleFunc("POST /v1/audits", auditSvc.submitHandler())

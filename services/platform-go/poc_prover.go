@@ -114,12 +114,19 @@ type sandboxBrokerErrResponse struct {
 
 type pocProverService struct {
 	audits        *auditService
+	hardNegatives *hardNegativeBankService
 	sandboxSocket string
 	sandboxClient *http.Client
 	slots         chan struct{}
 	limiter       *ipRateLimiter
 	allowlist     *ipAllowlist
 	now           func() time.Time
+}
+
+func (s *pocProverService) setHardNegatives(hardNegatives *hardNegativeBankService) {
+	if s != nil {
+		s.hardNegatives = hardNegatives
+	}
 }
 
 func pocRateLimitFromEnv() (int, time.Duration) {
@@ -401,6 +408,13 @@ func (s *pocProverService) proveHandler() http.HandlerFunc {
 		}
 
 		verdict, reason, markerMatched := evaluatePocSandboxOutcome(sbxResp, canary)
+
+		// Unproven / inconclusive sandbox proofs are hard negatives.
+		// Recording is fail-open and metadata-only; proven verdicts and
+		// infrastructure failures never reach this path.
+		if s.hardNegatives != nil {
+			s.hardNegatives.recordFromPoc(jobID, rec.Repository, finding, verdict, hardNegativeSourcePocProver)
+		}
 
 		redactedFullStdout := redactSecretsInText(sbxResp.Stdout)
 		redactedFullStderr := redactSecretsInText(sbxResp.Stderr)

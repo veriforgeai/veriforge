@@ -214,6 +214,10 @@ func bankStatsHandler() http.HandlerFunc {
 }
 
 func bankStatsHandlerWithOutcomes(outcomes *outcomeBankService) http.HandlerFunc {
+	return bankStatsHandlerWithOutcomesAndHardNegatives(outcomes, nil)
+}
+
+func bankStatsHandlerWithOutcomesAndHardNegatives(outcomes *outcomeBankService, hardNegatives *hardNegativeBankService) http.HandlerFunc {
 	return func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Cache-Control", "public, max-age=60")
 		resp := map[string]any{
@@ -224,6 +228,9 @@ func bankStatsHandlerWithOutcomes(outcomes *outcomeBankService) http.HandlerFunc
 		}
 		if outcomes != nil {
 			resp["outcome_bank"] = outcomes.aggregateStats()
+		}
+		if hardNegatives != nil {
+			resp["hard_negative_bank"] = hardNegatives.aggregateStats()
 		}
 		writeJSON(w, http.StatusOK, resp)
 	}

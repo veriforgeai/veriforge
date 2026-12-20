@@ -62,6 +62,11 @@ or `"php"`).
 - `poc`: `generator`, `execution_mode`, `entrypoint`, secret-redacted `script`,
   and SHA-256 `script_hash`
 
+Completed `unproven` and `inconclusive` proofs are recorded automatically
+as metadata-only hard negatives (fail-open; proven verdicts and sandbox
+infrastructure failures are never recorded). See
+[hard-negative-bank.md](hard-negative-bank.md).
+
 ## Configuration
 
 | Environment variable | Default | Purpose |
