@@ -232,7 +232,14 @@ function strList(value: unknown): string[] {
 }
 
 export function parseAuditResult(raw: unknown): AuditResult | null {
-  if (!isRecord(raw) || typeof raw.job_id !== 'string' || typeof raw.status !== 'string') {
+  if (
+    !isRecord(raw) ||
+    typeof raw.job_id !== 'string' ||
+    typeof raw.status !== 'string' ||
+    !Array.isArray(raw.findings) ||
+    !isRecord(raw.truncation) ||
+    !isRecord(raw.surface_map)
+  ) {
     return null
   }
   const surface = isRecord(raw.surface_map) ? raw.surface_map : {}
@@ -775,7 +782,13 @@ export function mountAuditPage(
       nodes.push(el('p', 'No findings. This complete audit came back clean.', 'vf-audit-empty'))
     } else if (clean === 'clean' || clean === 'partial-clean') {
       nodes.push(
-        el('p', 'No findings in the reviewed part — but the audit was partial (see truncation above), so this is not a complete clean result.', 'vf-audit-empty'),
+        el(
+          'p',
+          clean === 'partial-clean'
+            ? 'No findings in the reviewed part — but the audit was partial (see truncation above), so this is not a complete clean result.'
+            : 'No findings in the submitted files — but files were omitted before submission (see above), so this is not a complete clean result.',
+          'vf-audit-empty',
+        ),
       )
     } else if (clean === 'pending') {
       nodes.push(el('p', `Audit is ${result.status}… polling for results.`, 'vf-audit-empty'))
@@ -946,13 +959,15 @@ export function mountAuditPage(
         return
       }
       submittedSkipped = [...skippedImports]
-      skippedImports.length = 0
       submitBtn.disabled = true
       setStatus('Submitting codebase audit…')
       try {
         const { data } = await apiJson('/v1/audits', { method: 'POST', body: built.body })
         const result = parseAuditResult(data)
         if (!result) throw new AuditApiError('Received an invalid audit response.', 502)
+        // Only clear pending omissions once the submission was accepted;
+        // a failed submit keeps them for the retry.
+        skippedImports.length = 0
         currentJobId = result.job_id
         renderResult(result)
         if (isTerminalAuditStatus(result.status)) {

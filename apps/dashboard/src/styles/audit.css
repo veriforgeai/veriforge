@@ -1,3 +1,4 @@
+[hidden] { display: none !important; }
 /* Codebase Audit (/audit) — premium black, token-driven, mobile-safe. */
 .vf-audit-root { width: 100%; max-width: var(--container-app, 1200px); margin: 0 auto; padding: 0 0 48px; display: grid; gap: 18px; color: var(--text-primary); }
 .vf-audit-root [hidden], .vf-audit-btn[hidden], .vf-audit-root input[hidden] { display: none !important; }
