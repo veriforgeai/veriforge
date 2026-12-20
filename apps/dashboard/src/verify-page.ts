@@ -9,7 +9,8 @@ import {
   type UserDashboardPayload,
   type UserRepository,
 } from './auth-client'
-import { loadSessionReviews, type SessionReviewEntry } from './session-reviews'
+import { getOpenReview } from './open-review'
+import { loadSessionReviews, sessionReviewFromOpenResult, upsertSessionReview, type SessionReviewEntry } from './session-reviews'
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = ''): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag)
@@ -45,6 +46,51 @@ export function recentChecks(account: readonly SessionReviewEntry[], local: read
     }
   }
   return [...jobs.values()].sort((a, b) => timestamp(b) - timestamp(a))
+}
+
+export async function refreshActiveChecks(checks: readonly SessionReviewEntry[], signal: AbortSignal) {
+  const updated = [...checks]
+  const pending = checks.map((job, index) => ({ job, index })).filter(({ job }) => inProgress(job))
+  if (!pending.length || signal.aborted) return { updated, unavailable: 0 }
+  const batch = new AbortController()
+  const stop = () => batch.abort()
+  const timeout = setTimeout(stop, 10_000)
+  signal.addEventListener('abort', stop, { once: true })
+  let unavailable = 0
+  // Limit simultaneous status requests when both browser and account history are populated.
+  async function worker() {
+    while (!batch.signal.aborted) {
+      const next = pending.shift()
+      if (!next) return
+      const { job, index } = next
+      try {
+        const result = await getOpenReview(job.job_id, batch.signal)
+        if (batch.signal.aborted) {
+          if (!signal.aborted) unavailable++
+          return
+        }
+        const snapshot = sessionReviewFromOpenResult(result, job.kind, job.recorded_at)
+        // Poll responses can omit PR metadata and default to "external/diff".
+        updated[index] = {
+          ...job,
+          status: snapshot.status,
+          findings_count: snapshot.findings_count,
+          high_critical_count: snapshot.high_critical_count,
+          citations_verified: snapshot.citations_verified,
+          model_status: snapshot.model_status ?? job.model_status,
+        }
+      } catch {
+        if (!signal.aborted) unavailable++
+      }
+    }
+  }
+  try {
+    await Promise.all(Array.from({ length: Math.min(4, pending.length) }, worker))
+    return { updated, unavailable: signal.aborted ? 0 : unavailable + pending.length }
+  } finally {
+    clearTimeout(timeout)
+    signal.removeEventListener('abort', stop)
+  }
 }
 
 function activityPanel(checks: SessionReviewEntry[]) {
@@ -164,8 +210,7 @@ export function mountVerifyPage(
     return anchor
   }
 
-  function render(data?: UserDashboardPayload) {
-    const checks = recentChecks(data?.reviews ?? [], loadSessionReviews())
+  function render(data?: UserDashboardPayload, checks = recentChecks(data?.reviews ?? [], loadSessionReviews())) {
     const bar = el('div', '', 'vf-checks-bar')
     const results = el('div')
     if (repositories) {
@@ -238,10 +283,23 @@ export function mountVerifyPage(
     try {
       const data = userId ? await fetchMyDashboard({ signal }) : undefined
       if (signal.aborted) return
-      notice.textContent = ''
-      const restoreFocus = refresh && content.contains(document.activeElement)
-      render(data)
-      if (restoreFocus) content.querySelector('button')?.focus({ preventScroll: true })
+      const checks = recentChecks(data?.reviews ?? [], loadSessionReviews())
+      if (!refresh && checks.some(inProgress)) {
+        render(data, checks)
+        notice.textContent = 'Refreshing active jobs…'
+      }
+      const { updated, unavailable } = await refreshActiveChecks(checks, signal)
+      if (signal.aborted) return
+      // Only update existing local history; never import account-only jobs or restore cleared entries.
+      const activeLocalIds = new Set(loadSessionReviews().filter(inProgress).map(job => job.job_id))
+      for (const job of updated) {
+        if (!inProgress(job) && activeLocalIds.has(job.job_id)) upsertSessionReview(job)
+      }
+      notice.textContent = unavailable ? 'Some jobs could not be refreshed. Showing their last recorded status.' : ''
+      const controls = 'button, select, input, a[href]'
+      const focused = Array.from(content.querySelectorAll(controls)).findIndex(node => node === document.activeElement)
+      render(data, updated)
+      if (focused >= 0) content.querySelectorAll<HTMLElement>(controls)[focused]?.focus({ preventScroll: true })
     } catch {
       if (signal.aborted) return
       notice.textContent = 'Could not load account activity. '

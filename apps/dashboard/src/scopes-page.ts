@@ -137,15 +137,16 @@ const REVIEW_PROFILE_LABELS: Readonly<Record<ScopeReviewProfile, string>> = {
   strict: 'Strict',
 }
 
-const REPO_PATTERN_SAFE = /^[A-Za-z0-9._/*-]+$/
+const REPO_PATTERN_SEGMENT = /^[A-Za-z0-9._*-]+$/
 
 export function isValidRepoPattern(value: string): boolean {
   const trimmed = value.trim()
   if (!trimmed || trimmed.length > 120) return false
-  if (!REPO_PATTERN_SAFE.test(trimmed)) return false
-  if (trimmed.includes('..') || trimmed.includes('//')) return false
-  if (trimmed.startsWith('/') || trimmed.endsWith('/')) return false
-  return true
+  if (trimmed === '*') return true
+  const parts = trimmed.split('/')
+  return parts.length === 2 && parts.every(part =>
+    part !== '.' && part !== '..' && REPO_PATTERN_SEGMENT.test(part) && (part.match(/\*/g)?.length ?? 0) <= 4,
+  )
 }
 
 export function truncateCodePoints(value: string, maxLength: number): string {

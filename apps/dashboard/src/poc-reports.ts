@@ -4,6 +4,7 @@ import type { ProveVerdict } from './audit-page'
 export type ProofSummary = Readonly<{
   id: string
   auditId: string
+  findingId: string
   verdict: ProveVerdict
   receivedAt: number
 }>
@@ -69,7 +70,11 @@ export function mountProofReports(
       const label = el('span', verdicts[report.verdict][0], 'vf-proof-label')
       label.dataset.verdict = report.verdict
       const ids = el('div')
-      ids.append(el('strong', `Proof ${report.id}`), el('p', `Audit ${report.auditId}`, 'vf-audit-note'))
+      ids.append(
+        el('strong', `Finding ${report.findingId}`),
+        el('p', `Audit ${report.auditId}`, 'vf-audit-note'),
+        el('p', `Proof ${report.id}`, 'vf-audit-note'),
+      )
       const time = el('time', new Date(report.receivedAt).toLocaleString(), 'vf-audit-note')
       time.dateTime = new Date(report.receivedAt).toISOString()
       item.append(ids, label, time)

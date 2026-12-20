@@ -1299,9 +1299,14 @@ export function mountCodingAgent(
     chatError.textContent = msg
     chatError.hidden = !msg
   }
+  const updateSandboxVisibility = (): void => {
+    sandboxBox.hidden = sandboxModeBtn.getAttribute('aria-pressed') !== 'true'
+      && !projectFiles.length && !sandboxRunning && sandboxOutput.hidden && sandboxError.hidden
+  }
   const setSandboxError = (msg: string): void => {
     sandboxError.textContent = msg
     sandboxError.hidden = !msg
+    updateSandboxVisibility()
   }
 
   const currentActionState = (): CodingActionState =>
@@ -1461,7 +1466,7 @@ export function mountCodingAgent(
     const activeFile = projectFiles.find((f) => f.path === selectedPath)
     editorHeader.hidden = fileEditor.hidden = !activeFile
     auditFileBtn.hidden = !activeFile || !options.onAuditActiveFile
-    sandboxBox.hidden = !projectFiles.length && sandboxModeBtn.getAttribute('aria-pressed') !== 'true'
+    updateSandboxVisibility()
     if (activeFile) {
       activeFileLabel.textContent = activeFile.path
       fileEditor.disabled = false
@@ -1924,9 +1929,9 @@ export function mountCodingAgent(
   })
 
   const setExecuteMode = (mode: 'plan' | 'sandbox'): void => {
-    sandboxBox.hidden = mode !== 'sandbox' && !projectFiles.length
     planModeBtn.setAttribute('aria-pressed', mode === 'plan' ? 'true' : 'false')
     sandboxModeBtn.setAttribute('aria-pressed', mode === 'sandbox' ? 'true' : 'false')
+    updateSandboxVisibility()
     executeHint.textContent =
       mode === 'plan'
         ? 'Preview proposed changes before applying them.'

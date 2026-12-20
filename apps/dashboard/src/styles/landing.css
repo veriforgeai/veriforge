@@ -390,13 +390,6 @@
   will-change: transform, opacity, filter;
 }
 
-@media (max-width: 980px) {
-  .vf-hero-h1-slot::before,
-  .vf-hero-h1-slot::after {
-    content: none;
-  }
-}
-
 .vf-hero-badge-text {
   display: inline-block;
   will-change: transform, opacity;

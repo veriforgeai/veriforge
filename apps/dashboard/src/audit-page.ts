@@ -964,14 +964,16 @@ export function mountAuditPage(
         method: 'POST',
         body: { finding_id: finding.finding_id },
       })
+      if (signal.aborted || disposed) return
       const proof = parseProveResult(data)
       if (!proof || !proof.proof_id || proof.finding_id !== finding.finding_id) {
         throw new AuditApiError('Received an invalid prove response.', 502)
       }
       renderProve(box, proof)
-      if (!signal.aborted && !disposed) {
-        options.onProof?.({ id: proof.proof_id, auditId: jobId, verdict: proof.verdict, receivedAt: Date.now() })
-      }
+      options.onProof?.({
+        id: proof.proof_id, auditId: jobId, findingId: finding.finding_id,
+        verdict: proof.verdict, receivedAt: Date.now(),
+      })
     } catch (error) {
       if (signal.aborted || disposed) return
       const status = error instanceof AuditApiError ? error.status : 0
