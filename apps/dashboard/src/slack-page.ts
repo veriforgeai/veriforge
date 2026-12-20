@@ -622,7 +622,9 @@ function buildBlockKitPreviewContent(draft: DraftState, connected: boolean): HTM
   card.append(titleRow, summary, fields, actions, footer)
 
   body.append(botHead, card)
-  surface.append(chrome, body)
+  const sampleLabel = el('p', 'Sample preview — not a real finding', 'vf-slack-preview-sample')
+  sampleLabel.dataset.slackPreviewSample = 'true'
+  surface.append(sampleLabel, chrome, body)
   return surface
 }
 
@@ -1129,13 +1131,13 @@ export function mountSlackPage(
     form.append(webhookField, channelSeverityRow, eventsFieldset, feedbackEl, actionsRow)
     configCard.append(configHead, form)
 
-    // 2b. Live Slack Block Kit Preview Section
+    // 2b. Slack Block Kit Preview Section
     const previewCard = el('section', undefined, 'vf-ds-card vf-slack-card vf-slack-preview-col')
     const previewHead = el('div', undefined, 'vf-slack-card-head')
     const previewHeadCopy = el('div', undefined, 'vf-slack-card-head-copy')
     previewHeadCopy.append(
-      el('h2', 'Live Slack Block Kit Preview'),
-      el('p', 'Visual preview of how MergeVet formats verified findings in your target channel.'),
+      el('h2', 'Slack Block Kit Preview'),
+      el('p', 'Sample preview of how MergeVet formats verified findings in your target channel.'),
     )
     previewHead.append(previewHeadCopy)
 

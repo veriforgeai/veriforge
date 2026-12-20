@@ -40,6 +40,7 @@ file does.
 | Platform | `GET /v1/reviews/{job_id}` | Bearer + tenant | Current `review-result`, or structured `404` |
 | Platform | `POST /v1/reviews/{job_id}/cancel` | Bearer + tenant | Cancel a job |
 | Platform | `POST /v1/webhooks/github` | HMAC signature | GitHub webhook intake (see [github-webhooks.md](github-webhooks.md)) |
+| Platform | `GET /v1/admin/overview` | Session in `ADMIN_GITHUB_LOGINS`/`ADMIN_EMAILS` | Aggregate-only admin snapshot; `401` anonymous, `403` non-admin. Includes live GitHub App installation counts (total/suspended, cached 5 min), bank promotion wave status from bank aggregates, and token/cost totals from the AI usage log |
 | AI | `GET /healthz` | No | Liveness |
 | AI | `POST /v1/analyze` | No (internal only) | Analyze a review job; returns the `review-result` shape |
 | AI | `POST /v1/code` | No (internal only) | Run a single coding-agent turn against the configured model; `503` when unconfigured |

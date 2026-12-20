@@ -1004,6 +1004,38 @@ def _usage_metrics(envelope: Any) -> dict[str, Any] | None:
     }
 
 
+_AI_USAGE_LOG_ENV = "VERIFORGE_AI_METERING_LOG"
+_DEFAULT_AI_USAGE_LOG = "/tmp/veriforge-ai-usage.jsonl"
+
+
+def _ai_usage_log_path() -> str:
+    path = os.environ.get(_AI_USAGE_LOG_ENV, "").strip()
+    return path or _DEFAULT_AI_USAGE_LOG
+
+
+def _append_usage_record(record: Mapping[str, Any], path: str | None = None) -> None:
+    """Append one usage JSONL line to the configured path with mode 0600.
+
+    Records counts and cost only: never prompts, code, file paths or
+    credentials. The caller treats errors as fail-open.
+    """
+    target = path if path is not None else _ai_usage_log_path()
+    if not target:
+        return
+    line = json.dumps(record, separators=(",", ":"), sort_keys=True) + "\n"
+    data = memoryview(line.encode("utf-8"))
+    fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+    try:
+        os.fchmod(fd, 0o600)
+        while data:
+            written = os.write(fd, data)
+            if written <= 0:
+                raise OSError("short write appending usage record")
+            data = data[written:]
+    finally:
+        os.close(fd)
+
+
 def _log_usage(envelope: Any, *, effort: str | None = None, structured: bool | None = None) -> None:
     """Metering: log provider token usage, cache hits, and cost. Fail-open."""
     try:
@@ -1020,6 +1052,19 @@ def _log_usage(envelope: Any, *, effort: str | None = None, structured: bool | N
                 metrics["cost_usd"],
                 effort or "default",
                 structured,
+            )
+            _append_usage_record(
+                {
+                    "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                    "prompt_tokens": metrics["prompt_tokens"],
+                    "completion_tokens": metrics["completion_tokens"],
+                    "total_tokens": metrics["total_tokens"],
+                    "cached_tokens": metrics["cached_tokens"],
+                    "reasoning_tokens": metrics["reasoning_tokens"],
+                    "cost_usd": metrics["cost_usd"],
+                    "effort": effort or "default",
+                    "structured": structured,
+                }
             )
     except Exception:
         pass

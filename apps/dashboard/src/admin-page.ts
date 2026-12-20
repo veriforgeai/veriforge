@@ -28,7 +28,17 @@ export type AdminOverview = Readonly<{
     }>
   }>
   banks: Readonly<Record<'bug' | 'security' | 'outcome' | 'hard_negative', AdminBankSummary>>
-  wave_status: Readonly<{ available: boolean; reason: string; bank_updated_at?: string }>
+  wave_status: Readonly<{
+    label?: string
+    available: boolean
+    reason?: string
+    note?: string
+    security_waves?: number
+    waves?: ReadonlyArray<Readonly<{ wave: number; curated: number; total_after: number }>>
+    bug_total?: number
+    bug_updated_at?: string
+    bank_updated_at?: string
+  }>
   review_jobs: Readonly<{
     available: boolean
     scope: string
@@ -63,9 +73,23 @@ export type AdminOverview = Readonly<{
     input_chars: number
     by_plan?: Readonly<Record<string, number>>
     tokens_cost_available: boolean
+    tokens_cost_reason?: string
+    usage_records?: number
+    prompt_tokens?: number
+    completion_tokens?: number
+    total_tokens?: number
+    cached_tokens?: number
+    cost_usd?: number
+    incomplete?: boolean
     note: string
   }>
-  github_app_installations: Readonly<{ available: boolean; reason: string }>
+  github_app_installations: Readonly<{
+    available: boolean
+    reason: string
+    total?: number
+    suspended?: number
+    checked_at?: string
+  }>
 }>
 
 export class AdminOverviewApiError extends Error {
@@ -123,10 +147,30 @@ export async function fetchAdminOverview(
         : `Admin endpoint returned HTTP ${response.status}.`
     throw new AdminOverviewApiError(messageFromBody(body, fallback), response.status)
   }
-  if (!body || typeof body !== 'object') {
+  if (!isAdminOverviewPayload(body)) {
     throw new AdminOverviewApiError('The admin endpoint returned an unexpected response.', response.status)
   }
-  return body as AdminOverview
+  return body
+}
+
+const ADMIN_OVERVIEW_SECTIONS = [
+  'service_health',
+  'banks',
+  'wave_status',
+  'review_jobs',
+  'quota_usage',
+  'anonymous_budget',
+  'metering',
+  'github_app_installations',
+] as const
+
+function isAdminOverviewPayload(body: unknown): body is AdminOverview {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return false
+  const record = body as Record<string, unknown>
+  return ADMIN_OVERVIEW_SECTIONS.every((section) => {
+    const value = record[section]
+    return Boolean(value) && typeof value === 'object' && !Array.isArray(value)
+  })
 }
 
 const BANK_LABELS: Readonly<Record<keyof AdminOverview['banks'], Readonly<{ label: string; detail: string }>>> = {
@@ -147,6 +191,16 @@ function escapeHtml(value: string): string {
 
 function formatNumber(value: number): string {
   return new Intl.NumberFormat('en-US').format(Number.isFinite(value) ? value : 0)
+}
+
+function formatUsd(value: number | undefined): string {
+  const amount = typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : 0
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 6,
+  }).format(amount)
 }
 
 function formatTimestamp(value: string | undefined): string {
@@ -271,7 +325,7 @@ function renderOverview(data: AdminOverview): string {
   const planEntries = metering.by_plan
     ? Object.entries(metering.by_plan).sort((a, b) => b[1] - a[1])
     : []
-  const meteringBody = metering.available
+  const reviewMeteringBody = metering.available
     ? `
       <div class="admin-stat-row">
         <div class="admin-stat">
@@ -286,16 +340,37 @@ function renderOverview(data: AdminOverview): string {
       ${planEntries.length > 0
         ? `<div class="admin-chips">${planEntries.map(([plan, count]) =>
             `<span class="admin-chip">${escapeHtml(plan)} <span class="admin-num">${formatNumber(count)}</span></span>`).join('')}</div>`
-        : '<p class="admin-note">No plan-tagged metering records yet.</p>'}
-      <div class="admin-callout">
-        <strong>Tokens and cost are not available.</strong>
-        <p>${escapeHtml(metering.note)}</p>
+        : '<p class="admin-note">No plan-tagged metering records yet.</p>'}`
+    : unavailableBlock(metering.reason ?? 'Metering data is unavailable.')
+  const tokensBody = metering.tokens_cost_available
+    ? `
+      <div class="admin-stat-row">
+        <div class="admin-stat">
+          <span class="admin-stat__label">Total tokens</span>
+          <strong class="admin-stat__value admin-num">${formatNumber(metering.total_tokens ?? 0)}</strong>
+        </div>
+        <div class="admin-stat">
+          <span class="admin-stat__label">Cost (USD)</span>
+          <strong class="admin-stat__value admin-num">${escapeHtml(formatUsd(metering.cost_usd))}</strong>
+        </div>
+      </div>
+      <div class="admin-split-list">
+        <span><span class="admin-muted">Prompt tokens</span><span class="admin-num">${formatNumber(metering.prompt_tokens ?? 0)}</span></span>
+        <span><span class="admin-muted">Completion tokens</span><span class="admin-num">${formatNumber(metering.completion_tokens ?? 0)}</span></span>
+        <span><span class="admin-muted">Cached tokens</span><span class="admin-num">${formatNumber(metering.cached_tokens ?? 0)}</span></span>
+        <span><span class="admin-muted">AI usage records</span><span class="admin-num">${formatNumber(metering.usage_records ?? 0)}</span></span>
+      </div>
+      ${metering.tokens_cost_reason ? `<p class="admin-note">${escapeHtml(metering.tokens_cost_reason)}</p>` : ''}`
+    : `<div class="admin-callout">
+        <strong>Tokens and cost are not available yet.</strong>
+        <p>${escapeHtml(metering.tokens_cost_reason ?? 'No AI usage records have been written yet.')}</p>
       </div>`
-    : `${unavailableBlock(metering.reason ?? 'Metering data is unavailable.')}
-       <div class="admin-callout">
-         <strong>Tokens and cost are not available.</strong>
-         <p>${escapeHtml(metering.note)}</p>
-       </div>`
+  const meteringBody = `
+    ${reviewMeteringBody}
+    <h3 class="admin-subhead">AI tokens and cost</h3>
+    ${tokensBody}
+    <p class="admin-note">${escapeHtml(metering.note)}</p>
+    ${metering.incomplete ? '<p class="admin-warning" role="status">Totals are partial: a metering log exceeds the bounded read limit.</p>' : ''}`
 
   const wave = data.wave_status
   const installations = data.github_app_installations
@@ -360,16 +435,31 @@ function renderOverview(data: AdminOverview): string {
           <div class="admin-panel__head">
             <div>
               <p class="admin-kicker">Cadence</p>
-              <h2>Wave status</h2>
+              <h2>${escapeHtml(wave.label ?? 'Bank promotion status')}</h2>
             </div>
-            <span class="admin-chip">not exposed</span>
+            <span class="admin-chip ${wave.available ? 'is-ok' : ''}">${wave.available ? 'aggregates' : 'unavailable'}</span>
           </div>
           ${wave.available
-            ? `<p class="admin-panel__lead">${escapeHtml(wave.reason)}</p>`
-            : unavailableBlock(wave.reason)}
+            ? `<div class="admin-stat-row">
+                 <div class="admin-stat">
+                   <span class="admin-stat__label">Security bank waves</span>
+                   <strong class="admin-stat__value admin-num">${formatNumber(wave.security_waves ?? 0)}</strong>
+                 </div>
+                 <div class="admin-stat">
+                   <span class="admin-stat__label">Bug patterns</span>
+                   <strong class="admin-stat__value admin-num">${formatNumber(wave.bug_total ?? 0)}</strong>
+                 </div>
+               </div>
+               ${wave.waves && wave.waves.length > 0
+                 ? `<div class="admin-chips">${wave.waves.map((w) =>
+                     `<span class="admin-chip">Wave ${formatNumber(w.wave)} <span class="admin-num">${formatNumber(w.curated)} curated / ${formatNumber(w.total_after)} total</span></span>`).join('')}</div>`
+                 : ''}`
+            : unavailableBlock(wave.reason ?? 'Bank promotion status is unavailable.')}
           <div class="admin-split-list">
+            <span><span class="admin-muted">Bug bank updated</span><span class="admin-num">${escapeHtml(formatTimestamp(wave.bug_updated_at))}</span></span>
             <span><span class="admin-muted">Latest bank update</span><span class="admin-num">${escapeHtml(formatTimestamp(wave.bank_updated_at))}</span></span>
           </div>
+          ${wave.note ? `<p class="admin-note">${escapeHtml(wave.note)}</p>` : ''}
         </div>
       </section>
 
@@ -424,10 +514,20 @@ function renderOverview(data: AdminOverview): string {
               <p class="admin-kicker">GitHub integration</p>
               <h2>App installations</h2>
             </div>
-            <span class="admin-chip">not exposed</span>
+            <span class="admin-chip ${installations.available ? 'is-ok' : ''}">${installations.available ? 'live' : 'unavailable'}</span>
           </div>
           ${installations.available
-            ? '<p class="admin-panel__lead">Installation counts are available.</p>'
+            ? `<div class="admin-stat-row">
+                 <div class="admin-stat">
+                   <span class="admin-stat__label">Installations</span>
+                   <strong class="admin-stat__value admin-num">${formatNumber(installations.total ?? 0)}</strong>
+                 </div>
+                 <div class="admin-stat">
+                   <span class="admin-stat__label">Suspended</span>
+                   <strong class="admin-stat__value admin-num">${formatNumber(installations.suspended ?? 0)}</strong>
+                 </div>
+               </div>
+               <p class="admin-note">Live from the GitHub App installations API (cached up to 5 minutes). Checked ${escapeHtml(formatTimestamp(installations.checked_at))}.</p>`
             : unavailableBlock(installations.reason)}
         </div>
       </section>

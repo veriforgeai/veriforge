@@ -849,3 +849,15 @@
     margin-left: 0;
   }
 }
+
+.vf-slack-preview-sample {
+  margin: 0;
+  padding: 7px 14px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}

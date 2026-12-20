@@ -16,6 +16,7 @@ export type WorkspaceScope = Readonly<{
   review_profile: ScopeReviewProfile
   custom_instructions: string
   enabled: boolean
+  is_default?: boolean
   created_at: string
   updated_at: string
 }>
@@ -265,6 +266,7 @@ export function parseWorkspaceScope(raw: unknown): WorkspaceScope | null {
     review_profile: raw.review_profile,
     custom_instructions: customInstructions,
     enabled: raw.enabled,
+    ...(raw.is_default === true ? { is_default: true } : {}),
     created_at: createdAt,
     updated_at: updatedAt,
   }
@@ -993,6 +995,12 @@ export function mountScopesPage(
     const mainCol = el('div', undefined, 'vf-scopes-row-main')
     const title = el('h3', scope.name, 'vf-scopes-row-title')
     mainCol.append(title)
+    if (scope.is_default) {
+      const defaultBadge = el('span', 'Default', 'vf-scopes-default-badge')
+      defaultBadge.dataset.scopeDefault = 'true'
+      defaultBadge.title = 'Seeded default scope'
+      mainCol.append(defaultBadge)
+    }
 
     if (scope.description.trim()) {
       mainCol.append(el('p', scope.description.trim(), 'vf-scopes-row-desc'))

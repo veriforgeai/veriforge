@@ -5,6 +5,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import io
 import json
+import stat
+import tempfile
 import unittest
 import urllib.error
 from unittest import mock
@@ -1320,6 +1322,63 @@ class RoutingPrefilterTests(unittest.TestCase):
         self.assertIsNotNone(_parse_routing(good, known))
         self.assertIsNone(_parse_routing('{"files": []}', known))
         self.assertIsNone(_parse_routing("nope", known))
+
+
+class UsageMeteringLogTests(unittest.TestCase):
+    USAGE_ENVELOPE = {
+        "usage": {
+            "prompt_tokens": 1000,
+            "completion_tokens": 200,
+            "total_tokens": 1200,
+            "prompt_tokens_details": {"cached_tokens": 400},
+            "completion_tokens_details": {"reasoning_tokens": 50},
+        }
+    }
+
+    def test_log_usage_appends_jsonl_record_with_0600_mode(self):
+        from model_adapter import _log_usage
+
+        with tempfile.TemporaryDirectory() as tmp:
+            log_path = os.path.join(tmp, "ai-usage.jsonl")
+            with mock.patch.dict(os.environ, {"VERIFORGE_AI_METERING_LOG": log_path}):
+                _log_usage(self.USAGE_ENVELOPE, effort="low", structured=False)
+                _log_usage(self.USAGE_ENVELOPE, effort="low", structured=False)
+            self.assertEqual(stat.S_IMODE(os.stat(log_path).st_mode), 0o600)
+            with open(log_path, "r", encoding="utf-8") as handle:
+                records = [json.loads(line) for line in handle if line.strip()]
+            self.assertEqual(len(records), 2)
+            record = records[0]
+            self.assertEqual(record["prompt_tokens"], 1000)
+            self.assertEqual(record["completion_tokens"], 200)
+            self.assertEqual(record["total_tokens"], 1200)
+            self.assertEqual(record["cached_tokens"], 400)
+            self.assertEqual(record["reasoning_tokens"], 50)
+            self.assertGreater(record["cost_usd"], 0)
+            self.assertEqual(record["effort"], "low")
+            self.assertIs(record["structured"], False)
+            self.assertIn("ts", record)
+            blob = json.dumps(records)
+            self.assertNotIn("os.system", blob)
+            self.assertNotIn("test-key", blob)
+            self.assertNotIn("choices", blob)
+
+    def test_log_usage_tightens_existing_mode_and_fails_open(self):
+        from model_adapter import _log_usage
+
+        with tempfile.TemporaryDirectory() as tmp:
+            log_path = os.path.join(tmp, "ai-usage.jsonl")
+            with open(log_path, "w", encoding="utf-8") as handle:
+                handle.write("")
+            os.chmod(log_path, 0o644)
+            with mock.patch.dict(os.environ, {"VERIFORGE_AI_METERING_LOG": log_path}):
+                _log_usage(self.USAGE_ENVELOPE)
+            self.assertEqual(stat.S_IMODE(os.stat(log_path).st_mode), 0o600)
+            with open(log_path, "r", encoding="utf-8") as handle:
+                self.assertEqual(len(handle.read().splitlines()), 1)
+            missing_dir = os.path.join(tmp, "missing", "ai.jsonl")
+            with mock.patch.dict(os.environ, {"VERIFORGE_AI_METERING_LOG": missing_dir}):
+                _log_usage(self.USAGE_ENVELOPE)
+            self.assertFalse(os.path.exists(missing_dir))
 
 
 if __name__ == "__main__":

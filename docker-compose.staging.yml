@@ -13,9 +13,25 @@ services:
     restart: "no"
     security_opt: [no-new-privileges:true]
 
+  # Shared metering volume: the platform appends review metering and the ai
+  # service appends provider token/cost usage; both run as 10001 and the admin
+  # overview aggregates read both files.
+  metering-init:
+    image: alpine:3.21
+    command:
+      - sh
+      - -c
+      - mkdir -p /var/lib/veriforge/metering && chown 10001:10001 /var/lib/veriforge/metering && chmod 0700 /var/lib/veriforge/metering
+    volumes:
+      - metering:/var/lib/veriforge/metering
+    network_mode: none
+    restart: "no"
+    security_opt: [no-new-privileges:true]
+
   platform:
     depends_on:
       recording-init: {condition: service_completed_successfully}
+      metering-init: {condition: service_completed_successfully}
     build:
       args:
         VCS_REF: ${VCS_REF:-unknown}
@@ -164,6 +180,9 @@ services:
       VERIFORGE_GITHUB_OAUTH_REDIRECT_URI: "${VERIFORGE_GITHUB_OAUTH_REDIRECT_URI:-https://veriforge.sieralabs.com/v1/auth/github/callback}"
       ADMIN_GITHUB_LOGINS: "${ADMIN_GITHUB_LOGINS:-}"
       ADMIN_EMAILS: "${ADMIN_EMAILS:-}"
+      # Shared metering logs read by the admin overview aggregates.
+      VERIFORGE_METERING_LOG: "/var/lib/veriforge/metering/reviews.jsonl"
+      VERIFORGE_AI_METERING_LOG: "/var/lib/veriforge/metering/ai-usage.jsonl"
       # Optional Dodo Payments billing checkout, customer portal, and webhooks.
       # Empty key/product defaults keep staging bootable in manual mode.
       VERIFORGE_DODO_ENV: "${VERIFORGE_DODO_ENV:-test}"
@@ -174,6 +193,7 @@ services:
     volumes:
       - "${VERIFORGE_EVAL_DATASET_DIR:-/var/lib/veriforge/eval-dataset}:/var/lib/veriforge/eval-dataset"
       - sandbox_sock:/run/veriforge-sandbox
+      - metering:/var/lib/veriforge/metering
     expose: ["8080"]
     # platform_net stays internal; ai_net lets platform reach the ai service.
     # egress_net is required for the open reviewer to fetch public GitHub pull
@@ -194,6 +214,8 @@ services:
       options: {max-size: "10m", max-file: "3"}
 
   ai:
+    depends_on:
+      metering-init: {condition: service_completed_successfully}
     build:
       args:
         VCS_REF: ${VCS_REF:-unknown}
@@ -228,6 +250,11 @@ services:
       VERIFORGE_AI_REASONING_EFFORT_HEAVY: "${VERIFORGE_AI_REASONING_EFFORT_HEAVY:-high}"
       VERIFORGE_AI_STRUCTURED_OUTPUT: "${VERIFORGE_AI_STRUCTURED_OUTPUT:-1}"
       VERIFORGE_AI_ROUTING_PREFILTER: "${VERIFORGE_AI_ROUTING_PREFILTER:-1}"
+      # Usage JSONL (tokens and cost only, mode 0600) on the shared metering
+      # volume; the platform admin overview reads the aggregates.
+      VERIFORGE_AI_METERING_LOG: "/var/lib/veriforge/metering/ai-usage.jsonl"
+    volumes:
+      - metering:/var/lib/veriforge/metering
     expose: ["8090"]
     networks: [ai_net, egress_net]
     healthcheck:
@@ -383,6 +410,8 @@ networks:
   dashboard_net: {}
 
 volumes:
+  metering:
+    driver: local
   sandbox_sock:
     driver: local
     driver_opts:
