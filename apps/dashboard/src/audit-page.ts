@@ -176,17 +176,26 @@ export function buildAuditRequest(input: {
   }
   const bundle = validateAuditBundle(input.files)
   if (!bundle.ok) return { ok: false, error: bundle.errors[0] ?? 'Invalid bundle.' }
-  return {
-    ok: true,
-    body: {
-      repository,
-      ...(ref ? { ref } : {}),
-      ecosystem: input.ecosystem,
-      files: input.files.map((file) => ({ path: file.path, content: file.content })),
-      wait: false,
-      check_external_links: input.checkExternalLinks,
-    },
+  const body: Record<string, unknown> = {
+    repository,
+    ...(ref ? { ref } : {}),
+    ecosystem: input.ecosystem,
+    files: input.files.map((file) => ({ path: file.path, content: file.content })),
+    wait: false,
+    check_external_links: input.checkExternalLinks,
   }
+  // JSON escaping can double content size (quotes, control chars), so the
+  // 8 MiB server body cap is checked on the serialized request itself.
+  const serialized = JSON.stringify(body)
+  const serializedBytes =
+    typeof TextEncoder === 'function' ? new TextEncoder().encode(serialized).length : serialized.length
+  if (serializedBytes > AUDIT_MAX_TOTAL_BYTES) {
+    return {
+      ok: false,
+      error: `Serialized request is ${(serializedBytes / 1024 / 1024).toFixed(1)} MiB after JSON escaping; the server body cap is 8 MiB. Remove or shrink files.`,
+    }
+  }
+  return { ok: true, body }
 }
 
 /** Architecture findings are structural claims, not executable defects. */
@@ -318,10 +327,13 @@ export function isTerminalAuditStatus(status: string): boolean {
 }
 
 /** Honest clean verdict: only complete, completed, zero-finding audits. */
-export function auditCleanState(result: AuditResult): 'clean' | 'partial-clean' | 'findings' | 'pending' {
+export function auditCleanState(
+  result: AuditResult,
+): 'clean' | 'partial-clean' | 'findings' | 'pending' | 'failed' {
+  if (result.status === 'failed' || result.status === 'cancelled') return 'failed'
   if (result.status !== 'completed') return 'pending'
   if (result.findings.length > 0) return 'findings'
-  return result.truncation.partial ? 'partial-clean' : 'clean'
+  return result.truncation.partial || result.truncation.truncated ? 'partial-clean' : 'clean'
 }
 
 function el<K extends keyof HTMLElementTagNameMap>(
@@ -355,6 +367,7 @@ export function mountAuditPage(
   const maxPolls = options.maxPolls ?? 200
 
   const files: AuditFileInput[] = []
+  const skippedImports: string[] = []
   let currentJobId = ''
   let pollTimer: ReturnType<typeof setTimeout> | undefined
   let disposed = false
@@ -544,6 +557,13 @@ export function mountAuditPage(
     if (picked.length === 0) return
     const read: AuditFileInput[] = []
     const skipped: string[] = []
+    // Aggregate budget enforced before reading: existing bundle bytes plus
+    // picked file sizes (replacements do not double-count the old file).
+    const encoder = typeof TextEncoder === 'function' ? new TextEncoder() : null
+    const existingBytes = new Map(
+      files.map((f) => [f.path, encoder ? encoder.encode(f.content).length : f.content.length]),
+    )
+    let budgetedBytes = [...existingBytes.values()].reduce((a, b) => a + b, 0)
     for (const file of picked.slice(0, AUDIT_MAX_FILES)) {
       const rawPath = useRelativePath
         ? (file as File & { webkitRelativePath?: string }).webkitRelativePath || file.name
@@ -552,8 +572,9 @@ export function mountAuditPage(
       const path = useRelativePath && rawPath.includes('/')
         ? rawPath.slice(rawPath.indexOf('/') + 1)
         : rawPath
-      if (file.size > AUDIT_MAX_TOTAL_BYTES) {
-        skipped.push(`${path} (over 8 MiB)`)
+      const replacedBytes = existingBytes.get(path) ?? 0
+      if (budgetedBytes - replacedBytes + file.size > AUDIT_MAX_TOTAL_BYTES) {
+        skipped.push(`${path} (over the 8 MiB aggregate bundle cap)`)
         continue
       }
       try {
@@ -562,6 +583,8 @@ export function mountAuditPage(
           skipped.push(`${path} (binary)`)
           continue
         }
+        budgetedBytes = budgetedBytes - replacedBytes + file.size
+        existingBytes.set(path, file.size)
         read.push({ path, content })
       } catch {
         skipped.push(`${path} (unreadable)`)
@@ -571,6 +594,7 @@ export function mountAuditPage(
       skipped.push(`${picked.length - AUDIT_MAX_FILES} file(s) over the 500-file cap`)
     }
     addFiles(read)
+    skippedImports.push(...skipped)
     setStatus(
       `Added ${read.length} file(s).${skipped.length ? ` Skipped: ${skipped.slice(0, 8).join(', ')}${skipped.length > 8 ? '…' : ''}` : ''}`,
       skipped.length ? 'info' : 'ok',
@@ -625,7 +649,7 @@ export function mountAuditPage(
     return { status: response.status, data }
   }
 
-  function renderUnauthorized(): void {
+  function renderUnauthorized(onRetry?: () => void): void {
     const panel = el('div', undefined, 'vf-audit-alert')
     panel.dataset.kind = 'error'
     panel.append(
@@ -647,8 +671,19 @@ export function mountAuditPage(
       }, { signal })
       row.append(link)
     }
+    if (onRetry) {
+      const retry = el('button', 'Retry with updated credential', 'vf-audit-btn') as HTMLButtonElement
+      retry.type = 'button'
+      retry.addEventListener('click', () => {
+        panel.remove()
+        onRetry()
+      }, { signal })
+      row.append(retry)
+    }
     panel.append(row)
-    resultsBody.replaceChildren(panel)
+    // Keep any current job/findings visible below the auth panel so a
+    // replacement credential can resume instead of resubmitting.
+    resultsBody.prepend(panel)
   }
 
   function renderResult(result: AuditResult): void {
@@ -714,10 +749,24 @@ export function mountAuditPage(
       nodes.push(warn)
     }
 
+    if (skippedImports.length > 0) {
+      const omitted = el('div', undefined, 'vf-audit-alert')
+      omitted.dataset.kind = 'warn'
+      omitted.append(
+        el('h3', 'Files omitted before submission'),
+        el(
+          'p',
+          `These files were not sent to the server, so this audit does not cover them: ${skippedImports.slice(0, 10).join(', ')}${skippedImports.length > 10 ? '…' : ''}`,
+        ),
+      )
+      nodes.push(omitted)
+    }
     const clean = auditCleanState(result)
-    if (clean === 'clean') {
+    if (clean === 'failed') {
+      nodes.push(el('p', `Audit ${result.status}. No findings were produced; submit again to retry.`, 'vf-audit-empty'))
+    } else if (clean === 'clean' && skippedImports.length === 0) {
       nodes.push(el('p', 'No findings. This complete audit came back clean.', 'vf-audit-empty'))
-    } else if (clean === 'partial-clean') {
+    } else if (clean === 'clean' || clean === 'partial-clean') {
       nodes.push(
         el('p', 'No findings in the reviewed part — but the audit was partial (see truncation above), so this is not a complete clean result.', 'vf-audit-empty'),
       )
@@ -815,7 +864,11 @@ export function mountAuditPage(
         return
       }
       if (status === 401) {
-        renderUnauthorized()
+        box.replaceChildren(el('p', auditErrorMessage(401), 'vf-audit-note'))
+        const retryAuth = el('button', 'Retry prove', 'vf-audit-btn') as HTMLButtonElement
+        retryAuth.type = 'button'
+        retryAuth.addEventListener('click', () => void runProve(jobId, finding, retryAuth, box), { signal })
+        box.append(retryAuth)
         return
       }
       box.replaceChildren(
@@ -850,7 +903,10 @@ export function mountAuditPage(
       if (signal.aborted || disposed) return
       const status = error instanceof AuditApiError ? error.status : 0
       if (status === 401) {
-        renderUnauthorized()
+        renderUnauthorized(() => {
+          submitBtn.disabled = true
+          void poll(jobId, attempt)
+        })
         setStatus(auditErrorMessage(401), 'error')
         submitBtn.disabled = false
         return
@@ -891,7 +947,10 @@ export function mountAuditPage(
         currentJobId = result.job_id
         renderResult(result)
         if (isTerminalAuditStatus(result.status)) {
-          setStatus(`Audit ${result.job_id} ${result.status}: ${result.findings.length} finding(s).`, 'ok')
+          setStatus(
+            `Audit ${result.job_id} ${result.status}: ${result.findings.length} finding(s).`,
+            result.status === 'completed' ? 'ok' : 'error',
+          )
           submitBtn.disabled = false
           return
         }

@@ -283,3 +283,36 @@ describe('audit routing and chrome links', () => {
     expect(resources?.links.find((l) => l.label === 'Documentation')?.href).toBe('/docs')
   })
 })
+
+describe('tandem review regressions', () => {
+  it('classifies failed/cancelled as failed, not pending', () => {
+    expect(auditCleanState(parseAuditResult(auditResult({ status: 'failed', findings: [] }))!)).toBe('failed')
+    expect(auditCleanState(parseAuditResult(auditResult({ status: 'cancelled', findings: [] }))!)).toBe('failed')
+  })
+
+  it('treats truncated flag alone as partial-clean', () => {
+    const result = parseAuditResult(
+      auditResult({
+        findings: [],
+        truncation: {
+          ...(auditResult().truncation as Record<string, unknown>),
+          partial: false,
+          truncated: true,
+        },
+      }),
+    )
+    expect(auditCleanState(result!)).toBe('partial-clean')
+  })
+
+  it('rejects bundles whose JSON-escaped size exceeds the 8 MiB body cap', () => {
+    const built = buildAuditRequest({
+      repository: 'owner/repo',
+      ref: '',
+      ecosystem: 'generic',
+      files: [{ path: 'a.txt', content: '"'.repeat(4_300_000) }],
+      checkExternalLinks: false,
+    })
+    expect(built.ok).toBe(false)
+    if (!built.ok) expect(built.error).toContain('JSON escaping')
+  })
+})
