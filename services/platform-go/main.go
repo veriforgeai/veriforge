@@ -1333,6 +1333,13 @@ func newHandlerWithOrchestratorUsersOutcomesAndRetriever(o *Orchestrator, author
 	pocProver := newPocProverService(auditSvc)
 	pocProver.setHardNegatives(hardNegatives)
 	pocProver.setTrajectories(trajectoryBank)
+	mux.HandleFunc("GET /v1/admin/overview", newAdminOverviewHandler(adminOverviewDeps{
+		orchestrator:  o,
+		users:         userAccounts,
+		openReviews:   openReviews,
+		outcomes:      outcomeBank,
+		hardNegatives: hardNegatives,
+	}))
 	advisoryDedupe := newAdvisoryDedupeService(auditSvc)
 	githubApp := newGitHubAppServiceFromEnv(openReviews)
 	githubApp.setOutcomeBank(outcomeBank)

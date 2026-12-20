@@ -306,6 +306,7 @@ export function resolveActiveNavId(route: ShellRoute): ShellNavId | undefined {
     case 'settings':
     case 'settings-billing':
       return 'settings'
+    case 'admin':
     case 'landing':
     case 'pricing':
     case 'docs':
@@ -420,6 +421,13 @@ export function pageMetaForRoute(route: ShellRoute): PageMeta {
         title: 'Review',
         subtitle: 'Submit a public GitHub pull request or inspect reviews from this browser session.',
         documentTitle: 'Review — MergeVet',
+      }
+    case 'admin':
+      return {
+        eyebrow: 'Restricted operations',
+        title: 'Admin overview',
+        subtitle: 'Aggregate platform health, bank totals, review activity, and usage limits.',
+        documentTitle: 'Admin overview — MergeVet',
       }
     case 'dashboard':
       return {
@@ -2292,6 +2300,7 @@ export function resolveAppRoute(pathname: string): ShellRoute {
     return { page: 'landing', notFound: true, pathname }
   }
   if (pathname === '/dashboard' || pathname === '/dashboard/') return { page: 'dashboard' }
+  if (pathname === '/admin' || pathname === '/admin/') return { page: 'admin' }
   if (pathname === '/triage' || pathname === '/triage/') return { page: 'triage' }
   if (pathname === '/automations' || pathname === '/automations/') return { page: 'automations' }
   if (pathname === '/slack' || pathname === '/slack/') return { page: 'slack' }

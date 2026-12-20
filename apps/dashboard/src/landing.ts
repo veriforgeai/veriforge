@@ -92,6 +92,7 @@ export type AppRoute =
   | Readonly<{ page: 'support' }>
   | Readonly<{ page: 'docs'; sectionId?: string }>
   | Readonly<{ page: 'dashboard' }>
+  | Readonly<{ page: 'admin' }>
   | Readonly<{ page: 'triage' }>
   | Readonly<{ page: 'automations' }>
   | Readonly<{ page: 'slack' }>
@@ -137,6 +138,7 @@ export function routeForPath(pathname: string): AppRoute {
     return { page: 'landing', notFound: true, pathname }
   }
   if (pathname === '/dashboard' || pathname === '/dashboard/') return { page: 'dashboard' }
+  if (pathname === '/admin' || pathname === '/admin/') return { page: 'admin' }
   if (pathname === '/triage' || pathname === '/triage/') return { page: 'triage' }
   if (pathname === '/automations' || pathname === '/automations/') return { page: 'automations' }
   if (pathname === '/slack' || pathname === '/slack/') return { page: 'slack' }

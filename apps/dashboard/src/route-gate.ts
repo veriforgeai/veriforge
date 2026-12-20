@@ -35,6 +35,7 @@ export const PUBLIC_SHELL_PAGES: ReadonlySet<ShellRoute['page']> = new Set<Shell
 
 export const PROTECTED_SHELL_PAGES: ReadonlySet<ShellRoute['page']> = new Set<ShellRoute['page']>([
   'dashboard',
+  'admin',
   'triage',
   'secure-attack-surface',
   'secure-supply-chain',
