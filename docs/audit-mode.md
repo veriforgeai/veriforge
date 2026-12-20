@@ -50,7 +50,27 @@ Bank and Security Patterns Bank hints, and exposure-weighted risk ranking.
      definitions skips the docs-vs-code check and reports the skip in
      `warnings`. See
      [architecture-crawl.md](architecture-crawl.md#product-structure-findings).
-4. **Review pipeline + pattern bank hints**:
+4. **Config/supply-chain findings**:
+   - Deterministic checks over the submitted bundle: leaked secret shapes
+     and hardcoded secret values in config files (env-var references,
+     placeholders, and `.env.example` are traps, never findings; evidence
+     is redacted before persistence, so no secret value is stored or
+     published), vulnerable exact-pinned dependencies in `package.json`,
+     `requirements.txt`, `go.mod`, `Cargo.toml`, and `composer.json`
+     manifests via the public OSV.dev API (ranges and path/git references
+     are skipped because only a pinned version can be proven vulnerable;
+     only the package name and pinned version are sent to OSV, never source code or config values; OSV failures fail open with a warning), excessive GitHub Actions
+     workflow permissions (`write-all` and per-scope `write`; `id-token:
+     write` for OIDC is allowed), `pull_request_target` workflows that
+     check out the pull request head, and actions pinned to a mutable ref
+     instead of a full commit SHA (low severity; local and docker actions
+     are out of scope).
+   - Reported in `findings` with category `security` and
+     `source: "deterministic"`. The same checkers run in the review
+     pipeline; there, single-pass contents are secret-masked before
+     deterministic checks, so known secret shapes are primarily caught by
+     the audit pipeline on the raw bundle.
+5. **Review pipeline + pattern bank hints**:
    - Reuses the existing durable `Orchestrator`, review worker, AI `/v1/analyze`
      pipeline (`mode: "security"` with the surface map in `diff_context`), and
      deterministic citation verification.
@@ -61,7 +81,7 @@ Bank and Security Patterns Bank hints, and exposure-weighted risk ranking.
    - Enforces a hard cap of **at most 5 pattern hint IDs per finding** and
      reports live aggregate bank counts in `bank_context` (never hardcoded).
    - Held-out and measurement banks are never injected, embedded, or touched.
-5. **Risk ranking (`severity x exposure`)**:
+6. **Risk ranking (`severity x exposure`)**:
    - Severity weights: `critical=5`, `high=4`, `medium=3`, `low=2`, `info=1`.
    - Exposure weights: `unauthenticated=3`, `authenticated=2`, `admin=1`,
      `unknown=1`.
