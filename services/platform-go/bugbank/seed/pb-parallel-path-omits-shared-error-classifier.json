@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-parallel-path-omits-shared-error-classifier",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "parallel-path-omits-shared-error-classifier",
+  "category": "error-handling",
+  "trigger": "Second upload path skips the shared error classifier.",
+  "guard_missing": "No shared classifier applied to variant path responses.",
+  "root_cause": "Hashless path skips the shared classifier, so destination failures report as file refusals.",
+  "example": "Hashless branch reports 401 as file refusal; hashed branch raises typed destination error.",
+  "fix_example": "Route variant responses through the same classifier and copy-attempt canary as the main path.",
+  "trap": "Variant path deliberately reports errors at coarser granularity.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "divinevideo/divine-web",
+    "pr_number": 703,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by realmeylisdev (MPL-2.0); verbatim comment not stored. Source: https://github.com/divinevideo/divine-web/pull/703#discussion_r3884526972 at src/lib/exit/mirrorClient.ts:361.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

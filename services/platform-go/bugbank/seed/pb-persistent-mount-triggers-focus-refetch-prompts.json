@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-persistent-mount-triggers-focus-refetch-prompts",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "persistent-mount-triggers-focus-refetch-prompts",
+  "category": "ui-state",
+  "trigger": "Ever-opened flag never resets keeping query enabled so focus refetch triggers signing prompts",
+  "guard_missing": "No disabling of focus refetch for prompter signers",
+  "root_cause": "The ever-opened flag keeps the wallet query enabled after the dialog closes, so window-focus refetches trigger signing prompts repeatedly.",
+  "example": "Once-opened dialog keeps wallet query active causing NIP-98 signature request on every tab focus",
+  "fix_example": "Tie query activation to the dialog open state, or disable focus refetch for signers that prompt.",
+  "trap": "User explicitly enabled background refetch on focus",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "divinevideo/divine-web",
+    "pr_number": 883,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by realmeylisdev (MPL-2.0); verbatim comment not stored. Source: https://github.com/divinevideo/divine-web/pull/883#discussion_r4939204377 at src/hooks/useAccountEnforcement.ts:46.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-config-marker-checked-only-first-run",
+  "bank": "production",
+  "language": "Rust",
+  "class": "config-marker-checked-only-first-run",
+  "category": "data-integrity",
+  "trigger": "A marker file is only read on the first-run path, ignored when config already exists",
+  "guard_missing": "Check marker on both existing-config and first-run paths",
+  "root_cause": "Marker file is only read on the first-run path, so an installer-written disable flag is ignored when config already exists.",
+  "example": "An installer writes a disable flag that the app only reads when no config file exists",
+  "fix_example": "Read the marker on the existing-config path too, and clear it once applied so stale flags cannot re-apply later.",
+  "trap": "When the marker is intentionally a first-run-only signal",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ActivityWatch/aw-tauri",
+    "pr_number": 393,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by TimeToBuildBob (MPL-2.0); verbatim comment not stored. Source: https://github.com/ActivityWatch/aw-tauri/pull/393#discussion_r4984542992 at src-tauri/src/lib.rs:1121.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

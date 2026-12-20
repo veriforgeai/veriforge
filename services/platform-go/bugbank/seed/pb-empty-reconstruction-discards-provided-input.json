@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-empty-reconstruction-discards-provided-input",
+  "bank": "production",
+  "language": "Rust",
+  "class": "empty-reconstruction-discards-provided-input",
+  "category": "api-contract",
+  "trigger": "Caller-provided rich object replaced by empty one, discarding lookup info",
+  "guard_missing": "No check keeps original subscription details before rebuild",
+  "root_cause": "Fetch rebuilds empty subscription info instead of using caller's, losing router lookup details",
+  "example": "Fetcher ignores passed subscription info, builds empty one, forcing slower id lookups",
+  "fix_example": "Pass caller's subscription info through unchanged; rebuild empty only when none supplied",
+  "trap": "Empty rebuild intentional; all needed data from another source",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "NetGauze/NetGauze",
+    "pr_number": 514,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ahassany (Apache-2.0); verbatim comment not stored. Source: https://github.com/NetGauze/NetGauze/pull/514#discussion_r3248844027 at crates/yang-push/src/cache/fetcher.rs:430.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

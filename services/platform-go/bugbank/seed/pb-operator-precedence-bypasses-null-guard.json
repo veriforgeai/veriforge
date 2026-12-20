@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-operator-precedence-bypasses-null-guard",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "operator-precedence-bypasses-null-guard",
+  "category": "error-handling",
+  "trigger": "Mixed && and || without parens allows null property access when short-circuit fails",
+  "guard_missing": "Parenthesize clauses or use optional chaining on nullable access",
+  "root_cause": "Mixed unparenthesized operators let the dereference branch run when the null check fails, crashing on null",
+  "example": "Condition checks null in the && clause but || dereferences the same nullable variable unconditionally",
+  "fix_example": "Parenthesize each clause and guard the dereference with optional chaining so null never reaches the length access",
+  "trap": "Nullable variable is never null on any path reaching the condition",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "solana-mobile/dapp-publishing",
+    "pr_number": 306,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by kumailn (Apache-2.0); verbatim comment not stored. Source: https://github.com/solana-mobile/dapp-publishing/pull/306#discussion_r2271285018 at packages/cli/src/config/PublishDetails.ts:378.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

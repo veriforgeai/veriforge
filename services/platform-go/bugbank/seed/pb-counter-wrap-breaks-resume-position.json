@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-counter-wrap-breaks-resume-position",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "counter-wrap-breaks-resume-position",
+  "category": "data-integrity",
+  "trigger": "Sequence numbers wrap at the maximum; consumer computes an unwrapped successor",
+  "guard_missing": "No wraparound handling when deriving resume position from a wrapped counter",
+  "root_cause": "IDs wrap at the type maximum, but the client retains the pre-wrap ID",
+  "example": "Client stores the pre-wrap maximum ID, then requests reconnection past the type maximum",
+  "fix_example": "Track the latest dispatched ID and wrap its successor into range before requesting reconnection",
+  "trap": "Safe when identifiers wrap naturally or the server accepts past-max positions",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "casper-ecosystem/casper-js-sdk",
+    "pr_number": 705,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by davidatwhiletrue (Apache-2.0); verbatim comment not stored. Source: https://github.com/casper-ecosystem/casper-js-sdk/pull/705#discussion_r4856865274 at src/sse/client.ts:190.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

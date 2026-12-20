@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-immediate-requeue-reads-stale-cache",
+  "bank": "production",
+  "language": "Go",
+  "class": "immediate-requeue-reads-stale-cache",
+  "category": "data-integrity",
+  "trigger": "Requeue immediately after a write before the informer cache reflects the change.",
+  "guard_missing": "No wait for cache synchronization before reprocessing the updated resource.",
+  "root_cause": "Immediate requeue reruns reconcile before the cache reflects rotation, reading a stale secret and re-rotating.",
+  "example": "Controller rotates a secret then immediately requeues, reading the stale cached version and failing.",
+  "fix_example": "Return without requeueing after rotation; let the secret watch event trigger the next reconcile.",
+  "trap": "When reconcile reads directly from the API server instead of a cache.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "open-policy-agent/cert-controller",
+    "pr_number": 81,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by maxsmythe (Apache-2.0); verbatim comment not stored. Source: https://github.com/open-policy-agent/cert-controller/pull/81#discussion_r1235986806 at pkg/rotator/rotator.go:723.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

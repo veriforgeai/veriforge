@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-hardcoded-posix-path-breaks-windows",
+  "bank": "production",
+  "language": "Python",
+  "class": "hardcoded-posix-path-breaks-windows",
+  "category": "api-contract",
+  "trigger": "Resolving interpreter path via POSIX-only layout fails on Windows",
+  "guard_missing": "Check both POSIX and Windows path layouts before fallback",
+  "root_cause": "Hardcoded POSIX venv path misses Windows Scripts layout, so existing interpreter never selected",
+  "example": "Venv python via bin/python only; Windows uses Scripts/python.exe so wrong interpreter picked",
+  "fix_example": "Check both bin and Scripts venv layouts for interpreter, preferring whichever exists before fallback",
+  "trap": "Code handles both platform path layouts or targets POSIX only",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "lbliii/bengal",
+    "pr_number": 299,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/lbliii/bengal/pull/299#discussion_r3343123713 at benchmarks/benchmark_cross_ssg.py:71.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-existing-state-retry-skips-remaining-work",
+  "bank": "production",
+  "language": "Go",
+  "class": "existing-state-retry-skips-remaining-work",
+  "category": "data-integrity",
+  "trigger": "Retry sees created state, returns success, skips unfinished durable steps",
+  "guard_missing": "No tracking of pending syncs across attempts or rollback on failure",
+  "root_cause": "Failed attempt leaves created directories; retry sees them, returns success, skips remaining syncs",
+  "example": "Directory helper fails mid-sync leaving new directories; retry reports success, skips ancestor syncs",
+  "fix_example": "Track pending durable syncs across attempts, or roll back created directories on failure",
+  "trap": "Safe if retries repeat all durable steps or rollback happens",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "confidential-dot-ai/confidential-kubernetes",
+    "pr_number": 1842,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by AnomalRoil (AGPL-3.0); verbatim comment not stored. Source: https://github.com/confidential-dot-ai/confidential-kubernetes/pull/1842#discussion_r4627158962 at internal/fileutil/atomic.go:120.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-lexer-accepts-spec-prohibited-control-chars",
+  "bank": "production",
+  "language": "Rust",
+  "class": "lexer-accepts-spec-prohibited-control-chars",
+  "category": "api-contract",
+  "trigger": "Lexer accepts raw control characters in strings that the spec excludes from valid source",
+  "guard_missing": "Character validation against specification's allowed source character set",
+  "root_cause": "String scanning rejects only quotes, backslashes, line breaks, never checking allowed source characters",
+  "example": "GraphQL lexer accepts raw control bytes in strings; spec limits SourceCharacter to tab, LF, CR",
+  "fix_example": "Reject control characters other than tab, LF, and CR inside string literals with a lex diagnostic",
+  "trap": "Input format specification permits all control characters in strings",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "swc-project/swc-next",
+    "pr_number": 2196,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by kdy1 (Apache-2.0); verbatim comment not stored. Source: https://github.com/swc-project/swc-next/pull/2196#discussion_r4955913052 at crates/swc_graphql_parser/src/lexer.rs:233.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust",
+      "protocol-spec"
+    ]
+  }
+}

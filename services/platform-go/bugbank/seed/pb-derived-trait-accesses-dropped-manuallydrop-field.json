@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-derived-trait-accesses-dropped-manuallydrop-field",
+  "bank": "production",
+  "language": "Rust",
+  "class": "derived-trait-accesses-dropped-manuallydrop-field",
+  "category": "resource-lifecycle",
+  "trigger": "Safe method drops ManuallyDrop field early; derived trait reads it",
+  "guard_missing": "No guard stops safe public APIs reading dropped ManuallyDrop contents",
+  "root_cause": "Safe public method drops ManuallyDrop contents early; derived trait impl reads the already-dropped field.",
+  "example": "Derived Debug on struct with early-dropped ManuallyDrop buffer touches freed memory",
+  "fix_example": "Keep ManuallyDrop contents private; drop them only inside the type's own Drop impl.",
+  "trap": "ManuallyDrop contents are dropped only inside its own Drop impl, never exposed publicly",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "docs.rs",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (docs.rs); verbatim page text not stored. Source: https://docs.rs/gstd/latest/gstd/prelude/mem/struct.ManuallyDrop.html.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "rust"
+    ]
+  }
+}

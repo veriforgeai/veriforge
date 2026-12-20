@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-double-close-panics-on-closed-channel",
+  "bank": "production",
+  "language": "Go",
+  "class": "double-close-panics-on-closed-channel",
+  "category": "resource-lifecycle",
+  "trigger": "Close method closes channels without protecting against repeated invocation",
+  "guard_missing": "No sync.Once or already-closed check guards the channel close calls",
+  "root_cause": "Close closes channels without an idempotence guard, so a second invocation panics on the already-closed channel.",
+  "example": "Calling Close twice on a session panics when the runtime closes an already-closed channel",
+  "fix_example": "Guard the close with sync.Once or an already-closed check so repeated invocations return without panicking.",
+  "trap": "Close is invoked exactly once from a single owned code path",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "nemith/netconf",
+    "pr_number": 132,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (BSD-2-Clause); verbatim comment not stored. Source: https://github.com/nemith/netconf/pull/132#discussion_r2673073173 at session.go:690.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

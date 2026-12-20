@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-weakref-finalize-bound-method-retains-owner-go",
+  "bank": "production",
+  "language": "Go",
+  "class": "weakref-finalize-bound-method-retains-owner",
+  "category": "resource-lifecycle",
+  "trigger": "Finalizer callback is bound method of owner, keeping strong reference alive",
+  "guard_missing": "Callback must not hold any reference to the owner",
+  "root_cause": "The finalizer callback is a bound method of the owner, holding a strong reference that prevents collection.",
+  "example": "Finalizer registered with resource's own close method pins resource; cleanup never runs",
+  "fix_example": "Register a callback that references only external helpers or static functions, never the owner or its bound methods.",
+  "trap": "Callback references only external helpers, or the owner is explicitly closed while still alive",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "www.refontelearning.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (www.refontelearning.com); verbatim page text not stored. Source: https://www.refontelearning.com/blog/python-weakref-finalize-bound-method-retention.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-duplicate-check-ignores-profile-scope",
+  "bank": "production",
+  "language": "Rust",
+  "class": "duplicate-check-ignores-profile-scope",
+  "category": "api-contract",
+  "trigger": "Detection treats any matching server as a duplicate without comparing profile identity",
+  "guard_missing": "No comparison of profile identity before declaring a running server a duplicate",
+  "root_cause": "Detection matches any server on a port without profile comparison, so distinct profiles block startup",
+  "example": "A second profile cannot start; the first profile's server triggers a duplicate abort",
+  "fix_example": "Compare profile or database identity before declaring a duplicate; abort only on shared data scope",
+  "trap": "All instances share one profile, so any matching server is genuinely a duplicate",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ActivityWatch/aw-tauri",
+    "pr_number": 352,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by TimeToBuildBob (MPL-2.0); verbatim comment not stored. Source: https://github.com/ActivityWatch/aw-tauri/pull/352#discussion_r4960963977 at src-tauri/src/port_fallback.rs:129.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

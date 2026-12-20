@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-missing-call-filter-wastes-block-weight",
+  "bank": "production",
+  "language": "Rust",
+  "class": "missing-call-filter-wastes-block-weight",
+  "category": "api-contract",
+  "trigger": "Transaction validation omits filter rejecting disallowed calls before block inclusion",
+  "guard_missing": "Reject prohibited transaction types in a pre-dispatch call filter",
+  "root_cause": "Pre-dispatch validation lacks a call filter for the disallowed transaction, so it enters blocks and fails at execution",
+  "example": "Bare transaction passes pre-dispatch, fails at execution, consumes block weight needlessly",
+  "fix_example": "Reject the disallowed call in the pre-dispatch call filter with an invalid-transaction error before block inclusion",
+  "trap": "When the transaction would execute successfully if included in a block",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "midnightntwrk/midnight-node",
+    "pr_number": 2634,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Klapeyron (Apache-2.0); verbatim comment not stored. Source: https://github.com/midnightntwrk/midnight-node/pull/2634#discussion_r4963352439 at runtime/src/lib.rs:1229.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

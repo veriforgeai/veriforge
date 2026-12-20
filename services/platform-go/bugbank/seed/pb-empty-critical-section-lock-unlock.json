@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-empty-critical-section-lock-unlock",
+  "bank": "production",
+  "language": "Go",
+  "class": "empty-critical-section-lock-unlock",
+  "category": "concurrency",
+  "trigger": "Mutex locked then immediately unlocked with no intervening statements",
+  "guard_missing": "No work between lock and unlock leaves shared state unprotected",
+  "root_cause": "Mutex locked and immediately unlocked with no intervening statements, so the intended critical section protects nothing.",
+  "example": "A function calls mu.Lock() then mu.Unlock() on consecutive lines without any operation between them",
+  "fix_example": "Extend the lock to cover the intended work below it, or add the missing deferred unlock.",
+  "trap": "Deliberate synchronization barrier where unlock signals waiting goroutines",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "pkg.go.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (pkg.go.dev); verbatim page text not stored. Source: https://pkg.go.dev/lesiw.io/tools/analyzers/emptycritical. Merged near-duplicate pattern: Generalized pattern from public documentation case study (pkg.go.dev); verbatim page text not stored. Source: https://pkg.go.dev/honnef.co/go/tools@v0.8.2/staticcheck/sa2001.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

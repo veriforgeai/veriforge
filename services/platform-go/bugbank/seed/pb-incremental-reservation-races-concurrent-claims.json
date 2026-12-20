@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-incremental-reservation-races-concurrent-claims",
+  "bank": "production",
+  "language": "Rust",
+  "class": "incremental-reservation-races-concurrent-claims",
+  "category": "concurrency",
+  "trigger": "Reserving resources one at a time instead of atomically allows interleaving",
+  "guard_missing": "Reserve all required resources up front before making eligible",
+  "root_cause": "Slots reserved one build at a time, letting concurrent dispatch abort running builds",
+  "example": "Reclaiming slots one at a time lets dispatch abort builds still running",
+  "fix_example": "Reserve all inflight slots atomically up front before agent eligible for dispatch; release only rejected",
+  "trap": "Reservations atomic or serialized, so no interleaving race",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "manic-systems/circus",
+    "pr_number": 395,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by NotAShelf (MPL-2.0); verbatim comment not stored. Source: https://github.com/manic-systems/circus/pull/395#discussion_r4903274436 at crates/queue-runner/src/rpc/server.rs:1541.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

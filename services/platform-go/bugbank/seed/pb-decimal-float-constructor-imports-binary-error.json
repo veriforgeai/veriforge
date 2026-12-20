@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-decimal-float-constructor-imports-binary-error",
+  "bank": "production",
+  "language": "Python",
+  "class": "decimal-float-constructor-imports-binary-error",
+  "category": "data-integrity",
+  "trigger": "Passing float to Decimal constructor imports inexact binary value",
+  "guard_missing": "No check that Decimal argument is string or integer, not float",
+  "root_cause": "Decimal constructed from a float keeps the float's inexact binary value, so decimal arithmetic inherits rounding error.",
+  "example": "Decimal(rate) with float rate keeps binary error; summed totals fail equality",
+  "fix_example": "Construct Decimal from strings or integers only, never from floats, so values stay exact decimal quantities.",
+  "trap": "Argument is already a string or integer, or exact binary values like 0.5 are used",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "kindatechnical.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (kindatechnical.com); verbatim page text not stored. Source: https://kindatechnical.com/extreme-numbers/money-integers-and-decimal.html.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

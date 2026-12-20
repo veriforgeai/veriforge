@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-longest-match-scan-overwrites-stale-candidate",
+  "bank": "production",
+  "language": "Rust",
+  "class": "longest-match-scan-overwrites-stale-candidate",
+  "category": "api-contract",
+  "trigger": "Scan continues past recorded boundary; stale longer candidate overwrites best match",
+  "guard_missing": "Stop scanning once a valid executable boundary is recorded",
+  "root_cause": "Scan continues past executable boundary; stale longer candidate overwrites best match, absorbs args",
+  "example": "After wrapper exe deleted, scanning absorbs its relative argument into executable path",
+  "fix_example": "Stop extending candidate once valid executable boundary recorded; never let later longer matches overwrite",
+  "trap": "When no prior boundary was recorded before the longer match",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ActivityWatch/aw-tauri",
+    "pr_number": 383,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by TimeToBuildBob (MPL-2.0); verbatim comment not stored. Source: https://github.com/ActivityWatch/aw-tauri/pull/383#discussion_r4963363913 at src-tauri/src/autostart_entry.rs:114.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

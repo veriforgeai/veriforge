@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-strict-bool-parse-rejects-nonzero-values",
+  "bank": "production",
+  "language": "Rust",
+  "class": "strict-bool-parse-rejects-nonzero-values",
+  "category": "api-contract",
+  "trigger": "spec defines any non-zero integer as true but parser accepts only 0 or 1",
+  "guard_missing": "accept any non-zero value as true per the specification",
+  "root_cause": "Spec defines any non-zero integer as true, but the parser accepts only 0 or 1 and rejects other values",
+  "example": "peer sends flag value 2 meaning true and strict parser rejects the whole message",
+  "fix_example": "Accept any non-zero integer as true per the specification, reserving rejection for non-integer values",
+  "trap": "Not a bug when the specification defines only 0 and 1 as valid values",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pubky/mainline",
+    "pr_number": 123,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by 86667 (MIT); verbatim comment not stored. Source: https://github.com/pubky/mainline/pull/123#discussion_r4017018460 at mainline-next/src/wire/optional_bool.rs:24.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

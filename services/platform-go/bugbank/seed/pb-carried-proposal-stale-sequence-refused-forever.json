@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-carried-proposal-stale-sequence-refused-forever",
+  "bank": "production",
+  "language": "Go",
+  "class": "carried-proposal-stale-sequence-refused-forever",
+  "category": "concurrency",
+  "trigger": "Retried item re-validated against advanced external state, so retries always refuse.",
+  "guard_missing": "No re-validation skip for carried items or pin at carry time.",
+  "root_cause": "Carried proposal re-validated against an advanced sequence; every view refuses.",
+  "example": "View change re-carries a proposal whose sequence advanced, refused in every view.",
+  "fix_example": "Skip sequence re-validation for carried proposals, or pin the expected sequence at carry time.",
+  "trap": "App advances its sequence only inside delivery, keeping carried proposals valid.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "hyperledger/SmartBFT",
+    "pr_number": 834,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by tock-ibm (Apache-2.0); verbatim comment not stored. Source: https://github.com/hyperledger/SmartBFT/pull/834#discussion_r4963372091 at internal/bft/view.go:723.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

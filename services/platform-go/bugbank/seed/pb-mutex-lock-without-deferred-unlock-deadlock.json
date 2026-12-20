@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-mutex-lock-without-deferred-unlock-deadlock",
+  "bank": "production",
+  "language": "Go",
+  "class": "mutex-lock-without-deferred-unlock-deadlock",
+  "category": "concurrency",
+  "trigger": "Mutex locked without deferred unlock; early return or panic leaves it held",
+  "guard_missing": "No deferred unlock registered after lock, so early exits keep the mutex held",
+  "root_cause": "Mutex locked without a deferred unlock; an early return or panic before Unlock leaves it held forever.",
+  "example": "Handler locks a mutex, returns early on validation error before Unlock, and later requests block forever",
+  "fix_example": "Call defer mu.Unlock() immediately after mu.Lock() so every exit path releases the mutex.",
+  "trap": "Critical section with no return or panic between lock and unlock is correct",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "docs.vulnes.is",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (docs.vulnes.is); verbatim page text not stored. Source: https://docs.vulnes.is/sast/rules/vnx-go-014/. Merged near-duplicate pattern: Generalized pattern from public documentation case study (docs.vulnetix.com); verbatim page text not stored. Source: https://docs.vulnetix.com/sast/rules/vnx-go-014/. Merged near-duplicate pattern: Generalized pattern from public documentation case study (docs.vulnes.is); verbatim page text not stored. Source: https://docs.vulnes.is/sast/rules/vnx-go-014.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

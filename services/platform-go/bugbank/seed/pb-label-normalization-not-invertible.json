@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-label-normalization-not-invertible",
+  "bank": "production",
+  "language": "Go",
+  "class": "label-normalization-not-invertible",
+  "category": "api-contract",
+  "trigger": "Lowercased display label matches no known value, silently sent as unknown",
+  "guard_missing": "No reverse mapping from display label to canonical value before submission",
+  "root_cause": "Lowercasing display labels breaks round-trip to canonical values, so unknown slugs go upstream",
+  "example": "Discovery label lowercases to an unmatched value, silently sent as unknown filter",
+  "fix_example": "Ensure every advertised label normalizes back to its canonical value, or restrict inputs to values",
+  "trap": "Not a bug when the API rejects unknown values loudly",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "amikai/openings-mcp",
+    "pr_number": 317,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by amikai (MIT); verbatim comment not stored. Source: https://github.com/amikai/openings-mcp/pull/317#discussion_r3806591703 at internal/openingsmcp/cake.go:393.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

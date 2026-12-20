@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-timeout-without-retry-leaves-failed-state",
+  "bank": "production",
+  "language": "Go",
+  "class": "timeout-without-retry-leaves-failed-state",
+  "category": "error-handling",
+  "trigger": "Operation times out and no retry mechanism exists, leaving resource permanently failed",
+  "guard_missing": "Bounded retry or recovery path when prerequisite becomes ready after timeout",
+  "root_cause": "Operation times out before prerequisites are ready, and later reconciliation skips the failed resource with no retry",
+  "example": "Init container times out; reconciliation skips existing failed pod with no retry path",
+  "fix_example": "Defer the operation until prerequisites are ready, or add a bounded retry when they become ready",
+  "trap": "Timeout indicates permanent failure requiring manual intervention by design",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ROCm/gpu-operator",
+    "pr_number": 681,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by yansun1996 (Apache-2.0); verbatim comment not stored. Source: https://github.com/ROCm/gpu-operator/pull/681#discussion_r4533540296 at internal/controllers/workermgr/workermgr.go:249.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

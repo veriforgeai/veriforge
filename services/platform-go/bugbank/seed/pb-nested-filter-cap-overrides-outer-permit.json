@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-nested-filter-cap-overrides-outer-permit",
+  "bank": "production",
+  "language": "Rust",
+  "class": "nested-filter-cap-overrides-outer-permit",
+  "category": "error-handling",
+  "trigger": "An inner filter with a stricter level cap silently drops records that pass the outer filter",
+  "guard_missing": "Align inner and outer filter levels so permitted records reach output",
+  "root_cause": "Inner file-sink filter caps at Info, silently dropping Debug and Trace server records that pass the outer per-crate filter.",
+  "example": "Outer filter allows Debug but inner file sink caps at Info, dropping all server debug logs",
+  "fix_example": "Align the inner sink's level cap with the outer filter, or apply per-crate levels inside the sink chain.",
+  "trap": "When the inner cap is intentionally stricter for that sink",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ActivityWatch/aw-tauri",
+    "pr_number": 362,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by TimeToBuildBob (MPL-2.0); verbatim comment not stored. Source: https://github.com/ActivityWatch/aw-tauri/pull/362#discussion_r4900981052 at src-tauri/src/logging.rs:152.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

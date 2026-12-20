@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-fixed-window-counter-boundary-doubling-burst",
+  "bank": "production",
+  "language": "Go",
+  "class": "fixed-window-counter-boundary-doubling-burst",
+  "category": "api-contract",
+  "trigger": "Calendar-window counter resets at hard clock edge during client burst",
+  "guard_missing": "No sliding or cross-boundary count stops one client filling two buckets",
+  "root_cause": "Calendar-window counters reset at hard clock edges, so a client fills two adjacent buckets within one real window.",
+  "example": "Minute-bucket rate limiter admits full limit before and after each rollover",
+  "fix_example": "Use a sliding-window or token-bucket algorithm that counts requests across any rolling interval, not fixed calendar buckets.",
+  "trap": "The stated limit is per calendar window so burst across the edge is intended behavior",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "chiraghasija.cc",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (chiraghasija.cc); verbatim page text not stored. Source: https://chiraghasija.cc/posts/rate-limiting-algorithms-production-2026. Merged near-duplicate pattern: Generalized pattern from public documentation case study (chiraghasija.cc); verbatim page text not stored. Source: https://chiraghasija.cc/posts/rate-limiting-algorithms-production-2026/.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

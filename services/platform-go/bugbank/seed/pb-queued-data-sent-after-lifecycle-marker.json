@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-queued-data-sent-after-lifecycle-marker",
+  "bank": "production",
+  "language": "Go",
+  "class": "queued-data-sent-after-lifecycle-marker",
+  "category": "concurrency",
+  "trigger": "Consumer sends buffered packets after handover marker; no queue barrier.",
+  "guard_missing": "No barrier or queue invalidation on state change or session deletion.",
+  "root_cause": "Consumer sends stale packets after the handover marker; no barrier synchronizes the queue.",
+  "example": "Tunnel handover sends end marker, then ring consumer transmits a stale queued packet.",
+  "fix_example": "Drain or invalidate the queue at the transition, serializing the end marker after queued packets.",
+  "trap": "Queue drained or invalidated before the state transition completes.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ellanetworks/core",
+    "pr_number": 1941,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ghislainbourgeois (NOASSERTION); verbatim comment not stored. Source: https://github.com/ellanetworks/core/pull/1941#discussion_r4631266765 at internal/upf/gtpu_fragmentation.go:457.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

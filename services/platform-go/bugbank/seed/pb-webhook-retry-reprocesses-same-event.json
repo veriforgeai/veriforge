@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-webhook-retry-reprocesses-same-event",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "webhook-retry-reprocesses-same-event",
+  "category": "data-integrity",
+  "trigger": "Provider retries after timeout, handler processes same event twice",
+  "guard_missing": "No idempotency check on event id before side effects",
+  "root_cause": "At-least-once delivery retries the same event, and the handler performs side effects without an event-id idempotency check.",
+  "example": "Order webhook sends confirmation email per delivery; retry sends second email",
+  "fix_example": "Deduplicate on the event id before side effects, storing processed ids, and acknowledge only after recording completion.",
+  "trap": "Handler deduplicates on the event id before side effects, or the provider delivers exactly once",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "developer.nylas.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (developer.nylas.com); verbatim page text not stored. Source: https://developer.nylas.com/docs/cookbook/use-cases/build/handle-duplicate-webhooks.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "typescript"
+    ]
+  }
+}

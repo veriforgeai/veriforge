@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-keepalive-timeout-ignores-inflight-call-silence",
+  "bank": "production",
+  "language": "Rust",
+  "class": "keepalive-timeout-ignores-inflight-call-silence",
+  "category": "error-handling",
+  "trigger": "Keepalive treats in-flight call silence as a dead peer and drops the connection",
+  "guard_missing": "Raise the ping limit while calls are outstanding so busy servers are not dropped",
+  "root_cause": "Ping counting ignores in-flight calls, so a busy server unable to answer mid-call is dropped as dead",
+  "example": "A client pinging every two seconds kills the connection when a slow handler exceeds six seconds",
+  "fix_example": "Raise the ping limit while calls are outstanding; keep a lower idle limit so dead peers are caught",
+  "trap": "Not a bug when silence means the peer is gone and no call outstanding",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "aimdb-dev/aimdb",
+    "pr_number": 641,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by lxsaah (Apache-2.0); verbatim comment not stored. Source: https://github.com/aimdb-dev/aimdb/pull/641#discussion_r4920280498 at aimdb-core/src/session/client.rs:1024.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

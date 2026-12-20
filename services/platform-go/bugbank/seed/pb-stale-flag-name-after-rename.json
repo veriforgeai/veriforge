@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stale-flag-name-after-rename",
+  "bank": "production",
+  "language": "Go",
+  "class": "stale-flag-name-after-rename",
+  "category": "api-contract",
+  "trigger": "Code references a CLI flag by its old name after the flag was renamed",
+  "guard_missing": "Update all references when renaming a flag",
+  "root_cause": "Flag renamed but this read still uses the old name, so the option silently resolves to its zero value.",
+  "example": "Reading max-retry after the flag was renamed to retry causes the option to be silently ignored",
+  "fix_example": "Update every reference to the new flag name when renaming and search for the old name to catch missed spots.",
+  "trap": "When no rename occurred or all references were updated, the flag name is correct",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "mackerelio/mkr",
+    "pr_number": 161,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by astj (Apache-2.0); verbatim comment not stored. Source: https://github.com/mackerelio/mkr/pull/161#discussion_r200028373 at throw.go:38.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-token-refreshed-without-operation-retry",
+  "bank": "production",
+  "language": "Go",
+  "class": "token-refreshed-without-operation-retry",
+  "category": "error-handling",
+  "trigger": "Auth token refreshed after a 403 but the failed operation is never retried.",
+  "guard_missing": "No retry of the original request after successful token refresh.",
+  "root_cause": "After a 403 the client refreshes the CSRF token but returns the error without retrying the failed request.",
+  "example": "Search fails on a stale CSRF token; the client refreshes but returns the error instead of retrying.",
+  "fix_example": "After token refresh, retry the original request once with the new token so persistent 403s still surface.",
+  "trap": "When the 403 indicates a non-auth issue like Cloudflare blocking, where retrying also fails.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "amikai/openings-mcp",
+    "pr_number": 292,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by amikai (MIT); verbatim comment not stored. Source: https://github.com/amikai/openings-mcp/pull/292#discussion_r3769929875 at internal/provider/dayforce/client.go:136.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

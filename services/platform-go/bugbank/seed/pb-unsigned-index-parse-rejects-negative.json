@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unsigned-index-parse-rejects-negative",
+  "bank": "production",
+  "language": "Rust",
+  "class": "unsigned-index-parse-rejects-negative",
+  "category": "api-contract",
+  "trigger": "Array index parsed as unsigned integer rejects negative index syntax supported by the query language",
+  "guard_missing": "No handling of negative indices before unsigned parse",
+  "root_cause": "Index parsed as unsigned usize, so negative selectors that count from the array end are rejected outright.",
+  "example": "A selector parser parses array indices as unsigned integers, rejecting negative indices that select from the end",
+  "fix_example": "Parse the index as a signed integer and resolve negative values relative to the array length before indexing.",
+  "trap": "When the query language does not support negative indices",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "EdJoPaTo/website-stalker",
+    "pr_number": 217,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Teufelchen1 (LGPL-2.1); verbatim comment not stored. Source: https://github.com/EdJoPaTo/website-stalker/pull/217#discussion_r2391114935 at src/editor/json_simple_select.rs:17.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

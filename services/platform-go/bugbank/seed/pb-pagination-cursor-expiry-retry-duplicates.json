@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-pagination-cursor-expiry-retry-duplicates",
+  "bank": "production",
+  "language": "Go",
+  "class": "pagination-cursor-expiry-retry-duplicates",
+  "category": "data-integrity",
+  "trigger": "Pagination cursor expires mid-run; retry restarts from first page",
+  "guard_missing": "Checkpoint completed pages and idempotent writes before retrying",
+  "root_cause": "Expired cursor restarts pagination from the first page without checkpoints or idempotent writes, duplicating already-processed records.",
+  "example": "Agent processes 211 pages; cursor expires on 212, retry duplicates CRM inserts",
+  "fix_example": "Checkpoint each completed page, resume from the checkpoint with a fresh cursor, and make writes idempotent upserts.",
+  "trap": "When writes are idempotent upserts and checkpointing resumes from last success",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "dev.to",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (dev.to); verbatim page text not stored. Source: https://dev.to/robat_das_3c6e956212f6408/api-pagination-cursor-expired-mid-run-in-an-agent-tool-2800.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-critical-extension-exempted-without-payload-parse",
+  "bank": "production",
+  "language": "Rust",
+  "class": "critical-extension-exempted-without-payload-parse",
+  "category": "security",
+  "trigger": "Critical extension exempted on OID match alone; payload unparsed, unvalidated",
+  "guard_missing": "Parse and validate payload before exempting a critical extension",
+  "root_cause": "Critical extensions exempted by OID match alone; unparsed payloads never inspected",
+  "example": "Certificate validator accepts critical extension with malformed contents; only identifier matched",
+  "fix_example": "Parse and validate extension payload before exempting; reject critical extensions with uninterpretable contents",
+  "trap": "Extension payload fully parsed and validated before any exemption applies",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Devolutions/picky-rs",
+    "pr_number": 611,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/Devolutions/picky-rs/pull/611#discussion_r4846508824 at picky/src/x509/certificate.rs:612.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

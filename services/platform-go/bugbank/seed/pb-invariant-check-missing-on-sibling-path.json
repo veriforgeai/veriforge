@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-invariant-check-missing-on-sibling-path",
+  "bank": "production",
+  "language": "Go",
+  "class": "invariant-check-missing-on-sibling-path",
+  "category": "data-integrity",
+  "trigger": "Invariant check guards one path while a sibling path accepts unchecked",
+  "guard_missing": "Sibling acceptance path never runs the invariant check before acting",
+  "root_cause": "Check runs only on pre-prepare path; carried proposals bypass it, allowing double votes",
+  "example": "Node verifies own path but accepts relayed proposals unchecked, voting for both",
+  "fix_example": "Apply the same in-flight proposal check on the carried path before voting; add regression test",
+  "trap": "Paths share one verification helper or item cannot reach the sibling",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "hyperledger/SmartBFT",
+    "pr_number": 830,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by pfi79 (Apache-2.0); verbatim comment not stored. Source: https://github.com/hyperledger/SmartBFT/pull/830#discussion_r4934353323 at internal/bft/view.go:692.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

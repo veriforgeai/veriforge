@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-individual-result-not-gated-on-joint",
+  "bank": "production",
+  "language": "Go",
+  "class": "individual-result-not-gated-on-joint",
+  "category": "error-handling",
+  "trigger": "Individual checks reported as proved without verifying the joint proof succeeded",
+  "guard_missing": "No gate on aggregate proof result before labeling individual checks proved",
+  "root_cause": "Checks assume all invariants, so contradictory invariants make them vacuously true, labeled proved",
+  "example": "Contradictory invariants make each preservation check vacuously true, and all are labeled proved",
+  "fix_example": "Gate proved verdicts on the joint proof result, or label passing checks conditional on joint failure",
+  "trap": "Safe when individual results are reported only after joint success",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "formancehq/numscript",
+    "pr_number": 250,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by NumaryBot (MIT); verbatim comment not stored. Source: https://github.com/formancehq/numscript/pull/250#discussion_r4917591831 at internal/prove/system_report.go:54.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

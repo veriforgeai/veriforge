@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-mutex-held-across-await-without-timeout",
+  "bank": "production",
+  "language": "Rust",
+  "class": "mutex-held-across-await-without-timeout",
+  "category": "concurrency",
+  "trigger": "Mutex held across an async operation without timeout blocks all waiters indefinitely",
+  "guard_missing": "Apply a timeout to the async operation or drop the lock before awaiting",
+  "root_cause": "Shared mutex held across a network await with no deadline, so one hung operation blocks later users",
+  "example": "Daemon mutex held across an SSH operation with no deadline blocks later operations on a wedged connection",
+  "fix_example": "Bound the await with a timeout while holding the lock, dropping the session on expiry so the next call reconnects",
+  "trap": "When the awaited operation has its own timeout, holding the lock is bounded",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "manic-systems/circus",
+    "pr_number": 401,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by NotAShelf (MPL-2.0); verbatim comment not stored. Source: https://github.com/manic-systems/circus/pull/401#discussion_r4961317795 at crates/queue-runner/src/nix_store.rs:153.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

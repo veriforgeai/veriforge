@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-environment-detection-misses-alternate-mode",
+  "bank": "production",
+  "language": "Rust",
+  "class": "environment-detection-misses-alternate-mode",
+  "category": "data-integrity",
+  "trigger": "Detection uses one path signature; alternate mode yields a wrong persistent path",
+  "guard_missing": "Detection misses extract-and-run mode, where the binary runs from a temp dir",
+  "root_cause": "Mount detection recognizes only FUSE paths, so extract-and-run registers an ephemeral path for autostart",
+  "example": "AppImage without FUSE extracts to a temp dir; autostart registers the ephemeral path",
+  "fix_example": "Treat extract-and-run as ours: detect the temp prefix or resolve the real image path before registering",
+  "trap": "Runtime executes only from the single detected mount location, no alternate mode",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ActivityWatch/aw-tauri",
+    "pr_number": 382,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by TimeToBuildBob (MPL-2.0); verbatim comment not stored. Source: https://github.com/ActivityWatch/aw-tauri/pull/382#discussion_r4961484096 at src-tauri/src/autostart_entry.rs:52.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

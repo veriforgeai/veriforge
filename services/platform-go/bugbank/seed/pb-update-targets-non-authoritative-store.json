@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-update-targets-non-authoritative-store",
+  "bank": "production",
+  "language": "Go",
+  "class": "update-targets-non-authoritative-store",
+  "category": "data-integrity",
+  "trigger": "Updates local row while consumers read from separate remote queue",
+  "guard_missing": "No verification that mutated store is authoritative source consumers read",
+  "root_cause": "Update mutates local row only; devices read remote queue, so delivered content stale",
+  "example": "Rewriting pending command in local database leaves remote queue holding stale content",
+  "fix_example": "Mutate authoritative store consumers read, or re-enqueue command; verify local row feeds delivery",
+  "trap": "Updated row is authoritative source consumers read, so mutation takes effect",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "mdmdirector/mdmdirector",
+    "pr_number": 183,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by korylprince (Apache-2.0); verbatim comment not stored. Source: https://github.com/mdmdirector/mdmdirector/pull/183#discussion_r4188330242 at director/command.go:292.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

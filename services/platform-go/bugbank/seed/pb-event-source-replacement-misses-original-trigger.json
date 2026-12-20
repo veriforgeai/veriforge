@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-event-source-replacement-misses-original-trigger",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "event-source-replacement-misses-original-trigger",
+  "category": "ui-state",
+  "trigger": "Replacement event source misses cases the original covered",
+  "guard_missing": "Keep the original listener or cover its unique triggers",
+  "root_cause": "ResizeObserver replaces window resize listener but misses devicePixelRatio changes, leaving canvas stale",
+  "example": "ResizeObserver replaces resize listener; devicePixelRatio changes fire neither, canvas backing store stale",
+  "fix_example": "Keep window resize or matchMedia resolution listeners alongside ResizeObserver; re-sync canvas on either",
+  "trap": "New event source covers every trigger the original handled",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "focra-app/Focra",
+    "pr_number": 8,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (unknown); verbatim comment not stored. Source: https://github.com/focra-app/Focra/pull/8#discussion_r3059216814 at src/renderer/components/editor/VideoPreview.tsx:289.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

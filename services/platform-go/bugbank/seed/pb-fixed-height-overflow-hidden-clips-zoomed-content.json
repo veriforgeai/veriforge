@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-fixed-height-overflow-hidden-clips-zoomed-content",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "fixed-height-overflow-hidden-clips-zoomed-content",
+  "category": "ui-state",
+  "trigger": "Fixed pixel height with overflow hidden clips content enlarged by zoom",
+  "guard_missing": "Let height grow with content, or remove the fixed height",
+  "root_cause": "Fixed height with hidden overflow clips content enlarged by zoom or text scaling",
+  "example": "Section locks pixel height with hidden overflow, so enlarged text hides controls",
+  "fix_example": "Let container height grow with content, or remove the fixed height so text stays visible",
+  "trap": "Container scrolls or grows with content, so enlarged text stays reachable",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "aqualinkorg/aqualink-app",
+    "pr_number": 1416,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ericboucher (MIT); verbatim comment not stored. Source: https://github.com/aqualinkorg/aqualink-app/pull/1416#discussion_r4524948565 at packages/website/src/routes/Landing/Hero/index.tsx:130.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

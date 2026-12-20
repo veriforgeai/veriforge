@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-returns-stale-error-instead-of-actual",
+  "bank": "production",
+  "language": "Go",
+  "class": "returns-stale-error-instead-of-actual",
+  "category": "error-handling",
+  "trigger": "Retry loop returns previous iteration error when current operation fails",
+  "guard_missing": "Return current error not lastErr from prior attempt",
+  "root_cause": "On retry, a body rewind failure returns the previous attempt's error, masking the actual rewind failure.",
+  "example": "HTTP retry helper returns lastErr from prior attempt when body rewind fails masking actual rewind error",
+  "fix_example": "Return the wrapped rewind error so callers see why the retry could not be sent, not the prior attempt's error.",
+  "trap": "Not a bug when the returned error aggregates all attempt failures including rewind failure",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "dbt-labs/terraform-provider-dbtcloud",
+    "pr_number": 736,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/dbt-labs/terraform-provider-dbtcloud/pull/736#discussion_r3932097360 at pkg/dbt_cloud/client.go:244.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

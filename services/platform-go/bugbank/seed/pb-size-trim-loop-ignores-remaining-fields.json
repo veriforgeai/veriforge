@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-size-trim-loop-ignores-remaining-fields",
+  "bank": "production",
+  "language": "Go",
+  "class": "size-trim-loop-ignores-remaining-fields",
+  "category": "error-handling",
+  "trigger": "Size trimming drops one category, other fields still exceed cap",
+  "guard_missing": "Second pass over remaining fields or fail when cap unmet",
+  "root_cause": "Trimming removes only contextual tuples, assertion contexts still exceed cap",
+  "example": "Import drops tuples until none remain, assertion contexts still exceed limit",
+  "fix_example": "After trimmable fields exhausted, drop remaining fields or fail when cap unmet",
+  "trap": "Not a bug when all contributions trimmable before send",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "openfga/cli",
+    "pr_number": 789,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Siddhant-K-code (Apache-2.0); verbatim comment not stored. Source: https://github.com/openfga/cli/pull/789#discussion_r4513304316 at cmd/store/import.go:294.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

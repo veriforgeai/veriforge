@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-reload-during-write-drops-inflight-save",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "reload-during-write-drops-inflight-save",
+  "category": "ui-state",
+  "trigger": "Error handler triggers page reload regardless of request method, discarding in-flight mutations",
+  "guard_missing": "No method check restricts reload to safe read-only requests",
+  "root_cause": "Challenge error handler reloads page for any method, discarding in-flight mutations and unsaved user input",
+  "example": "Interceptor reloads page on challenge during POST save, silently losing user data",
+  "fix_example": "Restrict challenge reload to safe read-only methods like GET; propagate errors for writes so saves are never dropped",
+  "trap": "Not a bug when only idempotent GET requests can trigger the reload path",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ORCID/orcid-angular",
+    "pr_number": 2980,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by cryptalith (MIT); verbatim comment not stored. Source: https://github.com/ORCID/orcid-angular/pull/2980#discussion_r4990523436 at src/app/core/http/cloudflare-challenge.interceptor.ts:31.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-parser-recovery-swallows-subsequent-definitions",
+  "bank": "production",
+  "language": "Rust",
+  "class": "parser-recovery-swallows-subsequent-definitions",
+  "category": "api-contract",
+  "trigger": "Error recovery parses subsequent definitions as members of the incomplete prior one",
+  "guard_missing": "Recovery checks for definition-introducer tokens before parsing members",
+  "root_cause": "Recovery ignores definition introducers; later definitions parse as members of the incomplete one",
+  "example": "Incomplete type definition; the next declaration parses as a field of the first",
+  "fix_example": "Check for definition-introducer keywords, described ones included, before parsing members; abort the incomplete definition",
+  "trap": "Recovery stops at definition keywords, so later definitions parse as separate nodes",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "swc-project/swc-next",
+    "pr_number": 2196,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by kdy1 (Apache-2.0); verbatim comment not stored. Source: https://github.com/swc-project/swc-next/pull/2196#discussion_r4955913028 at crates/swc_graphql_parser/src/parser.rs:96.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-missing-block-alignment-validation",
+  "bank": "production",
+  "language": "Rust",
+  "class": "missing-block-alignment-validation",
+  "category": "api-contract",
+  "trigger": "Size parameter validated for range but not required alignment multiple",
+  "guard_missing": "Modulo check enforcing block-size alignment on data unit size",
+  "root_cause": "Data unit size validated for range only, not block-size alignment, so spec-noncompliant sizes pass the boundary check.",
+  "example": "XTS data unit size of 17 accepted when specification requires multiple of 16",
+  "fix_example": "Add a modulo check requiring the data unit size to be a multiple of the cipher block size.",
+  "trap": "When downstream library independently validates and rejects misaligned values",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "microsoft/rust-symcrypt",
+    "pr_number": 99,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by mlindgren (MIT); verbatim comment not stored. Source: https://github.com/microsoft/rust-symcrypt/pull/99#discussion_r3277923368 at rust-symcrypt/src/cipher/xts.rs:378.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

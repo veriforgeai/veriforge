@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-allowlist-accepts-physical-parent-of-vlan",
+  "bank": "production",
+  "language": "Go",
+  "class": "allowlist-accepts-physical-parent-of-vlan",
+  "category": "security",
+  "trigger": "Allowlist trusts physical index; untagged traffic bypasses the VLAN boundary.",
+  "guard_missing": "No enforcement of logical VLAN interface identity over its physical parent.",
+  "root_cause": "Allowlist accepts the physical parent index; untagged traffic reaches the VLAN datapath.",
+  "example": "Untagged fragments on the physical NIC pass the allowlist despite the VLAN tunnel.",
+  "fix_example": "Enforce the logical VLAN identity in the allowlist; never treat the physical parent as equivalent.",
+  "trap": "Physical and logical interfaces intentionally treated as equivalent.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ellanetworks/core",
+    "pr_number": 1941,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ghislainbourgeois (NOASSERTION); verbatim comment not stored. Source: https://github.com/ellanetworks/core/pull/1941#discussion_r4631204918 at internal/upf/upf.go:294.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

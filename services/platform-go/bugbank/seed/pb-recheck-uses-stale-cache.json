@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-recheck-uses-stale-cache",
+  "bank": "production",
+  "language": "Go",
+  "class": "recheck-uses-stale-cache",
+  "category": "data-integrity",
+  "trigger": "Verification recheck reads through cached client, missing concurrent updates",
+  "guard_missing": "Read through live client for rechecks meant to catch concurrent changes",
+  "root_cause": "Recheck uses cached client, concurrent API updates between render and staging invisible",
+  "example": "Staging recheck reads via cached client; concurrent API update invisible",
+  "fix_example": "Read recheck through live client rather than cached client so between-render updates are caught",
+  "trap": "Strongly consistent cache or no concurrent writes means no stale reads",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "opendatahub-io/opendatahub-operator",
+    "pr_number": 4406,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by davidebianchi (Apache-2.0); verbatim comment not stored. Source: https://github.com/opendatahub-io/opendatahub-operator/pull/4406#discussion_r4932055908 at internal/controller/platformmodules/platformmodule_controller_staging.go:74.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

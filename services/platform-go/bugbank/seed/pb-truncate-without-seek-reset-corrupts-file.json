@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-truncate-without-seek-reset-corrupts-file",
+  "bank": "production",
+  "language": "Go",
+  "class": "truncate-without-seek-reset-corrupts-file",
+  "category": "data-integrity",
+  "trigger": "File truncated for retry without resetting the write offset, causing writes at stale position",
+  "guard_missing": "Seek to start after truncation before writing retry data",
+  "root_cause": "Truncate shrinks the file but leaves the write offset unchanged, so retry data lands at the stale position",
+  "example": "Retry logic truncates a partial download but keeps the old file offset, leaving zero bytes at the start",
+  "fix_example": "Seek to the start of the file after every truncate, before writing retry data",
+  "trap": "The file is closed and reopened between truncate and write, resetting the offset",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Azure/custom-script-extension-linux",
+    "pr_number": 275,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by birukyitbarek (Apache-2.0); verbatim comment not stored. Source: https://github.com/Azure/custom-script-extension-linux/pull/275#discussion_r4984204743 at pkg/download/retry.go:72.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-filter-miss-falls-back-to-unfiltered",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "filter-miss-falls-back-to-unfiltered",
+  "category": "data-integrity",
+  "trigger": "Filtered lookup misses the selected key and falls back to the unfiltered aggregate",
+  "guard_missing": "A missing key must yield an empty result instead of the full dataset",
+  "root_cause": "Lookup misses the selected key and falls back to the unfiltered aggregate, showing all groups instead of none.",
+  "example": "A dashboard filter matching zero rows displays every group instead of none",
+  "fix_example": "When a filter is active, build results from only the matching key, defaulting a missing key to empty.",
+  "trap": "Not a bug when an unmatched filter intentionally means no filtering, like explicit all",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "doubtfire-lms/doubtfire-web",
+    "pr_number": 1601,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by b0ink (AGPL-3.0); verbatim comment not stored. Source: https://github.com/doubtfire-lms/doubtfire-web/pull/1601#discussion_r4059344907 at src/app/units/states/analytics/directives/charts/chart-data-helpers.ts:132.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

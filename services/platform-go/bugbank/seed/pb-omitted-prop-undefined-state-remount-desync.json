@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-omitted-prop-undefined-state-remount-desync",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "omitted-prop-undefined-state-remount-desync",
+  "category": "ui-state",
+  "trigger": "Omitted prop leaves state undefined; keyed remount re-derives from new default",
+  "guard_missing": "No fallback init from prop or current date when prop omitted",
+  "root_cause": "State init from omitted optional prop; keyed remount re-derives month from current date",
+  "example": "Omitted date prop: state undefined; remount shows today, queries prior month",
+  "fix_example": "Initialize state once from prop when supplied, else from today's local date, before first render",
+  "trap": "Prop always supplied, or component re-derives state whenever prop changes",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "smart-village-solutions/smart-village-app-app",
+    "pr_number": 1654,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by donni106 (GPL-3.0); verbatim comment not stored. Source: https://github.com/smart-village-solutions/smart-village-app-app/pull/1654#discussion_r4876264412 at src/components/ThemedCalendar.tsx:7.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

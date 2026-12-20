@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cached-device-stale-after-module-move",
+  "bank": "production",
+  "language": "Python",
+  "class": "cached-device-stale-after-module-move",
+  "category": "data-integrity",
+  "trigger": "Wrapper caches its device at construction and never refreshes it when the module moves",
+  "guard_missing": "No override of module-move methods updates the cached device attribute",
+  "root_cause": "Cached device is never updated on module move, so forward builds its session on the stale device.",
+  "example": "Calling .cuda() moves parameters but forward still builds its session and outputs on the old device",
+  "fix_example": "Override module-move methods to refresh the cached device, or derive the device from parameters on each forward call.",
+  "trap": "Not a bug when forward derives the device from the parameters on each call",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "earthspecies/avex",
+    "pr_number": 219,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by GaganNarula (MIT); verbatim comment not stored. Source: https://github.com/earthspecies/avex/pull/219#discussion_r4823876963 at avex/models/perch2.py:125.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

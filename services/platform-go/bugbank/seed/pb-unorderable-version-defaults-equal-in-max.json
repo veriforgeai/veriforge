@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unorderable-version-defaults-equal-in-max",
+  "bank": "production",
+  "language": "Rust",
+  "class": "unorderable-version-defaults-equal-in-max",
+  "category": "api-contract",
+  "trigger": "Failed version comparisons default to Equal; unorderable entries reset max",
+  "guard_missing": "Propagate comparison failure as unknown so callers treat result unchecked",
+  "root_cause": "Failed comparisons default to Equal in max, letting unorderable entries displace true max",
+  "example": "Unparseable version compares Equal and wins maximum over newer entries",
+  "fix_example": "Return None on comparison failure instead of Equal so callers treat result as unchecked",
+  "trap": "Every candidate parses and compares cleanly, so max reflects true ordering",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "juliensimon/cache-commander",
+    "pr_number": 125,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/juliensimon/cache-commander/pull/125#discussion_r4713361197 at src/security/registry.rs:88.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-sensitive-output-not-zeroized-on-drop",
+  "bank": "production",
+  "language": "Rust",
+  "class": "sensitive-output-not-zeroized-on-drop",
+  "category": "security",
+  "trigger": "Decryption returns plaintext in ordinary buffer lacking wipe-on-drop semantics",
+  "guard_missing": "Zeroizing wrapper type that wipes sensitive output on drop",
+  "root_cause": "Decryption returns plaintext in an ordinary buffer with no wipe-on-drop, leaving key material resident in allocator memory.",
+  "example": "Key unwrap returns recovered key material in Vec persisting in allocator after drop",
+  "fix_example": "Return a zeroizing wrapper that wipes the buffer on drop, or document that callers must wrap output with zeroize.",
+  "trap": "When returned data is immediately re-encrypted or is not confidential",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "microsoft/rust-symcrypt",
+    "pr_number": 99,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by mlindgren (MIT); verbatim comment not stored. Source: https://github.com/microsoft/rust-symcrypt/pull/99#discussion_r3277923364 at rust-symcrypt/src/cipher/aes_kw.rs:125.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

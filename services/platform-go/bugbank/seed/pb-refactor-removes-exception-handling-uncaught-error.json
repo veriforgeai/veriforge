@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-refactor-removes-exception-handling-uncaught-error",
+  "bank": "production",
+  "language": "Python",
+  "class": "refactor-removes-exception-handling-uncaught-error",
+  "category": "error-handling",
+  "trigger": "Refactor changes return type and removes try-except, leaving new exceptions uncaught",
+  "guard_missing": "Wrap refactored call in error handling matching new return type",
+  "root_cause": "Refactor removed try-except around call; image-creation errors propagate uncaught instead of logged",
+  "example": "create_images now returns tuple instead of raising, but old except clause deleted",
+  "fix_example": "Keep try-except around call, log creation error and exit, unpack new tuple return",
+  "trap": "When refactored function no longer raises the previously caught exception",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Cray-HPE/sat",
+    "pr_number": 338,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by annapoorna-s-alt (MIT); verbatim comment not stored. Source: https://github.com/Cray-HPE/sat/pull/338#discussion_r2046728526 at sat/cli/bootprep/main.py:291.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

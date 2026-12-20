@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-decoder-accepts-inconsistent-count-payload",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "decoder-accepts-inconsistent-count-payload",
+  "category": "api-contract",
+  "trigger": "Decoder accepts a header whose item count contradicts its payload length",
+  "guard_missing": "No check that zero item count means zero payload length",
+  "root_cause": "Decoder never cross-checks payload size against field count, so inconsistent headers round-trip lossy",
+  "example": "Structure declaring zero fields but a one-byte payload round-trips, silently dropping that byte",
+  "fix_example": "Require payload size zero when field count is zero, rejecting inconsistent headers before decoding",
+  "trap": "Safe when the format assigns payload bytes to the header itself",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "casper-ecosystem/casper-js-sdk",
+    "pr_number": 686,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by davidatwhiletrue (Apache-2.0); verbatim comment not stored. Source: https://github.com/casper-ecosystem/casper-js-sdk/pull/686#discussion_r4751283988 at src/types/CalltableSerialization.ts:158.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-channel-buffer-mistaken-for-concurrency-limit",
+  "bank": "production",
+  "language": "Go",
+  "class": "channel-buffer-mistaken-for-concurrency-limit",
+  "category": "concurrency",
+  "trigger": "All requests spawn goroutines immediately; the buffered result channel only queues finished work",
+  "guard_missing": "Acquire a semaphore permit before each goroutine starts its kernel call",
+  "root_cause": "The buffered result channel queues completed work but never bounds in-flight kernel calls",
+  "example": "Fifty requests spawn fifty concurrent kernel calls; the result buffer was read as a cap",
+  "fix_example": "Acquire a semaphore permit before each goroutine call; release the permit when the call finishes",
+  "trap": "Not a bug when a semaphore bounds in-flight kernel calls before each goroutine spawns",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "piplabs/story",
+    "pr_number": 789,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by 0xHansLee (GPL-3.0); verbatim comment not stored. Source: https://github.com/piplabs/story/pull/789#discussion_r3062005299 at client/x/dkg/keeper/dkg_svc.go:435.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}
