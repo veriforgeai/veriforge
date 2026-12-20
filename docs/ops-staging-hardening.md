@@ -4,7 +4,7 @@ Status: proposal only. This document does not apply SSH, UFW, Docker, backup, or
 
 ## Repository/deployment findings
 
-The repository currently documents four local listeners: Go platform `8080`, Python AI `8090`, Rust security gateway `8091`, and dashboard `5173`. The code exposes `/healthz`; the Rust service fails closed unless `VERIFORGE_SECURITY_TOKEN` is present. There is currently no `Dockerfile`, `compose.yaml`, systemd unit, backup script, or deployment manifest in this repository. Do not infer production bind addresses, persistent volumes, database names, or public ports until the staging host owner confirms them.
+The repository currently documents four local listeners: Go platform `8080`, Python AI `8090`, Rust security gateway `8091`, and dashboard `5173`. The code exposes `/healthz`; the Rust service fails closed unless `VERIFORGE_SECURITY_TOKEN` is present. The repository ships a Dockerfile per service (`apps/dashboard/Dockerfile`, `services/ai-python/Dockerfile`, `services/platform-go/Dockerfile`, `services/security-rust/Dockerfile`, `services/sandbox-runner/Dockerfile`) and two Compose bundles (`docker-compose.staging.yml`, `docker-compose.public.yml`); there is currently no systemd unit, backup script, or other deployment manifest in this repository. Do not infer production bind addresses, persistent volumes, database names, or public ports until the staging host owner confirms them.
 
 The intended staging topology is:
 
