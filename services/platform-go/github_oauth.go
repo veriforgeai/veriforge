@@ -42,8 +42,10 @@ const (
 	githubOAuthMaxBodyBytes      = int64(64 << 10) // 64 KiB
 	githubOAuthHTTPTimeout       = 15 * time.Second
 	githubOAuthUserAgent         = "Veriforge-OAuth"
-	githubOAuthScope             = "read:user user:email read:org repo"
-	githubOAuthAPIVersion        = "2022-11-28"
+	// Identity only. Repository access comes from the GitHub App installation
+	// (selected repositories), never from the login grant.
+	githubOAuthScope      = "read:user user:email"
+	githubOAuthAPIVersion = "2022-11-28"
 )
 
 var (

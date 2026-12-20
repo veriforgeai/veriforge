@@ -218,3 +218,27 @@ When traffic spikes or an installation hits its hourly cap, Veriforge returns `5
 2. For `503 github_app_busy`, wait for active reviews to drain (check `platform` container logs) and click **Redeliver** on the latest `pull_request` delivery for each affected PR.
 3. For `429 rate_limit_exceeded`, wait at least the `Retry-After` seconds reported in the delivery response before clicking **Redeliver** (or raise `VERIFORGE_GITHUB_APP_MAX_REVIEWS_PER_HOUR` and redeploy `platform` if sustained legitimate volume requires a higher cap).
 4. If newer commits were pushed before redelivery, redeliver only the latest `pull_request` delivery per PR; any redelivered stale-SHA webhook is skipped automatically once Veriforge checks current PR metadata. If a review previously failed terminally and posted `<!-- veriforge-review-failed:... -->`, redelivering the same head SHA reruns the review and posts the success comment once completed.
+
+## User onboarding and least-privilege access
+
+1. Sign in with GitHub. The login grant is identity only
+   (`read:user user:email`); Organization discovery comes from GitHub App installations and listed repository owners.
+2. Choose an organization or personal account, then choose a repository
+   in the dashboard picker. Public repositories are listed without any
+   repository grant.
+3. For automatic PR reviews, and for private repositories, install the
+   GitHub App and choose **Only select repositories**, then pick the
+   exact repositories. Never choose **All repositories** unless intended.
+4. Open a pull request in a selected repository; the review comment is
+   posted by the GitHub App installation token, scoped to that
+   installation only.
+
+GitHub App permissions: `contents: read`, `metadata: read`,
+`pull_requests: write` (review comments), `issues: write` (the
+idempotent PR summary comment is an issue comment). No administration,
+secrets, workflows, or member permissions are requested.
+
+Owner-only GitHub settings (cannot be changed from this repository):
+in the OAuth App settings keep the callback URL unchanged; existing broad tokens stay valid after a narrower sign-in, so each user must revoke the old OAuth App authorization in GitHub settings first, then sign in again. Revoking also deletes deploy keys the app generated. In the GitHub App
+settings verify the four permissions above and that installations use
+selected repositories.
