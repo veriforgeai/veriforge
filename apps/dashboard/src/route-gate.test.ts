@@ -441,6 +441,30 @@ describe('dashboard auth gate & shell isolation', () => {
     })
   })
 
+  it('replaces history when redirecting anonymous users from protected routes', async () => {
+    await withFakeDom(async ({ root }) => {
+      setCachedAuthUser(null, true)
+      const routeLoader = createAsyncRouteLoader()
+      const { token } = routeLoader.beginNavigation()
+      const navigated: Array<{ path: string; replace?: boolean }> = []
+      const decision = mountProtectedShellRoute({
+        root: root as unknown as HTMLElement,
+        route: resolveAppRoute('/dashboard'),
+        currentTarget: '/dashboard',
+        token,
+        routeLoader,
+        onNavigate: (path, options) => navigated.push({ path, replace: options?.replace }),
+        onSignOut: () => {},
+        onAuthenticated: () => {},
+        loadShellRouteModule: async () => () => undefined,
+      })
+      expect(decision).toBe('redirect')
+      expect(navigated).toEqual([
+        { path: `/login?next=${encodeURIComponent('/dashboard')}`, replace: true },
+      ])
+    })
+  })
+
   it('mounts public open-review routes anonymously, before and after auth bootstrap', async () => {
     await withFakeDom(async ({ root }) => {
       const routeLoader = createAsyncRouteLoader()

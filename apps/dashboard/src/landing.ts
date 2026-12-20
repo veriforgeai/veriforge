@@ -26,7 +26,7 @@ import {
   type OpenReviewStatus,
   type OpenReviewTruncation,
 } from './open-review'
-import { createPublicFooter, createPublicHeader } from './public-chrome'
+import { createPublicFooter, createPublicHeader, syncPublicNavActive } from './public-chrome'
 import { GITHUB_APP_INSTALL_URL, GITHUB_REPO_URL, INSTALL_COMMANDS, PRICING_FACTS, SIERA_LABS_URL } from './site-config'
 
 export { GITHUB_REPO_URL, INSTALL_COMMANDS, PRICING_FACTS }
@@ -2289,10 +2289,17 @@ export function mountLandingPage(
   updateNotFoundBanner(route.notFound, route.pathname)
   notFoundContainer.append(notFoundBanner)
 
+  const currentNavPath = (pathname: string): string => {
+    const hash =
+      typeof window !== 'undefined' && typeof window.location?.hash === 'string' ? window.location.hash : ''
+    return `${pathname}${hash}`
+  }
+
   const handleInPageSection = (section: LandingSection | undefined, targetPath: string): void => {
     if (window.location.pathname !== targetPath || window.location.hash !== '') {
       window.history.pushState(null, '', targetPath)
     }
+    syncPublicNavActive(header, currentNavPath(window.location.pathname))
     updateNotFoundBanner(false, targetPath)
     if (section) {
       scrollToSection(section, true, true)
@@ -2302,7 +2309,7 @@ export function mountLandingPage(
   }
 
   const header = createPublicHeader({
-    activePath: '/',
+    activePath: currentNavPath(route.pathname),
     signal: mountSignal,
     onNavigate: options.onNavigate,
     onBrandClick: () => {
@@ -2330,6 +2337,7 @@ export function mountLandingPage(
   mountLandingLivingUi(wrapper, mountSignal)
 
   const applyLandingRouteUpdate = (nextRoute: LandingRoute): void => {
+    syncPublicNavActive(header, currentNavPath(nextRoute.pathname))
     updateNotFoundBanner(nextRoute.notFound, nextRoute.pathname)
     if (nextRoute.section) {
       scrollToSection(nextRoute.section, false)

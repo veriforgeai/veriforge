@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs'
 import evaluation from './eval-results.json'
 import { SAMPLE_PR_URL } from './open-review'
 import { CHANGELOG_MILESTONES } from './changelog-page'
-import { describeHealthState, statusBankRows } from './status-page'
+import { describeHealthState, mountStatusPage, statusBankRows } from './status-page'
+import { fetchBankStats } from './bank-stats'
 import { pageMetaForRoute, resolveAppRoute } from './app-shell'
 const landingCss = readFileSync(new URL('./styles/landing.css', import.meta.url), 'utf-8')
 const publicChromeCss = readFileSync(new URL('./styles/public-chrome.css', import.meta.url), 'utf-8')
@@ -37,6 +38,7 @@ import {
   truncateNotFoundPath,
   VERIFIED_PROOF_METRICS,
   type DemoReviewResult,
+  type LandingRoute,
 } from './landing'
 
 function jsonResponse(body: unknown, status = 200, headers: Record<string, string> = {}): Response {
@@ -916,7 +918,10 @@ function findStubElements(root: StubElement, predicate: (el: StubElement) => boo
   return out
 }
 
-function installLandingDom(root: StubElement): () => void {
+function installLandingDom(
+  root: StubElement,
+  initialLocation: { pathname?: string; hash?: string } = {},
+): () => void {
   const origDocument = globalThis.document
   const origWindow = globalThis.window
   const store = new Map<string, string>()
@@ -930,7 +935,7 @@ function installLandingDom(root: StubElement): () => void {
     getElementById: (id: string) => findStubElements(root, (el) => el.id === id)[0] ?? null,
   }
   const stubWindow = {
-    location: { pathname: '/', hash: '' },
+    location: { pathname: initialLocation.pathname ?? '/', hash: initialLocation.hash ?? '' },
     history: { pushState: () => {} },
     sessionStorage: {
       getItem: (key: string) => store.get(key) ?? null,
@@ -958,9 +963,12 @@ function installLandingDom(root: StubElement): () => void {
   }
 }
 
-function withLandingDom<T>(fn: (root: StubElement) => T): T {
+function withLandingDom<T>(
+  fn: (root: StubElement) => T,
+  initialLocation: { pathname?: string; hash?: string } = {},
+): T {
   const root = new StubElement('div')
-  const restore = installLandingDom(root)
+  const restore = installLandingDom(root, initialLocation)
   try {
     return fn(root)
   } finally {
@@ -1495,6 +1503,110 @@ describe('bank stats loading, retry, and outcome reconciliation', () => {
       cleanup()
     } finally {
       globalThis.fetch = origFetch
+      restore()
+    }
+  })
+})
+
+describe('status page freshness and FAQ fragment navigation', () => {
+  it('fetches fresh bank aggregates on initial status mount and updates footer health on recheck', async () => {
+    const origFetch = globalThis.fetch
+    const root = new StubElement('div')
+    const restore = installLandingDom(root)
+    const payload = {
+      generated_at: '2026-12-21T00:00:00Z',
+      bug_bank: {
+        bank: 'bug',
+        total: 9288,
+        by_category: { 'error-handling': 5000, security: 4288 },
+        by_author_kind: { human: 9288 },
+        indexed: 9288,
+        index_total: 9288,
+        coverage: '100%',
+        wave_count: 108,
+        available: true,
+      },
+      security_bank: {
+        bank: 'security',
+        total: 1200,
+        by_category: { xss: 700, auth: 500 },
+        by_author_kind: { human: 1200 },
+        indexed: 1200,
+        index_total: 1200,
+        coverage: '100%',
+        wave_count: 12,
+        available: true,
+      },
+    }
+    let bankCalls = 0
+    globalThis.fetch = (async () => {
+      bankCalls += 1
+      return new Response(JSON.stringify(payload), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    }) as typeof fetch
+    let healthCalls = 0
+    const healthFetch = async (): Promise<Response> => {
+      healthCalls += 1
+      return new Response(JSON.stringify({ service: healthCalls === 1 ? 'edge-one' : 'edge-two' }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    }
+    try {
+      await fetchBankStats(undefined, { refresh: true })
+      expect(bankCalls).toBe(1)
+      const cleanup = mountStatusPage(root as unknown as HTMLElement, {
+        fetchImpl: healthFetch,
+        probeHealth: false,
+      })
+      await new Promise((resolve) => setTimeout(resolve, 30))
+      expect(bankCalls).toBe(2)
+      const footerPill = () =>
+        findStubElements(root, (el) => el.className.includes('vf-footer-status-pill'))[0]!
+      expect(footerPill().textContent).toContain('Edge operational (edge-one)')
+      const recheck = findStubElements(root, (el) => el.className.includes('vf-status-recheck'))[0]!
+      recheck.click()
+      await new Promise((resolve) => setTimeout(resolve, 30))
+      expect(bankCalls).toBe(3)
+      expect(footerPill().textContent).toContain('Edge operational (edge-two)')
+      cleanup()
+    } finally {
+      globalThis.fetch = origFetch
+      restore()
+    }
+  })
+
+  it('marks the FAQ nav link active on /#faq and clears it after hash navigation', async () => {
+    const root = new StubElement('div')
+    const restore = installLandingDom(root, { hash: '#faq' })
+    try {
+      let updater: ((nextRoute: LandingRoute) => void) | undefined
+      const cleanup = mountLandingPage(
+        root as unknown as HTMLElement,
+        { page: 'landing', notFound: false, pathname: '/' },
+        {
+          onNavigate: () => {},
+          onRegisterRouteUpdater: (fn) => {
+            updater = fn
+          },
+        },
+      )
+      const activeFaq = () =>
+        findStubElements(
+          root,
+          (el) =>
+            el.getAttribute('data-public-nav-href') === '/#faq' &&
+            el.getAttribute('aria-current') === 'page',
+        )
+      expect(activeFaq().length).toBeGreaterThan(0)
+      ;(globalThis.window.location as { hash: string }).hash = ''
+      updater?.({ page: 'landing', notFound: false, pathname: '/' })
+      expect(activeFaq()).toHaveLength(0)
+      await new Promise((resolve) => setTimeout(resolve, 0))
+      cleanup()
+    } finally {
       restore()
     }
   })

@@ -57,6 +57,7 @@ export type BankStats = Readonly<{
 
 export const BANK_STATS_URL = '/v1/open/bank-stats'
 export const OUTCOME_STATS_URL = '/v1/open/outcome-stats'
+export const BANK_STATS_TIMEOUT_MS = 10_000
 
 let cached: Promise<BankStats | null> | null = null
 
@@ -118,7 +119,7 @@ export function isValidOutcomeBankAggregate(data: unknown): data is OutcomeBankA
   )
 }
 
-export type FetchBankStatsOptions = Readonly<{ refresh?: boolean }>
+export type FetchBankStatsOptions = Readonly<{ refresh?: boolean; timeoutMs?: number }>
 
 export function fetchBankStats(
   signal?: AbortSignal,
@@ -127,23 +128,36 @@ export function fetchBankStats(
   if (signal?.aborted) return Promise.resolve(null)
   if (options.refresh) cached = null
   if (!cached) {
+    const controller = new AbortController()
+    const timeoutMs = Math.max(0, options.timeoutMs ?? BANK_STATS_TIMEOUT_MS)
+    const timer = setTimeout(() => controller.abort(), timeoutMs)
+    const timedOut = new Promise<null>((resolve) => {
+      controller.signal.addEventListener('abort', () => resolve(null), { once: true })
+    })
     const request = (async () => {
       try {
-        const res = await fetch(BANK_STATS_URL)
-        if (!res.ok) return null
-        const raw: unknown = await res.json()
-        if (!isPlainRecord(raw) || !isValidBankAggregate(raw.bug_bank) || !isValidBankAggregate(raw.security_bank)) {
-          return null
-        }
-        const outcomeBank = isValidOutcomeBankAggregate(raw.outcome_bank) ? raw.outcome_bank : undefined
-        return {
-          bug_bank: raw.bug_bank,
-          security_bank: raw.security_bank,
-          ...(outcomeBank ? { outcome_bank: outcomeBank } : {}),
-          generated_at: typeof raw.generated_at === 'string' ? raw.generated_at : '',
-        }
+        return await Promise.race([
+          (async () => {
+            const res = await fetch(BANK_STATS_URL, { signal: controller.signal })
+            if (!res.ok) return null
+            const raw: unknown = await res.json()
+            if (!isPlainRecord(raw) || !isValidBankAggregate(raw.bug_bank) || !isValidBankAggregate(raw.security_bank)) {
+              return null
+            }
+            const outcomeBank = isValidOutcomeBankAggregate(raw.outcome_bank) ? raw.outcome_bank : undefined
+            return {
+              bug_bank: raw.bug_bank,
+              security_bank: raw.security_bank,
+              ...(outcomeBank ? { outcome_bank: outcomeBank } : {}),
+              generated_at: typeof raw.generated_at === 'string' ? raw.generated_at : '',
+            }
+          })(),
+          timedOut,
+        ])
       } catch {
         return null
+      } finally {
+        clearTimeout(timer)
       }
     })()
     cached = request

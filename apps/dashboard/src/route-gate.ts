@@ -103,13 +103,15 @@ export function mountSessionCheckingState(
   root.replaceChildren(page)
 }
 
+export type RouteNavigateOptions = Readonly<{ replace?: boolean }>
+
 export type MountProtectedShellRouteOptions = Readonly<{
   root: HTMLElement
   route: ShellRoute
   currentTarget: string
   token: number
   routeLoader: AsyncRouteLoader
-  onNavigate: (path: string) => void
+  onNavigate: (path: string, options?: RouteNavigateOptions) => void
   onSignOut: () => Promise<void> | void
   onAuthenticated: (user: AuthUser, nextPath: string) => void
   onMounted?: () => void
@@ -174,7 +176,7 @@ export function mountProtectedShellRoute(
   }
 
   if (!getCachedAuthUser()) {
-    onNavigate(`/login?next=${encodeURIComponent(currentTarget)}`)
+    onNavigate(`/login?next=${encodeURIComponent(currentTarget)}`, { replace: true })
     return 'redirect'
   }
 

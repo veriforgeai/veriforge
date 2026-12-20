@@ -195,7 +195,7 @@ export function mountStatusPage(
     signal,
     onNavigate: options.onNavigate,
     fetchImpl: options.fetchImpl,
-    probeHealth: options.probeHealth,
+    probeHealth: false,
   })
   wrapper.append(header, main, footer)
   main.append(hero, section)
@@ -212,6 +212,7 @@ export function mountStatusPage(
       view.detail,
       state.kind === 'ok' ? 'ok' : state.kind === 'error' ? 'unavailable' : 'checking',
     )
+    footer.updateHealthState(state)
   }
 
   const renderBanks = (stats: BankStats | null): void => {
@@ -233,7 +234,7 @@ export function mountStatusPage(
     }
   }
 
-  const runChecks = (refresh = false): void => {
+  const runChecks = (refresh = true): void => {
     generation += 1
     const current = generation
     renderHealth({ kind: 'checking' })

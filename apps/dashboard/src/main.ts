@@ -35,6 +35,7 @@ import {
   mountProtectedShellRoute,
   performSignOut,
   shouldRemountAfterAuthBootstrap,
+  type RouteNavigateOptions,
 } from './route-gate'
 import { showToast } from './toast'
 
@@ -64,7 +65,7 @@ function scrollToCurrentHash(): void {
   })
 }
 
-function navigateTo(targetPath: string): void {
+function navigateTo(targetPath: string, options: RouteNavigateOptions = {}): void {
   let targetUrl: URL
   try {
     targetUrl = new URL(targetPath, window.location.origin)
@@ -77,7 +78,11 @@ function navigateTo(targetPath: string): void {
   const nextPathWithHash = `${targetUrl.pathname}${targetUrl.search}${targetUrl.hash}`
   const currentPathWithHash = `${window.location.pathname}${window.location.search}${window.location.hash}`
   if (currentPathWithHash !== nextPathWithHash) {
-    window.history.pushState(null, '', nextPathWithHash)
+    if (options.replace) {
+      window.history.replaceState(null, '', nextPathWithHash)
+    } else {
+      window.history.pushState(null, '', nextPathWithHash)
+    }
   }
   mountCurrentRoute()
   if (targetUrl.hash) {
@@ -243,7 +248,7 @@ function mountCurrentRoute(): void {
   if (route.page === 'login' || route.page === 'signup') {
     if (isAuthBootstrapped() && getCachedAuthUser()) {
       const nextParam = new URLSearchParams(window.location.search).get('next')
-      navigateTo(afterLogin(sanitizeNextPath(nextParam, '/dashboard')))
+      navigateTo(afterLogin(sanitizeNextPath(nextParam, '/dashboard')), { replace: true })
       return
     }
   }
@@ -258,7 +263,7 @@ function mountCurrentRoute(): void {
     }
     const user = getCachedAuthUser()
     if (!user) {
-      navigateTo(`/login?next=${encodeURIComponent(currentTarget)}`)
+      navigateTo(`/login?next=${encodeURIComponent(currentTarget)}`, { replace: true })
       return
     }
     void routeLoader.loadInto(token, {
@@ -407,7 +412,7 @@ function mountCurrentRoute(): void {
             onNavigate: navigateTo,
             onAuthenticated: (user, nextPath) => {
               showToast(`Welcome, ${user.display_name || user.email}!`, 'ok')
-              navigateTo(nextPath)
+              navigateTo(nextPath, { replace: true })
             },
           }),
         ),
@@ -461,7 +466,7 @@ function mountCurrentRoute(): void {
     onSignOut: handleSignOut,
     onAuthenticated: (user, nextPath) => {
       showToast(`Welcome, ${user.display_name || user.email}!`, 'ok')
-      navigateTo(nextPath)
+      navigateTo(nextPath, { replace: true })
     },
     onMounted: scrollToCurrentHash,
     loadShellRouteModule,

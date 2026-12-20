@@ -220,4 +220,38 @@ describe('fetchBankStats cache refresh', () => {
       globalThis.fetch = origFetch
     }
   })
+
+  it('aborts a hung shared request after timeout and allows later loads to refetch', async () => {
+    const origFetch = globalThis.fetch
+    let calls = 0
+    let hungSignal: AbortSignal | undefined
+    globalThis.fetch = ((_input: RequestInfo | URL, init?: RequestInit) => {
+      calls += 1
+      if (calls === 1) {
+        hungSignal = init?.signal ?? undefined
+        return new Promise<Response>(() => {})
+      }
+      return Promise.resolve(
+        new Response(
+          JSON.stringify({
+            bug_bank: { ...sec, bank: 'bug' },
+            security_bank: sec,
+            generated_at: `t${calls}`,
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        ),
+      )
+    }) as typeof fetch
+    try {
+      const timedOut = await fetchBankStats(undefined, { refresh: true, timeoutMs: 20 })
+      expect(timedOut).toBeNull()
+      expect(calls).toBe(1)
+      expect(hungSignal?.aborted).toBe(true)
+      const recovered = await fetchBankStats()
+      expect(calls).toBe(2)
+      expect(recovered?.generated_at).toBe('t2')
+    } finally {
+      globalThis.fetch = origFetch
+    }
+  })
 })
