@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-ddl-migration-missing-lock-timeout",
+  "bank": "production",
+  "language": "Go",
+  "class": "ddl-migration-missing-lock-timeout",
+  "category": "concurrency",
+  "trigger": "A DDL migration acquires an exclusive table lock without setting a lock timeout.",
+  "guard_missing": "Set a short lock_timeout and retry the migration if it cannot acquire the lock.",
+  "root_cause": "Exclusive table lock queues behind existing queries with no timeout, blocking all subsequent traffic.",
+  "example": "An ALTER TABLE ADD COLUMN queues behind a slow SELECT and blocks all subsequent queries.",
+  "fix_example": "Set a short lock timeout and retry the migration when the lock cannot be acquired.",
+  "trap": "Not a bug in offline maintenance windows with no concurrent database traffic.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "datamigration.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (datamigration.dev); verbatim page text not stored. Source: https://datamigration.dev/locks/.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unlisted-filter-value-hides-active-filter",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "unlisted-filter-value-hides-active-filter",
+  "category": "ui-state",
+  "trigger": "Active filter value absent from dropdown options falls back to empty sentinel",
+  "guard_missing": "Normalize unknown filter values or display active fallback state",
+  "root_cause": "An active filter value missing from the option list renders as unset, so the UI hides and cannot clear it.",
+  "example": "URL param sets an unlisted filter; UI shows unset while query still filters by it",
+  "fix_example": "Normalize unknown search params on validation, or keep unlisted active values visible and clearable in the filter menu.",
+  "trap": "All possible filter values are statically present in options",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "DouglasNeuroInformatics/OpenDataCapture",
+    "pr_number": 1881,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by gdevenyi (Apache-2.0); verbatim comment not stored. Source: https://github.com/DouglasNeuroInformatics/OpenDataCapture/pull/1881#discussion_r4553234350 at apps/web/src/routes/_app/admin/audit/logs.tsx:118.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

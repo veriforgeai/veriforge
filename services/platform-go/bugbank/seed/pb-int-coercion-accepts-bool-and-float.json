@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-int-coercion-accepts-bool-and-float",
+  "bank": "production",
+  "language": "Python",
+  "class": "int-coercion-accepts-bool-and-float",
+  "category": "api-contract",
+  "trigger": "Calling int() on unvalidated JSON values coerces booleans and truncates fractional numbers",
+  "guard_missing": "Reject booleans and non-integral floats before coercing to integer",
+  "root_cause": "int() coerces booleans to 1 and truncates fractional floats, so malformed JSON counts deserialize as valid integers.",
+  "example": "A deserializer runs int(count) on JSON input, turning 1.9 or true into 1",
+  "fix_example": "Reject booleans and non-integral floats before coercing, raising a clear error on invalid values instead of silently truncating.",
+  "trap": "Input is already validated as an integer or integral string",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "frenck/python-adguardhome",
+    "pr_number": 1867,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/frenck/python-adguardhome/pull/1867#discussion_r4182371378 at src/adguardhome/stats.py:37.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

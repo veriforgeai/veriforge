@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-partial-cmp-unwrap-panics-on-nan",
+  "bank": "production",
+  "language": "Rust",
+  "class": "partial-cmp-unwrap-panics-on-nan",
+  "category": "error-handling",
+  "trigger": "Sort comparator unwraps float partial_cmp which returns None when either operand is NaN",
+  "guard_missing": "No NaN check or fallback ordering before unwrapping the partial comparison result",
+  "root_cause": "Comparator unwraps partial_cmp, which returns None when either operand is NaN, panicking the sort",
+  "example": "A depth sort calls sort_by with a comparator that unwraps partial_cmp on each f32 pair",
+  "fix_example": "Use a total ordering like total_cmp or handle the None case with an explicit NaN placement rule",
+  "trap": "Not a bug when NaN is impossible or a total order like total_cmp is used",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "users.rust-lang.org",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (users.rust-lang.org); verbatim page text not stored. Source: https://users.rust-lang.org/t/sorting-a-vec-of-f32-without-ever-panic/37540/1.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "rust"
+    ]
+  }
+}

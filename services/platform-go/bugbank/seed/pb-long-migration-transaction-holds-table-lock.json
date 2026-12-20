@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-long-migration-transaction-holds-table-lock",
+  "bank": "production",
+  "language": "Python",
+  "class": "long-migration-transaction-holds-table-lock",
+  "category": "concurrency",
+  "trigger": "Migration updates rows one by one inside one large-table transaction",
+  "guard_missing": "No batching or lock timeout bounds migration transaction duration",
+  "root_cause": "Row-by-row updates inside one migration transaction hold locks while a pending exclusive lock queues all later reads",
+  "example": "Backfill loop saves each row in one transaction; table locks block concurrent queries",
+  "fix_example": "Batch updates in short transactions and set lock timeouts so migrations cannot hold or queue behind locks indefinitely",
+  "trap": "Not a bug when updates are batched in short transactions or the table is small",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "thebackendtechlead.substack.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (thebackendtechlead.substack.com); verbatim page text not stored. Source: https://thebackendtechlead.substack.com/p/the-django-migration-bug-that-took.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

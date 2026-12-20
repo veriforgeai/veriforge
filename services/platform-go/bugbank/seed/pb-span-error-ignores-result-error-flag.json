@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-span-error-ignores-result-error-flag",
+  "bank": "production",
+  "language": "Go",
+  "class": "span-error-ignores-result-error-flag",
+  "category": "error-handling",
+  "trigger": "Tracing middleware records span errors only on returned exceptions, ignoring result error flags.",
+  "guard_missing": "Check the result error flag in addition to the returned error.",
+  "root_cause": "Span error status set only from returned error, ignoring the result's structured IsError flag.",
+  "example": "Returning err == nil with result.IsError == true marks a failed tool span as OK.",
+  "fix_example": "Also check result.IsError when setting span status so in-band tool failures mark the span errored.",
+  "trap": "Not a bug when all tool failures must return a non-nil error.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cockroachdb/cockroachdb-mcp-server",
+    "pr_number": 28,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by roachdev-claude (Apache-2.0); verbatim comment not stored. Source: https://github.com/cockroachdb/cockroachdb-mcp-server/pull/28#discussion_r3481930397 at tools/tools.go:26.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

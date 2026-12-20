@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-multi-piece-stream-resets-progress-phase",
+  "bank": "production",
+  "language": "Rust",
+  "class": "multi-piece-stream-resets-progress-phase",
+  "category": "ui-state",
+  "trigger": "Emitting an earlier phase event for each subsequent piece causes progress reporting to jump backwards.",
+  "guard_missing": "Map per-piece progress monotonically or avoid re-emitting initial-phase events after advancing.",
+  "root_cause": "Each piece re-emits the initial phase event, which maps to an early range, so reported progress jumps backwards.",
+  "example": "Piece two emits a pre-audio phase event, resetting the progress bar below piece one.",
+  "fix_example": "Map per-piece progress monotonically, or avoid re-emitting initial-phase events after the first piece.",
+  "trap": "The progress calculator tracks each piece independently.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ling0322/libwaifu",
+    "pr_number": 156,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ling0322 (MIT); verbatim comment not stored. Source: https://github.com/ling0322/libwaifu/pull/156#discussion_r4475219828 at waifu/src/cosyvoice3/mod.rs:631.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

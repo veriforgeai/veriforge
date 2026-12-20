@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-token-minting-trusts-stale-expiry-claim",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "token-minting-trusts-stale-expiry-claim",
+  "category": "security",
+  "trigger": "Token minting trusts precomputed expiry instead of recomputing from auth time.",
+  "guard_missing": "No recalculation against current timeout config caps derived token lifetime.",
+  "root_cause": "Token lifetime trusts presenter-supplied expiry instead of recomputing from auth time and policy.",
+  "example": "Service passes currentUser.renewal.endsAt to expiresIn, ignoring tightened timeout policy.",
+  "fix_example": "Recompute sign-in end from authenticated-at timestamp and current timeout config, not presented expiry.",
+  "trap": "When config immutable or tokens invalidated on policy change.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "DouglasNeuroInformatics/OpenDataCapture",
+    "pr_number": 1955,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by gdevenyi (Apache-2.0); verbatim comment not stored. Source: https://github.com/DouglasNeuroInformatics/OpenDataCapture/pull/1955#discussion_r4702910470 at apps/api/src/auth/auth.service.ts:51.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

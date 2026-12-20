@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-streaming-buffer-retains-settled-samples",
+  "bank": "production",
+  "language": "Rust",
+  "class": "streaming-buffer-retains-settled-samples",
+  "category": "resource-lifecycle",
+  "trigger": "Appending samples without pruning settled windows causes unbounded memory growth.",
+  "guard_missing": "Drop samples older than the active sliding window after processing.",
+  "root_cause": "Samples append without pruning settled windows, so long streams grow memory without bound.",
+  "example": "Long-running audio stream retains hours of settled samples instead of only the recent window.",
+  "fix_example": "Keep a bounded rolling buffer with a sample counter; skip retention when loudness is supplied.",
+  "trap": "The stream is bounded and short-lived, or all samples are needed at completion.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ling0322/libwaifu",
+    "pr_number": 191,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ling0322 (MIT); verbatim comment not stored. Source: https://github.com/ling0322/libwaifu/pull/191#discussion_r4576988401 at waifu2d/src/speech.rs:91.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

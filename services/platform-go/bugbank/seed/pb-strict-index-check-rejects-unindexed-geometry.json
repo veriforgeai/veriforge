@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-strict-index-check-rejects-unindexed-geometry",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "strict-index-check-rejects-unindexed-geometry",
+  "category": "api-contract",
+  "trigger": "Geometry processor throws when the optional index buffer is absent.",
+  "guard_missing": "Normalize or weld unindexed geometry before requiring an index buffer.",
+  "root_cause": "Strict index check rejects valid unindexed geometry that plugin contracts allow, breaking imports.",
+  "example": "Mesh processor throws on null getIndex() though plugins legally emit plain triangle lists.",
+  "fix_example": "Weld vertices to normalize unindexed geometry before the index check, or require indices in the plugin contract.",
+  "trap": "All upstream callers and plugin contracts strictly guarantee indexed geometry.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Open-Resin-Alliance/DragonFruit",
+    "pr_number": 1147,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Jo-Con-El (AGPL-3.0); verbatim comment not stored. Source: https://github.com/Open-Resin-Alliance/DragonFruit/pull/1147#discussion_r4901035542 at src/hooks/useStlGeometry.ts:386.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

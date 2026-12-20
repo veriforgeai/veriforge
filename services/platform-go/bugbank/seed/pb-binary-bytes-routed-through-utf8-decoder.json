@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-binary-bytes-routed-through-utf8-decoder",
+  "bank": "production",
+  "language": "Rust",
+  "class": "binary-bytes-routed-through-utf8-decoder",
+  "category": "api-contract",
+  "trigger": "Routing arbitrary binary byte deserialization through a UTF-8 string validation branch",
+  "guard_missing": "Keep raw byte slices separate from UTF-8 string validation during deserialization",
+  "root_cause": "Byte deserialization routes through the UTF-8 validation helper, rejecting valid arbitrary binary payloads",
+  "example": "Deserializing binary payloads via a UTF-8 helper rejects valid non-UTF-8 byte sequences",
+  "fix_example": "Keep byte deserialization on the raw byte view; reserve the UTF-8 validating helper for string fields only",
+  "trap": "Safe when the field is typed as UTF-8 text rather than arbitrary bytes",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "chmp/serde_arrow",
+    "pr_number": 335,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by chmp (MIT); verbatim comment not stored. Source: https://github.com/chmp/serde_arrow/pull/335#discussion_r4518812226 at serde_arrow/src/internal/deserialization/string_deserializer.rs:84.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

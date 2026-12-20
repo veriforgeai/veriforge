@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-napi-serde-json-rejects-js-primitives",
+  "bank": "production",
+  "language": "Rust",
+  "class": "napi-serde-json-rejects-js-primitives",
+  "category": "api-contract",
+  "trigger": "Deserializing NAPI args as serde_json::Value rejects undefined or NaN.",
+  "guard_missing": "Handle undefined and non-finite numbers with custom NAPI deserialization.",
+  "root_cause": "NAPI converts args to serde_json::Value before the body, rejecting undefined and NaN.",
+  "example": "Passing undefined or NaN to a NAPI serde_json::Value parameter throws.",
+  "fix_example": "Take raw JS values and convert inside the body for error prefixes.",
+  "trap": "Safe when the FFI contract forbids non-JSON JS values.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Dwlad90/stylex-swc-plugin",
+    "pr_number": 1348,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Dwlad90 (MIT); verbatim comment not stored. Source: https://github.com/Dwlad90/stylex-swc-plugin/pull/1348#discussion_r4276768642 at crates/stylex-rs-compiler/src/lib.rs:520.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

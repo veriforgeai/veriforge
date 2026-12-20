@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-if-let-scrutinee-lock-deadlocks-else",
+  "bank": "production",
+  "language": "Rust",
+  "class": "if-let-scrutinee-lock-deadlocks-else",
+  "category": "concurrency",
+  "trigger": "Scrutinee of if-let or match acquires a lock guard whose else/fallback arm acquires a conflicting lock",
+  "guard_missing": "Bind the scrutinee result before the branch or drop the guard before entering else",
+  "root_cause": "Scrutinee temporary read guard lives past the else block in older editions, so else acquiring a write lock deadlocks.",
+  "example": "if let Some(x) = *rw.read().unwrap() { ... } else { rw.write().unwrap(); } // deadlocks",
+  "fix_example": "Bind the scrutinee result before branching, or drop the guard before entering the else arm.",
+  "trap": "Code targets Rust 2024 edition if-let or the else branch does not lock.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "doc.rust-lang.org",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (doc.rust-lang.org); verbatim page text not stored. Source: https://doc.rust-lang.org/edition-guide/rust-2024/temporary-if-let-scope.html.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-send-half-reset-omits-local-cleanup",
+  "bank": "production",
+  "language": "Rust",
+  "class": "send-half-reset-omits-local-cleanup",
+  "category": "resource-lifecycle",
+  "trigger": "Resetting only the send half of a stream leaves local state waiting for read-half closure.",
+  "guard_missing": "Invoke local cancellation cleanup explicitly when resetting only the send half.",
+  "root_cause": "Send-half reset skips local cancellation, leaving the advertised route stored until the peer closes.",
+  "example": "Calling stream reset without local cancel leaves advertised routes active until the peer closes.",
+  "fix_example": "Invoke local cancellation cleanup after the send-half reset so the route withdraws immediately.",
+  "trap": "Not a bug when the protocol guarantees the peer immediately closes on send reset",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "moqtail/moqtail",
+    "pr_number": 467,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by zafergurel (Apache-2.0); verbatim comment not stored. Source: https://github.com/moqtail/moqtail/pull/467#discussion_r4534028588 at apps/relay/src/server/message_handlers/publish_namespace_handler.rs:209.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

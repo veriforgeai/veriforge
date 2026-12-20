@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-local-idempotency-key-omits-provider",
+  "bank": "production",
+  "language": "Python",
+  "class": "local-idempotency-key-omits-provider",
+  "category": "data-integrity",
+  "trigger": "Service enforces idempotency locally via DB constraint without forwarding the key downstream.",
+  "guard_missing": "Send the idempotency key downstream so crash retries do not duplicate.",
+  "root_cause": "Local constraint guards inbound retries only; the outbound provider call lacks the key, so crash retries duplicate charges.",
+  "example": "Payment handler records idempotency key locally but omits it on the charge API call.",
+  "fix_example": "Forward the idempotency key to the external provider so post-crash retries replay instead of duplicating.",
+  "trap": "Not a bug when the downstream API is idempotent or has no side effects.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "hardnumbers.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (hardnumbers.dev); verbatim page text not stored. Source: https://hardnumbers.dev/articles/idempotency-key-vs-unique-constraint-3-designs-tested. Merged near-duplicate pattern: Generalized pattern from public documentation case study (dev.to); verbatim page text not stored. Source: https://dev.to/harrisonsec/idempotency-keys-dedupe-requests-not-charges-1pj2.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

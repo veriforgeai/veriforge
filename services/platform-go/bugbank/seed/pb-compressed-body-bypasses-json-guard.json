@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-compressed-body-bypasses-json-guard",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "compressed-body-bypasses-json-guard",
+  "category": "security",
+  "trigger": "A proxy parses raw request bytes as JSON without checking Content-Encoding.",
+  "guard_missing": "Compressed bodies are not decompressed before JSON parsing and policy inspection.",
+  "root_cause": "Compressed request bytes are parsed as JSON without decoding, so parsing fails and the model guard never inspects the body.",
+  "example": "An HTTP proxy fails to parse a gzip-compressed body, leaving the model field undefined.",
+  "fix_example": "Decode the request body per Content-Encoding before JSON parsing so the model guard inspects the actual payload.",
+  "trap": "When upstream middleware already decompresses the request body.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "bman654/clodex",
+    "pr_number": 10,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by bman654 (MIT); verbatim comment not stored. Source: https://github.com/bman654/clodex/pull/10#discussion_r3627841080 at src/http-proxy/server.ts:747.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

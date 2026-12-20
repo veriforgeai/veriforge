@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-listen-checks-closed-state-after-bind",
+  "bank": "production",
+  "language": "Go",
+  "class": "listen-checks-closed-state-after-bind",
+  "category": "error-handling",
+  "trigger": "ListenAndServe checks closed flag only after binding, masking deliberate close on bind error.",
+  "guard_missing": "Check closed state before binding as well as after binding the listener.",
+  "root_cause": "Closed flag checked only after binding, so prior Close plus bind failure reports bind error, not closure.",
+  "example": "Close() runs before ListenAndServe; occupied port returns bind error instead of ErrServerClosed.",
+  "fix_example": "Check closed flag before and after binding, returning ErrServerClosed when close precedes bind failure.",
+  "trap": "Callers treat bind errors and closed errors identically during shutdown.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "laplaque/ai-anonymizing-proxy",
+    "pr_number": 142,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by laplaque (MIT); verbatim comment not stored. Source: https://github.com/laplaque/ai-anonymizing-proxy/pull/142#discussion_r3604281418 at internal/management/management.go:516.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

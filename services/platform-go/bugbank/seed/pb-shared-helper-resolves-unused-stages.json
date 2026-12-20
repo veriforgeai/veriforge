@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-shared-helper-resolves-unused-stages",
+  "bank": "production",
+  "language": "Rust",
+  "class": "shared-helper-resolves-unused-stages",
+  "category": "error-handling",
+  "trigger": "A single-stage reader delegates to a helper that resolves all stages",
+  "guard_missing": "Helper eagerly resolves pointers for stages the caller does not serve",
+  "root_cause": "Shared helper eagerly resolves every stage pointer, so dangling pointers in unserved stages fail unrelated queries",
+  "example": "A dangling pointer in an unrelated stage causes settled-only and pending-only queries to fail",
+  "fix_example": "Let each caller resolve only the stage pointers it actually serves",
+  "trap": "When all stages share a strict atomic invariant and any dangling pointer is fatal",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "agglayer/agglayer",
+    "pr_number": 1912,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by krlosMata (Apache-2.0); verbatim comment not stored. Source: https://github.com/agglayer/agglayer/pull/1912#discussion_r4548222396 at crates/agglayer-rpc/src/lib.rs:99.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

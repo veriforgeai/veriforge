@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-lock-acquired-before-owner-set-deadlock",
+  "bank": "production",
+  "language": "Python",
+  "class": "lock-acquired-before-owner-set-deadlock",
+  "category": "concurrency",
+  "trigger": "Signal or reentrant call acquires lock after block acquisition but before owner assignment.",
+  "guard_missing": "Signal-safe or atomic owner-lock acquisition, or block signals during lock updates.",
+  "root_cause": "Signal fires after lock block acquisition but before owner field is set, so re-entry deadlocks.",
+  "example": "Thread holds internal mutex; signal fires before owner ID set, handler re-acquires, deadlocks.",
+  "fix_example": "Block signals during lock state updates, or make owner-and-lock acquisition atomic and async-signal-safe.",
+  "trap": "Lock is non-reentrant by design, or signals are masked before acquiring the mutex.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "bugs.python.org",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (bugs.python.org); verbatim page text not stored. Source: https://bugs.python.org/msg150517.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

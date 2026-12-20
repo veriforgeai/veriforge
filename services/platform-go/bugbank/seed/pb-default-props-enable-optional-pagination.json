@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-default-props-enable-optional-pagination",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "default-props-enable-optional-pagination",
+  "category": "ui-state",
+  "trigger": "Default props populate pagination when the caller omits it.",
+  "guard_missing": "Keep pagination undefined when omitted instead of merging defaults.",
+  "root_cause": "Default props merge populates omitted pagination, truncating unpaginated tables to the default page size.",
+  "example": "Merging defaultPageSize into omitted pagination truncates unpaginated tables to one page.",
+  "fix_example": "Keep pagination undefined when omitted; apply defaults only when caller supplies pagination.",
+  "trap": "Not a bug when pagination is always required, never optional.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Tencent/tdesign-mobile-react",
+    "pr_number": 927,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by anlyyao (MIT); verbatim comment not stored. Source: https://github.com/Tencent/tdesign-mobile-react/pull/927#discussion_r3490231021 at src/table/BaseTable.tsx:56.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

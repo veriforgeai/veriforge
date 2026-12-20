@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-post-commit-audit-throws-on-null",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "post-commit-audit-throws-on-null",
+  "category": "error-handling",
+  "trigger": "Post-commit diff helper assumes stored JSON field is a non-null object",
+  "guard_missing": "Compute diff before commit or guard against null/primitive values",
+  "root_cause": "The diff helper throws on null or primitive stored data, and it runs only after the database update has committed.",
+  "example": "Audit logger runs after database update and throws TypeError on null stored data",
+  "fix_example": "Compute the changed fields before committing the update, or guard the helper against null and primitive values.",
+  "trap": "Database schema enforces a non-null object",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "DouglasNeuroInformatics/OpenDataCapture",
+    "pr_number": 1881,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by gdevenyi (Apache-2.0); verbatim comment not stored. Source: https://github.com/DouglasNeuroInformatics/OpenDataCapture/pull/1881#discussion_r4553234338 at apps/api/src/instrument-records/instrument-records.service.ts:482.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

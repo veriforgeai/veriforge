@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-path-resolve-returns-unexpanded-on-error",
+  "bank": "production",
+  "language": "Go",
+  "class": "path-resolve-returns-unexpanded-on-error",
+  "category": "error-handling",
+  "trigger": "Path helper silently returns unexpanded tilde or relative path when expansion or Abs fails",
+  "guard_missing": "Propagate error instead of returning raw unexpanded path to downstream callers",
+  "root_cause": "Expansion errors are swallowed, returning the raw unexpanded path instead of propagating failure.",
+  "example": "Helper returns raw ~/config when UserHomeDir fails, writing unexpanded path into service config",
+  "fix_example": "Return an error when expansion or absolute-path resolution fails instead of the unexpanded path.",
+  "trap": "When caller explicitly accepts unexpanded paths or handles relative paths safely",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cboone/snappy",
+    "pr_number": 113,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/cboone/snappy/pull/113#discussion_r3003784208 at cmd/root.go:301.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

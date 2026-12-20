@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-proxy-ownkeys-violates-empty-target-invariants",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "proxy-ownkeys-violates-empty-target-invariants",
+  "category": "api-contract",
+  "trigger": "Proxy reflection traps report resolved-instance keys while the target stays empty.",
+  "guard_missing": "Sync non-configurable properties onto the target or omit reflection traps.",
+  "root_cause": "Reporting resolved-instance descriptors on an empty target violates Proxy invariants.",
+  "example": "Object.keys or util.inspect throws TypeError when the instance has non-configurable properties.",
+  "fix_example": "Drop the reflection traps or sync non-configurable descriptors onto the target first.",
+  "trap": "The resolved instance is guaranteed to have no non-configurable properties.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Sudashiii/Sake",
+    "pr_number": 18,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (AGPL-3.0); verbatim comment not stored. Source: https://github.com/Sudashiii/Sake/pull/18#discussion_r2996395544 at sake/src/lib/server/utils/createLazySingleton.ts:44.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript",
+      "js-runtime-spec"
+    ]
+  }
+}

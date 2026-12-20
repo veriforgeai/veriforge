@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unsafe-call-in-signal-handler",
+  "bank": "production",
+  "language": "Python",
+  "class": "unsafe-call-in-signal-handler",
+  "category": "concurrency",
+  "trigger": "Calling logging, I/O, or locking functions inside a POSIX signal handler.",
+  "guard_missing": "Restricting signal handlers to async-signal-safe operations or setting a flag for main loop.",
+  "root_cause": "Signal handler calls non-async-signal-safe functions like logging, which can deadlock when the signal interrupts a held lock.",
+  "example": "A SIGCHLD handler calls logging.info(), deadlocking when the signal interrupts an active logger lock.",
+  "fix_example": "Restrict handlers to async-signal-safe operations, or set a flag and defer work to the main loop.",
+  "trap": "Handler only sets an atomic flag or calls async-signal-safe os.waitpid.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "runebook.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (runebook.dev); verbatim page text not stored. Source: https://runebook.dev/en/docs/python/library/signal/signal.SIGCLD.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

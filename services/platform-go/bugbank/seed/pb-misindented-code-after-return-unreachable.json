@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-misindented-code-after-return-unreachable",
+  "bank": "production",
+  "language": "Python",
+  "class": "misindented-code-after-return-unreachable",
+  "category": "ui-state",
+  "trigger": "Statements after return are indented inside the returning branch.",
+  "guard_missing": "Align post-guard logic with outer block so it executes.",
+  "root_cause": "Post-return statements indented deeper land inside the early-return branch, never executing.",
+  "example": "Indenting setup code under an early-return if-block makes setup unreachable.",
+  "fix_example": "Dedent statements to outer block level so they run after the guard passes.",
+  "trap": "Not a bug when the indented block is intentionally part of early-return.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "JdeRobot/PerceptionMetrics",
+    "pr_number": 320,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by SakhinetiPraveena (GPL-3.0); verbatim comment not stored. Source: https://github.com/JdeRobot/PerceptionMetrics/pull/320#discussion_r2372094232 at tabs/dataset_viewer.py:41.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

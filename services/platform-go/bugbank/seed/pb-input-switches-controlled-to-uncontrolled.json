@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-input-switches-controlled-to-uncontrolled",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "input-switches-controlled-to-uncontrolled",
+  "category": "ui-state",
+  "trigger": "Form input value prop transitions between undefined and a string across renders.",
+  "guard_missing": "Initialize controlled input state with empty string instead of undefined.",
+  "root_cause": "Value prop transitions between undefined and a string across renders, switching the input from uncontrolled to controlled.",
+  "example": "Passing value={user.name} where user.name starts undefined and becomes a string after fetch.",
+  "fix_example": "Initialize controlled state with an empty string instead of undefined so the value prop never transitions.",
+  "trap": "Uncontrolled input using defaultValue without passing value prop.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "react.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (react.dev); verbatim page text not stored. Source: https://react.dev/reference/react-dom/components/input. Merged near-duplicate pattern: Generalized pattern from public documentation case study (errornotes.dev); verbatim page text not stored. Source: https://errornotes.dev/en/errors/react/fix-a-component-is-changing-an-uncontrolled-input-to-be-controlled-in-react. Merged near-duplicate pattern: Generalized pattern from public documentation case study (bugsly.dev); verbatim page text not stored. Source: https://bugsly.dev/errors/react/a-component-is-changing-an-uncontrolled-input-to-be-controll.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "typescript"
+    ]
+  }
+}

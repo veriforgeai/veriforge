@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-prompt-error-conflated-with-user-cancel",
+  "bank": "production",
+  "language": "Go",
+  "class": "prompt-error-conflated-with-user-cancel",
+  "category": "error-handling",
+  "trigger": "Prompt fails from missing TTY or I/O error, not user interrupt.",
+  "guard_missing": "Check the interrupt sentinel before mapping prompt errors to cancellation.",
+  "root_cause": "Mapping all prompt errors to cancelled makes missing-TTY failures exit zero silently.",
+  "example": "Wrapping all prompt.Run() errors as ErrCancelled makes non-TTY CI failures exit zero.",
+  "fix_example": "Map only the user-abort sentinel to cancelled; wrap other prompt errors and exit nonzero.",
+  "trap": "Safe when the library errors only on explicit user cancellation.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "xenforo-ltd/cli",
+    "pr_number": 15,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by chrisdeeming (MIT); verbatim comment not stored. Source: https://github.com/xenforo-ltd/cli/pull/15#discussion_r4019307332 at cmd/xf/init_review.go:82.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

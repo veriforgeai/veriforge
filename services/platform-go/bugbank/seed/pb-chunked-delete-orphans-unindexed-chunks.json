@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-chunked-delete-orphans-unindexed-chunks",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "chunked-delete-orphans-unindexed-chunks",
+  "category": "data-integrity",
+  "trigger": "Chunks written before base manifest; delete finds chunks only via base",
+  "guard_missing": "Track pending chunk keys in journal or probe chunk indices",
+  "root_cause": "Chunks written before base manifest entry; crash leaves orphans delete cannot discover",
+  "example": "Crash before chunk-count base key leaves chunks orphaned; delete reports success",
+  "fix_example": "Journal pending chunk keys before writing, or probe chunk indices during deletion",
+  "trap": "Chunks written atomically with manifest or cleanup scans chunk prefix",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "bman654/clodex",
+    "pr_number": 15,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by bman654 (MIT); verbatim comment not stored. Source: https://github.com/bman654/clodex/pull/15#discussion_r3629146340 at src/registry/credential-lifecycle.ts:96.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

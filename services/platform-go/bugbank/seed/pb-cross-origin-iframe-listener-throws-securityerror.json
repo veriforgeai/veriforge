@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cross-origin-iframe-listener-throws-securityerror",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "cross-origin-iframe-listener-throws-securityerror",
+  "category": "error-handling",
+  "trigger": "Attaching listeners to cross-origin iframe contentWindow throws SecurityError",
+  "guard_missing": "No try/catch around contentWindow access and listener attachment",
+  "root_cause": "addEventListener on cross-origin WindowProxy throws SecurityError; tracker calls it unguarded",
+  "example": "Password-manager extension iframe triggers uncaught DOMException during activity tracking",
+  "fix_example": "Wrap contentWindow access and listener attachment in try/catch; skip frames denying access",
+  "trap": "CSP or sandbox guarantees only same-origin iframes exist",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "DouglasNeuroInformatics/OpenDataCapture",
+    "pr_number": 1955,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by gdevenyi (Apache-2.0); verbatim comment not stored. Source: https://github.com/DouglasNeuroInformatics/OpenDataCapture/pull/1955#discussion_r4702910510 at apps/web/src/services/token-renewal.ts:147.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

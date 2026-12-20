@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-exclusive-end-date-subtraction-inverts-range",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "exclusive-end-date-subtraction-inverts-range",
+  "category": "data-integrity",
+  "trigger": "Subtracting one day from exclusive end without lower bound returns end before start.",
+  "guard_missing": "Clamp the inclusive end date so it never precedes the start date.",
+  "root_cause": "No lower bound when subtracting one day from exclusive end, so zero-length events yield end before start.",
+  "example": "Zero-length event 2026-08-25 to 2026-08-25 minus one day returns end 2026-08-24.",
+  "fix_example": "Clamp the inclusive end so it never precedes start, e.g. subtract one millisecond instead of one day.",
+  "trap": "Input validation already rejects zero-length or same-day exclusive end ranges.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "langmail/caldav-mcp",
+    "pr_number": 100,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by dominik1001 (MIT); verbatim comment not stored. Source: https://github.com/langmail/caldav-mcp/pull/100#discussion_r4665263038 at src/tools/whole-day-date.ts:144.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

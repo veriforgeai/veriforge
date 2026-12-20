@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-http-status-mapped-to-domain-error",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "http-status-mapped-to-domain-error",
+  "category": "error-handling",
+  "trigger": "Every 403 without specific message mapped to single domain error",
+  "guard_missing": "Missing response payload validation before classifying HTTP status",
+  "root_cause": "Every 403 without specific message classified as account-disabled, mislabeling proxy rejections",
+  "example": "Treating any 403 proxy response as account disabled misleads users",
+  "fix_example": "Match known messages explicitly; reject unrecognized 403 responses so form stays mounted",
+  "trap": "Not a bug if gateway guarantees all 403s from domain check",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "DouglasNeuroInformatics/OpenDataCapture",
+    "pr_number": 1955,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by gdevenyi (Apache-2.0); verbatim comment not stored. Source: https://github.com/DouglasNeuroInformatics/OpenDataCapture/pull/1955#discussion_r4702910517 at apps/web/src/hooks/useLoginMutation.ts:28.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

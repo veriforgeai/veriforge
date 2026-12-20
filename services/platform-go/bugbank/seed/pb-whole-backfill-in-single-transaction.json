@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-whole-backfill-in-single-transaction",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "whole-backfill-in-single-transaction",
+  "category": "concurrency",
+  "trigger": "A paginated backfill runs all pages inside one transaction holding a tenant lock.",
+  "guard_missing": "Per-page transaction commits and lock re-acquisition between pages are missing.",
+  "root_cause": "Backfill runs all pages in one transaction holding the tenant lock, blocking writers and rolling back on timeout.",
+  "example": "Reading 4,096-leaf pages in one transaction blocks writers and rolls back completely on statement_timeout.",
+  "fix_example": "Commit each page in its own transaction and re-acquire the tenant lock between pages.",
+  "trap": "Not a bug when the entire migration must be atomic and fits within lock timeouts.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "svayatta/agent-custody",
+    "pr_number": 463,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by 0xAnto (Apache-2.0); verbatim comment not stored. Source: https://github.com/svayatta/agent-custody/pull/463#discussion_r4804929025 at packages/receipts/src/log-store.ts:208.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

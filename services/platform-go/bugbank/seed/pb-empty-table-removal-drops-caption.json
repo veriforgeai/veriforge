@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-empty-table-removal-drops-caption",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "empty-table-removal-drops-caption",
+  "category": "data-integrity",
+  "trigger": "Removing a table without tr children also discards non-row content like caption.",
+  "guard_missing": "Preserving caption or text content before removing rowless table elements.",
+  "root_cause": "Rowless-table removal deletes the whole element, discarding valid caption text with the empty skeleton.",
+  "example": "A sanitizer removes every table lacking tr to avoid a plugin crash, silently deleting valid caption text.",
+  "fix_example": "Before removing a rowless table, extract and preserve its caption or text content in the converted output.",
+  "trap": "Not a bug if the table contains no meaningful non-row elements.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "agent-ecosystem/afdocs",
+    "pr_number": 131,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/agent-ecosystem/afdocs/pull/131#discussion_r4114022737 at src/helpers/html-to-markdown.ts:15.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

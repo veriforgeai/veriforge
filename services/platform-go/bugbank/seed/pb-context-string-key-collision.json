@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-context-string-key-collision",
+  "bank": "production",
+  "language": "Go",
+  "class": "context-string-key-collision",
+  "category": "data-integrity",
+  "trigger": "Two packages store context values under equal string keys, shadowing the earlier entry",
+  "guard_missing": "No unexported named key type keeping each package's keys distinct",
+  "root_cause": "Equal string keys from different packages compare equal as interface values, so the later entry shadows the earlier one",
+  "example": "A logging package and a billing package both use the same string key; reads return the wrong value",
+  "fix_example": "Define an unexported named key type per package so keys from different packages never compare equal",
+  "trap": "Each package defines its own unexported key type, so keys never compare equal",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "rednafi.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (rednafi.com); verbatim page text not stored. Source: https://rednafi.com/go/avoid-context-key-collisions. Merged near-duplicate pattern: Generalized pattern from public documentation case study (boldlygo.tech); verbatim page text not stored. Source: https://boldlygo.tech/archive/2025-05-23-context-value-key-collisions. Merged near-duplicate pattern: Generalized pattern from public documentation case study (go.dev); verbatim page text not stored. Source: https://go.dev/src/context/context.go. Merged near-duplicate pattern: Generalized pattern from public documentation case study (gohacks.dev); verbatim page text not stored. Source: https://gohacks.dev/library/go-context-value. Merged near-duplicate pattern: Generalized pattern from public documentation case study (pkg.go.dev); verbatim page text not stored. Source: https://pkg.go.dev/golang.org/x/net/context.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

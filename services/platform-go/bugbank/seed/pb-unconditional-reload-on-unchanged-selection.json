@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unconditional-reload-on-unchanged-selection",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "unconditional-reload-on-unchanged-selection",
+  "category": "ui-state",
+  "trigger": "Deleting an unselected item still reloads the active view",
+  "guard_missing": "Missing check that the active selection actually changed before reloading",
+  "root_cause": "Message reload runs unconditionally after group removal, so a redundant fetch failure overwrites the success notice.",
+  "example": "Deleting a background chat reloads the open thread and overwrites success with a fetch error",
+  "fix_example": "Load messages only when the selection actually changed; let the chat-list refresh failure notice still run.",
+  "trap": "The active view displays aggregate data that depends on the deleted item",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "feedforagents/feed",
+    "pr_number": 2572,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by nalaa-tralalaa (MIT); verbatim comment not stored. Source: https://github.com/feedforagents/feed/pull/2572#discussion_r4793400229 at apps/app/src/web/store-world.ts:2188.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

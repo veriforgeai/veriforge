@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-missing-options-route-bypasses-cors-middleware",
+  "bank": "production",
+  "language": "Go",
+  "class": "missing-options-route-bypasses-cors-middleware",
+  "category": "security",
+  "trigger": "Router with CORS middleware registers GET or POST without OPTIONS.",
+  "guard_missing": "Route registrations omit OPTIONS so preflights never reach middleware.",
+  "root_cause": "Middleware runs after route matching, so unregistered OPTIONS preflights skip CORS middleware.",
+  "example": "Gorilla mux subrouter registers GET and POST without OPTIONS, causing 404 on preflight.",
+  "fix_example": "Add OPTIONS to each route method list so preflights match and reach CORS middleware.",
+  "trap": "When CORS middleware registered globally before route matching.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "The127/Keyline",
+    "pr_number": 227,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (AGPL-3.0); verbatim comment not stored. Source: https://github.com/The127/Keyline/pull/227#discussion_r2959315646 at internal/server/server.go:67.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go",
+      "cors"
+    ]
+  }
+}

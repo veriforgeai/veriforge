@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-in-memory-cache-retains-refresh-token",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "in-memory-cache-retains-refresh-token",
+  "category": "security",
+  "trigger": "Process-lifetime cache stores full credential with refresh token, no TTL",
+  "guard_missing": "Short-lived-fields-only caching or TTL with eviction not enforced",
+  "root_cause": "Cache stores full credential including long-lived refresh token with no TTL or eviction",
+  "example": "Map caches full OAuth credential forever, not just access token",
+  "fix_example": "Cache only short-lived access fields with TTL; re-read store when refresh required",
+  "trap": "Short-lived CLI process, or credential holds only access tokens",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "bman654/clodex",
+    "pr_number": 16,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by bman654 (MIT); verbatim comment not stored. Source: https://github.com/bman654/clodex/pull/16#discussion_r3629151065 at src/env.ts:155.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

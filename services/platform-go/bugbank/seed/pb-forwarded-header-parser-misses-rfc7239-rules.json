@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-forwarded-header-parser-misses-rfc7239-rules",
+  "bank": "production",
+  "language": "Rust",
+  "class": "forwarded-header-parser-misses-rfc7239-rules",
+  "category": "api-contract",
+  "trigger": "Forwarded parser mishandles comma entries, case-insensitive names, quoted values, ports.",
+  "guard_missing": "No RFC 7239 parser or port-stripping normalizes client addresses.",
+  "root_cause": "Naive splitting ignores RFC 7239 boundaries, quotes, case-insensitive names, merging distinct entries.",
+  "example": "Middleware splits Forwarded naively, merging two for= entries and missing uppercase For= headers.",
+  "fix_example": "Parse per RFC 7239: split commas outside quotes, match names case-insensitively, strip ports.",
+  "trap": "Not a bug when upstream proxy normalizes to single lowercase entry.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "open-telemetry/opentelemetry-rust-contrib",
+    "pr_number": 848,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by lalitb (Apache-2.0); verbatim comment not stored. Source: https://github.com/open-telemetry/opentelemetry-rust-contrib/pull/848#discussion_r4587910385 at opentelemetry-instrumentation-tower/src/common/attributes.rs:135.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust",
+      "http-header-trust"
+    ]
+  }
+}

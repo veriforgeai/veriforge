@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-missing-span-kind-server-breaks-topology",
+  "bank": "production",
+  "language": "Go",
+  "class": "missing-span-kind-server-breaks-topology",
+  "category": "api-contract",
+  "trigger": "Server handler starts OpenTelemetry span without trace.SpanKindServer.",
+  "guard_missing": "Span creation omits WithSpanKind(Server), defaulting to Internal.",
+  "root_cause": "Server span created without explicit kind, defaults to internal, disappears from service maps.",
+  "example": "RPC middleware creates span without SpanKindServer, hiding service edge in trace maps.",
+  "fix_example": "Start span with server span kind option so incoming spans appear in trace topology.",
+  "trap": "When span represents internal in-process operation rather than RPC boundary.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cockroachdb/cockroachdb-mcp-server",
+    "pr_number": 28,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by roachdev-claude (Apache-2.0); verbatim comment not stored. Source: https://github.com/cockroachdb/cockroachdb-mcp-server/pull/28#discussion_r3506654989 at middleware/otel.go:22.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

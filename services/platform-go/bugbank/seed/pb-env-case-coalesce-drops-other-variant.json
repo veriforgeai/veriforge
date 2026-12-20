@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-env-case-coalesce-drops-other-variant",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "env-case-coalesce-drops-other-variant",
+  "category": "data-integrity",
+  "trigger": "Nullish coalescing selects uppercase or lowercase env var, dropping entries from the other",
+  "guard_missing": "Merge entries from both uppercase and lowercase env var variants before filtering",
+  "root_cause": "Nullish coalescing picks one case variant, silently dropping entries defined only in the other.",
+  "example": "Reading NO_PROXY ?? no_proxy overwrites both with one, losing hosts from the other",
+  "fix_example": "Merge both uppercase and lowercase variants before filtering, preserving entries from each.",
+  "trap": "When only one case variant is ever set or one is documented to override",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "bman654/clodex",
+    "pr_number": 10,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by bman654 (MIT); verbatim comment not stored. Source: https://github.com/bman654/clodex/pull/10#discussion_r3627841091 at src/wrapper-env.ts:14.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

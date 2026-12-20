@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-url-trailing-punct-regex-omits-backtick",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "url-trailing-punct-regex-omits-backtick",
+  "category": "api-contract",
+  "trigger": "A URL wrapped in inline markdown backticks is matched by a linkifier.",
+  "guard_missing": "Backtick is missing from the trailing punctuation stripping character class.",
+  "root_cause": "Trailing punctuation regex omits the backtick, so backtick-quoted URLs keep the closing delimiter in the extracted href.",
+  "example": "Matching `https://example.com/path` leaves the closing backtick attached, producing %60 in href.",
+  "fix_example": "Add the backtick to the trailing punctuation character class and cover backtick-quoted URLs with a regression test.",
+  "trap": "Backtick-delimited code spans are tokenized before URL extraction runs.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "feedforagents/feed",
+    "pr_number": 2627,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by nalaa-tralalaa (MIT); verbatim comment not stored. Source: https://github.com/feedforagents/feed/pull/2627#discussion_r4806066313 at packages/ui/src/components/TaggedText.tsx:28.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

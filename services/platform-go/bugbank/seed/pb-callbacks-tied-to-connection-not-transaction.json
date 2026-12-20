@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-callbacks-tied-to-connection-not-transaction",
+  "bank": "production",
+  "language": "Python",
+  "class": "callbacks-tied-to-connection-not-transaction",
+  "category": "concurrency",
+  "trigger": "Nested atomic blocks register callbacks that execute in wrong order across scopes",
+  "guard_missing": "Callback list bound to connection instead of atomic block scope",
+  "root_cause": "Callback list binds to the connection instead of the atomic block, so one scope executes another scope's callbacks",
+  "example": "Inner atomic block's outer scope executes callbacks registered by a different outer block",
+  "fix_example": "Scope the callback registry to each atomic block so callbacks run only with their own transaction's commit",
+  "trap": "Single atomic block with no nesting or savepoints",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "code.djangoproject.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (code.djangoproject.com); verbatim page text not stored. Source: https://code.djangoproject.com/ticket/26627.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

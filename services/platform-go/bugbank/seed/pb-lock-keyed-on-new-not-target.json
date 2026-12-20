@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-lock-keyed-on-new-not-target",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "lock-keyed-on-new-not-target",
+  "category": "concurrency",
+  "trigger": "Concurrent ops enforce target uniqueness while locking on different new IDs.",
+  "guard_missing": "Lock the shared target ID exclusively before checking and mutating.",
+  "root_cause": "Confirm and superseding handlers lock new fact IDs, not the target; check-then-act interleaves.",
+  "example": "One handler locks its new fact ID; another runs unlocked, allowing two replacements.",
+  "fix_example": "Lock the shared target ID exclusively before checking and mutating; re-check the invariant inside the lock.",
+  "trap": "Not a bug when unique constraint or global lock serializes both.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "svayatta/agent-custody",
+    "pr_number": 460,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ch4r10t33r (Apache-2.0); verbatim comment not stored. Source: https://github.com/svayatta/agent-custody/pull/460#discussion_r4803954493 at packages/state/src/ledger.ts:373.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

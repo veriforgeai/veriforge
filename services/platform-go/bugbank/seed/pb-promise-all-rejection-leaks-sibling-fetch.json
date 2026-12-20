@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-promise-all-rejection-leaks-sibling-fetch",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "promise-all-rejection-leaks-sibling-fetch",
+  "category": "concurrency",
+  "trigger": "One fetch in Promise.all rejects; sibling fetches run until timeout.",
+  "guard_missing": "No shared AbortController cancels siblings on first rejection.",
+  "root_cause": "Promise.all rejects on first failure without aborting siblings, which run until own timeout.",
+  "example": "Two fetches share Promise.all; one fails, other stalls 15 seconds.",
+  "fix_example": "Share AbortController across fetches, abort rest on first rejection, preserve original error.",
+  "trap": "Not a bug when siblings are fire-and-forget or share abort signal.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "jamezrin/lurkloot",
+    "pr_number": 1351,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jamezrin (GPL-3.0); verbatim comment not stored. Source: https://github.com/jamezrin/lurkloot/pull/1351#discussion_r4910022237 at packages/cli/src/auth/twitchWebIntegrity.ts:396.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-django-on-commit-wrong-db-alias-python",
+  "bank": "production",
+  "language": "Python",
+  "class": "django-on-commit-wrong-db-alias",
+  "category": "concurrency",
+  "trigger": "on_commit lacking using= inside atomic on other alias binds default connection",
+  "guard_missing": "on_commit needs using= matching write alias to join correct transaction",
+  "root_cause": "Commit callback registered without the write database alias binds the default connection and fires before the write commits",
+  "example": "Order written on one alias; post-commit hook without that alias fires early",
+  "fix_example": "Pass the write database alias when registering the commit callback so it joins the same transaction as the write",
+  "trap": "Single-database applications where the default connection holds the write transaction",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "debugly.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (debugly.dev); verbatim page text not stored. Source: https://debugly.dev/django-on-commit-wrong-database-alias.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

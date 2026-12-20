@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-registry-accepts-shadowed-builtin-names",
+  "bank": "production",
+  "language": "Rust",
+  "class": "registry-accepts-shadowed-builtin-names",
+  "category": "api-contract",
+  "trigger": "Registry accepts built-in names that hardcoded dispatch handles first.",
+  "guard_missing": "Reject reserved built-in names at registration.",
+  "root_cause": "Dispatch resolves built-in names before the registry, so registered factories never run.",
+  "example": "Registering a custom exporter named console succeeds but dispatch never reaches the registry.",
+  "fix_example": "Reject reserved built-in names at registration or consult the registry before built-in dispatch.",
+  "trap": "Registry is intentionally consulted before built-in names to allow overrides.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "open-telemetry/opentelemetry-rust-contrib",
+    "pr_number": 811,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by scottgerring (Apache-2.0); verbatim comment not stored. Source: https://github.com/open-telemetry/opentelemetry-rust-contrib/pull/811#discussion_r4343938673 at opentelemetry-config/src/providers/meter_provider/reader_provider.rs:63.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

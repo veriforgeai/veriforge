@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-finalize-output-before-upstream-result-check",
+  "bank": "production",
+  "language": "Rust",
+  "class": "finalize-output-before-upstream-result-check",
+  "category": "concurrency",
+  "trigger": "Sink finalizes and commits output before upstream producer errors are checked.",
+  "guard_missing": "No check confirms upstream producers succeeded before sink finalization runs.",
+  "root_cause": "Finalization runs before producer results are awaited, committing output files despite upstream failure.",
+  "example": "handler.finalize() before producers.await commits a GeoPackage file despite upstream failure.",
+  "fix_example": "Await producers first; finalize the sink only when the result is Ok or Canceled.",
+  "trap": "Not a bug when partial output is intentionally preserved despite upstream producer failure.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "MIERUNE/plateau-gis-converter",
+    "pr_number": 790,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/MIERUNE/plateau-gis-converter/pull/790#discussion_r3106988585 at nusamai/src/sink/gpkg/mod.rs:265.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

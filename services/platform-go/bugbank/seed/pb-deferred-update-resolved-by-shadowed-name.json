@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-deferred-update-resolved-by-shadowed-name",
+  "bank": "production",
+  "language": "Python",
+  "class": "deferred-update-resolved-by-shadowed-name",
+  "category": "data-integrity",
+  "trigger": "Deferred update resolves target by current-scope name, not original reference",
+  "guard_missing": "Deferred updates not bound to target register reference",
+  "root_cause": "Deferred measurement resolves target by name in current scope; shadowing local receives update",
+  "example": "Deferred measurement writes to same-named local variable inside callee",
+  "fix_example": "Bind deferred updates to the captured register reference, not name lookup at resolution",
+  "trap": "Deferred operations evaluated in the original caller frame",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "amazon-braket/amazon-braket-default-simulator-python",
+    "pr_number": 411,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by nilsquet (Apache-2.0); verbatim comment not stored. Source: https://github.com/amazon-braket/amazon-braket-default-simulator-python/pull/411#discussion_r4291949992 at src/braket/default_simulator/openqasm/program_context.py:2004.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

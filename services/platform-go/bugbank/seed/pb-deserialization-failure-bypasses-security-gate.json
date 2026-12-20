@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-deserialization-failure-bypasses-security-gate",
+  "bank": "production",
+  "language": "Rust",
+  "class": "deserialization-failure-bypasses-security-gate",
+  "category": "security",
+  "trigger": "Deserialization failure treated as absent state, skipping mandatory security check",
+  "guard_missing": "Handle legacy state versions explicitly or fail closed on failure",
+  "root_cause": "Only latest layout deserialized; legacy state returns None, skipping update-delay gate",
+  "example": "Reading latest contract struct lets V1 state return None, bypassing update delay",
+  "fix_example": "Read stored version first, deserialize matching layout, fail closed on failure",
+  "trap": "Not a bug when uninitialized state intentionally exempt, no legacy format",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "near-daos/sputnik-dao-contract",
+    "pr_number": 233,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/near-daos/sputnik-dao-contract/pull/233#discussion_r2984281145 at sputnikdao2/src/upgrade.rs:227.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

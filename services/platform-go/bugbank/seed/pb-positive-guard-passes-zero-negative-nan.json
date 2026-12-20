@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-positive-guard-passes-zero-negative-nan",
+  "bank": "production",
+  "language": "Rust",
+  "class": "positive-guard-passes-zero-negative-nan",
+  "category": "api-contract",
+  "trigger": "Validation uses x > 0 && abs(x - target) > eps to reject invalid values",
+  "guard_missing": "Check !x.is_finite() || abs(x - target) > eps without gating on x > 0",
+  "root_cause": "The guard only rejects positive speeds differing from one, letting zero, negative, and NaN values pass.",
+  "example": "Guarding speed with speed > 0.0 && (speed - 1.0).abs() > 1e-6 lets 0.0, negatives, and NaN pass",
+  "fix_example": "Reject non-finite values and any speed differing from one before entering the streaming branch.",
+  "trap": "Zero, negative, and NaN values are already rejected by an earlier validation step",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ling0322/libwaifu",
+    "pr_number": 159,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ling0322 (MIT); verbatim comment not stored. Source: https://github.com/ling0322/libwaifu/pull/159#discussion_r4477001653 at waifu/src/cosyvoice3/mod.rs:502.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

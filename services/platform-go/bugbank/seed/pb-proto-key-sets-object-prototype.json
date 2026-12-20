@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-proto-key-sets-object-prototype",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "proto-key-sets-object-prototype",
+  "category": "data-integrity",
+  "trigger": "Assigning a parsed __proto__ key onto a plain object sets its prototype instead.",
+  "guard_missing": "Use Object.create(null) or defineProperty when copying arbitrary keys into a new object.",
+  "root_cause": "Plain-object assignment turns a parsed __proto__ key into a prototype set, dropping it from the digest.",
+  "example": "Canonicalizer builds sorted objects with o[k]=v, silently dropping __proto__ keys from the digest.",
+  "fix_example": "Build canonical objects with Object.create(null) or defineProperty so __proto__ keys stay own properties in the digest.",
+  "trap": "Not a bug when the target is a Map or null-prototype object.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "svayatta/agent-custody",
+    "pr_number": 460,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ch4r10t33r (Apache-2.0); verbatim comment not stored. Source: https://github.com/svayatta/agent-custody/pull/460#discussion_r4804758047 at packages/state/src/ledger.ts:582.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript",
+      "js-runtime-spec"
+    ]
+  }
+}

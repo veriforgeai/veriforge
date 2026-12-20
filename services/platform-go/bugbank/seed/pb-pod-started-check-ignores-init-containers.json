@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-pod-started-check-ignores-init-containers",
+  "bank": "production",
+  "language": "Go",
+  "class": "pod-started-check-ignores-init-containers",
+  "category": "error-handling",
+  "trigger": "Pending pod treated as unstarted while init containers run",
+  "guard_missing": "InitContainerStatuses not inspected for running or terminated states",
+  "root_cause": "Phase stays Pending during init containers; phase-only check misreports active pods",
+  "example": "Init container downloads media while Phase stays Pending, triggering provisioning timeout",
+  "fix_example": "Treat pods with running or terminated init statuses as started, keeping unscheduled Pending excluded",
+  "trap": "Workload has no init containers or timeout excludes init time",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "PlainsightAI/openfilter-pipelines-controller",
+    "pr_number": 120,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by lucasmundim (Apache-2.0); verbatim comment not stored. Source: https://github.com/PlainsightAI/openfilter-pipelines-controller/pull/120#discussion_r3858595385 at internal/controller/pipelineinstance_controller_batch.go:944.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

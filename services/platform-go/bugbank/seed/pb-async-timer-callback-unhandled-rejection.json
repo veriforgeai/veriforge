@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-async-timer-callback-unhandled-rejection",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "async-timer-callback-unhandled-rejection",
+  "category": "error-handling",
+  "trigger": "Async setTimeout callback rejects without internal try-catch or error handler",
+  "guard_missing": "Missing try-catch inside async timer callback or rejection handling",
+  "root_cause": "Timer APIs neither await nor catch returned promise, leaving rejections unhandled",
+  "example": "Passing async callback to setTimeout leaks unhandled rejection on failure",
+  "fix_example": "Remove async; invoke promise with void and attach catch handler",
+  "trap": "Not a bug when async callback wraps body in try-catch",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ngocjohn/sidebar-organizer",
+    "pr_number": 86,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/ngocjohn/sidebar-organizer/pull/86#discussion_r2870085281 at src/sidebar-organizer.ts:323.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

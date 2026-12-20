@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-http-server-omits-shutdown-handle",
+  "bank": "production",
+  "language": "Go",
+  "class": "http-server-omits-shutdown-handle",
+  "category": "resource-lifecycle",
+  "trigger": "Start creates local http.Server and blocks on ListenAndServe without exposing Shutdown.",
+  "guard_missing": "Retain http.Server and expose Shutdown for graceful signal handling.",
+  "root_cause": "Start keeps http.Server local and blocks in ListenAndServe, so callers cannot invoke Shutdown to drain in-flight requests.",
+  "example": "Local http.Server in Start; SIGTERM kills process without draining active requests.",
+  "fix_example": "Retain http.Server on the struct, expose Shutdown, and trigger it on SIGTERM with a drain timeout.",
+  "trap": "Process is a short-lived CLI or graceful request draining is not required.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kubesmarts/logic-operator",
+    "pr_number": 59,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/kubesmarts/logic-operator/pull/59#discussion_r4187085391 at workflow-gateway/internal/server/server.go:59.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

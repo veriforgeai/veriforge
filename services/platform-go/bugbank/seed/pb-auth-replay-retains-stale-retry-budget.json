@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-auth-replay-retains-stale-retry-budget",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "auth-replay-retains-stale-retry-budget",
+  "category": "error-handling",
+  "trigger": "Replaying held request after reauth keeps prior retryCount and retryStartedAt timestamps.",
+  "guard_missing": "Resetting retryCount and retryStartedAt on request config before replay.",
+  "root_cause": "Replayed request keeps pre-reauth retry timestamps, so elapsed-time budget goes negative, denying retries.",
+  "example": "Request held minutes during login replay has negative remaining retry budget, fails immediately.",
+  "fix_example": "Clear stored retry count and start timestamp on request config before replaying after reauth.",
+  "trap": "When retry budget intended to span across interactive reauth pauses.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "DouglasNeuroInformatics/OpenDataCapture",
+    "pr_number": 1955,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-20T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by gdevenyi (Apache-2.0); verbatim comment not stored. Source: https://github.com/DouglasNeuroInformatics/OpenDataCapture/pull/1955#discussion_r4702910535 at apps/web/src/services/axios.ts:182.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}
