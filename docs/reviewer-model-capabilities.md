@@ -13,8 +13,8 @@ that did not answer.
 | `response_format` strict `json_schema` | Accepted and honoured; schema tokens count toward the prompt |
 | `reasoning_effort` | `minimal`, `low`, `medium`, `high`, `xhigh`, `max` accepted; `none` rejected with HTTP 400 for this model, so it is never sent (`none`/`off` in config omits the field) |
 | Prompt caching | Real hits: a repeated stable prefix reported `prompt_tokens_details.cached_tokens` 3,572 of 3,642 prompt tokens; review prompts report 2,164 of 2,262 (95.7%) cached |
-| Usage details | `prompt_tokens_details.cached_tokens` and `completion_tokens_details.reasoning_tokens` are reported and logged per call with a cost estimate at list prices (input $0.07/MTok, cached input $0.002/MTok, output $0.35/MTok) |
-| Context | 1M tokens; per-call review caps are sized well inside it (800,000 reviewed chars + 400,000 context chars + 130k output budget) |
+| Usage details | `prompt_tokens_details.cached_tokens` and `completion_tokens_details.reasoning_tokens` are reported and logged per call with a cost estimate at provider list prices |
+| Context | Large context window; per-call review caps are sized well inside it (800,000 reviewed chars + 400,000 context chars + 130k output budget) |
 
 ## Implemented
 
@@ -23,13 +23,12 @@ that did not answer.
   finding is lost. `VERIFORGE_AI_STRUCTURED_OUTPUT=off` disables it.
 - **Reasoning effort per task**: light reviews run `low`, security/audit
   and larger reviews run `high` (env-configurable). On the same buggy
-  fixture both efforts found the same 2 defects; low took 1,845 ms /
-  $0.000234 uncached, high 5,427 ms / $0.000612. The clean trap was
+  fixture both efforts found the same 2 defects; low took 1,845 ms and
+  high 5,427 ms on the uncached prompt. The clean trap was
   clean at both efforts.
 - **Cached-prefix prompt order**: system instructions, mode guidance,
   and advisory pattern hints first; per-job material after. Repeat
-  review cost fell from $0.000234 to $0.000087 (−63%) at 95.7% cached
-  prompt tokens.
+  review cost fell by 63% at 95.7% cached prompt tokens.
 - **Long context**: raised per-call caps, a project map in the prompt,
   and read-only context that can disprove a suspicion in the same call.
   A SQL-concatenation handler flagged without context (1 finding) was

@@ -130,7 +130,7 @@ export async function fetchAdminOverview(
 }
 
 const BANK_LABELS: Readonly<Record<keyof AdminOverview['banks'], Readonly<{ label: string; detail: string }>>> = {
-  bug: { label: 'Bug bank', detail: 'Seed entries in the public bug bank' },
+  bug: { label: 'Bug bank', detail: 'Curated patterns in the public Bug Patterns Bank' },
   security: { label: 'Security bank', detail: 'Counts-only aggregate from the private bank' },
   outcome: { label: 'Outcome bank', detail: 'Recorded review outcomes' },
   hard_negative: { label: 'Hard negatives', detail: 'Negative examples used in evaluation' },

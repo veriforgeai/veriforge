@@ -373,8 +373,8 @@ bank-assisted tracing:
 ```
 
 When retrieval is disabled (the binary/local default) or no production entry
-clears the similarity floor, `bug_bank` is omitted and nothing is injected into
-the prompt.
+meets the operator-set matching bar, `bug_bank` is omitted and nothing is
+injected into the prompt.
 The internal `bug_bank_hints` field on `contracts/review-job.schema.json` is
 attached only by the platform worker before calling the AI service; external
 clients submitting `bug_bank_hints` to `POST /v1/reviews` are rejected with

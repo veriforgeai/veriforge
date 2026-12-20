@@ -76,7 +76,6 @@ export type EvalRetrievalConfig = Readonly<{
   recall_at_5_total: number
   hint_hit_count: number
   hint_hit_total: number
-  avg_top_similarity: number | null
   caught: number | null
   caught_total: number | null
   traps_clean: number | null
@@ -84,9 +83,7 @@ export type EvalRetrievalConfig = Readonly<{
   false_positives: number | null
   retrieval_p50_ms: number
   retrieval_p95_ms: number
-  list_cost_per_review_usd: number
-  production_flag: string
-  flag_name: string
+  production_status: string
   verdict: string
 }>
 
@@ -103,7 +100,6 @@ export type EvalFullN58Config = Readonly<{
   recall_at_5_total: number
   hint_hit_count: number
   hint_hit_total: number
-  avg_top_similarity: number
   retrieval_p50_ms: number
   retrieval_p95_ms: number
   per_language_recall: readonly EvalLanguageRecall[]
@@ -129,10 +125,10 @@ export type EvalRetrievalUpgradeBenchmark = Readonly<{
   audit_date_label: string
   model: string
   indexed_bank_at_measurement: number
+  hybrid_bank_at_measurement: number
   held_out_bugs: number
   clean_traps: number
   held_out_isolated: boolean
-  pricing_basis: string
   configs: readonly EvalRetrievalConfig[]
   full_n58_retrieval_check?: EvalFullN58RetrievalCheck
 }>
@@ -178,11 +174,8 @@ export type EvalResults = Readonly<{
       by_language: readonly EvalLanguageCount[]
     }>
     production_bug_bank: Readonly<{
-      indexed_entries: number
-      embedded_seed: number
-      promoted_public_pr_review: number
-      adjudicated_pr92_misses: number
-      max_hints_injected_per_review: number
+      curated_patterns: number
+      languages: readonly string[]
     }>
   }>
   limits: Readonly<{
@@ -448,12 +441,6 @@ export function buildRound4TableRows(data: EvalResults): readonly EvalTableRow[]
   return languageRows
 }
 
-export function formatUsdPerReview(costUSD: number): string {
-  if (costUSD <= 0) return '$0.000000'
-  if (costUSD < 0.001) return `$${costUSD.toFixed(6)}`
-  return `$${costUSD.toFixed(4)}`
-}
-
 export function formatLatencyPairMs(p50Ms: number, p95Ms: number): string {
   const fmt = (ms: number): string => {
     if (ms >= 1000) return `${(ms / 1000).toFixed(1)}s`
@@ -480,7 +467,6 @@ export function buildFullN58TableRows(
         cfg.label,
         `${formatRatioWithPercent(cfg.recall_at_5_hits, cfg.recall_at_5_total)}${deltaNote}`,
         formatRatioWithPercent(cfg.hint_hit_count, cfg.hint_hit_total),
-        cfg.avg_top_similarity.toFixed(3),
         formatLatencyPairMs(cfg.retrieval_p50_ms, cfg.retrieval_p95_ms),
         langBreakdown,
       ],
@@ -504,7 +490,7 @@ export function buildRetrievalUpgradeTableRows(
         ? `${computeStrictPrecision(cfg.caught, cfg.false_positives).percent} (${formatRatio(cfg.traps_clean, cfg.traps_total)} traps, ${cfg.false_positives} FP)`
         : '— (0 regressions)'
     return {
-      className: cfg.production_flag === 'ON' ? 'is-highlighted' : undefined,
+      className: cfg.production_status === 'ON' ? 'is-highlighted' : undefined,
       cells: [
         cfg.label,
         formatRatioWithPercent(cfg.recall_at_5_hits, cfg.recall_at_5_total),
@@ -512,8 +498,7 @@ export function buildRetrievalUpgradeTableRows(
         caughtCell,
         precisionCell,
         formatLatencyPairMs(cfg.retrieval_p50_ms, cfg.retrieval_p95_ms),
-        formatUsdPerReview(cfg.list_cost_per_review_usd),
-        `${cfg.production_flag} — ${cfg.verdict}`,
+        `${cfg.production_status} — ${cfg.verdict}`,
       ],
     }
   })
@@ -773,22 +758,19 @@ export function mountEvalPage(
   bankCard.dataset.reveal = ''
   bankCard.style.setProperty('--stagger-index', '1')
   const bank = data.dataset_counts.production_bug_bank
-  const embeddedAdjudicatedSeed = bank.embedded_seed - bank.promoted_public_pr_review
   bankCard.append(
-    el('span', 'PRODUCTION BUG BANK (CURRENT)', 'vf-eval-stat-kicker'),
-    el('h3', `${formatCount(bank.indexed_entries)} curated patterns`),
+    el('span', 'PRODUCTION BUG PATTERNS BANK (CURRENT)', 'vf-eval-stat-kicker'),
+    el('h3', `${formatCount(bank.curated_patterns)} curated patterns`),
     el(
       'p',
-      `Current production bank counts: ${formatCount(bank.embedded_seed)} embedded seed entries (${formatCount(embeddedAdjudicatedSeed)} adjudicated Markdown and bug-report patterns + ${formatCount(bank.promoted_public_pr_review)} promoted public PR-review patterns) plus ${formatCount(bank.adjudicated_pr92_misses)} adjudicated PR #${data.pr92_first_catch.pr_number} misses = ${formatCount(bank.indexed_entries)} indexed. Audit runs above remain the dated ${data.snapshot.audit_date_label} bug-bank-OFF snapshot. Capped at ${bank.max_hints_injected_per_review} compressed hints injected per review.`,
+      `Current production bank totals: ${formatCount(bank.curated_patterns)} curated Bug Patterns Bank patterns across ${bank.languages.join(', ')} plus markup and config patterns. Audit runs above remain the dated ${data.snapshot.audit_date_label} bug-bank-OFF snapshot. Injected hints are bounded per review.`,
     ),
   )
   const bankKv = el('ul', undefined, 'vf-eval-kv-list')
   const bankRows: readonly (readonly [string, string])[] = [
-    ['Indexed entries', formatCount(bank.indexed_entries)],
-    ['Embedded seed entries', `${formatCount(bank.embedded_seed)} (${formatCount(embeddedAdjudicatedSeed)} adjudicated Markdown/bug-report + ${formatCount(bank.promoted_public_pr_review)} promoted)`],
-    ['Promoted public PR-review patterns', formatCount(bank.promoted_public_pr_review)],
-    [`Adjudicated PR #${data.pr92_first_catch.pr_number} misses`, formatCount(bank.adjudicated_pr92_misses)],
-    ['Max hints injected per review', `At most ${bank.max_hints_injected_per_review} compressed hints`],
+    ['Curated patterns', formatCount(bank.curated_patterns)],
+    ['Languages', bank.languages.join(', ')],
+    ['Hints injected per review', 'Bounded compressed hints'],
     ['Measurement entries in prompts', data.dataset_counts.measurement_dataset.injected_into_prompts ? 'Yes' : 'Never (0)'],
   ]
   for (const [k, v] of bankRows) {
@@ -878,7 +860,7 @@ export function mountEvalPage(
   splitP.append(
     el('strong', 'Bank split policy: '),
     document.createTextNode(
-      `Measurement and held-out entries are NEVER injected into review prompts. Only adjudicated production misses and promoted public PR-review patterns are indexed into the production bug bank, and at most ${bank.max_hints_injected_per_review} compressed hints may be injected per review. Held-out entry contents are not published.`,
+      `Measurement and held-out entries are NEVER injected into review prompts. Only curated production patterns are indexed into the production bug bank, and injected hints are bounded per review. Held-out entry contents are not published.`,
     ),
   )
   splitNote.append(splitP)
@@ -982,11 +964,11 @@ export function mountEvalPage(
     const rbHead = el('div', undefined, 'vf-landing-section-head')
     rbHead.dataset.reveal = ''
     rbHead.append(
-      el('p', '06 / RETRIEVAL UPGRADE BENCHMARK (A–D + HYBRID)', 'vf-landing-eyebrow'),
-      el('h2', 'Held-out retrieval & hybrid reranking measurement'),
+      el('p', '06 / RETRIEVAL BENCHMARK', 'vf-landing-eyebrow'),
+      el('h2', 'Held-out retrieval & hybrid matching measurement'),
       el(
         'p',
-        `Measured on ${rb.audit_date_label} against the same ${rb.held_out_bugs} held-out bugs and ${rb.clean_traps} clean traps (A–D on ${formatCount(rb.indexed_bank_at_measurement)} indexed patterns with identical ${rb.model} prompts; B+Hybrid recall@5 measured on the expanded ${formatCount(bank.indexed_entries)}-pattern bank; held-out entries strictly isolated). Every external layer starts default OFF and is enabled only if it beats the previous configuration.`,
+        `Measured on ${rb.audit_date_label} against the same ${rb.held_out_bugs} held-out bugs and ${rb.clean_traps} clean traps (A–D on ${formatCount(rb.indexed_bank_at_measurement)} indexed patterns with identical ${rb.model} prompts; B+Hybrid recall@5 measured on the expanded ${formatCount(rb.hybrid_bank_at_measurement)}-pattern bank; held-out entries strictly isolated). Every optional retrieval layer is enabled in production only if it beats the previous configuration.`,
       ),
     )
 
@@ -998,11 +980,10 @@ export function mountEvalPage(
         'Held-Out Caught',
         'Precision / Traps',
         'Retrieval p50 / p95',
-        'List Cost / Review',
-        'Production Flag Decision',
+        'Production Decision',
       ],
       buildRetrievalUpgradeTableRows(rb),
-      [1, 2, 3, 5, 6],
+      [1, 2, 3, 5],
     )
 
     const rbNote = el('div', undefined, 'vf-eval-note vf-eval-note-strict')
@@ -1010,7 +991,7 @@ export function mountEvalPage(
     rbNoteP.append(
       el('strong', 'Honest rollout verdict: '),
       document.createTextNode(
-        `Production runs Config B (0G qwen3-embedding-8b, 4096-dim) paired with Config B+Hybrid (zero-cost in-process IDF-BM25 Hybrid RRF reranker, <1ms, $0 marginal cost, source=0g-embed+hybrid) with automatic fail-open to local deterministic 384-dim HashedNGramEmbedder. Config C (local CPU Qwen3-Reranker-0.6B) and Config D (0GM-2.0 memory under zero-customer-code concept tags) did not beat Config B and are deliberately left OFF. Pricing basis: ${rb.pricing_basis}.`,
+        `Production uses Config B paired with Config B+Hybrid — fast hybrid retrieval with automatic fail-open to local deterministic retrieval, so reviews never block. Config C (local CPU scoring) and Config D (cross-session memory under zero-customer-code concept tags) did not beat Config B and are deliberately left OFF.`,
       ),
     )
     rbNote.append(rbNoteP)
@@ -1037,12 +1018,11 @@ export function mountEvalPage(
           'Configuration',
           'Recall@5',
           'Hint Hit Rate',
-          'Avg Top Sim',
           'Retrieval p50 / p95',
           'Per-Language Recall@5',
         ],
         buildFullN58TableRows(n58),
-        [1, 2, 3, 4],
+        [1, 2, 3],
       )
       rbContainer.append(n58Subhead, n58Subcopy, n58Table)
     }
