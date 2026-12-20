@@ -75,6 +75,10 @@ type Store struct {
 
 	updatedAt time.Time
 	records   []Record
+	// prunePersistPending is set when a retention prune changed memory
+	// but could not be persisted, so later calls retry the cleanup write
+	// instead of leaving expired records on disk indefinitely.
+	prunePersistPending bool
 }
 
 func OpenStore(cfg StoreConfig) (*Store, error) {
@@ -182,17 +186,20 @@ func (s *Store) Snapshot(repoHash string, limit int) []Record {
 	s.pruneExpired()
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	out := make([]Record, 0, min(limit, len(s.records)))
+	matching := make([]Record, 0, len(s.records))
 	for _, rec := range s.records {
 		if rec.HeldOut || rec.TargetSlice.RepoHash != repoHash {
 			continue
 		}
-		out = append(out, cloneRecord(rec))
-		if len(out) >= limit {
-			break
-		}
+		matching = append(matching, cloneRecord(rec))
 	}
-	return out
+	sort.SliceStable(matching, func(i, j int) bool {
+		return matching[i].CreatedAt.Before(matching[j].CreatedAt)
+	})
+	if len(matching) > limit {
+		matching = matching[:limit]
+	}
+	return matching
 }
 
 // Count returns the number of retained records (all repositories).
@@ -209,11 +216,13 @@ func (s *Store) Count() int {
 func (s *Store) pruneExpired() {
 	cutoff := s.now().UTC().Add(-time.Duration(s.retentionDays) * 24 * time.Hour)
 	s.mu.RLock()
-	expired := false
-	for _, rec := range s.records {
-		if rec.CreatedAt.Before(cutoff) {
-			expired = true
-			break
+	expired := s.prunePersistPending
+	if !expired {
+		for _, rec := range s.records {
+			if rec.CreatedAt.Before(cutoff) {
+				expired = true
+				break
+			}
 		}
 	}
 	s.mu.RUnlock()
@@ -222,9 +231,13 @@ func (s *Store) pruneExpired() {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if s.applyRetentionLocked(s.now()) && s.path != "" {
+	changed := s.applyRetentionLocked(s.now())
+	if (changed || s.prunePersistPending) && s.path != "" {
 		if _, err := s.persistLocked(); err != nil {
+			s.prunePersistPending = true
 			log.Printf("veriforge platform: trajectory retention prune could not be persisted: %v", err)
+		} else {
+			s.prunePersistPending = false
 		}
 	}
 }

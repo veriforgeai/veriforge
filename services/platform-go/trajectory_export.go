@@ -49,9 +49,11 @@ func newTrajectoryStoreFromEnv() (*trajectories.Store, bool) {
 			log.Printf("veriforge platform: trajectory bank in-memory fallback failed: %s", sanitizeForLog(fbErr.Error()))
 			return nil, cfg.Path != ""
 		}
-		return fallback, cfg.Path != ""
+		return fallback, true
 	}
-	return store, false
+	// An intentional in-memory store (no configured path) is volatile too:
+	// the export header must never claim durability it does not have.
+	return store, cfg.Path == ""
 }
 
 func newTrajectoryBankService(store *trajectories.Store, persistenceUnavailable bool, authorizer *Authorizer) *trajectoryBankService {
@@ -176,6 +178,13 @@ func (s *trajectoryBankService) recordFromOutcome(fingerprint, category, languag
 func (s *trajectoryBankService) exportHandler() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
+		// Defense in depth with the nginx operator-listener rule: a
+		// request marked as public ingress never reaches the export,
+		// even with a valid internal credential.
+		if strings.TrimSpace(r.Header.Get("X-Veriforge-Public-Ingress")) == "1" {
+			writeError(w, http.StatusNotFound, "not_found", "not found")
+			return
+		}
 		if s.authorizer == nil {
 			writeError(w, http.StatusServiceUnavailable, "trajectory_export_unavailable", "trajectory export authentication is unavailable")
 			return

@@ -75,6 +75,17 @@ func TestStoreRecordSnapshotRepoScopeAndPersistence(t *testing.T) {
 		t.Fatalf("expected 2 retained trajectories, got %d", got)
 	}
 
+	// Snapshot is oldest-first by created_at regardless of insertion order.
+	older := testRecord("wp/fixture-plugin", LabelInconclusive)
+	older.CreatedAt = now.Add(-time.Hour)
+	if _, err := reopened.Record(older); err != nil {
+		t.Fatal(err)
+	}
+	ordered := reopened.Snapshot(outcomebank.HashActor("repo", "wp/fixture-plugin"), 1)
+	if len(ordered) != 1 || ordered[0].Label != LabelInconclusive {
+		t.Fatalf("snapshot limit must apply after oldest-first ordering: %+v", ordered)
+	}
+
 	// Recording with an existing ID is idempotent.
 	dup := testRecord("wp/fixture-plugin", LabelProven)
 	dup.ID = snapshot[0].ID
@@ -85,7 +96,7 @@ func TestStoreRecordSnapshotRepoScopeAndPersistence(t *testing.T) {
 	if stored.ID != snapshot[0].ID || stored.Label != LabelUnproven {
 		t.Fatalf("duplicate ID must return the stored record: %+v", stored)
 	}
-	if got := reopened.Count(); got != 2 {
+	if got := reopened.Count(); got != 3 {
 		t.Fatalf("duplicate ID must not append, count=%d", got)
 	}
 }

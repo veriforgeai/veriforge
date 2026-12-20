@@ -81,6 +81,16 @@ func TestTrajectoryExportInternalAuthAndJSONL(t *testing.T) {
 	if rec := export(trajectoryReviewerToken, ""); rec.Code != http.StatusForbidden {
 		t.Fatalf("expected 403 for reviewer role, got %d: %s", rec.Code, rec.Body.String())
 	}
+	// Public-ingress marked requests are rejected even with a valid
+	// internal credential (defense in depth with the nginx rule).
+	publicReq := httptest.NewRequest(http.MethodGet, "/v1/internal/trajectories/export.jsonl", nil)
+	publicReq.Header.Set("Authorization", "Bearer "+hardNegativeTestToken)
+	publicReq.Header.Set("X-Veriforge-Public-Ingress", "1")
+	publicRec := httptest.NewRecorder()
+	handler.ServeHTTP(publicRec, publicReq)
+	if publicRec.Code != http.StatusNotFound {
+		t.Fatalf("expected 404 on public ingress, got %d: %s", publicRec.Code, publicRec.Body.String())
+	}
 	// Invalid limit -> 400.
 	if rec := export(hardNegativeTestToken, "?limit=0"); rec.Code != http.StatusBadRequest {
 		t.Fatalf("expected 400 on invalid limit, got %d: %s", rec.Code, rec.Body.String())
