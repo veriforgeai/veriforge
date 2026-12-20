@@ -51,10 +51,8 @@ export function mountRepositoryOnboarding(root: HTMLElement, user: AuthUser, nav
         repos.set(key, { name: repo.full_name, branch: repo.default_branch, connected })
       }
       for (const repo of dashboard.repositories) include(repo, true)
-      for (const repo of inventory?.repositories ?? []) include(repo, false)
       for (const repo of found?.repositories ?? []) include(repo, repo.already_connected)
-      const target = params.get('repo')?.toLowerCase()
-      if (target && repos.has(target)) search.value = target
+      for (const repo of inventory?.repositories ?? []) include(repo, false)
       const filter = () => {
         list.replaceChildren()
         const q = search.value.trim().toLowerCase()
@@ -71,7 +69,7 @@ export function mountRepositoryOnboarding(root: HTMLElement, user: AuthUser, nav
             try {
               if (!repo.connected) {
                 status.textContent = `Connecting ${repo.name}…`
-                await addUserRepository({ full_name: repo.name, default_branch: repo.branch, auto_review: true }, { signal })
+                await addUserRepository({ expected_user_id: user.id, full_name: repo.name, default_branch: repo.branch, auto_review: true }, { signal })
               }
               if (signal.aborted) return
               rememberOwner(user, owner)
@@ -102,6 +100,25 @@ export function mountRepositoryOnboarding(root: HTMLElement, user: AuthUser, nav
     const picker = el('div')
     body.append(el('p', 'Select your personal account or a GitHub organization to see its repositories.'), picker)
     mountOwnerPicker(picker, user, signal, name => navigate(`${onboardingPath}?owner=${encodeURIComponent(name)}`), navigate)
+    if (!user.github_login) {
+      const form = el('form', '', 'vf-owners')
+      const name = el('input')
+      name.required = true
+      name.maxLength = 39
+      name.placeholder = 'Public GitHub organization or username'
+      name.setAttribute('aria-label', name.placeholder)
+      name.addEventListener('input', () => name.setCustomValidity(''))
+      form.append(name, el('button', 'Browse public repositories'))
+      form.addEventListener('submit', event => {
+        event.preventDefault()
+        if (isValidGitHubOwner(name.value)) navigate(`${onboardingPath}?owner=${encodeURIComponent(name.value.trim())}`)
+        else {
+          name.setCustomValidity('Enter a valid GitHub owner name.')
+          name.reportValidity()
+        }
+      })
+      body.append(form)
+    }
   }
   return () => controller.abort()
 }

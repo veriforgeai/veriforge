@@ -314,9 +314,8 @@ describe('repository selection after login', () => {
       expect(root.textContent).toContain('one/private')
       expect(root.textContent).toContain('two/demo')
       expect(root.textContent).toContain('GitHub list incomplete')
-      expect(root.findAll(node => node.textContent === 'Set up').map(link => link.href)).toEqual([
-        '/onboarding?owner=one&repo=one%2Fprivate', '/onboarding?owner=two&repo=two%2Fdemo',
-      ])
+      expect(root.findAll(node => node.tagName === 'BUTTON' && node.textContent === 'Connect')).toHaveLength(2)
+      expect(root.findAll(node => node.href?.includes('one%2Fprivate'))).toHaveLength(0)
       expect(writes).toEqual([])
       dispose()
     })

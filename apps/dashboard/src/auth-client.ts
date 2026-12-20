@@ -77,6 +77,7 @@ export type LoginPayload = Readonly<{
 }>
 
 export type AddRepositoryPayload = Readonly<{
+  expected_user_id?: string
   full_name: string
   default_branch?: string
   auto_review?: boolean

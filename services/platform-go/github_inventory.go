@@ -134,7 +134,7 @@ func (svc *userAccountService) fetchInventory(ctx context.Context, token string)
 			}
 			seen[key] = true
 			result.Repositories = append(result.Repositories, entry.githubInventoryRepo)
-			if entry.Owner.Type == "Organization" && !owners[strings.ToLower(name)] {
+			if !owners[strings.ToLower(name)] {
 				owners[strings.ToLower(name)] = true
 				result.Owners = append(result.Owners, name)
 			}

@@ -144,6 +144,13 @@ func TestGitHubReposPickerEndpoint(t *testing.T) {
 		t.Fatalf("loginOrCreateGitHubUser: %v", err)
 	}
 	ghCookie := &http.Cookie{Name: sessionCookieName, Value: ghToken}
+	wrongUser := doJSONRequest(t, mux, http.MethodPost, "http://veriforge.local/v1/me/repositories", map[string]any{
+		"expected_user_id": "another-account",
+		"full_name":        "other/private",
+	}, ghCookie, map[string]string{"Origin": "http://veriforge.local"})
+	if wrongUser.Code != http.StatusConflict {
+		t.Fatal("must reject a stale tab's selection after changing accounts")
+	}
 	ghRec := doJSONRequest(t, mux, http.MethodGet, "http://veriforge.local/v1/me/github/repos", nil, ghCookie, nil)
 	if ghRec.Code != http.StatusOK {
 		t.Fatalf("github-linked user status=%d body=%s", ghRec.Code, ghRec.Body.String())

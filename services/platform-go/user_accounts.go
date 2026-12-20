@@ -1747,9 +1747,10 @@ func (svc *userAccountService) handleDeleteReview(w http.ResponseWriter, r *http
 }
 
 type addRepositoryRequest struct {
-	FullName      string `json:"full_name"`
-	DefaultBranch string `json:"default_branch,omitempty"`
-	AutoReview    *bool  `json:"auto_review,omitempty"`
+	ExpectedUserID string `json:"expected_user_id,omitempty"`
+	FullName       string `json:"full_name"`
+	DefaultBranch  string `json:"default_branch,omitempty"`
+	AutoReview     *bool  `json:"auto_review,omitempty"`
 }
 
 func (svc *userAccountService) handleAddRepository(w http.ResponseWriter, r *http.Request) {
@@ -1762,6 +1763,10 @@ func (svc *userAccountService) handleAddRepository(w http.ResponseWriter, r *htt
 	}
 	var req addRepositoryRequest
 	if !decodeUserJSONBody(w, r, &req) {
+		return
+	}
+	if req.ExpectedUserID != "" && req.ExpectedUserID != user.ID {
+		writeUserError(w, http.StatusConflict, "account changed, reload before connecting a repository")
 		return
 	}
 	fullName, err := validateRepositoryFullName(req.FullName)

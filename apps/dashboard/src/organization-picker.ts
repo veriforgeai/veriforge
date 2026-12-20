@@ -75,7 +75,8 @@ function ownerNames(value: unknown): string[] {
 
 async function memberships(user: AuthUser, signal: AbortSignal) {
   const res = await fetch('/v1/me/github/organizations', { signal, cache: 'no-store' })
-  if (!res.ok) return null
+  if (res.status === 401 || res.status === 403) return null
+  if (!res.ok) throw new Error('Organization list unavailable')
   const data = await res.json()
   if (data.user_id !== user.id || !Array.isArray(data.organizations)) return null
   return {
@@ -186,7 +187,9 @@ export function mountOwnerPicker(
     status.textContent = 'Loading organizations…'
     status.hidden = false
     notice.hidden = true
-    const orgs = await memberships(user, signal).catch(() => null)
+    const orgs = await memberships(user, signal).catch(() => ({
+      names: [], connected: [], owners: [], complete: false, accessUrl: 'https://github.com/settings/applications',
+    }))
     if (signal.aborted) return
     refresh.disabled = false
     if (!orgs) {

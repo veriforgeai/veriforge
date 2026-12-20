@@ -111,7 +111,7 @@ export const PRIVACY_MEMORY_CARDS: readonly PrivacyCard[] = [
       },
       {
         lead: 'Per-user isolated dashboards: ',
-        body: 'Authenticated workspace routes enforce per-user isolation, scoped personal API keys (vf_live_...), and session state clearing on sign-out. GitHub sign-in stores organization and repository names, default branches and private flags with the server-side session, not the OAuth token. The picker does not download source code.',
+        body: 'GitHub sign-in saves organization and repository names, default branches and privacy flags with the server-side session, not the OAuth token or source code. This snapshot remains readable until that session is revoked or expires (up to seven days), even if GitHub access changes or another session signs in. Connected repositories are saved separately in your workspace.',
       },
       {
         lead: 'Minimal retention by default: ',

@@ -97,8 +97,26 @@ function allRepositories(connected: readonly UserRepository[], inventory?: Inven
   return [...visible.values()]
 }
 
-function setupPath(fullName: string) {
-  return `${onboardingPath}?owner=${encodeURIComponent(fullName.split('/')[0])}&repo=${encodeURIComponent(fullName)}`
+function connectDiscovery(repo: DiscoveredRepo, userId: string, options: MountUserDashboardOptions, signal: AbortSignal, reload: () => void) {
+  const button = el('button', 'Connect', 'vf-repo-link')
+  button.type = 'button'
+  button.title = 'Save this repository to your workspace. Automatic reviews require GitHub App access.'
+  button.addEventListener('click', async () => {
+    if (button.disabled || signal.aborted) return
+    button.disabled = true
+    button.textContent = 'Connecting…'
+    try {
+      await addUserRepository({
+        expected_user_id: userId, full_name: repo.full_name, default_branch: repo.default_branch, auto_review: true,
+      }, { fetchImpl: options.fetchImpl, signal })
+      if (!signal.aborted) reload()
+    } catch (error) {
+      if (signal.aborted) return
+      button.disabled = false
+      button.textContent = error instanceof AuthApiError ? error.message : 'Could not connect. Retry'
+    }
+  }, { signal })
+  return button
 }
 
 export async function fetchGitHubInventory(userId: string, options: FetchGitHubReposOptions): Promise<Inventory> {
@@ -579,6 +597,7 @@ function repositoryBrowser(
   data: UserDashboardPayload,
   options: MountUserDashboardOptions,
   signal: AbortSignal,
+  reload: () => void,
   inventory?: Inventory,
 ): HTMLElement {
   const root = el('div', undefined, 'vf-repository-browser')
@@ -621,7 +640,7 @@ function repositoryBrowser(
       rememberOwner(data.user, owner)
       if (!('auto_review' in repo)) {
         detail.replaceChildren(el('h2', repo.full_name),
-          el('p', 'Available on GitHub. Not connected to MergeVet yet.'), link('Set up repository', setupPath(repo.full_name)))
+          el('p', 'Available on GitHub. Not connected to MergeVet yet.'), connectDiscovery(repo, data.user.id, options, signal, reload))
         return
       }
       const info = el('dl', undefined, 'vf-repo-info')
@@ -1114,7 +1133,7 @@ export function mountUserDashboardPage(
     if (visibleRepos.length > 0) {
       const repoList = el('div', undefined, 'vf-ud-list')
       const rows = visibleRepos.map((repo) => {
-        const row = buildRepoRow(repo, rSignal)
+        const row = buildRepoRow(repo, safeUser.id, rSignal)
         repoList.append(row)
         return { row, name: repo.full_name.toLowerCase() }
       })
@@ -1445,7 +1464,7 @@ export function mountUserDashboardPage(
     return item
   }
 
-  function buildRepoRow(repo: UserRepository | DiscoveredRepo, rSignal: AbortSignal): HTMLElement {
+  function buildRepoRow(repo: UserRepository | DiscoveredRepo, userId: string, rSignal: AbortSignal): HTMLElement {
     const item = el('article', undefined, 'vf-ud-item')
 
     const main = el('div', undefined, 'vf-ud-item-main')
@@ -1454,9 +1473,7 @@ export function mountUserDashboardPage(
     if (!('id' in repo)) {
       meta.append(el('span', repo.default_branch, 'vf-ud-branch'), el('span', repo.private ? 'Private' : 'Public'))
       main.append(meta)
-      const setup = el('a', 'Set up', 'vf-ud-footer-link')
-      setup.href = setupPath(repo.full_name)
-      item.append(main, setup)
+      item.append(main, connectDiscovery(repo, userId, options, signal, () => void loadDashboard(true)))
       return item
     }
     item.dataset.repoId = repo.id
@@ -1941,7 +1958,7 @@ export function mountUserDashboardPage(
         return
       }
       if (options.view === 'repositories' || options.view === 'secure') {
-        container.replaceChildren(repositoryBrowser(payload, options, resetRenderListeners(), inventory))
+        container.replaceChildren(repositoryBrowser(payload, options, resetRenderListeners(), () => void loadDashboard(true), inventory))
         return
       }
       if (options.openImporter && !silent && !pickerLoaded) {

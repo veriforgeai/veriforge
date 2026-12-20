@@ -55,8 +55,11 @@ func TestGitHubInventoryPagination(t *testing.T) {
 			defer server.Close()
 			svc := userAccountService{githubOAuth: newGitHubOAuthService(githubOAuthConfig{APIBaseURL: server.URL, ClientID: "OvTest"})}
 			got := svc.fetchInventory(t.Context(), "user-grant")
-			if len(got.Repositories) != tc.wantCount || len(got.Owners) != 1 || got.Owners[0] != "company" || got.Complete != tc.complete {
+			if len(got.Repositories) != tc.wantCount || len(got.Owners) == 0 || got.Owners[0] != "company" || got.Complete != tc.complete {
 				t.Fatalf("repos=%d owners=%v complete=%v", len(got.Repositories), got.Owners, got.Complete)
+			}
+			if !tc.limited && (len(got.Owners) != 2 || got.Owners[1] != "other") {
+				t.Fatal("missing personal collaborator owner")
 			}
 		})
 	}
