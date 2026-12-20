@@ -52,10 +52,10 @@ export const PRICING_TIERS: readonly PricingTier[] = [
     summary:
       'Review public GitHub pull requests, verify citations against real diffs, and run browser-local security scans.',
     bullets: [
-      `${PRICING_FACTS.reviewsPerHourPerIp} requests / hour / IP across public PR reviews and workspace runs`,
+      `No account needed for open review: ${PRICING_FACTS.reviewsPerHourPerIp} requests / hour / IP across public PR reviews and workspace runs, plus a shared anonymous budget (60/hour, 300/day across all IPs)`,
       `Up to ${PRICING_FACTS.maxFiles} files and ${PRICING_FACTS.maxCharacters.toLocaleString('en-US')} characters per review`,
       `Automatic chunking into up to ${PRICING_FACTS.maxChunks} chunks (${PRICING_FACTS.maxChunkCharacters.toLocaleString('en-US')} chars/chunk)`,
-      '50 reviews / month with Bug Patterns Bank hints',
+      'Free account: 50 reviews / month with Bug Patterns Bank hints, saved history, Personal API Keys, and authenticated codebase audit + PoC proof (counts toward quota)',
       '100% citation-verified findings and explicit coverage reporting',
       'Browser-local OSV.dev dependency audit + 9 static runtime security rules',
       'Local CLI, TypeScript SDK, and MCP server access',
@@ -79,7 +79,7 @@ export const PRICING_TIERS: readonly PricingTier[] = [
     bullets: [
       `Automatic GitHub App reviews on private repos (${PRICING_FACTS.githubAppReviewsPerHour} reviews / hr / installation)`,
       'Managed LLM inference with priority review queue (4 workers, depth 32)',
-      `Sandbox-verified finding triage: codebase audit + PoC proof in isolated E2B runs (${PRICING_FACTS.sandboxTimeoutSeconds}s cap, no internet)`,
+      `Sandbox-verified finding triage: codebase audit + PoC proof in isolated E2B runs (${PRICING_FACTS.sandboxTimeoutSeconds}s cap, no internet) — authenticated on every plan, Pro raises the monthly quota it counts against`,
       '200 reviews / month with full Security Patterns Bank hints',
       'Review outcome history + priority queue',
       'Private repo protection: omits public review links & skips public comparators',
@@ -176,12 +176,12 @@ export const PRICING_FAQS: readonly PricingFaqItem[] = [
   {
     question: 'Is Veriforge really free? Is there a paid plan or billing today?',
     answer:
-      'Free ($0) covers public pull requests with zero credit card required. Free includes 50 reviews/month. Pro ($15/mo, 200 reviews/month) and Team ($30/seat/mo, 2-seat minimum, 500 reviews/seat pooled) are opening soon via waitlist; billing is not live yet, so no card is collected today.',
+      'Open review of public pull requests needs no account or API key (rate-limited per IP, with a shared anonymous budget). A free account ($0, zero credit card required) includes 50 reviews/month. Pro ($15/mo, 200 reviews/month) and Team ($30/seat/mo, 2-seat minimum, 500 reviews/seat pooled) are opening soon via waitlist; billing is not live yet, so no card is collected today.',
   },
   {
     question: 'How do accounts, API keys, and checkout work?',
     answer:
-      'Interactive dashboard routes (/dashboard, /review, /verify, /secure, /workspace, /settings) require a free GitHub or email account (no credit card) so your workspace stays isolated. Once signed in, you can mint Personal API Keys (vf_live_...) in /settings/billing for CLI, SDK, and CI automation, or join the Pro or Team waitlist.',
+      'Open-review routes (/review, /verify, /secure, /workspace) work with no account or API key, bounded by the per-IP rate limit and the shared anonymous budget. Account routes (/dashboard, /triage, /settings, /analytics, /automations, attack-surface and supply-chain views) require a free GitHub or email account (no credit card) so your workspace stays isolated. Codebase audit, PoC proof, dedupe, and outcome recording are authenticated API operations on every plan. Once signed in, you can mint Personal API Keys (vf_live_...) in /settings/billing for CLI, SDK, and CI automation, or join the Pro or Team waitlist.',
   },
   {
     question: 'What counts toward the 30 requests/hour/IP open-access limit?',

@@ -400,3 +400,4 @@ still caught.
 2026-12-20 00:09 WIB — [security-gateway] — Veriforge final review open-55071c2b0b4fdcc464b6ea7e 7 findings fixed (later os.system/compile/innerHTML/token occurrences, scoped archive filter/validated args, UTF-8 literal slicing); Rust 108/108 clippy/fmt clean; CodeRabbit incremental rate-limited — amending fix commit and re-pushing.
 2026-12-20 00:16 WIB — [security-gateway] — Veriforge re-review open-ffe3dfa4ce76630acb8d1122 9 findings: 8 fixed (sql_query names, direct subprocess shell, Python or-fallback secret, https SSRF sinks, Unpickler, exact validated_members, XSS || operands, bounded stream.read), curl --insecure already handled and now regression-tested; Rust 109/109 clippy/fmt clean — amending and re-pushing for CI.
 2026-12-20 11:10 WIB — [access-claims] — lane B start from origin/main 43c2aabe — auditing public claims vs backend
+2026-12-20 11:29 WIB — [access-claims] — PR #266 merged 001c603f CI 7/7 — claim copy alignment PR started

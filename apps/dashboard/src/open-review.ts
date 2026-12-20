@@ -1228,7 +1228,7 @@ export function mountOpenReviewPage(root: HTMLElement, options: MountOpenReviewO
   })
   const footnote = el(
     'span',
-    'Up to 50 files or 2M chars per review · Results save to your session history',
+    'Free to run, no sign-up needed · Up to 50 files or 2M chars per review · Results save to your session history',
     'open-form-footnote',
   )
   utilityRow.append(samplePrBtn, footnote)

@@ -1121,7 +1121,8 @@ export const LANDING_PRICING_TIERS: readonly LandingPricingTier[] = [
     unit: '· 50 reviews / month',
     summary: 'For open-source maintainers and public pull requests.',
     bullets: [
-      '50 reviews / month with Bug Patterns Bank hints',
+      'Open review at /review before sign-up — 30/hour per IP, shared anonymous budget',
+      'Free account: 50 reviews / month with Bug Patterns Bank hints, saved history',
       '100% citation-verified alerts & browser security checks',
       'Local CLI, MCP server & Open REST API access',
       'Up to 50 files & 2M characters per pull request',
@@ -1139,7 +1140,7 @@ export const LANDING_PRICING_TIERS: readonly LandingPricingTier[] = [
     bullets: [
       'Automatic GitHub App reviews on private repositories',
       'Managed LLM inference with priority review queue',
-      'Sandbox-verified finding triage: codebase audit + PoC proof in isolated E2B runs',
+      'Sandbox-verified finding triage (codebase audit + PoC proof, authenticated) with 200 reviews/month of quota',
       '200 reviews / month, full Security Patterns Bank hints, outcome history',
     ],
     ctaLabel: 'Join Pro Waitlist →',
@@ -1179,7 +1180,7 @@ export const LANDING_FAQS: readonly LandingFaqItem[] = [
   {
     question: 'How do I get started with Veriforge?',
     answer:
-      'Start free in 1 click with GitHub — no credit card required — and open your free personal workspace in seconds. Upgrade to Pro or Team whenever you need private repositories, sandbox-verified finding triage, or dedicated hosting.',
+      'Paste a public GitHub pull request URL at /review and run a review before signing up (anonymous reviews are rate-limited per IP and share a global budget). Create a free account in 1 click with GitHub, no credit card required, for saved history, 50 reviews/month, Personal API Keys, and codebase audit + PoC proof. Upgrade to Pro or Team for higher quotas, private repositories, or dedicated hosting.',
   },
   {
     question: 'How does Veriforge avoid false alarms?',
