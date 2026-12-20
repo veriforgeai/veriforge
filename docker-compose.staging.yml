@@ -162,6 +162,8 @@ services:
       VERIFORGE_GITHUB_OAUTH_CLIENT_ID: "${VERIFORGE_GITHUB_OAUTH_CLIENT_ID:-}"
       VERIFORGE_GITHUB_OAUTH_CLIENT_SECRET: "${VERIFORGE_GITHUB_OAUTH_CLIENT_SECRET:-}"
       VERIFORGE_GITHUB_OAUTH_REDIRECT_URI: "${VERIFORGE_GITHUB_OAUTH_REDIRECT_URI:-https://veriforge.sieralabs.com/v1/auth/github/callback}"
+      ADMIN_GITHUB_LOGINS: "${ADMIN_GITHUB_LOGINS:-}"
+      ADMIN_EMAILS: "${ADMIN_EMAILS:-}"
       # Optional Dodo Payments billing checkout, customer portal, and webhooks.
       # Empty key/product defaults keep staging bootable in manual mode.
       VERIFORGE_DODO_ENV: "${VERIFORGE_DODO_ENV:-test}"

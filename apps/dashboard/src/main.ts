@@ -204,6 +204,10 @@ function loadShellRouteModule(
       return Promise.all([import('./styles/analytics.css'), import('./analytics-page')]).then(
         ([, mod]) => () => mod.mountAnalyticsPage(container, { onNavigate: navigateTo }),
       )
+    case 'admin':
+      return Promise.all([import('./styles/admin.css'), import('./admin-page')]).then(
+        ([, mod]) => () => mod.mountAdminPage(container),
+      )
     case 'dashboard':
       return import('./user-dashboard').then(
         (mod) => () =>

@@ -35,6 +35,10 @@ export default defineConfig(({ mode }) => {
           target: proxyTarget,
           changeOrigin: true,
         },
+        '/v1/admin': {
+          target: proxyTarget,
+          changeOrigin: true,
+        },
         '/v1/open': {
           target: proxyTarget,
           changeOrigin: true,

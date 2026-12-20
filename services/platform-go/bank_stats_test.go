@@ -53,6 +53,110 @@ func sampleSnapshot() secBankSnapshot {
 	}
 }
 
+func TestAdminOverviewRequiresSessionAndAllowlist(t *testing.T) {
+	dir := t.TempDir()
+	mux, svc := newTestUserAccountMux(t, dir)
+	_, unprovenCookie := signupTestUser(t, mux, "admin@example.com")
+	_, memberCookie := signupTestUser(t, mux, "member@example.com")
+	_, adminToken, err := svc.store.loginOrCreateGitHubUser(7, "admin", "admin", "admin-gh@example.com", "", "pro")
+	if err != nil {
+		t.Fatalf("loginOrCreateGitHubUser: %v", err)
+	}
+	handler := newAdminOverviewHandler(adminOverviewDeps{
+		orchestrator: &Orchestrator{jobs: map[string]*reviewRecord{
+			"job-1": {state: StateCompleted},
+			"job-2": {state: StateFailed},
+		}},
+		users:       svc,
+		openReviews: &openReviewService{budget: &openBudget{hourlyLimit: 60, dailyLimit: 300}},
+		getenv: func(key string) string {
+			if key == adminEmailsEnv {
+				return "admin@example.com,admin-gh@example.com"
+			}
+			return ""
+		},
+	})
+
+	anon := doJSONRequest(t, handler, http.MethodGet, "http://veriforge.local/v1/admin/overview", nil, nil, nil)
+	if anon.Code != http.StatusUnauthorized {
+		t.Fatalf("anonymous status = %d, want 401", anon.Code)
+	}
+	member := doJSONRequest(t, handler, http.MethodGet, "http://veriforge.local/v1/admin/overview", nil, memberCookie, nil)
+	if member.Code != http.StatusForbidden {
+		t.Fatalf("non-admin status = %d, want 403", member.Code)
+	}
+	// Password signup does not prove email ownership, so an allowlisted
+	// email alone must not grant admin access.
+	unproven := doJSONRequest(t, handler, http.MethodGet, "http://veriforge.local/v1/admin/overview", nil, unprovenCookie, nil)
+	if unproven.Code != http.StatusForbidden {
+		t.Fatalf("unproven email status = %d, want 403", unproven.Code)
+	}
+	req := httptest.NewRequest(http.MethodGet, "http://veriforge.local/v1/admin/overview", nil)
+	req.AddCookie(&http.Cookie{Name: sessionCookieName, Value: adminToken})
+	admin := httptest.NewRecorder()
+	handler.ServeHTTP(admin, req)
+	if admin.Code != http.StatusOK {
+		t.Fatalf("admin status = %d, body = %s", admin.Code, admin.Body.String())
+	}
+	assertNoStoreHeader(t, admin)
+	var payload adminOverviewResponse
+	if err := json.Unmarshal(admin.Body.Bytes(), &payload); err != nil {
+		t.Fatalf("decode admin overview: %v", err)
+	}
+	if !payload.ServiceHealth.Available || payload.ServiceHealth.Status != "ok" {
+		t.Fatalf("service health = %+v", payload.ServiceHealth)
+	}
+	if payload.ReviewJobs.Total != 2 || payload.ReviewJobs.Completed != 1 || payload.ReviewJobs.Failed != 1 {
+		t.Fatalf("review jobs = %+v", payload.ReviewJobs)
+	}
+	if !payload.AnonymousBudget.Available || payload.AnonymousBudget.HourlyLimit != 60 || payload.AnonymousBudget.DailyLimit != 300 {
+		t.Fatalf("anonymous budget = %+v", payload.AnonymousBudget)
+	}
+	if payload.WaveStatus.Available {
+		t.Fatalf("wave status should be honestly unavailable: %+v", payload.WaveStatus)
+	}
+	if payload.GitHubAppInstallations.Available {
+		t.Fatalf("github app installations should be honestly unavailable: %+v", payload.GitHubAppInstallations)
+	}
+	if payload.Metering.TokensCostAvailable {
+		t.Fatalf("tokens/cost must not be reported as available: %+v", payload.Metering)
+	}
+	if _, ok := payload.Banks["bug"]; !ok {
+		t.Fatalf("missing bug bank aggregate: %+v", payload.Banks)
+	}
+}
+
+func TestAdminOverviewGitHubLoginAllowlist(t *testing.T) {
+	store, err := newUserAccountStore(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	svc := newUserAccountService(store)
+	profile, token, err := store.loginOrCreateGitHubUser(42, "0xCuy", "0xcuy", "cuy@example.com", "", "pro")
+	if err != nil {
+		t.Fatalf("loginOrCreateGitHubUser: %v", err)
+	}
+	if profile.GitHubLogin != "0xCuy" {
+		t.Fatalf("profile login = %q", profile.GitHubLogin)
+	}
+	handler := newAdminOverviewHandler(adminOverviewDeps{
+		users: svc,
+		getenv: func(key string) string {
+			if key == adminGitHubLoginsEnv {
+				return "@0xcuy, another-admin"
+			}
+			return ""
+		},
+	})
+	req := httptest.NewRequest(http.MethodGet, "http://veriforge.local/v1/admin/overview", nil)
+	req.AddCookie(&http.Cookie{Name: sessionCookieName, Value: token})
+	rec := httptest.NewRecorder()
+	handler.ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("github allowlisted admin status = %d, body = %s", rec.Code, rec.Body.String())
+	}
+}
+
 func TestLoadSecBankAggregateSigned(t *testing.T) {
 	key := []byte("test-key")
 	keyPath := filepath.Join(t.TempDir(), "hmac.key")

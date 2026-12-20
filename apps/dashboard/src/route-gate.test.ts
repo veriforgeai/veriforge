@@ -5,6 +5,7 @@ import {
   type MountAppShellOptions,
   type ShellRoute,
 } from './app-shell'
+import { fetchAdminOverview, mountAdminPage, type AdminOverview } from './admin-page'
 import {
   deleteAccount,
   getCachedAuthUser,
@@ -282,6 +283,7 @@ const SAMPLE_REVIEW_ENTRY: SessionReviewEntry = {
 
 const PROTECTED_PATHS = [
   '/dashboard',
+  '/admin',
   '/triage',
   '/secure/attack-surface',
   '/secure/supply-chain',
@@ -615,5 +617,120 @@ describe('dashboard auth gate & shell isolation', () => {
       expect(loadSessionReviews(undefined, SAMPLE_USER.id)).toEqual([])
       expect(loadOnboardingState().securityOrSandboxRun).toBe(false)
     })
+  })
+})
+
+describe('admin overview page', () => {
+  const sampleOverview: AdminOverview = {
+    generated_at: '2026-12-20T10:00:00Z',
+    service_health: {
+      available: true,
+      status: 'ok',
+      service: 'platform-go',
+      checked_at: '2026-12-20T10:00:00Z',
+      storage: {
+        durable: true,
+        jobs: 3,
+        max_jobs: 100,
+        active_jobs: 2,
+        terminal_jobs: 1,
+        retained_content_bytes: 100,
+        max_content_bytes: 1000,
+        used_ratio: 0.1,
+        retention: '24h0m0s',
+        warning: false,
+      },
+    },
+    banks: {
+      bug: { available: true, total: 120, updated_at: '2026-12-19T10:00:00Z' },
+      security: { available: true, total: 45, updated_at: '2026-12-20T08:00:00Z', wave_count: 35 },
+      outcome: { available: true, total: 9, updated_at: '2026-12-18T10:00:00Z' },
+      hard_negative: { available: true, total: 7, updated_at: '2026-12-17T10:00:00Z' },
+    },
+    wave_status: {
+      available: false,
+      reason: 'Wave status is not exposed by platform data; bank aggregates expose wave counts and updated_at only.',
+      bank_updated_at: '2026-12-20T08:00:00Z',
+    },
+    review_jobs: {
+      available: true,
+      scope: 'current platform process',
+      total: 5,
+      queued: 1,
+      running: 1,
+      completed: 2,
+      failed: 1,
+      cancelled: 0,
+    },
+    quota_usage: {
+      available: true,
+      month: '2026-12',
+      accounts: 4,
+      used_this_month: 12,
+      monthly_limit: 400,
+    },
+    anonymous_budget: {
+      available: true,
+      hourly_limit: 60,
+      hourly_used: 5,
+      daily_limit: 300,
+      daily_used: 22,
+    },
+    metering: {
+      available: false,
+      reason: 'No metering records have been written yet.',
+      records: 0,
+      input_chars: 0,
+      tokens_cost_available: false,
+      note: 'The platform metering log records review count and input characters only; token and cost fields are not recorded.',
+    },
+    github_app_installations: {
+      available: false,
+      reason: 'GitHub App installation counts are not persisted by the platform.',
+    },
+  }
+
+  it('classifies /admin as a protected route with page metadata', () => {
+    const route = resolveAppRoute('/admin')
+    expect(route.page).toBe('admin')
+    expect(PROTECTED_SHELL_PAGES.has(route.page)).toBe(true)
+  })
+
+  it('maps 403 to a denial state and renders aggregates on success', async () => {
+    const deniedFetch = vi.fn(async () => new Response(JSON.stringify({
+      error: { code: 'admin_required', message: 'admin access required' },
+    }), { status: 403 })) as unknown as typeof fetch
+    const container = {
+      innerHTML: '',
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    } as unknown as HTMLElement
+    const disposeDenied = mountAdminPage(container, { fetchImpl: deniedFetch })
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(container.innerHTML).toContain('Admin access required')
+    expect(container.innerHTML).not.toContain('Aggregate totals')
+    disposeDenied()
+
+    const okFetch = vi.fn(async () => new Response(JSON.stringify(sampleOverview), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    })) as unknown as typeof fetch
+    const disposeOk = mountAdminPage(container, { fetchImpl: okFetch })
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(container.innerHTML).toContain('Admin overview')
+    expect(container.innerHTML).toContain('120')
+    expect(container.innerHTML).toContain('35 waves')
+    expect(container.innerHTML).toContain('Wave status')
+    expect(container.innerHTML).toContain('not exposed')
+    expect(container.innerHTML).toContain('Tokens and cost are not available.')
+    expect(container.innerHTML).toContain('GitHub App installation counts are not persisted')
+    disposeOk()
+  })
+
+  it('exposes typed API errors for status handling', async () => {
+    const deniedFetch = vi.fn(async () => new Response('{}', { status: 403 })) as unknown as typeof fetch
+    await expect(fetchAdminOverview(deniedFetch)).rejects.toMatchObject({ status: 403 })
+    const unauthFetch = vi.fn(async () => new Response('{}', { status: 401 })) as unknown as typeof fetch
+    await expect(fetchAdminOverview(unauthFetch)).rejects.toMatchObject({ status: 401 })
   })
 })
