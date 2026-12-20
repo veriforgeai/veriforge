@@ -12,6 +12,7 @@ import {
 import { createBrandLogo, createBrandMark } from './brand-mark'
 import type { AppRoute } from './landing'
 import { markOnboardingMilestone } from './onboarding'
+import { activeOwner, mountOwnerPicker, onboardingPath, onOwnerChange } from './organization-picker'
 import { GITHUB_APP_INSTALL_URL, GITHUB_REPO_URL, INSTALL_COMMANDS } from './site-config'
 import { showToast } from './toast'
 
@@ -1095,11 +1096,18 @@ export function mountAppShell(root: HTMLElement, options: MountAppShellOptions):
   orgButton.title = 'MergeVet — Open Workspace'
 
   const orgNameEl = el('span', 'Open Workspace', 'vf-org-name')
-  const orgMeta = el('span', undefined, 'vf-org-meta')
-  orgMeta.append(createBrandLogo(), orgNameEl)
+  const home = el('a', undefined, 'vf-sidebar-home')
+  home.href = '/'
+  home.setAttribute('aria-label', 'MergeVet home')
+  home.append(createBrandLogo())
+  home.addEventListener('click', event => {
+    if (!isPlainPrimaryClick(event)) return
+    event.preventDefault()
+    options.onNavigate('/')
+  }, { signal })
   const orgChevron = createIcon('chevron-down')
   orgChevron.classList.add('vf-org-chevron')
-  orgButton.append(orgMeta, orgChevron)
+  orgButton.append(orgNameEl, orgChevron)
 
   const orgPopover = el('div', undefined, 'vf-org-popover')
   // Plain link list, not a menu: the items are ordinary anchors reachable
@@ -1109,38 +1117,8 @@ export function mountAppShell(root: HTMLElement, options: MountAppShellOptions):
   orgPopover.setAttribute('aria-label', 'Workspace shortcuts')
   orgPopover.hidden = true
 
-  const orgActiveName = el('strong', 'MergeVet')
+  const pickerHost = el('div')
   const orgActiveSub = el('span', 'Open Workspace · Active', 'vf-org-popover-sub')
-  const orgActiveRow = el('div', undefined, 'vf-org-popover-active')
-  orgActiveRow.append(orgActiveName, orgActiveSub)
-
-  const orgReposItem = el('a', 'Dashboard', 'vf-org-popover-item')
-  orgReposItem.href = '/dashboard?section=overview'
-  orgReposItem.addEventListener(
-    'click',
-    (event) => {
-      if (!isPlainPrimaryClick(event)) return
-      event.preventDefault()
-      closeOrgPopover()
-      closeMobileNav('main')
-      options.onNavigate('/dashboard?section=overview')
-    },
-    { signal },
-  )
-
-  const orgSettingsItem = el('a', 'Organization settings', 'vf-org-popover-item')
-  orgSettingsItem.href = '/settings'
-  orgSettingsItem.addEventListener(
-    'click',
-    (event) => {
-      if (!isPlainPrimaryClick(event)) return
-      event.preventDefault()
-      closeOrgPopover()
-      closeMobileNav('main')
-      options.onNavigate('/settings')
-    },
-    { signal },
-  )
 
   const orgBillingItem = el('a', 'Billing & API Keys', 'vf-org-popover-item')
   orgBillingItem.href = '/settings/billing'
@@ -1156,39 +1134,18 @@ export function mountAppShell(root: HTMLElement, options: MountAppShellOptions):
     { signal },
   )
 
-  const orgHomeItem = el('a', 'Landing Page', 'vf-org-popover-item')
-  orgHomeItem.href = '/'
-  orgHomeItem.addEventListener(
-    'click',
-    (event) => {
-      if (!isPlainPrimaryClick(event)) return
-      event.preventDefault()
-      closeOrgPopover()
-      closeMobileNav('main')
-      options.onNavigate('/')
-    },
-    { signal },
-  )
-
-  const orgGhItem = el('a', 'Install GitHub App', 'vf-org-popover-item')
-  orgGhItem.href = GITHUB_APP_INSTALL_URL
-  orgGhItem.target = '_blank'
-  orgGhItem.rel = 'noopener noreferrer'
-  orgGhItem.addEventListener(
-    'click',
-    () => {
-      markOnboardingMilestone('githubAppOrCliOpened')
-    },
-    { signal },
-  )
-  orgGhItem.append(createIcon('external'))
-
-  orgPopover.append(orgActiveRow, orgReposItem, orgSettingsItem, orgBillingItem, orgHomeItem, orgGhItem)
-  orgWrap.append(orgButton, orgPopover)
+  orgBillingItem.append(orgActiveSub)
+  orgPopover.append(pickerHost, orgBillingItem)
+  orgWrap.append(home, orgButton, orgPopover)
 
   let orgOpen = false
+  let renderedUser: AuthUser | null = null
+  let pickerController: AbortController | undefined
+  signal.addEventListener('abort', () => pickerController?.abort(), { once: true })
   function closeOrgPopover(): void {
     if (!orgOpen) return
+    pickerController?.abort()
+    pickerHost.replaceChildren()
     orgOpen = false
     orgPopover.hidden = true
     orgButton.setAttribute('aria-expanded', 'false')
@@ -1197,9 +1154,20 @@ export function mountAppShell(root: HTMLElement, options: MountAppShellOptions):
     'click',
     (event) => {
       event.stopPropagation()
-      orgOpen = !orgOpen
-      orgPopover.hidden = !orgOpen
-      orgButton.setAttribute('aria-expanded', orgOpen ? 'true' : 'false')
+      if (orgOpen) return closeOrgPopover()
+      const user = renderedUser
+      if (!user) return options.onNavigate('/login')
+      orgOpen = true
+      orgPopover.hidden = false
+      orgButton.setAttribute('aria-expanded', 'true')
+      pickerController = new AbortController()
+      const go = (path: string) => {
+        closeOrgPopover()
+        closeMobileNav('main')
+        options.onNavigate(path)
+      }
+      mountOwnerPicker(pickerHost, user, pickerController.signal,
+        name => go(`${onboardingPath}?owner=${encodeURIComponent(name)}`), go, true)
     },
     { signal },
   )
@@ -1362,26 +1330,32 @@ export function mountAppShell(root: HTMLElement, options: MountAppShellOptions):
     { once: true },
   )
 
+  function updateOwnerLabel(user: AuthUser, selected: string): void {
+    const slug = typeof user.workspace_slug === 'string' ? user.workspace_slug.trim() : ''
+    const name = selected || user.github_login || slug || 'personal'
+    const plan = `${planDisplayLabel(normalizePlan(user.plan))} plan`
+    orgNameEl.textContent = name
+    orgButton.title = `${name} — ${plan}`
+    orgActiveSub.textContent = plan
+  }
+  onOwnerChange(signal, (userId, name) => {
+    if (renderedUser?.id === userId) updateOwnerLabel(renderedUser, name)
+  })
+
   function renderAccountArea(activeUser: AuthUser | null, hydrated: boolean): void {
+    if (renderedUser?.id !== activeUser?.id || renderedUser?.github_login !== activeUser?.github_login) {
+      closeOrgPopover()
+    }
+    renderedUser = activeUser
     accountRenderController?.abort()
     accountRenderController = new AbortController()
     const accountSignal = accountRenderController.signal
 
     if (activeUser) {
-      const rawSlug =
-        typeof activeUser.workspace_slug === 'string' ? activeUser.workspace_slug.trim() : ''
-      const rawUserEmail = typeof activeUser.email === 'string' ? activeUser.email.trim() : ''
-      const workspaceName = rawSlug || 'personal'
-      const safePlan = normalizePlan(activeUser.plan)
-      const planText = `${planDisplayLabel(safePlan)} plan`
-      orgNameEl.textContent = workspaceName
-      orgButton.title = `${workspaceName} — ${planText}`
-      orgActiveName.textContent = rawSlug || rawUserEmail || 'personal'
-      orgActiveSub.textContent = planText
+      updateOwnerLabel(activeUser, activeOwner(activeUser))
     } else if (!hydrated) {
       orgNameEl.textContent = 'Loading workspace…'
       orgButton.title = 'Loading workspace…'
-      orgActiveName.textContent = 'MergeVet'
       orgActiveSub.textContent = 'Loading workspace…'
 
       const loadingPill = el('div', undefined, 'vf-sidebar-auth-loading')
@@ -1395,7 +1369,6 @@ export function mountAppShell(root: HTMLElement, options: MountAppShellOptions):
     } else {
       orgNameEl.textContent = 'Open Workspace'
       orgButton.title = 'MergeVet — Open Workspace'
-      orgActiveName.textContent = 'MergeVet'
       orgActiveSub.textContent = 'Open Workspace · Active'
     }
 

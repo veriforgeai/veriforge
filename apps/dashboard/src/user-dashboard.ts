@@ -17,6 +17,7 @@ import {
 } from './auth-client'
 import { createBrandMark } from './brand-mark'
 import { isValidGitHubOwner, isValidRepoFullName, isValidRepoSegment } from './github-names'
+import { activeOwner, onboardingPath, rememberOwner } from './organization-picker'
 
 export { isValidGitHubOwner, isValidRepoFullName }
 
@@ -651,13 +652,17 @@ function repositoryBrowser(
   }
   search.addEventListener('input', filter, { signal })
   owner.addEventListener('change', () => {
+    rememberOwner(data.user, owners.get(owner.value) ?? '')
     search.value = ''
     organization.value = owner.value
     organization.setCustomValidity('')
     filter()
   }, { signal })
   const selected = rows.find(({ name }) => name === options.selectedRepo?.toLowerCase())
-  if (selected && !secure) owner.value = selected.name.split('/')[0]
+  if (!secure) {
+    const active = selected?.name.split('/')[0] ?? activeOwner(data.user).toLowerCase()
+    if (owners.has(active)) owner.value = active
+  }
   filter()
   const headings = el('div', undefined, 'vf-repo-line vf-repo-head')
   headings.append(el('span', 'Repository'))
@@ -791,7 +796,8 @@ export function mountUserDashboardPage(
       const importer = el('div', undefined, 'vf-ud-root vf-user-dash vf-import-view')
       const back = el('a', 'Back to repositories', 'vf-repo-link')
       back.href = '/dashboard'
-      importer.append(back, buildGitHubPickerSection(payload.repositories, rSignal))
+      importer.append(back)
+      importer.append(buildGitHubPickerSection(payload.repositories, rSignal))
       if (repoFeedback) {
         const message = el('p', repoFeedback.message, 'vf-ud-feedback')
         message.setAttribute('role', 'status')
@@ -1550,7 +1556,7 @@ export function mountUserDashboardPage(
         pickerRepos.length > 0
           ? query
             ? `${filtered.length} of ${pickerRepos.length}`
-            : `${pickerRepos.length} repos`
+            : `${pickerRepos.length} ${pickerRepos.length === 1 ? 'repo' : 'repos'}`
           : ''
     }
 
@@ -1650,12 +1656,9 @@ export function mountUserDashboardPage(
 
     const head = el('div', undefined, 'vf-ud-picker-head')
     const headCopy = el('div', undefined, 'vf-ud-picker-head-copy')
-    const subtitle =
-      pickerLoadedOwner
-        ? pickerGithubLinked
-          ? `Showing GitHub repositories for @${pickerLoadedOwner}. Connect any repo in 1 click.`
-          : `Showing public GitHub repositories for @${pickerLoadedOwner}. Connect any repo in 1 click.`
-        : 'Enter any GitHub username or organization to browse and connect repositories in 1 click.'
+    const subtitle = pickerLoadedOwner
+      ? `Up to 30 recently updated public repositories for @${pickerLoadedOwner}. Enter an organization or another username to switch owners.`
+      : 'Enter a GitHub organization or username to find public repositories. Private repositories are not listed here.'
     headCopy.append(
       el('h3', 'Import from GitHub', 'vf-ud-picker-title'),
       el('p', subtitle, 'vf-ud-picker-subtitle'),
@@ -1806,6 +1809,10 @@ export function mountUserDashboardPage(
 
     pickerLoading = true
     pickerError = null
+    pickerFilterDraft = ''
+    pickerRepos = []
+    pickerLoaded = false
+    pickerLoadedOwner = ''
     renderDashboard()
 
     try {
@@ -1906,6 +1913,10 @@ export function mountUserDashboardPage(
       const payload = await fetchMyDashboard({ fetchImpl: options.fetchImpl, signal })
       if (signal.aborted || requestEpoch !== loadEpoch) return
       data = payload
+      if (options.view === 'repositories' && !payload.repositories.length && options.onNavigate) {
+        options.onNavigate(onboardingPath)
+        return
+      }
       if (options.view === 'repositories' || options.view === 'secure') {
         container.replaceChildren(repositoryBrowser(payload, options, resetRenderListeners()))
         return

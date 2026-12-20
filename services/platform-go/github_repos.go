@@ -121,7 +121,23 @@ func sanitizeGitHubRepoHTMLURL(raw string) string {
 }
 
 func (svc *userAccountService) registerGitHubRepoRoutes(mux *http.ServeMux) {
+	mux.HandleFunc("GET /v1/me/github/organizations", svc.withNoStore(svc.handleGitHubOrganizations))
 	mux.HandleFunc("GET /v1/me/github/repos", svc.withNoStore(svc.handleListGitHubRepos))
+}
+
+func (svc *userAccountService) handleGitHubOrganizations(w http.ResponseWriter, r *http.Request) {
+	user, ok := svc.requireSession(w, r)
+	if !ok {
+		return
+	}
+	svc.store.mu.RLock()
+	session := svc.store.sessions[sha256HexString(readSessionToken(r))]
+	svc.store.mu.RUnlock()
+	writeJSON(w, http.StatusOK, map[string]any{
+		"user_id":       user.ID,
+		"organizations": append([]string{}, session.githubOrganizations...),
+		"complete":      session.organizationsLoaded,
+	})
 }
 
 func (svc *userAccountService) handleListGitHubRepos(w http.ResponseWriter, r *http.Request) {

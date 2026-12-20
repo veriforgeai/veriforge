@@ -423,7 +423,7 @@ describe('dashboard auth gate & shell isolation', () => {
 
         const ghLink = root.findAll((el) => el.dataset.authProvider === 'github')[0]!
         expect(ghLink.href).toBe(
-          `/v1/auth/github/start?plan=free&next=${encodeURIComponent(target)}`,
+          `/v1/auth/github/start?plan=free&next=${encodeURIComponent(target === '/dashboard' ? '/onboarding' : target)}`,
         )
 
         if (target !== '/dashboard') {

@@ -29,6 +29,7 @@ import {
   subscribeAuthState,
 } from './auth-client'
 import type { ProofSummary } from './poc-reports'
+import { onboardingPath } from './organization-picker'
 import type { LandingRoute } from './landing'
 import {
   mountProtectedShellRoute,
@@ -229,7 +230,8 @@ function mountCurrentRoute(): void {
   const currentTarget = `${window.location.pathname}${window.location.search}${window.location.hash}`
   const route = resolveAppRoute(window.location.pathname)
 
-  if (route.page === 'landing' && activeLandingUpdater) {
+  const onboarding = window.location.pathname.replace(/\/$/, '') === onboardingPath
+  if (!onboarding && route.page === 'landing' && activeLandingUpdater) {
     activeLandingUpdater(route)
     return
   }
@@ -244,6 +246,24 @@ function mountCurrentRoute(): void {
 
   activeLandingUpdater = undefined
   const { token } = routeLoader.beginNavigation()
+
+  if (onboarding) {
+    if (!isAuthBootstrapped()) {
+      root.textContent = 'Checking your session…'
+      return
+    }
+    const user = getCachedAuthUser()
+    if (!user) {
+      navigateTo(`/login?next=${encodeURIComponent(currentTarget)}`)
+      return
+    }
+    void routeLoader.loadInto(token, {
+      container: root, label: 'Choose organization', fullPage: true,
+      load: () => import('./repository-onboarding').then(mod => () =>
+        mod.mountRepositoryOnboarding(root, user, navigateTo)),
+    })
+    return
+  }
 
   if (route.page === 'landing') {
     void routeLoader.loadInto(token, {
@@ -428,7 +448,8 @@ void fetchAuthMe()
     return { authenticated: false, user: null }
   })
   .then(() => {
-    if (shouldRemountAfterAuthBootstrap(window.location.pathname, getCachedAuthUser())) {
+    if (window.location.pathname.replace(/\/$/, '') === onboardingPath ||
+        shouldRemountAfterAuthBootstrap(window.location.pathname, getCachedAuthUser())) {
       mountCurrentRoute()
     }
   })

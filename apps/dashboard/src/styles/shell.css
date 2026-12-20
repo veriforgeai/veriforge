@@ -91,6 +91,15 @@
   position: relative;
   min-width: 0;
   flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.vf-sidebar-home {
+  display: inline-flex;
+  width: fit-content;
+  padding-left: 6px;
+  text-decoration: none;
 }
 
 .vf-org-switcher {
@@ -98,7 +107,8 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 5px 6px;
+  padding: 2px 6px;
+  justify-content: space-between;
   border-radius: var(--radius-sm);
   background: transparent;
   border: 0;
@@ -156,17 +166,10 @@
   }
 }
 
-.vf-org-meta {
-  display: grid;
-  min-width: 0;
-  gap: 2px;
-  line-height: 1.15;
-}
-
 .vf-org-name {
   font-size: 0.72rem;
   margin-left: 31px;
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -183,7 +186,10 @@
   position: absolute;
   top: calc(100% + 6px);
   left: 0;
-  min-width: 216px;
+  width: min(226px, calc(100vw - 26px));
+  max-height: calc(100dvh - 80px);
+  overflow: auto;
+  grid-template-columns: minmax(0, 1fr);
   padding: 5px;
   border-radius: var(--radius-md);
   background: var(--bg-surface);
@@ -198,14 +204,118 @@
   display: none;
 }
 
-.vf-org-popover-active {
+.vf-owners {
   display: grid;
-  gap: 2px;
+  grid-template-columns: minmax(0, 1fr);
+  color: var(--text-primary);
+}
+
+.vf-owners input {
+  font: inherit;
+  font-size: .83rem;
+  padding: 10px;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--border-hover);
+  min-width: 0;
+}
+
+.vf-owners-list {
+  max-height: min(30vh, 290px);
+  overflow: auto;
+  padding: 4px 0;
+}
+
+.vf-owners-actions {
+  border-block: 1px solid var(--border-hover);
+  padding: 4px 0;
+}
+
+.vf-owners :is(button, a) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 35px;
+  gap: 6px;
   padding: 7px 9px;
-  margin-bottom: 4px;
-  border-bottom: 1px solid var(--border-subtle);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: .8rem;
+  text-align: left;
+  text-decoration: none;
+  color: inherit;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.vf-owners button span {
+  color: var(--text-secondary);
+  font-size: .74rem;
+  white-space: nowrap;
+}
+
+.vf-owners :is(button,a):hover, .vf-owners button[aria-pressed=true] {
+  background: var(--bg-interactive);
+}
+
+.vf-owners button[aria-pressed=true] span { color: var(--brand-gold); }
+.vf-owners :is(input,button,a):focus-visible, .vf-sidebar-home:focus-visible {
+  outline: 2px solid var(--brand-gold);
+  outline-offset: -2px;
+}
+.vf-owners-status {
+  color: var(--text-secondary);
+  margin: 4px 9px 10px;
   font-size: 0.78rem;
 }
+
+.vf-org-onboarding {
+  min-height: 100dvh;
+  padding: clamp(32px, 7vh, 86px) 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: radial-gradient(ellipse at top, color-mix(in srgb, var(--brand-gold) 6%, transparent), transparent 52%), var(--bg-canvas);
+  color: var(--text-primary);
+}
+.vf-org-onboarding section {
+  width: min(100%, 488px);
+  margin: 48px auto 24px;
+}
+.vf-org-onboarding small {
+  color: var(--brand-gold);
+  font: 500 .72rem var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: .09em;
+}
+.vf-org-onboarding h1 {
+  font-size: clamp(1.65rem, 4vw, 2rem);
+  letter-spacing: -.045em;
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+.vf-org-onboarding p, .vf-org-onboarding > a {
+  font-size: .88rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  margin: 0 0 22px;
+}
+.vf-org-onboarding .vf-owners input {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hover);
+  border-radius: 9px;
+  padding: 13px;
+}
+.vf-org-onboarding .vf-owners-list { max-height: min(42vh, 400px); margin: 10px 0; }
+.vf-org-onboarding .vf-owners button, .vf-org-onboarding .vf-owners a {
+  min-height: 44px;
+  font-size: .9rem;
+}
+.vf-org-onboarding .vf-owners-actions { color: var(--text-secondary); }
 
 .vf-org-popover-sub {
   font-size: 0.68rem;

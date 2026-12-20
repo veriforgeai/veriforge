@@ -15,6 +15,7 @@ import {
   type AuthPlan,
   type AuthUser,
 } from './auth-client'
+import { afterLogin } from './organization-picker'
 import { createBrandLogo } from './brand-mark'
 import { createPublicFooter, createPublicHeader } from './public-chrome'
 
@@ -376,7 +377,7 @@ export function mountAuthPage(
   const githubBlock = createGitHubAuthBlock({
     href: buildGitHubAuthStartUrl({
       plan: activeMode === 'signup' ? selectedPlan : 'free',
-      next: safeNext,
+      next: afterLogin(safeNext),
     }),
     noteId: 'vf-auth-github-note',
     fetchImpl: options.fetchImpl,
@@ -422,7 +423,7 @@ export function mountAuthPage(
   function syncGitHubHref(): void {
     githubBlock.button.href = buildGitHubAuthStartUrl({
       plan: activeMode === 'signup' ? selectedPlan : 'free',
-      next: safeNext,
+      next: afterLogin(safeNext),
     })
   }
 
@@ -534,9 +535,9 @@ export function mountAuthPage(
           submitting = false
           syncModeUi()
           if (options.onAuthenticated) {
-            options.onAuthenticated(user, safeNext)
+            options.onAuthenticated(user, afterLogin(safeNext))
           } else {
-            options.onNavigate?.(safeNext)
+            options.onNavigate?.(afterLogin(safeNext))
           }
         })
         .catch((error: unknown) => {
@@ -598,7 +599,7 @@ export function mountAuthGate(
   )
 
   const githubBlock = createGitHubAuthBlock({
-    href: buildGitHubAuthStartUrl({ plan: 'free', next: safeTarget }),
+    href: buildGitHubAuthStartUrl({ plan: 'free', next: afterLogin(safeTarget) }),
     noteId: 'vf-auth-gate-github-note',
     extraButtonClass: 'vf-auth-gate-github-btn',
     fetchImpl: options.fetchImpl,
