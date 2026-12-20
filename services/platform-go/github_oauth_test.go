@@ -37,8 +37,20 @@ func newMockGitHubServer(t *testing.T, state *mockGitHubState) *httptest.Server 
 
 		w.Header().Set("Content-Type", "application/json")
 		switch r.URL.Path {
+		case "/user/repos":
+			if r.URL.Query().Get("visibility") != "all" || r.Header.Get("Authorization") == "" {
+				http.Error(w, "expected authenticated inventory", http.StatusBadRequest)
+				return
+			}
+			_, _ = w.Write([]byte(`[{"full_name":"third-org/secret","default_branch":"trunk","private":true,"owner":{"login":"third-org","type":"Organization"}},{"full_name":"example-org/demo","owner":{"login":"example-org","type":"Organization"}}]`))
 		case "/user/orgs":
 			_, _ = w.Write([]byte(`[{"login":"example-org"},{"login":"second-org"},{"login":"bad/path"}]`))
+		case "/user/memberships/orgs":
+			if r.URL.Query().Get("state") != "active" || r.Header.Get("Authorization") == "" {
+				http.Error(w, "expected authenticated active memberships", http.StatusBadRequest)
+				return
+			}
+			_, _ = w.Write([]byte(`[{"state":"active","organization":{"login":"Example-Org"}},{"state":"active","organization":{"login":"private-org"}},{"state":"pending","organization":{"login":"invitation"}}]`))
 		case "/login/oauth/access_token":
 			if err := r.ParseForm(); err != nil {
 				http.Error(w, "bad form", http.StatusBadRequest)
@@ -273,7 +285,7 @@ func TestGitHubOAuthHappyPathAndIsolation(t *testing.T) {
 	if got := locURL.Query().Get("redirect_uri"); got != "https://veriforge.sieralabs.com/v1/auth/github/callback" {
 		t.Fatalf("redirect_uri=%q", got)
 	}
-	if got := locURL.Query().Get("scope"); got != "read:user user:email read:org" {
+	if got := locURL.Query().Get("scope"); got != "read:user user:email read:org repo" {
 		t.Fatalf("unexpected scope=%q", got)
 	}
 
@@ -335,7 +347,7 @@ func TestGitHubOAuthHappyPathAndIsolation(t *testing.T) {
 	}
 	orgsURL := "http://veriforge.sieralabs.com/v1/me/github/organizations"
 	orgs := doJSONRequest(t, mux, http.MethodGet, orgsURL, nil, sessCookie, nil)
-	if orgs.Code != http.StatusOK || !strings.Contains(orgs.Body.String(), `"organizations":["example-org","second-org"]`) ||
+	if orgs.Code != http.StatusOK || !strings.Contains(orgs.Body.String(), `"organizations":["example-org","second-org","private-org"]`) ||
 		!strings.Contains(orgs.Body.String(), `"complete":true`) || strings.Contains(dashRec.Body.String(), "example-org") {
 		t.Fatal("expected validated organizations only in the session's organization picker")
 	}
@@ -390,7 +402,7 @@ func TestGitHubOAuthHappyPathAndIsolation(t *testing.T) {
 
 	_, sc2, sp2 := performGitHubStart(t, mux, "http://veriforge.sieralabs.com/v1/auth/github/start", nil)
 	cbRec2 := performGitHubCallback(t, mux, "http://veriforge.sieralabs.com/v1/auth/github/callback?code=code_2&state="+url.QueryEscape(sp2), sc2, nil)
-	if cbRec2.Code != http.StatusFound || cbRec2.Header().Get("Location") != "/dashboard" {
+	if cbRec2.Code != http.StatusFound || cbRec2.Header().Get("Location") != "/onboarding" {
 		t.Fatalf("re-login callback status=%d loc=%q", cbRec2.Code, cbRec2.Header().Get("Location"))
 	}
 	sessCookie2 := findSessionCookie(t, cbRec2)
@@ -501,7 +513,7 @@ func TestGitHubOAuthVerifiedEmailLinkingAndConflict(t *testing.T) {
 	// 2. Carol signs in via GitHub with verified email matching her existing account -> links & lands in same dashboard!
 	_, sc, sp := performGitHubStart(t, mux, "http://veriforge.local/v1/auth/github/start", nil)
 	cbRec := performGitHubCallback(t, mux, "http://veriforge.local/v1/auth/github/callback?code=code_carol&state="+url.QueryEscape(sp), sc, nil)
-	if cbRec.Code != http.StatusFound || cbRec.Header().Get("Location") != "/dashboard" {
+	if cbRec.Code != http.StatusFound || cbRec.Header().Get("Location") != "/onboarding" {
 		t.Fatalf("link callback status=%d loc=%q", cbRec.Code, cbRec.Header().Get("Location"))
 	}
 	ghCookie := findSessionCookie(t, cbRec)
@@ -647,8 +659,8 @@ func TestGitHubOAuthSecurityGuards(t *testing.T) {
 		startURL := "http://veriforge.local/v1/auth/github/start?next=" + url.QueryEscape(badNext)
 		_, scN, spN := performGitHubStart(t, mux, startURL, nil)
 		cbN := performGitHubCallback(t, mux, "http://veriforge.local/v1/auth/github/callback?code=c_next&state="+url.QueryEscape(spN), scN, nil)
-		if cbN.Code != http.StatusFound || cbN.Header().Get("Location") != "/dashboard" {
-			t.Fatalf("next=%q redirected to %q (status=%d), want /dashboard", badNext, cbN.Header().Get("Location"), cbN.Code)
+		if cbN.Code != http.StatusFound || cbN.Header().Get("Location") != "/onboarding" {
+			t.Fatalf("next=%q redirected to %q (status=%d), want /onboarding", badNext, cbN.Header().Get("Location"), cbN.Code)
 		}
 		sess := findSessionCookie(t, cbN)
 		meRec := doJSONRequest(t, mux, http.MethodGet, "http://veriforge.local/v1/auth/me", nil, sess, nil)
@@ -714,6 +726,24 @@ func TestGitHubOAuthRestartPersistenceAndRollback(t *testing.T) {
 
 	// Instance 2 (simulated server restart from same dir): existing session still valid & github_id index restored!
 	mux2, svc2 := newTestGitHubOAuthMux(t, dir, cfg)
+	orgs := doJSONRequest(t, mux2, http.MethodGet, "http://veriforge.local/v1/me/github/organizations", nil, sess1, nil)
+	if !strings.Contains(orgs.Body.String(), "third-org") || strings.Contains(orgs.Body.String(), "/secret") {
+		t.Fatal("owner must appear in step one without repository names")
+	}
+	inventoryURL := "http://veriforge.local/v1/me/github/inventory"
+	for _, owner := range []string{"", "THIRD-ORG"} {
+		resp := doJSONRequest(t, mux2, http.MethodGet, inventoryURL+"?owner="+owner, nil, sess1, nil)
+		if resp.Code != 200 || !strings.Contains(resp.Body.String(), "third-org/secret") || strings.Contains(resp.Body.String(), "example-org/demo") != (owner == "") {
+			t.Fatal("expected private repo and correctly scoped inventory")
+		}
+	}
+	if doJSONRequest(t, mux2, http.MethodGet, inventoryURL, nil, nil, nil).Code != 401 {
+		t.Fatal("inventory must require a session")
+	}
+	if !strings.Contains(orgs.Body.String(), `"organizations":["example-org","second-org","private-org"]`) ||
+		!strings.Contains(orgs.Body.String(), `"access_url":"https://github.com/settings/connections/applications/cid_persist"`) {
+		t.Fatal("session lost organization choices or GitHub access link on restart")
+	}
 	dash2Rec := doJSONRequest(t, mux2, http.MethodGet, "http://veriforge.local/v1/me/dashboard", nil, sess1, nil)
 	if dash2Rec.Code != http.StatusOK {
 		t.Fatalf("post-restart dashboard status=%d", dash2Rec.Code)

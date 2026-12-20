@@ -111,7 +111,7 @@ export const PRIVACY_MEMORY_CARDS: readonly PrivacyCard[] = [
       },
       {
         lead: 'Per-user isolated dashboards: ',
-        body: 'Authenticated workspace routes enforce per-user isolation, scoped personal API keys (vf_live_...), and session state clearing on sign-out.',
+        body: 'Authenticated workspace routes enforce per-user isolation, scoped personal API keys (vf_live_...), and session state clearing on sign-out. GitHub sign-in stores organization and repository names, default branches and private flags with the server-side session, not the OAuth token. The picker does not download source code.',
       },
       {
         lead: 'Minimal retention by default: ',
@@ -337,7 +337,7 @@ export function mountPrivacyPage(
     el('h3', 'Minimal least-privilege scopes'),
     el(
       'p',
-      'MergeVet never requests write access to repository contents, administration settings, or organization secrets.',
+      'The review GitHub App reads repository contents. Separately, GitHub sign-in requests the OAuth repo scope for private repository discovery. GitHub bundles read and write permissions in this scope. Discovery only reads metadata.',
     ),
   )
   const permsKv = el('ul', undefined, 'vf-eval-kv-list')

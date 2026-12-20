@@ -105,19 +105,24 @@ type userSessionRecord struct {
 	UserID    string    `json:"user_id"`
 	CreatedAt time.Time `json:"created_at"`
 	ExpiresAt time.Time `json:"expires_at"`
-	// Only the current GitHub login may see its membership snapshot. Never persist it.
-	githubOrganizations []string
-	organizationsLoaded bool
+	// Session-scoped display names only; no access tokens or permission grants.
+	GitHubOrganizations []string         `json:"github_organizations,omitempty"`
+	OrganizationsLoaded bool             `json:"organizations_loaded,omitempty"`
+	Inventory           *githubInventory `json:"github_inventory,omitempty"`
 }
 
-func (s *userAccountStore) setSessionOrganizations(rawToken string, names []string, complete bool) {
+func (s *userAccountStore) setSessionOrganizations(rawToken string, names []string, complete bool, inventory githubInventory) {
 	key := sha256HexString(rawToken)
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if session, ok := s.sessions[key]; ok {
-		session.githubOrganizations = names
-		session.organizationsLoaded = complete
+		session.GitHubOrganizations = names
+		session.OrganizationsLoaded = complete
+		session.Inventory = &inventory
 		s.sessions[key] = session
+		if err := s.persistSessionsLocked(); err != nil {
+			log.Print("veriforge platform: could not persist organization list; available in memory only")
+		}
 	}
 }
 

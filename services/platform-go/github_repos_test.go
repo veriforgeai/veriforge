@@ -18,6 +18,8 @@ func TestGitHubReposPickerEndpoint(t *testing.T) {
 		case "/users/octocat/repos":
 			w.Header().Set("Content-Type", "application/json")
 			_, _ = w.Write([]byte(`[
+				{"full_name":"octocat/private","private":true},
+				{"full_name":"another/repo","private":false},
 				{
 					"full_name": "octocat/hello-world",
 					"description": "Demo repo",
@@ -152,6 +154,23 @@ func TestGitHubReposPickerEndpoint(t *testing.T) {
 	}
 	if !ghResp.GitHubLinked || ghResp.Owner != "octocat" || len(ghResp.Repositories) != 2 {
 		t.Fatalf("unexpected ghResp: %+v", ghResp)
+	}
+	svc.store.setSessionOrganizations(ghToken, []string{"org"}, true, githubInventory{
+		Repositories: []githubInventoryRepo{{FullName: "org/private", Private: true}}, Complete: true,
+	})
+	for _, path := range []string{"inventory", "organizations"} {
+		rec := doJSONRequest(t, mux, http.MethodGet, "http://veriforge.local/v1/me/github/"+path, nil, emailCookie, nil)
+		var data struct {
+			Repositories    []githubInventoryRepo `json:"repositories"`
+			ConnectedOwners []string              `json:"connected_owners"`
+			Organizations   []string              `json:"organizations"`
+		}
+		if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &data) != nil || len(data.Repositories)+len(data.Organizations) != 0 {
+			t.Fatalf("another account's GitHub data must not be returned for %s", path)
+		}
+		if path == "organizations" && (len(data.ConnectedOwners) != 1 || data.ConnectedOwners[0] != "OctoCat") {
+			t.Fatal("expected saved repository owner, not a GitHub membership")
+		}
 	}
 
 	// 6. Upstream 404 and 429 handling.

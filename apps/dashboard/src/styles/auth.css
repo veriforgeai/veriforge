@@ -237,6 +237,7 @@
   display: block;
 }
 
+.vf-auth-github-access,
 .vf-auth-github-note {
   margin: 0;
   font-size: 0.78rem;

@@ -483,6 +483,7 @@ describe('auth-page validation, rendering, and submission', () => {
       expect(ghBtn.getAttribute('aria-disabled')).toBeNull()
       const ghNote = root.findAll((el) => el.className.includes('vf-auth-github-note'))[0]!
       expect(ghNote.hidden).toBe(true)
+      expect(root.textContent).toContain('read and write access to public and private repositories')
 
       cleanup()
     })

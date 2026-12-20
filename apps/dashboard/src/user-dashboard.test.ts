@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { resetAuthClientState, type UserDashboardPayload } from './auth-client'
 import { afterLogin, ownerChoices } from './organization-picker'
 import {
+  fetchGitHubInventory,
   fetchGitHubRepos,
   formatReviewMode,
   isValidGitBranchName,
@@ -258,10 +259,21 @@ describe('repository selection after login', () => {
         },
       })
       await flush()
-      expect(calls).toEqual(['GET /v1/me/dashboard'])
+      expect(calls).toEqual(['GET /v1/me/dashboard', 'GET /v1/me/github/inventory'])
       expect(destinations).toEqual(['/onboarding'])
       dispose()
     })
+  })
+
+  it('rejects inventory from another profile and filters unrelated owners on onboarding', async () => {
+    const fetchImpl = async () => Response.json({
+      user_id: 'ada', complete: true, repositories: [
+        { full_name: 'a/one', private: true }, { full_name: 'ab/two' },
+      ],
+    })
+    expect((await fetchGitHubInventory('different', { fetchImpl })).repositories).toEqual([])
+    expect((await fetchGitHubInventory('ada', { owner: 'A', fetchImpl })).repositories)
+      .toEqual([{ full_name: 'a/one', private: true, default_branch: 'main' }])
   })
 
   it('keeps deep links and distinguishes memberships from connected owners and workspace slugs', () => {
@@ -269,14 +281,48 @@ describe('repository selection after login', () => {
     expect(afterLogin('/review?mode=qa')).toBe('/review?mode=qa')
     const { user } = sampleDashboard()
     expect(ownerChoices(user, [], [])).toEqual([])
-    expect(ownerChoices({ ...user, github_login: 'Ada' }, ['Org', 'invalid/path'], ['org/code', 'other/repo'])).toEqual([
+    expect(ownerChoices({ ...user, github_login: 'Ada' }, ['Org'], ['org', 'Saved'], ['saved', 'Team'])).toEqual([
       { name: 'Ada', kind: 'Personal' },
       { name: 'Org', kind: 'Organization' },
-      { name: 'other', kind: 'Connected owner' },
+      { name: 'saved', kind: 'Repository owner' },
+      { name: 'Team', kind: 'Repository owner' },
+    ])
+    expect(ownerChoices({ ...user, github_login: 'Ada' }, ['Org', 'invalid/path', 'org', 'Team', 'tools'])).toEqual([
+      { name: 'Ada', kind: 'Personal' },
+      { name: 'Org', kind: 'Organization' },
+      { name: 'Team', kind: 'Organization' },
+      { name: 'tools', kind: 'Organization' },
     ])
   })
 
-  it('scopes repo choices to a connected owner and clears a selection hidden by search', async () => {
+  it('lists GitHub-only repositories in an empty overview without silently connecting them', async () => {
+    await withFakeDom(async ({ root }) => {
+      const payload = sampleDashboard()
+      const writes: string[] = []
+      const dispose = mountUserDashboardPage(root as unknown as HTMLElement, {
+        view: 'overview',
+        fetchImpl: async (url, init) => {
+          if (init?.method && init.method !== 'GET') writes.push(init.method)
+          if (String(url).endsWith('/inventory')) return Response.json({
+            user_id: payload.user.id, complete: false,
+            repositories: [{ full_name: 'one/private', private: true }, { full_name: 'two/demo' }],
+          })
+          return Response.json({ ...payload, user: { ...payload.user, github_login: 'ada' }, repositories: [], reviews: [] })
+        },
+      })
+      await flush()
+      expect(root.textContent).toContain('one/private')
+      expect(root.textContent).toContain('two/demo')
+      expect(root.textContent).toContain('GitHub list incomplete')
+      expect(root.findAll(node => node.textContent === 'Set up').map(link => link.href)).toEqual([
+        '/onboarding?owner=one&repo=one%2Fprivate', '/onboarding?owner=two&repo=two%2Fdemo',
+      ])
+      expect(writes).toEqual([])
+      dispose()
+    })
+  })
+
+  it('keeps all owners visible, deduplicates connected repos and opens the selected repo', async () => {
     await withFakeDom(async ({ root }) => {
       const payload = sampleDashboard()
       const repositories = [...payload.repositories, {
@@ -286,24 +332,25 @@ describe('repository selection after login', () => {
       const dispose = mountUserDashboardPage(root as unknown as HTMLElement, {
         view: 'repositories',
         selectedRepo: 'other/veriforge',
-        fetchImpl: async () => Response.json({ ...payload, repositories }),
+        fetchImpl: async url => String(url).endsWith('/inventory')
+          ? Response.json({ user_id: payload.user.id, complete: true, repositories: [
+            { full_name: 'Other/Veriforge' }, { full_name: 'team/private', private: true },
+          ] })
+          : Response.json({ ...payload, user: { ...payload.user, github_login: 'ada' }, repositories }),
         onNavigate: (path) => paths.push(path),
       })
       await flush()
-      const owner = root.findAll((node) => node.id === 'vf-repo-owner')[0]!
       const rows = root.findAll((node) => node.className === 'vf-repo-line')
-      expect(owner.value).toBe('other')
-      expect(rows.filter((node) => !node.hidden).map((node) => node.textContent)).toEqual(['other/veriforge'])
+      expect(rows.map(node => node.textContent)).toEqual(['veriforgeai/veriforge', 'other/veriforge', 'team/private'])
       root.findAll((node) => node.textContent === 'Create review rule')[0]!.click()
       expect(paths).toEqual(['/scopes?repo=other%2Fveriforge'])
-      owner.value = 'veriforgeai'
-      owner.dispatch('change')
+      const search = root.findAll(node => node.className === 'vf-repo-search')[0]!
+      search.value = 'veriforgeai'
+      search.dispatch('input')
       expect(root.textContent).not.toContain('Create review rule')
-      expect(rows.filter((node) => !node.hidden).map((node) => node.textContent)).toEqual(['veriforgeai/veriforge'])
-      const form = root.findAll((node) => node.className === 'vf-repo-lookup')[0]!
-      form.findAll((node) => node.tagName === 'INPUT')[0]!.value = 'example-org'
-      form.submit()
-      expect(paths.at(-1)).toBe('/dashboard?section=overview&add=1&owner=example-org')
+      expect(rows.filter(node => !node.hidden)).toHaveLength(1)
+      expect(root.textContent).not.toContain('Find repositories')
+      expect(rows[0]!.hidden).toBe(false)
       dispose()
     })
   })

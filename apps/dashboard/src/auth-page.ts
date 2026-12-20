@@ -142,6 +142,9 @@ function createGitHubAuthBlock(options: Readonly<{
   ) as HTMLParagraphElement
   note.id = options.noteId
   note.hidden = true
+  const disclosure = el('p', 'GitHub’s repo permission includes read and write access to public and private repositories. MergeVet uses it to list repositories, not to edit code. Organization approval may be required.', 'vf-auth-github-access')
+  disclosure.id = `${options.noteId}-access`
+  button.setAttribute('aria-describedby', disclosure.id)
 
   let githubAvailable = true
   button.addEventListener(
@@ -162,6 +165,7 @@ function createGitHubAuthBlock(options: Readonly<{
         button.setAttribute('aria-disabled', 'true')
         button.setAttribute('aria-describedby', options.noteId)
         button.classList.add('is-disabled')
+        disclosure.hidden = true
         note.hidden = false
       }
     })
@@ -169,7 +173,7 @@ function createGitHubAuthBlock(options: Readonly<{
       // Never leak unhandled rejections if a custom fetch implementation throws unexpectedly.
     })
 
-  container.append(button, note)
+  container.append(button, disclosure, note)
   return { container, button, note }
 }
 

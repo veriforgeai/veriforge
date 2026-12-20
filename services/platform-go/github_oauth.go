@@ -29,7 +29,7 @@ const (
 
 	githubOAuthStateCookieName   = "veriforge_oauth_state"
 	githubOAuthCallbackPath      = "/v1/auth/github/callback"
-	githubOAuthDefaultNextPath   = "/dashboard"
+	githubOAuthDefaultNextPath   = "/onboarding"
 	githubOAuthStateBytes        = 32
 	githubOAuthStateTTL          = 10 * time.Minute
 	githubOAuthStateCookieMaxAge = 600 // 10 minutes in seconds
@@ -42,7 +42,7 @@ const (
 	githubOAuthMaxBodyBytes      = int64(64 << 10) // 64 KiB
 	githubOAuthHTTPTimeout       = 15 * time.Second
 	githubOAuthUserAgent         = "Veriforge-OAuth"
-	githubOAuthScope             = "read:user user:email read:org"
+	githubOAuthScope             = "read:user user:email read:org repo"
 	githubOAuthAPIVersion        = "2022-11-28"
 )
 
@@ -73,6 +73,11 @@ func githubOAuthConfigFromEnv() githubOAuthConfig {
 
 func (c githubOAuthConfig) enabled() bool {
 	return strings.TrimSpace(c.ClientID) != "" && strings.TrimSpace(c.ClientSecret) != ""
+}
+
+func (c githubOAuthConfig) isGitHubApp() bool {
+	// GitHub App client IDs start with Iv; OAuth App IDs use Ov or legacy IDs.
+	return strings.HasPrefix(strings.TrimSpace(c.ClientID), "Iv")
 }
 
 func (c githubOAuthConfig) authorizeURL() string {
@@ -394,36 +399,65 @@ func (g *githubOAuthService) fetchUser(ctx context.Context, accessToken string) 
 func (g *githubOAuthService) fetchOrganizations(ctx context.Context, accessToken string) ([]string, bool) {
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
-	organizations := make([]string, 0)
+	// Active memberships and organizations accessible to the OAuth app can
+	// differ. Keep successful pages even if the other listing is restricted.
+	type result struct {
+		names    []string
+		complete bool
+	}
+	memberships := make(chan result, 1)
+	go func() {
+		names, complete := g.listOrganizations(ctx, accessToken, true)
+		memberships <- result{names, complete}
+	}()
+	names, complete := g.listOrganizations(ctx, accessToken, false)
+	active := <-memberships
+	seen := make(map[string]bool)
+	var organizations []string
+	for _, name := range append(names, active.names...) {
+		key := strings.ToLower(name)
+		if !seen[key] {
+			seen[key] = true
+			organizations = append(organizations, name)
+		}
+	}
+	return organizations, complete && active.complete
+}
+
+func (g *githubOAuthService) listOrganizations(ctx context.Context, accessToken string, memberships bool) ([]string, bool) {
+	var organizations []string
+	complete := true
+	path := "/user/orgs?"
+	if memberships {
+		path = "/user/memberships/orgs?state=active&"
+	}
 	for page := 1; page <= 10; page++ {
-		endpoint := fmt.Sprintf("%s/user/orgs?per_page=100&page=%d", g.cfg.apiBaseURL(), page)
-		req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
-		if err != nil {
-			return organizations, false
-		}
-		req.Header.Set("Authorization", "Bearer "+accessToken)
-		req.Header.Set("Accept", "application/vnd.github+json")
-		req.Header.Set("User-Agent", githubOAuthUserAgent)
-		req.Header.Set("X-GitHub-Api-Version", githubOAuthAPIVersion)
-		resp, err := g.client().Do(req)
-		if err != nil {
-			return organizations, false
-		}
-		body, err := readBoundedHTTPBody(resp.Body, githubReposMaxBodyBytes)
-		resp.Body.Close()
+		endpoint := fmt.Sprintf("%s%sper_page=100&page=%d", g.cfg.apiBaseURL(), path, page)
 		var entries []struct {
-			Login string `json:"login"`
+			Login        string      `json:"login"`
+			State        string      `json:"state"`
+			Organization githubOwner `json:"organization"`
 		}
-		if err != nil || resp.StatusCode != http.StatusOK || json.Unmarshal(body, &entries) != nil || entries == nil {
+		headers, err := g.discoveryPage(ctx, accessToken, endpoint, &entries)
+		if err != nil || entries == nil {
 			return organizations, false
 		}
 		for _, entry := range entries {
+			if memberships {
+				if entry.State != "active" {
+					continue
+				}
+				entry.Login = entry.Organization.Login
+			}
 			if login, valid := validateGitHubOwnerParam(entry.Login); valid {
 				organizations = append(organizations, login)
 			}
 		}
+		if githubPartialResults(headers) {
+			complete = false
+		}
 		if len(entries) < 100 {
-			return organizations, true
+			return organizations, complete
 		}
 	}
 	return organizations, false
@@ -516,6 +550,9 @@ func (svc *userAccountService) handleGitHubOAuthStart(w http.ResponseWriter, r *
 
 	plan := sanitizeOAuthPlan(r.URL.Query().Get("plan"))
 	nextPath := sanitizeOAuthNext(r.URL.Query().Get("next"))
+	if nextPath == "/dashboard" || nextPath == "/dashboard/" {
+		nextPath = githubOAuthDefaultNextPath
+	}
 
 	state, err := svc.githubOAuth.states.issue(plan, nextPath, redirectURI, svc.now())
 	if err != nil {
@@ -533,7 +570,9 @@ func (svc *userAccountService) handleGitHubOAuthStart(w http.ResponseWriter, r *
 	q := authURL.Query()
 	q.Set("client_id", strings.TrimSpace(svc.githubOAuth.cfg.ClientID))
 	q.Set("redirect_uri", redirectURI)
-	q.Set("scope", githubOAuthScope)
+	if !svc.githubOAuth.cfg.isGitHubApp() {
+		q.Set("scope", githubOAuthScope)
+	}
 	q.Set("state", state)
 	authURL.RawQuery = q.Encode()
 
@@ -629,8 +668,10 @@ func (svc *userAccountService) handleGitHubOAuthCallback(w http.ResponseWriter, 
 		return
 	}
 
+	repos := make(chan githubInventory, 1)
+	go func() { repos <- svc.fetchInventory(r.Context(), accessToken) }()
 	orgs, complete := svc.githubOAuth.fetchOrganizations(r.Context(), accessToken)
-	svc.store.setSessionOrganizations(rawToken, orgs, complete)
+	svc.store.setSessionOrganizations(rawToken, orgs, complete, <-repos)
 	setSessionCookie(w, r, rawToken)
 	http.Redirect(w, r, sanitizeOAuthNext(stateEntry.Next), http.StatusFound)
 }
