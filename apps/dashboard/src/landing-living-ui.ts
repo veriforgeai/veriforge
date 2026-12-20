@@ -161,27 +161,27 @@ export type HeroHeadlineSlide = Readonly<{
 export const HERO_HEADLINE_SLIDES: readonly HeroHeadlineSlide[] = [
   {
     headline: 'bug',
-    badge: 'AI Code Review That Proves Every Finding',
+    badge: 'AI Code Review & Verification',
     capability: 'bug-bank',
   },
   {
     headline: 'leak',
-    badge: 'AI Code Review That Proves Every Finding',
+    badge: 'AI Code Review & Verification',
     capability: 'security',
   },
   {
     headline: 'flaw',
-    badge: 'AI Code Review That Proves Every Finding',
+    badge: 'AI Code Review & Verification',
     capability: 'citation-verify',
   },
   {
     headline: 'exploit',
-    badge: 'AI Code Review That Proves Every Finding',
+    badge: 'AI Code Review & Verification',
     capability: 'access-control',
   },
   {
     headline: 'outage',
-    badge: 'AI Code Review That Proves Every Finding',
+    badge: 'AI Code Review & Verification',
     capability: 'sandbox-verify',
   },
 ] as const
@@ -333,7 +333,7 @@ function mountHeroPreviewLiveEngine(root: ParentNode, signal: AbortSignal): void
 
   const applyFinalState = (): void => {
     card.dataset.livePhase = 'ready'
-    setReadyText('Ready to review · 14s', 'ready')
+    setReadyText('Citations checked', 'ready')
     statValues[0].textContent = '2'
     statValues[1].textContent = '0'
     statValues[2].textContent = '100%'
@@ -566,7 +566,7 @@ function mountNoiseFilterEngine(root: ParentNode, signal: AbortSignal): void {
   })
 }
 
-/* ---------- 4. Story 2: Living 98% Security Telemetry Ring ---------- */
+/* ---------- 4. Story 2: Living Scan Progress Ring ---------- */
 function mountSecurityRingEngine(root: ParentNode, signal: AbortSignal): void {
   const stage = root.querySelector<HTMLElement>('.vf-visual-security-card')
   if (!stage) return
@@ -584,10 +584,10 @@ function mountSecurityRingEngine(root: ParentNode, signal: AbortSignal): void {
     progressCircle.setAttribute('stroke-dashoffset', String(securityDashOffsetForPercent(pct)))
   }
 
-  const applyFinalProtected = (): void => {
-    stage.dataset.securityPhase = 'protected'
-    setRingPercent(98)
-    labelEl.textContent = 'Protected'
+  const applyFinalComplete = (): void => {
+    stage.dataset.securityPhase = 'complete'
+    setRingPercent(100)
+    labelEl.textContent = 'Complete'
     labelEl.classList.remove('is-scanning')
     checkRows.forEach((row, i) => {
       row.classList.remove('is-scanning', 'is-queued')
@@ -597,12 +597,12 @@ function mountSecurityRingEngine(root: ParentNode, signal: AbortSignal): void {
     })
   }
 
-  applyFinalProtected()
+  applyFinalComplete()
   if (prefersReducedMotion()) return
 
   let timerId: ReturnType<typeof globalThis.setTimeout> | undefined
   let running = false
-  let currentPct = 98
+  let currentPct = 100
   let numAnim: ActiveAnimation | null = null
   const popAnims: ActiveAnimation[] = []
 
@@ -671,14 +671,14 @@ function mountSecurityRingEngine(root: ParentNode, signal: AbortSignal): void {
     const phases: readonly { rowIndex: number; targetPct: number; delayMs: number }[] = [
       { rowIndex: 0, targetPct: 36, delayMs: 260 },
       { rowIndex: 1, targetPct: 68, delayMs: 1120 },
-      { rowIndex: 2, targetPct: 98, delayMs: 1980 },
+      { rowIndex: 2, targetPct: 100, delayMs: 1980 },
     ]
 
     const scheduleStep = (idx: number): void => {
       if (!running || signal.aborted) return
       const step = phases[idx]
       if (!step) {
-        applyFinalProtected()
+        applyFinalComplete()
         if (canUseDomMotion(scoreEl)) {
           try {
             popAnims.push(
@@ -719,7 +719,7 @@ function mountSecurityRingEngine(root: ParentNode, signal: AbortSignal): void {
     } else if (!visible && running) {
       running = false
       stopAll()
-      applyFinalProtected()
+      applyFinalComplete()
     }
   })
 }

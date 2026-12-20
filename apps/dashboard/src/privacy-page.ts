@@ -27,9 +27,9 @@ export const PRIVACY_DATA_CARDS: readonly PrivacyCard[] = [
   {
     id: 'review-processing',
     kicker: 'DATA PROCESSED DURING REVIEWS',
-    title: 'What Veriforge reads during PR & CLI reviews',
+    title: 'What MergeVet reads during PR & CLI reviews',
     summary:
-      'Veriforge inspects only the code artifacts required to produce citation-verified findings and explicit coverage reports.',
+      'MergeVet inspects only the code artifacts required to produce citation-verified findings and explicit coverage reports.',
     bullets: [
       {
         lead: 'Submitted diffs & bounded repo context: ',
@@ -58,7 +58,7 @@ export const PRIVACY_DATA_CARDS: readonly PrivacyCard[] = [
     bullets: [
       {
         lead: 'Pattern-based redaction ([REDACTED]): ',
-        body: 'Before dispatching diffs or fetched context to external LLM inference, Veriforge masks recognized API tokens, secret-shaped plain string literals, Bearer headers, PEM private keys, and secret-named assignments while preserving citation verification with [REDACTED] wildcards.',
+        body: 'Before dispatching diffs or fetched context to external LLM inference, MergeVet masks recognized API tokens, secret-shaped plain string literals, Bearer headers, PEM private keys, and secret-named assignments while preserving citation verification with [REDACTED] wildcards.',
       },
       {
         lead: 'Minimized embedding queries: ',
@@ -86,7 +86,7 @@ export const PRIVACY_MEMORY_CARDS: readonly PrivacyCard[] = [
     bullets: [
       {
         lead: 'Curated-only Bug Bank embeddings: ',
-        body: 'Embedding indexes contain strictly Veriforge’s offline-curated production Bug Bank pattern definitions (9,109 seed entries) — never customer repositories, diffs, file paths, or literals.',
+        body: 'Embedding indexes contain strictly MergeVet’s offline-curated production Bug Bank pattern definitions (9,109 seed entries) — never customer repositories, diffs, file paths, or literals.',
       },
       {
         lead: 'Cross-session memory OFF by default: ',
@@ -217,7 +217,7 @@ export function mountPrivacyPage(
   root: HTMLElement,
   options: MountPrivacyOptions = {},
 ): () => void {
-  document.title = 'Privacy & Data Handling — Veriforge'
+  document.title = 'Privacy & Data Handling — MergeVet'
 
   const controller = new AbortController()
   const { signal } = controller
@@ -240,7 +240,7 @@ export function mountPrivacyPage(
     el('h1', 'Minimal access, secret masking, zero customer code in memory.'),
     el(
       'p',
-      'How Veriforge handles pull request diffs, bounded repository context, external model and embedding calls, GitHub App permissions, and deletion requests.',
+      'How MergeVet handles pull request diffs, bounded repository context, external model and embedding calls, GitHub App permissions, and deletion requests.',
       'vf-landing-lead',
     ),
   )
@@ -251,7 +251,7 @@ export function mountPrivacyPage(
     el('span', 'TRUST SUMMARY', 'vf-pricing-status-badge'),
     el(
       'p',
-      'Customer code is never written into Veriforge’s cross-session Bug Bank or held-out evaluation datasets. External model and 0G embedding queries are secret-masked and minimized before dispatch.',
+      'Customer code is never written into MergeVet’s cross-session Bug Bank or held-out evaluation datasets. External model and 0G embedding queries are secret-masked and minimized before dispatch.',
     ),
   )
 
@@ -302,7 +302,7 @@ export function mountPrivacyPage(
     el('h2', 'Zero customer code written to shared memory'),
     el(
       'p',
-      'Veriforge strictly separates customer submissions, the curated production Bug Bank, and held-out evaluation benchmarks.',
+      'MergeVet strictly separates customer submissions, the curated production Bug Bank, and held-out evaluation benchmarks.',
     ),
   )
 
@@ -337,7 +337,7 @@ export function mountPrivacyPage(
     el('h3', 'Minimal least-privilege scopes'),
     el(
       'p',
-      'Veriforge never requests write access to repository contents, administration settings, or organization secrets.',
+      'MergeVet never requests write access to repository contents, administration settings, or organization secrets.',
     ),
   )
   const permsKv = el('ul', undefined, 'vf-eval-kv-list')
@@ -374,7 +374,7 @@ export function mountPrivacyPage(
   const contactP = el('p')
   contactP.append(
     el('strong', 'Privacy & security contact: '),
-    document.createTextNode('For data deletion requests, security disclosures, or compliance questions about Veriforge (built by '),
+    document.createTextNode('For data deletion requests, security disclosures, or compliance questions about MergeVet (built by '),
   )
   const sieraLink = el('a', 'SIERA Labs', 'vf-landing-inline-link')
   sieraLink.href = SIERA_LABS_URL

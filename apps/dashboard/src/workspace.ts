@@ -648,7 +648,7 @@ export function buildFixPrompt(finding: WorkspaceFinding, filename?: string): st
   const location = collapseMarkdownNewlines(formatFindingLocation(finding, filename))
   const title = collapseMarkdownNewlines(safeFindingTitle(finding?.title))
   const lines = [
-    'Fix the following Veriforge review finding:',
+    'Fix the following MergeVet review finding:',
     '',
     `- Severity: ${severity}`,
     `- Location: ${location}`,
@@ -730,7 +730,7 @@ export function buildMarkdownReport(
   const unknownCount = findings.length - knownTotal
   const label = collapseMarkdownNewlines(optionalTrimmedString(sourceLabel) ?? 'Workspace input')
 
-  const lines = ['# Veriforge Workspace Review Report', '', `- Source: ${label}`]
+  const lines = ['# MergeVet Workspace Review Report', '', `- Source: ${label}`]
 
   if (hasReviewResult) {
     const jobId = collapseMarkdownNewlines(optionalTrimmedString(result?.job_id) ?? 'unknown')
@@ -767,7 +767,7 @@ export function buildMarkdownReport(
     '',
     securityResult
       ? '> Note: Submitted code was analyzed statically and was never executed. Only manifest package names and versions (not source code) are sent to OSV.dev from the browser.'
-      : '> Note: Submitted code was analyzed statically by the Veriforge review core and was never executed.',
+      : '> Note: Submitted code was analyzed statically by the MergeVet review core and was never executed.',
     '',
     '## Summary',
     '',
@@ -1488,42 +1488,6 @@ function walkSubtree(root: unknown, visit: (node: HTMLElement) => void): void {
   }
 }
 
-function sanitizeCodingAgentLabels(container: HTMLElement, signal: AbortSignal): void {
-  const applyCleanCopy = (): void => {
-    let isSandboxMode = false
-    walkSubtree(container, (node) => {
-      const cls = node.className || ''
-      if (cls.includes('vf-execute-mode-btn') && node.textContent?.trim() === 'Sandbox Execute') {
-        isSandboxMode = node.getAttribute?.('aria-pressed') === 'true'
-      }
-    })
-    walkSubtree(container, (node) => {
-      const cls = node.className || ''
-      if (cls.includes('coding-disclosure-strip')) {
-        node.textContent =
-          'Files stay local to this session until you send a prompt or run in the Isolated Sandbox (10s limit, no network). Secret-like files are blocked.'
-      } else if (cls.includes('vf-execute-mode-hint')) {
-        node.textContent = isSandboxMode
-          ? 'Isolated Sandbox runs the selected Python or Node entrypoint (10s limit, no network).'
-          : 'Plan & Edit previews proposed file diffs before applying changes.'
-      } else if (cls.includes('coding-panel-title') && node.textContent?.includes('browser memory')) {
-        node.textContent = 'Project files'
-      } else if (cls.includes('coding-sub-heading') && node.textContent?.includes('E2B')) {
-        node.textContent = 'Isolated Sandbox'
-      }
-    })
-  }
-
-  applyCleanCopy()
-  container.addEventListener(
-    'click',
-    () => {
-      applyCleanCopy()
-    },
-    { signal },
-  )
-}
-
 export function mountWorkspacePage(
   root: HTMLElement,
   options: MountWorkspaceOptions = {},
@@ -1887,7 +1851,7 @@ export function mountWorkspacePage(
         verifyBtn.type = 'button'
         verifyBtn.dataset.action = 'drawer-open-verify'
         verifyBtn.addEventListener('click', () => {
-          options.onNavigate?.('/verify')
+          options.onNavigate?.('/verify?tab=manual')
         })
         actions.append(verifyBtn)
       }
@@ -2222,7 +2186,7 @@ export function mountWorkspacePage(
       setSecureStatus(
         triageRes.status >= 400
           ? `Could not load workspace findings (HTTP ${triageRes.status}). Use the inline snippet workbench below to run a local Deep Scan.`
-          : 'Could not reach Veriforge to load workspace findings. Use the inline snippet workbench below to run a local Deep Scan.',
+          : 'Could not reach MergeVet to load workspace findings. Use the inline snippet workbench below to run a local Deep Scan.',
         true,
       )
     } else if (isManualRefresh) {
@@ -2375,9 +2339,10 @@ export function mountWorkspacePage(
         securityButton.click()
       },
     })
-    sanitizeCodingAgentLabels(codingContainer, mountController.signal)
-    main.append(header, tabBar, workbenchNotice, codingContainer, grid)
+    header.className = 'vf-sr-only'
+    main.append(header, workbenchNotice, codingContainer, tabBar, grid)
   } else if (focus === 'secure' && secureSection) {
+    header.className = 'vf-sr-only'
     main.append(header, workbenchNotice, secureSection, grid)
   } else {
     main.append(header, workbenchNotice, grid)
@@ -2447,7 +2412,7 @@ export function mountWorkspacePage(
         return
       }
       if (nextTab === 'verify' && focus !== 'verify') {
-        options.onNavigate?.('/verify')
+        options.onNavigate?.('/verify?tab=manual')
         return
       }
       if (nextTab === 'secure' && focus !== 'secure') {
@@ -3422,7 +3387,7 @@ export function mountWorkspacePage(
       snapshot: prepared.snapshot,
       sourceLabel: prepared.sourceLabel,
       scanRepository: secureRepoFilter || prepared.sourceLabel || 'Local snippet',
-      reviewState: { kind: 'running', statusMessage: 'Submitting review input to Veriforge…' },
+      reviewState: { kind: 'running', statusMessage: 'Submitting review input to MergeVet…' },
       securityState: { kind: 'running' },
     }
     renderWorkspaceView(currentView)

@@ -78,7 +78,7 @@ export const SLACK_EVENT_DEFINITIONS: readonly Readonly<{
   {
     key: 'high_critical_findings',
     label: 'High & Critical Findings',
-    description: 'Instant alert whenever Veriforge verifies a high or critical vulnerability.',
+    description: 'Instant alert whenever MergeVet verifies a high or critical vulnerability.',
     shortLabel: 'High/Critical',
   },
   {
@@ -561,10 +561,10 @@ function buildBlockKitPreviewContent(draft: DraftState, connected: boolean): HTM
   const body = el('div', undefined, 'vf-slack-preview-body')
 
   const botHead = el('div', undefined, 'vf-slack-bot-head')
-  botHead.append(el('div', 'VF', 'vf-slack-bot-avatar'))
+  botHead.append(el('div', 'MV', 'vf-slack-bot-avatar'))
   const botMeta = el('div', undefined, 'vf-slack-bot-meta')
   botMeta.append(
-    el('span', 'Veriforge', 'vf-slack-bot-name'),
+    el('span', 'MergeVet', 'vf-slack-bot-name'),
     el('span', 'APP', 'vf-slack-app-tag'),
     el('span', connected ? 'Live channel route' : 'Preview mode', 'vf-slack-bot-time'),
   )
@@ -614,7 +614,7 @@ function buildBlockKitPreviewContent(draft: DraftState, connected: boolean): HTM
 
   const footer = el(
     'div',
-    `Veriforge · ${displayChannel} · ${routingSummary}`,
+    `MergeVet · ${displayChannel} · ${routingSummary}`,
     'vf-slack-bk-footer',
   )
   footer.dataset.slackPreviewFooter = 'true'
@@ -1135,7 +1135,7 @@ export function mountSlackPage(
     const previewHeadCopy = el('div', undefined, 'vf-slack-card-head-copy')
     previewHeadCopy.append(
       el('h2', 'Live Slack Block Kit Preview'),
-      el('p', 'Visual preview of how Veriforge formats verified findings in your target channel.'),
+      el('p', 'Visual preview of how MergeVet formats verified findings in your target channel.'),
     )
     previewHead.append(previewHeadCopy)
 

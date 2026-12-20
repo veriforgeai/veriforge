@@ -503,7 +503,7 @@ describe('buildMarkdownReport', () => {
 
   it('renders job metadata, coverage, counts, sorted findings, and static-analysis note', () => {
     const report = buildMarkdownReport(baseResult, 'src/app.ts')
-    expect(report).toContain('# Veriforge Workspace Review Report')
+    expect(report).toContain('# MergeVet Workspace Review Report')
     expect(report).toContain('- Source: src/app.ts')
     expect(report).toContain('- Job ID: open-0123456789abcdef01234567')
     expect(report).toContain('- Status: completed')
@@ -974,6 +974,7 @@ describe('decodeUtf8FileBytes', () => {
       },
       getElementById: (id: string) => head.findAll((el) => el.id === id)[0] ?? null,
       createElement: (tag: string) => new MiniEl(tag),
+      createElementNS: (_ns: string, tag: string) => new MiniEl(tag),
       createTextNode: (text: string) => ({ textContent: text }),
     }
     ;(globalThis as unknown as { window: unknown }).window = {
@@ -1466,7 +1467,7 @@ describe('/secure Deep Scan Findings Table & Light/Dark token compliance', () =>
       expect(drawer.textContent).toContain('Unsanitized invoice_id interpolated into raw SQL.')
       const openVerifyBtn = drawer.findAll((el) => el.dataset.action === 'drawer-open-verify')[0]!
       openVerifyBtn.click()
-      expect(navigatedPaths).toEqual(['/verify'])
+      expect(navigatedPaths).toEqual(['/verify?tab=manual'])
 
       const fixBtn = root.findAll(
         (el) => el.dataset.action === 'fix-finding' && el.dataset.findingId === 'sec-1',

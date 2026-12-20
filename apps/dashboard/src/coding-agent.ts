@@ -1,3 +1,5 @@
+import { getCachedAuthUser, subscribeAuthState } from './auth-client'
+import { createBrandMark } from './brand-mark'
 import { markOnboardingMilestone } from './onboarding'
 
 export const MAX_CODING_FILES = 50
@@ -1079,17 +1081,17 @@ export function mountCodingAgent(
     header.append(
       el(
         'p',
-        'Browser-memory workspace: files stay in memory and are sent only to Veriforge, the configured model provider (chat), and E2B (10s limit, no network, Python 3.11 / Node 20 stdlib). Secret-looking files are rejected.',
+        'Files stay in this session. Sending shares them with MergeVet and the model provider. Runs use an Isolated Sandbox (10s, no network). Do not add secrets.',
         'coding-disclosure-strip',
       ),
     )
   } else {
     header.append(
-      el('p', 'VERIFORGE / CODING WORKSPACE', 'coding-eyebrow'),
+      el('p', 'MERGEVET / CODING WORKSPACE', 'coding-eyebrow'),
       el('h2', 'Conversational coding agent & isolated E2B sandbox'),
       el(
         'p',
-        'Project files stay in your browser memory and are sent to Veriforge, the configured model provider (on chat), and E2B (on run). Runs execute in an isolated E2B sandbox with no network access, a 10-second limit, and Python 3.11 or Node 20 standard library only. Do not paste secrets (secret-looking files are rejected). Nothing is stored server-side beyond a 15-minute in-memory job result.',
+        'Project files stay in your browser memory and are sent to MergeVet, the configured model provider (on chat), and E2B (on run). Runs execute in an isolated E2B sandbox with no network access, a 10-second limit, and Python 3.11 or Node 20 standard library only. Do not paste secrets (secret-looking files are rejected). Nothing is stored server-side beyond a 15-minute in-memory job result.',
         'muted coding-disclosure',
       ),
     )
@@ -1118,7 +1120,7 @@ export function mountCodingAgent(
   executeGroup.append(planModeBtn, sandboxModeBtn, auditFileBtn)
   const executeHint = el(
     'p',
-    'Plan & Edit sends project files to /v1/open/coding/turns with diff preview before apply.',
+    'Preview proposed changes before applying them.',
     'vf-execute-mode-hint',
   )
   executeBar.append(executeGroup, executeHint)
@@ -1127,7 +1129,7 @@ export function mountCodingAgent(
 
   // Left column: in-memory project files + editor + sandbox runner
   const projectPanel = el('div', undefined, 'panel coding-project-panel')
-  projectPanel.append(el('h3', 'Project files (browser memory)', 'coding-panel-title'))
+  projectPanel.append(el('h3', 'Project files', 'coding-panel-title'))
 
   const fileControls = el('div', undefined, 'coding-file-controls')
   const addFilesBtn = el('button', 'Add files', 'secondary-button workspace-compact-button') as HTMLButtonElement
@@ -1141,13 +1143,20 @@ export function mountCodingAgent(
 
   const newPathInput = el('input', undefined, 'coding-path-input') as HTMLInputElement
   newPathInput.type = 'text'
-  newPathInput.placeholder = 'New blank file (e.g. main.py)'
+  newPathInput.placeholder = 'File name, e.g. main.py'
+  newPathInput.setAttribute('aria-label', 'New file name')
   newPathInput.autocomplete = 'off'
   newPathInput.spellcheck = false
 
   const addBlankBtn = el('button', 'Add blank', 'secondary-button workspace-compact-button') as HTMLButtonElement
   addBlankBtn.type = 'button'
-  fileControls.append(addFilesBtn, multiFileInput, newPathInput, addBlankBtn)
+  const fileSearch = el('input', undefined, 'coding-file-search')
+  fileSearch.type = 'search'
+  fileSearch.placeholder = 'Search files'
+  fileSearch.setAttribute('aria-label', 'Search files')
+  const createFile = el('details', undefined, 'coding-create-file')
+  createFile.append(el('summary', 'New file'), newPathInput, addBlankBtn)
+  fileControls.append(addFilesBtn, multiFileInput, createFile)
 
   const projectMeta = el('p', `0 / ${MAX_CODING_FILES} files · 0 / ${MAX_CODING_TOTAL_CHARS.toLocaleString('en-US')} chars`, 'muted coding-meta')
   const projectError = el('p', '', 'workspace-inline-error')
@@ -1197,11 +1206,23 @@ export function mountCodingAgent(
   sandboxOutput.hidden = true
 
   sandboxBox.append(sandboxRow, sandboxDraftNotice, sandboxError, sandboxOutput)
-  projectPanel.append(fileControls, projectMeta, projectError, fileList, editorHeader, fileEditor, sandboxBox)
+  projectPanel.append(fileSearch, fileControls, projectMeta, projectError, fileList, editorHeader, fileEditor, sandboxBox)
 
   // Right column: chat + plan/discovery + proposed writes
   const chatPanel = el('div', undefined, 'panel coding-chat-panel')
-  chatPanel.append(el('h3', 'Coding agent chat', 'coding-panel-title'))
+  const welcome = el('div', undefined, 'coding-welcome')
+  const greeting = el('h2')
+  const updateGreeting = () => {
+    const name = getCachedAuthUser()?.display_name.trim()
+    greeting.textContent = name ? `What do you want to build, ${name}?` : 'What do you want to build?'
+  }
+  updateGreeting()
+  const unsubscribe = subscribeAuthState(updateGreeting)
+  const integrations = el('p', 'Linear & Jira', 'coding-integrations')
+  integrations.append(el('small', 'Not available', 'vf-unavailable'))
+  const orbit = el('div', undefined, 'coding-orbit')
+  orbit.append(createBrandMark(134))
+  welcome.append(greeting, integrations, orbit)
 
   const historyList = el('div', undefined, 'coding-history-list')
   historyList.setAttribute('aria-live', 'polite')
@@ -1215,18 +1236,31 @@ export function mountCodingAgent(
   const composer = el('div', undefined, 'coding-composer')
   const messageInput = el('textarea', undefined, 'coding-message-input') as HTMLTextAreaElement
   messageInput.rows = 3
-  messageInput.placeholder = 'Ask the coding agent to create, modify, or debug files in your project…'
+  messageInput.placeholder = 'Write tests for the checkout flow…'
   messageInput.setAttribute('aria-label', 'Message to coding agent')
 
   const composerActions = el('div', undefined, 'coding-composer-actions')
-  const sendBtn = el('button', 'Send turn', 'primary-button workspace-action-button') as HTMLButtonElement
+  const sendBtn = el('button', '↑', 'primary-button coding-send') as HTMLButtonElement
+  sendBtn.setAttribute('aria-label', 'Send message')
+  sendBtn.title = 'Send message (Ctrl + Enter)'
   sendBtn.type = 'button'
   const stopWaitingBtn = el('button', 'Stop waiting', 'secondary-button workspace-compact-button') as HTMLButtonElement
   stopWaitingBtn.type = 'button'
   stopWaitingBtn.hidden = true
   const clearChatBtn = el('button', 'Clear chat', 'secondary-button workspace-compact-button') as HTMLButtonElement
   clearChatBtn.type = 'button'
-  composerActions.append(sendBtn, stopWaitingBtn, clearChatBtn)
+  const attach = el('button', '+', 'coding-attach')
+  attach.type = 'button'
+  attach.title = 'Add files'
+  attach.setAttribute('aria-label', 'Attach files')
+  attach.addEventListener('click', () => multiFileInput.click())
+  composerActions.append(attach, executeBar, clearChatBtn, stopWaitingBtn, sendBtn)
+  messageInput.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && !event.isComposing) {
+      event.preventDefault()
+      sendBtn.click()
+    }
+  })
 
   const chatDraftNotice = el('p', '', 'coding-draft-notice')
   chatDraftNotice.setAttribute('role', 'status')
@@ -1237,10 +1271,10 @@ export function mountCodingAgent(
   chatError.hidden = true
 
   composer.append(messageInput, composerActions, chatDraftNotice, chatError)
-  chatPanel.append(historyList, turnStatusArea, resultArea, composer)
+  chatPanel.append(welcome, historyList, turnStatusArea, resultArea, header, composer)
 
   grid.append(projectPanel, chatPanel)
-  section.append(header, executeBar, grid)
+  section.append(grid)
   container.replaceChildren(section)
 
   // Mutable browser-only state
@@ -1360,6 +1394,14 @@ export function mountCodingAgent(
     syncActionAvailability()
   }
 
+  const filterFiles = () => {
+    const query = fileSearch.value.trim().toLowerCase()
+    for (const item of Array.from(fileList.children) as HTMLElement[]) {
+      item.hidden = Boolean(item.dataset.path && !item.dataset.path.toLowerCase().includes(query))
+    }
+  }
+  fileSearch.addEventListener('input', filterFiles)
+
   const renderProjectUI = (incomingProposal?: CodingRunProposal | null): void => {
     const totalChars = projectFiles.reduce((sum, f) => sum + f.content.length, 0)
     projectMeta.textContent = `${projectFiles.length} / ${MAX_CODING_FILES} files · ${totalChars.toLocaleString('en-US')} / ${MAX_CODING_TOTAL_CHARS.toLocaleString('en-US')} chars`
@@ -1373,10 +1415,11 @@ export function mountCodingAgent(
 
     fileList.replaceChildren()
     if (projectFiles.length === 0) {
-      fileList.append(el('li', 'No files yet. Add local files or create a blank file above.', 'muted coding-empty-files'))
+      fileList.append(el('li', 'No project files yet. Add files or start with a prompt.', 'muted coding-empty-files'))
     } else {
       for (const file of projectFiles) {
         const li = el('li', undefined, file.path === selectedPath ? 'coding-file-item selected' : 'coding-file-item')
+        li.dataset.path = file.path
         const selectBtn = el('button', `${file.path} (${file.content.length.toLocaleString('en-US')} chars)`, 'coding-file-select') as HTMLButtonElement
         selectBtn.type = 'button'
         selectBtn.addEventListener('click', () => {
@@ -1414,7 +1457,11 @@ export function mountCodingAgent(
       }
     }
 
+    filterFiles()
     const activeFile = projectFiles.find((f) => f.path === selectedPath)
+    editorHeader.hidden = fileEditor.hidden = !activeFile
+    auditFileBtn.hidden = !activeFile || !options.onAuditActiveFile
+    sandboxBox.hidden = !projectFiles.length && sandboxModeBtn.getAttribute('aria-pressed') !== 'true'
     if (activeFile) {
       activeFileLabel.textContent = activeFile.path
       fileEditor.disabled = false
@@ -1434,12 +1481,8 @@ export function mountCodingAgent(
 
   const renderHistory = (): void => {
     historyList.replaceChildren()
-    if (chatHistory.length === 0) {
-      historyList.append(
-        el('p', 'No turns yet. Add project files (optional) and describe what to build or fix.', 'muted coding-empty-chat'),
-      )
-      return
-    }
+    welcome.hidden = chatHistory.length > 0
+    clearChatBtn.hidden = historyList.hidden = !chatHistory.length
     for (const item of chatHistory) {
       const bubble = el('div', undefined, `coding-bubble coding-bubble-${item.role}`)
       bubble.append(
@@ -1810,7 +1853,7 @@ export function mountCodingAgent(
     activeTurnAbort = controller
 
     turnStatusArea.hidden = false
-    turnStatusArea.replaceChildren(el('p', 'Submitting coding turn to Veriforge…', 'muted'))
+    turnStatusArea.replaceChildren(el('p', 'Submitting coding turn to MergeVet…', 'muted'))
 
     void (async () => {
       try {
@@ -1881,12 +1924,13 @@ export function mountCodingAgent(
   })
 
   const setExecuteMode = (mode: 'plan' | 'sandbox'): void => {
+    sandboxBox.hidden = mode !== 'sandbox' && !projectFiles.length
     planModeBtn.setAttribute('aria-pressed', mode === 'plan' ? 'true' : 'false')
     sandboxModeBtn.setAttribute('aria-pressed', mode === 'sandbox' ? 'true' : 'false')
     executeHint.textContent =
       mode === 'plan'
-        ? 'Plan & Edit sends project files to /v1/open/coding/turns with diff preview before apply.'
-        : 'Sandbox Execute runs your selected .py or .js/.mjs entrypoint inside an isolated E2B cloud sandbox (10s limit, no network).'
+        ? 'Preview proposed changes before applying them.'
+        : 'Run a Python or Node file in the Isolated Sandbox (10s, no network).'
   }
 
   planModeBtn.addEventListener('click', () => {
@@ -1958,6 +2002,7 @@ export function mountCodingAgent(
   options.onReady?.(bridge)
 
   return () => {
+    unsubscribe()
     activeTurnToken += 1
     activeSandboxToken += 1
     activeTurnAbort?.abort()

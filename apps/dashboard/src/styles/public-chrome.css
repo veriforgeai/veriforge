@@ -1,17 +1,17 @@
 /* Shared Public Announcement Bar, Sticky Navbar Polish & Multi-Column SaaS Footer */
 
-/* Top Emerald Dismissible Announcement Bar */
+/* Top Gold Dismissible Announcement Bar */
 .vf-announcement-bar {
   position: relative;
   background:
     linear-gradient(
       90deg,
-      rgba(16, 185, 129, 0.16) 0%,
-      rgba(52, 211, 153, 0.1) 52%,
-      rgba(16, 185, 129, 0.14) 100%
+      color-mix(in srgb, var(--brand-gold) 16%, transparent) 0%,
+      var(--accent-soft) 52%,
+      color-mix(in srgb, var(--brand-gold) 14%, transparent) 100%
     ),
     var(--bg-base);
-  border-bottom: 1px solid rgba(52, 211, 153, 0.24);
+  border-bottom: 1px solid color-mix(in srgb, var(--brand-gold) 24%, transparent);
 }
 
 .vf-announcement-inner {
@@ -49,8 +49,8 @@
   width: 6px;
   height: 6px;
   border-radius: var(--radius-full);
-  background: var(--status-ok);
-  box-shadow: 0 0 8px rgba(52, 211, 153, 0.75);
+  background: var(--brand-gold);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--brand-gold) 75%, transparent);
   flex-shrink: 0;
 }
 
@@ -60,7 +60,7 @@
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #6ee7b7;
+  color: var(--brand-gold);
 }
 
 .vf-announcement-body {
@@ -68,7 +68,7 @@
 }
 
 .vf-announcement-cta {
-  color: #6ee7b7;
+  color: var(--brand-gold);
   font-weight: 650;
   white-space: nowrap;
 }
@@ -115,33 +115,7 @@
 .vf-landing-nav a[aria-current='page'] {
   color: var(--text-primary);
   background: var(--bg-interactive);
-  box-shadow: inset 0 -1px 0 #34d399;
-}
-
-.vf-landing-nav-github {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 34px;
-  padding: 0 11px;
-  border-radius: var(--radius-full);
-  border: 1px solid var(--border-subtle);
-  background: rgba(17, 17, 20, 0.72);
-  color: var(--text-secondary);
-  font-size: 0.8rem;
-  font-weight: 550;
-  text-decoration: none;
-  white-space: nowrap;
-  transition:
-    color var(--dur-fast) var(--ease-out),
-    border-color var(--dur-fast) var(--ease-out),
-    background-color var(--dur-fast) var(--ease-out);
-}
-
-.vf-landing-nav-github:hover {
-  color: var(--text-primary);
-  border-color: var(--border-hover);
-  background: var(--bg-interactive);
+  box-shadow: inset 0 -2px 0 var(--brand-gold);
 }
 
 .vf-landing-nav-auth {
@@ -169,16 +143,14 @@
   background: var(--bg-interactive);
 }
 
-.vf-landing-nav-auth.is-authenticated {
-  border-color: rgba(52, 211, 153, 0.36);
-  background: rgba(52, 211, 153, 0.12);
-  color: #6ee7b7;
+.vf-landing-nav-cta[data-auth-state='authenticated'] {
+  background: var(--brand-gold);
+  color: #101113;
 }
 
-.vf-landing-nav-auth.is-authenticated:hover {
-  border-color: rgba(52, 211, 153, 0.56);
-  background: rgba(52, 211, 153, 0.18);
-  color: #ecfdf5;
+.vf-landing-nav-cta[data-auth-state='authenticated']:hover {
+  background: var(--brand-highlight);
+  box-shadow: none;
 }
 
 .vf-landing-nav-cta {
@@ -199,7 +171,7 @@
 }
 
 .vf-landing-menu-btn:hover {
-  border-color: rgba(52, 211, 153, 0.48);
+  border-color: color-mix(in srgb, var(--brand-gold) 48%, transparent);
   background: var(--bg-interactive);
   color: #ffffff;
 }
@@ -228,24 +200,14 @@
   color: var(--text-primary);
 }
 
-.vf-landing-mobile-menu a.is-primary {
-  margin-top: 6px;
-  justify-content: center;
-  border-radius: var(--radius-full);
-  background: var(--cta-bg);
-  color: var(--cta-text);
-  font-weight: 650;
-}
-
 .vf-landing-mobile-menu a.is-active,
 .vf-landing-mobile-menu a[aria-current='page'] {
-  color: #6ee7b7;
-  background: rgba(52, 211, 153, 0.12);
+  color: var(--brand-gold);
+  background: color-mix(in srgb, var(--brand-gold) 12%, transparent);
 }
 
 @media (max-width: 1080px) {
-  .vf-landing-nav-bar .vf-landing-nav,
-  .vf-landing-nav-actions .vf-landing-nav-github {
+  .vf-landing-nav-bar .vf-landing-nav {
     display: none;
   }
 
@@ -289,6 +251,10 @@
 }
 
 @media (max-width: 640px) {
+  .vf-landing-nav-bar .vf-brand-logo {
+    font-size: clamp(20px, 6.15vw, 26px);
+  }
+
   .vf-landing-nav-bar {
     padding-left: 14px;
     padding-right: 14px;
@@ -492,7 +458,7 @@
   border-bottom-color: var(--text-primary);
 }
 
-/* Shared FAQ Accordion (Obsidian Black + Emerald) */
+/* Shared FAQ Accordion (Obsidian Black + Gold) */
 .vf-faq-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -515,7 +481,7 @@
 }
 
 .vf-faq-item[open] {
-  border-color: rgba(52, 211, 153, 0.34);
+  border-color: color-mix(in srgb, var(--brand-gold) 34%, transparent);
   background: var(--bg-elevated);
 }
 
@@ -541,7 +507,7 @@
   font-family: var(--font-mono);
   font-size: 1rem;
   line-height: 1.2;
-  color: #34d399;
+  color: var(--brand-gold);
   flex-shrink: 0;
 }
 
@@ -585,14 +551,13 @@
 .vf-announcement-dismiss:focus-visible,
 .vf-landing-nav a:focus-visible,
 .vf-landing-nav a.is-active:focus-visible,
-.vf-landing-nav-github:focus-visible,
 .vf-landing-nav-auth:focus-visible,
 .vf-landing-nav-cta:focus-visible,
 .vf-landing-menu-btn:focus-visible,
 .vf-landing-mobile-menu a:focus-visible,
 .vf-footer-status-pill:focus-visible,
 .vf-site-footer-link:focus-visible {
-  outline: 2px solid #34d399;
+  outline: 2px solid var(--brand-gold);
   outline-offset: 2px;
 }
 
@@ -601,7 +566,7 @@
 .vf-announcement-inner[hidden],
 .vf-announcement-link[hidden],
 .vf-announcement-dismiss[hidden],
-.vf-landing-nav-github[hidden],
+.vf-landing-mobile-menu .vf-landing-mobile-auth[hidden],
 .vf-landing-nav-auth[hidden],
 .vf-landing-nav-cta[hidden],
 .vf-landing-menu-btn[hidden],

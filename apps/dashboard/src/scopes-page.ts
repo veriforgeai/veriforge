@@ -1,4 +1,5 @@
 // Review Rules & Repo Scopes styles are loaded statically via src/styles/scopes.css in src/main.ts.
+import { isValidRepoFullName } from './github-names'
 
 export type ScopeLanguagePreset = 'typescript' | 'go' | 'python' | 'rust' | 'sql' | 'docker'
 export type ScopeReviewProfile = 'balanced' | 'strict' | 'fast'
@@ -49,6 +50,7 @@ export type UpdateWorkspaceScopePayload = Readonly<{
 }>
 
 export type MountScopesPageOptions = Readonly<{
+  repository?: string
   onNavigate?: (path: string) => void
   fetchImpl?: typeof fetch
   signal?: AbortSignal
@@ -550,7 +552,9 @@ export function mountScopesPage(
   let yamlPreview = ''
   let viewMode: ScopeViewMode = 'visual'
 
-  let formOpen = false
+  const initialRepo = options.repository && isValidRepoFullName(options.repository)
+    ? options.repository.trim() : undefined
+  let formOpen = Boolean(initialRepo)
   let editingScopeId: string | null = null
   let formDirty = false
   let savingForm = false
@@ -568,7 +572,7 @@ export function mountScopesPage(
 
   const formDraft: ScopeFormDraft = {
     name: '',
-    repo_pattern: '*',
+    repo_pattern: initialRepo ?? '*',
     description: '',
     review_profile: 'balanced',
     language_presets: [],

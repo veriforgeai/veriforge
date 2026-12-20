@@ -9,7 +9,7 @@ import {
   userInitials,
   type AuthUser,
 } from './auth-client'
-import { createBrandMark } from './brand-mark'
+import { createBrandLogo, createBrandMark } from './brand-mark'
 import type { AppRoute } from './landing'
 import { markOnboardingMilestone } from './onboarding'
 import { GITHUB_APP_INSTALL_URL, GITHUB_REPO_URL, INSTALL_COMMANDS } from './site-config'
@@ -33,6 +33,7 @@ export type ShellNavId =
   | 'verify'
   | 'secure'
   | 'audit'
+  | 'poc'
   | 'workspace'
   | 'automations'
   | 'slack'
@@ -41,7 +42,17 @@ export type ShellNavId =
   | 'settings'
 
 export type ShellIconName =
+  | 'refresh'
+  | 'calendar'
+  | 'folder'
+  | 'globe'
+  | 'account'
+  | 'billing'
+  | 'chat'
+  | 'agent'
   | 'dashboard'
+  | 'audit'
+  | 'poc'
   | 'triage'
   | 'review'
   | 'verify'
@@ -93,7 +104,8 @@ export type ShellResourceLink = Readonly<{
 export type ShellSubTab = Readonly<{
   id: string
   label: string
-  href: string
+  icon: ShellIconName
+  href?: string
   isActive: boolean
 }>
 
@@ -136,7 +148,7 @@ export const QUICK_DOCS_SNIPPETS: readonly QuickDocSnippet[] = [
   {
     id: 'sdk-ts',
     title: 'TypeScript SDK',
-    description: 'Embed Veriforge reviews directly inside CI pipelines or services.',
+    description: 'Embed MergeVet reviews directly inside CI pipelines or services.',
     command: INSTALL_COMMANDS.sdk,
   },
   {
@@ -169,7 +181,7 @@ export const SHELL_NAV_GROUPS: readonly ShellNavGroup[] = [
       {
         id: 'review',
         label: 'Review',
-        href: '/review',
+        href: '/dashboard',
         description: 'GitHub pull request reviews, session history, and missed findings',
         icon: 'review',
       },
@@ -177,7 +189,7 @@ export const SHELL_NAV_GROUPS: readonly ShellNavGroup[] = [
         id: 'verify',
         label: 'Verify',
         href: '/verify',
-        description: 'Paste code or unified diffs for deterministic citation-verified review',
+        description: 'Review activity, connected repositories and manual code verification',
         icon: 'verify',
       },
       {
@@ -189,17 +201,24 @@ export const SHELL_NAV_GROUPS: readonly ShellNavGroup[] = [
       },
       {
         id: 'audit',
-        label: 'Codebase Audit',
+        label: 'Codebase',
         href: '/audit',
-        description: 'Full codebase audit, attack-surface map, and verified PoC proof',
-        icon: 'secure',
+        description: 'Codebase audit scope, coverage and findings',
+        icon: 'audit',
+      },
+      {
+        id: 'poc',
+        label: 'PoC',
+        href: '/poc',
+        description: 'Proof of concept reports and verdicts from this tab',
+        icon: 'poc',
       },
       {
         id: 'workspace',
         label: 'Coding Agent',
         href: '/workspace',
         description: 'Multi-file editor, AI coding turns, and E2B cloud sandbox',
-        icon: 'workspace',
+        icon: 'agent',
       },
       {
         id: 'automations',
@@ -212,7 +231,7 @@ export const SHELL_NAV_GROUPS: readonly ShellNavGroup[] = [
         id: 'slack',
         label: 'Slack Bot',
         href: '/slack',
-        description: 'Route real-time Veriforge review alerts and test webhook deliveries to Slack',
+        description: 'Route real-time MergeVet review alerts and test webhook deliveries to Slack',
         icon: 'slack',
       },
       {
@@ -258,18 +277,20 @@ export function resolveActiveNavId(route: ShellRoute): ShellNavId | undefined {
   switch (route.page) {
     case 'triage':
       return 'triage'
+    case 'dashboard':
     case 'review':
     case 'missed-findings':
       return 'review'
     case 'verify':
       return 'verify'
-    case 'dashboard':
+    case 'audit':
+      return 'audit'
+    case 'poc':
+      return 'poc'
     case 'secure':
     case 'secure-attack-surface':
     case 'secure-supply-chain':
       return 'secure'
-    case 'audit':
-      return 'audit'
     case 'workspace':
       return 'workspace'
     case 'automations':
@@ -297,65 +318,96 @@ export function resolveActiveNavId(route: ShellRoute): ShellNavId | undefined {
   }
 }
 
-export function resolveSubTabs(route: ShellRoute): readonly ShellSubTab[] {
-  if (
-    route.page === 'dashboard' ||
-    route.page === 'secure' ||
-    route.page === 'secure-attack-surface' ||
-    route.page === 'secure-supply-chain'
-  ) {
-    return [
-      {
-        id: 'secure-repositories',
-        label: 'Repositories',
-        href: '/dashboard',
-        isActive: route.page === 'dashboard',
-      },
-      {
-        id: 'secure-attack-surface',
-        label: 'Attack surface',
-        href: '/secure/attack-surface',
-        isActive: route.page === 'secure-attack-surface',
-      },
-      {
-        id: 'secure-deep-scan',
-        label: 'Deep Scan Findings',
-        href: '/secure',
-        isActive: route.page === 'secure',
-      },
-      {
-        id: 'secure-supply-chain',
-        label: 'Supply Chain Protection',
-        href: '/secure/supply-chain',
-        isActive: route.page === 'secure-supply-chain',
-      },
-      {
-        id: 'secure-pr-reviews',
-        label: 'PR security reviews',
-        href: '/review',
-        isActive: false,
-      },
-    ]
-  }
+// A destination is optional only for features without a Veriforge backend.
+type SectionLink = readonly [string, string, ShellIconName, string?]
+const AUDIT_VIEWS: readonly SectionLink[] = [
+  ['audit', 'Codebase audit', 'audit', '/audit'],
+  ['poc', 'PoC reports', 'poc', '/poc'],
+]
 
-  if (route.page === 'settings' || route.page === 'settings-billing') {
-    return [
-      {
-        id: 'settings-general',
-        label: 'General',
-        href: '/settings',
-        isActive: route.page === 'settings',
-      },
-      {
-        id: 'settings-billing',
-        label: 'Billing & API Keys',
-        href: '/settings/billing',
-        isActive: route.page === 'settings-billing',
-      },
-    ]
-  }
+const SECTION_LINKS: Record<ShellNavId, readonly SectionLink[]> = {
+  triage: [
+    ['triage', 'Overview', 'triage', '/triage'],
+    ['automations', 'PR Automations', 'automations', '/automations'],
+  ],
+  review: [
+    ['dashboard', 'Review settings', 'settings', '/dashboard'],
+    ['verify', 'Verify', 'verify', '/verify'],
+    ['automations', 'PR Automation', 'automations', '/automations'],
+    ['missed-findings', 'Learnings', 'docs', '/missed-findings'],
+    ['review', 'Run review', 'review', '/review'],
+    ['overview', 'Dashboard', 'dashboard', '/dashboard?section=overview'],
+  ],
+  verify: [
+    ['verify', 'Overview', 'analytics', '/verify'],
+    ['repositories', 'Repositories', 'folder', '/verify?tab=repositories'],
+    ['manual', 'Manual verification', 'workspace', '/verify?tab=manual'],
+    ['pr-testing', 'PR Testing', 'verify'],
+  ],
+  secure: [
+    ['dashboard', 'Repositories', 'folder', '/dashboard?section=secure'],
+    ['secure-attack-surface', 'Attack surface', 'globe', '/secure/attack-surface'],
+    ['secure', 'Deep Scan Findings', 'secure', '/secure'],
+    ['secure-supply-chain', 'Supply Chain Protection', 'secure', '/secure/supply-chain'],
+    ['review', 'PR security reviews', 'review', '/review?mode=security'],
+    ['scan-history', 'Scan history', 'triage'],
+    ['missed-findings', 'Learnings', 'docs', '/missed-findings'],
+    ['settings', 'Settings', 'settings', '/settings?tab=preferences'],
+  ],
+  audit: AUDIT_VIEWS,
+  poc: AUDIT_VIEWS,
+  workspace: [
+    ['workspace', 'Agent', 'workspace', '/workspace'],
+    ['automation', 'Automation', 'automations'],
+  ],
+  automations: [
+    ['automations', 'Home', 'automations', '/automations'],
+    ['activity', 'Activity', 'analytics', '/automations?tab=activity'],
+  ],
+  slack: [['slack', 'Slack Bot', 'slack', '/slack']],
+  analytics: [
+    ['analytics', 'PR reviews', 'review', '/analytics'],
+    ['ide', 'IDE/CLI reviews', 'workspace'],
+    ['usage', 'Review usage', 'analytics', '/settings/billing?tab=usage'],
+    ['agent-metrics', 'Coding Agent', 'agent'],
+    ['security-metrics', 'Secure', 'secure'],
+  ],
+  scopes: [
+    ['scopes', 'Overview', 'scopes', '/scopes'],
+    ['settings', 'Connections', 'github', '/settings'],
+    ['dashboard', 'Repositories', 'folder', '/dashboard'],
+    ['personal', 'Personal scope', 'account'],
+    ['environments', 'Environments', 'workspace'],
+  ],
+  settings: [
+    ['settings-billing', 'Billing', 'billing', '/settings/billing'],
+    ['settings', 'Account', 'account', '/settings'],
+    ['communication', 'Communication', 'chat', '/settings?tab=communication'],
+  ],
+}
 
-  return []
+function sectionForRoute(route: ShellRoute, query: URLSearchParams): ShellNavId | undefined {
+  if (route.page === 'dashboard' && query.get('section') === 'secure') return 'secure'
+  if (route.page === 'review' && query.get('mode') === 'security') return 'secure'
+  return resolveActiveNavId(route)
+}
+
+export function verifyView(query: URLSearchParams): 'verify' | 'repositories' | 'manual' {
+  const tab = query.get('tab')
+  return tab === 'repositories' || tab === 'manual' ? tab : 'verify'
+}
+
+export function resolveSubTabs(route: ShellRoute, query = new URLSearchParams()): readonly ShellSubTab[] {
+  const section = sectionForRoute(route, query)
+  if (!section) return []
+  let active: string = route.page
+  if (route.page === 'verify') active = verifyView(query)
+  if (route.page === 'settings' && query.get('tab') === 'communication') active = 'communication'
+  if (route.page === 'dashboard' && query.get('section') === 'overview') active = 'overview'
+  if (route.page === 'automations' && query.get('tab') === 'activity') active = 'activity'
+  return SECTION_LINKS[section].map(([id, label, icon, href]) => ({
+    id, label, icon, href, isActive: id === active,
+  }))
 }
 
 export function pageMetaForRoute(route: ShellRoute): PageMeta {
@@ -365,191 +417,206 @@ export function pageMetaForRoute(route: ShellRoute): PageMeta {
         eyebrow: 'Workspace',
         title: 'Review',
         subtitle: 'Submit a public GitHub pull request or inspect reviews from this browser session.',
-        documentTitle: 'Review — Veriforge',
+        documentTitle: 'Review — MergeVet',
       }
     case 'dashboard':
       return {
-        eyebrow: 'Secure',
-        title: 'Repositories',
+        eyebrow: 'Workspace',
+        title: 'Dashboard',
         subtitle: 'Your tracked repositories, GitHub importer, and personal review history.',
-        documentTitle: 'Repositories — Veriforge',
+        documentTitle: 'Dashboard — MergeVet',
       }
     case 'triage':
       return {
         eyebrow: 'Workspace',
         title: 'Triage',
         subtitle: 'Prioritize cross-repo pull requests and citation-verified P0–P2 findings.',
-        documentTitle: 'Triage — Veriforge',
+        documentTitle: 'Triage — MergeVet',
       }
     case 'automations':
       return {
         eyebrow: 'Workspace',
         title: 'Automations',
         subtitle: 'Configure declarative review gates, alert triggers, and automated ticket sync.',
-        documentTitle: 'Automations — Veriforge',
+        documentTitle: 'Automations — MergeVet',
       }
     case 'slack':
       return {
         eyebrow: 'Workspace',
         title: 'Slack Bot',
-        subtitle: 'Route real-time Veriforge review alerts and test webhook deliveries to Slack.',
-        documentTitle: 'Slack Bot — Veriforge',
+        subtitle: 'Route real-time MergeVet review alerts and test webhook deliveries to Slack.',
+        documentTitle: 'Slack Bot — MergeVet',
       }
     case 'analytics':
       return {
         eyebrow: 'Workspace',
         title: 'Analytics',
         subtitle: 'Track review throughput, finding resolution rates, and security trends across windows.',
-        documentTitle: 'Analytics — Veriforge',
+        documentTitle: 'Analytics — MergeVet',
       }
     case 'verify':
       return {
         eyebrow: 'Workspace',
         title: 'Verify',
-        subtitle: 'Paste code or a unified diff for deterministic citation-verified review.',
-        documentTitle: 'Verify — Veriforge',
+        subtitle: 'Explore recent reviews, connected repositories and manual verification.',
+        documentTitle: 'Verify — MergeVet',
       }
     case 'secure':
       return {
         eyebrow: 'Secure',
         title: 'Deep Scan Findings',
         subtitle: 'OSV.dev dependency lookups, static runtime checks, and security-mode review.',
-        documentTitle: 'Deep Scan Findings — Veriforge',
+        documentTitle: 'Deep Scan Findings — MergeVet',
       }
     case 'secure-attack-surface':
       return {
         eyebrow: 'Secure',
         title: 'Attack surface',
         subtitle: 'Map HTTP entry points, auth controls, data sinks, and secret configs across tracked repositories.',
-        documentTitle: 'Attack surface — Veriforge',
+        documentTitle: 'Attack surface — MergeVet',
       }
     case 'audit':
       return {
-        eyebrow: 'Secure',
+        eyebrow: 'Codebase',
         title: 'Codebase Audit',
-        subtitle: 'Full codebase audit with attack-surface map, risk-ranked findings, and verified PoC proof.',
-        documentTitle: 'Codebase Audit — Veriforge',
+        subtitle: 'Review the scope, coverage and findings of a codebase audit.',
+        documentTitle: 'Codebase Audit — MergeVet',
+      }
+    case 'poc':
+      return {
+        eyebrow: 'Codebase',
+        title: 'PoC reports',
+        subtitle: 'Review proof of concept verdicts received in this tab.',
+        documentTitle: 'PoC reports — MergeVet',
       }
     case 'secure-supply-chain':
       return {
         eyebrow: 'Secure',
         title: 'Supply Chain Protection',
         subtitle: 'Monitor package advisories, lockfile vulnerability coverage, and dependency remediation posture.',
-        documentTitle: 'Supply Chain Protection — Veriforge',
+        documentTitle: 'Supply Chain Protection — MergeVet',
       }
     case 'workspace':
       return {
         eyebrow: 'Workspace',
         title: 'Coding Agent',
         subtitle: 'Review code, iterate with the coding agent, and execute in a cloud sandbox.',
-        documentTitle: 'Coding Agent — Veriforge',
+        documentTitle: 'Coding Agent — MergeVet',
       }
     case 'missed-findings':
       return {
         eyebrow: 'Review',
         title: 'Missed Findings',
-        subtitle: 'Operator adjudication comparing recorded Veriforge reviews and promoting confirmed bugs.',
-        documentTitle: 'Missed Findings — Veriforge',
+        subtitle: 'Operator adjudication comparing recorded MergeVet reviews and promoting confirmed bugs.',
+        documentTitle: 'Missed Findings — MergeVet',
       }
     case 'scopes':
       return {
         eyebrow: 'Organization',
         title: 'Scopes',
         subtitle: 'Configure repository review scopes, glob filters, language presets, and YAML verification policies.',
-        documentTitle: 'Scopes — Veriforge',
+        documentTitle: 'Scopes — MergeVet',
       }
     case 'settings':
       return {
         eyebrow: 'Organization settings',
         title: 'General',
         subtitle: 'Manage account security, workspace preferences, GitHub App integration, CLI/MCP setup, and exports.',
-        documentTitle: 'Organization settings — Veriforge',
+        documentTitle: 'Organization settings — MergeVet',
       }
     case 'settings-billing':
       return {
         eyebrow: 'Organization settings',
         title: 'Billing & API Keys',
         subtitle: 'Manage your workspace plan, monthly review usage, spend alerts, and scoped API keys.',
-        documentTitle: 'Billing & API Keys — Veriforge',
+        documentTitle: 'Billing & API Keys — MergeVet',
       }
     case 'pricing':
       return {
         eyebrow: 'Pricing',
         title: 'Pricing & Limits',
         subtitle: 'Transparent free open access, GitHub App limits, and self-hosting options.',
-        documentTitle: 'Pricing & Limits — Veriforge',
+        documentTitle: 'Pricing & Limits — MergeVet',
       }
     case 'eval':
       return {
         eyebrow: 'Evaluation',
         title: 'Evaluation Results',
         subtitle: 'Dated snapshot measurements: first-catch recall, held-out replay, and round 4 fixture sets.',
-        documentTitle: 'Evaluation Results — Veriforge',
+        documentTitle: 'Evaluation Results — MergeVet',
       }
     case 'privacy':
       return {
         eyebrow: 'Privacy & Trust',
         title: 'Privacy & Data Handling',
         subtitle: 'Minimal GitHub App permissions, secret masking, zero customer code in shared memory, and data deletion.',
-        documentTitle: 'Privacy & Data Handling — Veriforge',
+        documentTitle: 'Privacy & Data Handling — MergeVet',
       }
     case 'support':
       return {
         eyebrow: 'Support',
         title: 'Support & Troubleshooting',
         subtitle: 'Quick-start guides, GitHub App & CLI diagnostics, missed-finding reporting, and direct contact.',
-        documentTitle: 'Support & Troubleshooting — Veriforge',
+        documentTitle: 'Support & Troubleshooting — MergeVet',
       }
     case 'docs':
       return {
         eyebrow: 'Documentation',
-        title: 'Veriforge Documentation',
+        title: 'MergeVet Documentation',
         subtitle: 'Technical handbook covering review methodology, API reference, CLI/SDK/MCP, and honest limitations.',
-        documentTitle: 'Documentation — Veriforge',
+        documentTitle: 'Documentation — MergeVet',
       }
     case 'login':
       return {
         eyebrow: 'Account',
         title: 'Sign In',
         subtitle: 'Sign in to access your isolated personal dashboard.',
-        documentTitle: 'Sign In — Veriforge',
+        documentTitle: 'Sign In — MergeVet',
       }
     case 'signup':
       return {
         eyebrow: 'Account',
         title: 'Create Account',
-        subtitle: 'Create your isolated personal Veriforge dashboard.',
-        documentTitle: 'Create Personal Dashboard — Veriforge',
+        subtitle: 'Create your isolated personal MergeVet dashboard.',
+        documentTitle: 'Create Personal Dashboard — MergeVet',
       }
     case 'forgot-password':
       return {
         eyebrow: 'Account',
         title: 'Reset Password',
-        subtitle: 'Request a one-time password reset link for your Veriforge account.',
-        documentTitle: 'Reset Password — Veriforge',
+        subtitle: 'Request a one-time password reset link for your MergeVet account.',
+        documentTitle: 'Reset Password — MergeVet',
       }
     case 'reset-password':
       return {
         eyebrow: 'Account',
         title: 'Choose New Password',
-        subtitle: 'Set a new password for your isolated Veriforge account.',
-        documentTitle: 'Choose New Password — Veriforge',
+        subtitle: 'Set a new password for your isolated MergeVet account.',
+        documentTitle: 'Choose New Password — MergeVet',
       }
     case 'landing':
       return {
-        eyebrow: 'Veriforge',
+        eyebrow: 'MergeVet',
         title: 'Open Code Review',
         subtitle: 'Open code review with no account or API key. Codebase audit and sandbox PoC proof need a free account or API key.',
-        documentTitle: 'Veriforge — open code review, no API key',
+        documentTitle: 'MergeVet — open code review, no API key',
       }
   }
 }
 
 export function buildCommandPaletteItems(
   sidebarCollapsed: boolean,
-  theme: DashboardTheme = 'light',
+  theme: DashboardTheme = 'dark',
 ): readonly CommandPaletteItem[] {
   const workspaceItems: CommandPaletteItem[] = [
+    {
+      id: 'nav-dashboard',
+      label: 'Dashboard',
+      description: 'Tracked repositories, GitHub importer, and personal review history',
+      section: 'Workspace',
+      keywords: ['repositories', 'repos', 'dashboard', 'overview', 'home', 'personal', 'live'],
+      href: '/dashboard?section=overview',
+    },
     {
       id: 'nav-triage',
       label: 'Triage',
@@ -572,7 +639,7 @@ export function buildCommandPaletteItems(
       description: 'Paste diffs or source files for deterministic citation-verified findings',
       section: 'Workspace',
       keywords: ['verify', 'verify code', 'diff', 'paste', 'citation', 'security', 'live'],
-      href: '/verify',
+      href: '/verify?tab=manual',
     },
     {
       id: 'nav-workspace',
@@ -618,14 +685,6 @@ export function buildCommandPaletteItems(
 
   const securityAndSettingsItems: CommandPaletteItem[] = [
     {
-      id: 'nav-dashboard',
-      label: 'Repositories',
-      description: 'Tracked repositories, GitHub importer, and personal review history',
-      section: 'Security & Settings',
-      keywords: ['repositories', 'repos', 'dashboard', 'overview', 'home', 'personal', 'secure', 'live'],
-      href: '/dashboard',
-    },
-    {
       id: 'sub-attack-surface',
       label: 'Attack surface',
       description: 'Map HTTP entry points, auth controls, data sinks, and secret configs across tracked repositories',
@@ -643,11 +702,19 @@ export function buildCommandPaletteItems(
     },
     {
       id: 'nav-audit',
-      label: 'Codebase Audit',
-      description: 'Full codebase audit, attack-surface map, and verified PoC proof',
+      label: 'Codebase',
+      description: 'Audit coverage and findings',
       section: 'Security & Settings',
-      keywords: ['audit', 'codebase', 'poc', 'proof', 'surface', 'live'],
+      keywords: ['audit', 'codebase', 'surface', 'live'],
       href: '/audit',
+    },
+    {
+      id: 'nav-poc',
+      label: 'PoC reports',
+      description: 'Proof of concept verdicts received in this tab',
+      section: 'Security & Settings',
+      keywords: ['poc', 'proof of concept', 'verdicts', 'reports'],
+      href: '/poc',
     },
     {
       id: 'sub-supply-chain',
@@ -719,7 +786,7 @@ export function buildCommandPaletteItems(
     {
       id: 'res-home',
       label: 'Home / Landing',
-      description: 'Return to Veriforge public landing page',
+      description: 'Return to MergeVet public landing page',
       section: 'Resources',
       keywords: ['home', 'landing', 'public'],
       href: '/',
@@ -798,9 +865,9 @@ export function writeSidebarCollapsed(
 export function readDashboardTheme(storage?: Pick<Storage, 'getItem'>): DashboardTheme {
   try {
     const target = storage ?? (typeof localStorage !== 'undefined' ? localStorage : undefined)
-    return target?.getItem(DASHBOARD_THEME_STORAGE_KEY) === 'dark' ? 'dark' : 'light'
+    return target?.getItem(DASHBOARD_THEME_STORAGE_KEY) === 'light' ? 'light' : 'dark'
   } catch {
-    return 'light'
+    return 'dark'
   }
 }
 
@@ -833,7 +900,7 @@ function el<K extends keyof HTMLElementTagNameMap>(
 
 const SVG_NS = 'http://www.w3.org/2000/svg'
 
-function createIcon(name: ShellIconName): SVGSVGElement {
+export function createIcon(name: ShellIconName): SVGSVGElement {
   const svg = document.createElementNS(SVG_NS, 'svg')
   svg.setAttribute('viewBox', '0 0 20 20')
   svg.setAttribute('width', '16')
@@ -853,45 +920,76 @@ function createIcon(name: ShellIconName): SVGSVGElement {
   }
 
   switch (name) {
+    case 'calendar':
+      addPath('M4 4h12q1 0 1 1v11q0 1-1 1H4q-1 0-1-1V5q0-1 1-1M6 2v4m8-4v4M3 8h14M7 11h.1m3 0h.1m3 0h.1M7 14h.1m3 0h.1')
+      break
+    case 'refresh':
+      addPath('M17 3v5h-5M3 17v-5h5M3 8a7.2 7.2 0 0 1 13.6-1M17 12a7.2 7.2 0 0 1-13.6 1')
+      break
+    case 'folder':
+      addPath('M2 5a1.5 1.5 0 0 1 1.5-1.5H8l2 2h6.5A1.5 1.5 0 0 1 18 7v8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 2 15z')
+      break
+    case 'globe':
+      addPath('M2 10a8 8 0 1 0 16 0 8 8 0 1 0-16 0h16M10 2q-7 8 0 16 7-8 0-16')
+      break
+    case 'account':
+      addPath('M4 6a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0-7 0M1.5 17a6 6 0 0 1 12 0M14 3q5 3 0 6m1 2q3 1 3.5 6')
+      break
+    case 'billing':
+      addPath('M4 4h12q2 0 2 2v8q0 2-2 2H4q-2 0-2-2V6q0-2 2-2M2 8h16')
+      break
+    case 'chat':
+      addPath('M3 3h10v9H8l-4 3v-3H2V4zM16 7h2v10l-4-2h-4')
+      break
+    case 'agent':
+      addPath('M3 4q-.6-1.6 1-1l13 5-6 3-3 6z')
+      break
     case 'dashboard':
-      addPath('M3.5 4h5.5v5.5H3.5zM11 4h5.5v3.5H11zM11 9.5h5.5V16H11zM3.5 11.5h5.5V16H3.5z')
+      addPath('M2.5 8.5 10 2l7.5 6.5v7a2 2 0 0 1-2 2H12V12H8v5.5H4.5a2 2 0 0 1-2-2z')
       break
     case 'triage':
-      addPath('M3.5 5h13M5.5 10h9M7.5 15h5')
+      addPath('M2 11l3-7h10l3 7v4a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 2 15z')
+      addPath('M2 11h5l1.5 2h3l1.5-2h5')
       break
     case 'review':
-      addPath('M4 5h12M4 10h8M4 15h6M14 11l2 2 3-4')
+      addPath('M5 6.5v7M15 13.5v-6A3 3 0 0 0 12 4.5h-2m2-2-2 2 2 2')
+      addPath('M3 4.5a2 2 0 1 0 4 0 2 2 0 1 0-4 0M3 15.5a2 2 0 1 0 4 0 2 2 0 1 0-4 0M13 15.5a2 2 0 1 0 4 0 2 2 0 1 0-4 0')
       break
     case 'verify':
-      addPath('M7 6L3 10l4 4M13 6l4 4-4 4M11 4l-2 12')
+      addPath('M17.5 10a7.5 7.5 0 1 1-7.5-7.5q1.8 0 3.2.7M6.5 9.5l3 3 8-8')
       break
     case 'secure':
-      addPath('M10 2.5l6 2.5v4.5c0 3.7-2.6 6.8-6 8-3.4-1.2-6-4.3-6-8V5l6-2.5z')
-      addPath('M7.5 10.2l1.8 1.8 3.4-3.6')
+      addPath('M10 2l7 2.7V9c0 4.2-3.3 7.4-7 9-3.7-1.6-7-4.8-7-9V4.7L10 2v16')
+      break
+    case 'audit':
+      addPath('M9 17.5H4.5A1.5 1.5 0 0 1 3 16V4a1.5 1.5 0 0 1 1.5-1.5H12l4 4v2M6.5 6.5H10M6.5 10h1.8')
+      addPath('M10.5 13.5a3 3 0 1 0 6 0 3 3 0 1 0-6 0M16 16l2 2')
+      break
+    case 'poc':
+      addPath('M7 2h6M8 2v5l-5 8a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-8V2M6 10.5h8')
+      addPath('m8 14 1.4 1.4 2.7-2.7')
       break
     case 'workspace':
-      addPath('M3.5 4.5h13a1 1 0 011 1v9a1 1 0 01-1 1h-13a1 1 0 01-1-1v-9a1 1 0 011-1z')
-      addPath('M7 8.5l2 1.8-2 1.8M11 12.1h2.5')
+      addPath('M4 3.5h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z')
+      addPath('M5.5 7.5 8 10l-2.5 2.5M10.5 12.5h4')
       break
     case 'automations':
-      addPath('M11 2.5L5.5 10.5h4.5L9 17.5l5.5-8H10l1-7z')
+      addPath('M11.5 2 3 11h6l-.5 7L17 8.5h-6z')
       break
     case 'slack':
-      addPath('M7 4.5v11M13 4.5v11M4.5 7h11M4.5 13h11')
+      addPath('M8.5 2.5 6 17.5M14 2.5l-2.5 15M3 7h15M2 13h15')
       break
     case 'bugbank':
       addPath('M4 15.5h12M6 12.5v-3M10 12.5v-6M14 12.5v-8')
       break
     case 'analytics':
-      addPath('M3.5 15.5h13M5.5 13l3-3.5 3 2.5 3.5-5.5')
+      addPath('M2.5 16.5h15M4.5 13V9m5.5 4V3m5.5 10V6')
       break
     case 'scopes':
-      addPath('M10 3.5a6.5 6.5 0 100 13 6.5 6.5 0 000-13z')
-      addPath('M10 7.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z')
+      addPath('M3 10a7 7 0 1 0 14 0 7 7 0 1 0-14 0M10 1.5v4m0 9v4M1.5 10h4m9 0h4')
       break
     case 'settings':
-      addPath('M4 6h12M4 14h12')
-      addPath('M7.5 4.5v3M12.5 12.5v3')
+      addPath('M2 6h3m4 0h9M2 14h9m4 0h3M5 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0M11 14a2 2 0 1 0 4 0 2 2 0 1 0-4 0')
       break
     case 'github':
       addPath('M10 3a7 7 0 00-2.2 13.6c.4.1.5-.2.5-.4v-1.4c-2 .4-2.5-.9-2.5-.9-.3-.8-.8-1-.8-1-.7-.5.1-.5.1-.5.7.1 1.1.8 1.1.8.6 1.1 1.7.8 2.1.6.1-.5.3-.8.5-1-1.6-.2-3.3-.8-3.3-3.6 0-.8.3-1.4.8-1.9-.1-.2-.3-.9.1-1.9 0 0 .6-.2 2 .7a6.8 6.8 0 013.6 0c1.4-.9 2-.7 2-.7.4 1 .2 1.7.1 1.9.5.5.8 1.1.8 1.9 0 2.8-1.7 3.4-3.3 3.6.3.2.5.7.5 1.4v2.1c0 .2.1.5.5.4A7 7 0 0010 3z')
@@ -906,8 +1004,7 @@ function createIcon(name: ShellIconName): SVGSVGElement {
       addPath('M11 4h5v5M16 4l-7 7M14 11v4a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h4')
       break
     case 'docs':
-      addPath('M5 3.5h10a1.5 1.5 0 011.5 1.5v11.5l-3.25-2-3.25 2-3.25-2-3.25 2V5A1.5 1.5 0 015 3.5z')
-      addPath('M7.5 7.5h5M7.5 10.5h3.5')
+      addPath('M10 5Q7 3 2 3.5V16q5-.5 8 1 3-1.5 8-1V3.5Q13 3 10 5v12')
       break
     case 'pricing':
       addPath('M10 3v14')
@@ -961,8 +1058,9 @@ export function mountAppShell(root: HTMLElement, options: MountAppShellOptions):
   installAppShellStyles()
 
   const meta = pageMetaForRoute(options.route)
-  const activeNavId = resolveActiveNavId(options.route)
-  const subTabs = resolveSubTabs(options.route)
+  const query = new URLSearchParams(typeof window === 'undefined' ? '' : window.location?.search)
+  const activeNavId = sectionForRoute(options.route, query)
+  const subTabs = resolveSubTabs(options.route, query)
   document.title = meta.documentTitle
 
   const controller = new AbortController()
@@ -994,15 +1092,14 @@ export function mountAppShell(root: HTMLElement, options: MountAppShellOptions):
   const orgButton = el('button', undefined, 'vf-org-switcher') as HTMLButtonElement
   orgButton.type = 'button'
   orgButton.setAttribute('aria-expanded', 'false')
-  orgButton.title = 'veriforgeai — Open Workspace'
+  orgButton.title = 'MergeVet — Open Workspace'
 
-  const orgNameEl = el('span', 'veriforgeai', 'vf-org-name')
-  const orgSubEl = el('span', 'Open Workspace', 'vf-org-sub')
+  const orgNameEl = el('span', 'Open Workspace', 'vf-org-name')
   const orgMeta = el('span', undefined, 'vf-org-meta')
-  orgMeta.append(orgNameEl, orgSubEl)
+  orgMeta.append(createBrandLogo(), orgNameEl)
   const orgChevron = createIcon('chevron-down')
   orgChevron.classList.add('vf-org-chevron')
-  orgButton.append(createBrandMark(), orgMeta, orgChevron)
+  orgButton.append(orgMeta, orgChevron)
 
   const orgPopover = el('div', undefined, 'vf-org-popover')
   // Plain link list, not a menu: the items are ordinary anchors reachable
@@ -1012,13 +1109,13 @@ export function mountAppShell(root: HTMLElement, options: MountAppShellOptions):
   orgPopover.setAttribute('aria-label', 'Workspace shortcuts')
   orgPopover.hidden = true
 
-  const orgActiveName = el('strong', 'veriforgeai')
+  const orgActiveName = el('strong', 'MergeVet')
   const orgActiveSub = el('span', 'Open Workspace · Active', 'vf-org-popover-sub')
   const orgActiveRow = el('div', undefined, 'vf-org-popover-active')
   orgActiveRow.append(orgActiveName, orgActiveSub)
 
-  const orgReposItem = el('a', 'Repositories', 'vf-org-popover-item')
-  orgReposItem.href = '/dashboard'
+  const orgReposItem = el('a', 'Dashboard', 'vf-org-popover-item')
+  orgReposItem.href = '/dashboard?section=overview'
   orgReposItem.addEventListener(
     'click',
     (event) => {
@@ -1026,7 +1123,7 @@ export function mountAppShell(root: HTMLElement, options: MountAppShellOptions):
       event.preventDefault()
       closeOrgPopover()
       closeMobileNav('main')
-      options.onNavigate('/dashboard')
+      options.onNavigate('/dashboard?section=overview')
     },
     { signal },
   )
@@ -1145,14 +1242,14 @@ export function mountAppShell(root: HTMLElement, options: MountAppShellOptions):
   nav.setAttribute('aria-label', 'Primary')
 
   // Quick Docs button + compact Theme Toggle button (injected into compact bottom utility group)
-  const quickDocsBtn = el('button', undefined, 'vf-nav-item vf-nav-action') as HTMLButtonElement
+  const quickDocsBtn = el('button', undefined, 'vf-icon-button vf-nav-action') as HTMLButtonElement
   quickDocsBtn.type = 'button'
   quickDocsBtn.dataset.action = 'open-quick-docs'
   quickDocsBtn.title = 'Quick Docs'
   quickDocsBtn.setAttribute('aria-haspopup', 'dialog')
   quickDocsBtn.setAttribute('aria-expanded', 'false')
   quickDocsBtn.setAttribute('aria-controls', 'vf-quick-docs-drawer')
-  quickDocsBtn.append(createIcon('docs'), el('span', 'Quick Docs', 'vf-nav-item-label'))
+  quickDocsBtn.append(createIcon('docs'), el('span', 'Quick Docs', 'vf-sr-only'))
 
   const themeToggleBtn = el('button', undefined, 'vf-icon-button vf-theme-toggle') as HTMLButtonElement
   themeToggleBtn.type = 'button'
@@ -1224,10 +1321,11 @@ export function mountAppShell(root: HTMLElement, options: MountAppShellOptions):
 
     for (const item of group.items) {
       const li = el('li')
+      if (item.id === 'analytics') li.classList.add('vf-nav-break')
       const link = el('a', undefined, 'vf-nav-item')
       link.href = item.href
       link.dataset.navId = item.id
-      link.title = item.label
+      link.title = item.id === 'poc' ? 'PoC — Proof of concept reports' : item.label
       if (item.id === activeNavId) {
         link.classList.add('is-active')
         link.setAttribute('aria-current', 'page')
@@ -1239,18 +1337,13 @@ export function mountAppShell(root: HTMLElement, options: MountAppShellOptions):
           if (!isPlainPrimaryClick(event)) return
           event.preventDefault()
           closeMobileNav('main')
+          if (item.id === 'audit' && activeNavId === 'audit') return
           options.onNavigate(item.href)
         },
         { signal },
       )
       li.append(link)
       list.append(li)
-    }
-
-    if (group.section === 'secondary') {
-      const docsLi = el('li', undefined, 'vf-nav-utility-row')
-      docsLi.append(quickDocsBtn, themeToggleBtn)
-      list.append(docsLi)
     }
 
     groupWrap.append(list)
@@ -1282,15 +1375,13 @@ export function mountAppShell(root: HTMLElement, options: MountAppShellOptions):
       const safePlan = normalizePlan(activeUser.plan)
       const planText = `${planDisplayLabel(safePlan)} plan`
       orgNameEl.textContent = workspaceName
-      orgSubEl.textContent = planText
       orgButton.title = `${workspaceName} — ${planText}`
       orgActiveName.textContent = rawSlug || rawUserEmail || 'personal'
       orgActiveSub.textContent = planText
     } else if (!hydrated) {
-      orgNameEl.textContent = 'Veriforge'
-      orgSubEl.textContent = 'Loading workspace…'
+      orgNameEl.textContent = 'Loading workspace…'
       orgButton.title = 'Loading workspace…'
-      orgActiveName.textContent = 'Veriforge'
+      orgActiveName.textContent = 'MergeVet'
       orgActiveSub.textContent = 'Loading workspace…'
 
       const loadingPill = el('div', undefined, 'vf-sidebar-auth-loading')
@@ -1302,10 +1393,9 @@ export function mountAppShell(root: HTMLElement, options: MountAppShellOptions):
       userCardSlot.replaceChildren(loadingPill)
       return
     } else {
-      orgNameEl.textContent = 'veriforgeai'
-      orgSubEl.textContent = 'Open Workspace'
-      orgButton.title = 'veriforgeai — Open Workspace'
-      orgActiveName.textContent = 'veriforgeai'
+      orgNameEl.textContent = 'Open Workspace'
+      orgButton.title = 'MergeVet — Open Workspace'
+      orgActiveName.textContent = 'MergeVet'
       orgActiveSub.textContent = 'Open Workspace · Active'
     }
 
@@ -1431,7 +1521,9 @@ export function mountAppShell(root: HTMLElement, options: MountAppShellOptions):
     signal.addEventListener('abort', unsubAuth, { once: true })
   }
 
-  sidebarFooter.append(userCardSlot)
+  const utilities = el('div', undefined, 'vf-nav-utility-row')
+  utilities.append(quickDocsBtn, themeToggleBtn)
+  sidebarFooter.append(userCardSlot, utilities)
   sidebar.append(sidebarHeader, searchWrap, nav, sidebarFooter)
 
   function syncSidebarCollapseUi(): void {
@@ -1441,7 +1533,7 @@ export function mountAppShell(root: HTMLElement, options: MountAppShellOptions):
     const label = sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'
     collapseBtn.setAttribute('aria-label', label)
     collapseBtn.title = label
-    collapseBtn.replaceChildren(createIcon(sidebarCollapsed ? 'expand' : 'collapse'))
+    collapseBtn.replaceChildren(sidebarCollapsed ? createBrandMark(24) : createIcon('collapse'))
   }
 
   function toggleSidebarCollapse(): void {
@@ -1453,7 +1545,7 @@ export function mountAppShell(root: HTMLElement, options: MountAppShellOptions):
   collapseBtn.addEventListener('click', toggleSidebarCollapse, { signal })
   syncSidebarCollapseUi()
 
-  // Right column: framed rounded white sheet with topbar + optional sub-tabs + main content
+  // Right column: topbar, optional section navigation and main content.
   const workspaceCol = el('div', undefined, 'vf-shell-body vf-main-sheet')
 
   const topbar = el('header', undefined, 'vf-topbar')
@@ -1466,17 +1558,13 @@ export function mountAppShell(root: HTMLElement, options: MountAppShellOptions):
   menuBtn.setAttribute('aria-expanded', 'false')
   menuBtn.append(createIcon('menu'))
 
-  const titleGroup = el('div', undefined, 'vf-topbar-title-group')
-  const breadcrumb = el('span', meta.eyebrow, 'vf-topbar-eyebrow')
-  const topbarTitle = el('span', meta.title, 'vf-topbar-title')
-  titleGroup.append(breadcrumb, topbarTitle)
-
-  topbarLeft.append(menuBtn, titleGroup)
+  topbarLeft.append(menuBtn)
+  if (!subTabs.length) topbarLeft.append(el('span', meta.title, 'vf-topbar-title'))
 
   topbar.append(topbarLeft)
   workspaceCol.append(topbar)
 
-  // Horizontal sub-tab strip for unified Security & Settings hubs
+  // Keep the selected section visible even on narrow screens.
   if (subTabs.length > 0) {
     const subTabsNav = el('nav', undefined, 'vf-subtabs-bar vf-subbar')
     subTabsNav.setAttribute(
@@ -1488,28 +1576,49 @@ export function mountAppShell(root: HTMLElement, options: MountAppShellOptions):
           : 'Section views',
     )
     const subTabsList = el('div', undefined, 'vf-subtabs-list')
+    let currentLink: HTMLElement | undefined
     for (const tab of subTabs) {
-      const tabLink = el('a', undefined, 'vf-subtab')
-      tabLink.href = tab.href
+      const href = tab.href
+      const tabLink = href ? el('a', undefined, 'vf-subtab') : el('span', undefined, 'vf-subtab')
       tabLink.dataset.subtabId = tab.id
       if (tab.isActive) {
+        currentLink = tabLink
         tabLink.classList.add('is-active')
         tabLink.setAttribute('aria-current', 'page')
       }
-      tabLink.append(el('span', tab.label))
-      tabLink.addEventListener(
-        'click',
-        (event) => {
+      tabLink.append(createIcon(tab.icon), el('span', tab.label))
+      if (href) {
+        tabLink.setAttribute('href', href)
+        tabLink.addEventListener('click', (event) => {
           if (!isPlainPrimaryClick(event)) return
           event.preventDefault()
-          options.onNavigate(tab.href)
-        },
-        { signal },
-      )
+          if (tab.id === 'audit' && tab.isActive) return
+          options.onNavigate(href)
+        }, { signal })
+      } else {
+        tabLink.setAttribute('aria-disabled', 'true')
+        tabLink.append(el('small', 'Not available', 'vf-unavailable'))
+      }
       subTabsList.append(tabLink)
     }
     subTabsNav.append(subTabsList)
-    workspaceCol.append(subTabsNav)
+    topbarLeft.append(subTabsNav)
+    queueMicrotask(() => {
+      if (signal.aborted || !currentLink) return
+      const right = currentLink.offsetLeft + currentLink.offsetWidth
+      if (right > subTabsNav.clientWidth) subTabsNav.scrollLeft = right - subTabsNav.clientWidth + 16
+    })
+    if (options.route.page === 'dashboard' && !query.has('section')) {
+      const add = el('a', 'Add repositories', 'vf-header-add')
+      const addPath = '/dashboard?section=overview&add=1'
+      add.href = addPath
+      add.addEventListener('click', (event) => {
+        if (!isPlainPrimaryClick(event)) return
+        event.preventDefault()
+        options.onNavigate(addPath)
+      }, { signal })
+      topbar.append(add)
+    }
   }
 
   const main = el('main', undefined, 'vf-shell-main vf-content')
@@ -2213,6 +2322,7 @@ export function resolveAppRoute(pathname: string): ShellRoute {
   if (pathname === '/verify' || pathname === '/verify/') return { page: 'verify' }
   if (pathname === '/secure' || pathname === '/secure/') return { page: 'secure' }
   if (pathname === '/audit' || pathname === '/audit/') return { page: 'audit' }
+  if (pathname === '/poc' || pathname === '/poc/') return { page: 'poc' }
   if (pathname === '/secure/attack-surface' || pathname === '/secure/attack-surface/') {
     return { page: 'secure-attack-surface' }
   }

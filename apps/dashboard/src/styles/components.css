@@ -168,22 +168,13 @@
 }
 
 .vf-btn-accent {
-  background: var(--accent);
-  color: #03150e;
+  background: var(--brand-gold);
+  color: #101113;
   border-color: transparent;
 }
 
 .vf-btn-accent:hover:not(:disabled) {
-  background: var(--accent-bright);
-}
-
-.vf-app-shell[data-theme='light'] .vf-btn-accent {
-  background: #047857;
-  color: #ffffff;
-}
-
-.vf-app-shell[data-theme='light'] .vf-btn-accent:hover:not(:disabled) {
-  background: #065f46;
+  background: var(--brand-highlight);
 }
 
 .vf-btn-secondary,

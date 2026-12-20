@@ -302,7 +302,7 @@ describe('settings-page health probe & capability matrix', () => {
       expect(text).not.toContain('Live Capabilities & Scope')
       expect(text).not.toContain('GET /healthz')
       expect(text).not.toContain('stateless today')
-      expect(text).not.toContain('Not available')
+      expect(text).toContain('RolesNot available')
       expect(text).not.toContain('Tenant Isolated')
       expect(text).not.toContain('Edge OK')
       expect(text).not.toContain('Workspace tenant:')

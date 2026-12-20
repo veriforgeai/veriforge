@@ -331,16 +331,17 @@ describe('app-shell navigation model', () => {
     expect(GITHUB_APP_INSTALL_URL).toBe('https://github.com/apps/veriforge-code-review')
   })
 
-  it('exposes the 9-item primary sidebar + Scopes & Organization settings bottom group with 100% live routes', () => {
+  it('keeps Codebase and PoC accessible directly beside Secure', () => {
     const primaryGroup = SHELL_NAV_GROUPS.find((group) => group.section === 'primary')
     const secondaryGroup = SHELL_NAV_GROUPS.find((group) => group.section === 'secondary')
 
     expect(primaryGroup?.items.map((item) => ({ id: item.id, label: item.label, href: item.href }))).toEqual([
       { id: 'triage', label: 'Triage', href: '/triage' },
-      { id: 'review', label: 'Review', href: '/review' },
+      { id: 'review', label: 'Review', href: '/dashboard' },
       { id: 'verify', label: 'Verify', href: '/verify' },
       { id: 'secure', label: 'Secure', href: '/secure' },
-      { id: 'audit', label: 'Codebase Audit', href: '/audit' },
+      { id: 'audit', label: 'Codebase', href: '/audit' },
+      { id: 'poc', label: 'PoC', href: '/poc' },
       { id: 'workspace', label: 'Coding Agent', href: '/workspace' },
       { id: 'automations', label: 'Automations', href: '/automations' },
       { id: 'slack', label: 'Slack Bot', href: '/slack' },
@@ -375,7 +376,9 @@ describe('app-shell navigation model', () => {
     expect(resolveActiveNavId({ page: 'review' })).toBe('review')
     expect(resolveActiveNavId({ page: 'missed-findings' })).toBe('review')
     expect(resolveActiveNavId({ page: 'verify' })).toBe('verify')
-    expect(resolveActiveNavId({ page: 'dashboard' })).toBe('secure')
+    expect(resolveActiveNavId({ page: 'dashboard' })).toBe('review')
+    expect(resolveActiveNavId({ page: 'audit' })).toBe('audit')
+    expect(resolveActiveNavId({ page: 'poc' })).toBe('poc')
     expect(resolveActiveNavId({ page: 'secure' })).toBe('secure')
     expect(resolveActiveNavId({ page: 'secure-attack-surface' })).toBe('secure')
     expect(resolveActiveNavId({ page: 'secure-supply-chain' })).toBe('secure')
@@ -391,16 +394,18 @@ describe('app-shell navigation model', () => {
     expect(resolveActiveNavId({ page: 'landing', notFound: false, pathname: '/' })).toBeUndefined()
   })
 
-  it('provides unified 5-tab Secure subbar and 2-tab Organization settings subbar across hub routes', () => {
+  it('keeps contextual navigation for review, security and organization routes', () => {
     const expectedSecureTabs = [
-      { label: 'Repositories', href: '/dashboard' },
+      { label: 'Repositories', href: '/dashboard?section=secure' },
       { label: 'Attack surface', href: '/secure/attack-surface' },
       { label: 'Deep Scan Findings', href: '/secure' },
       { label: 'Supply Chain Protection', href: '/secure/supply-chain' },
-      { label: 'PR security reviews', href: '/review' },
+      { label: 'PR security reviews', href: '/review?mode=security' },
+      { label: 'Scan history', href: undefined },
+      { label: 'Learnings', href: '/missed-findings' },
+      { label: 'Settings', href: '/settings?tab=preferences' },
     ]
     const secureRoutes = [
-      { page: 'dashboard' as const, activeHref: '/dashboard' },
       { page: 'secure-attack-surface' as const, activeHref: '/secure/attack-surface' },
       { page: 'secure' as const, activeHref: '/secure' },
       { page: 'secure-supply-chain' as const, activeHref: '/secure/supply-chain' },
@@ -412,8 +417,9 @@ describe('app-shell navigation model', () => {
     }
 
     const expectedSettingsTabs = [
-      { label: 'General', href: '/settings' },
-      { label: 'Billing & API Keys', href: '/settings/billing' },
+      { label: 'Billing', href: '/settings/billing' },
+      { label: 'Account', href: '/settings' },
+      { label: 'Communication', href: '/settings?tab=communication' },
     ]
     const settingsRoutes = [
       { page: 'settings' as const, activeHref: '/settings' },
@@ -425,22 +431,21 @@ describe('app-shell navigation model', () => {
       expect(tabs.filter((t) => t.isActive).map((t) => t.href)).toEqual([activeHref])
     }
 
-    expect(resolveSubTabs({ page: 'triage' })).toEqual([])
-    expect(resolveSubTabs({ page: 'review' })).toEqual([])
-    expect(resolveSubTabs({ page: 'missed-findings' })).toEqual([])
-    expect(resolveSubTabs({ page: 'verify' })).toEqual([])
-    expect(resolveSubTabs({ page: 'workspace' })).toEqual([])
-    expect(resolveSubTabs({ page: 'automations' })).toEqual([])
-    expect(resolveSubTabs({ page: 'slack' })).toEqual([])
-    expect(resolveSubTabs({ page: 'analytics' })).toEqual([])
-    expect(resolveSubTabs({ page: 'scopes' })).toEqual([])
+    for (const href of ['/triage', '/dashboard', '/dashboard?section=secure', '/dashboard?section=overview',
+      '/review', '/review?mode=security', '/missed-findings', '/verify', '/verify?tab=manual',
+      '/verify?tab=repositories', '/workspace', '/automations',
+      '/automations?tab=activity', '/slack', '/analytics', '/scopes', '/settings?tab=communication', '/audit', '/poc']) {
+      const url = new URL(href, 'https://example.com')
+      const tabs = resolveSubTabs(routeForPath(url.pathname), url.searchParams)
+      expect(tabs.filter((tab) => tab.isActive).map((tab) => tab.href)).toEqual([href])
+    }
   })
 
-  it('mounts 9 primary sidebar items + 3 bottom items with active parent highlighting and hub sub-tabs', () => {
+  it('mounts sidebar groups with active parent highlighting and hub sub-tabs', () => {
     withInteractiveFakeDom(({ root }) => {
       const navigated: string[] = []
 
-      // 1. Secure route (/secure) highlights Secure parent & renders 5 Secure sub-tabs
+      // Security tabs do not duplicate the dedicated Codebase and PoC destinations.
       const disposeSecure = mountAppShell(root as unknown as HTMLElement, {
         route: { page: 'secure' },
         onNavigate: (path) => navigated.push(path),
@@ -456,14 +461,15 @@ describe('app-shell navigation model', () => {
         'Review',
         'Verify',
         'Secure',
-        'Codebase Audit',
+        'Codebase',
+        'PoC',
         'Coding Agent',
         'Automations',
         'Slack Bot',
         'Analytics',
       ])
       expect(groups[1]!.classList.contains('is-secondary')).toBe(true)
-      expect(utilityItems.map((el) => el.textContent)).toEqual(['Scopes', 'Organization settings', 'Quick Docs'])
+      expect(utilityItems.map((el) => el.textContent)).toEqual(['Scopes', 'Organization settings'])
 
       const activeNav = root.findAll((el) => el.classList.contains('vf-nav-item') && el.classList.contains('is-active'))
       expect(activeNav).toHaveLength(1)
@@ -477,7 +483,12 @@ describe('app-shell navigation model', () => {
         'Deep Scan Findings',
         'Supply Chain Protection',
         'PR security reviews',
+        'Scan historyNot available',
+        'Learnings',
+        'Settings',
       ])
+      expect(secSubTabs[5]!.getAttribute('aria-disabled')).toBe('true')
+      expect(secSubTabs[5]!.tagName).not.toBe('A')
       expect(secSubTabs.filter((el) => el.classList.contains('is-active')).map((el) => el.textContent)).toEqual([
         'Deep Scan Findings',
       ])
@@ -499,15 +510,15 @@ describe('app-shell navigation model', () => {
       expect(settingsActiveNav[0]!.dataset.navId).toBe('settings')
 
       const settingsSubTabs = root.findAll((el) => el.classList.contains('vf-subtab'))
-      expect(settingsSubTabs.map((el) => el.textContent)).toEqual(['General', 'Billing & API Keys'])
+      expect(settingsSubTabs.map((el) => el.textContent)).toEqual(['Billing', 'Account', 'Communication'])
       expect(settingsSubTabs.filter((el) => el.classList.contains('is-active')).map((el) => el.textContent)).toEqual([
-        'Billing & API Keys',
+        'Billing',
       ])
-      settingsSubTabs[0]!.dispatchEvent(makeEvent('click'))
+      settingsSubTabs[1]!.dispatchEvent(makeEvent('click'))
       expect(navigated).toEqual(['/secure/attack-surface', '/settings'])
       disposeBilling()
 
-      // 3. Missed Findings highlights Review parent cleanly without sub-tabs
+      // Missed Findings now lives under Review > Learnings.
       const disposeMissed = mountAppShell(root as unknown as HTMLElement, {
         route: { page: 'missed-findings' },
         onNavigate: (path) => navigated.push(path),
@@ -518,7 +529,7 @@ describe('app-shell navigation model', () => {
       )
       expect(reviewActiveNav).toHaveLength(1)
       expect(reviewActiveNav[0]!.dataset.navId).toBe('review')
-      expect(root.findAll((el) => el.classList.contains('vf-subtab'))).toHaveLength(0)
+      expect(root.findAll((el) => el.classList.contains('vf-subtab') && el.classList.contains('is-active'))[0]!.textContent).toBe('Learnings')
       disposeMissed()
     })
   })
@@ -545,13 +556,13 @@ describe('app-shell navigation model', () => {
     for (const route of liveRoutes) {
       const meta = pageMetaForRoute(route)
       expect(meta.title.length).toBeGreaterThan(0)
-      expect(meta.documentTitle).toContain('Veriforge')
+      expect(meta.documentTitle).toContain('MergeVet')
       expect(meta.documentTitle.toLowerCase()).not.toContain('mockup')
       expect(meta).not.toHaveProperty('ctaLabel')
       expect(meta).not.toHaveProperty('ctaHref')
     }
 
-    expect(pageMetaForRoute({ page: 'dashboard' })).toMatchObject({ eyebrow: 'Secure', title: 'Repositories' })
+    expect(pageMetaForRoute({ page: 'dashboard' })).toMatchObject({ eyebrow: 'Workspace', title: 'Dashboard' })
     expect(pageMetaForRoute({ page: 'secure' })).toMatchObject({ eyebrow: 'Secure', title: 'Deep Scan Findings' })
     expect(pageMetaForRoute({ page: 'verify' })).toMatchObject({ eyebrow: 'Workspace', title: 'Verify' })
     expect(pageMetaForRoute({ page: 'secure-attack-surface' })).toMatchObject({
@@ -586,13 +597,15 @@ describe('app-shell navigation model', () => {
   it('builds and filters Ctrl+K command palette items with 100% reachability for every sub-route and action', () => {
     const items = buildCommandPaletteItems(false)
     const requiredRouteTargets: ReadonlyArray<Readonly<{ query: string; href: string }>> = [
-      { query: 'overview', href: '/dashboard' },
+      { query: 'overview', href: '/dashboard?section=overview' },
       { query: 'pr reviews', href: '/review' },
       { query: 'issues', href: '/triage' },
       { query: 'triage', href: '/triage' },
       { query: 'deep scan', href: '/secure' },
+      { query: 'codebase', href: '/audit' },
+      { query: 'proof of concept', href: '/poc' },
       { query: 'deep scan findings', href: '/secure' },
-      { query: 'verify code', href: '/verify' },
+      { query: 'verify code', href: '/verify?tab=manual' },
       { query: 'attack surface', href: '/secure/attack-surface' },
       { query: 'supply chain', href: '/secure/supply-chain' },
       { query: 'coding agent', href: '/workspace' },
@@ -620,9 +633,9 @@ describe('app-shell navigation model', () => {
 
     const collapsedItems = buildCommandPaletteItems(true)
     expect(collapsedItems.some((item) => item.action === 'toggle-sidebar' && item.label === 'Expand Sidebar')).toBe(true)
-    expect(items.some((item) => item.action === 'toggle-theme' && item.label === 'Switch to Dark Mode')).toBe(true)
-    const darkItems = buildCommandPaletteItems(false, 'dark')
-    expect(darkItems.some((item) => item.action === 'toggle-theme' && item.label === 'Switch to Light Mode')).toBe(true)
+    expect(items.some((item) => item.action === 'toggle-theme' && item.label === 'Switch to Light Mode')).toBe(true)
+    const lightItems = buildCommandPaletteItems(false, 'light')
+    expect(lightItems.some((item) => item.action === 'toggle-theme' && item.label === 'Switch to Dark Mode')).toBe(true)
 
     const mockupMatches = filterCommandPaletteItems(items, 'mockup')
     expect(mockupMatches).toHaveLength(0)
@@ -676,12 +689,13 @@ describe('app-shell navigation model', () => {
     expect(shellCss).toContain('.vf-icon-button[hidden]')
     expect(shellCss).toContain('.vf-route-status[hidden]')
 
-    // Unified Veriforge Emerald tokens & flat hairline canvas (zero stray orange accent)
+    // The selected tab and monogram share a single gold independent of status colors.
     const tokensCss = readFileSync(fileURLToPath(new URL('./styles/tokens.css', import.meta.url)), 'utf8')
     expect(tokensCss).toContain('--bg-canvas: #09090b;')
     expect(tokensCss).toContain('--border-subtle: rgba(255, 255, 255, 0.06);')
-    expect(tokensCss).toContain('--accent: #10b981;')
-    expect(tokensCss).toContain('--accent-bright: #34d399;')
+    expect(tokensCss).toContain('--brand-gold: #eab308;')
+    expect(shellCss).toContain('--nav-accent: var(--brand-gold);')
+    expect(tokensCss).toContain('--status-ok: #34d399;')
     expect(tokensCss).toContain('--sidebar-width: 240px;')
     expect(tokensCss).not.toContain('#e88b48')
 
@@ -698,7 +712,7 @@ describe('app-shell navigation model', () => {
     // Horizontal subbar tabs scroll cleanly on narrow viewports with white-space: nowrap & accent underline
     expect(shellCss).toMatch(/\.vf-subtabs-bar[^{]*\{[^}]*overflow-x:\s*auto;/s)
     expect(shellCss).toMatch(/\.vf-subtab\s*\{[^}]*white-space:\s*nowrap;/s)
-    expect(shellCss).toMatch(/\.vf-subtab\.is-active::after\s*\{[^}]*background:\s*var\(--accent\);/s)
+    expect(shellCss).toMatch(/\.vf-subtab\.is-active::after\s*\{[^}]*background:\s*var\(--nav-accent\);/s)
     expect(shellCss).toContain('.vf-subtabs-bar[hidden]')
 
     // Wave 1: Public :root remains Dark Obsidian while .vf-app-shell defines Light (default) + Dark tokens
@@ -707,13 +721,11 @@ describe('app-shell navigation model', () => {
     expect(tokensCss).toMatch(/\.vf-app-shell\[data-theme='light'\]\s*\{[^}]*--bg-surface:\s*#ffffff;/s)
     expect(tokensCss).toMatch(/\.vf-app-shell\[data-theme='light'\]\s*\{[^}]*--cta-primary-bg:\s*#111827;/s)
     expect(tokensCss).toMatch(/\.vf-app-shell\[data-theme='light'\]\s*\{[^}]*color-scheme:\s*light;/s)
-    expect(tokensCss).toMatch(/\.vf-app-shell\[data-theme='dark'\]\s*\{[^}]*--bg-canvas:\s*#09090b;/s)
-    expect(tokensCss).toMatch(/\.vf-app-shell\[data-theme='dark'\]\s*\{[^}]*--bg-surface:\s*#111114;/s)
-    expect(tokensCss).toMatch(/\.vf-app-shell\[data-theme='dark'\]\s*\{[^}]*--cta-primary-bg:\s*#10b981;/s)
+    expect(tokensCss).toMatch(/\.vf-app-shell\[data-theme='dark'\]\s*\{[^}]*--bg-surface:\s*#111214;/s)
+    expect(tokensCss).toMatch(/\.vf-app-shell\[data-theme='dark'\]\s*\{[^}]*--cta-primary-bg:\s*#ffffff;/s)
     expect(tokensCss).toMatch(/\.vf-app-shell\[data-theme='dark'\]\s*\{[^}]*color-scheme:\s*dark;/s)
 
-    // Wave 1: Framed rounded white sheet shell geometry on desktop & full-bleed on mobile
-    expect(shellCss).toMatch(/\.vf-shell-body,\s*\.vf-main-sheet\s*\{[^}]*border-radius:\s*12px;[^}]*overflow:\s*clip;/s)
+    expect(shellCss).toMatch(/\.vf-shell-body,\s*\.vf-main-sheet\s*\{[^}]*overflow:\s*clip;/s)
     expect(shellCss).toContain('.vf-theme-toggle[hidden]')
     expect(shellCss).toContain('.vf-app-shell.is-theme-switching')
     expect(shellCss).toContain('transition: none !important;')
@@ -743,7 +755,7 @@ describe('app-shell navigation model', () => {
     }
   })
 
-  it('defaults dashboard shell to data-theme="light", toggles Light <-> Dark instantaneously, and persists via localStorage', () => {
+  it('defaults to dark and respects an explicitly saved light theme across routes', () => {
     const store = new Map<string, string>()
     const memoryStorage = {
       getItem: (key: string) => store.get(key) ?? null,
@@ -753,9 +765,9 @@ describe('app-shell navigation model', () => {
     }
 
     expect(DASHBOARD_THEME_STORAGE_KEY).toBe('veriforge.dashboard.theme')
-    expect(readDashboardTheme(memoryStorage)).toBe('light')
+    expect(readDashboardTheme(memoryStorage)).toBe('dark')
     store.set(DASHBOARD_THEME_STORAGE_KEY, 'invalid')
-    expect(readDashboardTheme(memoryStorage)).toBe('light')
+    expect(readDashboardTheme(memoryStorage)).toBe('dark')
     writeDashboardTheme('dark', memoryStorage)
     expect(store.get(DASHBOARD_THEME_STORAGE_KEY)).toBe('dark')
     expect(readDashboardTheme(memoryStorage)).toBe('dark')
@@ -770,7 +782,7 @@ describe('app-shell navigation model', () => {
         throw new Error('denied')
       },
     }
-    expect(readDashboardTheme(throwingStorage)).toBe('light')
+    expect(readDashboardTheme(throwingStorage)).toBe('dark')
     expect(() => writeDashboardTheme('dark', throwingStorage)).not.toThrow()
 
     const origLocalStorage = globalThis.localStorage
@@ -778,7 +790,7 @@ describe('app-shell navigation model', () => {
     ;(globalThis as unknown as { localStorage: unknown }).localStorage = memoryStorage
     try {
       withInteractiveFakeDom(({ root }) => {
-        // 1. Fresh mount with no saved preference defaults to data-theme="light"
+        // Fresh mount with no saved preference.
         const disposeFirst = mountAppShell(root as unknown as HTMLElement, {
           route: { page: 'dashboard' },
           onNavigate: () => {},
@@ -786,12 +798,12 @@ describe('app-shell navigation model', () => {
         })
         const shell1 = root.findAll((el) => el.classList.contains('vf-app-shell'))[0]!
         const toggleBtn1 = root.findAll((el) => el.classList.contains('vf-theme-toggle'))[0]!
-        expect(shell1.dataset.theme).toBe('light')
-        expect(shell1.getAttribute('data-theme')).toBe('light')
-        expect(toggleBtn1.getAttribute('aria-label')).toBe('Switch to dark mode')
-        expect(toggleBtn1.title).toBe('Switch to dark mode')
+        expect(shell1.dataset.theme).toBe('dark')
+        expect(shell1.getAttribute('data-theme')).toBe('dark')
+        expect(toggleBtn1.getAttribute('aria-label')).toBe('Switch to light mode')
+        expect(toggleBtn1.title).toBe('Switch to light mode')
 
-        // 2. Click toggles instantaneously to dark, suppresses transitions during the switch frame, and persists to localStorage
+        // Toggle to light without transitions and persist the preference.
         const origRaf = globalThis.requestAnimationFrame
         const origCancelRaf = globalThis.cancelAnimationFrame
         const rafQueue = new Map<number, FrameRequestCallback>()
@@ -810,12 +822,12 @@ describe('app-shell navigation model', () => {
         }
         try {
           toggleBtn1.dispatchEvent(makeEvent('click'))
-          expect(shell1.dataset.theme).toBe('dark')
-          expect(shell1.getAttribute('data-theme')).toBe('dark')
+          expect(shell1.dataset.theme).toBe('light')
+          expect(shell1.getAttribute('data-theme')).toBe('light')
           expect(shell1.classList.contains('is-theme-switching')).toBe(true)
-          expect(toggleBtn1.getAttribute('aria-label')).toBe('Switch to light mode')
-          expect(toggleBtn1.title).toBe('Switch to light mode')
-          expect(store.get(DASHBOARD_THEME_STORAGE_KEY)).toBe('dark')
+          expect(toggleBtn1.getAttribute('aria-label')).toBe('Switch to dark mode')
+          expect(toggleBtn1.title).toBe('Switch to dark mode')
+          expect(store.get(DASHBOARD_THEME_STORAGE_KEY)).toBe('light')
 
           // Flush both animation frames -> transition suppression cleanly clears
           for (let step = 0; step < 2; step++) {
@@ -831,7 +843,7 @@ describe('app-shell navigation model', () => {
         }
         disposeFirst()
 
-        // 3. Re-mounting picks up persisted 'dark' preference and can toggle back to 'light'
+        // Remount and switch back to dark.
         const disposeSecond = mountAppShell(root as unknown as HTMLElement, {
           route: { page: 'secure' },
           onNavigate: () => {},
@@ -839,13 +851,13 @@ describe('app-shell navigation model', () => {
         })
         const shell2 = root.findAll((el) => el.classList.contains('vf-app-shell'))[0]!
         const toggleBtn2 = root.findAll((el) => el.classList.contains('vf-theme-toggle'))[0]!
-        expect(shell2.dataset.theme).toBe('dark')
-        expect(toggleBtn2.getAttribute('aria-label')).toBe('Switch to light mode')
-
-        toggleBtn2.dispatchEvent(makeEvent('click'))
         expect(shell2.dataset.theme).toBe('light')
         expect(toggleBtn2.getAttribute('aria-label')).toBe('Switch to dark mode')
-        expect(store.get(DASHBOARD_THEME_STORAGE_KEY)).toBe('light')
+
+        toggleBtn2.dispatchEvent(makeEvent('click'))
+        expect(shell2.dataset.theme).toBe('dark')
+        expect(toggleBtn2.getAttribute('aria-label')).toBe('Switch to light mode')
+        expect(store.get(DASHBOARD_THEME_STORAGE_KEY)).toBe('dark')
         disposeSecond()
       })
     } finally {
@@ -927,7 +939,7 @@ describe('app-shell navigation model', () => {
         mountContent: () => {},
       })
 
-      const orgSub = root.findAll((el) => el.classList.contains('vf-org-sub'))[0]!
+      const orgSub = root.findAll((el) => el.classList.contains('vf-org-popover-sub'))[0]!
       expect(orgSub.textContent).toBe('Pro plan')
 
       const avatar = root.findAll((el) => el.classList.contains('vf-sidebar-avatar'))[0]!
@@ -1031,7 +1043,7 @@ describe('app-shell navigation model', () => {
 
       // Workspace switcher shows clean workspace slug + "Free plan" (never "Free Plan · Isolated")
       expect(root.findAll((el) => el.classList.contains('vf-org-name'))[0]!.textContent).toBe('ada-workspace')
-      expect(root.findAll((el) => el.classList.contains('vf-org-sub'))[0]!.textContent).toBe('Free plan')
+      expect(root.findAll((el) => el.classList.contains('vf-org-popover-sub'))[0]!.textContent).toBe('Free plan')
 
       // Footer card keeps 2 clean lines (display name + Free pill / email) without repeating slug or @github
       const userCard = root.findAll((el) => el.classList.contains('vf-sidebar-user'))[0]!
@@ -1331,11 +1343,11 @@ describe('resolveAppRoute parity and zero-mockup shell rendering', () => {
 
     const forgotMeta = pageMetaForRoute({ page: 'forgot-password' })
     expect(forgotMeta.title).toContain('Reset Password')
-    expect(forgotMeta.documentTitle).toContain('Veriforge')
+    expect(forgotMeta.documentTitle).toContain('MergeVet')
 
     const resetMeta = pageMetaForRoute({ page: 'reset-password' })
     expect(resetMeta.title).toContain('Choose New Password')
-    expect(resetMeta.documentTitle).toContain('Veriforge')
+    expect(resetMeta.documentTitle).toContain('MergeVet')
   })
 
   it('renders zero mockup pills or dataset.mockup attributes anywhere in the mounted app shell', () => {

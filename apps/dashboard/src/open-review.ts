@@ -452,7 +452,7 @@ export function buildOpenReviewMarkdown(result: OpenReviewResult): string {
       : ''
   const target = `${repoLabel}${prSuffix}`
   const lines: string[] = [
-    `# Veriforge PR Review — ${target}`,
+    `# MergeVet PR Review — ${target}`,
     '',
     `- Job ID: ${markdownCodeSpan(result.job_id)}`,
     `- Status: ${escapeMarkdownInline(result.status)}`,

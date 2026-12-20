@@ -77,6 +77,7 @@ export type StarterTemplate = Readonly<{
 }>
 
 export type MountAutomationsPageOptions = Readonly<{
+  activityOnly?: boolean
   onNavigate?: (path: string) => void
   fetchImpl?: typeof fetch
   signal?: AbortSignal
@@ -1794,7 +1795,9 @@ export function mountAutomationsPage(
         historyHead,
         el(
           'div',
-          'No executions recorded yet. Click "Test" on any rule to verify its matching logic immediately.',
+          options.activityOnly
+            ? 'No executions recorded yet. Open Home and select Test on a rule to see its results here.'
+            : 'No executions recorded yet. Click "Test" on any rule to verify its matching logic immediately.',
           'vf-ds-card vf-auto-empty',
         ),
       )
@@ -1841,7 +1844,8 @@ export function mountAutomationsPage(
       historySection.append(historyHead, runsTableWrap)
     }
 
-    root.append(header, kpis, templatesSection, createPanel, rulesSection, historySection)
+    if (options.activityOnly) root.append(historySection)
+    else root.append(header, kpis, templatesSection, createPanel, rulesSection, historySection)
     container.replaceChildren(root)
 
     if (pendingFocusKey) {

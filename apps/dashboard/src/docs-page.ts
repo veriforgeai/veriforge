@@ -708,7 +708,7 @@ export function buildDocsPageMarkdown(options: Readonly<{ categoryId?: string; s
     : undefined
 
   const lines: string[] = [
-    '# Veriforge Documentation',
+    '# MergeVet Documentation',
     '',
     `> Scope: ${activeTab.label}${activeNav ? ` · Section ${activeNav.num} (${activeNav.label})` : ''}`,
     `> Access: ${PRICING_FACTS.priceLabel} Open Access — ${PRICING_FACTS.reviewsPerHourPerIp} req/hr/IP, up to ${PRICING_FACTS.maxFiles} files / ${PRICING_FACTS.maxCharacters.toLocaleString('en-US')} chars.`,
@@ -830,7 +830,7 @@ export const DOCS_API_ENDPOINTS: readonly DocsApiRow[] = [
     method: 'GET',
     path: '/v1/missed-findings',
     access: 'Bearer + X-Veriforge-Tenant',
-    summary: 'Operator comparison of recorded Veriforge findings vs external bot review comments for a job or PR.',
+    summary: 'Operator comparison of recorded MergeVet findings vs external bot review comments for a job or PR.',
   },
   {
     method: 'POST',
@@ -869,7 +869,7 @@ export const DOCS_LIMITATIONS: readonly DocsLimitation[] = [
   },
   {
     title: 'Per-user isolated dashboards with no shared multi-seat org switcher today',
-    body: 'Veriforge provides per-user isolated dashboards with GitHub OAuth or email/password sign-in and personal API keys (vf_live_...) for CLI, SDK, and HTTP API access. Browser session reviews are scoped per signed-in user and cleared on sign-out, while multi-seat organization switchers and cross-user analytics are not yet available.',
+    body: 'MergeVet provides per-user isolated dashboards with GitHub OAuth or email/password sign-in and personal API keys (vf_live_...) for CLI, SDK, and HTTP API access. Browser session reviews are scoped per signed-in user and cleared on sign-out, while multi-seat organization switchers and cross-user analytics are not yet available.',
   },
   {
     title: 'Production Bug Bank ships with 9,109 seed entries and hybrid neural+BM25 retrieval (fail-open to local n-grams)',
@@ -887,7 +887,7 @@ export const DOCS_LIMITATIONS: readonly DocsLimitation[] = [
 
 export const DOCS_FAQS: readonly DocsFaqItem[] = [
   {
-    question: 'Do I need an account or API key to use Veriforge?',
+    question: 'Do I need an account or API key to use MergeVet?',
     answer:
       'Interactive dashboard routes (/dashboard, /review, /verify, /secure, /workspace, /settings, and more) require signing in with GitHub or email/password to keep your workspace isolated. Once signed in, you can also mint personal API keys (vf_live_...) in your dashboard for CLI, SDK, MCP, and CI API automation.',
   },
@@ -914,7 +914,7 @@ export const DOCS_FAQS: readonly DocsFaqItem[] = [
   {
     question: 'Is there a .veriforge.yml configuration file?',
     answer:
-      'No. Veriforge does not read a .veriforge.yml or .veriforge.yaml file from repositories. All service behavior, rate limits, auth modes, Bug Bank directories, and model endpoints are configured fail-closed via environment variables on the host.',
+      'No. MergeVet does not read a .veriforge.yml or .veriforge.yaml file from repositories. All service behavior, rate limits, auth modes, Bug Bank directories, and model endpoints are configured fail-closed via environment variables on the host.',
   },
 ] as const
 
@@ -1128,7 +1128,7 @@ export type MountDocsOptions = Readonly<{
 }>
 
 export function mountDocsPage(root: HTMLElement, options: MountDocsOptions = {}): () => void {
-  document.title = 'Documentation — Veriforge'
+  document.title = 'Documentation — MergeVet'
 
   const controller = new AbortController()
   const { signal } = controller
@@ -1767,10 +1767,10 @@ export function mountDocsPage(root: HTMLElement, options: MountDocsOptions = {})
 
   heroCard.append(
     heroTopRow,
-    el('h1', 'Veriforge Documentation'),
+    el('h1', 'MergeVet Documentation'),
     el(
       'p',
-      'Plain-English engineering documentation for Veriforge: deterministic citation verification, chunked diff coverage, client-side OSV security audits, sandbox-verified finding triage (codebase audit + PoC proof), and exact service limits — with every live workspace capability documented up front.',
+      'Plain-English engineering documentation for MergeVet: deterministic citation verification, chunked diff coverage, client-side OSV security audits, sandbox-verified finding triage (codebase audit + PoC proof), and exact service limits — with every live workspace capability documented up front.',
       'vf-docs-hero-lead',
     ),
   )
@@ -1782,8 +1782,8 @@ export function mountDocsPage(root: HTMLElement, options: MountDocsOptions = {})
     'overview',
     '01',
     'Overview',
-    'What Veriforge verifies',
-    'Veriforge is an open code verification platform built around three concrete guarantees: every finding is checked against submitted code lines, every response discloses exact chunk and file coverage, and Free ($0) workspaces start with a free GitHub or email account (no credit card).',
+    'What MergeVet verifies',
+    'MergeVet is an open code verification platform built around three concrete guarantees: every finding is checked against submitted code lines, every response discloses exact chunk and file coverage, and Free ($0) workspaces start with a free GitHub or email account (no credit card).',
   )
 
   // Featured Full-Width Card + 2-Column Product Cards Grid
@@ -2174,7 +2174,7 @@ export function mountDocsPage(root: HTMLElement, options: MountDocsOptions = {})
     },
     {
       heading: 'Client-Side OSV.dev Dependency Scan',
-      body: 'In /secure and /workspace, your browser parses package.json, pnpm-lock.yaml, and yarn.lock (npm); go.mod (Go); Cargo.toml (crates.io); requirements.txt, Pipfile.lock, and poetry.lock (PyPI); pom.xml and build.gradle(.kts) (Maven); composer.json (Packagist); *.csproj and packages.lock.json (NuGet); and Gemfile.lock (RubyGems), then queries https://api.osv.dev/v1/querybatch + /v1/vulns/ with package names and versions only — never source code. Only pinned or single-minimum versions are queried; managed, variable, or catalog entries that cannot be resolved from the file alone are reported as skipped. Caps: 200 queried deps, batch 50, 50 detail fetches, 15s timeout, 0 Veriforge server quota.',
+      body: 'In /secure and /workspace, your browser parses package.json, pnpm-lock.yaml, and yarn.lock (npm); go.mod (Go); Cargo.toml (crates.io); requirements.txt, Pipfile.lock, and poetry.lock (PyPI); pom.xml and build.gradle(.kts) (Maven); composer.json (Packagist); *.csproj and packages.lock.json (NuGet); and Gemfile.lock (RubyGems), then queries https://api.osv.dev/v1/querybatch + /v1/vulns/ with package names and versions only — never source code. Only pinned or single-minimum versions are queried; managed, variable, or catalog entries that cannot be resolved from the file alone are reported as skipped. Caps: 200 queried deps, batch 50, 50 detail fetches, 15s timeout, 0 MergeVet server quota.',
     },
     {
       heading: 'Dependency Hygiene & Runtime Rules',
@@ -2442,7 +2442,7 @@ export function mountDocsPage(root: HTMLElement, options: MountDocsOptions = {})
     '08',
     'Configuration',
     'Environment variables & self-hosting',
-    'Veriforge has no .veriforge.yml repository config file. Every runtime knob, auth requirement, and rate limit is configured fail-closed through host environment variables.',
+    'MergeVet has no .veriforge.yml repository config file. Every runtime knob, auth requirement, and rate limit is configured fail-closed through host environment variables.',
   )
   const cfgWrap = el('div', undefined, 'vf-docs-table-wrap')
   cfgWrap.id = 'config-env-vars'
@@ -2497,8 +2497,8 @@ export function mountDocsPage(root: HTMLElement, options: MountDocsOptions = {})
     'limitations',
     '09',
     'Honest Limitations',
-    'Known gaps & what Veriforge does not claim',
-    'Every engineering tool has boundaries. These are the concrete limitations of Veriforge as deployed today.',
+    'Known gaps & what MergeVet does not claim',
+    'Every engineering tool has boundaries. These are the concrete limitations of MergeVet as deployed today.',
   )
   const limList = el('div', undefined, 'vf-docs-list')
   limList.id = 'limitations-scope'

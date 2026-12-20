@@ -277,10 +277,18 @@ describe('audit routing and chrome links', () => {
     expect(isProtectedPathname('/audit')).toBe(true)
   })
 
-  it('points footer and menu audit links at the /audit UI, docs secondary', () => {
+  it('routes PoC reports through the same signed-in gate in both routers', () => {
+    for (const path of ['/poc', '/poc/']) {
+      expect(routeForPath(path)).toEqual({ page: 'poc' })
+      expect(resolveAppRoute(path)).toEqual({ page: 'poc' })
+      expect(isProtectedPathname(path)).toBe(true)
+    }
+  })
+
+  it('points footer links at separate Codebase and PoC views', () => {
     const product = PUBLIC_FOOTER_COLUMNS.find((col) => col.heading === 'Product')
     expect(product?.links.find((l) => l.label === 'Codebase Audit')?.href).toBe('/audit')
-    expect(product?.links.find((l) => l.label === 'PoC Proof')?.href).toBe('/audit#poc-proof')
+    expect(product?.links.find((l) => l.label === 'PoC Proof')?.href).toBe('/poc')
     expect(PUBLIC_NAV_ITEMS.find((l) => l.label === 'Audit')?.href).toBe('/audit')
     const resources = PUBLIC_FOOTER_COLUMNS.find((col) => col.heading === 'Resources')
     expect(resources?.links.find((l) => l.label === 'Documentation')?.href).toBe('/docs')

@@ -408,7 +408,7 @@ afterEach(() => {
   activeRestore = undefined
 })
 
-describe('docs-page structure, filtering, and verified Veriforge facts', () => {
+describe('docs-page structure, filtering, and verified MergeVet facts', () => {
   it('defines 10 uniquely numbered sections across 4 navigation groups', () => {
     expect(DOCS_NAV_GROUPS.length).toBe(4)
     expect(DOCS_SECTION_IDS.length).toBe(10)
@@ -481,7 +481,7 @@ describe('docs-page structure, filtering, and verified Veriforge facts', () => {
   })
 })
 
-describe('Veriforge 3-column docs portal data & helpers', () => {
+describe('MergeVet 3-column docs portal data & helpers', () => {
   it('defines all 10 product category tabs and filters sections accurately', () => {
     expect(DOCS_PRODUCT_TABS.map((t) => t.label)).toEqual([
       'All Docs',
@@ -560,7 +560,7 @@ describe('Veriforge 3-column docs portal data & helpers', () => {
     expect(lastPage.next).toBeUndefined()
 
     const md = buildDocsPageMarkdown({ categoryId: 'api', sectionId: 'api-reference' })
-    expect(md).toContain('# Veriforge Documentation')
+    expect(md).toContain('# MergeVet Documentation')
     expect(md).toContain('Scope: API · Section 06 (API Reference)')
     expect(md).toContain('npx -y @sieralabsveriforge/cli@0.1.0')
     expect(md).toContain('Live Dashboard Workspace: Triage, Automations, Slack Bot')
@@ -613,7 +613,7 @@ describe('mountDocsPage interactive DOM behavior', () => {
     copyPageBtn.click()
     await Promise.resolve()
     expect(dom.writeText).toHaveBeenCalledTimes(1)
-    expect(String(dom.writeText.mock.calls[0]?.[0])).toContain('# Veriforge Documentation')
+    expect(String(dom.writeText.mock.calls[0]?.[0])).toContain('# MergeVet Documentation')
 
     // 4. Search input live filtering + Ctrl+K focus + Escape clear
     const searchInput = dom.root.querySelector('.vf-docs-global-search-input')!
@@ -804,9 +804,9 @@ describe('PR review regressions: CSS [hidden]/content, pagination edge cases, sl
     dispose()
   })
 
-  it('enforces non-occluded docs subbar, emerald accent unification, scrollable tablist & tables, sidebar bottom padding, and mobile search polish in docs.css', () => {
+  it('enforces non-occluded docs subbar, gold accent unification, scrollable tablist & tables, sidebar bottom padding, and mobile search polish in docs.css', () => {
     const css = readFileSync(new URL('./styles/docs.css', import.meta.url), 'utf8')
-    expect(css).toContain('#34d399')
+    expect(css).toContain('var(--brand-gold)')
     expect(css).not.toContain('232, 139, 72')
     expect(css).toMatch(/\.vf-docs-subbar\s*\{[^}]*position:\s*relative;/s)
     expect(css).toMatch(/\.vf-docs-section\s*\{[^}]*scroll-margin-top:\s*132px;/s)

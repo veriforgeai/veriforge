@@ -1,6 +1,6 @@
 import { getCachedAuthUser, subscribeAuthState, type AuthUser } from './auth-client'
 import { fetchBankStats, formatBankCount } from './bank-stats'
-import { createBrandMark } from './brand-mark'
+import { createBrandLogo } from './brand-mark'
 import { probeServiceHealth } from './health'
 import {
   GITHUB_APP_INSTALL_URL,
@@ -33,12 +33,11 @@ export const ANNOUNCEMENT_STORAGE_KEY = 'veriforge.announcement.bugbank108.dismi
 // the live /v1/open/bank-stats totals, never from a hardcoded copy or the
 // embedding index count, so the banner can never disagree with the API.
 export const ANNOUNCEMENT_BAR = {
-  prefix: 'New:',
-  body: 'Curated Bug Patterns Bank + Security Patterns Bank + citation-verified reviews — ',
-  cta: 'Start reviewing free →',
-  fullText:
-    'New: Curated Bug Patterns Bank + Security Patterns Bank + citation-verified reviews — Start reviewing free →',
-  href: '/signup?next=/review',
+  prefix: 'Research:',
+  body: 'Curated bug and security patterns · ',
+  cta: 'Explore benchmarks →',
+  fullText: 'Research: Curated bug and security patterns · Explore benchmarks →',
+  href: '/eval',
 } as const
 
 export const PUBLIC_NAV_ITEMS: readonly PublicNavItem[] = [
@@ -46,11 +45,8 @@ export const PUBLIC_NAV_ITEMS: readonly PublicNavItem[] = [
   { label: 'Verify', href: '/verify' },
   { label: 'Secure', href: '/secure' },
   { label: 'Audit', href: '/audit' },
-  { label: 'Workspace', href: '/workspace' },
   { label: 'Docs', href: '/docs' },
   { label: 'Pricing', href: '/pricing' },
-  { label: 'Eval', href: '/eval' },
-  { label: 'GitHub', href: GITHUB_REPO_URL, external: true },
 ] as const
 
 export const PUBLIC_FOOTER_COLUMNS: readonly FooterColumn[] = [
@@ -59,9 +55,10 @@ export const PUBLIC_FOOTER_COLUMNS: readonly FooterColumn[] = [
     links: [
       { label: 'PR Review', href: '/review' },
       { label: 'Codebase Audit', href: '/audit' },
-      { label: 'PoC Proof', href: '/audit#poc-proof' },
+      { label: 'PoC Proof', href: '/poc' },
       { label: 'Verify Code', href: '/verify' },
       { label: 'Security Audit', href: '/secure' },
+      { label: 'Coding Agent', href: '/workspace' },
       { label: 'Missed Findings', href: '/missed-findings' },
     ],
   },
@@ -175,22 +172,6 @@ function createDismissIcon(): SVGSVGElement {
   return svg
 }
 
-function createGitHubIcon(): SVGSVGElement {
-  const ns = 'http://www.w3.org/2000/svg'
-  const svg = document.createElementNS(ns, 'svg')
-  svg.setAttribute('width', '15')
-  svg.setAttribute('height', '15')
-  svg.setAttribute('viewBox', '0 0 24 24')
-  svg.setAttribute('fill', 'currentColor')
-  svg.setAttribute('aria-hidden', 'true')
-  const path = document.createElementNS(ns, 'path')
-  path.setAttribute(
-    'd',
-    'M12 2C6.48 2 2 6.58 2 12.26c0 4.54 2.87 8.39 6.84 9.75.5.09.68-.22.68-.49 0-.24-.01-.88-.01-1.72-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.62.07-.62 1 .07 1.53 1.05 1.53 1.05.9 1.57 2.35 1.12 2.92.85.09-.66.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.08 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.31.1-2.72 0 0 .84-.27 2.75 1.05A9.3 9.3 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.91-1.32 2.75-1.05 2.75-1.05.55 1.41.2 2.46.1 2.72.64.72 1.03 1.64 1.03 2.76 0 3.95-2.34 4.82-4.57 5.07.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.26 10.26 0 0 0 22 12.26C22 6.58 17.52 2 12 2Z',
-  )
-  svg.append(path)
-  return svg
-}
 
 function normalizePath(path: string): string {
   const withoutQuery = path.split(/[?#]/, 1)[0] ?? '/'
@@ -269,7 +250,7 @@ export function createPublicHeader(options: PublicHeaderOptions): HTMLElement {
       const sec = stats?.security_bank
       const bug = stats?.bug_bank
       if (!stats || !bug?.available || bug.total <= 0 || !sec?.available || sec.total <= 0) return
-      body.textContent = ` ${formatBankCount(stats.bug_bank.total)} Bug Patterns Bank + ${formatBankCount(sec.total)} Security Patterns Bank + citation-verified reviews — `
+      body.textContent = ` ${formatBankCount(bug.total)} bug patterns · ${formatBankCount(sec.total)} security patterns · `
     })
     const cta = el('span', ANNOUNCEMENT_BAR.cta, 'vf-announcement-cta')
     link.append(dot, badge, body, cta)
@@ -298,7 +279,7 @@ export function createPublicHeader(options: PublicHeaderOptions): HTMLElement {
 
   const brand = el('a', undefined, 'vf-landing-brand')
   brand.href = '/'
-  brand.append(createBrandMark(24), document.createTextNode('Veriforge'))
+  brand.append(createBrandLogo())
   brand.addEventListener(
     'click',
     (event) => {
@@ -380,99 +361,39 @@ export function createPublicHeader(options: PublicHeaderOptions): HTMLElement {
     )
   }
 
-  let githubItem: PublicNavItem | undefined
   for (const item of PUBLIC_NAV_ITEMS) {
     const active = !item.external && isPublicNavActive(options.activePath, item.href)
-    if (item.external && item.label === 'GitHub') {
-      githubItem = item
-    } else {
+    for (const menu of [nav, mobileMenu]) {
       const link = el('a', item.label)
       if (active) {
         link.setAttribute('aria-current', 'page')
         link.classList.add('is-active')
       }
       bindLink(link, item, options.onNavigate, closeMobileMenu, options.onOverrideHref, options.signal)
-      nav.append(link)
+      menu.append(link)
     }
-
-    const mobileLink = el('a', item.label)
-    if (active) {
-      mobileLink.setAttribute('aria-current', 'page')
-      mobileLink.classList.add('is-active')
-    }
-    bindLink(mobileLink, item, options.onNavigate, closeMobileMenu, options.onOverrideHref, options.signal)
-    mobileMenu.append(mobileLink)
   }
 
   const actions = el('div', undefined, 'vf-landing-nav-actions')
-  const githubLink = el('a', undefined, 'vf-landing-nav-github')
-  githubLink.append(createGitHubIcon(), el('span', 'GitHub'))
-  bindLink(
-    githubLink,
-    githubItem ?? { href: GITHUB_REPO_URL, external: true },
-    options.onNavigate,
-    closeMobileMenu,
-    options.onOverrideHref,
-    options.signal,
-  )
-
-  let currentAuthUser: AuthUser | null =
-    options.authUser !== undefined ? options.authUser : getCachedAuthUser()
-
-  const authLink = el('a', undefined, 'vf-landing-nav-auth')
-  const mobileAuthLink = el('a', undefined, 'vf-landing-mobile-auth')
+  const authLink = el('a', 'Sign In', 'vf-landing-nav-auth')
+  const mobileAuthLink = el('a', 'Sign In', 'vf-landing-mobile-auth')
   const openAppCta = el('a', undefined, 'vf-landing-nav-cta')
-  const mobileCta = el('a', undefined, 'is-primary')
+  const appTarget = { href: '/signup' }
+  bindLink(openAppCta, appTarget, options.onNavigate, closeMobileMenu, undefined, options.signal)
+  for (const link of [authLink, mobileAuthLink]) {
+    bindLink(link, { href: '/login' }, options.onNavigate, closeMobileMenu, undefined, options.signal)
+    if (isPublicNavActive(options.activePath, '/login')) link.setAttribute('aria-current', 'page')
+  }
 
   function syncAuthLinks(user: AuthUser | null): void {
-    currentAuthUser = user
-    const targetHref = user ? '/dashboard' : '/login'
-    const label = user ? 'My Dashboard' : 'Sign In'
-    authLink.href = targetHref
-    authLink.textContent = label
-    authLink.classList.toggle('is-authenticated', Boolean(user))
-    authLink.setAttribute('data-auth-state', user ? 'authenticated' : 'anonymous')
-    if (isPublicNavActive(options.activePath, targetHref)) {
-      authLink.setAttribute('aria-current', 'page')
-    } else if (typeof authLink.removeAttribute === 'function') {
-      authLink.removeAttribute('aria-current')
-    }
-    mobileAuthLink.href = targetHref
-    mobileAuthLink.textContent = label
-    mobileAuthLink.classList.toggle('is-authenticated', Boolean(user))
-
-    const ctaHref = user ? '/review' : '/signup'
-    const ctaLabel = user ? 'Open Review →' : 'Start Free →'
-    openAppCta.href = ctaHref
-    openAppCta.textContent = ctaLabel
+    authLink.hidden = mobileAuthLink.hidden = Boolean(user)
+    appTarget.href = user ? '/dashboard' : '/signup'
+    openAppCta.href = appTarget.href
+    openAppCta.textContent = user ? 'My Dashboard' : 'Start Free →'
     openAppCta.setAttribute('data-auth-state', user ? 'authenticated' : 'anonymous')
-    mobileCta.href = ctaHref
-    mobileCta.textContent = ctaLabel
-    mobileCta.setAttribute('data-auth-state', user ? 'authenticated' : 'anonymous')
   }
 
-  function bindDynamicNavTarget(
-    link: HTMLAnchorElement,
-    resolveHref: () => string,
-  ): void {
-    link.addEventListener(
-      'click',
-      (event) => {
-        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
-        if (!options.onNavigate) return
-        event.preventDefault()
-        closeMobileMenu()
-        options.onNavigate(resolveHref())
-      },
-      { signal: options.signal },
-    )
-  }
-
-  syncAuthLinks(currentAuthUser)
-  bindDynamicNavTarget(authLink, () => (currentAuthUser ? '/dashboard' : '/login'))
-  bindDynamicNavTarget(mobileAuthLink, () => (currentAuthUser ? '/dashboard' : '/login'))
-  bindDynamicNavTarget(openAppCta, () => (currentAuthUser ? '/review' : '/signup'))
-  bindDynamicNavTarget(mobileCta, () => (currentAuthUser ? '/review' : '/signup'))
+  syncAuthLinks(options.authUser !== undefined ? options.authUser : getCachedAuthUser())
 
   if (options.authUser === undefined) {
     const unsub = subscribeAuthState((nextUser) => {
@@ -481,9 +402,9 @@ export function createPublicHeader(options: PublicHeaderOptions): HTMLElement {
     options.signal.addEventListener('abort', unsub, { once: true })
   }
 
-  mobileMenu.append(mobileAuthLink, mobileCta)
+  mobileMenu.append(mobileAuthLink)
 
-  actions.append(githubLink, authLink, openAppCta, menuBtn)
+  actions.append(authLink, openAppCta, menuBtn)
   container.append(brand, nav, actions)
   header.append(container, mobileMenu)
   return header
@@ -506,12 +427,12 @@ export function createPublicFooter(options: PublicFooterOptions = {}): HTMLEleme
   const brandCol = el('div', undefined, 'vf-site-footer-brand')
   const brandLink = el('a', undefined, 'vf-landing-brand')
   brandLink.href = '/'
-  brandLink.append(createBrandMark(22), document.createTextNode('Veriforge'))
+  brandLink.append(createBrandLogo())
   bindLink(brandLink, { href: '/' }, options.onNavigate, undefined, undefined, options.signal)
 
   const summary = el(
     'p',
-    'Citation-verified PR review, full codebase audit, and sandbox-proven PoC findings — plus client-side OSV security audits.',
+    'AI code review by SIERA Labs. Check citations, review project files and inspect verification reports.',
     'vf-site-footer-summary',
   )
 
@@ -556,7 +477,7 @@ export function createPublicFooter(options: PublicFooterOptions = {}): HTMLEleme
   sieraLink.href = SIERA_LABS_URL
   sieraLink.target = '_blank'
   sieraLink.rel = 'noopener noreferrer'
-  copyright.append(sieraLink, document.createTextNode(' · Veriforge'))
+  copyright.append(sieraLink, document.createTextNode(' · MergeVet'))
 
   bottom.append(copyright)
 

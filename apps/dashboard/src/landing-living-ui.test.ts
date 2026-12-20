@@ -170,9 +170,9 @@ describe('landing-living-ui', () => {
 
     mountLandingLivingUi(root as unknown as ParentNode, controller.signal)
 
-    // Initial paint is immediately in calm 98% Protected state
-    expect(score.textContent).toBe('98%')
-    expect(label.textContent).toBe('Protected')
+    // Initial paint is immediately in calm 100% Complete state
+    expect(score.textContent).toBe('100%')
+    expect(label.textContent).toBe('Complete')
     expect(marks.map((m) => m.textContent)).toEqual(['✓', '✓', '✓'])
 
     // After 700ms audit begins scanning
@@ -181,18 +181,18 @@ describe('landing-living-ui', () => {
     expect(label.textContent).toBe('Scanning…')
     expect(score.textContent).toBe('12%')
 
-    // Progress through all 3 checks -> returns to 98% Protected
+    // Progress through all 3 checks -> returns to 100% Complete
     vi.advanceTimersByTime(3500)
-    expect(stage.dataset.securityPhase).toBe('protected')
-    expect(score.textContent).toBe('98%')
-    expect(label.textContent).toBe('Protected')
+    expect(stage.dataset.securityPhase).toBe('complete')
+    expect(score.textContent).toBe('100%')
+    expect(label.textContent).toBe('Complete')
     expect(marks.map((m) => m.textContent)).toEqual(['✓', '✓', '✓'])
 
     // Abort stops all timers cleanly
     controller.abort()
     vi.advanceTimersByTime(10000)
-    expect(stage.dataset.securityPhase).toBe('protected')
-    expect(score.textContent).toBe('98%')
+    expect(stage.dataset.securityPhase).toBe('complete')
+    expect(score.textContent).toBe('100%')
   })
 
   it('stays static in final verified state when prefers-reduced-motion is enabled', () => {
@@ -211,9 +211,9 @@ describe('landing-living-ui', () => {
     mountLandingLivingUi(root as unknown as ParentNode, controller.signal)
     vi.advanceTimersByTime(5000)
 
-    expect(stage.dataset.securityPhase).toBe('protected')
-    expect(score.textContent).toBe('98%')
-    expect(label.textContent).toBe('Protected')
+    expect(stage.dataset.securityPhase).toBe('complete')
+    expect(score.textContent).toBe('100%')
+    expect(label.textContent).toBe('Complete')
     controller.abort()
   })
 
@@ -230,7 +230,7 @@ describe('landing-living-ui', () => {
     const root = new FakeElement('vf-landing-root')
     const header = new FakeElement('vf-hero-header')
     const badgeText = new FakeElement('vf-hero-badge-text')
-    badgeText.textContent = 'AI Code Review That Proves Every Finding'
+    badgeText.textContent = 'AI Code Review & Verification'
     const rotator = new FakeElement('vf-hero-h1-accent vf-hero-h1-rotator')
     header.append(badgeText, rotator)
     root.append(header)
@@ -241,13 +241,13 @@ describe('landing-living-ui', () => {
     expect(HERO_HEADLINE_SLIDES.length).toBeGreaterThanOrEqual(5)
     expect(rotator.textContent).toBe('bug')
     expect(rotator.dataset.heroRotateIndex).toBe('0')
-    expect(badgeText.textContent).toBe('AI Code Review That Proves Every Finding')
+    expect(badgeText.textContent).toBe('AI Code Review & Verification')
 
     // Advances to word #2 (leak) while badge stays untouched
     vi.advanceTimersByTime(2500)
     expect(rotator.textContent).toBe('leak')
     expect(rotator.dataset.heroRotateIndex).toBe('1')
-    expect(badgeText.textContent).toBe('AI Code Review That Proves Every Finding')
+    expect(badgeText.textContent).toBe('AI Code Review & Verification')
 
     // Advances to word #3 (flaw)
     vi.advanceTimersByTime(2600)
