@@ -10,6 +10,7 @@ import threading
 from collections.abc import Mapping
 from typing import Any, Protocol
 
+from auth_postfinder import merge_auth_findings
 from secret_redaction import env_reference_span, is_safe_assignment_value, redact_comprehensive
 
 # The review wait derived from the provider timeout is capped so a
@@ -445,6 +446,8 @@ class ReviewPipeline:
         include_model: bool = False,
         model_adapter: ReviewModelAdapter | None = None,
     ) -> dict[str, Any]:
+        if status == "completed":
+            findings = _validate_findings(merge_auth_findings(job, findings))
         result: dict[str, Any] = {
             "job_id": job["job_id"],
             "status": status,

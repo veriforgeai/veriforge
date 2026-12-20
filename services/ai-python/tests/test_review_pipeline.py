@@ -2,6 +2,7 @@ import threading
 import time
 import unittest
 
+from auth_postfinder import analyze_items, merge_auth_findings
 from review_pipeline import (
     ModelAdapterError,
     PipelineConfig,
@@ -814,6 +815,547 @@ class StateMachineRubricPipelineTests(unittest.TestCase):
         self.assertEqual(result["model"], "fallback-model")
         self.assertEqual(len(captured_fallback), 1)
         self.assertIn("partial_failure_cleanup", captured_fallback[0]["reasoning_rubric_domains"])
+
+
+ALLOWLIST_OPEN = """package auth
+
+func adminAllowlistAllows(profile UserProfile, getenv func(string) string) bool {
+\tlogin := strings.TrimSpace(profile.Login)
+\tfor _, candidate := range splitAdminList(getenv(adminEmailsEnv)) {
+\t\tif login != "" && strings.EqualFold(candidate, login) {
+\t\t\treturn true
+\t\t}
+\t}
+\temail := strings.TrimSpace(profile.Email)
+\tfor _, candidate := range splitAdminList(getenv(adminEmailsEnv)) {
+\t\tif email != "" && strings.EqualFold(candidate, email) {
+\t\t\treturn true
+\t\t}
+\t}
+\treturn false
+}
+"""
+
+ALLOWLIST_PROVIDER_GUARDED = """package auth
+
+func adminAllowlistAllows(profile UserProfile, getenv func(string) string) bool {
+\temail := strings.TrimSpace(profile.Email)
+\tif !strings.EqualFold(strings.TrimSpace(profile.AuthProvider), "github") {
+\t\treturn false
+\t}
+\tfor _, candidate := range splitAdminList(getenv(adminEmailsEnv)) {
+\t\tif email != "" && strings.EqualFold(candidate, email) {
+\t\t\treturn true
+\t\t}
+\t}
+\treturn false
+}
+"""
+
+ALLOWLIST_VERIFIED_GUARDED = """package auth
+
+func adminAllowlistAllows(profile UserProfile, getenv func(string) string) bool {
+\temail := strings.TrimSpace(profile.Email)
+\tif !profile.EmailVerified {
+\t\treturn false
+\t}
+\tfor _, candidate := range splitAdminList(getenv(adminEmailsEnv)) {
+\t\tif email != "" && strings.EqualFold(candidate, email) {
+\t\t\treturn true
+\t\t}
+\t}
+\treturn false
+}
+"""
+
+OAUTH_BROAD = """package auth
+
+const (
+\tgithubOAuthMaxCodeLen = 512
+\tgithubOAuthScope = "read:user user:email read:org repo"
+)
+"""
+
+OAUTH_IDENTITY = """package auth
+
+const (
+\tgithubOAuthScope = "read:user user:email"
+)
+"""
+
+
+class AuthPostfinderTests(unittest.TestCase):
+    def test_unguarded_allowlist_email_comparison_is_reported(self):
+        findings, guarded = analyze_items([("services/example/admin_allowlist.go", ALLOWLIST_OPEN)])
+        self.assertEqual(guarded, {})
+        self.assertEqual(len(findings), 1)
+        finding = findings[0]
+        self.assertEqual(finding["file"], "services/example/admin_allowlist.go")
+        self.assertEqual(finding["line"], 12)
+        self.assertEqual(finding["severity"], "high")
+        self.assertEqual(finding["validated"], False)
+        self.assertIn("strings.EqualFold(candidate, email)", finding["evidence"])
+        self.assertRegex(finding["title"].lower(), r"(email|allowlist).*(unverified|spoof|password)")
+
+    def test_provider_guard_suppresses_both_detection_and_spoof_claims(self):
+        findings, guarded = analyze_items([("services/example/admin_allowlist.go", ALLOWLIST_PROVIDER_GUARDED)])
+        self.assertEqual(findings, [])
+        self.assertEqual(guarded, {"services/example/admin_allowlist.go": [(3, 14)]})
+        existing = [
+            {
+                "severity": "high",
+                "file": "services/example/admin_allowlist.go",
+                "line": 8,
+                "title": "Unverified-login spoof: allowlist trusts email without checking provider",
+                "evidence": "if email != \"\" && strings.EqualFold(candidate, email) {",
+            },
+            {
+                "severity": "low",
+                "file": "services/example/admin_allowlist.go",
+                "line": 8,
+                "title": "Timing side channel in allowlist comparison",
+                "evidence": "if email != \"\" && strings.EqualFold(candidate, email) {",
+            },
+            {
+                "severity": "medium",
+                "file": "services/example/admin_allowlist.go",
+                "line": 8,
+                "title": "Password is logged for admin users",
+                "evidence": "log.Printf(\"password=%s\", password)",
+            },
+        ]
+        merged = merge_auth_findings(
+            {"contents": [{"path": "services/example/admin_allowlist.go", "content": ALLOWLIST_PROVIDER_GUARDED}]},
+            existing,
+        )
+        self.assertEqual(
+            [item["title"] for item in merged],
+            ["Timing side channel in allowlist comparison", "Password is logged for admin users"],
+        )
+
+    def test_verified_email_guard_suppresses_detection(self):
+        findings, guarded = analyze_items([("services/example/admin_allowlist.go", ALLOWLIST_VERIFIED_GUARDED)])
+        self.assertEqual(findings, [])
+        self.assertEqual(guarded, {"services/example/admin_allowlist.go": [(3, 14)]})
+
+    def test_broad_oauth_scope_constant_is_reported(self):
+        findings, _ = analyze_items([("services/example/oauth_login.go", OAUTH_BROAD)])
+        self.assertEqual(len(findings), 1)
+        finding = findings[0]
+        self.assertEqual(finding["file"], "services/example/oauth_login.go")
+        self.assertEqual(finding["line"], 5)
+        self.assertRegex(finding["title"].lower(), r"scope.*(repo|least)")
+
+    def test_identity_only_oauth_scope_is_clean(self):
+        findings, guarded = analyze_items([("services/example/oauth_login.go", OAUTH_IDENTITY)])
+        self.assertEqual(findings, [])
+        self.assertEqual(guarded, {})
+
+    def test_commented_examples_do_not_trigger(self):
+        content = (
+            "package auth\n\n"
+            "// githubOAuthScope = \"repo admin:org\"\n"
+            "func isAllowed() bool {\n"
+            "\t// if email != \"\" && strings.EqualFold(candidate, email) { return true }\n"
+            "\treturn false\n"
+            "}\n"
+        )
+        findings, guarded = analyze_items([("services/example/comment.go", content)])
+        self.assertEqual(findings, [])
+        self.assertEqual(guarded, {})
+
+    def test_multiline_comments_raw_strings_and_bodyless_funcs_do_not_confuse_scanner(self):
+        block_only = (
+            "package auth\n\n/*\n"
+            "func adminAllowlistAllows(profile UserProfile) bool {\n"
+            "\temail := strings.TrimSpace(profile.Email)\n"
+            "\tif email != \"\" && strings.EqualFold(candidate, email) { return true }\n"
+            "}\n*/\n"
+        )
+        self.assertEqual(analyze_items([("services/example/block.go", block_only)]), ([], {}))
+
+        raw_string = (
+            "package auth\n\n"
+            "func adminAllowlistAllows(profile UserProfile) bool {\n"
+            "\ts := `} { func`\n"
+            "\temail := strings.TrimSpace(profile.Email)\n"
+            "\tif email != \"\" && strings.EqualFold(candidate, email) {\n"
+            "\t\treturn true\n"
+            "\t}\n"
+            "\treturn false\n"
+            "}\n"
+        )
+        findings, guarded = analyze_items([("services/example/raw.go", raw_string)])
+        self.assertEqual([item["line"] for item in findings], [6])
+        self.assertEqual(guarded, {})
+
+        bodyless = (
+            "package auth\n\n"
+            "func stub(x int) int\n\n"
+            "func adminAllowlistAllows(profile UserProfile) bool {\n"
+            "\temail := strings.TrimSpace(profile.Email)\n"
+            "\tif email != \"\" && strings.EqualFold(candidate, email) {\n"
+            "\t\treturn true\n"
+            "\t}\n"
+            "\treturn false\n"
+            "}\n"
+        )
+        findings, guarded = analyze_items([("services/example/bodyless.go", bodyless)])
+        self.assertEqual([item["line"] for item in findings], [7])
+        self.assertEqual(guarded, {})
+
+        same_line_guard = (
+            "package auth\n\n"
+            "func adminAllowlistAllows(profile UserProfile) bool {\n"
+            "\temail := strings.TrimSpace(profile.Email)\n"
+            "\tif profile.EmailVerified && email != \"\" && strings.EqualFold(candidate, email) {\n"
+            "\t\treturn true\n"
+            "\t}\n"
+            "\treturn false\n"
+            "}\n"
+        )
+        findings, guarded = analyze_items([("services/example/same_line.go", same_line_guard)])
+        self.assertEqual(findings, [])
+        self.assertEqual(guarded, {"services/example/same_line.go": [(3, 9)]})
+
+        literal_guard = (
+            "package auth\n\n"
+            "func adminAllowlistAllows(profile UserProfile) bool {\n"
+            "\temail := strings.TrimSpace(profile.Email)\n"
+            "\tnote := \"provider verified\"\n"
+            "\tif email != \"\" && strings.EqualFold(candidate, email) {\n"
+            "\t\treturn true\n"
+            "\t}\n"
+            "\treturn false\n"
+            "}\n"
+        )
+        findings, guarded = analyze_items([("services/example/literal.go", literal_guard)])
+        self.assertEqual([item["line"] for item in findings], [6])
+        self.assertEqual(guarded, {})
+
+        one_line = (
+            "package auth\n\n"
+            "func adminAllowlistAllows(profile UserProfile) bool { "
+            "email := strings.TrimSpace(profile.Email); "
+            "if email != \"\" && strings.EqualFold(candidate, email) { return true }; return false }\n"
+        )
+        findings, guarded = analyze_items([("services/example/one_line.go", one_line)])
+        self.assertEqual([item["line"] for item in findings], [3])
+        self.assertEqual(guarded, {})
+
+    def test_non_go_inputs_raw_string_examples_and_ineffective_guards(self):
+        findings, guarded = analyze_items([("docs/README.md", "const githubOAuthScope = \"read:user repo\"\n")])
+        self.assertEqual(findings, [])
+        self.assertEqual(guarded, {})
+
+        raw_scope = "package auth\n\nconst example = `\ngithubOAuthScope = \"read:user repo\"\n`\n"
+        findings, guarded = analyze_items([("services/example/raw_scope.go", raw_scope)])
+        self.assertEqual(findings, [])
+        self.assertEqual(guarded, {})
+
+        negated_or = (
+            "package auth\n\n"
+            "func adminAllowlistAllows(profile UserProfile) bool {\n"
+            "\temail := strings.TrimSpace(profile.Email)\n"
+            "\tif !profile.EmailVerified || email != \"\" && strings.EqualFold(candidate, email) {\n"
+            "\t\treturn true\n"
+            "\t}\n"
+            "\treturn false\n"
+            "}\n"
+        )
+        findings, guarded = analyze_items([("services/example/negated_or.go", negated_or)])
+        self.assertEqual([item["line"] for item in findings], [5])
+        self.assertEqual(guarded, {})
+
+        log_only = (
+            "package auth\n\n"
+            "func adminAllowlistAllows(profile UserProfile) bool {\n"
+            "\temail := strings.TrimSpace(profile.Email)\n"
+            "\tlog.Printf(\"EmailVerified=%v\", profile.EmailVerified)\n"
+            "\tif email != \"\" && strings.EqualFold(candidate, email) {\n"
+            "\t\treturn true\n"
+            "\t}\n"
+            "\treturn false\n"
+            "}\n"
+        )
+        findings, guarded = analyze_items([("services/example/log_only.go", log_only)])
+        self.assertEqual([item["line"] for item in findings], [6])
+        self.assertEqual(guarded, {})
+
+    def test_later_unguarded_compare_and_alternative_guard_forms(self):
+        mixed = (
+            "package auth\n\n"
+            "func adminAllowlistAllows(profile UserProfile) bool {\n"
+            "\temail := strings.TrimSpace(profile.Email)\n"
+            "\tif profile.EmailVerified && email != \"\" && strings.EqualFold(candidate, email) {\n"
+            "\t\treturn true\n"
+            "\t}\n"
+            "\tif email != \"\" && strings.EqualFold(candidate, email) {\n"
+            "\t\treturn true\n"
+            "\t}\n"
+            "\treturn false\n"
+            "}\n"
+        )
+        findings, guarded = analyze_items([("services/example/mixed.go", mixed)])
+        self.assertEqual([item["line"] for item in findings], [8])
+        self.assertEqual(guarded, {})
+
+        equals_false_guard = (
+            "package auth\n\n"
+            "func adminAllowlistAllows(profile UserProfile) bool {\n"
+            "\temail := strings.TrimSpace(profile.Email)\n"
+            "\tif profile.EmailVerified == false {\n"
+            "\t\treturn false\n"
+            "\t}\n"
+            "\tif email != \"\" && strings.EqualFold(candidate, email) {\n"
+            "\t\treturn true\n"
+            "\t}\n"
+            "\treturn false\n"
+            "}\n"
+        )
+        findings, guarded = analyze_items([("services/example/equals_false.go", equals_false_guard)])
+        self.assertEqual(findings, [])
+        self.assertEqual(guarded, {"services/example/equals_false.go": [(3, 12)]})
+
+        late_return_guard = (
+            "package auth\n\n"
+            "func adminAllowlistAllows(profile UserProfile) bool {\n"
+            "\temail := strings.TrimSpace(profile.Email)\n"
+            "\tif !profile.EmailVerified {\n"
+            "\t\tlog.Println(\"denied\")\n"
+            "\t\taudit.Record(profile.Login)\n"
+            "\t\treturn false\n"
+            "\t}\n"
+            "\tif email != \"\" && strings.EqualFold(candidate, email) {\n"
+            "\t\treturn true\n"
+            "\t}\n"
+            "\treturn false\n"
+            "}\n"
+        )
+        findings, guarded = analyze_items([("services/example/late_return.go", late_return_guard)])
+        self.assertEqual(findings, [])
+        self.assertEqual(guarded, {"services/example/late_return.go": [(3, 14)]})
+
+        nested_return = (
+            "package auth\n\n"
+            "func adminAllowlistAllows(profile UserProfile) bool {\n"
+            "\temail := strings.TrimSpace(profile.Email)\n"
+            "\tif !profile.EmailVerified {\n"
+            "\t\tif debugMode {\n"
+            "\t\t\treturn true\n"
+            "\t\t}\n"
+            "\t}\n"
+            "\tif email != \"\" && strings.EqualFold(candidate, email) {\n"
+            "\t\treturn true\n"
+            "\t}\n"
+            "\treturn false\n"
+            "}\n"
+        )
+        findings, guarded = analyze_items([("services/example/nested_return.go", nested_return)])
+        self.assertEqual([item["line"] for item in findings], [10])
+        self.assertEqual(guarded, {})
+
+    def test_guard_negation_attribution_multiline_and_return_value(self):
+        suffix_negated_guard = (
+            "package auth\n\n"
+            "func adminAllowlistAllows(profile UserProfile) bool {\n"
+            "\temail := strings.TrimSpace(profile.Email)\n"
+            "\tif profile.EmailVerified == false && email != \"\" && strings.EqualFold(candidate, email) {\n"
+            "\t\treturn true\n"
+            "\t}\n"
+            "\treturn false\n"
+            "}\n"
+        )
+        findings, guarded = analyze_items([("services/example/suffix_negated.go", suffix_negated_guard)])
+        self.assertEqual([item["line"] for item in findings], [5])
+        self.assertEqual(guarded, {})
+
+        suffix_positive_guard = suffix_negated_guard.replace("== false", "== true")
+        findings, guarded = analyze_items([("services/example/suffix_positive.go", suffix_positive_guard)])
+        self.assertEqual(findings, [])
+        self.assertEqual(guarded, {"services/example/suffix_positive.go": [(3, 9)]})
+
+        multiline_guard = (
+            "package auth\n\n"
+            "func adminAllowlistAllows(profile UserProfile) bool {\n"
+            "\temail := strings.TrimSpace(profile.Email)\n"
+            "\tif !profile.EmailVerified ||\n"
+            "\t\tprofile.AuthProvider == \"github\" {\n"
+            "\t\tlog.Println(\"denied\")\n"
+            "\t\treturn false\n"
+            "\t}\n"
+            "\tif email != \"\" && strings.EqualFold(candidate, email) {\n"
+            "\t\treturn true\n"
+            "\t}\n"
+            "\treturn false\n"
+            "}\n"
+        )
+        findings, guarded = analyze_items([("services/example/multiline_guard.go", multiline_guard)])
+        self.assertEqual(findings, [])
+        self.assertEqual(guarded, {"services/example/multiline_guard.go": [(3, 14)]})
+
+        multiline_positive_inline = (
+            "package auth\n\n"
+            "func adminAllowlistAllows(profile UserProfile) bool {\n"
+            "\temail := strings.TrimSpace(profile.Email)\n"
+            "\tif profile.EmailVerified &&\n"
+            "\t\tstrings.EqualFold(candidate, email) {\n"
+            "\t\treturn true\n"
+            "\t}\n"
+            "\treturn false\n"
+            "}\n"
+        )
+        findings, guarded = analyze_items([("services/example/multiline_inline.go", multiline_positive_inline)])
+        self.assertEqual(findings, [])
+        self.assertEqual(guarded, {"services/example/multiline_inline.go": [(3, 10)]})
+
+        unrelated_negation = (
+            "package auth\n\n"
+            "func adminAllowlistAllows(profile UserProfile) bool {\n"
+            "\temail := strings.TrimSpace(profile.Email)\n"
+            "\tif profile.EmailVerified && !strings.Contains(profile.Login, \"bot\") {\n"
+            "\t\treturn false\n"
+            "\t}\n"
+            "\tif email != \"\" && strings.EqualFold(candidate, email) {\n"
+            "\t\treturn true\n"
+            "\t}\n"
+            "\treturn false\n"
+            "}\n"
+        )
+        findings, guarded = analyze_items([("services/example/unrelated_negation.go", unrelated_negation)])
+        self.assertEqual([item["line"] for item in findings], [8])
+        self.assertEqual(guarded, {})
+
+        positive_return = (
+            "package auth\n\n"
+            "func adminAllowlistAllows(profile UserProfile) bool {\n"
+            "\temail := strings.TrimSpace(profile.Email)\n"
+            "\tif !profile.EmailVerified {\n"
+            "\t\treturn true\n"
+            "\t}\n"
+            "\tif email != \"\" && strings.EqualFold(candidate, email) {\n"
+            "\t\treturn true\n"
+            "\t}\n"
+            "\treturn false\n"
+            "}\n"
+        )
+        findings, guarded = analyze_items([("services/example/positive_return.go", positive_return)])
+        self.assertEqual([item["line"] for item in findings], [8])
+        self.assertEqual(guarded, {})
+
+        nil_neq_provider = (
+            "package auth\n\n"
+            "func adminAllowlistAllows(profile UserProfile) bool {\n"
+            "\temail := strings.TrimSpace(profile.Email)\n"
+            "\tif profile.AuthProvider != nil {\n"
+            "\t\treturn false\n"
+            "\t}\n"
+            "\tif email != \"\" && strings.EqualFold(candidate, email) {\n"
+            "\t\treturn true\n"
+            "\t}\n"
+            "\treturn false\n"
+            "}\n"
+        )
+        findings, guarded = analyze_items([("services/example/nil_neq.go", nil_neq_provider)])
+        self.assertEqual([item["line"] for item in findings], [8])
+        self.assertEqual(guarded, {})
+
+        conjunctive_guard = (
+            "package auth\n\n"
+            "func adminAllowlistAllows(profile UserProfile) bool {\n"
+            "\temail := strings.TrimSpace(profile.Email)\n"
+            "\tif !profile.EmailVerified && profile.AuthProvider == \"github\" {\n"
+            "\t\treturn false\n"
+            "\t}\n"
+            "\tif email != \"\" && strings.EqualFold(candidate, email) {\n"
+            "\t\treturn true\n"
+            "\t}\n"
+            "\treturn false\n"
+            "}\n"
+        )
+        findings, guarded = analyze_items([("services/example/conjunctive_guard.go", conjunctive_guard)])
+        self.assertEqual([item["line"] for item in findings], [8])
+        self.assertEqual(guarded, {})
+
+        or_guard = conjunctive_guard.replace(
+            "!profile.EmailVerified && profile.AuthProvider == \"github\"",
+            "!profile.EmailVerified || profile.AuthProvider == \"github\"",
+        )
+        findings, guarded = analyze_items([("services/example/or_guard.go", or_guard)])
+        self.assertEqual(findings, [])
+        self.assertEqual(guarded, {"services/example/or_guard.go": [(3, 12)]})
+
+        unicode_break = (
+            "package auth\n\n"
+            "// note\u2028still comment\n"
+            "func adminAllowlistAllows(profile UserProfile) bool {\n"
+            "\temail := strings.TrimSpace(profile.Email)\n"
+            "\tif email != \"\" && strings.EqualFold(candidate, email) {\n"
+            "\t\treturn true\n"
+            "\t}\n"
+            "\treturn false\n"
+            "}\n"
+        )
+        findings, guarded = analyze_items([("services/example/unicode_break.go", unicode_break)])
+        self.assertEqual([item["line"] for item in findings], [6])
+        self.assertEqual(guarded, {})
+
+    def test_merge_deduplicates_nearby_model_finding_and_keeps_distant_one(self):
+        job = {"contents": [{"path": "services/example/admin_allowlist.go", "content": ALLOWLIST_OPEN}]}
+        nearby = {
+            "severity": "high",
+            "file": "services/example/admin_allowlist.go",
+            "line": 12,
+            "title": "Unverified-email spoof: email allowlist trusts unverified profile",
+            "evidence": "strings.EqualFold(candidate, email)",
+        }
+        merged = merge_auth_findings(job, [nearby])
+        self.assertEqual(len(merged), 1)
+        self.assertEqual(merged[0]["line"], 12)
+        far = dict(nearby, line=3)
+        merged = merge_auth_findings(job, [far])
+        self.assertEqual([item["line"] for item in merged], [3, 12])
+
+    def test_merge_ignores_malformed_contents(self):
+        self.assertEqual(merge_auth_findings({"contents": "bad"}, []), [])
+        self.assertEqual(merge_auth_findings({"contents": [{"path": 1, "content": None}]}, []), [])
+
+    def test_pipeline_adds_deterministic_finding_on_completed_review(self):
+        class EmptyAdapter:
+            def review(self, job):
+                return []
+
+        job = {
+            "job_id": "job-auth",
+            "repository": "org/repo",
+            "commit_sha": "abcdef1",
+            "mode": "review",
+            "contents": [{"path": "services/example/admin_allowlist.go", "content": ALLOWLIST_OPEN}],
+        }
+        result = ReviewPipeline(EmptyAdapter()).run(job)
+        self.assertEqual(result["status"], "completed")
+        self.assertEqual(len(result["findings"]), 1)
+        self.assertEqual(result["findings"][0]["line"], 12)
+
+    def test_pipeline_does_not_augment_failed_review(self):
+        class Broken:
+            def review(self, job):
+                raise ModelAdapterError("model_error", "provider failed", retryable=False)
+
+        class BrokenFallback:
+            def review(self, job):
+                raise RuntimeError("fallback unavailable")
+
+        job = {
+            "job_id": "job-auth-failed",
+            "repository": "org/repo",
+            "commit_sha": "abcdef1",
+            "mode": "review",
+            "contents": [{"path": "services/example/admin_allowlist.go", "content": ALLOWLIST_OPEN}],
+        }
+        result = ReviewPipeline(Broken(), fallback=BrokenFallback(), config=PipelineConfig(max_retries=0)).run(job)
+        self.assertEqual(result["status"], "failed")
+        self.assertEqual(result["findings"], [])
 
 
 if __name__ == "__main__":
