@@ -91,11 +91,11 @@ func TestStoreRetentionPrunesOldRecords(t *testing.T) {
 	old := testRecord(outcomebank.HashFindingFingerprint("audit-old", "a.php", 1, "Old"), VerdictRejected)
 	old.Timestamp = now.Add(-91 * 24 * time.Hour)
 	old.Source = SourceOutcome
-	if _, _, err := store.Record(old); err != nil {
-		t.Fatal(err)
+	if _, _, err := store.Record(old); err == nil {
+		t.Fatal("record already past retention must be rejected, not silently pruned after success")
 	}
 	if agg := store.AggregateStats(); agg.Total != 0 {
-		t.Fatalf("record past retention must be pruned, got %+v", agg)
+		t.Fatalf("record past retention must not be counted, got %+v", agg)
 	}
 }
 

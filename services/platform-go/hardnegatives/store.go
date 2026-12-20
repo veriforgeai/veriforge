@@ -127,7 +127,7 @@ func OpenStore(cfg StoreConfig) (*Store, error) {
 	dirty := s.applyRetentionLocked(s.now())
 	s.rebuildIndexLocked()
 	if s.path != "" && (dirty || !fileExisted) {
-		if err := s.persistLocked(); err != nil {
+		if _, err := s.persistLocked(); err != nil {
 			return nil, err
 		}
 	}
@@ -166,6 +166,10 @@ func (s *Store) Record(rec Record) (Record, bool, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
+	if rec.Timestamp.Before(s.now().UTC().Add(-time.Duration(s.retentionDays) * 24 * time.Hour)) {
+		return Record{}, false, errors.New("hard-negative record is already past the retention window")
+	}
+
 	prevRecords := cloneRecords(s.records)
 	prevUpdated := s.updatedAt
 
@@ -174,6 +178,9 @@ func (s *Store) Record(rec Record) (Record, bool, error) {
 	if idx, exists := s.byDedupeKey[rec.DedupeKey()]; exists {
 		stored.ID = s.records[idx].ID
 		stored.Observations = s.records[idx].Observations + rec.Observations
+		if s.records[idx].Timestamp.After(stored.Timestamp) {
+			stored.Timestamp = s.records[idx].Timestamp
+		}
 		s.records[idx] = stored
 		updated = true
 	} else {
@@ -188,10 +195,12 @@ func (s *Store) Record(rec Record) (Record, bool, error) {
 	s.rebuildIndexLocked()
 
 	if s.path != "" {
-		if err := s.persistLocked(); err != nil {
-			s.records = prevRecords
-			s.updatedAt = prevUpdated
-			s.rebuildIndexLocked()
+		if renamed, err := s.persistLocked(); err != nil {
+			if !renamed {
+				s.records = prevRecords
+				s.updatedAt = prevUpdated
+				s.rebuildIndexLocked()
+			}
 			return Record{}, false, err
 		}
 	}
@@ -216,6 +225,28 @@ func (s *Store) AggregateStats() AggregateStats {
 	}
 	if s == nil {
 		return agg
+	}
+	cutoff := s.now().UTC().Add(-time.Duration(s.retentionDays) * 24 * time.Hour)
+	s.mu.RLock()
+	expired := false
+	for _, rec := range s.records {
+		if rec.Timestamp.Before(cutoff) {
+			expired = true
+			break
+		}
+	}
+	s.mu.RUnlock()
+	if expired {
+		s.mu.Lock()
+		if s.applyRetentionLocked(s.now()) {
+			s.rebuildIndexLocked()
+			if s.path != "" {
+				// Best-effort: aggregates stay correct in memory even if
+				// this prune cannot be persisted right now.
+				_, _ = s.persistLocked()
+			}
+		}
+		s.mu.Unlock()
 	}
 	s.mu.RLock()
 	defer s.mu.RUnlock()
@@ -316,19 +347,22 @@ func (s *Store) loadLocked() (bool, error) {
 	return true, nil
 }
 
-func (s *Store) persistLocked() error {
+// persistLocked atomically writes the store file. The boolean reports
+// whether the rename onto the store path already happened, so callers do
+// not roll memory back away from what disk now holds.
+func (s *Store) persistLocked() (bool, error) {
 	if s.path == "" {
-		return nil
+		return false, nil
 	}
 	if info, err := os.Lstat(s.path); err == nil {
 		if info.Mode()&os.ModeSymlink != 0 {
-			return errors.New("hard-negative bank store path must not be a symlink")
+			return false, errors.New("hard-negative bank store path must not be a symlink")
 		}
 		if info.IsDir() {
-			return errors.New("hard-negative bank store path must be a regular file")
+			return false, errors.New("hard-negative bank store path must be a regular file")
 		}
 	} else if !errors.Is(err, os.ErrNotExist) {
-		return fmt.Errorf("stat hard-negative bank store: %w", err)
+		return false, fmt.Errorf("stat hard-negative bank store: %w", err)
 	}
 	disk := persistedStore{
 		SchemaVersion: storeSchemaVersion,
@@ -340,20 +374,20 @@ func (s *Store) persistLocked() error {
 	}
 	payload, err := json.MarshalIndent(disk, "", "  ")
 	if err != nil {
-		return fmt.Errorf("encode hard-negative bank store: %w", err)
+		return false, fmt.Errorf("encode hard-negative bank store: %w", err)
 	}
 	payload = append(payload, '\n')
 	return writeFileAtomic0600(s.path, payload)
 }
 
-func writeFileAtomic0600(path string, data []byte) error {
+func writeFileAtomic0600(path string, data []byte) (bool, error) {
 	dir := filepath.Dir(path)
 	if err := os.MkdirAll(dir, 0o700); err != nil {
-		return fmt.Errorf("create hard-negative bank dir: %w", err)
+		return false, fmt.Errorf("create hard-negative bank dir: %w", err)
 	}
 	tmp, err := os.CreateTemp(dir, ".hard-negative-bank-*.tmp")
 	if err != nil {
-		return fmt.Errorf("create temp hard-negative bank file: %w", err)
+		return false, fmt.Errorf("create temp hard-negative bank file: %w", err)
 	}
 	tmpName := tmp.Name()
 	cleanup := true
@@ -364,36 +398,36 @@ func writeFileAtomic0600(path string, data []byte) error {
 	}()
 	if err := tmp.Chmod(0o600); err != nil {
 		_ = tmp.Close()
-		return fmt.Errorf("chmod temp hard-negative bank file: %w", err)
+		return false, fmt.Errorf("chmod temp hard-negative bank file: %w", err)
 	}
 	if _, err := tmp.Write(data); err != nil {
 		_ = tmp.Close()
-		return fmt.Errorf("write temp hard-negative bank file: %w", err)
+		return false, fmt.Errorf("write temp hard-negative bank file: %w", err)
 	}
 	if err := tmp.Sync(); err != nil {
 		_ = tmp.Close()
-		return fmt.Errorf("sync temp hard-negative bank file: %w", err)
+		return false, fmt.Errorf("sync temp hard-negative bank file: %w", err)
 	}
 	if err := tmp.Close(); err != nil {
-		return fmt.Errorf("close temp hard-negative bank file: %w", err)
+		return false, fmt.Errorf("close temp hard-negative bank file: %w", err)
 	}
 	if err := os.Rename(tmpName, path); err != nil {
-		return fmt.Errorf("rename hard-negative bank file: %w", err)
+		return false, fmt.Errorf("rename hard-negative bank file: %w", err)
 	}
 	cleanup = false
 	d, err := os.Open(dir)
 	if err != nil {
-		return fmt.Errorf("open hard-negative bank dir for sync: %w", err)
+		return true, fmt.Errorf("open hard-negative bank dir for sync: %w", err)
 	}
 	syncErr := d.Sync()
 	closeErr := d.Close()
 	if syncErr != nil {
-		return fmt.Errorf("sync hard-negative bank dir: %w", syncErr)
+		return true, fmt.Errorf("sync hard-negative bank dir: %w", syncErr)
 	}
 	if closeErr != nil {
-		return fmt.Errorf("close hard-negative bank dir: %w", closeErr)
+		return true, fmt.Errorf("close hard-negative bank dir: %w", closeErr)
 	}
-	return nil
+	return true, nil
 }
 
 func cloneRecord(in Record) Record {
