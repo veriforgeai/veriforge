@@ -29,6 +29,7 @@ _GO_ROUTE = re.compile(r'"(GET|POST|PUT|PATCH|DELETE) (/[^"]*)"')
 _RUST_ROUTE = re.compile(r'\.route\("(/[^"]+)",\s*(get|post|put|patch|delete)\(')
 _PY_ROUTE = re.compile(r'self\.path\s*(?:==|!=)\s*"(/[^"]+)"')
 _SPA_ROUTE = re.compile(r"pathname === '(/[^']*)'")
+_SPA_ROUTE_TABLE = re.compile(r"\['(/[^']*)', \{ page:")
 _NGINX_ROUTE = re.compile(r"location\s+(?:=\s+|\^~\s+)?(/[^\s{]+)\s*\{")
 
 
@@ -62,7 +63,8 @@ def collect_routes(root: Path = REPO_ROOT) -> set[tuple[str, str]]:
     for path in dash.glob("*.ts"):
         if path.name.endswith(".test.ts"):
             continue
-        for route in _SPA_ROUTE.findall(read(path)):
+        text = read(path)
+        for route in _SPA_ROUTE.findall(text) + _SPA_ROUTE_TABLE.findall(text):
             routes.add(("", normalize(route)))
     nginx = root / "apps/dashboard/nginx.conf"
     if nginx.is_file():
