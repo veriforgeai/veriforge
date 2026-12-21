@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-ffi-constructor-leaks-borrowed-pointer",
+  "bank": "production",
+  "language": "Rust",
+  "class": "ffi-constructor-leaks-borrowed-pointer",
+  "category": "resource-lifecycle",
+  "trigger": "FFI constructor gets raw pointer without ownership transfer.",
+  "guard_missing": "No ownership transfer or explicit free of borrowed pointer.",
+  "root_cause": "Constructor keeps borrowed pointer without ownership; wrapper forgets, pointee never freed.",
+  "example": "Rust wrapper passes quantizer pointer to C++ constructor; memory leaks.",
+  "fix_example": "Transfer ownership or free pointee on drop; match callee semantics.",
+  "trap": "FFI callee explicitly takes ownership of pointer.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Enet4/faiss-rs",
+    "pr_number": 17,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ava57r (Apache-2.0); verbatim comment not stored. Source: https://github.com/Enet4/faiss-rs/pull/17#discussion_r613996161 at src/index/ivf_flat.rs:46.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

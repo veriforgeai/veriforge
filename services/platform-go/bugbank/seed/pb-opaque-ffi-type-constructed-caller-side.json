@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-opaque-ffi-type-constructed-caller-side",
+  "bank": "production",
+  "language": "Rust",
+  "class": "opaque-ffi-type-constructed-caller-side",
+  "category": "api-contract",
+  "trigger": "FFI wrapper instantiates opaque C struct inline, not library-allocated.",
+  "guard_missing": "No null out-pointer passed for library allocation.",
+  "root_cause": "Binding constructs opaque C struct inline instead of null out-pointer.",
+  "example": "Binding builds zero-sized opaque struct on stack; library should allocate.",
+  "fix_example": "Declare null pointer, pass address to C constructor; library allocates handle.",
+  "trap": "C API expects caller-allocated structs, not out-parameters.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Enet4/faiss-rs",
+    "pr_number": 2,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Enet4 (Apache-2.0); verbatim comment not stored. Source: https://github.com/Enet4/faiss-rs/pull/2#discussion_r239381580 at src/selector.rs:13.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

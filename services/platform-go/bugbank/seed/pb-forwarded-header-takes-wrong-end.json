@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-forwarded-header-takes-wrong-end",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "forwarded-header-takes-wrong-end",
+  "category": "security",
+  "trigger": "Taking the last element of X-Forwarded-For returns the proxy's IP instead of the original client's.",
+  "guard_missing": "No logic to skip proxy-appended hops when reading the forwarded chain.",
+  "root_cause": "Rightmost forwarded-for element is the proxy-appended hop, so the load balancer address is taken as the client IP.",
+  "example": "http-proxy appends the load balancer IP; .pop() selects it, signing all requests with the LB address.",
+  "fix_example": "Resolve the client IP from headers before the proxy appends its hop, or skip the hop the proxy added.",
+  "trap": "The header contains exactly one hop; first and last element are identical.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "frontegg/frontegg-nextjs",
+    "pr_number": 449,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by MaayanSidon (MIT); verbatim comment not stored. Source: https://github.com/frontegg/frontegg-nextjs/pull/449#discussion_r4334493089 at packages/nextjs/src/api/utils.ts:234.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript",
+      "http-header-trust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-null-keyed-fallback-misses-thrown-errors",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "null-keyed-fallback-misses-thrown-errors",
+  "category": "error-handling",
+  "trigger": "Primary fetch throws instead of returning null; fallback never runs.",
+  "guard_missing": "No error handling routes primary exceptions to fallback.",
+  "root_cause": "Fallback triggers only on null; thrown errors bypass it, retry forever.",
+  "example": "Sync pipeline falls back only on null; thrown errors retry forever.",
+  "fix_example": "Catch primary errors, fall back to secondary when configured; rethrow when none.",
+  "trap": "Every primary failure returns null, not throws.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "fiddur/aurboda",
+    "pr_number": 1748,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by fiddur (AGPL-3.0); verbatim comment not stored. Source: https://github.com/fiddur/aurboda/pull/1748#discussion_r4581447197 at apps/backend/src/integrations/garmin/sync.ts:267.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

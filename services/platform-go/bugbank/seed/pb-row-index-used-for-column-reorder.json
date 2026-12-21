@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-row-index-used-for-column-reorder",
+  "bank": "production",
+  "language": "Python",
+  "class": "row-index-used-for-column-reorder",
+  "category": "data-integrity",
+  "trigger": "Row selection syntax used where column reorder intended in array operation",
+  "guard_missing": "Verify indexing axis matches intended dimension before assignment",
+  "root_cause": "Row-selection syntax reorders the first four rows instead of swapping coordinate columns within each row",
+  "example": "Numpy bounding box coordinate swap indexes rows instead of columns corrupting data",
+  "fix_example": "Select columns with an explicit column axis so the coordinate swap applies to every row",
+  "trap": "When rows are intentionally permuted as independent items, not coordinates within a row",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "open-mmlab/mmrotate",
+    "pr_number": 1061,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by yangxue0827 (Apache-2.0); verbatim comment not stored. Source: https://github.com/open-mmlab/mmrotate/pull/1061#discussion_r1779472084 at mmrotate/datasets/pipelines/transforms.py:86.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

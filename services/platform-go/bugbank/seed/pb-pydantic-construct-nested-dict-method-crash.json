@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-pydantic-construct-nested-dict-method-crash",
+  "bank": "production",
+  "language": "Python",
+  "class": "pydantic-construct-nested-dict-method-crash",
+  "category": "api-contract",
+  "trigger": "Calling model methods on fields left as raw dicts",
+  "guard_missing": "Check nested fields are model instances before method calls",
+  "root_cause": "Construct skips validation, leaving nested fields as dicts that lack model methods",
+  "example": "After construct, nested fields are dicts; calling model methods on them fails",
+  "fix_example": "Check the nested field is a model instance first, or build it from the dict",
+  "trap": "When validation is on and nested fields are real model instances",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "scalabel/scalabel",
+    "pr_number": 350,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by tobiasfshr (Apache-2.0); verbatim comment not stored. Source: https://github.com/scalabel/scalabel/pull/350#discussion_r704652929 at scalabel/label/io.py:52.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-breaking-migration-during-rolling-deploy",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "breaking-migration-during-rolling-deploy",
+  "category": "api-contract",
+  "trigger": "Breaking schema change ships while old instances still run",
+  "guard_missing": "No expand phase keeping both old and new shapes valid",
+  "root_cause": "Schema change applies instantly while code rolls out gradually, leaving old instances querying columns that no longer exist",
+  "example": "Migration splits one column into two; instances still on the old release fail",
+  "fix_example": "Expand the schema additively first, dual-write and backfill, then contract the old shape in a later release",
+  "trap": "Maintenance-window deployments with full fleet shutdown before migration, so no mixed versions coexist",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "engineer-atlas.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (engineer-atlas.dev); verbatim page text not stored. Source: https://engineer-atlas.dev/backend/learn/expand-contract-migration.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "typescript"
+    ]
+  }
+}

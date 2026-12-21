@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-accessor-self-reference-infinite-recursion",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "accessor-self-reference-infinite-recursion",
+  "category": "ui-state",
+  "trigger": "Accessor body reads or writes the very property that invoked it",
+  "guard_missing": "No distinct backing field separate from the property itself",
+  "root_cause": "Setter assigns to the same property that invoked it, re-entering itself recursively until the stack overflows",
+  "example": "A setter assigns values to its own property, recursing until stack overflow",
+  "fix_example": "Write to a distinct backing field inside the accessor so assignments never re-trigger the same property",
+  "trap": "When the accessor reads or writes a distinct backing property instead of itself",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "developer.mozilla.org",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (developer.mozilla.org); verbatim page text not stored. Source: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Errors/Too_much_recursion.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "typescript",
+      "js-runtime-spec"
+    ]
+  }
+}

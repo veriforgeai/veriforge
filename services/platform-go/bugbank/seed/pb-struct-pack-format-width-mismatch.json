@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-struct-pack-format-width-mismatch",
+  "bank": "production",
+  "language": "Python",
+  "class": "struct-pack-format-width-mismatch",
+  "category": "api-contract",
+  "trigger": "Struct pack uses 32-bit format for values that can exceed 32-bit range",
+  "guard_missing": "Missing format string width matching the maximum possible value range",
+  "root_cause": "Pack format uses a 32-bit width while the random value can range up to 64-bit platform maxsize",
+  "example": "Packing random value up to sys.maxsize using L format which only supports 32-bit unsigned integers",
+  "fix_example": "Use a 64-bit pack format character so the full random value range fits without overflow",
+  "trap": "When the value range is explicitly clamped to fit the format width",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "scrapinghub/frontera",
+    "pr_number": 329,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Prometheus3375 (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/scrapinghub/frontera/pull/329#discussion_r449082231 at frontera/contrib/messagebus/kafka/transport.py:12.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

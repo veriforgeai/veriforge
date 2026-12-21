@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-format-args-wrong-order",
+  "bank": "production",
+  "language": "Rust",
+  "class": "format-args-wrong-order",
+  "category": "error-handling",
+  "trigger": "Log format string placeholders receive arguments in the wrong order, printing misleading values",
+  "guard_missing": "No verification that argument order matches placeholder order in the format string",
+  "root_cause": "Log format placeholders receive arguments in swapped order, printing byte counts as gigabytes and vice versa",
+  "example": "A log line passes bytes where gigabytes are expected and vice versa, producing confusing output",
+  "fix_example": "Pass the converted gigabyte value to the GB placeholder and the raw byte count to the bytes placeholder",
+  "trap": "When both values are identical or the format string has only one placeholder",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "maestro-org/maestro-symphony",
+    "pr_number": 125,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/maestro-org/maestro-symphony/pull/125#discussion_r2284136070 at src/storage/kv_store.rs:347.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

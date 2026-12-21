@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-success-response-sent-before-fallible-subscribe",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "success-response-sent-before-fallible-subscribe",
+  "category": "concurrency",
+  "trigger": "Server sends 200 before subscribe succeeds; client resets backoff on headers",
+  "guard_missing": "Finish subscription before sending success; client must validate beyond headers",
+  "root_cause": "Success headers sent before fallible subscription runs; clients reset backoff on failed stream.",
+  "example": "SSE endpoint writes 200, then subscribe fails; client resets retry to 5s",
+  "fix_example": "Complete subscription before writing success response, or reset backoff only after first event.",
+  "trap": "When post-header failures are impossible or backoff never resets on headers",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "fiddur/aurboda",
+    "pr_number": 1885,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by fiddur (AGPL-3.0); verbatim comment not stored. Source: https://github.com/fiddur/aurboda/pull/1885#discussion_r4645952723 at apps/web/src/state/live-events.ts:100.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

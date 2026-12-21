@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cleanup-lookup-returns-different-resource",
+  "bank": "production",
+  "language": "Rust",
+  "class": "cleanup-lookup-returns-different-resource",
+  "category": "resource-lifecycle",
+  "trigger": "Cleanup path re-queries for best-match resource instead of using identity captured at setup",
+  "guard_missing": "Store exact resource identifier at mount time and use it during cleanup",
+  "root_cause": "Cleanup re-queries for the best-match resource instead of using the exact identity captured at setup.",
+  "example": "Container started with resource v1; v2 installed later; cleanup finds v2 as best match",
+  "fix_example": "Store the exact resource identifier at mount time and use that identity during cleanup.",
+  "trap": "When resource versions are immutable or lookup criteria cannot change between setup and cleanup",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "esrlabs/northstar",
+    "pr_number": 617,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by flxo (Apache-2.0); verbatim comment not stored. Source: https://github.com/esrlabs/northstar/pull/617#discussion_r864829118 at northstar/src/runtime/state.rs:1028.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

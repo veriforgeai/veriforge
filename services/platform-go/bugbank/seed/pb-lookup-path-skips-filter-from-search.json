@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-lookup-path-skips-filter-from-search",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "lookup-path-skips-filter-from-search",
+  "category": "api-contract",
+  "trigger": "Exact lookup path applies weaker filters than list search path",
+  "guard_missing": "No consistent filtering between exact lookup and search paths",
+  "root_cause": "Exact lookup path bypasses the filter that the list search path applies, exposing hidden resources to management.",
+  "example": "Exact site lookup allows selecting sites in disabled tenants that search hides",
+  "fix_example": "Apply the same filter in the exact lookup path so both paths enforce identical visibility rules.",
+  "trap": "When exact and search paths enforce identical filters",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "lexmount/artifact-site",
+    "pr_number": 54,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by xiongxz (Apache-2.0); verbatim comment not stored. Source: https://github.com/lexmount/artifact-site/pull/54#discussion_r4665257219 at src/lib/authorization.ts:374.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

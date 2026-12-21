@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-hardcoded-key-collides-with-configurable-binding",
+  "bank": "production",
+  "language": "Rust",
+  "class": "hardcoded-key-collides-with-configurable-binding",
+  "category": "ui-state",
+  "trigger": "Hardcoded key check shares an else-if dispatch chain with configurable bindings",
+  "guard_missing": "No check that hardcoded key differs from every configurable binding",
+  "root_cause": "Hardcoded check shares dispatch chain with configurable bindings; user mappings collide, order decides.",
+  "example": "Hardcoded key in remappable-binding dispatch chain shadows user mapping reusing the same key",
+  "fix_example": "Route the hardcoded key through the configurable binding map like every other action.",
+  "trap": "When every key handler routes through the configurable binding map",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pie-314/trx",
+    "pr_number": 92,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/pie-314/trx/pull/92#discussion_r3325207741 at src/ui/app.rs:723.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

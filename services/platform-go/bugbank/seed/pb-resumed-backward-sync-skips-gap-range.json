@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-resumed-backward-sync-skips-gap-range",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "resumed-backward-sync-skips-gap-range",
+  "category": "data-integrity",
+  "trigger": "Resumed walk starts from saved cursor, skipping records between old cursor and new start.",
+  "guard_missing": "No incremental catch-up fetch for the range between saved cursor and new end.",
+  "root_cause": "Resumed backward walk restarts from saved cursor, skipping the range between old cursor and new end.",
+  "example": "A sync fails at T0, resumes at T1 from cursor; records in [T0, T1] are never fetched.",
+  "fix_example": "On resume, fetch the incremental range from last sync time to new end before continuing the backward walk.",
+  "trap": "The walk always starts from the beginning; no cursor is persisted across runs.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "fiddur/aurboda",
+    "pr_number": 2278,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by fiddur (AGPL-3.0); verbatim comment not stored. Source: https://github.com/fiddur/aurboda/pull/2278#discussion_r4842647256 at apps/backend/src/integrations/oura/sync.ts:183.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

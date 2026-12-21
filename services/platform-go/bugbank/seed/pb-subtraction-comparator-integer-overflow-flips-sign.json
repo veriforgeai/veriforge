@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-subtraction-comparator-integer-overflow-flips-sign",
+  "bank": "production",
+  "language": "Go",
+  "class": "subtraction-comparator-integer-overflow-flips-sign",
+  "category": "data-integrity",
+  "trigger": "Comparator returns the difference of two ints; distant values overflow",
+  "guard_missing": "No overflow-safe compare guards the subtraction",
+  "root_cause": "Comparator returns the difference of two integers, which overflows for distant values and flips the ordering sign",
+  "example": "A sort comparator returning the difference of two int keys misorders extremes",
+  "fix_example": "Compare with an overflow-safe comparison function that reports sign without subtracting the values",
+  "trap": "Values stay within small bounded ranges so the subtraction cannot overflow",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "nalar.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (nalar.dev); verbatim page text not stored. Source: https://nalar.dev/sort-go-struct-slices-with-slices-sortfunc/.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

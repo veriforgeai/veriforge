@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-uintptr-pointer-roundtrip-undefined-behavior",
+  "bank": "production",
+  "language": "Go",
+  "class": "uintptr-pointer-roundtrip-undefined-behavior",
+  "category": "resource-lifecycle",
+  "trigger": "Storing pointer as uintptr across GC, then converting back to unsafe.Pointer",
+  "guard_missing": "Keep unsafe.Pointer throughout; convert to uintptr only within one expression",
+  "root_cause": "Struct field stores pointer as uintptr, not keeping the object alive across GC.",
+  "example": "Field stores uintptr from unsafe.Pointer; later conversion back dereferences freed or moved memory",
+  "fix_example": "Keep field as unsafe.Pointer; convert to uintptr only for arithmetic in one expression.",
+  "trap": "When uintptr is used only for arithmetic within one expression",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "dispatchrun/coroutine",
+    "pr_number": 17,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by achille-roussel (Apache-2.0); verbatim comment not stored. Source: https://github.com/dispatchrun/coroutine/pull/17#discussion_r1324954570 at serde.go:1077.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

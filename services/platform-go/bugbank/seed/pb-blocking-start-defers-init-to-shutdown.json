@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-blocking-start-defers-init-to-shutdown",
+  "bank": "production",
+  "language": "Go",
+  "class": "blocking-start-defers-init-to-shutdown",
+  "category": "concurrency",
+  "trigger": "Initialization code placed after a blocking server start call",
+  "guard_missing": "No check that setup code runs before blocking call",
+  "root_cause": "Blocking start call runs until shutdown, so initialization placed after it executes only during termination, never during normal operation.",
+  "example": "Placing RBAC setup after mgr.Start() means it only executes during shutdown, never during normal operation",
+  "fix_example": "Move all initialization and setup code above the blocking start call so it runs before the server begins serving.",
+  "trap": "When code after blocking call is intentional shutdown cleanup",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kubevirt/node-maintenance-operator",
+    "pr_number": 173,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by slintes (Apache-2.0); verbatim comment not stored. Source: https://github.com/kubevirt/node-maintenance-operator/pull/173#discussion_r796902882 at main.go:119.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

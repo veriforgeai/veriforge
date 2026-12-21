@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-deadline-not-cleared-on-protocol-handoff",
+  "bank": "production",
+  "language": "Go",
+  "class": "deadline-not-cleared-on-protocol-handoff",
+  "category": "resource-lifecycle",
+  "trigger": "Sniffing deadline stays armed after the connection changes protocol handlers",
+  "guard_missing": "No unconditional deadline clear when the connection changes handlers",
+  "root_cause": "Read deadline armed for protocol sniffing is never cleared at handoff, so it later kills healthy connections",
+  "example": "Server times the preface read, then upgrades the connection, inheriting the stale deadline",
+  "fix_example": "Clear the connection deadline unconditionally when handing the connection to the new protocol handler",
+  "trap": "Not a bug when the handoff clears the deadline unconditionally or no deadline was armed",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "go.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (go.dev); verbatim page text not stored. Source: https://go.dev/issue/80876.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go",
+      "protocol-spec"
+    ]
+  }
+}

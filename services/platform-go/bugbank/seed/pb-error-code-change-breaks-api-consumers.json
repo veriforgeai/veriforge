@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-error-code-change-breaks-api-consumers",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "error-code-change-breaks-api-consumers",
+  "category": "api-contract",
+  "trigger": "Refactor changes HTTP error status codes for existing endpoints",
+  "guard_missing": "No compatibility check for clients branching on status codes",
+  "root_cause": "Refactor changes error status codes for existing endpoints, breaking clients that branch on the old codes or messages.",
+  "example": "Changing 400 to 404 for unknown slug breaks operator scripts expecting the old status",
+  "fix_example": "Keep the old status codes and messages for existing routes, or document the breaking change in a changelog with a version bump.",
+  "trap": "When breaking change is documented and intentional major version bump",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "lexmount/artifact-site",
+    "pr_number": 54,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by xiongxz (Apache-2.0); verbatim comment not stored. Source: https://github.com/lexmount/artifact-site/pull/54#discussion_r4675441306 at src/lib/admin.ts:126.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

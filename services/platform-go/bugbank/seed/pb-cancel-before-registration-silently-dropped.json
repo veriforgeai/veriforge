@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cancel-before-registration-silently-dropped",
+  "bank": "production",
+  "language": "Rust",
+  "class": "cancel-before-registration-silently-dropped",
+  "category": "concurrency",
+  "trigger": "Cancel before handle stored finds nothing, silently lost.",
+  "guard_missing": "No cancellation state reserved before spawning; registration ignores pending.",
+  "root_cause": "Cancel before child handle stored finds nothing; lost while installation proceeds.",
+  "example": "Cancel click during setup finds no handle; installer runs uncancelled.",
+  "fix_example": "Reserve cancellation state before spawning; registration honors pending cancel requests.",
+  "trap": "Cancellation state reserved before launch; registration checks pending.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ultralytics/lite",
+    "pr_number": 167,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by UltralyticsAssistant (AGPL-3.0); verbatim comment not stored. Source: https://github.com/ultralytics/lite/pull/167#discussion_r3967135314 at src-tauri/src/lib.rs:3495.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

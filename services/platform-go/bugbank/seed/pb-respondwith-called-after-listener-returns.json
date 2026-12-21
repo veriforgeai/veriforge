@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-respondwith-called-after-listener-returns",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "respondwith-called-after-listener-returns",
+  "category": "concurrency",
+  "trigger": "Calling event.respondWith() after an await inside an async fetch listener",
+  "guard_missing": "Must call respondWith synchronously during event dispatch with a promise",
+  "root_cause": "Async listener awaits before calling respondWith, so the dispatch flag is unset and the call throws",
+  "example": "Async fetch handler awaits cache lookup before calling respondWith, triggering InvalidStateError",
+  "fix_example": "Call respondWith synchronously during dispatch with a promise, doing all asynchronous work inside that promise",
+  "trap": "Calling respondWith synchronously with a promise that resolves asynchronously later",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "progressivewebapps.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (progressivewebapps.com); verbatim page text not stored. Source: https://progressivewebapps.com/service-workers/fetch-handling.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "typescript",
+      "js-runtime-spec"
+    ]
+  }
+}

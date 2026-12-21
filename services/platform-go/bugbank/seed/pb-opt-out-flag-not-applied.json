@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-opt-out-flag-not-applied",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "opt-out-flag-not-applied",
+  "category": "security",
+  "trigger": "Field emitted without checking opt-out flag that other output paths enforce",
+  "guard_missing": "No conditional inclusion of the field based on the consent flag",
+  "root_cause": "Structured share payload emits the session count field without checking the opt-in flag other output paths enforce.",
+  "example": "A share payload always includes a session count field even when the user unticked the share-records checkbox",
+  "fix_example": "Gate the field on the consent flag: emit it only when the opt-in is set, null otherwise.",
+  "trap": "The field is non-sensitive metadata that the opt-out flag was never intended to cover",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "fiddur/aurboda",
+    "pr_number": 1402,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by fiddur (AGPL-3.0); verbatim comment not stored. Source: https://github.com/fiddur/aurboda/pull/1402#discussion_r4479029584 at apps/backend/src/services/feed-structured-exercise.ts:42.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}
