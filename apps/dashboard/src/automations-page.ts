@@ -1528,7 +1528,7 @@ export function mountAutomationsPage(
     repoInput.id = 'vf-auto-repo-pattern'
     repoInput.name = 'repo_pattern'
     repoInput.type = 'text'
-    repoInput.placeholder = '* or veriforgeai/*'
+    repoInput.placeholder = '* or mergevet/*'
     repoInput.value = formDraft.repo_pattern
     repoInput.disabled = savingForm
     repoInput.dataset.focusKey = 'create-repo-pattern'
@@ -1684,7 +1684,7 @@ export function mountAutomationsPage(
         if (!isValidRepoPattern(rawPattern)) {
           formFeedback = {
             tone: 'error',
-            message: 'Enter a valid repository pattern such as * or veriforgeai/*.',
+            message: 'Enter a valid repository pattern such as * or mergevet/*.',
           }
           renderPage()
           return

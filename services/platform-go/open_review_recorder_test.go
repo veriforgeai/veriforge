@@ -1093,6 +1093,7 @@ func TestOpenReviewRecorderSurfacesOmittedFileCommentAsMissedCandidate(t *testin
 }
 
 func TestOpenReviewReplayPreservesAdmittedMetadataInRecording(t *testing.T) {
+	t.Setenv("MERGEVET_ANON_TRIAL_ALLOWLIST", "192.0.2.20")
 	sha := strings.Repeat("4", 40)
 	rawFails := true
 	github := newGitHubOpenClient()

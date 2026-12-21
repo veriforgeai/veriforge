@@ -72,6 +72,12 @@ func TestMain(m *testing.M) {
 	if err := os.Setenv("VERIFORGE_OPEN_REVIEW_RECORDINGS_DIR", dir); err != nil {
 		panic(err)
 	}
+	// httptest requests default to 192.0.2.1; allowlist it so tests of
+	// other mechanics are not blocked by the one-free-scan trial. Trial
+	// tests clear this explicitly.
+	if err := os.Setenv("MERGEVET_ANON_TRIAL_ALLOWLIST", "192.0.2.1"); err != nil {
+		panic(err)
+	}
 	setOpenReviewRecorderCreatedHook(trackTestRecorder)
 	code := m.Run()
 	closeAllTestRecorders()
@@ -534,6 +540,7 @@ func TestOpenClientIPResistsDirectSpoofingAndSupportsTrustedProxyCount(t *testin
 }
 
 func TestOpenReviewRateLimitIsPerIP(t *testing.T) {
+	t.Setenv("MERGEVET_ANON_TRIAL_ALLOWLIST", "192.0.2.10,192.0.2.11")
 	t.Setenv("VERIFORGE_OPEN_RATE_LIMIT_PER_IP", "2")
 	t.Setenv("VERIFORGE_RATE_LIMIT_ALLOWLIST", "203.0.113.1")
 	t.Setenv("VERIFORGE_OPEN_RATE_WINDOW", "1m")
@@ -1277,6 +1284,7 @@ func TestOpenReviewUntrustedForwardedHeaderDoesNotUseLoopbackAllowlist(t *testin
 }
 
 func TestOpenReviewAllowlistedIPBypassesRateLimit(t *testing.T) {
+	t.Setenv("MERGEVET_ANON_TRIAL_ALLOWLIST", "192.0.2.10,192.0.2.11")
 	t.Setenv("VERIFORGE_OPEN_RATE_LIMIT_PER_IP", "1")
 	t.Setenv("VERIFORGE_RATE_LIMIT_ALLOWLIST", "192.0.2.10")
 	handler := newTestHandler(t)
@@ -1313,6 +1321,7 @@ func TestOpenReviewAllowlistedIPBypassesRateLimit(t *testing.T) {
 }
 
 func TestOpenReviewDockerProxyLoopbackBypassesRateLimit(t *testing.T) {
+	t.Setenv("MERGEVET_ANON_TRIAL_ALLOWLIST", "172.23.0.1,203.0.113.10")
 	t.Setenv("VERIFORGE_OPEN_RATE_LIMIT_PER_IP", "1")
 	t.Setenv("VERIFORGE_RATE_LIMIT_ALLOWLIST", "localhost")
 	t.Setenv("VERIFORGE_OPEN_TRUST_X_FORWARDED_FOR", "true")
@@ -1354,6 +1363,7 @@ func TestOpenReviewDockerProxyLoopbackBypassesRateLimit(t *testing.T) {
 }
 
 func TestOpenReviewExplicitDockerGatewayAllowlistStillBypassesRateLimit(t *testing.T) {
+	t.Setenv("MERGEVET_ANON_TRIAL_ALLOWLIST", "172.23.0.1,203.0.113.10")
 	t.Setenv("VERIFORGE_OPEN_RATE_LIMIT_PER_IP", "1")
 	t.Setenv("VERIFORGE_RATE_LIMIT_ALLOWLIST", "172.23.0.1")
 	t.Setenv("VERIFORGE_OPEN_TRUST_X_FORWARDED_FOR", "true")

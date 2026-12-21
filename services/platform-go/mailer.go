@@ -57,25 +57,25 @@ type mailerConfig struct {
 }
 
 func mailerConfigFromEnv(dataDir string) mailerConfig {
-	from := strings.TrimSpace(os.Getenv("VERIFORGE_EMAIL_FROM"))
+	from := strings.TrimSpace(mergevetGetenv("VERIFORGE_EMAIL_FROM"))
 	if from == "" {
 		from = defaultEmailFrom
 	}
-	port := strings.TrimSpace(os.Getenv("VERIFORGE_SMTP_PORT"))
+	port := strings.TrimSpace(mergevetGetenv("VERIFORGE_SMTP_PORT"))
 	if port == "" {
 		port = defaultSMTPPort
 	}
-	baseURL := strings.TrimSpace(os.Getenv("VERIFORGE_PUBLIC_BASE_URL"))
+	baseURL := strings.TrimSpace(mergevetGetenv("VERIFORGE_PUBLIC_BASE_URL"))
 	if baseURL == "" {
 		baseURL = defaultPublicBaseURL
 	}
 	return mailerConfig{
-		ResendAPIKey:   strings.TrimSpace(os.Getenv("VERIFORGE_RESEND_API_KEY")),
+		ResendAPIKey:   strings.TrimSpace(mergevetGetenv("VERIFORGE_RESEND_API_KEY")),
 		ResendEndpoint: defaultResendEndpoint,
-		SMTPHost:       strings.TrimSpace(os.Getenv("VERIFORGE_SMTP_HOST")),
+		SMTPHost:       strings.TrimSpace(mergevetGetenv("VERIFORGE_SMTP_HOST")),
 		SMTPPort:       port,
-		SMTPUser:       strings.TrimSpace(os.Getenv("VERIFORGE_SMTP_USER")),
-		SMTPPass:       os.Getenv("VERIFORGE_SMTP_PASS"),
+		SMTPUser:       strings.TrimSpace(mergevetGetenv("VERIFORGE_SMTP_USER")),
+		SMTPPass:       mergevetGetenv("VERIFORGE_SMTP_PASS"),
 		From:           from,
 		DataDir:        strings.TrimSpace(dataDir),
 		PublicBaseURL:  baseURL,

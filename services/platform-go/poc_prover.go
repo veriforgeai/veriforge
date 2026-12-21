@@ -13,7 +13,6 @@ import (
 	"io"
 	"log"
 	"net/http"
-	"os"
 	"path/filepath"
 	"regexp"
 	"strconv"
@@ -138,13 +137,13 @@ func (s *pocProverService) setTrajectories(trajectories *trajectoryBankService) 
 
 func pocRateLimitFromEnv() (int, time.Duration) {
 	limit := defaultPocRateLimit
-	if raw := strings.TrimSpace(os.Getenv("VERIFORGE_POC_RATE_LIMIT")); raw != "" {
+	if raw := strings.TrimSpace(mergevetGetenv("VERIFORGE_POC_RATE_LIMIT")); raw != "" {
 		if parsed, err := strconv.Atoi(raw); err == nil && parsed >= 1 && parsed <= 10000 {
 			limit = parsed
 		}
 	}
 	window := defaultPocRateWindow
-	if raw := strings.TrimSpace(os.Getenv("VERIFORGE_POC_RATE_WINDOW")); raw != "" {
+	if raw := strings.TrimSpace(mergevetGetenv("VERIFORGE_POC_RATE_WINDOW")); raw != "" {
 		if parsed, err := time.ParseDuration(raw); err == nil && parsed >= time.Second && parsed <= 24*time.Hour {
 			window = parsed
 		}
@@ -153,7 +152,7 @@ func pocRateLimitFromEnv() (int, time.Duration) {
 }
 
 func newPocProverService(audits *auditService) *pocProverService {
-	socketPath := strings.TrimSpace(os.Getenv("VERIFORGE_CODING_SANDBOX_SOCKET"))
+	socketPath := strings.TrimSpace(mergevetGetenv("VERIFORGE_CODING_SANDBOX_SOCKET"))
 	var client *http.Client
 	if socketPath != "" {
 		client = newCodingSandboxClient(socketPath, pocSandboxHTTPTimeout)

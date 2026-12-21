@@ -44,7 +44,7 @@ func runEvalCLI(args []string) (int, bool) {
 
 func datasetStoreFromFlag(dir string) (*eval.Store, error) {
 	if strings.TrimSpace(dir) == "" {
-		dir = eval.DatasetDirFromEnv(os.Getenv)
+		dir = eval.DatasetDirFromEnv(mergevetGetenv)
 	}
 	return eval.NewStore(dir)
 }
@@ -102,7 +102,7 @@ func runConfirm(args []string) int {
 	default:
 		dir := strings.TrimSpace(*gitDir)
 		if dir == "" {
-			dir = strings.TrimSpace(os.Getenv("VERIFORGE_EVAL_GIT_DIR"))
+			dir = strings.TrimSpace(mergevetGetenv("VERIFORGE_EVAL_GIT_DIR"))
 		}
 		if dir == "" {
 			fmt.Fprintf(os.Stderr, "confirm: no git directory; pass --git-dir (or set VERIFORGE_EVAL_GIT_DIR) or --reproduced\n")

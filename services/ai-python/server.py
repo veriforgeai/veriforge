@@ -23,6 +23,7 @@ from coding_agent import (
 )
 from model_adapter import (
     DEFAULT_TIMEOUT_SECONDS,
+    _mergevet_env,
     build_adapter_from_env,
     build_fallback_adapter_from_env,
 )
@@ -737,14 +738,14 @@ class RequestTimeoutHTTPServer(ThreadingHTTPServer):
 
 
 def main() -> None:
-    logging.basicConfig(level=os.getenv("VERIFORGE_LOG_LEVEL", "INFO"))
-    host = os.getenv("VERIFORGE_AI_HOST", "")
+    logging.basicConfig(level=_mergevet_env(os.environ, "MERGEVET_LOG_LEVEL", "INFO"))
+    host = _mergevet_env(os.environ, "MERGEVET_AI_HOST", "")
     try:
-        port = int(os.getenv("VERIFORGE_AI_PORT", "8090"))
+        port = int(_mergevet_env(os.environ, "MERGEVET_AI_PORT", "8090"))
     except ValueError as exc:
-        raise SystemExit("VERIFORGE_AI_PORT must be an integer") from exc
+        raise SystemExit("MERGEVET_AI_PORT must be an integer") from exc
     if not 1 <= port <= 65535:
-        raise SystemExit("VERIFORGE_AI_PORT must be between 1 and 65535")
+        raise SystemExit("MERGEVET_AI_PORT must be between 1 and 65535")
     server = RequestTimeoutHTTPServer((host, port), Handler)
     LOGGER.info("veriforge AI service listening on port %d", port)
     try:

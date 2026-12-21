@@ -640,7 +640,7 @@ export function pageMetaForRoute(route: ShellRoute): PageMeta {
       return {
         eyebrow: 'MergeVet',
         title: 'Open Code Review',
-        subtitle: 'Open code review with no account or API key. Codebase audit and sandbox PoC proof need a free account or API key.',
+        subtitle: 'Code review on your free account. Codebase audit and sandbox PoC proof use the same account or an API key.',
         documentTitle: 'MergeVet — open code review, no API key',
       }
   }

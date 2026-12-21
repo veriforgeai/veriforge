@@ -241,14 +241,14 @@ func (r *openReviewRecorder) close() {
 }
 
 func openRecordingDirFromEnv() string {
-	if dir := strings.TrimSpace(os.Getenv("VERIFORGE_OPEN_REVIEW_RECORDINGS_DIR")); dir != "" {
+	if dir := strings.TrimSpace(mergevetGetenv("VERIFORGE_OPEN_REVIEW_RECORDINGS_DIR")); dir != "" {
 		return dir
 	}
 	return defaultOpenRecordingDir
 }
 
 func openRecordingMaxBytesFromEnv() int64 {
-	raw := strings.TrimSpace(os.Getenv("VERIFORGE_OPEN_REVIEW_RECORDINGS_MAX_BYTES"))
+	raw := strings.TrimSpace(mergevetGetenv("VERIFORGE_OPEN_REVIEW_RECORDINGS_MAX_BYTES"))
 	if raw == "" {
 		return defaultOpenRecordingMaxBytes
 	}

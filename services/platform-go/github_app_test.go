@@ -842,7 +842,7 @@ func TestGitHubAppCommentDedupeTrustsOnlyAppComments(t *testing.T) {
 				"user": map[string]any{"type": "User", "login": "mallory"},
 			},
 			{
-				"body":                     marker + "\n## Veriforge Review",
+				"body":                     marker + "\n## MergeVet Review",
 				"user":                     map[string]any{"type": "Bot", "login": "veriforge[bot]"},
 				"performed_via_github_app": map[string]any{"id": 321},
 			},
@@ -1010,7 +1010,7 @@ func TestGitHubAppTerminalFailureEmptyDiffAndBusySemaphore(t *testing.T) {
 			t.Fatalf("expected 1 failure comment, got %d", len(posted))
 		}
 		marker := githubAppFailureMarker("octo/repo", 9, headSHA)
-		if !strings.HasPrefix(posted[0], marker+"\n") || !strings.Contains(posted[0], "Veriforge Review Failed") {
+		if !strings.HasPrefix(posted[0], marker+"\n") || !strings.Contains(posted[0], "MergeVet Review Failed") {
 			t.Fatalf("unexpected failure comment:\n%s", posted[0])
 		}
 	})
@@ -1215,7 +1215,7 @@ func TestGitHubAppCommentFormatting(t *testing.T) {
 			JobID:  "open-failed",
 			Status: StateFailed,
 		}, openReviewInput{}, "https://veriforge.sieralabs.com")
-		if !strings.HasPrefix(failed, failureMarker+"\n") || !strings.Contains(failed, "Veriforge Review Failed") {
+		if !strings.HasPrefix(failed, failureMarker+"\n") || !strings.Contains(failed, "MergeVet Review Failed") {
 			t.Fatalf("unexpected failure comment:\n%s", failed)
 		}
 		if strings.Contains(failed, marker) {
@@ -1685,7 +1685,7 @@ func TestGitHubAppArchivedRedeliveryDoesNotResubmit(t *testing.T) {
 
 	// App-attributed existing comment stops before diff fetch or job submission.
 	appComment, _ := json.Marshal([]map[string]any{{
-		"body":                     marker + "\n## Veriforge Review",
+		"body":                     marker + "\n## MergeVet Review",
 		"user":                     map[string]any{"type": "Bot", "login": "veriforge[bot]"},
 		"performed_via_github_app": map[string]any{"id": 321},
 	}})
@@ -2514,7 +2514,7 @@ func TestGitHubAppCanonicalRepositoryIdentity(t *testing.T) {
 		mu.Unlock()
 		t.Fatalf("expected 1 comment, got %d (paths=%v)", len(posted), apiPaths)
 	}
-	wantMarker := "<!-- veriforge-review:octo/repo#12@" + headSHA + " -->"
+	wantMarker := "<!-- mergevet-review:octo/repo#12@" + headSHA + " -->"
 	if !strings.HasPrefix(posted[0], wantMarker+"\n") {
 		mu.Unlock()
 		t.Fatalf("expected canonical lowercase marker %q, got:\n%s", wantMarker, posted[0])
@@ -2714,7 +2714,7 @@ func TestGitHubAppCommentScanPagination(t *testing.T) {
 		for i := 0; i < n; i++ {
 			body := fmt.Sprintf("filler comment %d", i)
 			if includeMarker && i == n-1 {
-				body = marker + "\n## Veriforge Review"
+				body = marker + "\n## MergeVet Review"
 			}
 			items = append(items, map[string]any{
 				"body":                     body,

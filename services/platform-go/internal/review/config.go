@@ -43,7 +43,7 @@ func ResolveConfig(payload *Payload, env map[string]string) Config {
 	if payload != nil {
 		p = *payload
 	}
-	platform := first(p.Platform, env["VERIFORGE_PLATFORM"])
+	platform := first(p.Platform, first(env["MERGEVET_PLATFORM"], env["VERIFORGE_PLATFORM"]))
 	if platform == "" {
 		if env["GITHUB_ACTIONS"] != "" {
 			platform = "github"
@@ -55,21 +55,21 @@ func ResolveConfig(payload *Payload, env map[string]string) Config {
 	if workspace == "" {
 		workspace, _ = os.Getwd()
 	}
-	model := first(p.Model, env["VERIFORGE_MODEL"], "anthropic/claude-sonnet-4-6")
-	language := first(p.ReviewLanguage, env["VERIFORGE_REVIEW_LANGUAGE"], "English")
-	telemetry := env["VERIFORGE_TELEMETRY"] != "false"
+	model := first(p.Model, first(env["MERGEVET_MODEL"], env["VERIFORGE_MODEL"]), "anthropic/claude-sonnet-4-6")
+	language := first(p.ReviewLanguage, first(env["MERGEVET_REVIEW_LANGUAGE"], env["VERIFORGE_REVIEW_LANGUAGE"]), "English")
+	telemetry := first(env["MERGEVET_TELEMETRY"], env["VERIFORGE_TELEMETRY"]) != "false"
 	if p.MCPServers == nil {
-		p.MCPServers = parseMCPServers(env["VERIFORGE_MCP_SERVERS"])
+		p.MCPServers = parseMCPServers(first(env["MERGEVET_MCP_SERVERS"], env["VERIFORGE_MCP_SERVERS"]))
 	}
 	ignore := p.Ignore
-	if ignore == nil && env["VERIFORGE_IGNORE"] != "" {
-		for _, value := range strings.Split(env["VERIFORGE_IGNORE"], ",") {
+	if ignore == nil && first(env["MERGEVET_IGNORE"], env["VERIFORGE_IGNORE"]) != "" {
+		for _, value := range strings.Split(first(env["MERGEVET_IGNORE"], env["VERIFORGE_IGNORE"]), ",") {
 			if value = strings.TrimSpace(value); value != "" {
 				ignore = append(ignore, value)
 			}
 		}
 	}
-	return Config{Platform: platform, Workspace: workspace, Model: model, ReviewLanguage: language, Ignore: ignore, CustomInstructions: first(p.CustomInstructions, env["VERIFORGE_CUSTOM_INSTRUCTIONS"]), Telemetry: telemetry, BaseSHA: first(p.BaseSHA, env["BASE_SHA"]), HeadSHA: first(p.HeadSHA, env["HEAD_SHA"], env["GITHUB_SHA"]), MCPServers: p.MCPServers}
+	return Config{Platform: platform, Workspace: workspace, Model: model, ReviewLanguage: language, Ignore: ignore, CustomInstructions: first(p.CustomInstructions, first(env["MERGEVET_CUSTOM_INSTRUCTIONS"], env["VERIFORGE_CUSTOM_INSTRUCTIONS"])), Telemetry: telemetry, BaseSHA: first(p.BaseSHA, env["BASE_SHA"]), HeadSHA: first(p.HeadSHA, env["HEAD_SHA"], env["GITHUB_SHA"]), MCPServers: p.MCPServers}
 }
 
 func first(values ...string) string {

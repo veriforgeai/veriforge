@@ -282,6 +282,9 @@ const SAMPLE_REVIEW_ENTRY: SessionReviewEntry = {
 }
 
 const PROTECTED_PATHS = [
+  '/verify',
+  '/secure',
+  '/workspace',
   '/dashboard',
   '/admin',
   '/triage',
@@ -298,8 +301,8 @@ const PROTECTED_PATHS = [
   '/missed-findings',
 ] as const
 
-// Open-review surfaces backed by the anonymous API: no account or API key.
-const ALL_4_PUBLIC_SHELL_PATHS = ['/review', '/verify', '/secure', '/workspace'] as const
+// Only /review is public, for the one anonymous free scan.
+const ALL_4_PUBLIC_SHELL_PATHS = ['/review'] as const
 
 afterEach(() => {
   resetAuthClientState()
@@ -308,9 +311,9 @@ afterEach(() => {
 })
 
 describe('dashboard auth gate & shell isolation', () => {
-  it('classifies account routes as protected and open-review routes as public', () => {
+  it('classifies account routes as protected and only /review as public', () => {
     expect(PROTECTED_SHELL_PAGES.size).toBe(PROTECTED_PATHS.length)
-    expect(PUBLIC_SHELL_PAGES.size).toBe(4)
+    expect(PUBLIC_SHELL_PAGES.size).toBe(1)
     for (const path of PROTECTED_PATHS) {
       expect(isProtectedPathname(path)).toBe(true)
       expect(shouldRemountAfterAuthBootstrap(path, null)).toBe(true)
@@ -465,15 +468,12 @@ describe('dashboard auth gate & shell isolation', () => {
     })
   })
 
-  it('mounts public open-review routes anonymously, before and after auth bootstrap', async () => {
+  it('mounts /review anonymously for the free scan, before and after auth bootstrap', async () => {
     await withFakeDom(async ({ root }) => {
       const routeLoader = createAsyncRouteLoader()
       const targets = [
         '/review',
         '/review?pr=https%3A%2F%2Fgithub.com%2Fveriforgeai%2Fveriforge%2Fpull%2F107',
-        '/verify',
-        '/secure',
-        '/workspace',
       ]
 
       // Before bootstrap resolves (no cached user yet): still mounts.

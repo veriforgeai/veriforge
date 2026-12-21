@@ -77,7 +77,7 @@ Bank and Security Patterns Bank hints, and exposure-weighted risk ranking.
    - Retrieves production hints from the Bug Patterns Bank (including
      cross-language `security`-category patterns when auditing ecosystems like
      PHP/WordPress) and any optional operator-mounted production Security
-     Patterns Bank directory (`VERIFORGE_SECBANK_PRODUCTION_DIR`).
+     Patterns Bank directory (`MERGEVET_SECBANK_PRODUCTION_DIR`).
    - Enforces a hard cap of **at most 5 pattern hint IDs per finding** and
      reports live aggregate bank counts in `bank_context` (never hardcoded).
    - Held-out and measurement banks are never injected, embedded, or touched.
@@ -109,11 +109,11 @@ an explicit opt-in toggle, default off.
 1. **Personal API key**: `Authorization: Bearer vf_live_...` (`review` scope).
    Shares the account's monthly plan quota and per-actor rate limit.
 2. **Platform bearer token**: `Authorization: Bearer <token>` (optional
-   `X-Veriforge-Tenant` header matching the token's tenant). Enforces
+   `X-MergeVet-Tenant` header matching the token's tenant). Enforces
    repository and role authorization (`audit_submit` for
    `owner`/`operator`/`service`; `audit_read` for any valid role) and tenant
    quota reservation matching `POST /v1/reviews`.
-3. **Dashboard session cookie**: `veriforge_session` (same-origin CSRF enforced
+3. **Dashboard session cookie**: `mergevet_session` (same-origin CSRF enforced
    on `POST`).
 
 Every `GET /v1/audits/{job_id}` verifies ownership: cross-tenant and cross-user
@@ -158,11 +158,11 @@ Returns the current `AuditResult` with `surface_map`, risk-ranked `findings`
 
 | Environment variable | Default | Purpose |
 | --- | --- | --- |
-| `VERIFORGE_AUDIT_RATE_LIMIT` | `60` | Authenticated audit submissions per window |
-| `VERIFORGE_AUDIT_RATE_WINDOW` | `1h` | Audit rate-limit sliding window |
-| `VERIFORGE_AUDIT_STORE_DIR` | `<VERIFORGE_EVAL_DATASET_DIR>/audits` | Durable `0600` JSON store for audit records |
-| `VERIFORGE_SECBANK_PRODUCTION_DIR` | unset | Optional operator-mounted production security-bank directory |
-| `VERIFORGE_AUDIT_EXTERNAL_LINKS` | unset | `on` forces bounded external link checking for every audit, `off` forces it off; unset means the per-request `check_external_links` opt-in decides (default off) |
+| `MERGEVET_AUDIT_RATE_LIMIT` | `60` | Authenticated audit submissions per window |
+| `MERGEVET_AUDIT_RATE_WINDOW` | `1h` | Audit rate-limit sliding window |
+| `MERGEVET_AUDIT_STORE_DIR` | `<MERGEVET_EVAL_DATASET_DIR>/audits` | Durable `0600` JSON store for audit records |
+| `MERGEVET_SECBANK_PRODUCTION_DIR` | unset | Optional operator-mounted production security-bank directory |
+| `MERGEVET_AUDIT_EXTERNAL_LINKS` | unset | `on` forces bounded external link checking for every audit, `off` forces it off; unset means the per-request `check_external_links` opt-in decides (default off) |
 
 ## Honest Limitations
 
@@ -208,4 +208,4 @@ Returns the current `AuditResult` with `surface_map`, risk-ranked `findings`
   `bank_context.security_bank_total` reports the live HMAC-verified aggregate
   count, while pattern hint injection uses the production Bug Patterns Bank
   (including its security category) plus any operator-mounted
-  `VERIFORGE_SECBANK_PRODUCTION_DIR`.
+  `MERGEVET_SECBANK_PRODUCTION_DIR`.

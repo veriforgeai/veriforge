@@ -17,22 +17,21 @@ import {
 } from './auth-client'
 
 // Access model (must match the platform API):
-// - Public shell pages run on the anonymous open-review surface
-//   (POST /v1/open/reviews, per-IP rate limit plus a shared anonymous
-//   budget) and browser-local checks, so they need no account or API key.
+// - /review is public for exactly one anonymous free scan per IP/device
+//   (server-enforced); after that the API returns 401 anon_trial_used and
+//   the UI redirects to /login?next=/review.
+// - Verify, secure, and workspace require a signed-in account; anonymous
+//   visitors redirect to /login?next=<path>.
 // - Protected shell pages read or mutate per-account data (dashboard,
 //   triage, settings, analytics, automations, missed findings) and
 //   require a signed-in session. Codebase audit, PoC proof, dedupe, and
-//   outcome recording are authenticated API operations and are never
-//   promised as no-account features.
-export const PUBLIC_SHELL_PAGES: ReadonlySet<ShellRoute['page']> = new Set<ShellRoute['page']>([
-  'review',
+//   outcome recording are authenticated API operations.
+export const PUBLIC_SHELL_PAGES: ReadonlySet<ShellRoute['page']> = new Set<ShellRoute['page']>(['review'])
+
+export const PROTECTED_SHELL_PAGES: ReadonlySet<ShellRoute['page']> = new Set<ShellRoute['page']>([
   'verify',
   'secure',
   'workspace',
-])
-
-export const PROTECTED_SHELL_PAGES: ReadonlySet<ShellRoute['page']> = new Set<ShellRoute['page']>([
   'dashboard',
   'admin',
   'triage',
@@ -146,11 +145,8 @@ export function mountProtectedShellRoute(
 
   const routeMeta = pageMetaForRoute(route)
 
-  // Public shell pages mount immediately, signed in or not. The shell
-  // subscribes to auth state, so the account area updates in place once
-  // the session bootstrap resolves; no remount (which would drop any
-  // in-progress review input) is needed. The allowlist is explicit:
-  // any route not listed as public falls through to the protected flow.
+  // Only /review is public (one anonymous free scan, server-enforced).
+  // Every other shell route falls through to the protected flow below.
   if (isPublicShellRoute(route)) {
     const shellCleanup = mountShell(root, {
       route,

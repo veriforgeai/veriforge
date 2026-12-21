@@ -6,7 +6,6 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"net/http"
-	"os"
 	"strconv"
 	"strings"
 	"sync"
@@ -68,7 +67,7 @@ type codingRateLimiter struct {
 }
 
 func codingRateLimitFromEnv(name string, fallback int) int {
-	raw := strings.TrimSpace(os.Getenv(name))
+	raw := strings.TrimSpace(mergevetGetenv(name))
 	if raw == "" {
 		return fallback
 	}

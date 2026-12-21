@@ -10,7 +10,6 @@ import (
 	"log"
 	"math"
 	"net/http"
-	"os"
 	"strconv"
 	"strings"
 	"sync"
@@ -171,7 +170,7 @@ func newReviewWorkerWithTimeout(o *Orchestrator, analyzeURL string, pollInterval
 }
 
 func aiAnalyzeURLFromEnv() string {
-	if url := strings.TrimSpace(os.Getenv("VERIFORGE_AI_ANALYZE_URL")); url != "" {
+	if url := strings.TrimSpace(mergevetGetenv("VERIFORGE_AI_ANALYZE_URL")); url != "" {
 		return url
 	}
 	return defaultAIAnalyzeURL
@@ -182,7 +181,7 @@ func aiAnalyzeURLFromEnv() string {
 // unset or invalid. The default covers the AI service's per-attempt budget
 // (60s) multiplied by its retry count (one retry) plus headroom.
 func workerHTTPTimeoutFromEnv() time.Duration {
-	raw := strings.TrimSpace(os.Getenv("VERIFORGE_AI_ANALYZE_TIMEOUT"))
+	raw := strings.TrimSpace(mergevetGetenv("VERIFORGE_AI_ANALYZE_TIMEOUT"))
 	if raw == "" {
 		return derivedWorkerHTTPTimeout()
 	}
@@ -217,7 +216,7 @@ func derivedWorkerHTTPTimeout() time.Duration {
 		provider = seconds
 	}
 	attempts := 2
-	if strings.TrimSpace(os.Getenv("VERIFORGE_AI_FALLBACK_MODEL_NAME")) != "" {
+	if strings.TrimSpace(mergevetGetenv("VERIFORGE_AI_FALLBACK_MODEL_NAME")) != "" {
 		attempts = 3
 		if seconds := providerTimeoutFromEnv("VERIFORGE_AI_FALLBACK_MODEL_TIMEOUT_SECONDS"); seconds > provider {
 			// The shared pipeline wait follows the larger provider
@@ -241,7 +240,7 @@ func derivedWorkerHTTPTimeout() time.Duration {
 // a finite budget above the cap to the cap rather than discarding it, so
 // the deadline must follow the budget the service actually uses.
 func providerTimeoutFromEnv(name string) time.Duration {
-	raw := strings.TrimSpace(os.Getenv(name))
+	raw := strings.TrimSpace(mergevetGetenv(name))
 	if raw == "" || strings.ContainsAny(raw, "xX") {
 		return 0
 	}

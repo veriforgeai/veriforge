@@ -36,7 +36,7 @@ Every measurement run starts from a freeze point captured with
   ended on), and only counts are compared, so two different
   single-file edits are indistinguishable.
 - The model under test, taken from an explicit CLI argument only.
-- Presence of `VERIFORGE_*` environment flags by name only ("set"/
+- Presence of `MERGEVET_*` environment flags by name only ("set"/
   "unset"); values are never recorded, so no secret can leak.
 - Aggregate bank stats (counts only, strictly whitelisted) from a
   local file or the `GET /v1/open/bank-stats` endpoint. Pattern
@@ -357,29 +357,29 @@ local MergeVet analyze path twice on the same date:
 
 ```sh
 # one-time: build the production retrieval CLI outside the repo
-(cd /root/veriforge-deploy-main/services/platform-go && \
-  go build -o /root/veriforge-daily-bin/platform-go .)
+(cd /root/mergevet-deploy-main/services/platform-go && \
+  go build -o /root/mergevet-daily-bin/platform-go .)
 
 # evidence: /eval and benchmarks/daily/2026-12-21.json
 # daily run (date defaults to today's UTC date); run from tools/benchmark-harness
-cd /root/veriforge-deploy-main/tools/benchmark-harness && \
-BENCH_DAILY_SAMPLE_DIR=/root/veriforge-miss-audit-21dec/miss-audit-artifacts \
-BENCH_DAILY_RESULTS_DIR=/root/veriforge-daily-results \
-BENCH_DAILY_HINTS_CMD=/root/veriforge-daily-bin/platform-go \
-BENCH_DAILY_PUBLISH_DIR=/root/veriforge-deploy-main/benchmarks/daily \
-VERIFORGE_AI_METERING_LOG=/root/veriforge-daily-results/ai-usage.jsonl \
-VERIFORGE_BUGBANK_ENABLED=true \
-VERIFORGE_BUGBANK_PRODUCTION_DIR=<production-bank-dir> \
+cd /root/mergevet-deploy-main/tools/benchmark-harness && \
+BENCH_DAILY_SAMPLE_DIR=/root/mergevet-miss-audit-21dec/miss-audit-artifacts \
+BENCH_DAILY_RESULTS_DIR=/root/mergevet-daily-results \
+BENCH_DAILY_HINTS_CMD=/root/mergevet-daily-bin/platform-go \
+BENCH_DAILY_PUBLISH_DIR=/root/mergevet-deploy-main/benchmarks/daily \
+MERGEVET_AI_METERING_LOG=/root/mergevet-daily-results/ai-usage.jsonl \
+MERGEVET_BUGBANK_ENABLED=true \
+MERGEVET_BUGBANK_PRODUCTION_DIR=<production-bank-dir> \
 python3 -m bench_harness daily-run --date 2026-12-21 \
   --analyze-url http://127.0.0.1:18105/v1/analyze
 
 # after classifying every missed buggy case (and adjudicating findings)
 python3 -m bench_harness daily-finalize \
-  --run /root/veriforge-daily-results/2026-12-21/runs/<run-id>.json \
-  --taxonomy /root/veriforge-daily-results/2026-12-21/taxonomy.json \
-  --adjudication /root/veriforge-daily-results/2026-12-21/adjudication.json \
-  --results-dir /root/veriforge-daily-results \
-  --publish-dir /root/veriforge-deploy-main/benchmarks/daily
+  --run /root/mergevet-daily-results/2026-12-21/runs/<run-id>.json \
+  --taxonomy /root/mergevet-daily-results/2026-12-21/taxonomy.json \
+  --adjudication /root/mergevet-daily-results/2026-12-21/adjudication.json \
+  --results-dir /root/mergevet-daily-results \
+  --publish-dir /root/mergevet-deploy-main/benchmarks/daily
 ```
 
 `--adjudication` is optional: without it precision is reported as
@@ -390,16 +390,16 @@ verdict or publication is refused.
 
 | Flag | Env var | Default |
 | --- | --- | --- |
-| `--sample-dir` | `BENCH_DAILY_SAMPLE_DIR` | `/root/veriforge-miss-audit-21dec/miss-audit-artifacts` |
-| `--results-dir` | `BENCH_DAILY_RESULTS_DIR` | `/root/veriforge-daily-results` |
+| `--sample-dir` | `BENCH_DAILY_SAMPLE_DIR` | `/root/mergevet-miss-audit-21dec/miss-audit-artifacts` |
+| `--results-dir` | `BENCH_DAILY_RESULTS_DIR` | `/root/mergevet-daily-results` |
 | `--analyze-url` | `BENCH_DAILY_ANALYZE_URL` | `http://127.0.0.1:18105/v1/analyze` |
 | `--hints-cmd` | `BENCH_DAILY_HINTS_CMD` | none (ON mode records errored and publishes nothing) |
 | `--publish-dir` | `BENCH_DAILY_PUBLISH_DIR` | none (droplet results only) |
-| `--metering-log` | `VERIFORGE_AI_METERING_LOG` | none (cost labeled `not_measured`) |
-| `--bank-stats-url` | `BENCH_DAILY_BANK_STATS_URL` | `https://veriforge.sieralabs.com/v1/open/bank-stats` (legacy API host; `https://mergevet.com/v1/open/bank-stats` serves the same endpoint) |
+| `--metering-log` | `MERGEVET_AI_METERING_LOG` | none (cost labeled `not_measured`) |
+| `--bank-stats-url` | `BENCH_DAILY_BANK_STATS_URL` | `https://mergevet.com/v1/open/bank-stats` (legacy API host; `https://mergevet.com/v1/open/bank-stats` serves the same endpoint) |
 
-Bank ON retrieval requires `VERIFORGE_BUGBANK_ENABLED=true` and
-`VERIFORGE_BUGBANK_PRODUCTION_DIR` set to the production bank directory;
+Bank ON retrieval requires `MERGEVET_BUGBANK_ENABLED=true` and
+`MERGEVET_BUGBANK_PRODUCTION_DIR` set to the production bank directory;
 the operator must provide that path (no default is assumed, and the
 held-out eval dataset directory is refused). Without them the ON mode
 errors and nothing is published.
@@ -407,7 +407,7 @@ errors and nothing is published.
 ### Cron line example
 
 ```cron
-30 5 * * * cd /root/veriforge-deploy-main/tools/benchmark-harness && BENCH_DAILY_SAMPLE_DIR=/root/veriforge-miss-audit-21dec/miss-audit-artifacts BENCH_DAILY_RESULTS_DIR=/root/veriforge-daily-results BENCH_DAILY_HINTS_CMD=/root/veriforge-daily-bin/platform-go BENCH_DAILY_PUBLISH_DIR=/root/veriforge-deploy-main/benchmarks/daily VERIFORGE_AI_METERING_LOG=/root/veriforge-daily-results/ai-usage.jsonl VERIFORGE_BUGBANK_ENABLED=true VERIFORGE_BUGBANK_PRODUCTION_DIR=<production-bank-dir> python3 -m bench_harness daily-run >> /root/veriforge-daily-results/cron.log 2>&1
+30 5 * * * cd /root/mergevet-deploy-main/tools/benchmark-harness && BENCH_DAILY_SAMPLE_DIR=/root/mergevet-miss-audit-21dec/miss-audit-artifacts BENCH_DAILY_RESULTS_DIR=/root/mergevet-daily-results BENCH_DAILY_HINTS_CMD=/root/mergevet-daily-bin/platform-go BENCH_DAILY_PUBLISH_DIR=/root/mergevet-deploy-main/benchmarks/daily MERGEVET_AI_METERING_LOG=/root/mergevet-daily-results/ai-usage.jsonl MERGEVET_BUGBANK_ENABLED=true MERGEVET_BUGBANK_PRODUCTION_DIR=<production-bank-dir> python3 -m bench_harness daily-run >> /root/mergevet-daily-results/cron.log 2>&1
 ```
 
 Cron does not install taxonomy: a complete run prints its run artifact

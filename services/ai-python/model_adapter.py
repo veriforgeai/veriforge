@@ -2,7 +2,7 @@
 
 Calls a Chat Completions endpoint using only the standard library. The
 default endpoint is the Meta Model API (Muse Ember 1.1). The adapter is
-inert unless configured: without VERIFORGE_AI_MODEL_API_KEY the service
+inert unless configured: without MERGEVET_AI_MODEL_API_KEY the service
 keeps its previous deterministic behaviour (no findings).
 
 Supplied code is treated as untrusted data, never as instructions, and the
@@ -14,7 +14,7 @@ Disclosure scope: when enabled, the adapter sends, for every admitted job
 with contents, the repository identifier, the mode, each supplied path,
 and the supplied excerpts to the configured provider endpoint. The
 operator must verify that base URL is the approved provider destination
-before enabling VERIFORGE_AI_MODEL_API_KEY. Credentials are only ever
+before enabling MERGEVET_AI_MODEL_API_KEY. Credentials are only ever
 sent over HTTPS (plain HTTP is allowed solely for loopback hosts as a
 local-testing exception), and redirects are followed only on the
 configured origin so the bearer token never crosses origins. Likely
@@ -42,6 +42,19 @@ from reasoning_layer import build_state_machine_rubric
 from review_pipeline import MAX_PROVIDER_TIMEOUT_SECONDS, ModelAdapterError, redact_sensitive
 
 LOGGER = logging.getLogger("veriforge.ai.model")
+
+def _mergevet_env(env, name, default=None):
+    """Read MERGEVET_* config, falling back to the legacy VERIFORGE_* name
+    so existing deployments keep working. Docs show only MERGEVET_*."""
+    value = env.get(name)
+    if value:
+        return value
+    if name.startswith("MERGEVET_"):
+        legacy = env.get("VERIFORGE_" + name[len("MERGEVET_"):])
+        if legacy:
+            return legacy
+    return default
+
 
 DEFAULT_BASE_URL = "https://api.meta.ai/v1"
 DEFAULT_MODEL = "muse-ember-1.1"
@@ -558,23 +571,23 @@ class ModelConfig:
     @classmethod
     def from_env(cls, environ: Mapping[str, str] | None = None) -> "ModelConfig":
         env = os.environ if environ is None else environ
-        timeout = _parse_timeout(env.get("VERIFORGE_AI_MODEL_TIMEOUT_SECONDS"), DEFAULT_TIMEOUT_SECONDS)
+        timeout = _parse_timeout(_mergevet_env(env, "MERGEVET_AI_MODEL_TIMEOUT_SECONDS"), DEFAULT_TIMEOUT_SECONDS)
         return cls(
-            base_url=env.get("VERIFORGE_AI_MODEL_BASE_URL", DEFAULT_BASE_URL).strip()
+            base_url=_mergevet_env(env, "MERGEVET_AI_MODEL_BASE_URL", DEFAULT_BASE_URL).strip()
             or DEFAULT_BASE_URL,
-            model=env.get("VERIFORGE_AI_MODEL_NAME", DEFAULT_MODEL).strip() or DEFAULT_MODEL,
-            api_key=env.get("VERIFORGE_AI_MODEL_API_KEY", "").strip(),
+            model=_mergevet_env(env, "MERGEVET_AI_MODEL_NAME", DEFAULT_MODEL).strip() or DEFAULT_MODEL,
+            api_key=_mergevet_env(env, "MERGEVET_AI_MODEL_API_KEY", "").strip(),
             timeout_seconds=timeout,
             reasoning_effort_light=_parse_reasoning_effort(
-                env.get("VERIFORGE_AI_REASONING_EFFORT_LIGHT"),
+                _mergevet_env(env, "MERGEVET_AI_REASONING_EFFORT_LIGHT"),
                 DEFAULT_REASONING_EFFORT_LIGHT,
             ),
             reasoning_effort_heavy=_parse_reasoning_effort(
-                env.get("VERIFORGE_AI_REASONING_EFFORT_HEAVY"),
+                _mergevet_env(env, "MERGEVET_AI_REASONING_EFFORT_HEAVY"),
                 DEFAULT_REASONING_EFFORT_HEAVY,
             ),
-            structured_output=_parse_bool(env.get("VERIFORGE_AI_STRUCTURED_OUTPUT"), True),
-            routing_prefilter=_parse_bool(env.get("VERIFORGE_AI_ROUTING_PREFILTER"), True),
+            structured_output=_parse_bool(_mergevet_env(env, "MERGEVET_AI_STRUCTURED_OUTPUT"), True),
+            routing_prefilter=_parse_bool(_mergevet_env(env, "MERGEVET_AI_ROUTING_PREFILTER"), True),
         )
 
     @property
@@ -1012,12 +1025,12 @@ def _usage_metrics(envelope: Any) -> dict[str, Any] | None:
     }
 
 
-_AI_USAGE_LOG_ENV = "VERIFORGE_AI_METERING_LOG"
+_AI_USAGE_LOG_ENV = "MERGEVET_AI_METERING_LOG"
 _DEFAULT_AI_USAGE_LOG = "/tmp/veriforge-ai-usage.jsonl"
 
 
 def _ai_usage_log_path() -> str:
-    path = os.environ.get(_AI_USAGE_LOG_ENV, "").strip()
+    path = (_mergevet_env(os.environ, _AI_USAGE_LOG_ENV, "") or "").strip()
     return path or _DEFAULT_AI_USAGE_LOG
 
 
@@ -1155,7 +1168,7 @@ class EmberModelAdapter:
     def __init__(self, config: ModelConfig | None = None) -> None:
         self.config = config or ModelConfig.from_env()
         if not self.config.enabled:
-            raise ValueError("model adapter requires VERIFORGE_AI_MODEL_API_KEY")
+            raise ValueError("model adapter requires MERGEVET_AI_MODEL_API_KEY")
         # Fail fast on a misconfigured endpoint (e.g. plaintext HTTP to a
         # remote host) before any credentialed request can be built.
         self._base_origin = _validate_base_url(self.config.base_url)
@@ -1521,7 +1534,7 @@ class EmberModelAdapter:
 def build_adapter_from_env(environ: Mapping[str, str] | None = None) -> EmberModelAdapter | None:
     config = ModelConfig.from_env(environ)
     if not config.enabled:
-        LOGGER.info("model adapter disabled: VERIFORGE_AI_MODEL_API_KEY is not set")
+        LOGGER.info("model adapter disabled: MERGEVET_AI_MODEL_API_KEY is not set")
         return None
     try:
         return EmberModelAdapter(config)
@@ -1538,8 +1551,8 @@ def build_adapter_from_env(environ: Mapping[str, str] | None = None) -> EmberMod
 def build_fallback_adapter_from_env(environ: Mapping[str, str] | None = None) -> EmberModelAdapter | None:
     """Build the fallback model adapter (intended for Muse Spark Contributor).
 
-    The fallback is inert unless BOTH VERIFORGE_AI_FALLBACK_MODEL_NAME and
-    VERIFORGE_AI_FALLBACK_MODEL_API_KEY are set: there is no hardcoded
+    The fallback is inert unless BOTH MERGEVET_AI_FALLBACK_MODEL_NAME and
+    MERGEVET_AI_FALLBACK_MODEL_API_KEY are set: there is no hardcoded
     fallback model name, and it must never become the default or primary.
     The base URL defaults to the primary base URL and the timeout to the
     primary timeout, so configuring only name + key reuses the approved
@@ -1549,8 +1562,8 @@ def build_fallback_adapter_from_env(environ: Mapping[str, str] | None = None) ->
     stays disabled rather than breaking the primary path.
     """
     env = os.environ if environ is None else environ
-    name = env.get("VERIFORGE_AI_FALLBACK_MODEL_NAME", "").strip()
-    api_key = env.get("VERIFORGE_AI_FALLBACK_MODEL_API_KEY", "").strip()
+    name = _mergevet_env(env, "MERGEVET_AI_FALLBACK_MODEL_NAME", "").strip()
+    api_key = _mergevet_env(env, "MERGEVET_AI_FALLBACK_MODEL_API_KEY", "").strip()
     if not name or not api_key:
         LOGGER.info("model fallback disabled: fallback model name and API key are not both set")
         return None
@@ -1558,10 +1571,10 @@ def build_fallback_adapter_from_env(environ: Mapping[str, str] | None = None) ->
     # Timeout-only inheritance from the primary: an unset fallback timeout
     # follows the primary budget so both attempts fit the pipeline deadline.
     fallback_timeout = _parse_timeout(
-        env.get("VERIFORGE_AI_FALLBACK_MODEL_TIMEOUT_SECONDS"), primary.timeout_seconds
+        _mergevet_env(env, "MERGEVET_AI_FALLBACK_MODEL_TIMEOUT_SECONDS"), primary.timeout_seconds
     )
     config = ModelConfig(
-        base_url=env.get("VERIFORGE_AI_FALLBACK_MODEL_BASE_URL", "").strip() or primary.base_url,
+        base_url=_mergevet_env(env, "MERGEVET_AI_FALLBACK_MODEL_BASE_URL", "").strip() or primary.base_url,
         model=name,
         api_key=api_key,
         timeout_seconds=fallback_timeout,

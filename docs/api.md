@@ -5,12 +5,12 @@ MergeVet exposes three HTTP services. They share the JSON Schemas in
 
 | Service | Base URL (local) | Auth |
 | --- | --- | --- |
-| Platform | `http://127.0.0.1:8080` | Bearer token + `X-Veriforge-Tenant` header |
+| Platform | `http://127.0.0.1:8080` | Bearer token + `X-MergeVet-Tenant` header |
 | AI service | `http://127.0.0.1:8090` | None — internal network only |
 | Security gateway | `http://127.0.0.1:8091` | Bearer token (admin endpoints: admin token) |
 
 Platform requests require `Authorization: Bearer <token>` and
-`X-Veriforge-Tenant: <tenant_id>`; the token's identity must be bound to the
+`X-MergeVet-Tenant: <tenant_id>`; the token's identity must be bound to the
 job's `repository`, otherwise the request is rejected. The AI service has no
 built-in auth — keep it on loopback or an internal network, as the Compose
 file does.
@@ -82,38 +82,38 @@ used. Abuse protection is layered, because a per-IP limit alone does not
 bound total model spend when an attacker rotates source IPs:
 
 - **Per-IP rate limit:** a sliding window of 30 submissions per hour by
-  default (`VERIFORGE_OPEN_RATE_LIMIT_PER_IP` and `VERIFORGE_OPEN_RATE_WINDOW`).
+  default (`MERGEVET_OPEN_RATE_LIMIT_PER_IP` and `MERGEVET_OPEN_RATE_WINDOW`).
   Responses and the standard `RateLimit-*` headers carry the remaining
   per-IP budget. Exhaustion returns `429` with code `rate_limited`.
 - **Global anonymous budget:** all unauthenticated submissions share one
-  hourly cap (default 60, `VERIFORGE_OPEN_BUDGET_HOURLY`) and one daily cap
-  (default 300, `VERIFORGE_OPEN_BUDGET_DAILY`), regardless of source IP.
+  hourly cap (default 60, `MERGEVET_OPEN_BUDGET_HOURLY`) and one daily cap
+  (default 300, `MERGEVET_OPEN_BUDGET_DAILY`), regardless of source IP.
   Charges are reserved at admission and refunded when a submission never
   becomes a new review job (invalid body, preparation failure, duplicate of
   an existing job); a charge stands once a job is admitted. Responses carry
-  `X-Veriforge-Open-Budget-Hourly-Limit`/`-Remaining` and
-  `X-Veriforge-Open-Budget-Daily-Limit`/`-Remaining` headers, and metering
+  `X-MergeVet-Open-Budget-Hourly-Limit`/`-Remaining` and
+  `X-MergeVet-Open-Budget-Daily-Limit`/`-Remaining` headers, and metering
   records the remaining budget per admitted anonymous review. Exhaustion
   returns `429` with code `open_budget_exhausted_hourly` or
   `open_budget_exhausted_daily`, a `Retry-After` header, and a message
   pointing at sign-in/API keys. Setting a cap to `0` disables that cap.
 - **Anonymous concurrency caps:** at most 8 anonymous reviews in flight
-  globally (`VERIFORGE_OPEN_BUDGET_GLOBAL_CONCURRENCY`) and 2 per IP
-  (`VERIFORGE_OPEN_BUDGET_PER_IP_CONCURRENCY`), counting preparation,
+  globally (`MERGEVET_OPEN_BUDGET_GLOBAL_CONCURRENCY`) and 2 per IP
+  (`MERGEVET_OPEN_BUDGET_PER_IP_CONCURRENCY`), counting preparation,
   queued, and running jobs until they reach a terminal state. Saturation
   returns `429` with code `open_concurrency_limit` and `Retry-After: 30`.
 
 Authenticated API-key requests bypass the global anonymous budget and
 concurrency caps (they keep the per-IP limit and their monthly plan quota).
 The GitHub App path does not enter this endpoint and keeps its own per-hour
-cap. `VERIFORGE_RATE_LIMIT_ALLOWLIST` accepts comma-separated IPs, CIDRs,
+cap. `MERGEVET_RATE_LIMIT_ALLOWLIST` accepts comma-separated IPs, CIDRs,
 and the token `localhost`; matching clients bypass the public limiter and
 the anonymous budget and receive `rate_limit.unlimited: true`. When unset
 it contains `159.89.197.202,localhost`. Invalid entries are ignored.
 
 Honest limitations: the per-IP limiter is process-local. The global budget
 persists charge timestamps atomically (mode `0600`) when
-`VERIFORGE_OPEN_BUDGET_STATE_PATH` is set — staging Compose sets it inside
+`MERGEVET_OPEN_BUDGET_STATE_PATH` is set — staging Compose sets it inside
 the persistent dataset volume, so the caps survive container recreates —
 and is process-local otherwise (a restart resets it; local development
 only). A corrupt or unwritable state file fails closed for anonymous
@@ -127,7 +127,7 @@ Turnstile-style challenge is required, deliberately, because it would
 break the no-signup CLI/API/demo flow; a challenge token can later raise a
 caller's share of the same global budget, never replace the global cap.
 Independently of admission control, input preparation uses a small bounded
-worker pool (`VERIFORGE_OPEN_PREPARATION_CONCURRENCY`, default four, maximum
+worker pool (`MERGEVET_OPEN_PREPARATION_CONCURRENCY`, default four, maximum
 32) so concurrent public GitHub downloads cannot exhaust memory; saturation
 returns retryable `503` responses rather than queueing unbounded work.
 
@@ -181,7 +181,7 @@ is always explicit:
   false, `reasons` is empty, and no truncation warning is shown.
 
 By default the POST waits up to ten minutes for a terminal result
-(`VERIFORGE_OPEN_REVIEW_WAIT_TIMEOUT`, capped at fifteen minutes; a request
+(`MERGEVET_OPEN_REVIEW_WAIT_TIMEOUT`, capped at fifteen minutes; a request
 `wait_seconds` can lower the configured wait up to the request schema maximum). Set `"wait":false` to receive `202 Accepted`
 immediately and poll `GET /v1/open/reviews/{job_id}`. A timeout or explicit
 non-waiting submission also returns `202` with the poll location. Requests
@@ -196,8 +196,8 @@ follow `contracts/open-review-result.schema.json` and include `findings`,
 rate-limit metadata.
 
 Every accepted open review is recorded after the terminal worker state is
-committed. Records live in `VERIFORGE_OPEN_REVIEW_RECORDINGS_DIR` (default
-`/var/lib/veriforge/eval-dataset/open-reviews`) as one JSON document per
+committed. Records live in `MERGEVET_OPEN_REVIEW_RECORDINGS_DIR` (default
+`/var/lib/mergevet/eval-dataset/open-reviews`) as one JSON document per
 deterministic job and follow `contracts/open-review-recording.schema.json`.
 For public pull requests, the platform separately fetches public CodeRabbit
 review comments from the GitHub REST API and stores them in the same record
@@ -214,7 +214,7 @@ Recording is downstream of review execution; recorded
 comparator output is never injected into the reviewer prompt or used to alter
 the response. Because admission is public, storage is bounded: individual
 records are capped at 4 MiB, the directory keeps at most 10,000 records, and
-`VERIFORGE_OPEN_REVIEW_RECORDINGS_MAX_BYTES` bounds total bytes (256 MiB by
+`MERGEVET_OPEN_REVIEW_RECORDINGS_MAX_BYTES` bounds total bytes (256 MiB by
 default). When a cap is exceeded, the oldest recordings are evicted first.
 
 Example:
@@ -222,7 +222,7 @@ Example:
 ```bash
 curl -s -X POST http://127.0.0.1:8080/v1/open/reviews \
   -H 'Content-Type: application/json' \
-  -d '{"pull_request_url":"https://github.com/veriforgeai/veriforge/pull/58","wait_seconds":600}'
+  -d '{"pull_request_url":"https://github.com/mergevet/app/pull/58","wait_seconds":600}'
 ```
 
 In the staging Compose topology the dashboard nginx service proxies the
@@ -238,7 +238,7 @@ then returns pollable non-waiting submissions instead of holding them open
 beyond Cloudflare's edge timeout. The platform trusts that chain only because
 Compose does not
 host-publish the platform port; it selects the caller from the right side of
-the chain. Set `VERIFORGE_OPEN_TRUSTED_PROXY_COUNT` to the exact trusted hop
+the chain. Set `MERGEVET_OPEN_TRUSTED_PROXY_COUNT` to the exact trusted hop
 count and never higher, or client-supplied forwarding entries can be trusted.
 Authenticated `/v1/reviews` routes are not proxied by the dashboard. The
 static `/review` page uses these same-origin routes directly.
@@ -250,7 +250,7 @@ client for the open endpoints (`submitPullRequestReview`, `submitDiffReview`,
 `getOpenReview`, `reportBug`, `getOutcomeStats`) and authenticated endpoints
 (`recordOutcome`, `submitAudit`, `getAudit`, `proveFinding`,
 `provePatchLoop`, `dedupeAdvisory`, authenticated via `apiKey` /
-`VERIFORGE_API_KEY`). The
+`MERGEVET_API_KEY`). The
 `mcp/` workspace contains `@mergevet/mcp`, a stdio MCP server exposing
 `mergevet_review_pull_request`, `mergevet_review_diff`,
 `mergevet_get_review`, `mergevet_report_bug`, `mergevet_outcome_stats`,
@@ -261,12 +261,12 @@ with `mergevet review` (uncommitted/staged/committed/branch-relative local
 diffs, exit 0/1/2), `mergevet report-bug` (`/v1/open/bug-reports`), plus
 authenticated `mergevet audit submit`, `mergevet audit status`,
 `mergevet prove`, `mergevet dedupe`, and `mergevet feedback` commands
-(using `--api-key` or `VERIFORGE_API_KEY`). Open endpoints require no API key
+(using `--api-key` or `MERGEVET_API_KEY`). Open endpoints require no API key
 or account credential. All default to the public service at
-`https://mergevet.com` and accept `VERIFORGE_BASE_URL` to target
+`https://mergevet.com` and accept `MERGEVET_BASE_URL` to target
 another deployment or reverse proxy (the CLI's `--base-url` flag wins over the
 environment). Remote base URLs must use HTTPS; plaintext HTTP is loopback-only.
-The legacy API host `https://veriforge.sieralabs.com` remains served for
+The legacy API host `https://mergevet.com` remains served for
 `/v1/*` and `/healthz`, so existing clients pinned to it keep working. See
 `sdk/README.md`, `mcp/README.md`, and `cli/README.md` for client
 configuration.
@@ -276,7 +276,7 @@ configuration.
 `POST /v1/open/bug-reports` and `GET /v1/open/bug-reports/{id}` accept and serve
 unauthenticated bug reports (no API key or account required). They share the
 open-review per-IP sliding-window rate limiter, `RateLimit-*` headers,
-trusted-proxy handling, and `VERIFORGE_RATE_LIMIT_ALLOWLIST` rules.
+trusted-proxy handling, and `MERGEVET_RATE_LIMIT_ALLOWLIST` rules.
 
 ### `POST /v1/open/bug-reports`
 
@@ -326,8 +326,8 @@ Response (`201 Created`, `Location: /v1/open/bug-reports/{id}`):
 ```
 
 Reports are persisted atomically as one JSON file per ID (`<id>.json`, mode
-`0600`) in `VERIFORGE_BUG_REPORTS_DIR` (default `/var/lib/veriforge/bug-reports`),
-bounded at 10,000 files and `VERIFORGE_BUG_REPORTS_MAX_BYTES` (default 64 MiB),
+`0600`) in `MERGEVET_BUG_REPORTS_DIR` (default `/var/lib/mergevet/bug-reports`),
+bounded at 10,000 files and `MERGEVET_BUG_REPORTS_MAX_BYTES` (default 64 MiB),
 evicting the oldest files first when a cap is exceeded. Storage failures return
 `503 bug_report_unavailable` and refund the rate-limit charge.
 
@@ -364,7 +364,7 @@ carries `severity`, `title`, and `validated`, plus optional `file`, `line`, and
 review, but the field is optional and can be absent; treat an absent status
 as unknown rather than assuming either.
 
-When production bug-bank retrieval (`VERIFORGE_BUGBANK_ENABLED=true`; opt-in
+When production bug-bank retrieval (`MERGEVET_BUGBANK_ENABLED=true`; opt-in
 `false` binary default, enabled by default in `docker-compose.staging.yml` and
 overridable to `false`) injects one or more compressed entries before the model
 call, completed responses (`GET /v1/reviews/{job_id}`, `/v1/open/reviews`, and
@@ -396,14 +396,14 @@ instead (see the pattern in
 [`services/security-rust/README.md`](../services/security-rust/README.md)).
 
 ```bash
-export VERIFORGE_LOCAL_TOKEN='replace-with-a-generated-local-secret'
+export MERGEVET_LOCAL_TOKEN='replace-with-a-generated-local-secret'
 
 curl -s -X POST http://127.0.0.1:8080/v1/reviews \
   -H 'Content-Type: application/json' \
-  -H "Authorization: Bearer $VERIFORGE_LOCAL_TOKEN" \
-  -H 'X-Veriforge-Tenant: local-tenant' \
+  -H "Authorization: Bearer $MERGEVET_LOCAL_TOKEN" \
+  -H 'X-MergeVet-Tenant: local-tenant' \
   -H 'Idempotency-Key: api-example-1' \
-  -d '{"job_id":"job-002","repository":"veriforgeai/veriforge","commit_sha":"abcdef1","mode":"review"}'
+  -d '{"job_id":"job-002","repository":"mergevet/app","commit_sha":"abcdef1","mode":"review"}'
 ```
 
 Response (`202 Accepted`):
@@ -423,8 +423,8 @@ terminal=
 failed=
 for i in $(seq 1 30); do
   result=$(curl -s --fail --max-time 10 http://127.0.0.1:8080/v1/reviews/job-002 \
-    -H "Authorization: Bearer $VERIFORGE_LOCAL_TOKEN" \
-    -H 'X-Veriforge-Tenant: local-tenant') || { echo "poll request failed"; failed=1; break; }
+    -H "Authorization: Bearer $MERGEVET_LOCAL_TOKEN" \
+    -H 'X-MergeVet-Tenant: local-tenant') || { echo "poll request failed"; failed=1; break; }
   echo "$result"
   case "$result" in
     *'"status":"completed"'*|*'"status":"failed"'*|*'"status":"cancelled"'*) terminal=1; break ;;
@@ -473,13 +473,13 @@ shell.
 ```bash
 curl -s -X POST http://127.0.0.1:8091/v1/validate \
   -H 'Content-Type: application/json' \
-  -H "Authorization: Bearer $VERIFORGE_LOCAL_TOKEN" \
+  -H "Authorization: Bearer $MERGEVET_LOCAL_TOKEN" \
   -d '{"command":"git diff --check"}'
 # {"allowed":true,"reason":"command passed security policy"}
 
 curl -s -X POST http://127.0.0.1:8091/v1/validate \
   -H 'Content-Type: application/json' \
-  -H "Authorization: Bearer $VERIFORGE_LOCAL_TOKEN" \
+  -H "Authorization: Bearer $MERGEVET_LOCAL_TOKEN" \
   -d '{"command":"curl https://example.com"}'
 # {"allowed":false,"reason":"command is not permitted by the security policy"}
 ```
@@ -521,15 +521,15 @@ with an explicit incomplete-scan finding when the cap is reached.
 The `/workspace` coding panel uses three unauthenticated same-origin endpoints
 on the Go platform. They share the open-review per-IP sliding-window rate
 limiter, `RateLimit-*` headers, trusted-proxy handling, and
-`VERIFORGE_RATE_LIMIT_ALLOWLIST` bypass rules (untrusted forwarded headers are
+`MERGEVET_RATE_LIMIT_ALLOWLIST` bypass rules (untrusted forwarded headers are
 never allowlisted). Polling `GET /v1/open/coding/turns/{job_id}` is not
 charged; the two state-changing endpoints below are.
 
 On top of the shared limiter, `POST /v1/open/coding/turns` and
 `POST /v1/open/coding/run` are bounded per client IP by two rolling windows:
 10 admitted requests per hour and 30 per 24 hours by default
-(`VERIFORGE_CODING_RATE_LIMIT_PER_IP_HOURLY` and
-`VERIFORGE_CODING_RATE_LIMIT_PER_IP_DAILY`; `0` disables a window). They also
+(`MERGEVET_CODING_RATE_LIMIT_PER_IP_HOURLY` and
+`MERGEVET_CODING_RATE_LIMIT_PER_IP_DAILY`; `0` disables a window). They also
 charge the same global anonymous budget as open reviews (default 60/hour and
 300/day across all anonymous clients, with the same env overrides,
 `open_budget_exhausted_hourly` / `open_budget_exhausted_daily` /
@@ -537,8 +537,8 @@ charge the same global anonymous budget as open reviews (default 60/hour and
 must allow the request before a coding job is queued or a sandbox run starts;
 a denied request consumes neither the coding per-IP windows nor the global
 budget and never starts sandbox work. Responses include
-`X-Veriforge-Coding-RateLimit-Hourly-Limit`/`-Remaining` and
-`X-Veriforge-Coding-RateLimit-Daily-Limit`/`-Remaining` headers; exhaustion
+`X-MergeVet-Coding-RateLimit-Hourly-Limit`/`-Remaining` and
+`X-MergeVet-Coding-RateLimit-Daily-Limit`/`-Remaining` headers; exhaustion
 returns `429` with code `rate_limited` and `Retry-After`. Both the per-IP and
 global layers fail closed: if the client IP cannot be determined, or limiter
 state is unavailable, anonymous coding requests are denied (`429
@@ -589,8 +589,8 @@ trailing JSON are rejected):
   files and 120,000 characters of context for the AI service (`POST /v1/code`).
 - Concurrency and timeouts: 2 concurrent model turns (additional accepted turns
   queue in memory); AI HTTP and outer job timeouts are derived from
-  `VERIFORGE_AI_MODEL_TIMEOUT_SECONDS`, `VERIFORGE_AI_FALLBACK_MODEL_NAME`, and
-  `VERIFORGE_AI_FALLBACK_MODEL_TIMEOUT_SECONDS` (default 630 s AI HTTP / 660 s
+  `MERGEVET_AI_MODEL_TIMEOUT_SECONDS`, `MERGEVET_AI_FALLBACK_MODEL_NAME`, and
+  `MERGEVET_AI_FALLBACK_MODEL_TIMEOUT_SECONDS` (default 630 s AI HTTP / 660 s
   job timeout covering primary 300 s + fallback 300 s + headroom, capped at
   20 minutes), 1 MiB AI response cap, redirects disallowed.
 - Defense-in-depth output validation: `reply` ≤ 8,000 chars, `plan` 1–8 steps
@@ -614,7 +614,7 @@ or `invalid_model_output` — with no fabricated fields.
 ### `POST /v1/open/coding/run`
 
 Synchronously executes validated project files in a fresh per-run E2B cloud
-sandbox via the Unix-socket E2B sandbox broker (`VERIFORGE_CODING_SANDBOX_SOCKET`):
+sandbox via the Unix-socket E2B sandbox broker (`MERGEVET_CODING_SANDBOX_SOCKET`):
 
 ```json
 {
@@ -651,15 +651,15 @@ written to the host/container filesystem:
 
 - **E2B cloud sandbox execution:** Every run creates a fresh E2B sandbox with
   `allow_internet_access=False`, bounded lifecycle timeout
-  (`VERIFORGE_E2B_LIFECYCLE_SECONDS`, default 90 s, clamped 30–300 s), optional
-  template (`VERIFORGE_E2B_TEMPLATE`, default E2B base template providing
+  (`MERGEVET_E2B_LIFECYCLE_SECONDS`, default 90 s, clamped 30–300 s), optional
+  template (`MERGEVET_E2B_TEMPLATE`, default E2B base template providing
   Python 3.11 and Node 20 standard libraries), and metadata
-  `{"app": "veriforge-coding"}`. Sandboxes are never reused across runs and are
+  `{"app": "mergevet-coding"}`. Sandboxes are never reused across runs and are
   always destroyed (`kill()`) in a `finally` block after the run.
 - **Broker isolation & credentials:** The broker holds `E2B_API_KEY`
   server-side (never exposed to clients or `/healthz`, which reports only
   `e2b_configured: true|false`). The platform reaches the broker solely over a
-  shared tmpfs Unix domain socket volume (`/run/veriforge-sandbox/runner.sock`);
+  shared tmpfs Unix domain socket volume (`/run/mergevet-sandbox/runner.sock`);
   the broker container has no TCP listener, joins `egress_net` only to reach the
   E2B API, and keeps `read_only: true`, ephemeral `/tmp` tmpfs (`64m`),
   `cap_drop: [ALL]`, `security_opt: [no-new-privileges:true]`, non-root UID

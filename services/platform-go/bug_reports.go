@@ -95,14 +95,14 @@ type bugReportService struct {
 }
 
 func bugReportsDirFromEnv() string {
-	if dir := strings.TrimSpace(os.Getenv("VERIFORGE_BUG_REPORTS_DIR")); dir != "" {
+	if dir := strings.TrimSpace(mergevetGetenv("VERIFORGE_BUG_REPORTS_DIR")); dir != "" {
 		return dir
 	}
 	return defaultBugReportsDir
 }
 
 func bugReportsMaxBytesFromEnv() int64 {
-	raw := strings.TrimSpace(os.Getenv("VERIFORGE_BUG_REPORTS_MAX_BYTES"))
+	raw := strings.TrimSpace(mergevetGetenv("VERIFORGE_BUG_REPORTS_MAX_BYTES"))
 	if raw == "" {
 		return defaultBugReportsMaxBytes
 	}

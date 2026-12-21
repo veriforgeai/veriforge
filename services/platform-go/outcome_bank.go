@@ -8,7 +8,6 @@ import (
 	"io"
 	"log"
 	"net/http"
-	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -92,7 +91,7 @@ func (s *outcomeBankService) setAuditService(audits *auditService) {
 }
 
 func newOutcomeStoreFromEnv() *outcomebank.Store {
-	cfg := outcomebank.StoreConfigFromEnv(os.Getenv)
+	cfg := outcomebank.StoreConfigFromEnv(mergevetGetenv)
 	store, err := outcomebank.OpenStore(cfg)
 	if err != nil {
 		// Fail-open so a storage issue on outcome-bank.json never blocks
@@ -113,13 +112,13 @@ func newOutcomeStoreFromEnv() *outcomebank.Store {
 
 func outcomeRateLimitFromEnv() (int, time.Duration) {
 	limit := defaultOutcomeRateLimit
-	if raw := strings.TrimSpace(os.Getenv("VERIFORGE_OUTCOME_RATE_LIMIT")); raw != "" {
+	if raw := strings.TrimSpace(mergevetGetenv("VERIFORGE_OUTCOME_RATE_LIMIT")); raw != "" {
 		if parsed, err := strconv.Atoi(raw); err == nil && parsed >= 1 && parsed <= 10000 {
 			limit = parsed
 		}
 	}
 	window := defaultOutcomeRateWindow
-	if raw := strings.TrimSpace(os.Getenv("VERIFORGE_OUTCOME_RATE_WINDOW")); raw != "" {
+	if raw := strings.TrimSpace(mergevetGetenv("VERIFORGE_OUTCOME_RATE_WINDOW")); raw != "" {
 		if parsed, err := time.ParseDuration(raw); err == nil && parsed >= time.Second && parsed <= 24*time.Hour {
 			window = parsed
 		}
@@ -136,7 +135,7 @@ func newOutcomeBankService(
 	limit, window := outcomeRateLimitFromEnv()
 	return &outcomeBankService{
 		store:        store,
-		weightCfg:    outcomebank.WeightConfigFromEnv(os.Getenv),
+		weightCfg:    outcomebank.WeightConfigFromEnv(mergevetGetenv),
 		openReviews:  openReviews,
 		authorizer:   authorizer,
 		userAccounts: userAccounts,
@@ -148,7 +147,7 @@ func newOutcomeBankService(
 
 func (s *outcomeBankService) aggregateStats() outcomebank.AggregateStats {
 	if s == nil || s.store == nil {
-		return (*outcomebank.Store)(nil).AggregateStats(outcomebank.WeightConfigFromEnv(os.Getenv))
+		return (*outcomebank.Store)(nil).AggregateStats(outcomebank.WeightConfigFromEnv(mergevetGetenv))
 	}
 	return s.store.AggregateStats(s.weightCfg)
 }

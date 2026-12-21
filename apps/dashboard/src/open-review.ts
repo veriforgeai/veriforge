@@ -1,4 +1,5 @@
 import { getCachedAuthUser, subscribeAuthState, syncUserReview } from './auth-client'
+import { deviceFingerprintHeader } from './device-fingerprint'
 import { probeServiceHealth } from './health'
 import {
   computeSessionMetrics,
@@ -186,9 +187,25 @@ function describeRetryAfter(retryAfter: string | null): string {
     : ` Try again after ${trimmed}.`
 }
 
+export class AnonTrialUsedError extends Error {
+  constructor() {
+    super('Your free scan is used. Sign in or register free to keep reviewing.')
+    this.name = 'AnonTrialUsedError'
+  }
+}
+
+export function isAnonTrialUsedPayload(payload: unknown): boolean {
+  const record = payload !== null && typeof payload === 'object' && !Array.isArray(payload) ? (payload as Record<string, unknown>) : undefined
+  const error = record?.error !== null && typeof record?.error === 'object' && !Array.isArray(record.error) ? (record.error as Record<string, unknown>) : undefined
+  return error?.code === 'anon_trial_used'
+}
+
 export function openReviewErrorMessage(status: number, payload: unknown, retryAfter: string | null): string {
   const record = payload !== null && typeof payload === 'object' && !Array.isArray(payload) ? (payload as Record<string, unknown>) : undefined
   const error = record?.error !== null && typeof record?.error === 'object' && !Array.isArray(record.error) ? (record.error as Record<string, unknown>) : undefined
+  if (status === 401 && error?.code === 'anon_trial_used') {
+    return 'Your free scan is used. Sign in or register free to keep reviewing.'
+  }
   if (status === 429) {
     const retry = describeRetryAfter(retryAfter)
     const code = typeof error?.code === 'string' ? error.code : undefined
@@ -724,12 +741,14 @@ async function postOpenReview(
 ): Promise<OpenReviewResult> {
   const response = await fetch('/v1/open/reviews', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json', ...(await deviceFingerprintHeader()) },
     body: JSON.stringify(body),
     signal,
   })
   const payload = await readJson(response)
   if (!response.ok) {
+    if (response.status === 401 && isAnonTrialUsedPayload(payload)) throw new AnonTrialUsedError()
     throw new Error(openReviewErrorMessage(response.status, payload, response.headers.get('Retry-After')))
   }
   return assertOpenReviewPayload(payload)
@@ -737,6 +756,7 @@ async function postOpenReview(
 
 export async function getOpenReview(jobId: string, signal: AbortSignal): Promise<OpenReviewResult> {
   const response = await fetch(`/v1/open/reviews/${encodeURIComponent(jobId)}`, {
+    credentials: 'same-origin',
     headers: { Accept: 'application/json' },
     signal,
   })
@@ -919,6 +939,18 @@ function renderResult(panel: HTMLElement, result: OpenReviewResult, signal: Abor
     typeof panel.contains === 'function' &&
     panel.contains(document.activeElement)
   panel.replaceChildren()
+  if (result.status === 'completed' && !getCachedAuthUser()) {
+    const notice = el('div', undefined, 'open-result-register-notice')
+    notice.setAttribute('role', 'note')
+    const noticeText = el(
+      'p',
+      'That was your free scan. Register free to keep reviewing — 50 reviews/month, no credit card.',
+    )
+    const noticeLink = el('a', 'Register free →', 'open-result-register-link')
+    noticeLink.href = '/signup?next=%2Freview'
+    notice.append(noticeText, noticeLink)
+    panel.append(notice)
+  }
   const summary = el('div', undefined, 'open-result-summary')
   const headerRow = el('div', undefined, 'open-result-header-row')
   const titleRow = el('div', undefined, 'open-result-title-row')
@@ -1244,7 +1276,7 @@ export function mountOpenReviewPage(root: HTMLElement, options: MountOpenReviewO
   })
   const footnote = el(
     'span',
-    'Free to run, no sign-up needed · Up to 50 files or 2M chars per review · Results save to your session history',
+    'First scan free, no account · Then register free for 50 reviews/month · Up to 50 files or 2M chars per review',
     'open-form-footnote',
   )
   utilityRow.append(samplePrBtn, footnote)
@@ -1819,6 +1851,10 @@ export function mountOpenReviewPage(root: HTMLElement, options: MountOpenReviewO
         renderResult(output, finalResult, mountController.signal)
       } catch (error) {
         if (mountController.signal.aborted) return
+        if (error instanceof AnonTrialUsedError) {
+          window.location.assign('/login?next=%2Freview')
+          return
+        }
         if (timedOut) {
           output.replaceChildren(
             el('h2', 'Review timed out'),

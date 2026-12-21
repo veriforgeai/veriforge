@@ -10,7 +10,6 @@ import (
 	"errors"
 	"io"
 	"net/http"
-	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -408,28 +407,28 @@ func handleCommentDelivery(w http.ResponseWriter, config GitHubWebhookConfig, ev
 
 func githubWebhookConfigFromEnv() GitHubWebhookConfig {
 	allowed := make(map[string]bool)
-	for _, repository := range strings.Split(os.Getenv("VERIFORGE_GITHUB_ALLOWED_REPOSITORIES"), ",") {
+	for _, repository := range strings.Split(mergevetGetenv("VERIFORGE_GITHUB_ALLOWED_REPOSITORIES"), ",") {
 		if repository = strings.TrimSpace(repository); repository != "" {
 			allowed[repository] = true
 		}
 	}
 	maxSkew := defaultWebhookMaxSkew
-	if value := strings.TrimSpace(os.Getenv("VERIFORGE_GITHUB_WEBHOOK_MAX_SKEW")); value != "" {
+	if value := strings.TrimSpace(mergevetGetenv("VERIFORGE_GITHUB_WEBHOOK_MAX_SKEW")); value != "" {
 		if parsed, err := time.ParseDuration(value); err == nil && parsed > 0 && parsed <= maxWebhookMaxSkew {
 			maxSkew = parsed
 		}
 	}
 	trustedRelay := false
-	switch strings.ToLower(strings.TrimSpace(os.Getenv("VERIFORGE_GITHUB_TRUSTED_RELAY_FRESHNESS"))) {
+	switch strings.ToLower(strings.TrimSpace(mergevetGetenv("VERIFORGE_GITHUB_TRUSTED_RELAY_FRESHNESS"))) {
 	case "1", "true", "yes":
 		trustedRelay = true
 	}
 	var contextFetcher githubWebhookContextFetcher
 	ctxCfg := githubContextConfigFromEnv()
 	if ctxCfg.Enabled {
-		if token := strings.TrimSpace(os.Getenv("VERIFORGE_GITHUB_WEBHOOK_TOKEN")); token != "" {
+		if token := strings.TrimSpace(mergevetGetenv("VERIFORGE_GITHUB_WEBHOOK_TOKEN")); token != "" {
 			apiBase := defaultGitHubAppAPIBase
-			if rawBase := strings.TrimSpace(os.Getenv("VERIFORGE_GITHUB_WEBHOOK_API_BASE")); rawBase != "" {
+			if rawBase := strings.TrimSpace(mergevetGetenv("VERIFORGE_GITHUB_WEBHOOK_API_BASE")); rawBase != "" {
 				if validated, err := validateGitHubAppAPIBase(rawBase); err == nil {
 					apiBase = validated
 				} else {
@@ -442,9 +441,9 @@ func githubWebhookConfigFromEnv() GitHubWebhookConfig {
 		}
 	}
 	return GitHubWebhookConfig{
-		Secret:                []byte(os.Getenv("VERIFORGE_GITHUB_WEBHOOK_SECRET")),
+		Secret:                []byte(mergevetGetenv("VERIFORGE_GITHUB_WEBHOOK_SECRET")),
 		AllowedRepos:          allowed,
-		TenantID:              strings.TrimSpace(os.Getenv("VERIFORGE_GITHUB_WEBHOOK_TENANT")),
+		TenantID:              strings.TrimSpace(mergevetGetenv("VERIFORGE_GITHUB_WEBHOOK_TENANT")),
 		MaxSkew:               maxSkew,
 		TrustedRelayFreshness: trustedRelay,
 		ContextFetcher:        contextFetcher,

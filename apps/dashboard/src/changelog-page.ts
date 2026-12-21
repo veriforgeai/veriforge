@@ -23,7 +23,7 @@ export const CHANGELOG_MILESTONES: readonly ChangelogMilestone[] = [
     id: 'pr-review',
     title: 'Citation-verified pull request review',
     summary:
-      'Open a public GitHub pull request or paste a unified diff and see findings checked against the real source lines. No account is needed to open a review.',
+      'Open a public GitHub pull request or paste a unified diff and see findings checked against the real source lines. A free account opens a review.',
     linkLabel: 'How review works',
     href: '/docs#how-review-works',
   },

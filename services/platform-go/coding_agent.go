@@ -16,7 +16,6 @@ import (
 	"net/http"
 	"net/http/httptrace"
 	"net/netip"
-	"os"
 	"path"
 	"regexp"
 	"sort"
@@ -258,7 +257,7 @@ type codingAgentService struct {
 }
 
 func aiCodeURLFromEnv() string {
-	if explicit := strings.TrimSpace(os.Getenv("VERIFORGE_AI_CODE_URL")); explicit != "" {
+	if explicit := strings.TrimSpace(mergevetGetenv("VERIFORGE_AI_CODE_URL")); explicit != "" {
 		return explicit
 	}
 	base := strings.TrimRight(strings.TrimSpace(aiAnalyzeURLFromEnv()), "/")
@@ -296,7 +295,7 @@ func newCodingSandboxClient(socketPath string, timeout time.Duration) *http.Clie
 // same ASCII-float grammar and clamp as worker.go's providerTimeoutFromEnv,
 // explicitly rejecting NaN before converting to time.Duration.
 func codingProviderTimeoutFromEnv(name string) time.Duration {
-	raw := strings.TrimSpace(os.Getenv(name))
+	raw := strings.TrimSpace(mergevetGetenv(name))
 	if raw == "" || strings.ContainsAny(raw, "xX") {
 		return 0
 	}
@@ -326,7 +325,7 @@ func derivedCodingTimeouts() (aiHTTPTimeout, jobTimeout time.Duration) {
 		primary = d
 	}
 	fallback := primary
-	if strings.TrimSpace(os.Getenv("VERIFORGE_AI_FALLBACK_MODEL_NAME")) != "" {
+	if strings.TrimSpace(mergevetGetenv("VERIFORGE_AI_FALLBACK_MODEL_NAME")) != "" {
 		if d := codingProviderTimeoutFromEnv("VERIFORGE_AI_FALLBACK_MODEL_TIMEOUT_SECONDS"); d > 0 {
 			fallback = d
 		}
@@ -343,7 +342,7 @@ func derivedCodingTimeouts() (aiHTTPTimeout, jobTimeout time.Duration) {
 }
 
 func newCodingAgentService(openReviews *openReviewService) *codingAgentService {
-	socketPath := strings.TrimSpace(os.Getenv("VERIFORGE_CODING_SANDBOX_SOCKET"))
+	socketPath := strings.TrimSpace(mergevetGetenv("VERIFORGE_CODING_SANDBOX_SOCKET"))
 	var sandboxClient *http.Client
 	if socketPath != "" {
 		sandboxClient = newCodingSandboxClient(socketPath, codingSandboxHTTPTimeout)
@@ -1345,6 +1344,9 @@ func (s *codingAgentService) settleCodingAdmission(admission *codingAdmission) {
 
 func (s *codingAgentService) submitTurnHandler() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		if _, authOK := s.openReviews.authenticateReviewCaller(w, r, "review"); !authOK {
+			return
+		}
 		admission, ok := s.admitAnonymousCoding(w, r)
 		if !ok {
 			return
@@ -1406,6 +1408,9 @@ func (s *codingAgentService) submitTurnHandler() http.HandlerFunc {
 
 func (s *codingAgentService) getTurnHandler() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		if _, authOK := s.openReviews.authenticateReviewCaller(w, r, "read", "review"); !authOK {
+			return
+		}
 		jobID := r.PathValue("job_id")
 		if !codingJobIDPattern.MatchString(jobID) {
 			writeError(w, http.StatusNotFound, "job_not_found", "coding job not found")
@@ -1471,6 +1476,9 @@ func (s *codingAgentService) getTurnHandler() http.HandlerFunc {
 
 func (s *codingAgentService) runHandler() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		if _, authOK := s.openReviews.authenticateReviewCaller(w, r, "review"); !authOK {
+			return
+		}
 		admission, ok := s.admitAnonymousCoding(w, r)
 		if !ok {
 			return

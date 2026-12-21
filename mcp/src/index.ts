@@ -56,7 +56,7 @@ export function createMergeVetMcpServer(options: MergeVetMcpServerOptions = {}):
 
   const server = new McpServer({
     name: "mergevet",
-    version: "0.2.0",
+    version: "0.2.1",
   });
 
   const modeSchema = z.enum(["review", "security", "qa"]).describe("Review mode; use review for general defects, security for exploit-oriented review, or qa for test and behavior risks");

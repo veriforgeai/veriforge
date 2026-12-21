@@ -18,14 +18,14 @@ npx @mergevet/cli review
 npm install -g @mergevet/cli
 ```
 
-Installing provides the `mergevet` binary (the legacy `veriforge` bin name is
+Installing provides the `mergevet` binary (the legacy `mergevet` bin name is
 kept as an alias).
 
 Or install from a clone of this repository:
 
 ```bash
-git clone https://github.com/veriforgeai/veriforge.git
-cd veriforge
+git clone https://github.com/mergevet/app.git
+cd app
 npm ci
 npm run build
 node cli/bin/mergevet.js --help
@@ -78,7 +78,7 @@ mergevet report-bug \
 | `--committed [ref]` | Committed changes; no ref: `git diff HEAD~1 HEAD` (error if HEAD has no parent); with ref: `git diff <ref>..HEAD` |
 | `--base <ref>` | Working tree vs ref: `git diff <ref>`; untracked files are included, same as the default mode |
 | `--json` | Print the full review result (server fields intact) plus a CLI-defined `cli_summary` object to stdout; all progress and warnings go to stderr so stdout stays parseable |
-| `--base-url <url>` | MergeVet base URL. Default `https://mergevet.com`; `MERGEVET_BASE_URL` env is honored (`VERIFORGE_BASE_URL` is still read as a fallback), the flag wins. Remote URLs must use HTTPS; plaintext HTTP is loopback-only; no credentials, query, or fragment |
+| `--base-url <url>` | MergeVet base URL. Default `https://mergevet.com`; `MERGEVET_BASE_URL` env is honored (`MERGEVET_BASE_URL` is still read as a fallback), the flag wins. Remote URLs must use HTTPS; plaintext HTTP is loopback-only; no credentials, query, or fragment |
 | `--fail-on <severity>` | Exit 1 when any finding is at or above this severity: `critical`, `high`, `medium`, `low`, `info`, `never`. Default `high`. A severity the CLI does not recognize fails every threshold (fail-safe) |
 | `--mode <mode>` | Review mode passed through to the server: `review` (default), `security`, or `qa` |
 
@@ -89,7 +89,7 @@ severity), `fail_on` (the threshold used), `findings_at_or_above_fail_on`, and
 ## Codebase audit, PoC prove, and advisory dedupe (authenticated)
 
 These commands call the authenticated `/v1/audits*` endpoints using
-`--api-key <key>` or `MERGEVET_API_KEY` (`VERIFORGE_API_KEY` is still read as a
+`--api-key <key>` or `MERGEVET_API_KEY` (`MERGEVET_API_KEY` is still read as a
 fallback):
 
 ```bash
@@ -271,6 +271,6 @@ to stderr.
 
 ## Source and license
 
-Source: https://github.com/veriforgeai/veriforge (BUSL-1.1, see
-https://github.com/veriforgeai/veriforge/blob/main/LICENSE).
+Source: https://github.com/mergevet/app (BUSL-1.1, see
+https://github.com/mergevet/app/blob/main/LICENSE).
 Service: https://mergevet.com

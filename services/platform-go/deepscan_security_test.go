@@ -12,6 +12,7 @@ import (
 )
 
 func TestOpenReviewStatusDeniesAnonymousReadsOfPrivateJobs(t *testing.T) {
+	t.Setenv("MERGEVET_ANON_TRIAL_ALLOWLIST", "")
 	orch := NewOrchestrator(RetryPolicy{})
 	recorder, err := newOpenReviewRecorder(recordingsTempDir(t), nil)
 	if err != nil {
@@ -56,15 +57,15 @@ func TestOpenReviewStatusDeniesAnonymousReadsOfPrivateJobs(t *testing.T) {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /v1/open/reviews/{job_id}", svc.statusHandler())
 
-	// 1. Live private job must return 404 to anonymous readers.
+	// 1. Live private job must be denied to anonymous readers (401).
 	req := httptest.NewRequest(http.MethodGet, "/v1/open/reviews/"+job.JobID, nil)
 	rec := httptest.NewRecorder()
 	mux.ServeHTTP(rec, req)
-	if rec.Code != http.StatusNotFound {
-		t.Fatalf("live private job status = %d, body = %s; want 404", rec.Code, rec.Body.String())
+	if rec.Code != http.StatusUnauthorized {
+		t.Fatalf("live private job status = %d, body = %s; want 401", rec.Code, rec.Body.String())
 	}
 
-	// 2. Archived-only private recording (after eviction from orchestrator) must also return 404.
+	// 2. Archived-only private recording (after eviction from orchestrator) must also be denied (401).
 	svcArchived := &openReviewService{
 		orchestrator: NewOrchestrator(RetryPolicy{}),
 		recorder:     recorder,
@@ -74,8 +75,8 @@ func TestOpenReviewStatusDeniesAnonymousReadsOfPrivateJobs(t *testing.T) {
 	req2 := httptest.NewRequest(http.MethodGet, "/v1/open/reviews/"+job.JobID, nil)
 	rec2 := httptest.NewRecorder()
 	muxArchived.ServeHTTP(rec2, req2)
-	if rec2.Code != http.StatusNotFound {
-		t.Fatalf("archived private recording status = %d, body = %s; want 404", rec2.Code, rec2.Body.String())
+	if rec2.Code != http.StatusUnauthorized {
+		t.Fatalf("archived private recording status = %d, body = %s; want 401", rec2.Code, rec2.Body.String())
 	}
 }
 

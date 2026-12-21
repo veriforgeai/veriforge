@@ -1338,7 +1338,7 @@ func newUnavailableUserAccountService(err error) *userAccountService {
 }
 
 func newUserAccountServiceFromEnv() (*userAccountService, error) {
-	dir := strings.TrimSpace(os.Getenv(userAccountsDirEnv))
+	dir := strings.TrimSpace(mergevetGetenv(userAccountsDirEnv))
 	store, err := newUserAccountStore(dir)
 	if err != nil {
 		return nil, fmt.Errorf("initialize user accounts store at %q: %w", dir, err)

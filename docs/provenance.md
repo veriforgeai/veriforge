@@ -1,6 +1,6 @@
 # Versioned evidence and provenance
 
-`services/ai-python/veriforge_provenance` provides the namespaced `veriforge.provenance/v1` record used to carry reproducible review evidence without changing the shared contracts.
+`services/ai-python/mergevet_provenance` provides the namespaced `mergevet.provenance/v1` record used to carry reproducible review evidence without changing the shared contracts.
 
 ## Record contents
 
@@ -17,11 +17,11 @@ Redaction is not a substitute for access control: callers must still restrict wh
 ## Example
 
 ```python
-from veriforge_provenance import ProvenanceRecord, ValidationResult, verify
+from mergevet_provenance import ProvenanceRecord, ValidationResult, verify
 
 record = ProvenanceRecord.create(
     commit_sha="0123456789abcdef0123456789abcdef01234567",
-    tool="veriforge-review",
+    tool="mergevet-review",
     tool_version="0.1.0",
     command="mergevet review --repo org/repo",
     environment={"runner": "sandbox"},

@@ -957,17 +957,17 @@ func reviewsHandlerWith(o *Orchestrator, authorizer *Authorizer) http.HandlerFun
 			writeError(w, http.StatusBadRequest, "invalid_review_job", "job_id prefix open- is reserved for open reviews")
 			return
 		}
-		if !authorizer.Authorize(principal, "review_submit", r.Header.Get("X-Veriforge-Tenant"), job.Repository) {
+		if !authorizer.Authorize(principal, "review_submit", tenantHeader(r), job.Repository) {
 			writeDenied(w)
 			return
 		}
 		reserved := false
-		result, duplicate, err := o.SubmitOwnedWithReservation(job, strings.TrimSpace(r.Header.Get("Idempotency-Key")), r.Header.Get("X-Veriforge-Tenant"), func() bool {
-			reserved = authorizer.Reserve(principal, "review_submit", r.Header.Get("X-Veriforge-Tenant"), job.Repository)
+		result, duplicate, err := o.SubmitOwnedWithReservation(job, strings.TrimSpace(r.Header.Get("Idempotency-Key")), tenantHeader(r), func() bool {
+			reserved = authorizer.Reserve(principal, "review_submit", tenantHeader(r), job.Repository)
 			return reserved
 		})
 		if err != nil && reserved && !isUncertainPersistence(err) {
-			authorizer.Release(r.Header.Get("X-Veriforge-Tenant"))
+			authorizer.Release(tenantHeader(r))
 		}
 		if errors.Is(err, errTenantQuotaExceeded) || errors.Is(err, errTenantOwnership) {
 			writeDenied(w)
@@ -993,7 +993,7 @@ func reviewsHandlerWith(o *Orchestrator, authorizer *Authorizer) http.HandlerFun
 func cancelHandler(o *Orchestrator, authorizer *Authorizer) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		id := r.PathValue("job_id")
-		tenant := r.Header.Get("X-Veriforge-Tenant")
+		tenant := tenantHeader(r)
 		principal, authenticated := authorizer.Authenticate(r)
 		if !authenticated || principal.TenantID != tenant {
 			writeDenied(w)
@@ -1016,7 +1016,7 @@ func cancelHandler(o *Orchestrator, authorizer *Authorizer) http.HandlerFunc {
 func reviewStatusHandler(o *Orchestrator, authorizer *Authorizer) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		id := r.PathValue("job_id")
-		tenant := r.Header.Get("X-Veriforge-Tenant")
+		tenant := tenantHeader(r)
 		principal, authenticated := authorizer.Authenticate(r)
 		if !authenticated || principal.TenantID != tenant {
 			writeDenied(w)
@@ -1382,19 +1382,19 @@ func newHandlerWithOrchestratorUsersOutcomesAndRetriever(o *Orchestrator, author
 }
 
 func orchestratorFromEnv() (*Orchestrator, error) {
-	path := strings.TrimSpace(os.Getenv("VERIFORGE_PLATFORM_STATE_PATH"))
+	path := strings.TrimSpace(mergevetGetenv("VERIFORGE_PLATFORM_STATE_PATH"))
 	if path == "" {
 		// Deployments that mount the eval dataset directory (staging and
 		// production compose) must not silently fall back to the in-memory
 		// orchestrator: every container recreate would wipe submitted
 		// review jobs, so a job ID returned by submit would 404 on poll.
 		// Default the lifecycle state file into that durable directory.
-		if dir := strings.TrimSpace(os.Getenv("VERIFORGE_EVAL_DATASET_DIR")); dir != "" {
+		if dir := strings.TrimSpace(mergevetGetenv("VERIFORGE_EVAL_DATASET_DIR")); dir != "" {
 			path = filepath.Join(dir, "platform-state.json")
 		}
 	}
 	maxContentBytes := defaultMaxRetainedContentBytes
-	if value := strings.TrimSpace(os.Getenv("VERIFORGE_PLATFORM_MAX_CONTENT_BYTES")); value != "" {
+	if value := strings.TrimSpace(mergevetGetenv("VERIFORGE_PLATFORM_MAX_CONTENT_BYTES")); value != "" {
 		parsed, err := strconv.ParseInt(value, 10, 64)
 		if err != nil || parsed < 1 {
 			return nil, errors.New("VERIFORGE_PLATFORM_MAX_CONTENT_BYTES must be a positive integer")
@@ -1407,7 +1407,7 @@ func orchestratorFromEnv() (*Orchestrator, error) {
 		return o, nil
 	}
 	maxJobs := defaultDurableMaxJobs
-	if value := strings.TrimSpace(os.Getenv("VERIFORGE_PLATFORM_MAX_JOBS")); value != "" {
+	if value := strings.TrimSpace(mergevetGetenv("VERIFORGE_PLATFORM_MAX_JOBS")); value != "" {
 		parsed, err := strconv.Atoi(value)
 		if err != nil || parsed < 1 {
 			return nil, errors.New("VERIFORGE_PLATFORM_MAX_JOBS must be a positive integer")
@@ -1417,7 +1417,7 @@ func orchestratorFromEnv() (*Orchestrator, error) {
 	// Retention is ON by default for the durable store; only an explicit
 	// VERIFORGE_PLATFORM_RETENTION=0 disables age-based cleanup.
 	retention := defaultDurableRetention
-	if value := strings.TrimSpace(os.Getenv("VERIFORGE_PLATFORM_RETENTION")); value != "" {
+	if value := strings.TrimSpace(mergevetGetenv("VERIFORGE_PLATFORM_RETENTION")); value != "" {
 		parsed, err := time.ParseDuration(value)
 		if err != nil || parsed < 0 {
 			return nil, errors.New("VERIFORGE_PLATFORM_RETENTION must be a non-negative duration")
@@ -1444,7 +1444,7 @@ func newHandler() http.Handler {
 		if r.Header.Get("Authorization") == "" {
 			r.Header.Set("Authorization", "Bearer test-token")
 		}
-		if r.Header.Get("X-Veriforge-Tenant") == "" {
+		if tenantHeader(r) == "" {
 			r.Header.Set("X-Veriforge-Tenant", "test-tenant")
 		}
 		base.ServeHTTP(w, r)
@@ -1455,7 +1455,7 @@ func main() {
 		os.Exit(status)
 	}
 	port := 8080
-	if configuredPort := os.Getenv("VERIFORGE_PLATFORM_PORT"); configuredPort != "" {
+	if configuredPort := mergevetGetenv("VERIFORGE_PLATFORM_PORT"); configuredPort != "" {
 		parsedPort, err := strconv.Atoi(configuredPort)
 		if err != nil || parsedPort < 1 || parsedPort > 65535 {
 			log.Fatalf("VERIFORGE_PLATFORM_PORT must be an integer between 1 and 65535")

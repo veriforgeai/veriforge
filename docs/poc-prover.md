@@ -14,7 +14,7 @@ Untrusted PoC code is **never** executed on the host droplet or inside the
   created with `allow_internet_access=False`, preventing any network access to
   production MergeVet, the host droplet, or external services. The sandbox is
   destroyed in a `finally:` block after each run.
-- **Fail-closed availability**: When `VERIFORGE_CODING_SANDBOX_SOCKET` is unset,
+- **Fail-closed availability**: When `MERGEVET_CODING_SANDBOX_SOCKET` is unset,
   `E2B_API_KEY` is missing, or the E2B broker returns an error, the endpoint
   returns HTTP `503 Service Unavailable` with `verdict: "unproven"`. It never
   falls back to local execution.
@@ -25,7 +25,7 @@ Untrusted PoC code is **never** executed on the host droplet or inside the
   redaction on all outputs, scripts, and logs.
 - **No faked proofs**: A finding receives `verdict: "proven"` **only** when the
   sandbox exits with status `0`, does not time out, and prints the exact
-  per-run random canary (`VERIFORGE_POC_VERDICT:PROVEN:<canary>`). Blocked
+  per-run random canary (`MERGEVET_POC_VERDICT:PROVEN:<canary>`). Blocked
   targets return `verdict: "unproven"`; timeouts, missing markers, crashes, or
   unsupported runtimes return `verdict: "inconclusive"`.
 
@@ -109,15 +109,15 @@ records a metadata-only hard negative. The TypeScript SDK exposes this as
 
 | Environment variable | Default | Purpose |
 | --- | --- | --- |
-| `VERIFORGE_CODING_SANDBOX_SOCKET` | unset (Compose sets `/run/veriforge-sandbox/runner.sock`) | Unix socket path to `services/sandbox-runner` |
-| `VERIFORGE_E2B_PHP_TEMPLATE` | `veriforge-php` | Custom E2B template alias/ID containing `php-cli` and `php-sqlite3` used for PHP PoC runs (built with `services/sandbox-runner/build_php_template.py`) |
-| `VERIFORGE_POC_RATE_LIMIT` | `30` | Authenticated PoC prove runs per window |
-| `VERIFORGE_POC_RATE_WINDOW` | `1h` | Sliding window for PoC prover rate limit |
+| `MERGEVET_CODING_SANDBOX_SOCKET` | unset (Compose sets `/run/mergevet-sandbox/runner.sock`) | Unix socket path to `services/sandbox-runner` |
+| `MERGEVET_E2B_PHP_TEMPLATE` | `mergevet-php` | Custom E2B template alias/ID containing `php-cli` and `php-sqlite3` used for PHP PoC runs (built with `services/sandbox-runner/build_php_template.py`) |
+| `MERGEVET_POC_RATE_LIMIT` | `30` | Authenticated PoC prove runs per window |
+| `MERGEVET_POC_RATE_WINDOW` | `1h` | Sliding window for PoC prover rate limit |
 
 ## Honest Limitations
 
 - WordPress/PHP findings execute directly under a real PHP 8.2 CLI binary
-  inside the offline E2B `veriforge-php` sandbox template
+  inside the offline E2B `mergevet-php` sandbox template
   (`php_e2b_direct_harness`), with WordPress hooks, auth/nonce checks,
   sanitizers, and an in-memory SQLite3 `$wpdb` stubbed rather than a full
   WordPress + MySQL installation. Complex plugins that depend on full

@@ -8,7 +8,6 @@ import (
 	"log"
 	"net/http"
 	"net/url"
-	"os"
 	"regexp"
 	"strconv"
 	"strings"
@@ -71,7 +70,7 @@ func validateGitHubOwnerParam(raw string) (string, bool) {
 func (svc *userAccountService) resolvedGitHubAppInstallURL() string {
 	raw := strings.TrimSpace(svc.githubAppInstallURL)
 	if raw == "" {
-		raw = strings.TrimSpace(os.Getenv("VERIFORGE_GITHUB_APP_INSTALL_URL"))
+		raw = strings.TrimSpace(mergevetGetenv("VERIFORGE_GITHUB_APP_INSTALL_URL"))
 	}
 	if raw == "" {
 		return defaultGitHubAppInstallURL
@@ -87,7 +86,7 @@ func (svc *userAccountService) resolvedGitHubReposToken() string {
 	if tok := strings.TrimSpace(svc.githubReposToken); tok != "" {
 		return tok
 	}
-	return strings.TrimSpace(os.Getenv("GITHUB_TOKEN"))
+	return strings.TrimSpace(mergevetGetenv("GITHUB_TOKEN"))
 }
 
 func (svc *userAccountService) buildGitHubReposHTTPClient(allowedScheme, allowedHost string) *http.Client {

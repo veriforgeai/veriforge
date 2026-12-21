@@ -200,15 +200,15 @@ func githubAppConfigFromEnv() githubAppConfig {
 		ReviewTimeout:     defaultGitHubAppReviewTimeout,
 	}
 
-	secret := strings.TrimSpace(os.Getenv("VERIFORGE_GITHUB_APP_WEBHOOK_SECRET"))
+	secret := strings.TrimSpace(mergevetGetenv("VERIFORGE_GITHUB_APP_WEBHOOK_SECRET"))
 	if secret == "" {
-		secret = strings.TrimSpace(os.Getenv("VERIFORGE_GITHUB_WEBHOOK_SECRET"))
+		secret = strings.TrimSpace(mergevetGetenv("VERIFORGE_GITHUB_WEBHOOK_SECRET"))
 	}
 	if secret != "" {
 		cfg.WebhookSecret = []byte(secret)
 	}
 
-	if rawID := strings.TrimSpace(os.Getenv("VERIFORGE_GITHUB_APP_ID")); rawID != "" {
+	if rawID := strings.TrimSpace(mergevetGetenv("VERIFORGE_GITHUB_APP_ID")); rawID != "" {
 		if parsed, ok := parseGitHubAppID(rawID); ok {
 			cfg.AppID = parsed
 		} else {
@@ -216,8 +216,8 @@ func githubAppConfigFromEnv() githubAppConfig {
 		}
 	}
 
-	keyPath := strings.TrimSpace(os.Getenv("VERIFORGE_GITHUB_APP_PRIVATE_KEY_PATH"))
-	keyB64 := strings.TrimSpace(os.Getenv("VERIFORGE_GITHUB_APP_PRIVATE_KEY_B64"))
+	keyPath := strings.TrimSpace(mergevetGetenv("VERIFORGE_GITHUB_APP_PRIVATE_KEY_PATH"))
+	keyB64 := strings.TrimSpace(mergevetGetenv("VERIFORGE_GITHUB_APP_PRIVATE_KEY_B64"))
 	if keyPath != "" {
 		rawKey, err := readLimitedFile(keyPath, githubAppMaxPrivateKeyBytes)
 		if err != nil {
@@ -238,7 +238,7 @@ func githubAppConfigFromEnv() githubAppConfig {
 		}
 	}
 
-	if rawAPIBase := strings.TrimSpace(os.Getenv("VERIFORGE_GITHUB_APP_API_BASE")); rawAPIBase != "" {
+	if rawAPIBase := strings.TrimSpace(mergevetGetenv("VERIFORGE_GITHUB_APP_API_BASE")); rawAPIBase != "" {
 		validated, err := validateGitHubAppAPIBase(rawAPIBase)
 		if err != nil {
 			log.Printf("github app config: invalid VERIFORGE_GITHUB_APP_API_BASE: %s", sanitizeForLog(err.Error()))
@@ -248,7 +248,7 @@ func githubAppConfigFromEnv() githubAppConfig {
 		}
 	}
 
-	if rawLimit := strings.TrimSpace(os.Getenv("VERIFORGE_GITHUB_APP_MAX_REVIEWS_PER_HOUR")); rawLimit != "" {
+	if rawLimit := strings.TrimSpace(mergevetGetenv("VERIFORGE_GITHUB_APP_MAX_REVIEWS_PER_HOUR")); rawLimit != "" {
 		parsed, err := strconv.Atoi(rawLimit)
 		if err != nil || parsed <= 0 {
 			log.Printf("github app config: invalid VERIFORGE_GITHUB_APP_MAX_REVIEWS_PER_HOUR; using default %d", defaultGitHubAppMaxReviewsPerHour)
@@ -257,7 +257,7 @@ func githubAppConfigFromEnv() githubAppConfig {
 		}
 	}
 
-	if rawPublicBase := strings.TrimSpace(os.Getenv("VERIFORGE_PUBLIC_BASE_URL")); rawPublicBase != "" {
+	if rawPublicBase := strings.TrimSpace(mergevetGetenv("VERIFORGE_PUBLIC_BASE_URL")); rawPublicBase != "" {
 		validated, err := validatePublicBaseURL(rawPublicBase)
 		if err != nil {
 			log.Printf("github app config: invalid VERIFORGE_PUBLIC_BASE_URL; using default")
@@ -1169,7 +1169,7 @@ func (s *githubAppService) runPullRequestReview(req githubAppReviewRequest) {
 	// comment. Prior failure comments use a separate marker so same-head retries
 	// after terminal failure can still run and post a success comment.
 	successMarker := githubAppReviewMarker(req.FullName, req.PullRequest, req.HeadSHA)
-	exists, err := s.hasReviewComment(prepCtx, token, req.Owner, req.Repo, req.PullRequest, successMarker)
+	exists, err := s.hasReviewComment(prepCtx, token, req.Owner, req.Repo, req.PullRequest, successMarker, githubAppLegacyReviewMarker(req.FullName, req.PullRequest, req.HeadSHA))
 	if err != nil {
 		log.Printf("github app comment check error repo=%s pr=%d: %s",
 			sanitizeForLog(req.FullName), req.PullRequest, sanitizeForLog(err.Error()))
@@ -1224,7 +1224,7 @@ func (s *githubAppService) runPullRequestReview(req githubAppReviewRequest) {
 	if err != nil || len(input.contents) == 0 {
 		diffFiles := parseUnifiedDiff(diff)
 		commentBody := formatGitHubAppNoContentComment(successMarker, req, len(diffFiles) == 0)
-		s.postCommentIfAbsent(req, "", commentBody, successMarker)
+		s.postCommentIfAbsent(req, "", commentBody, successMarker, githubAppLegacyReviewMarker(req.FullName, req.PullRequest, req.HeadSHA))
 		return
 	}
 
@@ -1334,7 +1334,7 @@ func (s *githubAppService) runPullRequestReview(req githubAppReviewRequest) {
 	if result.Status != StateCompleted {
 		failureMarker := githubAppFailureMarker(req.FullName, req.PullRequest, req.HeadSHA)
 		commentBody := formatGitHubAppComment(failureMarker, req, job.JobID, result, admittedInput, s.publicBaseURL)
-		s.postCommentIfAbsent(req, job.JobID, commentBody, failureMarker, successMarker)
+		s.postCommentIfAbsent(req, job.JobID, commentBody, failureMarker, successMarker, githubAppLegacyFailureMarker(req.FullName, req.PullRequest, req.HeadSHA), githubAppLegacyReviewMarker(req.FullName, req.PullRequest, req.HeadSHA))
 		return
 	}
 
@@ -1359,7 +1359,7 @@ func (s *githubAppService) runPullRequestReview(req githubAppReviewRequest) {
 	}
 
 	commentBody := formatGitHubAppComment(successMarker, req, job.JobID, result, admittedInput, s.publicBaseURL)
-	s.postCommentIfAbsent(req, job.JobID, commentBody, successMarker)
+	s.postCommentIfAbsent(req, job.JobID, commentBody, successMarker, githubAppLegacyReviewMarker(req.FullName, req.PullRequest, req.HeadSHA))
 }
 
 // inferenceCompleteReview reports whether a reviewed head is complete
@@ -1802,11 +1802,23 @@ func (s *githubAppService) postIssueComment(ctx context.Context, token, owner, r
 }
 
 func githubAppReviewMarker(fullName string, prNumber int, headSHA string) string {
-	return fmt.Sprintf("<!-- veriforge-review:%s#%d@%s -->",
+	return fmt.Sprintf("<!-- mergevet-review:%s#%d@%s -->",
 		canonicalGitHubFullName(fullName), prNumber, strings.ToLower(strings.TrimSpace(headSHA)))
 }
 
 func githubAppFailureMarker(fullName string, prNumber int, headSHA string) string {
+	return fmt.Sprintf("<!-- mergevet-review-failed:%s#%d@%s -->",
+		canonicalGitHubFullName(fullName), prNumber, strings.ToLower(strings.TrimSpace(headSHA)))
+}
+
+// Legacy markers from before the MergeVet rename: recognized for dedupe
+// only, never posted.
+func githubAppLegacyReviewMarker(fullName string, prNumber int, headSHA string) string {
+	return fmt.Sprintf("<!-- veriforge-review:%s#%d@%s -->",
+		canonicalGitHubFullName(fullName), prNumber, strings.ToLower(strings.TrimSpace(headSHA)))
+}
+
+func githubAppLegacyFailureMarker(fullName string, prNumber int, headSHA string) string {
 	return fmt.Sprintf("<!-- veriforge-review-failed:%s#%d@%s -->",
 		canonicalGitHubFullName(fullName), prNumber, strings.ToLower(strings.TrimSpace(headSHA)))
 }
@@ -1818,7 +1830,7 @@ func formatGitHubAppNoContentComment(marker string, req githubAppReviewRequest, 
 	}
 	var b strings.Builder
 	b.WriteString(marker)
-	b.WriteString("\n## Veriforge Review\n\n")
+	b.WriteString("\n## MergeVet Review\n\n")
 	if emptyDiff {
 		fmt.Fprintf(&b, "Commit `%s` had no reviewable content (empty diff or no unified diff file headers).\n", shortSHA)
 	} else {
@@ -1849,14 +1861,14 @@ func formatGitHubAppComment(
 	}
 
 	if result.Status != StateCompleted {
-		body := fmt.Sprintf("%s\n## Veriforge Review Failed\n\nVeriforge could not complete the automated review for commit `%s` (status: `%s`).%s",
+		body := fmt.Sprintf("%s\n## MergeVet Review Failed\n\nMergeVet could not complete the automated review for commit `%s` (status: `%s`).%s",
 			marker, shortSHA, sanitizeGitHubInlineText(string(result.Status)), footer)
 		return capGitHubCommentBody(marker, body, footer)
 	}
 
 	var b strings.Builder
 	b.WriteString(marker)
-	b.WriteString("\n## Veriforge Review\n\n")
+	b.WriteString("\n## MergeVet Review\n\n")
 	fmt.Fprintf(&b, "Commit `%s` reviewed via pull request diff excerpts.\n", shortSHA)
 	if input.truncated {
 		// Hard warning first: a truncated input is a partial review and

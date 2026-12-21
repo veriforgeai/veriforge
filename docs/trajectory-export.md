@@ -38,13 +38,13 @@ Formal JSON Schema:
 
 ## Persistence & Retention
 
-- **Storage path**: `VERIFORGE_TRAJECTORY_BANK_PATH`, defaulting to
-  `<VERIFORGE_EVAL_DATASET_DIR>/trajectory-bank/trajectory-bank.json`.
+- **Storage path**: `MERGEVET_TRAJECTORY_BANK_PATH`, defaulting to
+  `<MERGEVET_EVAL_DATASET_DIR>/trajectory-bank/trajectory-bank.json`.
 - Atomic temp-file write + `fsync` + `0600` + directory sync; symlinks
   rejected. Store-open failure falls back to volatile in-memory storage
   (auto-recording stays fail-open; the export then reports
-  `X-Veriforge-Trajectory-Persistence: volatile`).
-- **Retention**: 90 days (`VERIFORGE_TRAJECTORY_RETENTION_DAYS`, max 365),
+  `X-MergeVet-Trajectory-Persistence: volatile`).
+- **Retention**: 90 days (`MERGEVET_TRAJECTORY_RETENTION_DAYS`, max 365),
   capped at 50,000 records, oldest pruned first.
 
 ## Internal Export
@@ -64,8 +64,8 @@ Internal-only JSON Lines export (one trajectory record per line,
   listener only; the public listener returns `404` for it.
 - Every exported line passes secret redaction as defense in depth, even
   though records contain hashes and slugs only.
-- Response headers: `X-Veriforge-Trajectory-Count` and
-  `X-Veriforge-Trajectory-Persistence` (`durable` or `volatile`).
+- Response headers: `X-MergeVet-Trajectory-Count` and
+  `X-MergeVet-Trajectory-Persistence` (`durable` or `volatile`).
 
 ## Honest Limitations
 

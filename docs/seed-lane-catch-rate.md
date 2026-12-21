@@ -76,8 +76,8 @@ timeout, because the guard refuses attempts whose socket timeout exceeds it.
 ```
 # serve the branch's pipeline locally
 cd services/ai-python
-VERIFORGE_AI_MODEL_API_KEY=... VERIFORGE_AI_MODEL_BASE_URL=... \
-  VERIFORGE_AI_PORT=8090 python3 server.py
+MERGEVET_AI_MODEL_API_KEY=... MERGEVET_AI_MODEL_BASE_URL=... \
+  MERGEVET_AI_PORT=8090 python3 server.py
 
 # score it
 cd services/platform-go

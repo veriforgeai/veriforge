@@ -317,7 +317,7 @@ describe('/support trust page rendering and links', () => {
       'cli-troubleshooting',
     ])
     expect(REPORT_BUG_COMMAND).toContain('mergevet report-bug')
-    expect(GITHUB_ISSUES_URL).toBe('https://github.com/veriforgeai/veriforge/issues')
+    expect(GITHUB_ISSUES_URL).toBe('https://github.com/mergevet/app/issues')
     expect(SUPPORT_CONTACT_EMAIL).toBe('hello@mergevet.com')
 
     withTrustDom((root) => {

@@ -40,7 +40,7 @@ default to 5 with a hard cap of 8), `recordOutcome`, and
 
 The default base URL is the public MergeVet service, https://mergevet.com.
 Set `MERGEVET_BASE_URL` (or pass `baseUrl`) when calling from another machine.
-The legacy `VERIFORGE_BASE_URL` and `VERIFORGE_API_KEY` variables are still read
+The legacy `MERGEVET_BASE_URL` and `MERGEVET_API_KEY` variables are still read
 as fallbacks. Remote base URLs must use HTTPS; plaintext HTTP is accepted only
 for loopback addresses such as `localhost`, `127.0.0.1`, or `::1`.
 
@@ -55,6 +55,6 @@ clean. Never present a partial review as a full or clean review.
 
 ## Source and license
 
-Source: https://github.com/veriforgeai/veriforge (BUSL-1.1, see
-https://github.com/veriforgeai/veriforge/blob/main/LICENSE).
+Source: https://github.com/mergevet/app (BUSL-1.1, see
+https://github.com/mergevet/app/blob/main/LICENSE).
 Service: https://mergevet.com

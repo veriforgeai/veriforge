@@ -26,7 +26,7 @@ import {
   type OpenReviewTruncation,
 } from './open-review'
 import { createPublicFooter, createPublicHeader, syncPublicNavActive } from './public-chrome'
-import { GITHUB_APP_INSTALL_URL, GITHUB_REPO_URL, INSTALL_COMMANDS, PRICING_FACTS, SIERA_LABS_URL } from './site-config'
+import { EVIDENCE_REPO_URL, GITHUB_APP_INSTALL_URL, GITHUB_REPO_URL, INSTALL_COMMANDS, PRICING_FACTS, SIERA_LABS_URL } from './site-config'
 
 export { GITHUB_REPO_URL, INSTALL_COMMANDS, PRICING_FACTS }
 export const DEMO_MAX_DIFF_CHARS = 500_000
@@ -723,7 +723,7 @@ export const HERO_SHOWCASE_TABS: readonly HeroShowcaseTab[] = [
     shortCaption: 'Verified PR comment',
     status: 'live',
     badgeLabel: 'Live',
-    windowTitle: 'Pull Request #107 · veriforgeai/veriforge',
+    windowTitle: 'Pull Request #107 · mergevet/app',
     ctaLabel: 'Review a PR Free →',
     ctaHref: '/review',
   },
@@ -1123,7 +1123,7 @@ export const LANDING_PRICING_TIERS: readonly LandingPricingTier[] = [
     unit: '· 50 reviews / month',
     summary: 'For open-source maintainers and public pull requests.',
     bullets: [
-      'Open review at /review before sign-up — 30/hour per IP, shared anonymous budget',
+      'First scan free at /review, no account — then register free for 50 reviews/month',
       'Free account: 50 reviews / month with Bug Patterns Bank hints, saved history',
       'Citation checks and browser-based dependency scans',
       'Local CLI, MCP server & Open REST API access',
@@ -1182,7 +1182,7 @@ export const LANDING_FAQS: readonly LandingFaqItem[] = [
   {
     question: 'How do I get started with MergeVet?',
     answer:
-      'Paste a public GitHub pull request URL to open the review form. You can run a review before signing up, subject to shared limits. A free account adds saved history, personal API keys and access to codebase audit + PoC proof for eligible findings.',
+      'Paste a public GitHub pull request URL to open the review form. Your first scan is free without an account; after that a free account adds 50 reviews/month, saved history, personal API keys and access to codebase audit + PoC proof for eligible findings.',
   },
   {
     question: 'How does MergeVet avoid false alarms?',

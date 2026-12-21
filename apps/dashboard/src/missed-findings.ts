@@ -151,7 +151,7 @@ function missedHeaders(auth: MissedAuth, jsonBody = false): HeadersInit {
   const headers: Record<string, string> = {
     Accept: 'application/json',
     Authorization: `Bearer ${auth.token}`,
-    'X-Veriforge-Tenant': auth.tenant,
+    'X-MergeVet-Tenant': auth.tenant,
   }
   if (jsonBody) headers['Content-Type'] = 'application/json'
   return headers
@@ -270,16 +270,16 @@ export function mergeMissedAdjudicationAck(base: MissedItem, result: MissedItem)
 
 export const demoMissedComparison: MissedComparison = {
   job_id: 'open-000000000000000000000000',
-  repository: 'veriforgeai/veriforge',
+  repository: 'mergevet/app',
   pull_request: 58,
   commit_sha: '0000000000000000000000000000000000000000',
   recording_revision: 'demo-recording-revision',
   generated_at: '2026-01-01T00:00:00Z',
   counts: { matched: 1, veriforge_only: 1, coderabbit_only: 1 },
   items: [
-    { id: 'matched-coderabbit-1', classification: 'matched', repository: 'veriforgeai/veriforge', pull_request: 58, file: 'services/platform-go/main.go', line: 120, severity: 'high', title: 'Unchecked error return value', summary: 'The error return value is unchecked here', same_head: true, similarity: 0.9 },
-    { id: 'mergevet-2', classification: 'veriforge_only', repository: 'veriforgeai/veriforge', pull_request: 58, file: 'docs/configuration.md', line: 11, severity: 'medium', title: 'Invalid freshness value silently disables the check', same_head: false, similarity: 0 },
-    { id: 'coderabbit-3', classification: 'coderabbit_only', status: 'candidate', repository: 'veriforgeai/veriforge', pull_request: 58, file: 'docs/api.md', line: 77, severity: 'unknown', title: 'Polling examples omit the failure exit code', summary: 'Polling examples omit the failure exit code', same_head: true, similarity: 0 },
+    { id: 'matched-coderabbit-1', classification: 'matched', repository: 'mergevet/app', pull_request: 58, file: 'services/platform-go/main.go', line: 120, severity: 'high', title: 'Unchecked error return value', summary: 'The error return value is unchecked here', same_head: true, similarity: 0.9 },
+    { id: 'mergevet-2', classification: 'veriforge_only', repository: 'mergevet/app', pull_request: 58, file: 'docs/configuration.md', line: 11, severity: 'medium', title: 'Invalid freshness value silently disables the check', same_head: false, similarity: 0 },
+    { id: 'coderabbit-3', classification: 'coderabbit_only', status: 'candidate', repository: 'mergevet/app', pull_request: 58, file: 'docs/api.md', line: 77, severity: 'unknown', title: 'Polling examples omit the failure exit code', summary: 'Polling examples omit the failure exit code', same_head: true, similarity: 0 },
   ],
 }
 
@@ -594,7 +594,7 @@ export function mountMissedFindingsPage(root: HTMLElement): void {
     wrap.append(label, input)
     return { wrap, input }
   }
-  const repositoryField = field('missed-repo', 'Repository', 'text', '', 'veriforgeai/veriforge')
+  const repositoryField = field('missed-repo', 'Repository', 'text', '', 'mergevet/app')
   const prField = field('missed-pr', 'Pull Request #', 'text', '', 'e.g. 58')
   const jobField = field('missed-job', 'Job ID (optional)', 'text', '', 'open-… overrides repository')
   const tenantField = field('missed-tenant', 'Tenant', 'text', 'open', 'open')

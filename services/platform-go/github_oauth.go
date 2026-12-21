@@ -12,7 +12,6 @@ import (
 	"log"
 	"net/http"
 	"net/url"
-	"os"
 	"strings"
 	"sync"
 	"time"
@@ -64,9 +63,9 @@ type githubOAuthConfig struct {
 
 func githubOAuthConfigFromEnv() githubOAuthConfig {
 	return githubOAuthConfig{
-		ClientID:     strings.TrimSpace(os.Getenv(githubOAuthClientIDEnv)),
-		ClientSecret: strings.TrimSpace(os.Getenv(githubOAuthClientSecretEnv)),
-		RedirectURI:  strings.TrimSpace(os.Getenv(githubOAuthRedirectURIEnv)),
+		ClientID:     strings.TrimSpace(mergevetGetenv(githubOAuthClientIDEnv)),
+		ClientSecret: strings.TrimSpace(mergevetGetenv(githubOAuthClientSecretEnv)),
+		RedirectURI:  strings.TrimSpace(mergevetGetenv(githubOAuthRedirectURIEnv)),
 		AuthorizeURL: defaultGitHubAuthorizeURL,
 		TokenURL:     defaultGitHubTokenURL,
 		APIBaseURL:   defaultGitHubAPIBaseURL,

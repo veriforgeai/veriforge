@@ -43,7 +43,7 @@ export type PricingFaqItem = Readonly<{
 export const PRICING_TIERS: readonly PricingTier[] = [
   {
     id: 'free',
-    kicker: 'OPEN ACCESS · PUBLIC REPOS',
+    kicker: 'FREE ACCOUNT · PUBLIC REPOS',
     name: 'Free',
     price: '$0',
     priceNote: '50 reviews / month · Free account',
@@ -52,7 +52,7 @@ export const PRICING_TIERS: readonly PricingTier[] = [
     summary:
       'Review public GitHub pull requests, verify citations against real diffs, and run browser-local security scans.',
     bullets: [
-      `No account needed for open review: ${PRICING_FACTS.reviewsPerHourPerIp} requests / hour / IP across public PR reviews and workspace runs, plus a shared anonymous budget (60/hour, 300/day across all IPs)`,
+      `First scan free without an account; after that reviews require a free account and count against your monthly plan quota (${PRICING_FACTS.reviewsPerHourPerIp} requests / hour / IP)`,
       `Up to ${PRICING_FACTS.maxFiles} files and ${PRICING_FACTS.maxCharacters.toLocaleString('en-US')} characters per review`,
       `Automatic chunking into up to ${PRICING_FACTS.maxChunks} chunks (${PRICING_FACTS.maxChunkCharacters.toLocaleString('en-US')} chars/chunk)`,
       'Free account: 50 reviews / month with Bug Patterns Bank hints, saved history, Personal API Keys, and authenticated codebase audit + PoC proof (counts toward quota)',
@@ -160,9 +160,9 @@ export const PRICING_COMPARISON_ROWS: readonly PricingComparisonRow[] = [
   },
   {
     capability: 'CLI, TypeScript SDK & MCP server',
-    openAccess: '@mergevet/* v0.2.0',
+    openAccess: '@mergevet/* v0.2.1',
     githubApp: 'Compatible with same backend',
-    selfHosted: 'Point VERIFORGE_BASE_URL to your host',
+    selfHosted: 'Point MERGEVET_BASE_URL to your host',
   },
   {
     capability: 'Missed-findings & Bug Bank export',
@@ -176,15 +176,15 @@ export const PRICING_FAQS: readonly PricingFaqItem[] = [
   {
     question: 'Is MergeVet really free? Is there a paid plan or billing today?',
     answer:
-      'Open review of public pull requests needs no account or API key (rate-limited per IP, with a shared anonymous budget). A free account ($0, zero credit card required) includes 50 reviews/month. Pro ($15/mo, 200 reviews/month) and Team ($30/seat/mo, 2-seat minimum, 500 reviews/seat pooled) are opening soon via waitlist; billing is not live yet, so no card is collected today.',
+      'Your first scan is free without an account; after that a free account ($0, zero credit card required) includes 50 reviews/month. Pro ($15/mo, 200 reviews/month) and Team ($30/seat/mo, 2-seat minimum, 500 reviews/seat pooled) are opening soon via waitlist; billing is not live yet, so no card is collected today.',
   },
   {
     question: 'How do accounts, API keys, and checkout work?',
     answer:
-      'Open-review routes (/review, /verify, /secure, /workspace) work with no account or API key, bounded by the per-IP rate limit and the shared anonymous budget. Account routes (/dashboard, /triage, /settings, /analytics, /automations, attack-surface and supply-chain views) require a free GitHub or email account (no credit card) so your workspace stays isolated. Codebase audit, PoC proof, dedupe, and outcome recording are authenticated API operations on every plan. Once signed in, you can mint Personal API Keys (vf_live_...) in /settings/billing for CLI, SDK, and CI automation, or join the Pro or Team waitlist.',
+      '/review allows one free anonymous scan per device; after that, review routes (/review, /verify, /secure, /workspace) and account routes (/dashboard, /triage, /settings, /analytics, /automations, attack-surface and supply-chain views) require a free GitHub or email account (no credit card) so review capacity cannot be abused and your workspace stays isolated. Codebase audit, PoC proof, dedupe, and outcome recording are authenticated API operations on every plan. Once signed in, you can mint Personal API Keys (vf_live_...) in /settings/billing for CLI, SDK, and CI automation, or join the Pro or Team waitlist.',
   },
   {
-    question: 'What counts toward the 30 requests/hour/IP open-access limit?',
+    question: 'What counts toward the 30 requests/hour/IP review limit?',
     answer:
       'Submissions to POST /v1/open/reviews, POST /v1/open/coding/turns, and POST /v1/open/coding/run share the 30 requests/hour/IP sliding window. Polling job status via GET endpoints does not consume quota, and client-side OSV.dev + static runtime security scans use zero MergeVet server quota.',
   },

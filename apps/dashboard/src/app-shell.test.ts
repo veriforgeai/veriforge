@@ -328,7 +328,7 @@ function withInteractiveFakeDom<T>(
 }
 
 describe('app-shell navigation model', () => {
-  it('exposes the live veriforge-code-review GitHub App install URL', () => {
+  it('exposes the live mergevet-code-review GitHub App install URL', () => {
     expect(GITHUB_APP_INSTALL_URL).toBe('https://github.com/apps/mergevet-code-review')
   })
 

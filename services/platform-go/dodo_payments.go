@@ -15,7 +15,6 @@ import (
 	"math"
 	"net/http"
 	"net/url"
-	"os"
 	"sort"
 	"strings"
 	"time"
@@ -90,13 +89,13 @@ func manualBillingProviderMeta() billingProviderMeta {
 
 func dodoPaymentsConfigFromEnv() dodoPaymentsConfig {
 	return dodoPaymentsConfig{
-		Env:           strings.TrimSpace(os.Getenv(dodoEnvVar)),
-		APIBaseURL:    strings.TrimSpace(os.Getenv(dodoAPIBaseURLEnvVar)),
-		APIKey:        strings.TrimSpace(os.Getenv(dodoAPIKeyEnvVar)),
-		WebhookSecret: strings.TrimSpace(os.Getenv(dodoWebhookSecretEnvVar)),
-		ProductProID:  strings.TrimSpace(os.Getenv(dodoProductProIDEnvVar)),
-		ProductTeamID: strings.TrimSpace(os.Getenv(dodoProductTeamIDEnvVar)),
-		PublicBaseURL: strings.TrimSpace(os.Getenv(dodoPublicBaseURLEnvVar)),
+		Env:           strings.TrimSpace(mergevetGetenv(dodoEnvVar)),
+		APIBaseURL:    strings.TrimSpace(mergevetGetenv(dodoAPIBaseURLEnvVar)),
+		APIKey:        strings.TrimSpace(mergevetGetenv(dodoAPIKeyEnvVar)),
+		WebhookSecret: strings.TrimSpace(mergevetGetenv(dodoWebhookSecretEnvVar)),
+		ProductProID:  strings.TrimSpace(mergevetGetenv(dodoProductProIDEnvVar)),
+		ProductTeamID: strings.TrimSpace(mergevetGetenv(dodoProductTeamIDEnvVar)),
+		PublicBaseURL: strings.TrimSpace(mergevetGetenv(dodoPublicBaseURLEnvVar)),
 	}
 }
 

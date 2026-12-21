@@ -7,7 +7,6 @@ import (
 	"io"
 	"log"
 	"net/http"
-	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -79,7 +78,7 @@ type hardNegativeBankService struct {
 }
 
 func newHardNegativeStoreFromEnv() (*hardnegatives.Store, bool) {
-	cfg := hardnegatives.StoreConfigFromEnv(os.Getenv)
+	cfg := hardnegatives.StoreConfigFromEnv(mergevetGetenv)
 	store, err := hardnegatives.OpenStore(cfg)
 	if err != nil {
 		// Fail-open so a storage issue never blocks reviews, proofs, or
@@ -100,13 +99,13 @@ func newHardNegativeStoreFromEnv() (*hardnegatives.Store, bool) {
 
 func hardNegativeRateLimitFromEnv() (int, time.Duration) {
 	limit := defaultHardNegativeRateLimit
-	if raw := strings.TrimSpace(os.Getenv("VERIFORGE_HARD_NEGATIVE_RATE_LIMIT")); raw != "" {
+	if raw := strings.TrimSpace(mergevetGetenv("VERIFORGE_HARD_NEGATIVE_RATE_LIMIT")); raw != "" {
 		if parsed, err := strconv.Atoi(raw); err == nil && parsed >= 1 && parsed <= 10000 {
 			limit = parsed
 		}
 	}
 	window := defaultHardNegativeRateWindow
-	if raw := strings.TrimSpace(os.Getenv("VERIFORGE_HARD_NEGATIVE_RATE_WINDOW")); raw != "" {
+	if raw := strings.TrimSpace(mergevetGetenv("VERIFORGE_HARD_NEGATIVE_RATE_WINDOW")); raw != "" {
 		if parsed, err := time.ParseDuration(raw); err == nil && parsed >= time.Second && parsed <= 24*time.Hour {
 			window = parsed
 		}

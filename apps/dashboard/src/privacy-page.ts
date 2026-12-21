@@ -157,7 +157,7 @@ export const PRIVACY_MEMORY_CARDS: readonly PrivacyCard[] = [
 export const GITHUB_APP_MINIMAL_PERMISSIONS: readonly PrivacyKvRow[] = [
   {
     key: 'pull_requests: write',
-    value: 'Post and update one idempotent marker-tracked review comment (<!-- veriforge-review:... -->) with inline verified findings.',
+    value: 'Post and update one idempotent marker-tracked review comment (marker-tracked) with inline verified findings.',
   },
   {
     key: 'contents: read',

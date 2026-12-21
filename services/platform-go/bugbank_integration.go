@@ -275,7 +275,7 @@ func loadBugBankRetrieverFromDir(cfg bugbank.Config, loadSeed func() ([]bugbank.
 // initialization falls back to on-disk production entries only (returning nil
 // when none are present).
 func newBugBankRetrieverFromEnv() *bugbank.Retriever {
-	return newBugBankRetriever(os.Getenv, bugbank.SeedEntries)
+	return newBugBankRetriever(mergevetGetenv, bugbank.SeedEntries)
 }
 
 func newRetrievalCostGuardFromEnv(getenv func(string) string) *bugbank.CostGuard {
@@ -397,7 +397,7 @@ func (w *reviewWorker) setOutcomeStore(store *outcomebank.Store) {
 	w.bugBankMu.Lock()
 	defer w.bugBankMu.Unlock()
 	w.outcomeStore = store
-	w.outcomeWeightCfg = outcomebank.WeightConfigFromEnv(os.Getenv)
+	w.outcomeWeightCfg = outcomebank.WeightConfigFromEnv(mergevetGetenv)
 	if w.bugBank != nil {
 		// Clone before mutating weights so any concurrent in-flight review
 		// using the previous Retriever pointer remains race-free.
@@ -428,7 +428,7 @@ func (w *reviewWorker) attachOutcomeWeightsLocked(retriever *bugbank.Retriever) 
 // retriever and records the resolved config and initial directory signature so
 // subsequent reviews can detect newly promoted entries without a restart.
 func (w *reviewWorker) initBugBankFromEnv() {
-	cfg := bugbank.ConfigFromEnv(os.Getenv)
+	cfg := bugbank.ConfigFromEnv(mergevetGetenv)
 	w.bugBankMu.Lock()
 	defer w.bugBankMu.Unlock()
 	if !cfg.Enabled {
@@ -450,14 +450,14 @@ func (w *reviewWorker) initBugBankFromEnv() {
 		return
 	}
 	w.bugBank = res.retriever
-	w.outcomeWeightCfg = outcomebank.WeightConfigFromEnv(os.Getenv)
+	w.outcomeWeightCfg = outcomebank.WeightConfigFromEnv(mergevetGetenv)
 	w.attachOutcomeWeightsLocked(w.bugBank)
 	if w.retrievalCostGuard == nil {
-		w.retrievalCostGuard = newRetrievalCostGuardFromEnv(os.Getenv)
+		w.retrievalCostGuard = newRetrievalCostGuardFromEnv(mergevetGetenv)
 	}
-	zeroGCfg := bugbank.ZeroGEmbedConfigFromEnv(os.Getenv)
-	indexPath := bugbank.ResolveZeroGIndexPath(zeroGCfg, eval.DatasetDirFromEnv(os.Getenv))
-	loadedIdxSig, loadedIdxSigKnown := configureRetrievalExtensionsWithClient(res.retriever, os.Getenv, w.retrievalCostGuard, w.autoIndexHTTPClient)
+	zeroGCfg := bugbank.ZeroGEmbedConfigFromEnv(mergevetGetenv)
+	indexPath := bugbank.ResolveZeroGIndexPath(zeroGCfg, eval.DatasetDirFromEnv(mergevetGetenv))
+	loadedIdxSig, loadedIdxSigKnown := configureRetrievalExtensionsWithClient(res.retriever, mergevetGetenv, w.retrievalCostGuard, w.autoIndexHTTPClient)
 	if sigErr == nil {
 		w.bugBankDirSig = sig
 		w.bugBankDirSigKnown = true
@@ -473,7 +473,7 @@ func (w *reviewWorker) initBugBankFromEnv() {
 	if res.retriever != nil {
 		log.Printf("veriforge platform: bug-bank retrieval enabled (embedder=%s, seed_entries=%d, dir_entries=%d, total_indexed=%d, min_similarity=%.2f, max_entries=%d, max_tokens=%d)",
 			res.embedderName, res.seedCount, res.dirCount, res.retriever.EntryCount(), cfg.MinSimilarity, cfg.MaxEntries, cfg.MaxTokens)
-		w.maybeTriggerZeroGAutoIndexLocked(zeroGCfg, indexPath, os.Getenv)
+		w.maybeTriggerZeroGAutoIndexLocked(zeroGCfg, indexPath, mergevetGetenv)
 	}
 }
 
@@ -494,10 +494,10 @@ func (w *reviewWorker) currentBugBankRetriever() *bugbank.Retriever {
 		log.Printf("veriforge platform: bug-bank refresh signature error, keeping previous retriever (%s): %s", sanitizeForLog(w.bugBankCfg.ProductionDir), sanitizeForLog(sigErr.Error()))
 		return w.bugBank
 	}
-	zeroGCfg := bugbank.ZeroGEmbedConfigFromEnv(os.Getenv)
+	zeroGCfg := bugbank.ZeroGEmbedConfigFromEnv(mergevetGetenv)
 	indexPath := ""
 	if zeroGCfg.Enabled {
-		indexPath = bugbank.ResolveZeroGIndexPath(zeroGCfg, eval.DatasetDirFromEnv(os.Getenv))
+		indexPath = bugbank.ResolveZeroGIndexPath(zeroGCfg, eval.DatasetDirFromEnv(mergevetGetenv))
 	}
 	if w.bugBankDirSigKnown && sig == w.bugBankDirSig {
 		if zeroGCfg.Enabled && indexPath != "" && w.bugBank != nil {
@@ -507,14 +507,14 @@ func (w *reviewWorker) currentBugBankRetriever() *bugbank.Retriever {
 						w.bugBankIndexPath = indexPath
 						w.bugBankIndexSig = ""
 						w.bugBankIndexSigKnown = true
-					} else if loadedSig, ok := w.reloadZeroGIndexLocked(zeroGCfg, indexPath, os.Getenv); ok {
+					} else if loadedSig, ok := w.reloadZeroGIndexLocked(zeroGCfg, indexPath, mergevetGetenv); ok {
 						w.bugBankIndexPath = indexPath
 						w.bugBankIndexSig = loadedSig
 						w.bugBankIndexSigKnown = true
 					}
 				}
 			}
-			w.maybeTriggerZeroGAutoIndexLocked(zeroGCfg, indexPath, os.Getenv)
+			w.maybeTriggerZeroGAutoIndexLocked(zeroGCfg, indexPath, mergevetGetenv)
 		}
 		return w.bugBank
 	}
@@ -524,12 +524,12 @@ func (w *reviewWorker) currentBugBankRetriever() *bugbank.Retriever {
 		return w.bugBank
 	}
 	w.bugBank = res.retriever
-	w.outcomeWeightCfg = outcomebank.WeightConfigFromEnv(os.Getenv)
+	w.outcomeWeightCfg = outcomebank.WeightConfigFromEnv(mergevetGetenv)
 	w.attachOutcomeWeightsLocked(w.bugBank)
 	if w.retrievalCostGuard == nil {
-		w.retrievalCostGuard = newRetrievalCostGuardFromEnv(os.Getenv)
+		w.retrievalCostGuard = newRetrievalCostGuardFromEnv(mergevetGetenv)
 	}
-	loadedIdxSig, loadedIdxSigKnown := configureRetrievalExtensionsWithClient(res.retriever, os.Getenv, w.retrievalCostGuard, w.autoIndexHTTPClient)
+	loadedIdxSig, loadedIdxSigKnown := configureRetrievalExtensionsWithClient(res.retriever, mergevetGetenv, w.retrievalCostGuard, w.autoIndexHTTPClient)
 	w.bugBankDirSig = sig
 	w.bugBankDirSigKnown = true
 	w.bugBankIndexPath = indexPath
@@ -544,7 +544,7 @@ func (w *reviewWorker) currentBugBankRetriever() *bugbank.Retriever {
 	if res.retriever != nil {
 		log.Printf("veriforge platform: bug-bank retriever refreshed (embedder=%s, seed_entries=%d, dir_entries=%d, total_indexed=%d, min_similarity=%.2f, max_entries=%d, max_tokens=%d)",
 			res.embedderName, res.seedCount, res.dirCount, res.retriever.EntryCount(), w.bugBankCfg.MinSimilarity, w.bugBankCfg.MaxEntries, w.bugBankCfg.MaxTokens)
-		w.maybeTriggerZeroGAutoIndexLocked(zeroGCfg, indexPath, os.Getenv)
+		w.maybeTriggerZeroGAutoIndexLocked(zeroGCfg, indexPath, mergevetGetenv)
 	}
 	return w.bugBank
 }

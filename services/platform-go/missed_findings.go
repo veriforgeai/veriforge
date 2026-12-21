@@ -1472,10 +1472,10 @@ type missedStore struct {
 }
 
 func missedDirFromEnv() string {
-	if dir := strings.TrimSpace(os.Getenv("VERIFORGE_MISSED_FINDINGS_DIR")); dir != "" {
+	if dir := strings.TrimSpace(mergevetGetenv("VERIFORGE_MISSED_FINDINGS_DIR")); dir != "" {
 		return dir
 	}
-	return filepath.Join(eval.DatasetDirFromEnv(os.Getenv), "missed-findings")
+	return filepath.Join(eval.DatasetDirFromEnv(mergevetGetenv), "missed-findings")
 }
 
 func newMissedStore(dir string) (*missedStore, error) {
@@ -2513,9 +2513,9 @@ func newMissedService(recorder *openReviewRecorder, authorizer *Authorizer, eval
 		store:             newMissedStoreFromEnv(),
 		evalStore:         evalStore,
 		authorizer:        authorizer,
-		maxEntries:        datasetMaxEntriesFromEnv(os.Getenv),
+		maxEntries:        datasetMaxEntriesFromEnv(mergevetGetenv),
 		clock:             func() time.Time { return time.Now().UTC() },
-		productionBankDir: bugbank.ProductionDirFromEnv(os.Getenv),
+		productionBankDir: bugbank.ProductionDirFromEnv(mergevetGetenv),
 		writeMu:           writeMu,
 	}
 }
@@ -2531,7 +2531,7 @@ func missedEvalStore(recorder *evalRecorder) *eval.Store {
 	if recorder != nil && recorder.store != nil {
 		return recorder.store
 	}
-	store, err := eval.NewStore(eval.DatasetDirFromEnv(os.Getenv))
+	store, err := eval.NewStore(eval.DatasetDirFromEnv(mergevetGetenv))
 	if err != nil {
 		return nil
 	}
@@ -2751,7 +2751,7 @@ func findMissedItem(comparison missedComparison, itemID string) (missedItem, boo
 }
 
 func (s *missedService) authenticateTenant(r *http.Request) (Principal, string, bool) {
-	tenant := strings.TrimSpace(r.Header.Get("X-Veriforge-Tenant"))
+	tenant := strings.TrimSpace(tenantHeader(r))
 	if s == nil || s.authorizer == nil || tenant == "" {
 		return Principal{}, "", false
 	}
