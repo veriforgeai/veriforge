@@ -520,8 +520,32 @@ The `/workspace` coding panel uses three unauthenticated same-origin endpoints
 on the Go platform. They share the open-review per-IP sliding-window rate
 limiter, `RateLimit-*` headers, trusted-proxy handling, and
 `VERIFORGE_RATE_LIMIT_ALLOWLIST` bypass rules (untrusted forwarded headers are
-never allowlisted). Project state is held in browser memory; the platform keeps
-at most 64 in-memory coding turn results for 15 minutes after completion.
+never allowlisted). Polling `GET /v1/open/coding/turns/{job_id}` is not
+charged; the two state-changing endpoints below are.
+
+On top of the shared limiter, `POST /v1/open/coding/turns` and
+`POST /v1/open/coding/run` are bounded per client IP by two rolling windows:
+10 admitted requests per hour and 30 per 24 hours by default
+(`VERIFORGE_CODING_RATE_LIMIT_PER_IP_HOURLY` and
+`VERIFORGE_CODING_RATE_LIMIT_PER_IP_DAILY`; `0` disables a window). They also
+charge the same global anonymous budget as open reviews (default 60/hour and
+300/day across all anonymous clients, with the same env overrides,
+`open_budget_exhausted_hourly` / `open_budget_exhausted_daily` /
+`open_concurrency_limit` codes, and in-flight concurrency caps). Every layer
+must allow the request before a coding job is queued or a sandbox run starts;
+a denied request consumes neither the coding per-IP windows nor the global
+budget and never starts sandbox work. Responses include
+`X-Veriforge-Coding-RateLimit-Hourly-Limit`/`-Remaining` and
+`X-Veriforge-Coding-RateLimit-Daily-Limit`/`-Remaining` headers; exhaustion
+returns `429` with code `rate_limited` and `Retry-After`. Both the per-IP and
+global layers fail closed: if the client IP cannot be determined, or limiter
+state is unavailable, anonymous coding requests are denied (`429
+rate_limited`; global budget state failures return the established `503
+open_budget_unavailable`) instead of falling back to a shared bucket.
+Allowlisted clients bypass both the coding per-IP windows and the global
+budget, subject to the same untrusted-forwarding-header rules as open review.
+Project state is held in browser memory; the platform keeps at most 64
+in-memory coding turn results for 15 minutes after completion.
 
 ### `POST /v1/open/coding/turns`
 

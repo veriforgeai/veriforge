@@ -15,6 +15,7 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptrace"
+	"net/netip"
 	"os"
 	"path"
 	"regexp"
@@ -242,6 +243,7 @@ type sandboxRunnerResponse struct {
 
 type codingAgentService struct {
 	openReviews   *openReviewService
+	codingLimiter *codingRateLimiter
 	aiCodeURL     string
 	aiClient      *http.Client
 	sandboxSocket string
@@ -349,6 +351,7 @@ func newCodingAgentService(openReviews *openReviewService) *codingAgentService {
 	aiHTTPTimeout, jobTimeout := derivedCodingTimeouts()
 	return &codingAgentService{
 		openReviews:   openReviews,
+		codingLimiter: newCodingRateLimiterFromEnv(),
 		aiCodeURL:     aiCodeURLFromEnv(),
 		aiClient:      newCodingHTTPClient(aiHTTPTimeout),
 		sandboxSocket: socketPath,
@@ -912,7 +915,6 @@ func (s *codingAgentService) finishJobSuccess(
 	modelStatus string,
 ) {
 	s.mu.Lock()
-	defer s.mu.Unlock()
 	if job, ok := s.jobs[id]; ok {
 		job.status = StateCompleted
 		job.completedAt = s.now()
@@ -925,11 +927,12 @@ func (s *codingAgentService) finishJobSuccess(
 		job.modelStatus = modelStatus
 		job.errDetail = nil
 	}
+	s.mu.Unlock()
+	s.releaseCodingBudget(id)
 }
 
 func (s *codingAgentService) finishJobFailure(id, code, message string) {
 	s.mu.Lock()
-	defer s.mu.Unlock()
 	if job, ok := s.jobs[id]; ok {
 		job.status = StateFailed
 		job.completedAt = s.now()
@@ -942,6 +945,15 @@ func (s *codingAgentService) finishJobFailure(id, code, message string) {
 		job.modelStatus = ""
 		job.errDetail = &ErrorDetail{Code: code, Message: message}
 	}
+	s.mu.Unlock()
+	s.releaseCodingBudget(id)
+}
+
+func (s *codingAgentService) releaseCodingBudget(jobID string) {
+	if s.openReviews == nil {
+		return
+	}
+	s.openReviews.budget.finish(jobID)
 }
 
 func (s *codingAgentService) snapshotJob(id string) (*codingTurnJob, bool) {
@@ -1190,21 +1202,161 @@ func validateCodingAIResponse(
 	return reply, plan, writes, runProp, modelName, modelStatus, nil
 }
 
+type codingAdmission struct {
+	ip                string
+	loopbackProxy     string
+	untrustedProxy    bool
+	rate              openRateStatus
+	sharedCharge      uint64
+	codingCharge      codingRateCharge
+	budgetReservation *openBudgetReservation
+	settled           bool
+}
+
+func determinedClientIP(ip string) bool {
+	addr, err := netip.ParseAddr(strings.TrimSpace(ip))
+	return err == nil && addr.IsValid() && !addr.IsUnspecified()
+}
+
+// admitAnonymousCoding applies the anonymous coding layers in order: client
+// IP determination (fail closed), the shared open per-IP limiter, the coding
+// hourly/daily per-IP limiter, and the global anonymous budget. It writes the
+// denial response and returns ok=false when any layer denies; a denied call
+// consumes neither the coding per-IP windows nor the global budget.
+func (s *codingAgentService) admitAnonymousCoding(w http.ResponseWriter, r *http.Request) (*codingAdmission, bool) {
+	trustForwarded := trustForwardedHeaders()
+	ip, loopbackProxy := clientIPAndLoopbackProxy(r, trustForwarded)
+	untrusted := hasUntrustedForwardedHeaders(r, trustForwarded)
+
+	if !determinedClientIP(ip) {
+		w.Header().Set("Retry-After", strconv.Itoa(int(codingRateUnavailableRetry.Seconds())))
+		writeError(w, http.StatusTooManyRequests, "rate_limited", "client IP could not be determined for anonymous coding requests")
+		return nil, false
+	}
+
+	allowed, rate, retryAfter, charge := s.openReviews.admissionRate(ip, loopbackProxy, untrusted)
+	setRateHeaders(w, rate)
+	if !allowed {
+		w.Header().Set("Retry-After", strconv.Itoa(int(retryAfter.Seconds())))
+		writeError(w, http.StatusTooManyRequests, "rate_limited", "open coding rate limit exceeded for this IP")
+		return nil, false
+	}
+
+	admission := &codingAdmission{
+		ip:             ip,
+		loopbackProxy:  loopbackProxy,
+		untrustedProxy: untrusted,
+		rate:           rate,
+		sharedCharge:   charge,
+	}
+	allowlisted := !untrusted && s.openReviews.rateAllowlisted(ip, loopbackProxy)
+	if !allowlisted {
+		codingCharge, denial := s.codingLimiter.admit(ip)
+		if denial != nil {
+			s.openReviews.limiter.refund(ip, charge)
+			setRateHeaders(w, s.openReviews.statusRate(ip, loopbackProxy, untrusted))
+			setCodingRateHeaders(w, denial.status)
+			retrySeconds := int(denial.retryAfter.Seconds())
+			if retrySeconds < 1 {
+				retrySeconds = 1
+			}
+			w.Header().Set("Retry-After", strconv.Itoa(retrySeconds))
+			if denial.unavailable {
+				writeError(w, http.StatusTooManyRequests, "rate_limited", "open coding rate limit is unavailable; retry shortly")
+			} else {
+				writeError(w, http.StatusTooManyRequests, "rate_limited", "open coding rate limit exceeded for this IP")
+			}
+			return nil, false
+		}
+		admission.codingCharge = codingCharge
+		setCodingRateHeaders(w, s.codingLimiter.status(ip))
+	}
+
+	if s.openReviews.budget != nil && !allowlisted {
+		reservation, denial := s.openReviews.budget.reserve(ip)
+		if denial != nil {
+			s.openReviews.limiter.refund(ip, charge)
+			setRateHeaders(w, s.openReviews.statusRate(ip, loopbackProxy, untrusted))
+			s.codingLimiter.refund(admission.codingCharge)
+			admission.codingCharge = codingRateCharge{}
+			setCodingRateHeaders(w, s.codingLimiter.status(ip))
+			setOpenBudgetHeaders(w, denial.budget)
+			retrySeconds := int(denial.retryAfter.Seconds())
+			if retrySeconds < 1 {
+				retrySeconds = 1
+			}
+			w.Header().Set("Retry-After", strconv.Itoa(retrySeconds))
+			writeError(w, denial.status, denial.code, denial.message)
+			return nil, false
+		}
+		admission.budgetReservation = reservation
+		setOpenBudgetHeaders(w, s.openReviews.budget.status())
+	}
+	return admission, true
+}
+
+// refundCodingAdmission returns the per-IP coding charge and the global budget
+// reservation when a request is rejected before a job or sandbox run is
+// admitted. It reports whether the shared open limiter charge was refunded so
+// the caller can refresh the RateLimit headers.
+func (s *codingAgentService) refundCodingAdmission(admission *codingAdmission, refundShared bool) bool {
+	if admission == nil || admission.settled {
+		return false
+	}
+	admission.settled = true
+	s.codingLimiter.refund(admission.codingCharge)
+	admission.codingCharge = codingRateCharge{}
+	if s.openReviews.budget != nil && admission.budgetReservation != nil {
+		s.openReviews.budget.release(admission.budgetReservation, true)
+		admission.budgetReservation = nil
+	}
+	if refundShared && admission.sharedCharge != 0 {
+		s.openReviews.limiter.refund(admission.ip, admission.sharedCharge)
+		admission.sharedCharge = 0
+		return true
+	}
+	return false
+}
+
+// refreshCodingAdmissionHeaders rewrites the per-IP coding and global budget
+// headers after a refund so the response reports the restored quota.
+func (s *codingAgentService) refreshCodingAdmissionHeaders(w http.ResponseWriter, admission *codingAdmission) {
+	if s.codingLimiter != nil {
+		setCodingRateHeaders(w, s.codingLimiter.status(admission.ip))
+	}
+	if s.openReviews != nil && s.openReviews.budget != nil {
+		setOpenBudgetHeaders(w, s.openReviews.budget.status())
+	}
+}
+
+// settleCodingAdmission keeps the charges for an admitted request and drops
+// any pending budget concurrency slot. Coding turn jobs move the reservation
+// in flight instead and release it from finishJobSuccess/finishJobFailure.
+func (s *codingAgentService) settleCodingAdmission(admission *codingAdmission) {
+	if admission == nil || admission.settled {
+		return
+	}
+	admission.settled = true
+	if s.openReviews.budget != nil && admission.budgetReservation != nil {
+		s.openReviews.budget.release(admission.budgetReservation, false)
+		admission.budgetReservation = nil
+	}
+}
+
 func (s *codingAgentService) submitTurnHandler() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		trustForwarded := trustForwardedHeaders()
-		ip, loopbackProxy := clientIPAndLoopbackProxy(r, trustForwarded)
-		untrusted := hasUntrustedForwardedHeaders(r, trustForwarded)
-		allowed, rate, retryAfter, charge := s.openReviews.admissionRate(ip, loopbackProxy, untrusted)
-		setRateHeaders(w, rate)
-		if !allowed {
-			w.Header().Set("Retry-After", strconv.Itoa(int(retryAfter.Seconds())))
-			writeError(w, http.StatusTooManyRequests, "rate_limited", "open coding rate limit exceeded for this IP")
+		admission, ok := s.admitAnonymousCoding(w, r)
+		if !ok {
 			return
 		}
+		defer s.refundCodingAdmission(admission, false)
+		ip, loopbackProxy, untrusted := admission.ip, admission.loopbackProxy, admission.untrustedProxy
+		rate := admission.rate
 
 		req, err := decodeCodingTurnRequest(w, r)
 		if err != nil {
+			s.refundCodingAdmission(admission, false)
+			s.refreshCodingAdmissionHeaders(w, admission)
 			var maxBytesError *http.MaxBytesError
 			if errors.As(err, &maxBytesError) {
 				writeError(w, http.StatusRequestEntityTooLarge, "request_too_large", "coding turn body exceeds the 2 MiB limit")
@@ -1216,8 +1368,9 @@ func (s *codingAgentService) submitTurnHandler() http.HandlerFunc {
 
 		jobID, err := generateCodingJobID()
 		if err != nil {
-			s.openReviews.limiter.refund(ip, charge)
+			s.refundCodingAdmission(admission, true)
 			setRateHeaders(w, s.openReviews.statusRate(ip, loopbackProxy, untrusted))
+			s.refreshCodingAdmissionHeaders(w, admission)
 			writeError(w, http.StatusInternalServerError, "coding_unavailable", "could not allocate coding turn id")
 			return
 		}
@@ -1228,12 +1381,18 @@ func (s *codingAgentService) submitTurnHandler() http.HandlerFunc {
 			createdAt: s.now(),
 		}
 		if !s.enqueueJob(job) {
-			s.openReviews.limiter.refund(ip, charge)
+			s.refundCodingAdmission(admission, true)
 			setRateHeaders(w, s.openReviews.statusRate(ip, loopbackProxy, untrusted))
+			s.refreshCodingAdmissionHeaders(w, admission)
 			writeError(w, http.StatusServiceUnavailable, "coding_capacity_exceeded", "coding queue is full; retry shortly")
 			return
 		}
 
+		if admission.budgetReservation != nil {
+			s.openReviews.budget.attachJob(admission.budgetReservation, jobID)
+			admission.budgetReservation = nil
+		}
+		admission.settled = true
 		go s.executeTurnJob(jobID, req)
 
 		w.Header().Set("Location", "/v1/open/coding/turns/"+jobID)
@@ -1312,19 +1471,18 @@ func (s *codingAgentService) getTurnHandler() http.HandlerFunc {
 
 func (s *codingAgentService) runHandler() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		trustForwarded := trustForwardedHeaders()
-		ip, loopbackProxy := clientIPAndLoopbackProxy(r, trustForwarded)
-		untrusted := hasUntrustedForwardedHeaders(r, trustForwarded)
-		allowed, rate, retryAfter, charge := s.openReviews.admissionRate(ip, loopbackProxy, untrusted)
-		setRateHeaders(w, rate)
-		if !allowed {
-			w.Header().Set("Retry-After", strconv.Itoa(int(retryAfter.Seconds())))
-			writeError(w, http.StatusTooManyRequests, "rate_limited", "open coding rate limit exceeded for this IP")
+		admission, ok := s.admitAnonymousCoding(w, r)
+		if !ok {
 			return
 		}
+		defer s.refundCodingAdmission(admission, false)
+		ip, loopbackProxy, untrusted := admission.ip, admission.loopbackProxy, admission.untrustedProxy
+		rate := admission.rate
 
 		req, err := decodeCodingRunRequest(w, r)
 		if err != nil {
+			s.refundCodingAdmission(admission, false)
+			s.refreshCodingAdmissionHeaders(w, admission)
 			var maxBytesError *http.MaxBytesError
 			if errors.As(err, &maxBytesError) {
 				writeError(w, http.StatusRequestEntityTooLarge, "request_too_large", "sandbox run body exceeds the 2 MiB limit")
@@ -1335,8 +1493,9 @@ func (s *codingAgentService) runHandler() http.HandlerFunc {
 		}
 
 		if s.sandboxSocket == "" || s.sandboxClient == nil {
-			s.openReviews.limiter.refund(ip, charge)
+			s.refundCodingAdmission(admission, true)
 			setRateHeaders(w, s.openReviews.statusRate(ip, loopbackProxy, untrusted))
+			s.refreshCodingAdmissionHeaders(w, admission)
 			writeError(w, http.StatusServiceUnavailable, "sandbox_unavailable", "E2B sandbox execution is not configured")
 			return
 		}
@@ -1345,8 +1504,9 @@ func (s *codingAgentService) runHandler() http.HandlerFunc {
 		case s.runSlots <- struct{}{}:
 			defer func() { <-s.runSlots }()
 		default:
-			s.openReviews.limiter.refund(ip, charge)
+			s.refundCodingAdmission(admission, true)
 			setRateHeaders(w, s.openReviews.statusRate(ip, loopbackProxy, untrusted))
+			s.refreshCodingAdmissionHeaders(w, admission)
 			writeError(w, http.StatusServiceUnavailable, "sandbox_busy", "E2B sandbox broker is busy; retry shortly")
 			return
 		}
@@ -1354,12 +1514,16 @@ func (s *codingAgentService) runHandler() http.HandlerFunc {
 		result, statusCode, errCode, errMsg, refundable := s.callSandbox(r.Context(), req)
 		if errCode != "" {
 			if refundable {
-				s.openReviews.limiter.refund(ip, charge)
+				s.refundCodingAdmission(admission, true)
 				setRateHeaders(w, s.openReviews.statusRate(ip, loopbackProxy, untrusted))
+				s.refreshCodingAdmissionHeaders(w, admission)
+			} else {
+				s.settleCodingAdmission(admission)
 			}
 			writeError(w, statusCode, errCode, errMsg)
 			return
 		}
+		s.settleCodingAdmission(admission)
 
 		writeJSON(w, http.StatusOK, codingRunResponse{
 			ExitCode:   result.ExitCode,
