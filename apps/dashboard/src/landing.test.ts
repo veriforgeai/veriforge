@@ -1054,6 +1054,17 @@ describe('true zero-code SaaS product homepage', () => {
       const finalTs = evaluation.ts_round4_held_out.runs.find(run => run.id === 'after-run-2')!
       expect(mainText).toContain(`False positives: ${finalTs.false_positives} on ${finalTs.traps_total} clean cases`)
 
+      // 1b. Daily benchmark proof band mirrors the dated published aggregate
+      const dailyBlock = findStubElements(main, (node) => (node.getAttribute('class') ?? node.className ?? '').includes('vf-daily-bench'))
+      expect(dailyBlock).toHaveLength(1)
+      expect(mainText).toContain('21 Dec 2026 (UTC)')
+      expect(mainText).toContain(`${evaluation.daily_benchmark.modes.on.recall.caught} / ${evaluation.daily_benchmark.modes.on.recall.total}`)
+      expect(mainText).toContain('1 → 4')
+      expect(mainText).toContain(String(evaluation.daily_benchmark.freeze.sample_count))
+      expect(mainText).toContain('2 → 2')
+      const dailyLinks = findStubElements(dailyBlock[0]!, (node) => node.tagName === 'A').map(node => node.href)
+      expect(dailyLinks).toContain('/benchmarks/daily/2026-12-21.json')
+
       // Verify rotating headline word sits in a fixed-width inline-grid slot so surrounding text never shifts
       const rotatingSlot = findStubElements(root, (el) => el.className.includes('vf-hero-h1-slot'))[0]
       expect(rotatingSlot).toBeDefined()

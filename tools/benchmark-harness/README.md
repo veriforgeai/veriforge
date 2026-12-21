@@ -252,9 +252,48 @@ access, no writes outside temp directories.
   by value; no secrets can enter a freeze file.
 - Bank-stats captures are whitelisted down to aggregate counts; pattern
   contents can never leak into a freeze file.
-- Benchmark results are not published from this harness, and no
-  measured numbers exist yet: everything is "not measured" until real
-  instrumentation and adapters land.
+- The original dry-run benchmark adapters remain unimplemented; the
+  daily benchmark runner (`daily-run` / `daily-finalize`) does publish
+  dated results from complete verified runs — see `docs/benchmark-harness.md`
+  section 6 for the exact command, cron line, results locations,
+  fail-closed publish step and held-out isolation rule.
+
+## Daily benchmark runner
+
+```sh
+# run both modes (BANK OFF and BANK ON) for one UTC date; BANK ON needs
+# VERIFORGE_BUGBANK_ENABLED=true and VERIFORGE_BUGBANK_PRODUCTION_DIR
+# set to the production bank directory (operator-provided, no default)
+VERIFORGE_BUGBANK_ENABLED=true VERIFORGE_BUGBANK_PRODUCTION_DIR=<production-bank-dir> \npython3 -m bench_harness daily-run --date 2026-12-21 \
+  --sample-dir /root/veriforge-miss-audit-21dec/miss-audit-artifacts \
+  --results-dir /root/veriforge-daily-results \
+  --analyze-url http://127.0.0.1:18105/v1/analyze \
+  --hints-cmd /root/veriforge-daily-bin/platform-go \
+  --metering-log /root/veriforge-daily-results/ai-usage.jsonl \
+  --publish-dir /root/veriforge-deploy-main/benchmarks/daily
+
+# classify missed cases + adjudicate findings, then publish atomically
+python3 -m bench_harness daily-finalize --run <run-id.json> \
+  --taxonomy <taxonomy.json> --adjudication <adjudication.json> \
+  --results-dir /root/veriforge-daily-results \
+  --publish-dir /root/veriforge-deploy-main/benchmarks/daily
+```
+
+Defaults: sample dir `/root/veriforge-miss-audit-21dec/miss-audit-artifacts`
+(`BENCH_DAILY_SAMPLE_DIR`), results dir `/root/veriforge-daily-results`
+(`BENCH_DAILY_RESULTS_DIR`), analyze URL
+`http://127.0.0.1:18105/v1/analyze` (`BENCH_DAILY_ANALYZE_URL`), hints
+binary `BENCH_DAILY_HINTS_CMD` (none: ON errors fail-closed), publish
+dir `BENCH_DAILY_PUBLISH_DIR` (none), metering log
+`VERIFORGE_AI_METERING_LOG` (none: cost `not_measured`), bank stats
+`BENCH_DAILY_BANK_STATS_URL` (public `/v1/open/bank-stats`).
+
+Exit codes: `0` published, `1` error/incomplete/refused (nothing
+published), `2` usage/validation error, `4` complete run pending
+taxonomy. Same-date reruns are refused unless `--replace-same-date`
+is passed; publish is atomic (temp + rename) and fail-closed. Sample
+contents stay outside the repo; only the manifest hash and aggregates
+are committed.
 
 ## Limits
 

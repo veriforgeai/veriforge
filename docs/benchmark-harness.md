@@ -325,15 +325,152 @@ the report structure nor its Markdown or JSON render.
 
 ## 5. Current status and limits
 
-- Scaffolding only: freeze capture, cost reports, manifest
-  validation, dry-run planning, and adjudication sheets work; system
-  adapters are unimplemented stubs and execution always refuses.
-- No benchmark results, recall/precision figures, or cost results
-  have been measured or published from real data. Any numbers in the
-  test suite or fixtures are synthetic.
+- Core measurement scaffolding (freeze capture, cost reports, manifest
+  validation, dry-run planning, adjudication sheets) works; the
+  original dry-run system adapters remain unimplemented stubs and
+  `run --execute-benchmark` still refuses.
+- The **daily benchmark runner** (`daily-run` / `daily-finalize`,
+  section 6) is implemented and publishes dated results from complete
+  verified runs. Numbers in the test suite or fixtures are synthetic.
 - Usage-log lines carry no kind and no duration; they group as
   `unknown` unless explicitly assigned, and duration statistics omit
   them.
 
 See `tools/benchmark-harness/README.md` for command usage and the
 test command.
+
+## 6. Daily benchmark runner (BANK OFF vs BANK ON)
+
+Published daily results are the evidence for any number quoted from
+this runner: see the /eval page and benchmarks/daily/2026-12-21.json.
+
+`daily-run` drives the frozen 22-case miss-audit sample through the
+local Veriforge analyze path twice on the same date:
+
+- **off** — analyze without `bug_bank_hints` (the miss-audit path);
+- **on** — the same job plus per-case hints from the production
+  retrieval CLI (`platform-go bugbank-hints`), which builds its
+  retriever exactly as the review worker does (`newBugBankRetriever`
+  with the production environment; held-out exclusion guards intact).
+
+### Exact daily command
+
+```sh
+# one-time: build the production retrieval CLI outside the repo
+(cd /root/veriforge-deploy-main/services/platform-go && \
+  go build -o /root/veriforge-daily-bin/platform-go .)
+
+# evidence: /eval and benchmarks/daily/2026-12-21.json
+# daily run (date defaults to today's UTC date); run from tools/benchmark-harness
+cd /root/veriforge-deploy-main/tools/benchmark-harness && \
+BENCH_DAILY_SAMPLE_DIR=/root/veriforge-miss-audit-21dec/miss-audit-artifacts \
+BENCH_DAILY_RESULTS_DIR=/root/veriforge-daily-results \
+BENCH_DAILY_HINTS_CMD=/root/veriforge-daily-bin/platform-go \
+BENCH_DAILY_PUBLISH_DIR=/root/veriforge-deploy-main/benchmarks/daily \
+VERIFORGE_AI_METERING_LOG=/root/veriforge-daily-results/ai-usage.jsonl \
+VERIFORGE_BUGBANK_ENABLED=true \
+VERIFORGE_BUGBANK_PRODUCTION_DIR=<production-bank-dir> \
+python3 -m bench_harness daily-run --date 2026-12-21 \
+  --analyze-url http://127.0.0.1:18105/v1/analyze
+
+# after classifying every missed buggy case (and adjudicating findings)
+python3 -m bench_harness daily-finalize \
+  --run /root/veriforge-daily-results/2026-12-21/runs/<run-id>.json \
+  --taxonomy /root/veriforge-daily-results/2026-12-21/taxonomy.json \
+  --adjudication /root/veriforge-daily-results/2026-12-21/adjudication.json \
+  --results-dir /root/veriforge-daily-results \
+  --publish-dir /root/veriforge-deploy-main/benchmarks/daily
+```
+
+`--adjudication` is optional: without it precision is reported as
+`not_adjudicated`; with it, every finding must have a `tp`/`fp`
+verdict or publication is refused.
+
+### Configuration defaults
+
+| Flag | Env var | Default |
+| --- | --- | --- |
+| `--sample-dir` | `BENCH_DAILY_SAMPLE_DIR` | `/root/veriforge-miss-audit-21dec/miss-audit-artifacts` |
+| `--results-dir` | `BENCH_DAILY_RESULTS_DIR` | `/root/veriforge-daily-results` |
+| `--analyze-url` | `BENCH_DAILY_ANALYZE_URL` | `http://127.0.0.1:18105/v1/analyze` |
+| `--hints-cmd` | `BENCH_DAILY_HINTS_CMD` | none (ON mode records errored and publishes nothing) |
+| `--publish-dir` | `BENCH_DAILY_PUBLISH_DIR` | none (droplet results only) |
+| `--metering-log` | `VERIFORGE_AI_METERING_LOG` | none (cost labeled `not_measured`) |
+| `--bank-stats-url` | `BENCH_DAILY_BANK_STATS_URL` | `https://veriforge.sieralabs.com/v1/open/bank-stats` |
+
+Bank ON retrieval requires `VERIFORGE_BUGBANK_ENABLED=true` and
+`VERIFORGE_BUGBANK_PRODUCTION_DIR` set to the production bank directory;
+the operator must provide that path (no default is assumed, and the
+held-out eval dataset directory is refused). Without them the ON mode
+errors and nothing is published.
+
+### Cron line example
+
+```cron
+30 5 * * * cd /root/veriforge-deploy-main/tools/benchmark-harness && BENCH_DAILY_SAMPLE_DIR=/root/veriforge-miss-audit-21dec/miss-audit-artifacts BENCH_DAILY_RESULTS_DIR=/root/veriforge-daily-results BENCH_DAILY_HINTS_CMD=/root/veriforge-daily-bin/platform-go BENCH_DAILY_PUBLISH_DIR=/root/veriforge-deploy-main/benchmarks/daily VERIFORGE_AI_METERING_LOG=/root/veriforge-daily-results/ai-usage.jsonl VERIFORGE_BUGBANK_ENABLED=true VERIFORGE_BUGBANK_PRODUCTION_DIR=<production-bank-dir> python3 -m bench_harness daily-run >> /root/veriforge-daily-results/cron.log 2>&1
+```
+
+Cron does not install taxonomy: a complete run prints its run artifact
+path and exits `4` (pending taxonomy, nothing published) until the
+missed cases are classified and `daily-finalize` publishes it.
+
+### Exit codes
+
+- `0` — run complete and published (or finalized).
+- `1` — error, incomplete run (any errored case / missing hints /
+  incomplete taxonomy or adjudication) or refusal; nothing published.
+- `2` — usage or validation error.
+- `4` — run complete, taxonomy pending (run artifact written, nothing
+  published).
+
+### Freeze and metrics
+
+- Freeze captured before the first model call: commit, bank totals
+  (bug, security, outcome, hard-negative), sample manifest and cases
+  hashes, case count, mode `review`, temperature label
+  `provider-default`, `single_run: true`, config label.
+- Per mode: recall `x/12` with per-case hit/miss, trap false positives
+  strict `x/10` and mechanism-targeted `x/10` (a trap finding inside
+  the trap's mechanism region: explicit `mechanism_line_ranges`, or
+  the frozen line ranges of the buggy twin sharing the same file),
+  total findings, adjudicated precision when adjudicated, latency
+  mean/median/p95 (client-measured), cost only when token metering was
+  captured for every completed case (else `not_measured`).
+- Miss taxonomy: one primary class per missed case from
+  `category_bank_gap`, `retrieval_hint_not_selected`,
+  `hint_selected_but_dismissed`, `context_file_incomplete`,
+  `deterministic_checker_missing`, `trap_discipline_over_suppressed`,
+  `other` (requires an explanation note); counts per mode in the report.
+- Delta: vs the previous published dated run (recall, trap FP,
+  findings, bank totals) when one exists in the results directory;
+  otherwise vs the miss-audit AFTER baseline (hints OFF, same sample).
+  The 16 Dec held-out `8/12` is always labelled historical, different
+  sample, never compared.
+
+### Where results land and how publish works
+
+- Droplet (outside the repo): `<results-dir>/<date>/results.json`,
+  `<results-dir>/<date>/report.md`, raw run artifacts under
+  `<results-dir>/<date>/runs/<run-id>.json` (include findings and hint
+  sources), plus taxonomy/adjudication inputs.
+- Committed aggregate copy: `<publish-dir>/<date>.json` — manifest
+  hash, bank totals, aggregates, delta; no per-case rows, no sample
+  contents, no internal model/stack/retrieval names (`check_public_safe`
+  refuses forbidden terms).
+- Fail-closed publish: any errored case, missing hint result,
+  incomplete taxonomy or incomplete adjudication publishes nothing and
+  exits non-zero; a partial failure leaves a previously published
+  dated result byte-identical.
+- Idempotent: a second run for a date with a published result is
+  refused before any model call (`--replace-same-date` is required to
+  atomically replace the dated result after a new complete run; staged
+  temp files are renamed only after every file is written).
+
+### Held-out isolation rule
+
+The sample directory and its contents stay on the droplet outside the
+repository. Only the manifest hash and aggregate results are committed
+to the repository. Held-out sample cases are never added to the bug
+bank or any retrieval index; the BANK ON path uses only production
+retrieval hints, and the retrieval loader keeps its guard that refuses
+the eval dataset root as a production directory.

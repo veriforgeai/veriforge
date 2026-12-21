@@ -1,5 +1,220 @@
 {
   "schema_version": 1,
+  "daily_benchmark": {
+    "benchmark": "veriforge-daily-benchmark",
+    "date": "2026-12-21",
+    "delta": {
+      "bank_totals": {
+        "bug": 519,
+        "hard_negative": null,
+        "outcome": 0,
+        "security": 3218
+      },
+      "baseline": {
+        "bank_totals": {
+          "bug": 9288,
+          "hard_negative": 5,
+          "outcome": 47,
+          "security": 8832
+        },
+        "label": "miss-audit-21dec AFTER (hints OFF, same frozen 22-case sample)",
+        "recall": "10/12",
+        "total_findings": 33,
+        "trap_fp_mechanism_targeted": "0/10",
+        "trap_fp_strict": "2/10"
+      },
+      "comparison": "miss_audit_baseline",
+      "historical": {
+        "label": "16 Dec held-out recall",
+        "note": "historical, different sample; reported for context only and never compared to the daily sample",
+        "recall": "8/12"
+      },
+      "modes": {
+        "off": {
+          "recall_caught": 0,
+          "recall_rate": 0.0,
+          "recall_total": 12,
+          "total_findings": 1,
+          "trap_fp_mechanism_targeted": 0,
+          "trap_fp_strict": -1
+        },
+        "on": {
+          "recall_caught": 0,
+          "recall_rate": 0.0,
+          "recall_total": 12,
+          "total_findings": 18,
+          "trap_fp_mechanism_targeted": 0,
+          "trap_fp_strict": 2
+        }
+      },
+      "note": "first daily run has no previous dated result; deltas compare each mode to the miss-audit AFTER baseline (hints OFF, same frozen 22-case sample). The on-mode delta vs that earlier hints-OFF baseline mixes bank, date and run variance; the same-day off-vs-on comparison is the bank effect estimate.",
+      "previous_commit": "c0cc2d882ff6c838663e473ca0c648d059ce17008",
+      "previous_date": "2026-12-20"
+    },
+    "finalized_at": "2026-12-21T06:53:50Z",
+    "freeze": {
+      "bank_totals": {
+        "bug": 9807,
+        "hard_negative": null,
+        "outcome": 47,
+        "security": 12050
+      },
+      "captured_at": "2026-12-21T06:37:11Z",
+      "commit": "8fe56c0d2d0764f1b70272b7941668b4a7177537",
+      "config": {
+        "label": "default",
+        "mode": "review",
+        "single_run": true,
+        "temperature": "provider-default"
+      },
+      "date": "2026-12-21",
+      "sample_benchmark_id": "miss-audit-21dec",
+      "sample_cases_sha256": "a654f4e5d9395432e7ccd441cdeed2b4210a4b90ea8c4b001301bdab094d6974",
+      "sample_count": 22,
+      "sample_counts": {
+        "class": {
+          "buggy": 12,
+          "trap": 10
+        },
+        "kind": {
+          "bug": 9,
+          "security": 3,
+          "trap": 10
+        }
+      },
+      "sample_manifest_sha256": "ba8e1f7ea218ef9d530be854850e144c3f144394aa92db87ac82919ce78c97d5"
+    },
+    "generated_at": "2026-12-21T06:37:11Z",
+    "historical": {
+      "label": "16 Dec held-out recall",
+      "note": "historical, different sample; reported for context only and never compared to the daily sample",
+      "recall": "8/12"
+    },
+    "modes": {
+      "off": {
+        "adjudicated_precision": {
+          "fp": 12,
+          "note": "",
+          "precision": 0.6471,
+          "status": "adjudicated",
+          "tp": 22
+        },
+        "cost": {
+          "cases": 22,
+          "cases_with_usage": 22,
+          "status": "measured",
+          "tokens": 210745,
+          "usd": 0.023146
+        },
+        "hints": false,
+        "latency_ms": {
+          "mean": 12152.76,
+          "median": 4645.46,
+          "n": 22,
+          "p95": 47512.95
+        },
+        "recall": {
+          "caught": 10,
+          "errored": 0,
+          "label": "10/12",
+          "rate": 0.8333,
+          "total": 12
+        },
+        "taxonomy": {
+          "counts": {
+            "category_bank_gap": 0,
+            "context_file_incomplete": 1,
+            "deterministic_checker_missing": 1,
+            "hint_selected_but_dismissed": 0,
+            "other": 0,
+            "retrieval_hint_not_selected": 0,
+            "trap_discipline_over_suppressed": 0
+          },
+          "total_misses": 2
+        },
+        "total_findings": 34,
+        "trap_fp_mechanism_targeted": {
+          "false_positives": 0,
+          "label": "0/10",
+          "total": 10
+        },
+        "trap_fp_strict": {
+          "clean": 9,
+          "errored": 0,
+          "false_positives": 1,
+          "label": "1/10",
+          "total": 10
+        }
+      },
+      "on": {
+        "adjudicated_precision": {
+          "fp": 22,
+          "note": "",
+          "precision": 0.5686,
+          "status": "adjudicated",
+          "tp": 29
+        },
+        "cost": {
+          "cases": 22,
+          "cases_with_usage": 22,
+          "status": "measured",
+          "tokens": 226517,
+          "usd": 0.029524
+        },
+        "hint_stats": {
+          "cases_with_hints": 22,
+          "max_hints_per_case": 4,
+          "total_hints": 88
+        },
+        "hints": true,
+        "latency_ms": {
+          "mean": 12451.14,
+          "median": 4358.05,
+          "n": 22,
+          "p95": 42542.87
+        },
+        "recall": {
+          "caught": 10,
+          "errored": 0,
+          "label": "10/12",
+          "rate": 0.8333,
+          "total": 12
+        },
+        "taxonomy": {
+          "counts": {
+            "category_bank_gap": 0,
+            "context_file_incomplete": 1,
+            "deterministic_checker_missing": 1,
+            "hint_selected_but_dismissed": 0,
+            "other": 0,
+            "retrieval_hint_not_selected": 0,
+            "trap_discipline_over_suppressed": 0
+          },
+          "total_misses": 2
+        },
+        "total_findings": 51,
+        "trap_fp_mechanism_targeted": {
+          "false_positives": 0,
+          "label": "0/10",
+          "total": 10
+        },
+        "trap_fp_strict": {
+          "clean": 6,
+          "errored": 0,
+          "false_positives": 4,
+          "label": "4/10",
+          "total": 10
+        }
+      }
+    },
+    "notes": [
+      "Single run per case per mode; a rerun must repeat the full sample in both modes and be documented.",
+      "Sample contents stay on the droplet outside the repository; only the manifest hash and aggregates are committed.",
+      "Held-out sample cases were not added to any bug bank or retrieval index."
+    ],
+    "schema_version": 1,
+    "status": "complete"
+  },
   "snapshot": {
     "dated_snapshot": true,
     "live_updating": false,
@@ -58,10 +273,22 @@
     "temperature": 0,
     "selection_method": "First, middle, and last confirmed entry per language (no cherry-picking)",
     "per_language": [
-      { "language": "Go", "count": 3 },
-      { "language": "TypeScript", "count": 3 },
-      { "language": "Python", "count": 3 },
-      { "language": "Rust", "count": 3 }
+      {
+        "language": "Go",
+        "count": 3
+      },
+      {
+        "language": "TypeScript",
+        "count": 3
+      },
+      {
+        "language": "Python",
+        "count": 3
+      },
+      {
+        "language": "Rust",
+        "count": 3
+      }
     ],
     "runs": [
       {
@@ -168,15 +395,33 @@
       "injected_into_prompts": false,
       "contents_published": false,
       "by_language": [
-        { "language": "Go", "count": 23 },
-        { "language": "TypeScript", "count": 21 },
-        { "language": "Rust", "count": 10 },
-        { "language": "Python", "count": 10 }
+        {
+          "language": "Go",
+          "count": 23
+        },
+        {
+          "language": "TypeScript",
+          "count": 21
+        },
+        {
+          "language": "Rust",
+          "count": 10
+        },
+        {
+          "language": "Python",
+          "count": 10
+        }
       ]
     },
     "production_bug_bank": {
       "curated_patterns": 9807,
-      "languages": ["TypeScript", "JavaScript", "Python", "Go", "Rust"]
+      "languages": [
+        "TypeScript",
+        "JavaScript",
+        "Python",
+        "Go",
+        "Rust"
+      ]
     }
   },
   "limits": {
@@ -194,7 +439,7 @@
     "configs": [
       {
         "id": "A",
-        "label": "A · Local deterministic baseline",
+        "label": "A \u00b7 Local deterministic baseline",
         "recall_at_5_hits": 3,
         "recall_at_5_total": 12,
         "hint_hit_count": 11,
@@ -211,7 +456,7 @@
       },
       {
         "id": "B",
-        "label": "B · + External semantic retrieval",
+        "label": "B \u00b7 + External semantic retrieval",
         "recall_at_5_hits": 7,
         "recall_at_5_total": 12,
         "hint_hit_count": 12,
@@ -228,7 +473,7 @@
       },
       {
         "id": "B+Hybrid",
-        "label": "B+Hybrid · + Fast hybrid matching (4,730-pattern bank)",
+        "label": "B+Hybrid \u00b7 + Fast hybrid matching (4,730-pattern bank)",
         "recall_at_5_hits": 6,
         "recall_at_5_total": 12,
         "hint_hit_count": 12,
@@ -245,7 +490,7 @@
       },
       {
         "id": "C",
-        "label": "C · + Local CPU scoring",
+        "label": "C \u00b7 + Local CPU scoring",
         "recall_at_5_hits": 6,
         "recall_at_5_total": 12,
         "hint_hit_count": 12,
@@ -262,7 +507,7 @@
       },
       {
         "id": "D",
-        "label": "D · + Cross-session memory (over Config B)",
+        "label": "D \u00b7 + Cross-session memory (over Config B)",
         "recall_at_5_hits": 7,
         "recall_at_5_total": 12,
         "hint_hit_count": 12,
@@ -287,15 +532,27 @@
       "recall_at_25_upper_bound_hits": 44,
       "recall_at_25_upper_bound_total": 58,
       "per_language": [
-        { "language": "Go", "count": 21 },
-        { "language": "Python", "count": 8 },
-        { "language": "Rust", "count": 10 },
-        { "language": "TypeScript", "count": 19 }
+        {
+          "language": "Go",
+          "count": 21
+        },
+        {
+          "language": "Python",
+          "count": 8
+        },
+        {
+          "language": "Rust",
+          "count": 10
+        },
+        {
+          "language": "TypeScript",
+          "count": 19
+        }
       ],
       "configs": [
         {
           "id": "A",
-          "label": "A · Local deterministic baseline",
+          "label": "A \u00b7 Local deterministic baseline",
           "recall_at_5_hits": 17,
           "recall_at_5_total": 58,
           "hint_hit_count": 48,
@@ -303,15 +560,31 @@
           "retrieval_p50_ms": 2.4,
           "retrieval_p95_ms": 7.8,
           "per_language_recall": [
-            { "language": "Go", "hits": 8, "total": 21 },
-            { "language": "Python", "hits": 4, "total": 8 },
-            { "language": "Rust", "hits": 0, "total": 10 },
-            { "language": "TypeScript", "hits": 5, "total": 19 }
+            {
+              "language": "Go",
+              "hits": 8,
+              "total": 21
+            },
+            {
+              "language": "Python",
+              "hits": 4,
+              "total": 8
+            },
+            {
+              "language": "Rust",
+              "hits": 0,
+              "total": 10
+            },
+            {
+              "language": "TypeScript",
+              "hits": 5,
+              "total": 19
+            }
           ]
         },
         {
           "id": "B",
-          "label": "B · External semantic retrieval",
+          "label": "B \u00b7 External semantic retrieval",
           "recall_at_5_hits": 26,
           "recall_at_5_total": 58,
           "hint_hit_count": 57,
@@ -319,15 +592,31 @@
           "retrieval_p50_ms": 1972,
           "retrieval_p95_ms": 2195,
           "per_language_recall": [
-            { "language": "Go", "hits": 9, "total": 21 },
-            { "language": "Python", "hits": 5, "total": 8 },
-            { "language": "Rust", "hits": 2, "total": 10 },
-            { "language": "TypeScript", "hits": 10, "total": 19 }
+            {
+              "language": "Go",
+              "hits": 9,
+              "total": 21
+            },
+            {
+              "language": "Python",
+              "hits": 5,
+              "total": 8
+            },
+            {
+              "language": "Rust",
+              "hits": 2,
+              "total": 10
+            },
+            {
+              "language": "TypeScript",
+              "hits": 10,
+              "total": 19
+            }
           ]
         },
         {
           "id": "B+Hybrid",
-          "label": "B+Hybrid · Hybrid retrieval (fast in-process matching)",
+          "label": "B+Hybrid \u00b7 Hybrid retrieval (fast in-process matching)",
           "recall_at_5_hits": 29,
           "recall_at_5_total": 58,
           "hint_hit_count": 57,
@@ -335,10 +624,26 @@
           "retrieval_p50_ms": 1980,
           "retrieval_p95_ms": 2265,
           "per_language_recall": [
-            { "language": "Go", "hits": 10, "total": 21 },
-            { "language": "Python", "hits": 6, "total": 8 },
-            { "language": "Rust", "hits": 2, "total": 10 },
-            { "language": "TypeScript", "hits": 11, "total": 19 }
+            {
+              "language": "Go",
+              "hits": 10,
+              "total": 21
+            },
+            {
+              "language": "Python",
+              "hits": 6,
+              "total": 8
+            },
+            {
+              "language": "Rust",
+              "hits": 2,
+              "total": 10
+            },
+            {
+              "language": "TypeScript",
+              "hits": 11,
+              "total": 19
+            }
           ],
           "delta_vs_a_pts": 20.7,
           "delta_vs_b_pts": 5.2,
