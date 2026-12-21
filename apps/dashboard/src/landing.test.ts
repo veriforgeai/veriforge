@@ -28,6 +28,7 @@ import {
   mountLandingPage,
   normalizeDemoReviewPayload,
   ECOSYSTEM_TABS,
+  formatDailyBankTotal,
   PIPELINE_STEPS,
   PRICING_FACTS,
   PRODUCT_PILLARS,
@@ -1045,10 +1046,25 @@ describe('true zero-code SaaS product homepage', () => {
       expect(mainText.replace(/\s+/g, ' ')).toContain('Catch the bug before merge.')
       expect(mainText).toContain('Illustrative review')
       expect(mainText).not.toMatch(/zero ai noise|prevent forever|no false positives/i)
-      // Benchmark proof band removed from the landing page.
+      // 1b. Customer-language proof band shows bank-ON numbers only from the dated published aggregate
       expect(mainText).not.toContain('Internal benchmark')
       expect(mainText).not.toContain('What the tests caught')
-      expect(findStubElements(main, (node) => (node.getAttribute('class') ?? node.className ?? '').includes('vf-daily-bench'))).toHaveLength(0)
+      const dailyBlock = findStubElements(main, (node) => (node.getAttribute('class') ?? node.className ?? '').includes('vf-daily-bench'))
+      expect(dailyBlock).toHaveLength(1)
+      const daily = evaluation.daily_benchmark
+      const dailyOn = daily.modes.on
+      const dailyPrecision = dailyOn.adjudicated_precision!
+      expect(mainText).toContain('21 Dec 2026 (UTC)')
+      expect(mainText).toContain(`${dailyOn.recall.caught} / ${dailyOn.recall.total}`)
+      expect(mainText).toContain(`${dailyOn.trap_fp_strict.false_positives} / ${dailyOn.trap_fp_strict.total}`)
+      expect(mainText).toContain(`${(dailyPrecision.precision! * 100).toFixed(1)}%`)
+      expect(mainText).toContain(String(daily.freeze.sample_count))
+      expect(mainText).not.toContain('Bug Bank on')
+      expect(mainText).not.toContain('Bug Bank off')
+      expect(mainText).not.toContain('1 → 4')
+      expect(mainText).not.toContain('2 → 2')
+      const dailyLinks = findStubElements(dailyBlock[0]!, (node) => node.tagName === 'A').map(node => node.href)
+      expect(dailyLinks).toContain('/benchmarks/daily/2026-12-21.json')
 
       // Verify rotating headline word sits in a fixed-width inline-grid slot so surrounding text never shifts
       const rotatingSlot = findStubElements(root, (el) => el.className.includes('vf-hero-h1-slot'))[0]
@@ -1602,5 +1618,13 @@ describe('status page freshness and FAQ fragment navigation', () => {
     } finally {
       restore()
     }
+  })
+})
+
+describe('landing daily benchmark totals', () => {
+  it('renders missing bank totals as not reported instead of throwing', () => {
+    expect(formatDailyBankTotal(null)).toBe('not reported')
+    expect(formatDailyBankTotal(undefined)).toBe('not reported')
+    expect(formatDailyBankTotal(9807)).toBe('9,807')
   })
 })

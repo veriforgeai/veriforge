@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import evalResultsRaw from './eval-results.json?raw'
 import {
-  buildDailyBenchmarkBaselineLine,
+  buildDailyBenchmarkDeltaLine,
   buildDailyBenchmarkTableRows,
   buildEvalHeadlineStats,
   buildFullN58TableRows,
@@ -330,25 +330,45 @@ describe('daily benchmark aggregate (21 Dec 2026)', () => {
     expect(raw).not.toContain('diff_hunk')
   })
 
-  it('renders OFF vs ON rows from the aggregate and labels dates', () => {
+  it('renders bank-ON only rows from the aggregate and labels dates', () => {
     expect(formatBenchmarkDateLabel('2026-12-21')).toBe('21 Dec 2026 (UTC)')
     expect(formatBenchmarkDateLabel('not-a-date')).toBe('not-a-date')
     const rows = buildDailyBenchmarkTableRows(EVAL_RESULTS)
     const byLabel = new Map(rows.map((r) => [r[0]!, r]))
+    expect(rows.every((row) => row.length === 2)).toBe(true)
     expect(byLabel.get('Known bugs caught (recall)')![1]).toBe('10 / 12 (83.3%)')
-    expect(byLabel.get('Known bugs caught (recall)')![2]).toBe('10 / 12 (83.3%)')
-    expect(byLabel.get('Trap false positives (strict)')![1]).toBe('1 / 10')
-    expect(byLabel.get('Trap false positives (strict)')![2]).toBe('4 / 10')
-    expect(byLabel.get('Trap false positives (strict)')![3]).toBe('+3')
+    expect(byLabel.get('Trap false positives (strict)')![1]).toBe('4 / 10')
     expect(byLabel.get('Trap false positives (mechanism-targeted)')![1]).toBe('0 / 10')
     expect(byLabel.get('Missed known bugs')![1]).toBe('2')
-    expect(byLabel.get('Missed known bugs')![2]).toBe('2')
-    const off = EVAL_RESULTS.daily_benchmark.modes.off
+    expect(byLabel.get('Hints delivered')![1]).toBe('22 / 22 cases with hints (88 total, max 4 per case)')
     const on = EVAL_RESULTS.daily_benchmark.modes.on
-    expect(formatDailyAdjudicatedPrecision(off)).toBe('64.7% (22/34 findings)')
     expect(formatDailyAdjudicatedPrecision(on)).toBe('56.9% (29/51 findings)')
     expect(formatDailyAdjudicatedPrecision(undefined)).toBe('— (not adjudicated)')
-    expect(formatDailyAdjudicatedPrecision({ ...off, adjudicated_precision: { status: 'not_adjudicated', precision: null, tp: 0, fp: 0, note: '' } })).toBe('— (not adjudicated)')
-    expect(buildDailyBenchmarkBaselineLine(EVAL_RESULTS)).toContain(EVAL_RESULTS.daily_benchmark.delta.baseline!.label)
+    expect(formatDailyAdjudicatedPrecision({ ...on, adjudicated_precision: { status: 'not_adjudicated', precision: null, tp: 0, fp: 0, note: '' } })).toBe('— (not adjudicated)')
+    expect(buildDailyBenchmarkDeltaLine(EVAL_RESULTS)).toBe(
+      'First published bank-ON daily result: no previous bank-ON dated result to compare yet.',
+    )
+    const withPrevious = JSON.parse(JSON.stringify(EVAL_RESULTS))
+    withPrevious.daily_benchmark.delta.comparison = 'previous_dated_run'
+    withPrevious.daily_benchmark.delta.previous_date = '2026-12-20'
+    withPrevious.daily_benchmark.delta.modes.on = {
+      recall_caught: 1,
+      recall_total: 12,
+      recall_rate: 0.0833,
+      trap_fp_strict: -1,
+      trap_fp_mechanism_targeted: 0,
+      total_findings: 5,
+      precision: 0.03,
+      precision_tp: 2,
+      precision_fp: 1,
+    }
+    const deltaLine = buildDailyBenchmarkDeltaLine(withPrevious)
+    expect(deltaLine).toContain('2026-12-20')
+    expect(deltaLine).toContain('+1 caught (+8.3 pts)')
+    expect(deltaLine).toContain('adjudicated precision +3.0 pts')
+    const withMismatch = JSON.parse(JSON.stringify(EVAL_RESULTS))
+    withMismatch.daily_benchmark.delta.comparison = 'incompatible_sample'
+    withMismatch.daily_benchmark.delta.previous_date = '2026-12-20'
+    expect(buildDailyBenchmarkDeltaLine(withMismatch)).toContain('different frozen sample')
   })
 })

@@ -339,19 +339,20 @@ the report structure nor its Markdown or JSON render.
 See `tools/benchmark-harness/README.md` for command usage and the
 test command.
 
-## 6. Daily benchmark runner (BANK OFF vs BANK ON)
+## 6. Daily benchmark runner (bank ON only)
 
 Published daily results are the evidence for any number quoted from
 this runner: see the /eval page and benchmarks/daily/2026-12-21.json.
 
 `daily-run` drives the frozen 22-case miss-audit sample through the
-local MergeVet analyze path twice on the same date:
-
-- **off** — analyze without `bug_bank_hints` (the miss-audit path);
-- **on** — the same job plus per-case hints from the production
-  retrieval CLI (`platform-go bugbank-hints`), which builds its
-  retriever exactly as the review worker does (`newBugBankRetriever`
-  with the production environment; held-out exclusion guards intact).
+local MergeVet analyze path once per date in the bank-ON configuration
+being sold: the analyze job plus per-case hints from the production
+retrieval CLI (`platform-go bugbank-hints`), which builds its retriever
+exactly as the review worker does (`newBugBankRetriever` with the
+production environment; held-out exclusion guards intact). There is no
+bank-OFF pass; the run measures bank ON only and publishes `modes.on`
+only. Results published before this change that still contain both
+modes stay readable — deltas and display use their `on` block.
 
 ### Exact daily command
 
@@ -393,7 +394,7 @@ verdict or publication is refused.
 | `--sample-dir` | `BENCH_DAILY_SAMPLE_DIR` | `/root/mergevet-miss-audit-21dec/miss-audit-artifacts` |
 | `--results-dir` | `BENCH_DAILY_RESULTS_DIR` | `/root/mergevet-daily-results` |
 | `--analyze-url` | `BENCH_DAILY_ANALYZE_URL` | `http://127.0.0.1:18105/v1/analyze` |
-| `--hints-cmd` | `BENCH_DAILY_HINTS_CMD` | none (ON mode records errored and publishes nothing) |
+| `--hints-cmd` | `BENCH_DAILY_HINTS_CMD` | none (bank-ON run records errored and publishes nothing) |
 | `--publish-dir` | `BENCH_DAILY_PUBLISH_DIR` | none (droplet results only) |
 | `--metering-log` | `MERGEVET_AI_METERING_LOG` | none (cost labeled `not_measured`) |
 | `--bank-stats-url` | `BENCH_DAILY_BANK_STATS_URL` | `https://mergevet.com/v1/open/bank-stats` (legacy API host; `https://mergevet.com/v1/open/bank-stats` serves the same endpoint) |
@@ -401,7 +402,7 @@ verdict or publication is refused.
 Bank ON retrieval requires `MERGEVET_BUGBANK_ENABLED=true` and
 `MERGEVET_BUGBANK_PRODUCTION_DIR` set to the production bank directory;
 the operator must provide that path (no default is assumed, and the
-held-out eval dataset directory is refused). Without them the ON mode
+held-out eval dataset directory is refused). Without them the run
 errors and nothing is published.
 
 ### Cron line example
@@ -429,23 +430,25 @@ missed cases are classified and `daily-finalize` publishes it.
   (bug, security, outcome, hard-negative), sample manifest and cases
   hashes, case count, mode `review`, temperature label
   `provider-default`, `single_run: true`, config label.
-- Per mode: recall `x/12` with per-case hit/miss, trap false positives
-  strict `x/10` and mechanism-targeted `x/10` (a trap finding inside
-  the trap's mechanism region: explicit `mechanism_line_ranges`, or
-  the frozen line ranges of the buggy twin sharing the same file),
+- Bank ON only: recall `x/12` with per-case hit/miss, trap false
+  positives strict `x/10` and mechanism-targeted `x/10` (a trap finding
+  inside the trap's mechanism region: explicit `mechanism_line_ranges`,
+  or the frozen line ranges of the buggy twin sharing the same file),
   total findings, adjudicated precision when adjudicated, latency
   mean/median/p95 (client-measured), cost only when token metering was
   captured for every completed case (else `not_measured`).
-- Miss taxonomy: one primary class per missed case from
+- Miss taxonomy (bank ON): one primary class per missed case from
   `category_bank_gap`, `retrieval_hint_not_selected`,
   `hint_selected_but_dismissed`, `context_file_incomplete`,
   `deterministic_checker_missing`, `trap_discipline_over_suppressed`,
-  `other` (requires an explanation note); counts per mode in the report.
-- Delta: vs the previous published dated run (recall, trap FP,
-  findings, bank totals) when one exists in the results directory;
-  otherwise vs the miss-audit AFTER baseline (hints OFF, same sample).
-  The 16 Dec held-out `8/12` is always labelled historical, different
-  sample, never compared.
+  `other` (requires an explanation note); counts in the report.
+- Delta: vs the previous published dated result's bank-ON numbers
+  (recall, trap FP strict and mechanism-targeted, adjudicated precision,
+  findings, bank totals). A first date has no delta
+  (`no_previous_result`); a previous result with a different frozen
+  sample gives `incompatible_sample`. Legacy results that still carry
+  both modes are read through their `on` block. The 16 Dec held-out
+  `8/12` is always labelled historical, different sample, never compared.
 
 ### Where results land and how publish works
 
@@ -471,6 +474,6 @@ missed cases are classified and `daily-finalize` publishes it.
 The sample directory and its contents stay on the droplet outside the
 repository. Only the manifest hash and aggregate results are committed
 to the repository. Held-out sample cases are never added to the bug
-bank or any retrieval index; the BANK ON path uses only production
+bank or any retrieval index; the run uses only production
 retrieval hints, and the retrieval loader keeps its guard that refuses
 the eval dataset root as a production directory.

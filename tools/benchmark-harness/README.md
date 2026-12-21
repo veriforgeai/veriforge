@@ -261,7 +261,7 @@ access, no writes outside temp directories.
 ## Daily benchmark runner
 
 ```sh
-# run both modes (BANK OFF and BANK ON) for one UTC date; BANK ON needs
+# run bank ON only (hints delivered) for one UTC date; needs
 # VERIFORGE_BUGBANK_ENABLED=true and VERIFORGE_BUGBANK_PRODUCTION_DIR
 # set to the production bank directory (operator-provided, no default)
 VERIFORGE_BUGBANK_ENABLED=true VERIFORGE_BUGBANK_PRODUCTION_DIR=<production-bank-dir> \npython3 -m bench_harness daily-run --date 2026-12-21 \
@@ -283,7 +283,7 @@ Defaults: sample dir `/root/veriforge-miss-audit-21dec/miss-audit-artifacts`
 (`BENCH_DAILY_SAMPLE_DIR`), results dir `/root/veriforge-daily-results`
 (`BENCH_DAILY_RESULTS_DIR`), analyze URL
 `http://127.0.0.1:18105/v1/analyze` (`BENCH_DAILY_ANALYZE_URL`), hints
-binary `BENCH_DAILY_HINTS_CMD` (none: ON errors fail-closed), publish
+binary `BENCH_DAILY_HINTS_CMD` (none: bank-ON run errors fail-closed), publish
 dir `BENCH_DAILY_PUBLISH_DIR` (none), metering log
 `VERIFORGE_AI_METERING_LOG` (none: cost `not_measured`), bank stats
 `BENCH_DAILY_BANK_STATS_URL` (public `/v1/open/bank-stats`).

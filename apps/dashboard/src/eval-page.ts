@@ -268,13 +268,13 @@ export type EvalDailyBenchmark = Readonly<{
     }>
   }>
   modes: Readonly<{
-    off: EvalDailyBenchmarkMode
     on: EvalDailyBenchmarkMode
+    off?: EvalDailyBenchmarkMode
   }>
   delta: Readonly<{
     comparison: string
-    previous_date: string
-    previous_commit: string
+    previous_date: string | null
+    previous_commit: string | null
     note: string
     modes: Readonly<
       Record<
@@ -286,7 +286,10 @@ export type EvalDailyBenchmark = Readonly<{
           trap_fp_strict: number
           trap_fp_mechanism_targeted: number
           total_findings: number
-        }>
+          precision?: number | null
+          precision_tp?: number | null
+          precision_fp?: number | null
+        }> | null
       >
     >
     bank_totals: Readonly<Record<string, number | null>>
@@ -668,48 +671,28 @@ function signedDelta(value: number | null | undefined): string {
 
 export function buildDailyBenchmarkTableRows(data: EvalResults): readonly (readonly string[])[] {
   const daily = data.daily_benchmark
-  const off = daily.modes.off
   const on = daily.modes.on
-  const offMisses = off.recall.total - off.recall.caught
   const onMisses = on.recall.total - on.recall.caught
+  const sampleCount = daily.freeze.sample_count
   const onHintCell = on.hint_stats
-    ? `${on.hint_stats.cases_with_hints} / ${off.recall.total + off.trap_fp_strict.total} cases with hints (${on.hint_stats.total_hints} total, max ${on.hint_stats.max_hints_per_case} per case)`
+    ? `${on.hint_stats.cases_with_hints} / ${sampleCount} cases with hints (${on.hint_stats.total_hints} total, max ${on.hint_stats.max_hints_per_case} per case)`
     : '—'
   return [
     [
       'Known bugs caught (recall)',
-      `${off.recall.caught} / ${off.recall.total} (${formatPercent(off.recall.caught, off.recall.total)})`,
       `${on.recall.caught} / ${on.recall.total} (${formatPercent(on.recall.caught, on.recall.total)})`,
-      signedDelta(on.recall.caught - off.recall.caught),
     ],
-    [
-      'Trap false positives (strict)',
-      `${off.trap_fp_strict.false_positives} / ${off.trap_fp_strict.total}`,
-      `${on.trap_fp_strict.false_positives} / ${on.trap_fp_strict.total}`,
-      signedDelta(on.trap_fp_strict.false_positives - off.trap_fp_strict.false_positives),
-    ],
+    ['Trap false positives (strict)', `${on.trap_fp_strict.false_positives} / ${on.trap_fp_strict.total}`],
     [
       'Trap false positives (mechanism-targeted)',
-      `${off.trap_fp_mechanism_targeted.false_positives} / ${off.trap_fp_mechanism_targeted.total}`,
       `${on.trap_fp_mechanism_targeted.false_positives} / ${on.trap_fp_mechanism_targeted.total}`,
-      signedDelta(on.trap_fp_mechanism_targeted.false_positives - off.trap_fp_mechanism_targeted.false_positives),
     ],
-    [
-      'Total findings',
-      `${off.total_findings}`,
-      `${on.total_findings}`,
-      signedDelta(on.total_findings - off.total_findings),
-    ],
-    ['Missed known bugs', `${offMisses}`, `${onMisses}`, signedDelta(onMisses - offMisses)],
-    [
-      'Adjudicated precision',
-      formatDailyAdjudicatedPrecision(off),
-      formatDailyAdjudicatedPrecision(on),
-      '—',
-    ],
-    ['Latency per review', formatDailyLatencyMs(off.latency_ms), formatDailyLatencyMs(on.latency_ms), '—'],
-    ['Reviewer cost (metered)', formatDailyCost(off.cost), formatDailyCost(on.cost), '—'],
-    ['Hints delivered', '— (Bug Bank off)', onHintCell, '—'],
+    ['Total findings', `${on.total_findings}`],
+    ['Missed known bugs', `${onMisses}`],
+    ['Adjudicated precision', formatDailyAdjudicatedPrecision(on)],
+    ['Latency per review', formatDailyLatencyMs(on.latency_ms)],
+    ['Reviewer cost (metered)', formatDailyCost(on.cost)],
+    ['Hints delivered', onHintCell],
   ]
 }
 
@@ -722,13 +705,24 @@ export function buildDailyBenchmarkTaxonomyLine(mode: EvalDailyBenchmarkMode): s
   return parts.join(', ')
 }
 
-export function buildDailyBenchmarkBaselineLine(data: EvalResults): string {
-  const daily = data.daily_benchmark
-  const baseline = daily.delta.baseline
-  const off = daily.delta.modes.off
-  const on = daily.delta.modes.on
-  if (!baseline || !off || !on) return ''
-  return `Delta vs the hints-off miss-audit baseline on the same frozen sample (${baseline.label}; recall ${baseline.recall}, trap FP strict ${baseline.trap_fp_strict}, mechanism-targeted ${baseline.trap_fp_mechanism_targeted}, ${baseline.total_findings} findings): Bug Bank off recall ${signedDelta(off.recall_caught)} caught, trap FP strict ${signedDelta(off.trap_fp_strict)}, mechanism-targeted ${signedDelta(off.trap_fp_mechanism_targeted)}, findings ${signedDelta(off.total_findings)}; Bug Bank on recall ${signedDelta(on.recall_caught)} caught, trap FP strict ${signedDelta(on.trap_fp_strict)}, mechanism-targeted ${signedDelta(on.trap_fp_mechanism_targeted)}, findings ${signedDelta(on.total_findings)}.`
+function signedPoints(value: number | null | undefined): string {
+  if (value === null || value === undefined) return '—'
+  const pts = value * 100
+  const fixed = pts.toFixed(1)
+  return pts > 0 ? `+${fixed} pts` : `${fixed} pts`
+}
+
+export function buildDailyBenchmarkDeltaLine(data: EvalResults): string {
+  const delta = data.daily_benchmark.delta
+  if (delta.comparison === 'previous_dated_run') {
+    const on = delta.modes.on
+    if (!on) return ''
+    return `Delta vs the previous bank-ON dated result (${delta.previous_date}): recall ${signedDelta(on.recall_caught)} caught (${signedPoints(on.recall_rate)}), trap FP strict ${signedDelta(on.trap_fp_strict)}, mechanism-targeted ${signedDelta(on.trap_fp_mechanism_targeted)}, adjudicated precision ${signedPoints(on.precision)}, findings ${signedDelta(on.total_findings)}; bank totals bug ${signedDelta(delta.bank_totals.bug)}, security ${signedDelta(delta.bank_totals.security)}, outcome ${signedDelta(delta.bank_totals.outcome)}.`
+  }
+  if (delta.comparison === 'incompatible_sample') {
+    return `No delta vs ${delta.previous_date ?? 'the previous dated result'}: that result used a different frozen sample.`
+  }
+  return 'First published bank-ON daily result: no previous bank-ON dated result to compare yet.'
 }
 
 export type MountEvalOptions = Readonly<{
@@ -819,7 +813,7 @@ export function mountEvalPage(
   heroContainer.append(statGrid)
   hero.append(heroContainer)
 
-  // 2. Section 01: Daily benchmark (Bug Bank OFF vs ON)
+  // 2. Section 01: Daily benchmark (bank ON only)
   const daily = data.daily_benchmark
   const dailyLabel = formatBenchmarkDateLabel(daily.date)
   const dailyCounts = daily.freeze.sample_counts
@@ -829,24 +823,29 @@ export function mountEvalPage(
   dailyHead.dataset.reveal = ''
   dailyHead.append(
     el('p', `01 / DAILY BENCHMARK · ${dailyLabel.toUpperCase()}`, 'vf-landing-eyebrow'),
-    el('h2', `Daily benchmark — Bug Bank on vs off, ${dailyLabel}`),
+    el('h2', `Daily benchmark — bank ON, ${dailyLabel}`),
     el(
       'p',
-      `A frozen ${daily.freeze.sample_count}-case sample (${dailyCounts.class.buggy} known bugs and ${dailyCounts.class.trap} clean traps; ${dailyCounts.kind.bug} bug, ${dailyCounts.kind.security} security, ${dailyCounts.kind.trap} trap) runs through the configured reviewer twice on the same date: Bug Bank off, then Bug Bank on with retrieved Bug Pattern hints. Single run per case — these are point measurements, not averaged scores.`,
+      `A frozen ${daily.freeze.sample_count}-case sample (${dailyCounts.class.buggy} known bugs and ${dailyCounts.class.trap} clean-code traps; ${dailyCounts.kind.bug} bug, ${dailyCounts.kind.security} security, ${dailyCounts.kind.trap} trap) runs through the configured reviewer once on the same date in the bank-ON product configuration, with Bug Pattern hints delivered. Single run per case — these are point measurements, not averaged scores.`,
       'vf-landing-lead',
     ),
   )
   dailyContainer.append(
     dailyHead,
-    createTable(['Metric', 'Bug Bank off', 'Bug Bank on', 'On − off'], buildDailyBenchmarkTableRows(data), [1, 2, 3]),
+    createTable(['Metric', 'Bank ON'], buildDailyBenchmarkTableRows(data), [1]),
     el(
       'p',
-      `Misses by cause — Bug Bank off: ${buildDailyBenchmarkTaxonomyLine(daily.modes.off)}. Bug Bank on: ${buildDailyBenchmarkTaxonomyLine(daily.modes.on)}.`,
+      `Misses by cause (bank ON): ${buildDailyBenchmarkTaxonomyLine(daily.modes.on)}. Each missed known bug gets one primary cause in the frozen misses taxonomy.`,
+      'vf-eval-note',
+    ),
+    el(
+      'p',
+      'Adjudicated precision comes from blind adjudication of every finding reported in the bank-ON run; until every finding has a verdict, precision is reported as not adjudicated.',
       'vf-eval-note',
     ),
   )
-  const dailyBaselineLine = buildDailyBenchmarkBaselineLine(data)
-  if (dailyBaselineLine) dailyContainer.append(el('p', dailyBaselineLine, 'vf-eval-note'))
+  const dailyDeltaLine = buildDailyBenchmarkDeltaLine(data)
+  if (dailyDeltaLine) dailyContainer.append(el('p', dailyDeltaLine, 'vf-eval-note'))
   const dailyResultLink = el('a', `Dated result JSON (${daily.date}) ↗`, 'vf-landing-inline-link')
   dailyResultLink.href = `/benchmarks/daily/${daily.date}.json`
   dailyResultLink.target = '_blank'
@@ -1165,6 +1164,10 @@ export function mountEvalPage(
   methodCard.append(el('span', 'METHODOLOGY', 'vf-eval-stat-kicker'), el('h3', 'Scoring & verification rules'))
   const methodList = el('ul', undefined, 'vf-eval-bullet-list')
   const methodItems: readonly (readonly [string, string])[] = [
+    [
+      'Daily benchmark (bank ON only): ',
+      `The ${data.daily_benchmark.date} daily run uses a frozen ${data.daily_benchmark.freeze.sample_count}-case sample, one run per case in the bank-ON product configuration with hints delivered, blind adjudication of findings for precision, and a misses taxonomy that assigns one primary cause to each missed known bug.`,
+    ],
     [
       'Bug bank OFF for first-catch measurement: ',
       'First-catch recall runs disable production bug-bank hint injection so results measure base review capability rather than memorised hints.',

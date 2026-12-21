@@ -10,6 +10,7 @@ import {
   type BankAggregate,
   type OutcomeBankAggregate,
 } from './bank-stats'
+import evaluation from './eval-results.json'
 import { resolveDocsSectionSlug } from './docs-page'
 import { mountHeroBackdrop } from './hero-scene-loader'
 import { HERO_HEADLINE_SLIDES, mountLandingLivingUi } from './landing-living-ui'
@@ -1008,6 +1009,13 @@ function svgEl<K extends keyof SVGElementTagNameMap>(
   return node
 }
 
+export type LandingProofStat = Readonly<{
+  label: string
+  value: string
+  accent?: boolean
+  caption: string
+}>
+
 const MONTH_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const
 
 export function formatBenchmarkDateLabel(isoDate: string): string {
@@ -1024,6 +1032,50 @@ export function formatBenchmarkDateLabel(isoDate: string): string {
   }
   return `${day} ${month} ${match[1]} (UTC)`
 }
+
+const dailyBenchmark = evaluation.daily_benchmark
+const dailyOn = dailyBenchmark.modes.on
+const dailyPrecision = dailyOn.adjudicated_precision
+const dailyPrecisionPct =
+  dailyPrecision?.status === 'adjudicated' && typeof dailyPrecision.precision === 'number'
+    ? `${(dailyPrecision.precision * 100).toFixed(1)}%`
+    : '—'
+
+export function formatDailyBankTotal(count: number | null | undefined): string {
+  return count == null ? 'not reported' : formatBankCount(count)
+}
+
+export const LANDING_DAILY_BENCHMARK = {
+  dateLabel: formatBenchmarkDateLabel(dailyBenchmark.date),
+  resultPath: `/benchmarks/daily/${dailyBenchmark.date}.json`,
+  stats: [
+    {
+      label: 'Run date',
+      value: formatBenchmarkDateLabel(dailyBenchmark.date),
+      caption: `One run of the frozen ${dailyBenchmark.freeze.sample_count}-case sample: ${dailyOn.recall.total} known bugs and ${dailyOn.trap_fp_strict.total} clean-code cases.`,
+    },
+    {
+      label: 'Known bugs caught',
+      value: `${dailyOn.recall.caught} / ${dailyOn.recall.total}`,
+      accent: true,
+      caption: 'Known bugs caught by the reviewer on the frozen sample.',
+    },
+    {
+      label: 'Clean-code false alarms',
+      value: `${dailyOn.trap_fp_strict.false_positives} / ${dailyOn.trap_fp_strict.total}`,
+      caption: `Clean-code cases wrongly flagged as bugs, of ${dailyOn.trap_fp_strict.total} in the frozen sample.`,
+    },
+    {
+      label: 'Adjudicated precision',
+      value: dailyPrecisionPct,
+      caption:
+        dailyPrecision?.status === 'adjudicated'
+          ? `${dailyPrecision.tp} of ${dailyPrecision.tp + dailyPrecision.fp} findings confirmed as real bugs by blind adjudication.`
+          : 'Adjudication pending.',
+    },
+  ] as readonly LandingProofStat[],
+  freezeLine: `Frozen ${formatBenchmarkDateLabel(dailyBenchmark.date)} · commit ${dailyBenchmark.freeze.commit.slice(0, 8)} · Bug Patterns Bank ${formatDailyBankTotal(dailyBenchmark.freeze.bank_totals.bug)} · Security Patterns Bank ${formatDailyBankTotal(dailyBenchmark.freeze.bank_totals.security)} · Outcome Bank ${formatDailyBankTotal(dailyBenchmark.freeze.bank_totals.outcome)} · Hard negatives ${formatDailyBankTotal(dailyBenchmark.freeze.bank_totals.hard_negative)} · manifest sha256 ${dailyBenchmark.freeze.sample_manifest_sha256.slice(0, 12)}… · single run per case`,
+} as const
 
 export type LandingStoryBlock = Readonly<{
   id: 'zero-noise' | 'security' | 'memory'
@@ -1511,6 +1563,46 @@ function buildHero(signal: AbortSignal, onNavigate?: (path: string) => void): HT
   return section
 }
 
+/* ---------- Section 2: Latest daily benchmark proof ---------- */
+function buildDailyProofBand(signal: AbortSignal, onNavigate?: (path: string) => void): HTMLElement {
+  const section = el('section', undefined, 'vf-proof-band')
+  section.id = 'benchmarks'
+  section.setAttribute('aria-label', 'Latest benchmark result')
+
+  const container = el('div', undefined, 'vf-landing-container')
+  const head = el('div', undefined, 'vf-evidence-head')
+  const report = el('a', 'Method & full results →', 'vf-landing-inline-link')
+  bindRouteLink(report, '/eval', onNavigate, signal)
+  head.append(el('h2', 'Measured on a frozen sample.'), report)
+
+  const dailyBlock = el('div', undefined, 'vf-daily-bench')
+  dailyBlock.dataset.reveal = ''
+  const dailyGrid = el('div', undefined, 'vf-daily-grid')
+  for (const item of LANDING_DAILY_BENCHMARK.stats) {
+    const col = el('div', undefined, 'vf-daily-item')
+    col.append(
+      el('p', item.label, 'vf-proof-label'),
+      el('p', item.value, item.accent ? 'vf-proof-number is-accent' : 'vf-proof-number'),
+      el('p', item.caption, 'vf-proof-caption'),
+    )
+    dailyGrid.append(col)
+  }
+  const dailyNote = el('p', undefined, 'vf-daily-freeze')
+  const datedResult = el('a', 'Dated result JSON ↗', 'vf-landing-inline-link')
+  bindExternalLink(datedResult, LANDING_DAILY_BENCHMARK.resultPath)
+  dailyNote.append(
+    document.createTextNode(`${LANDING_DAILY_BENCHMARK.freezeLine} · `),
+    datedResult,
+  )
+  dailyBlock.append(dailyGrid, dailyNote)
+
+  container.append(
+    el('p', 'Latest result', 'vf-landing-eyebrow'),
+    head, dailyBlock,
+  )
+  section.append(container)
+  return section
+}
 /* ---------- Section 2b: Live Bank Stats (Bug Patterns Bank + Security Patterns Bank) ---------- */
 // Aggregate counts only, served by /v1/open/bank-stats. The security bank
 // lives in a private repository; only its signed aggregate snapshot reaches
@@ -2252,6 +2344,7 @@ export function mountLandingPage(
   main.append(
     notFoundContainer,
     buildHero(mountSignal, options.onNavigate),
+    buildDailyProofBand(mountSignal, options.onNavigate),
     buildProductStories(mountSignal, options.onNavigate),
     buildBankStatsSection(mountSignal),
     buildWorkflowSection(mountSignal, options.onNavigate),
