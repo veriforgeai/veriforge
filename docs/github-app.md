@@ -133,8 +133,8 @@ scripts/install-github-app.sh \
 > Legacy host note: existing installations whose GitHub App **Webhook URL** still
 > points at `https://mergevet.com/v1/webhooks/github-app` keep working,
 > because the legacy API host stays served for `/v1/*`. New or updated apps should
-> use `https://mergevet.com/v1/webhooks/github-app`. The deployed app's URL slug
-> stays `mergevet-code-review` even after its display name is changed to MergeVet.
+> use `https://mergevet.com/v1/webhooks/github-app`.
+> The deployed MergeVet GitHub App lives at `https://github.com/apps/mergevet` (owned by the `mergevet` organization).
 
 ### 2. Install credentials and redeploy (`scripts/install-github-app.sh`)
 
@@ -247,7 +247,7 @@ When traffic spikes or an installation hits its hourly cap, MergeVet returns `50
 ### GitHub App install page repository-access default (known limitation)
 
 GitHub controls the repository-access choice on the install page. Opening
-the plain install URL (`https://github.com/apps/mergevet-code-review/installations/new`)
+the plain install URL (`https://github.com/apps/mergevet/installations/new`)
 selects **All repositories** by default; MergeVet does not change or
 override that default.
 

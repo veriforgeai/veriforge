@@ -16,7 +16,7 @@ import (
 
 const (
 	defaultGitHubReposAPIBaseURL = "https://api.github.com"
-	defaultGitHubAppInstallURL   = "https://github.com/apps/veriforge"
+	defaultGitHubAppInstallURL   = "https://github.com/apps/mergevet"
 	githubReposFetchTimeout      = 8 * time.Second
 	githubReposMaxBodyBytes      = int64(2 << 20) // 2 MiB
 	githubReposPerPage           = 30
