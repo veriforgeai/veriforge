@@ -2,6 +2,7 @@ package bugbank
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
 	"math"
@@ -2059,5 +2060,331 @@ func TestRetrieveSecurityCrossLanguageAndFindingHintCaps(t *testing.T) {
 	}
 	if matched[0].ID != "pb-sec-sql-01" {
 		t.Fatalf("expected top match pb-sec-sql-01, got %s", matched[0].ID)
+	}
+}
+
+func testOnlyLocalRecallEntries() []Entry {
+	pr := 9001
+	mk := func(id, lang, class, trigger, guard, root string) Entry {
+		return Entry{
+			Version:      EntryVersion,
+			ID:           id,
+			Bank:         BankProduction,
+			Language:     lang,
+			Class:        class,
+			Category:     "data-integrity",
+			Trigger:      trigger,
+			GuardMissing: guard,
+			RootCause:    root,
+			Example:      trigger,
+			FixExample:   guard,
+			Trap:         "when the behavior is explicitly intended by the caller",
+			Provenance: &Provenance{
+				Source:        "test-only-synthetic",
+				Repository:    "example/sentinel-private-repo",
+				CommitSHA:     "feedface00112233",
+				PRNumber:      &pr,
+				EvalEntryID:   "test-only-ref",
+				AdjudicatedBy: "sentinel-reviewer-handle",
+				Note:          "test-only fixture provenance secret-sentinel-marker",
+				HeldOut:       false,
+				Tags:          []string{"test-only"},
+			},
+		}
+	}
+	return []Entry{
+		mk("pb-test-local-md-heading", "TypeScript",
+			"markdown-heading-regex-rewrites-fenced-code-blocks",
+			"heading regex rewrites heading lines inside fenced code blocks",
+			"track fenced code block state before applying heading rewrites",
+			"heading regex runs over fenced code block contents and rewrites them"),
+		mk("pb-test-local-unrelated", "Python",
+			"kafka-consumer-rebalance-thrash",
+			"consumer group rebalance storms when partition assignment is unstable",
+			"sticky partition assignor with cooperative rebalancing",
+			"eager rebalance drops all assignments on every membership change"),
+	}
+}
+
+func TestLocalFullContentRecallDisabledByDefault(t *testing.T) {
+	r := NewRetriever(NewHashedNGramEmbedder(), testOnlyLocalRecallEntries(), 0.0, 5, 400)
+	if r.LocalFullContentRecallEnabled() {
+		t.Fatal("local full-content recall must be opt-in for direct constructors")
+	}
+	res := r.RetrieveWithContext(context.Background(), []QueryItem{{
+		Path:    "render.ts",
+		Content: "heading regex rewrites heading lines inside fenced code blocks",
+		Kind:    ContentKindSource,
+	}})
+	for _, e := range res.Entries {
+		if e.Source == SourceLocalFullContent {
+			t.Fatalf("channel disabled but entry %s labeled %s", e.ID, e.Source)
+		}
+	}
+}
+
+func TestLocalFullContentRecallSurfacesOnTargetHint(t *testing.T) {
+	r := NewRetriever(NewHashedNGramEmbedder(), testOnlyLocalRecallEntries(), 0.99, 5, 400)
+	r.SetLocalFullContentRecallEnabled(true)
+	content := strings.Repeat("// doc\n", 40) + `
+// heading regex rewrites heading lines inside fenced code blocks.
+// track fenced code block state before applying heading rewrites.
+`
+	res := r.RetrieveWithContext(context.Background(), []QueryItem{{
+		Path: "render.ts", Content: content, Kind: ContentKindSource,
+	}})
+	found := false
+	for _, e := range res.Entries {
+		if e.ID == "pb-test-local-md-heading" {
+			found = true
+			if e.Source != SourceLocalFullContent {
+				t.Fatalf("expected source %q, got %q", SourceLocalFullContent, e.Source)
+			}
+		}
+	}
+	if !found {
+		t.Fatalf("expected on-target entry in results, got %+v", res.Entries)
+	}
+}
+
+func TestLocalFullContentRecallRespectsLanguagePartition(t *testing.T) {
+	r := NewRetriever(NewHashedNGramEmbedder(), testOnlyLocalRecallEntries(), 0.99, 5, 400)
+	r.SetLocalFullContentRecallEnabled(true)
+	content := `
+kafka consumer rebalance thrash guard.
+consumer group rebalance storms when partition assignment is unstable.
+sticky partition assignor with cooperative rebalancing.
+eager rebalance drops all assignments on every membership change.
+`
+	res := r.RetrieveWithContext(context.Background(), []QueryItem{{
+		Path: "worker.go", Content: content, Kind: ContentKindSource,
+	}})
+	if len(res.Entries) != 0 {
+		t.Fatalf("expected no cross-language fill for a Go file, got %+v", res.Entries)
+	}
+	if strings.Contains(res.Source, SourceLocalFullContent) {
+		t.Fatalf("expected source without %q, got %q", SourceLocalFullContent, res.Source)
+	}
+}
+
+func TestLocalFullContentRecallPrefersLocalOverWeakBase(t *testing.T) {
+	r := NewRetriever(NewHashedNGramEmbedder(), testOnlyLocalRecallEntries(), 0.0, 5, 400)
+	r.SetLocalFullContentRecallEnabled(true)
+	content := strings.Repeat("// filler\n", 60) + `
+// heading regex rewrites heading lines inside fenced code blocks.
+`
+	res := r.RetrieveWithContext(context.Background(), []QueryItem{{
+		Path: "render.ts", Content: content, Kind: ContentKindSource,
+	}})
+	if len(res.Entries) == 0 || res.Entries[0].ID != "pb-test-local-md-heading" {
+		t.Fatalf("expected on-target entry ranked first, got %+v", res.Entries)
+	}
+	if !strings.Contains(res.Source, SourceLocalFullContent) {
+		t.Fatalf("expected merged source containing %q, got %q", SourceLocalFullContent, res.Source)
+	}
+	if len(res.Entries) > 5 {
+		t.Fatalf("expected hard cap respected, got %d", len(res.Entries))
+	}
+}
+
+func TestLocalFullContentRecallDoesNotDisplaceBaseEntries(t *testing.T) {
+	r := NewRetriever(NewHashedNGramEmbedder(), testOnlyLocalRecallEntries(), 0.0, 5, 400)
+	r.SetLocalFullContentRecallEnabled(true)
+	baseEntry := retrievedFromIndexed(r.byID["pb-test-local-md-heading"], 0.2, SourceLocal)
+	base := RetrievalResult{
+		Entries:     []RetrievedEntry{baseEntry},
+		TotalTokens: baseEntry.Tokens,
+		Source:      SourceLocal,
+	}
+	content := `
+kafka consumer rebalance thrash guard.
+consumer group rebalance storms when partition assignment is unstable.
+sticky partition assignor with cooperative rebalancing.
+eager rebalance drops all assignments on every membership change.
+`
+	res := r.augmentWithLocalFullContent([]QueryItem{{
+		Path: "worker.py", Content: content, Kind: ContentKindSource,
+	}}, base)
+	if len(res.Entries) < 2 {
+		t.Fatalf("expected base entry plus local fill, got %+v", res.Entries)
+	}
+	if res.Entries[0].ID != "pb-test-local-md-heading" || res.Entries[0].Source != SourceLocal {
+		t.Fatalf("base entry must keep its slot, got first=%s source=%s", res.Entries[0].ID, res.Entries[0].Source)
+	}
+	if res.Entries[1].ID != "pb-test-local-unrelated" {
+		t.Fatalf("expected local fill second, got %s", res.Entries[1].ID)
+	}
+	if res.Entries[1].Similarity <= baseEntry.Similarity {
+		t.Fatalf("fixture expects local candidate to outscore base: local=%v base=%v",
+			res.Entries[1].Similarity, baseEntry.Similarity)
+	}
+}
+
+// localRecallZeroIDFEntries builds three production entries whose class
+// tokens ("sharedx", plus the per-entry lead repeated in every trigger) all
+// occur in every entry, so every anchor token has document frequency n and
+// therefore zero IDF weight.
+func localRecallZeroIDFEntries() []Entry {
+	pr := 9002
+	mk := func(id, class, guard, root, example, fix, trap string) Entry {
+		return Entry{
+			Version:      EntryVersion,
+			ID:           id,
+			Bank:         BankProduction,
+			Language:     "Python",
+			Class:        class,
+			Category:     "data-integrity",
+			Trigger:      "alphawun yeltaf",
+			GuardMissing: guard,
+			RootCause:    root,
+			Example:      example,
+			FixExample:   fix,
+			Trap:         trap,
+			Provenance: &Provenance{
+				Source:        "test-only-synthetic",
+				Repository:    "example/sentinel-private-repo",
+				CommitSHA:     "feedface00112233",
+				PRNumber:      &pr,
+				EvalEntryID:   "test-only-ref",
+				AdjudicatedBy: "sentinel-reviewer-handle",
+				Note:          "test-only fixture provenance secret-sentinel-marker",
+				HeldOut:       false,
+				Tags:          []string{"test-only"},
+			},
+		}
+	}
+	return []Entry{
+		mk("pb-test-anchor-a", "sharedx alphawun", "guardaa", "rootaa", "exampleaa", "fixaa", "trapaa"),
+		mk("pb-test-anchor-b", "sharedx betawun", "guardbb", "rootbb", "examplebb", "fixbb", "trapbb"),
+		mk("pb-test-anchor-c", "sharedx gammawun", "guardcc", "rootcc", "examplecc", "fixcc", "trapcc"),
+	}
+}
+
+func TestBuildContentCorpusIDFCountsTokenOncePerEntry(t *testing.T) {
+	r := NewRetriever(NewHashedNGramEmbedder(), testOnlyLocalRecallEntries(), 0.0, 5, 400)
+	idf := buildContentCorpusIDF(r.allEntries)
+	// "heading" appears three times inside the markdown entry (class,
+	// trigger, example) and nowhere else; document frequency must count the
+	// entry once, so IDF over the 2-entry corpus is log(3/2), never the
+	// occurrence-counted log(3/4), which is negative.
+	n := float64(len(r.allEntries))
+	want := math.Log((n + 1.0) / 2.0)
+	got := idf["heading"]
+	if math.Abs(got-want) > 1e-9 {
+		t.Fatalf("expected per-entry document frequency (idf %.6f), got %.6f", want, got)
+	}
+	if got <= 0 {
+		t.Fatalf("occurrence-counted DF yields non-positive IDF %.6f", got)
+	}
+}
+
+func TestLocalFullContentRecallZeroIDFAnchorUsesUnweightedCoverage(t *testing.T) {
+	r := NewRetriever(NewHashedNGramEmbedder(), localRecallZeroIDFEntries(), 0.99, 5, 400)
+	r.SetLocalFullContentRecallEnabled(true)
+	// Every anchor token of entry A has zero IDF (it occurs in all three
+	// entries), so the weighted anchor coverage denominator is zero. The
+	// unweighted fallback must still give full anchor credit: the window
+	// matches class + trigger + guard + root (coverage 0.4), which clears
+	// DefaultMinSimilarity only through the fallback multiplier.
+	res := r.RetrieveWithContext(context.Background(), []QueryItem{{
+		Path:    "worker.py",
+		Content: "sharedx alphawun yeltaf guardaa rootaa",
+		Kind:    ContentKindSource,
+	}})
+	found := false
+	for _, e := range res.Entries {
+		if e.ID == "pb-test-anchor-a" && strings.Contains(e.Source, SourceLocalFullContent) {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("expected zero-IDF anchor entry recalled via unweighted coverage, got %+v", res.Entries)
+	}
+}
+
+func TestLocalFullContentRecallScoresWindowsInTheirOwnLanguage(t *testing.T) {
+	entries := []Entry{
+		// TypeScript entry whose full text only appears in the Python file.
+		func() Entry {
+			e := localRecallZeroIDFEntries()[1]
+			e.ID = "pb-test-window-ts"
+			e.Language = "TypeScript"
+			return e
+		}(),
+	}
+	r := NewRetriever(NewHashedNGramEmbedder(), entries, 0.99, 5, 400)
+	r.SetLocalFullContentRecallEnabled(true)
+	res := r.RetrieveWithContext(context.Background(), []QueryItem{
+		{Path: "worker.py", Content: "sharedx betawun yeltaf guardbb rootbb", Kind: ContentKindSource},
+		{Path: "render.ts", Content: "unrelated placeholder prose", Kind: ContentKindSource},
+	})
+	for _, e := range res.Entries {
+		if e.ID == "pb-test-window-ts" && strings.Contains(e.Source, SourceLocalFullContent) {
+			t.Fatalf("TypeScript entry recalled from a Python-only window: %+v", e)
+		}
+	}
+}
+
+func TestRetrieveZeroHitStillAugmentsWithLocalFullContent(t *testing.T) {
+	r := NewRetriever(NewHashedNGramEmbedder(), testOnlyLocalRecallEntries(), 0.99, 5, 400)
+	r.SetLocalFullContentRecallEnabled(true)
+	// With a 0.99 floor the core neural channel returns nothing; the local
+	// full-content channel must still get its chance instead of the
+	// retrieval short-circuiting on the empty core result.
+	content := strings.Repeat("// filler\n", 40) + `
+// heading regex rewrites heading lines inside fenced code blocks.
+// track fenced code block state before applying heading rewrites.
+`
+	res := r.Retrieve([]QueryItem{{
+		Path: "render.ts", Content: content, Kind: ContentKindSource,
+	}})
+	found := false
+	for _, e := range res.Entries {
+		if e.ID == "pb-test-local-md-heading" && strings.Contains(e.Source, SourceLocalFullContent) {
+			found = true
+			if e.Similarity < DefaultMinSimilarity {
+				t.Fatalf("local candidate %.4f below DefaultMinSimilarity %.2f", e.Similarity, DefaultMinSimilarity)
+			}
+		}
+	}
+	if !found {
+		t.Fatalf("expected zero-hit Retrieve to fall back to local full-content recall, got %+v", res.Entries)
+	}
+}
+
+func TestLocalFullContentRecallEnforcesMinSimilarityFloor(t *testing.T) {
+	r := NewRetriever(NewHashedNGramEmbedder(), testOnlyLocalRecallEntries(), 0.0, 5, 400)
+	r.SetLocalFullContentRecallEnabled(true)
+	// A tiny excerpt sharing only a common token with an entry scores far
+	// below DefaultMinSimilarity and must never be injected.
+	res := r.RetrieveWithContext(context.Background(), []QueryItem{{
+		Path: "worker.py", Content: "consumer = connect()\n", Kind: ContentKindSource,
+	}})
+	for _, e := range res.Entries {
+		if e.Source == SourceLocalFullContent {
+			t.Fatalf("expected no local recall below DefaultMinSimilarity, got %+v", e)
+		}
+		if e.Similarity < DefaultMinSimilarity {
+			t.Fatalf("entry %s similarity %.4f below DefaultMinSimilarity %.2f",
+				e.ID, e.Similarity, DefaultMinSimilarity)
+		}
+	}
+}
+
+func TestLocalFullContentRecallExcludesNonProductionEntries(t *testing.T) {
+	entries := testOnlyLocalRecallEntries()
+	for i, e := range entries {
+		if err := e.Validate(); err != nil {
+			t.Fatalf("fixture entry %d (%s) invalid: %v", i, e.ID, err)
+		}
+	}
+	held := entries[0]
+	held.ID = "pb-test-heldout-local"
+	heldProv := *entries[0].Provenance
+	heldProv.HeldOut = true
+	held.Provenance = &heldProv
+	r := NewRetriever(NewHashedNGramEmbedder(), append([]Entry{held}, entries...), 0.0, 5, 400)
+	if len(r.allEntries) != len(entries) {
+		t.Fatalf("expected %d indexed entries, got %d", len(entries), len(r.allEntries))
 	}
 }

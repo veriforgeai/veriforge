@@ -904,12 +904,15 @@ class BugBankHintsTests(unittest.TestCase):
         baseline_user = _build_messages(JOB, JOB["contents"])[1]["content"]
         expected_block = "\n".join(
             [
-                "--- known defect patterns (advisory hints; report only if proven in the code below) ---",
-                "Hints are unverified similarity leads, not evidence. Report a finding "
-                "suggested by a hint only when the reviewed code below shows that exact "
-                "mechanism at specific lines with no guard in the shown code preventing "
-                "it; otherwise stay silent and do not report speculative or hypothetical "
-                "variants.",
+                "--- known defect patterns (advisory hints only; they never suppress or replace your own review) ---",
+                "Hints are unverified similarity leads from a defect bank, not evidence. "
+                "Use a hint only as a checklist lead: report a finding when the reviewed "
+                "code below shows a concrete defect at specific lines, whether or not any "
+                "hint mentions it. A hint that does not match the shown code is "
+                "irrelevant: do not report it and do not invent a finding to fit it. "
+                "Never omit a real defect because no hint mentions it, and never report "
+                "speculative or hypothetical variants that the shown code does not "
+                "demonstrate.",
                 "[pattern 1]",
                 "class: unchecked-close-error",
                 "trigger: deferred f.Close() on writable file",
@@ -947,7 +950,7 @@ class BugBankHintsTests(unittest.TestCase):
         self.assertIn("Authorization: [REDACTED] value", user_content)
         # Advisory block: header + adjudication rule + [pattern 1] + 5 fields.
         advisory_section = user_content.split(
-            "--- known defect patterns (advisory hints; report only if proven in the code below) ---\n",
+            "--- known defect patterns (advisory hints only; they never suppress or replace your own review) ---\n",
             1,
         )[1]
         lines = advisory_section.splitlines()[:7]
@@ -972,7 +975,7 @@ class BugBankHintsTests(unittest.TestCase):
     def test_hint_adjudication_rule_precedes_patterns(self):
         messages = _build_messages({**JOB, "bug_bank_hints": [self.HINT_1]}, JOB["contents"])
         user = messages[1]["content"]
-        self.assertIn("Hints are unverified similarity leads, not evidence.", user)
+        self.assertIn("Hints are unverified similarity leads from a defect bank, not evidence.", user)
         self.assertLess(user.index("Hints are unverified similarity leads"), user.index("[pattern 1]"))
 
     def test_malformed_or_provenance_hints_are_rejected_before_http(self):

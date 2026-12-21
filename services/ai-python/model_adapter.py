@@ -805,12 +805,15 @@ def _build_messages(
         parts.append(_MODE_GUIDANCE[mode])
     if validated_hints:
         hint_lines = [
-            "--- known defect patterns (advisory hints; report only if proven in the code below) ---",
-            "Hints are unverified similarity leads, not evidence. Report a finding "
-            "suggested by a hint only when the reviewed code below shows that exact "
-            "mechanism at specific lines with no guard in the shown code preventing "
-            "it; otherwise stay silent and do not report speculative or hypothetical "
-            "variants.",
+            "--- known defect patterns (advisory hints only; they never suppress or replace your own review) ---",
+            "Hints are unverified similarity leads from a defect bank, not evidence. "
+            "Use a hint only as a checklist lead: report a finding when the reviewed "
+            "code below shows a concrete defect at specific lines, whether or not any "
+            "hint mentions it. A hint that does not match the shown code is "
+            "irrelevant: do not report it and do not invent a finding to fit it. "
+            "Never omit a real defect because no hint mentions it, and never report "
+            "speculative or hypothetical variants that the shown code does not "
+            "demonstrate.",
         ]
         for index, hint in enumerate(validated_hints, start=1):
             hint_lines.extend(
