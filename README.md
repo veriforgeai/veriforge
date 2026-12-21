@@ -46,7 +46,12 @@ get an evidence-backed review — no signup, no API key.
   `POST /v1/open/reviews`, CLI, SDK, MCP): no account or API key. Bounded by
   30 submissions/hour per IP, a shared anonymous budget of 60/hour and
   300/day across all IPs, anonymous in-flight caps, and at most 50 files /
-  2,000,000 characters per review. Exhaustion returns `429` with
+  2,000,000 characters per review. Anonymous coding workspace requests
+  (`POST /v1/open/coding/turns` and `POST /v1/open/coding/run`) add their own
+  per-IP caps of 10/hour and 30/day on top of the shared limiter and global
+  budget; both limits fail closed and are tunable with
+  `VERIFORGE_CODING_RATE_LIMIT_PER_IP_HOURLY` and
+  `VERIFORGE_CODING_RATE_LIMIT_PER_IP_DAILY`. Exhaustion returns `429` with
   `Retry-After`; it never silently queues forever.
 - **Free account** (GitHub or email, no credit card): saved history,
   dashboard/triage/settings, Personal API Keys, and a monthly quota of
@@ -241,7 +246,10 @@ PyPI, Maven, Packagist, NuGet, RubyGems). See
   Open review is protected by a per-IP rate limit, a global hourly/daily
   budget for anonymous reviews (default 60/hour and 300/day, persisted across
   restarts in Compose) so rotating source IPs cannot burn unbounded model
-  quota, and anonymous in-flight concurrency caps; exhaustion returns an
+  quota, and anonymous in-flight concurrency caps; anonymous coding workspace
+  requests (`turns` and sandbox `run`) also carry their own per-IP rolling
+  caps (default 10/hour and 30/day) and share that global budget, failing
+  closed when the client IP or limiter state is unavailable; exhaustion returns an
   honest `429` with `Retry-After` and a reason code, authenticated API-key
   requests bypass the anonymous budget, and a configurable IP/CIDR allowlist
   (`VERIFORGE_RATE_LIMIT_ALLOWLIST`) exempts owner infrastructure.

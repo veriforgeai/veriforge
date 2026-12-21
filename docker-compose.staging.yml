@@ -165,6 +165,10 @@ services:
       # proxy for public access. Set this to the exact trusted hop count;
       # a higher value can trust client-supplied forwarding entries.
       VERIFORGE_OPEN_TRUSTED_PROXY_COUNT: "${VERIFORGE_OPEN_TRUSTED_PROXY_COUNT:-1}"
+      # Anonymous coding workspace requests layer these per-IP rolling caps
+      # on top of the shared open limiter and global anonymous budget.
+      VERIFORGE_CODING_RATE_LIMIT_PER_IP_HOURLY: "${VERIFORGE_CODING_RATE_LIMIT_PER_IP_HOURLY:-10}"
+      VERIFORGE_CODING_RATE_LIMIT_PER_IP_DAILY: "${VERIFORGE_CODING_RATE_LIMIT_PER_IP_DAILY:-30}"
       VERIFORGE_CODING_SANDBOX_SOCKET: "/run/veriforge-sandbox/runner.sock"
       # Installable GitHub App webhook (stateless HMAC + installation token).
       # Empty defaults keep staging bootable unconfigured (returns 503).
