@@ -41,6 +41,12 @@ const (
 	maxProcessedWebhookIDs  = 200
 	maxWebhookIDLen         = 256
 	maxDodoReturnPathLen    = 128
+
+	// Locked pricing: Pro is single-seat; Team is $30/seat/mo with a 2-seat
+	// minimum (500 reviews/seat pooled, 1,000 pooled floor) and a 100-seat cap.
+	dodoProCheckoutSeats     = 1
+	dodoTeamMinCheckoutSeats = 2
+	dodoTeamMaxCheckoutSeats = 100
 )
 
 type dodoPaymentsConfig struct {
@@ -381,17 +387,49 @@ type dodoPortalSessionResponse struct {
 	Link string `json:"link"`
 }
 
+// resolveCheckoutSeats enforces seat quantity server-side against locked
+// pricing: Pro is always 1 seat; Team requires at least 2 seats (omitted
+// defaults to the 2-seat minimum) and is capped to a sane maximum.
+func resolveCheckoutSeats(plan string, requested int) (int, error) {
+	switch plan {
+	case "pro":
+		if requested != 0 && requested != dodoProCheckoutSeats {
+			return 0, errors.New("pro plan is single-seat; quantity must be 1")
+		}
+		return dodoProCheckoutSeats, nil
+	case "team":
+		if requested == 0 {
+			return dodoTeamMinCheckoutSeats, nil
+		}
+		if requested < dodoTeamMinCheckoutSeats {
+			return 0, fmt.Errorf("team plan requires at least %d seats", dodoTeamMinCheckoutSeats)
+		}
+		if requested > dodoTeamMaxCheckoutSeats {
+			return 0, fmt.Errorf("team plan supports at most %d seats", dodoTeamMaxCheckoutSeats)
+		}
+		return requested, nil
+	default:
+		return 0, errors.New("plan must be pro or team")
+	}
+}
+
 func (d *dodoPaymentsService) createCheckoutSession(
 	ctx context.Context,
 	user UserProfile,
 	existingCustomerID string,
 	plan string,
+	seats int,
 	returnPath string,
 ) (dodoCreateCheckoutResponse, error) {
 	productID := d.productIDForPlan(plan)
 	if !d.checkoutEnabled() || productID == "" {
 		return dodoCreateCheckoutResponse{}, errors.New("checkout is not configured")
 	}
+	validatedSeats, err := resolveCheckoutSeats(plan, seats)
+	if err != nil {
+		return dodoCreateCheckoutResponse{}, err
+	}
+	seats = validatedSeats
 
 	customer := dodoCheckoutCustomerPayload{}
 	if cid := strings.TrimSpace(existingCustomerID); cid != "" {
@@ -403,7 +441,7 @@ func (d *dodoPaymentsService) createCheckoutSession(
 
 	payload := dodoCreateCheckoutPayload{
 		ProductCart: []dodoProductCartItem{
-			{ProductID: productID, Quantity: 1},
+			{ProductID: productID, Quantity: seats},
 		},
 		Customer:  customer,
 		ReturnURL: d.buildCheckoutReturnURL(plan, returnPath),
@@ -966,6 +1004,7 @@ func (svc *userAccountService) billingProviderMeta() billingProviderMeta {
 
 type billingCheckoutRequest struct {
 	Plan       string `json:"plan"`
+	Quantity   int    `json:"quantity,omitempty"`
 	ReturnPath string `json:"return_path,omitempty"`
 }
 
@@ -986,6 +1025,11 @@ func (svc *userAccountService) handleCreateBillingCheckout(w http.ResponseWriter
 		writeUserError(w, http.StatusBadRequest, "plan must be pro or team")
 		return
 	}
+	seats, err := resolveCheckoutSeats(plan, req.Quantity)
+	if err != nil {
+		writeUserError(w, http.StatusBadRequest, err.Error())
+		return
+	}
 	if !svc.dodoCheckoutEnabled() || svc.dodo.productIDForPlan(plan) == "" {
 		writeUserError(w, http.StatusServiceUnavailable, "checkout is not configured")
 		return
@@ -997,7 +1041,7 @@ func (svc *userAccountService) handleCreateBillingCheckout(w http.ResponseWriter
 		return
 	}
 
-	resp, err := svc.dodo.createCheckoutSession(r.Context(), user, existingCustomerID, plan, req.ReturnPath)
+	resp, err := svc.dodo.createCheckoutSession(r.Context(), user, existingCustomerID, plan, seats, req.ReturnPath)
 	if err != nil {
 		log.Printf("veriforge platform: dodo checkout creation failed for user %s: %v", user.ID, err)
 		writeUserError(w, http.StatusBadGateway, "failed to create checkout session")
@@ -1008,6 +1052,7 @@ func (svc *userAccountService) handleCreateBillingCheckout(w http.ResponseWriter
 		"session_id":   resp.SessionID,
 		"checkout_url": resp.CheckoutURL,
 		"plan":         plan,
+		"quantity":     seats,
 		"mode":         svc.dodo.env,
 	})
 }
