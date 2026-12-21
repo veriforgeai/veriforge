@@ -116,6 +116,18 @@ func TestDodoCheckoutEndpoint(t *testing.T) {
 	mux, svc := newTestUserAccountMux(t, dir)
 	user, cookie := signupTestUser(t, mux, "checkout@example.com")
 
+	// 0. Checkout and portal require an authenticated session.
+	anonCheckout := doJSONRequest(t, mux, http.MethodPost, "http://veriforge.local/v1/me/billing/checkout", map[string]any{
+		"plan": "pro",
+	}, nil, nil)
+	if anonCheckout.Code != http.StatusUnauthorized {
+		t.Fatalf("anonymous checkout status = %d, want 401", anonCheckout.Code)
+	}
+	anonPortal := doJSONRequest(t, mux, http.MethodPost, "http://veriforge.local/v1/me/billing/portal", nil, nil, nil)
+	if anonPortal.Code != http.StatusUnauthorized {
+		t.Fatalf("anonymous portal status = %d, want 401", anonPortal.Code)
+	}
+
 	// 1. Unconfigured checkout returns 503.
 	unconfRec := doJSONRequest(t, mux, http.MethodPost, "http://veriforge.local/v1/me/billing/checkout", map[string]any{
 		"plan": "pro",
@@ -131,12 +143,14 @@ func TestDodoCheckoutEndpoint(t *testing.T) {
 	var lastReq dodoCreateCheckoutPayload
 	var mockCheckoutURL atomic.Value
 	mockCheckoutURL.Store("https://test.checkout.dodopayments.com/session/cks_pro_1")
+	var checkoutCalls atomic.Int64
 
 	dodoServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost || r.URL.Path != "/checkouts" {
 			http.Error(w, "not found", http.StatusNotFound)
 			return
 		}
+		checkoutCalls.Add(1)
 		var decoded dodoCreateCheckoutPayload
 		if err := json.NewDecoder(r.Body).Decode(&decoded); err != nil {
 			http.Error(w, err.Error(), http.StatusBadRequest)
@@ -256,8 +270,8 @@ func TestDodoCheckoutEndpoint(t *testing.T) {
 		t.Fatalf("team checkout status = %d, want 200 (body=%s)", teamRec.Code, teamRec.Body.String())
 	}
 	_, gotTeamReq := getLastCheckout()
-	if len(gotTeamReq.ProductCart) != 1 || gotTeamReq.ProductCart[0].ProductID != "pdt_team_001" {
-		t.Fatalf("expected team product_id, got %+v", gotTeamReq.ProductCart)
+	if len(gotTeamReq.ProductCart) != 1 || gotTeamReq.ProductCart[0].ProductID != "pdt_team_001" || gotTeamReq.ProductCart[0].Quantity != 2 {
+		t.Fatalf("expected team product_id with 2-seat minimum quantity, got %+v", gotTeamReq.ProductCart)
 	}
 	if gotTeamReq.Customer.CustomerID != "cus_existing_999" || gotTeamReq.Customer.Email != "" || gotTeamReq.Customer.Name != "" {
 		t.Fatalf("expected customer_id reuse without email/name, got %+v", gotTeamReq.Customer)
@@ -265,6 +279,42 @@ func TestDodoCheckoutEndpoint(t *testing.T) {
 	wantTeamReturn := "https://veriforge.sieralabs.com/settings/billing?checkout=success&plan=team"
 	if gotTeamReq.ReturnURL != wantTeamReturn {
 		t.Fatalf("team return_url = %q, want %q", gotTeamReq.ReturnURL, wantTeamReturn)
+	}
+
+	// 7b. Team seat quantity is enforced server-side: explicit seats pass through,
+	// below the 2-seat minimum or above the cap is rejected before any upstream call.
+	seatsRec := doJSONRequest(t, mux, http.MethodPost, "http://veriforge.local/v1/me/billing/checkout", map[string]any{
+		"plan":     "team",
+		"quantity": 5,
+	}, cookie, nil)
+	if seatsRec.Code != http.StatusOK {
+		t.Fatalf("team quantity=5 status = %d, want 200 (body=%s)", seatsRec.Code, seatsRec.Body.String())
+	}
+	_, gotSeatsReq := getLastCheckout()
+	if len(gotSeatsReq.ProductCart) != 1 || gotSeatsReq.ProductCart[0].Quantity != 5 {
+		t.Fatalf("team quantity=5 product_cart = %+v, want quantity 5", gotSeatsReq.ProductCart)
+	}
+	for _, tc := range []struct {
+		name string
+		plan string
+		qty  int
+	}{
+		{"team one seat", "team", 1},
+		{"team negative seats", "team", -3},
+		{"team above cap", "team", 101},
+		{"pro multi-seat", "pro", 2},
+	} {
+		before := checkoutCalls.Load()
+		rejected := doJSONRequest(t, mux, http.MethodPost, "http://veriforge.local/v1/me/billing/checkout", map[string]any{
+			"plan":     tc.plan,
+			"quantity": tc.qty,
+		}, cookie, nil)
+		if rejected.Code != http.StatusBadRequest {
+			t.Fatalf("%s: status = %d, want 400 (body=%s)", tc.name, rejected.Code, rejected.Body.String())
+		}
+		if after := checkoutCalls.Load(); after != before {
+			t.Fatalf("%s: rejected checkout must not call the Dodo API (calls %d -> %d)", tc.name, before, after)
+		}
 	}
 
 	// 8. Upstream returning external / non-Dodo checkout_url MUST be rejected with 502.

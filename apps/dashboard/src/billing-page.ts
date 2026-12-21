@@ -1588,6 +1588,7 @@ export function mountBillingPage(
 
     const checkoutEnabled = current.checkout_enabled === true
     const portalEnabled = current.portal_enabled === true
+    const checkoutTestMode = checkoutEnabled && current.checkout_mode === 'test'
 
     const grid = el('div', undefined, 'vf-billing-plan-grid')
     for (const tier of BILLING_PLAN_CATALOG) {
@@ -1644,10 +1645,21 @@ export function mountBillingPage(
       } else if (checkoutEnabled) {
         if (tier.id === 'pro' || tier.id === 'team') {
           const priceSuffix = tier.id === 'pro' ? '($15/mo)' : '($30/seat/mo)'
-          btnLabel = isRedirectingThis
-            ? 'Redirecting to Dodo Checkout…'
-            : `Upgrade to ${tier.name} ${priceSuffix}`
-          ariaLabel = `Upgrade to ${tier.name} ${priceSuffix} via Dodo Payments`
+          if (checkoutTestMode) {
+            const testPrice = tier.id === 'team' ? '$30/seat/mo, 2-seat min, no charge' : '$15/mo, no charge'
+            btnLabel = isRedirectingThis
+              ? 'Opening Dodo test checkout…'
+              : `Test checkout — ${tier.name} (${testPrice})`
+            ariaLabel =
+              tier.id === 'team'
+                ? 'Start a Dodo test-mode checkout for Team ($30/seat/mo, 2-seat minimum). No real charge is made.'
+                : 'Start a Dodo test-mode checkout for Pro ($15/mo). No real charge is made.'
+          } else {
+            btnLabel = isRedirectingThis
+              ? 'Redirecting to Dodo Checkout…'
+              : `Upgrade to ${tier.name} ${priceSuffix}`
+            ariaLabel = `Upgrade to ${tier.name} ${priceSuffix} via Dodo Payments`
+          }
           actionKind = 'checkout'
         } else if (portalEnabled) {
           btnLabel = openingPortal
@@ -1711,6 +1723,17 @@ export function mountBillingPage(
       grid.append(card)
     }
 
+    if (checkoutTestMode) {
+      const testNotice = el(
+        'p',
+        'Dodo test mode: the checkout buttons below open a Dodo test checkout. No real charge is made.',
+        'vf-billing-panel-desc',
+      )
+      testNotice.dataset.checkoutTestNotice = 'true'
+      testNotice.setAttribute('role', 'note')
+      panel.append(head, testNotice, grid)
+      return panel
+    }
     panel.append(head, grid)
     return panel
   }

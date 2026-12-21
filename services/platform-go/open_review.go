@@ -1664,6 +1664,9 @@ type openReviewService struct {
 	jobOwners        map[string]jobOwnerEntry
 	quotaMu          sync.Mutex
 	quotaReserved    map[string]int
+	quotaTokens      map[uint64]string
+	quotaJobTokens   map[string][]uint64
+	nextQuotaToken   uint64
 	nextOwnerSeq     uint64
 }
 
@@ -1939,6 +1942,7 @@ func (s *openReviewService) handleOpenReviewFinished(job ReviewJob, result Revie
 	s.budget.finish(job.JobID)
 	if result.Status != StateCompleted {
 		s.takeJobOwners(job.JobID)
+		s.releaseQuotaTokensForJob(job.JobID)
 		return
 	}
 	seen := make(map[string]struct{})
@@ -1956,6 +1960,101 @@ func (s *openReviewService) handleOpenReviewFinished(job ReviewJob, result Revie
 	}
 	for _, userID := range ownerIDs {
 		s.recordCompletedReviewForUser(userID, job, result, finishedAt)
+	}
+	s.releaseQuotaTokensForJob(job.JobID)
+}
+
+// tryReserveQuotaToken atomically checks used+reserved against the monthly
+// plan limit and records an in-flight reservation. Usage and limit are read
+// through quotaFn while the reservation lock is held, so a review completing
+// concurrently cannot slip between the usage read and the reservation. The
+// reservation is released when the request returns without admitting a job or
+// when the admitted job reaches a terminal state, so the month's recorded
+// reviews are never double-counted against the plan quota. A zero token means
+// the plan has no monthly limit and no reservation is needed.
+func (s *openReviewService) tryReserveQuotaToken(key string, quotaFn func() (used, limit int, plan string, err error)) (uint64, bool, string, error) {
+	s.quotaMu.Lock()
+	defer s.quotaMu.Unlock()
+	used, limit, plan, err := quotaFn()
+	if err != nil {
+		return 0, false, "", err
+	}
+	if limit <= 0 {
+		return 0, true, plan, nil
+	}
+	if s.quotaReserved == nil {
+		s.quotaReserved = make(map[string]int)
+	}
+	if used+s.quotaReserved[key] >= limit {
+		return 0, false, plan, nil
+	}
+	s.quotaReserved[key]++
+	s.nextQuotaToken++
+	token := s.nextQuotaToken
+	if s.quotaTokens == nil {
+		s.quotaTokens = make(map[uint64]string)
+	}
+	s.quotaTokens[token] = key
+	return token, true, plan, nil
+}
+
+func (s *openReviewService) decrementQuotaReservedLocked(key string) {
+	if n := s.quotaReserved[key]; n > 1 {
+		s.quotaReserved[key] = n - 1
+	} else if n == 1 {
+		delete(s.quotaReserved, key)
+	}
+}
+
+func (s *openReviewService) releaseQuotaToken(token uint64) {
+	if token == 0 {
+		return
+	}
+	s.quotaMu.Lock()
+	defer s.quotaMu.Unlock()
+	key, ok := s.quotaTokens[token]
+	if !ok {
+		return
+	}
+	delete(s.quotaTokens, token)
+	s.decrementQuotaReservedLocked(key)
+}
+
+// attachQuotaToken transfers an in-flight reservation to an admitted job so
+// the finish listener releases it on completion, failure, or cancellation.
+func (s *openReviewService) attachQuotaToken(jobID string, token uint64) {
+	if jobID == "" || token == 0 {
+		return
+	}
+	s.quotaMu.Lock()
+	defer s.quotaMu.Unlock()
+	if _, ok := s.quotaTokens[token]; !ok {
+		return
+	}
+	if s.quotaJobTokens == nil {
+		s.quotaJobTokens = make(map[string][]uint64)
+	}
+	s.quotaJobTokens[jobID] = append(s.quotaJobTokens[jobID], token)
+}
+
+func (s *openReviewService) releaseQuotaTokensForJob(jobID string) {
+	if jobID == "" {
+		return
+	}
+	s.quotaMu.Lock()
+	defer s.quotaMu.Unlock()
+	tokens := s.quotaJobTokens[jobID]
+	if len(tokens) == 0 {
+		return
+	}
+	delete(s.quotaJobTokens, jobID)
+	for _, token := range tokens {
+		key, ok := s.quotaTokens[token]
+		if !ok {
+			continue
+		}
+		delete(s.quotaTokens, token)
+		s.decrementQuotaReservedLocked(key)
 	}
 }
 
@@ -2610,24 +2709,30 @@ func (s *openReviewService) submitHandler() http.HandlerFunc {
 		if !authOK {
 			return
 		}
+		quotaToken := uint64(0)
 		if authUser != nil {
 			if userSvc := s.getUserAccounts(); userSvc != nil && userSvc.store != nil {
-				if used, limit, plan, qerr := userSvc.store.monthlyReviewQuota(authUser.ID); qerr == nil && limit > 0 {
-					key := authUser.ID + "|" + time.Now().UTC().Format("2006-01")
-					s.quotaMu.Lock()
-					if s.quotaReserved == nil {
-						s.quotaReserved = make(map[string]int)
-					}
-					if used+s.quotaReserved[key] >= limit {
-						s.quotaMu.Unlock()
-						writeError(w, http.StatusTooManyRequests, "monthly_quota_exceeded", "monthly review quota exceeded for "+plan+" plan")
-						return
-					}
-					s.quotaReserved[key]++
-					s.quotaMu.Unlock()
+				key := authUser.ID + "|" + time.Now().UTC().Format("2006-01")
+				token, ok, plan, qerr := s.tryReserveQuotaToken(key, func() (int, int, string, error) {
+					return userSvc.store.monthlyReviewQuota(authUser.ID)
+				})
+				if qerr != nil {
+					log.Printf("veriforge platform: open review monthly quota lookup failed for user %s: %s", sanitizeForLog(authUser.ID), sanitizeForLog(qerr.Error()))
+					writeError(w, http.StatusServiceUnavailable, "quota_unavailable", "could not verify monthly plan quota")
+					return
 				}
+				if !ok {
+					writeError(w, http.StatusTooManyRequests, "monthly_quota_exceeded", "monthly review quota exceeded for "+plan+" plan")
+					return
+				}
+				quotaToken = token
 			}
 		}
+		defer func() {
+			if quotaToken != 0 {
+				s.releaseQuotaToken(quotaToken)
+			}
+		}()
 		trustForwarded := trustForwardedHeaders()
 		ip, loopbackProxy := clientIPAndLoopbackProxy(r, trustForwarded)
 		untrustedProxy := hasUntrustedForwardedHeaders(r, trustForwarded)
@@ -2758,6 +2863,14 @@ func (s *openReviewService) submitHandler() http.HandlerFunc {
 			}
 			writeError(w, http.StatusServiceUnavailable, "review_unavailable", "review could not be durably queued")
 			return
+		}
+		if quotaToken != 0 && !duplicate && !terminalOpenState(result.Status) {
+			s.attachQuotaToken(job.JobID, quotaToken)
+			quotaToken = 0
+			if current, ok := s.orchestrator.Get(scopedJobID(job.JobID, openReviewTenant)); !ok || terminalOpenState(current.Status) {
+				// The finish listener may have run before the token was attached.
+				s.releaseQuotaTokensForJob(job.JobID)
+			}
 		}
 		if wait {
 			storageID := scopedJobID(job.JobID, openReviewTenant)
