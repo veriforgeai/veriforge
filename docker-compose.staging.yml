@@ -212,7 +212,7 @@ services:
       start_period: 5s
     restart: unless-stopped
     security_opt: [no-new-privileges:true]
-    mem_limit: 512m
+    mem_limit: 1g
     logging:
       driver: local
       options: {max-size: "10m", max-file: "3"}
