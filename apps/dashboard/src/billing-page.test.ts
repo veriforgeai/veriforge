@@ -1345,15 +1345,25 @@ describe('mountBillingPage interactive flows', () => {
     )
     expect(findFirst(dom.container, (el) => el.dataset.openPortal === 'true')).toBeUndefined()
 
+    // Test mode: checkout buttons and a visible note clearly say test / no real charge.
+    const testNotice = findFirst(dom.container, (el) => el.dataset.checkoutTestNotice === 'true')
+    expect(testNotice?.textContent).toContain('Dodo test mode')
+    expect(testNotice?.textContent).toContain('No real charge is made.')
     const proBtn = findFirst(dom.container, (el) => el.dataset.planCheckout === 'pro')!
     const teamBtn = findFirst(dom.container, (el) => el.dataset.planCheckout === 'team')!
-    expect(proBtn.textContent).toBe('Upgrade to Pro ($15/mo)')
-    expect(teamBtn.textContent).toBe('Upgrade to Team ($30/seat/mo)')
+    expect(proBtn.textContent).toBe('Test checkout — Pro ($15/mo, no charge)')
+    expect(teamBtn.textContent).toBe('Test checkout — Team ($30/seat/mo, 2-seat min, no charge)')
+    expect(proBtn.getAttribute('aria-label')).toBe(
+      'Start a Dodo test-mode checkout for Pro ($15/mo). No real charge is made.',
+    )
+    expect(teamBtn.getAttribute('aria-label')).toBe(
+      'Start a Dodo test-mode checkout for Team ($30/seat/mo, 2-seat minimum). No real charge is made.',
+    )
 
-    // Click Upgrade to Pro -> shows loading state while pending
+    // Click Test checkout Pro -> shows loading state while pending
     proBtn.click()
     const loadingProBtn = findFirst(dom.container, (el) => el.dataset.planCheckout === 'pro')!
-    expect(loadingProBtn.textContent).toBe('Redirecting to Dodo Checkout…')
+    expect(loadingProBtn.textContent).toBe('Opening Dodo test checkout…')
     expect(loadingProBtn.disabled).toBe(true)
 
     checkoutDeferred.resolve(
@@ -1373,7 +1383,7 @@ describe('mountBillingPage interactive flows', () => {
     // Checkout success re-renders button back to enabled idle state (no stuck disabled button)
     const restoredProBtn = findFirst(dom.container, (el) => el.dataset.planCheckout === 'pro')!
     expect(restoredProBtn.disabled).toBe(false)
-    expect(restoredProBtn.textContent).toBe('Upgrade to Pro ($15/mo)')
+    expect(restoredProBtn.textContent).toBe('Test checkout — Pro ($15/mo, no charge)')
 
     // Test unsafe redirect URL rejection directly
     findFirst(dom.container, (el) => el.dataset.planCheckout === 'team')!.click()
@@ -1442,8 +1452,9 @@ describe('mountBillingPage interactive flows', () => {
     cleanups.push(unmount)
     await flushMicrotasks()
 
-    // Live mode does NOT show TEST MODE badge
+    // Live mode does NOT show TEST MODE badge or test checkout notice/labeling
     expect(findFirst(dom.container, (el) => el.dataset.checkoutMode === 'test')).toBeUndefined()
+    expect(findFirst(dom.container, (el) => el.dataset.checkoutTestNotice === 'true')).toBeUndefined()
     expect(findFirst(dom.container, (el) => el.dataset.subscriptionStatus === 'active')?.textContent).toBe(
       'Active',
     )
