@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-raise-none-instead-of-return",
+  "bank": "production",
+  "language": "Python",
+  "class": "raise-none-instead-of-return",
+  "category": "error-handling",
+  "trigger": "Function uses raise with a non-exception value when intending to return that value",
+  "guard_missing": "No verification that raised value derives from BaseException before raise statement",
+  "root_cause": "raise None is invalid Python; calling the function raises TypeError instead of returning None as promised",
+  "example": "Signature promises Optional return but body executes raise None, causing TypeError at runtime",
+  "fix_example": "Replace raise None with return None to match the Optional return type, or raise a proper exception",
+  "trap": "When the function genuinely raises a derived exception instance, not a plain value",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "code4romania/redirectioneaza",
+    "pr_number": 605,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MPL-2.0); verbatim comment not stored. Source: https://github.com/code4romania/redirectioneaza/pull/605#discussion_r2630715418 at backend/donations/views/ngo_account/causes.py:191.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

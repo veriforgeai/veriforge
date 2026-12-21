@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-skip-flag-not-threaded-through-layers",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "skip-flag-not-threaded-through-layers",
+  "category": "api-contract",
+  "trigger": "Bypass flag set at outer call never reaches nested layers re-enforcing the check",
+  "guard_missing": "Propagation of the skip flag through every layer of the nested call chain",
+  "root_cause": "Skip flag never reaches nested layers, which re-enforce the check and reject valid inputs",
+  "example": "Loader skips expiry validation at top level, but nested builder still enforces it, rejecting expired credentials",
+  "fix_example": "Thread the skip flag through every layer of the call chain so nested checks honor the caller's bypass",
+  "trap": "Not a bug when every nested layer receives and honors the skip flag",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ceramicnetwork/js-ceramic",
+    "pr_number": 3280,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by stbrody (NOASSERTION); verbatim comment not stored. Source: https://github.com/ceramicnetwork/js-ceramic/pull/3280#discussion_r1774079565 at packages/core/src/state-management/repository.ts:490.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-dotfile-filter-bypasses-directory-emptiness-check",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "dotfile-filter-bypasses-directory-emptiness-check",
+  "category": "api-contract",
+  "trigger": "Directory emptiness check filters out dotfiles before counting entries",
+  "guard_missing": "Count all directory entries including dotfiles in the emptiness check",
+  "root_cause": "Emptiness check filters dotfiles before counting, so directories with only hidden files count as empty",
+  "example": "Extraction into a target directory proceeds when the directory contains only hidden files",
+  "fix_example": "Count all entries including dotfiles when checking emptiness so any file blocks extraction into the target",
+  "trap": "When dotfiles are intentionally ignored, such as tool-generated marker files",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "neo4j-devtools/relate",
+    "pr_number": 341,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by nglgzz (GPL-3.0); verbatim comment not stored. Source: https://github.com/neo4j-devtools/relate/pull/341#discussion_r760212274 at packages/common/src/entities/dbmss/dbmss.local.ts:492.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

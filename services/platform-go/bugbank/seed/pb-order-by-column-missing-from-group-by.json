@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-order-by-column-missing-from-group-by",
+  "bank": "production",
+  "language": "Python",
+  "class": "order-by-column-missing-from-group-by",
+  "category": "api-contract",
+  "trigger": "SQL query orders by a column absent from the GROUP BY clause",
+  "guard_missing": "Missing check that ORDER BY columns are included in GROUP BY or aggregates",
+  "root_cause": "ORDER BY uses a column missing from GROUP BY, so the database rejects the aggregated metrics query.",
+  "example": "A metrics query orders by metric_time while grouping by a different field, causing the database to reject the query",
+  "fix_example": "Include every ORDER BY column in GROUP BY, or order by an aggregate/expression of grouped columns only.",
+  "trap": "When the database allows ordering by non-grouped columns",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "sematic-ai/sematic",
+    "pr_number": 1127,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by augray (Apache-2.0); verbatim comment not stored. Source: https://github.com/sematic-ai/sematic/pull/1127#discussion_r1727965584 at sematic/plugins/metrics_storage/sql/sql_metrics_storage.py:180.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

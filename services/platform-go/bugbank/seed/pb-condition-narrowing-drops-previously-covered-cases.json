@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-condition-narrowing-drops-previously-covered-cases",
+  "bank": "production",
+  "language": "Go",
+  "class": "condition-narrowing-drops-previously-covered-cases",
+  "category": "resource-lifecycle",
+  "trigger": "Refactored condition drops disjuncts that previously triggered handling",
+  "guard_missing": "No check that simplified condition preserves all original trigger cases",
+  "root_cause": "Simplified condition drops ownership disjuncts, so terminating stateful pods without finalizer lose IP reservation",
+  "example": "Ownership-or-finalizer check replaced by finalizer-only check, excluding pods lacking the finalizer",
+  "fix_example": "Keep ownership disjuncts alongside the finalizer check so covered pods retain IP reservation",
+  "trap": "When removed disjuncts were truly redundant with the remaining condition",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "alibaba/hybridnet",
+    "pr_number": 365,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by mars1024 (Apache-2.0); verbatim comment not stored. Source: https://github.com/alibaba/hybridnet/pull/365#discussion_r1114086362 at pkg/controllers/networking/pod_controller.go:783.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

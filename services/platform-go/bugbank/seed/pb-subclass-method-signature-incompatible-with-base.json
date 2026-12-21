@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-subclass-method-signature-incompatible-with-base",
+  "bank": "production",
+  "language": "Python",
+  "class": "subclass-method-signature-incompatible-with-base",
+  "category": "api-contract",
+  "trigger": "Subclass method adds positional parameters absent from base class signature",
+  "guard_missing": "Verify subclass method signature matches base class contract",
+  "root_cause": "Subclass method adds positional parameters absent from the base signature, breaking calls through the base contract",
+  "example": "Connector subclass adds prediction and ground_truth parameters missing from base",
+  "fix_example": "Match the base method signature exactly, passing extra inputs through keyword arguments the base accepts",
+  "trap": "Base class explicitly supports variable keyword arguments",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "aiverify-foundation/moonshot-data",
+    "pr_number": 65,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by imda-lionelteo (Apache-2.0); verbatim comment not stored. Source: https://github.com/aiverify-foundation/moonshot-data/pull/65#discussion_r1693934344 at connectors/flageval-connector.py:23.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

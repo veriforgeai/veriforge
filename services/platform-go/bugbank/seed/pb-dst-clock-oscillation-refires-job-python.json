@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-dst-clock-oscillation-refires-job-python",
+  "bank": "production",
+  "language": "Python",
+  "class": "dst-clock-oscillation-refires-job",
+  "category": "concurrency",
+  "trigger": "Scheduler compares local wall-clock to trigger while tzdata disagrees with host across DST",
+  "guard_missing": "No UTC pinning or container-clock check against host tzdata",
+  "root_cause": "Container tzdata disagrees with host across DST, so local clock oscillates and re-crosses the trigger boundary",
+  "example": "Polling loop fires at the scheduled local minute; stale tzdata across DST re-crosses the boundary",
+  "fix_example": "Pin schedule to UTC or align container tzdata with host so local time never oscillates across trigger",
+  "trap": "Not a bug when schedule uses UTC or container timezone data matches host",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "debugly.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (debugly.dev); verbatim page text not stored. Source: https://debugly.dev/cron-ran-thirteen-times-dst.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-mode-exit-reload-discards-unmirrored-edits",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "mode-exit-reload-discards-unmirrored-edits",
+  "category": "ui-state",
+  "trigger": "Action updates only one representation; leaving the mode reloads from another, losing edits",
+  "guard_missing": "Missing guard disabling the action in that mode or mirroring edits into the draft",
+  "root_cause": "Action updates only one representation; mode exit reloads from another, silently discarding edits made in that mode",
+  "example": "Import action updates only the structured view; switching modes reloads the text draft, losing edits",
+  "fix_example": "Disable the action in that mode, or mirror its edits into the draft used on mode exit",
+  "trap": "No loss when action is unavailable in that mode or edits reach the draft",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "grafana/grafana-pathfinder-app",
+    "pr_number": 2672,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by moxious (AGPL-3.0); verbatim comment not stored. Source: https://github.com/grafana/grafana-pathfinder-app/pull/2672#discussion_r4833345031 at src/components/block-editor/header/HeaderKebab.tsx:154.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

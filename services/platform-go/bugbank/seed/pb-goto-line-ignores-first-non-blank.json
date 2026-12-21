@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-goto-line-ignores-first-non-blank",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "goto-line-ignores-first-non-blank",
+  "category": "ui-state",
+  "trigger": "User runs a go-to-line command on an indented line",
+  "guard_missing": "No motion to first non-blank character after the line jump",
+  "root_cause": "Go-to-line sets the selection to the line start without applying a first-non-blank motion afterward",
+  "example": "Go-to-line command places cursor at column zero on indented lines rather than at first non-blank character",
+  "fix_example": "After the line jump, apply a first-non-blank motion so the cursor lands on the first non-whitespace character",
+  "trap": "Target line has no leading whitespace, so both cursor positions coincide",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "aioutecism/amVim-for-VSCode",
+    "pr_number": 199,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by aioutecism (unknown); verbatim comment not stored. Source: https://github.com/aioutecism/amVim-for-VSCode/pull/199#discussion_r189822556 at src/CommandLine/Commands/GoToLine.ts:14.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

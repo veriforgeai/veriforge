@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-return-type-change-breaks-overridden-method",
+  "bank": "production",
+  "language": "Python",
+  "class": "return-type-change-breaks-overridden-method",
+  "category": "api-contract",
+  "trigger": "Base method return type changed without updating overriding implementations in subclasses",
+  "guard_missing": "No audit of all overriding methods when changing return type",
+  "root_cause": "Return type changed from dict to generator without updating subclass overrides, breaking callers and tests",
+  "example": "Method changed from returning dict to generator, breaking subclass overrides and callers",
+  "fix_example": "Audit all overrides and callers when changing a method's return type; update overrides to match",
+  "trap": "When no subclass overrides the changed method, the return type change breaks nothing",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "guyzmo/git-repo",
+    "pr_number": 183,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by guyzmo (NOASSERTION); verbatim comment not stored. Source: https://github.com/guyzmo/git-repo/pull/183#discussion_r157796885 at git_repo/services/ext/github.py:287.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}
