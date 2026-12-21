@@ -5,6 +5,7 @@ import unittest
 from unittest import mock
 
 from auth_postfinder import analyze_items, merge_auth_findings
+from bank_gate import apply_bank_gate
 from review_pipeline import (
     ModelAdapterError,
     PipelineConfig,
@@ -1525,6 +1526,518 @@ class CallerContextAndSecretWiringTests(unittest.TestCase):
         self.assertEqual(len(result["findings"]), 1)
         self.assertEqual(result["findings"][0]["line"], 5)
         self.assertIn("openArchiveAcked", result["findings"][0]["title"])
+
+
+HINT = {
+    "class": "csv-strict-parse-skips-width-check",
+    "trigger": "CSV reader accepts a row with a different field count",
+    "guard_missing": "compare len(row) with the header width",
+    "root_cause": "csv.reader without strict width validation",
+    "example": "row = next(reader)",
+    "trap": "documented ragged CSV mode",
+}
+GATE_JOB = {
+    "contents": [
+        {
+            "path": "py-tool/converter.py",
+            "content": "def read_records(path):\n    with open(path, encoding='utf-8') as f:\n        return list(csv.reader(f))\n",
+        }
+    ]
+}
+
+
+def gate_finding(**overrides):
+    base = {
+        "severity": "medium",
+        "file": "py-tool/converter.py",
+        "line": 2,
+        "title": "CSV reader accepts ragged rows",
+        "evidence": "with open(path, encoding='utf-8') as f:",
+        "validated": False,
+    }
+    base.update(overrides)
+    return base
+
+
+class BankGateTests(unittest.TestCase):
+    def test_without_hints_findings_are_returned_unchanged(self):
+        findings = [gate_finding(), gate_finding(title="style: rename variable", line=1, evidence="def read_records(path):")]
+        self.assertEqual(apply_bank_gate(GATE_JOB, findings), findings)
+        self.assertEqual(apply_bank_gate({**GATE_JOB, "bug_bank_hints": []}, findings), findings)
+
+    def test_uncorroborated_finding_is_never_dropped(self):
+        unrelated = {"class": "unrelated", "trigger": "unrelated trigger", "guard_missing": "x",
+                     "root_cause": "y", "example": "z", "trap": "t"}
+        result = apply_bank_gate({**GATE_JOB, "bug_bank_hints": [unrelated]}, [gate_finding()])
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["title"], "CSV reader accepts ragged rows")
+        self.assertFalse(result[0]["validated"])
+
+    def test_corroboration_marks_validated_without_changing_severity(self):
+        result = apply_bank_gate({**GATE_JOB, "bug_bank_hints": [HINT]}, [gate_finding(severity="low")])
+        self.assertEqual(len(result), 1)
+        self.assertTrue(result[0]["validated"])
+        self.assertEqual(result[0]["severity"], "low")
+
+    def test_evidence_anchor_failure_is_dropped(self):
+        bad_evidence = gate_finding(evidence="this line is not in the reviewed file")
+        bad_file = gate_finding(file="other/file.py")
+        bad_line = gate_finding(line=999)
+        result = apply_bank_gate({**GATE_JOB, "bug_bank_hints": [HINT]}, [bad_evidence, bad_file, bad_line])
+        self.assertEqual(result, [])
+
+    def test_evidence_with_line_number_prefix_stays_anchored(self):
+        result = apply_bank_gate({**GATE_JOB, "bug_bank_hints": [HINT]},
+                                 [gate_finding(evidence="2: with open(path, encoding='utf-8') as f:")])
+        self.assertEqual(len(result), 1)
+
+    def test_exact_speculative_style_only_class_is_dropped(self):
+        style = gate_finding(title="Style: rename variable for readability", evidence="def read_records(path):")
+        style_claiming_failure = gate_finding(title="Style-only refactor hides missing error check", evidence="def read_records(path):")
+        result = apply_bank_gate({**GATE_JOB, "bug_bank_hints": [HINT]}, [style, style_claiming_failure])
+        self.assertEqual([f["title"] for f in result], ["Style-only refactor hides missing error check"])
+
+    def test_duplicates_are_dropped_but_distinct_findings_kept(self):
+        first = gate_finding()
+        duplicate = gate_finding(severity="high")
+        distinct = gate_finding(line=3, title="Unclosed file handle on error", evidence="return list(csv.reader(f))")
+        result = apply_bank_gate({**GATE_JOB, "bug_bank_hints": [HINT]}, [first, duplicate, distinct])
+        self.assertEqual(len(result), 2)
+        self.assertEqual(result[0]["severity"], "medium")
+        self.assertEqual(result[1]["title"], "Unclosed file handle on error")
+
+    def test_guard_present_twin_is_dropped_when_evidence_shows_guard(self):
+        twin = gate_finding(title="Missing error check after reading file",
+                            evidence="if err != nil { return err }",
+                            file="py-tool/converter.py")
+        job = {"contents": [{"path": "py-tool/converter.py", "content": "if err != nil { return err }\n"}]}
+        self.assertEqual(apply_bank_gate({**job, "bug_bank_hints": [HINT]}, [twin]), [])
+
+    def test_guard_claim_without_shown_guard_is_kept(self):
+        claim = gate_finding(title="Missing error check after reading file", evidence="def read_records(path):")
+        result = apply_bank_gate({**GATE_JOB, "bug_bank_hints": [HINT]}, [claim])
+        self.assertEqual(len(result), 1)
+
+    def test_severity_alone_never_drops_a_finding(self):
+        low = gate_finding(severity="low", title="CSV reader accepts ragged rows")
+        result = apply_bank_gate({**GATE_JOB, "bug_bank_hints": [HINT]}, [low])
+        self.assertEqual(len(result), 1)
+
+    def _gate_with(self, evidence, *findings):
+        job = {
+            "contents": [
+                {"path": "py-tool/converter.py", "content": "package main\n" + evidence + "\n"}
+            ],
+            "bug_bank_hints": [HINT],
+        }
+        return apply_bank_gate(job, list(findings))
+
+    OPEN_LINE = "with open(path, encoding='utf-8') as f:"
+
+    def test_speculative_symlink_toctou_and_escape_class_is_dropped(self):
+        toctou = gate_finding(
+            title="Metering log TOCTOU symlink race allows file swap between check and open",
+            evidence=self.OPEN_LINE,
+        )
+        lexical = gate_finding(
+            title="Lexical resolve does not reject symlink escapes from asset root",
+            evidence=self.OPEN_LINE,
+        )
+        self.assertEqual(self._gate_with(self.OPEN_LINE, toctou, lexical), [])
+
+    def test_symlink_class_keeps_non_symlink_path_traversal(self):
+        traversal = gate_finding(title="Output path traversal writes outside the working directory",
+                                 evidence=self.OPEN_LINE)
+        result = self._gate_with(self.OPEN_LINE, traversal)
+        self.assertEqual(len(result), 1)
+
+    def test_speculative_overflow_contrivance_class_is_dropped(self):
+        counter = gate_finding(title="Generation counter can overflow to zero from a hostile snapshot value",
+                               evidence=self.OPEN_LINE)
+        wraps = gate_finding(title="Admission counter wraps to zero on MaxUint64 snapshot admission ID",
+                             evidence=self.OPEN_LINE)
+        self.assertEqual(self._gate_with(self.OPEN_LINE, counter, wraps), [])
+
+    def test_overflow_class_keeps_unrelated_failure_title(self):
+        other = gate_finding(title="Missing error check on file open", evidence=self.OPEN_LINE)
+        result = self._gate_with(self.OPEN_LINE, other)
+        self.assertEqual(len(result), 1)
+
+    def test_speculative_bom_before_go_json_unmarshal_is_dropped(self):
+        evidence = "json.Unmarshal(scanner.Bytes(), &entry)"
+        bom = gate_finding(
+            title="UTF-8 BOM on first metering line makes json.Unmarshal fail and record silently dropped",
+            evidence=evidence,
+        )
+        self.assertEqual(self._gate_with(evidence, bom), [])
+
+    def test_bom_class_keeps_reading_external_input_files(self):
+        bom = gate_finding(
+            title="UTF-8 BOM not stripped before JSON parsing",
+            evidence=self.OPEN_LINE,
+        )
+        result = self._gate_with(self.OPEN_LINE, bom)
+        self.assertEqual(len(result), 1)
+
+    def test_speculative_null_grants_type_contract_class_is_dropped(self):
+        grants = gate_finding(
+            title="Unguarded principal.grants dereference throws on null grants instead of denying",
+            evidence=self.OPEN_LINE,
+        )
+        self.assertEqual(self._gate_with(self.OPEN_LINE, grants), [])
+
+    def test_null_grants_class_keeps_non_null_assertion_crash(self):
+        assertion = gate_finding(
+            title="splitWords crashes on empty input via non-null assertion on match",
+            evidence=self.OPEN_LINE,
+        )
+        result = self._gate_with(self.OPEN_LINE, assertion)
+        self.assertEqual(len(result), 1)
+
+    def test_edge_nitpick_classes_are_dropped(self):
+        utf16_evidence = "return `${request.payload.length} bytes`;"
+        utf16 = gate_finding(title="Payload length reported as bytes counts UTF-16 code units",
+                             evidence=utf16_evidence)
+        empty = gate_finding(title="addAll with empty deltas returns 0 instead of the current counter",
+                             evidence=self.OPEN_LINE)
+        nan_evidence = "const next = current + delta;"
+        nan = gate_finding(title="Unvalidated delta can persist NaN or Infinity into the counter",
+                           evidence=nan_evidence)
+        self.assertEqual(self._gate_with(utf16_evidence, utf16), [])
+        self.assertEqual(self._gate_with(self.OPEN_LINE, empty), [])
+        self.assertEqual(self._gate_with(nan_evidence, nan), [])
+
+    def test_edge_nitpick_classes_keep_crashing_or_rejecting_variants(self):
+        crashing = gate_finding(title="Empty input returns 0 instead of throwing a validation error",
+                                evidence=self.OPEN_LINE)
+        result = self._gate_with(self.OPEN_LINE, crashing)
+        self.assertEqual(len(result), 1)
+
+    def test_internal_log_id_class_is_dropped(self):
+        evidence = 'log.Printf("evicting oldest terminal job %s", oldestID)'
+        log_id = gate_finding(
+            title="Unsanitized storage ID written to log allows control-character log forging",
+            evidence=evidence,
+        )
+        self.assertEqual(self._gate_with(evidence, log_id), [])
+
+    def test_speculative_nil_receiver_class_is_dropped(self):
+        nil_recv = gate_finding(
+            title="closeArchive called on nil receiver dereferences nil pointer",
+            evidence=self.OPEN_LINE,
+        )
+        self.assertEqual(self._gate_with(self.OPEN_LINE, nil_recv), [])
+
+    def test_speculative_app_state_class_is_dropped(self):
+        snapshot_ev = "if err := json.Unmarshal(data, &snap); err != nil {"
+        snapshot = gate_finding(
+            title="Restore accepts unbounded persisted snapshot with invalid job states",
+            evidence=snapshot_ev,
+        )
+        state_ev = "raw, err := os.ReadFile(path)"
+        states = gate_finding(
+            title="Loading snapshot accepts invalid job states without validation",
+            evidence=state_ev,
+        )
+        self.assertEqual(self._gate_with(snapshot_ev, snapshot), [])
+        self.assertEqual(self._gate_with(state_ev, states), [])
+
+    def test_speculative_empty_path_edge_class_is_dropped(self):
+        empty = gate_finding(
+            title="Empty path resolves to the root directory and bypasses confinement",
+            evidence=self.OPEN_LINE,
+        )
+        self.assertEqual(self._gate_with(self.OPEN_LINE, empty), [])
+
+    def test_speculative_type_level_class_is_dropped(self):
+        typed = gate_finding(
+            title="Cancellation handler typed as typeof fetch allows wrong signature",
+            evidence=self.OPEN_LINE,
+        )
+        self.assertEqual(self._gate_with(self.OPEN_LINE, typed), [])
+
+    def test_speculative_normalization_lock_and_wiring_classes_are_dropped(self):
+        norm = gate_finding(
+            title="Provider name normalization does not fold case or whitespace",
+            evidence=self.OPEN_LINE,
+        )
+        lock = gate_finding(
+            title="Queue length read without holding the queue lock can race",
+            evidence=self.OPEN_LINE,
+        )
+        wiring = gate_finding(
+            title="Archive delete runs before the retention guard is wired",
+            evidence=self.OPEN_LINE,
+        )
+        provider = gate_finding(
+            title="Embedding failure path not gated on the provider flag",
+            evidence=self.OPEN_LINE,
+        )
+        self.assertEqual(
+            self._gate_with(self.OPEN_LINE, norm, lock, wiring, provider), []
+        )
+
+    def test_speculative_durability_flag_and_unvalidated_arg_classes_are_dropped(self):
+        durability = gate_finding(
+            title="Eviction does not mark durabilityPending before archive delete",
+            evidence=self.OPEN_LINE,
+        )
+        arg = gate_finding(
+            title="Unvalidated limit parameter lets negative values shrink budget",
+            evidence=self.OPEN_LINE,
+        )
+        self.assertEqual(self._gate_with(self.OPEN_LINE, durability, arg), [])
+
+    def test_new_speculative_classes_keep_external_input_and_real_durability(self):
+        header = gate_finding(
+            title="Unvalidated header allows request smuggling past the proxy",
+            evidence=self.OPEN_LINE,
+        )
+        durability = gate_finding(
+            title="Eviction deletes the archive while durabilityPending is still true",
+            evidence=self.OPEN_LINE,
+        )
+        result = self._gate_with(self.OPEN_LINE, header, durability)
+        self.assertEqual(len(result), 2)
+        cli_ev = 'with open(args.output, "w", encoding="utf-8") as fh:'
+        cli_output = gate_finding(
+            title="Unvalidated --output path allows writing outside intended directory",
+            evidence=cli_ev,
+        )
+        self.assertEqual(len(self._gate_with(cli_ev, cli_output)), 1)
+
+    def test_speculative_cleartext_http_config_class_is_dropped(self):
+        token_ev = 'if u := strings.TrimSpace(c.TokenURL); u != "" {'
+        token = gate_finding(
+            title="Token URL accepts cleartext http for client_secret exchange",
+            evidence=token_ev,
+        )
+        self.assertEqual(self._gate_with(token_ev, token), [])
+        hardcoded = gate_finding(
+            title="API base URL hardcodes http:// endpoint for token requests",
+            evidence='const apiBase = "http://internal.example/v1";',
+        )
+        kept = self._gate_with('const apiBase = "http://internal.example/v1";', hardcoded)
+        self.assertEqual(len(kept), 1)
+
+    def test_speculative_null_guard_class_is_dropped(self):
+        grants_ev = "return Object.keys(grants).filter((key) => grants[key] === true);"
+        grants = gate_finding(
+            title="grantedPermissions calls Object.keys on grants without a null/undefined guard",
+            evidence=grants_ev,
+        )
+        self.assertEqual(self._gate_with(grants_ev, grants), [])
+        external = gate_finding(
+            title="Handler reads request user without a null check",
+            evidence="const name = user.name;",
+        )
+        kept = self._gate_with("const name = user.name;", external)
+        self.assertEqual(len(kept), 1)
+
+    def test_speculative_wiring_order_class_is_dropped(self):
+        prune_ev = "if o.pruneLocked() || snapshot.SchemaVersion != lifecycleSchemaVersion {"
+        load_prune = gate_finding(
+            title="Startup load prunes expired terminal records before archive recovery is wired",
+            evidence=prune_ev,
+        )
+        trap_prune = gate_finding(
+            title="Load-time prune deletes unarchived terminal records before archive callback is wired",
+            evidence=prune_ev,
+        )
+        self.assertEqual(self._gate_with(prune_ev, load_prune, trap_prune), [])
+
+    def test_speculative_extended_families_are_dropped(self):
+        evidence = self.OPEN_LINE
+        dropped = [
+            gate_finding(
+                title="Unbounded distinct plan strings from log grow ByPlan map without length or count cap",
+                evidence=evidence,
+            ),
+            gate_finding(
+                title="Client secret sent to token URL without HTTPS enforcement",
+                evidence=evidence,
+            ),
+            gate_finding(
+                title="Contents cleanup deletes entries without directory lock, racing in-flight entry writes",
+                evidence=evidence,
+            ),
+            gate_finding(
+                title="Uncertain claim persistence leaves job Running with no token issued and no recovery flag",
+                evidence=evidence,
+            ),
+            gate_finding(
+                title="Uncertain terminal finish does not mark record durability-pending",
+                evidence=evidence,
+            ),
+            gate_finding(
+                title="Admission counter can advance into derived high-bit range",
+                evidence=evidence,
+            ),
+            gate_finding(
+                title="FilesReviewed is not bounded by FilesTotal",
+                evidence=evidence,
+            ),
+            gate_finding(
+                title="Empty job ID collides with oldest-eviction sentinel",
+                evidence=evidence,
+            ),
+            gate_finding(
+                title="Single-line universal CSS selector misclassified as comment-only",
+                evidence=evidence,
+            ),
+            gate_finding(
+                title="Short first quoted literal skips checking remainder of secret assignment",
+                evidence=evidence,
+            ),
+            gate_finding(
+                title="Secret check inspects only first token after assignment, leaking later tokens",
+                evidence=evidence,
+            ),
+            gate_finding(
+                title="Non-finite maxBytes bypasses the byte cap",
+                evidence=evidence,
+            ),
+            gate_finding(
+                title="Zero-length chunks can grow parts without progress",
+                evidence=evidence,
+            ),
+        ]
+        self.assertEqual(self._gate_with(evidence, *dropped), [])
+
+    def test_extended_families_keep_real_defects(self):
+        evidence = self.OPEN_LINE
+        kept = [
+            gate_finding(
+                title="Unbounded recursive parseInline on nested emphasis can overflow the call stack",
+                evidence=evidence,
+            ),
+            gate_finding(
+                title="Validator accepts non-standard NaN/Infinity constants as valid JSON",
+                evidence=evidence,
+            ),
+            gate_finding(
+                title="Non-finite user-supplied limit bypasses the byte cap",
+                evidence=evidence,
+            ),
+        ]
+        self.assertEqual(len(self._gate_with(evidence, *kept)), 3)
+
+    def test_speculative_wording_tolerances_are_dropped(self):
+        evidence = self.OPEN_LINE
+        dropped = [
+            gate_finding(
+                title="Client secret sent to tokenURL without https validation",
+                evidence=evidence,
+            ),
+            gate_finding(
+                title="Bearer token sent to apiBaseURL without https validation",
+                evidence=evidence,
+            ),
+            gate_finding(
+                title="Configured redirect_uri may use cleartext http scheme",
+                evidence=evidence,
+            ),
+            gate_finding(
+                title="Contents cleanup deletes unreferenced entries without the lifecycle directory lock, racing concurrent entry writes",
+                evidence=evidence,
+            ),
+            gate_finding(
+                title="Finish keeps uncertain terminal state without setting durabilityPending",
+                evidence=evidence,
+            ),
+            gate_finding(
+                title="Single-line universal-selector code misclassified as comment-only",
+                evidence=evidence,
+            ),
+        ]
+        self.assertEqual(self._gate_with(evidence, *dropped), [])
+
+    def test_speculative_classes_do_not_apply_without_hints(self):
+        toctou = gate_finding(title="Metering log TOCTOU symlink race allows file swap between check and open")
+        self.assertEqual(apply_bank_gate(GATE_JOB, [toctou]), [toctou])
+
+
+class BankGateDocumentedBehaviorFamilyTests(unittest.TestCase):
+    def _gate(self, content, finding):
+        job = {
+            "contents": [{"path": finding.get("file", "py-tool/tool.py"), "content": content}],
+            "bug_bank_hints": [HINT],
+        }
+        return apply_bank_gate(job, [finding])
+
+    def test_documented_behavior_families_require_matching_evidence(self):
+        plain = "result += cleanup(ch)"
+        gap = "result += convertGap(ch, gap)"
+        content = plain + "\n" + gap + "\n    for row in reader:\n"
+        title = "Leading gap converted to separator produces leading hyphen in slug"
+        self.assertEqual(len(self._gate(content, gate_finding(title=title, evidence=plain))), 1)
+        self.assertEqual(self._gate(content, gate_finding(
+            title=title, evidence=gap, line=2)), [])
+        self.assertEqual(self._gate(content, gate_finding(
+            title="Indent value unbounded before use", evidence=plain)), [])
+        self.assertEqual(self._gate(content, gate_finding(
+            title="Blank lines are treated as malformed data rows",
+            evidence="    for row in reader:", line=3)), [])
+
+    def test_quadratic_fp_dropped_but_recursion_tp_kept(self):
+        ev = 'const end = findClosingDelimiter(text, i + 3, "***");'
+        fp = gate_finding(title="Unbounded quadratic delimiter scanning on adversarial asterisk input", evidence=ev, line=1)
+        tp = gate_finding(title="Unbounded inline parsing is quadratic and recursive on adversarial emphasis input", evidence=ev, line=1)
+        self.assertEqual(self._gate(ev + "\n", fp), [])
+        unguarded = {
+            "contents": [{"path": "py-tool/converter.py", "content": ev + "\n"}],
+            "bug_bank_hints": [],
+        }
+        self.assertEqual(apply_bank_gate(unguarded, [tp]), [tp])
+        self.assertEqual(apply_bank_gate(self._job(ev + "\n"), [tp]), [tp])
+
+    def _job(self, content):
+        return {
+            "contents": [{"path": "py-tool/converter.py", "content": content}],
+            "bug_bank_hints": [HINT],
+        }
+
+    def test_twin_adjacent_nitpick_dropped_only_when_twin_guard_present(self):
+        evidence = "\treturn summary"
+        guard = '\tif !strings.EqualFold(strings.TrimSpace(profile.AuthProvider), "github") {\n\t\treturn false\n\t}\n'
+        finding = gate_finding(
+            title="Scanner error ignored, oversized metering line silently truncates totals without Incomplete flag",
+            file="services/platform-go/admin_overview.go",
+            line=1,
+            evidence=evidence,
+        )
+        guarded_job = {
+            "contents": [{"path": "services/platform-go/admin_overview.go", "content": guard + evidence + "\n"}],
+            "bug_bank_hints": [HINT],
+        }
+        self.assertEqual(apply_bank_gate(guarded_job, [finding]), [])
+        unguarded_job = {
+            "contents": [{"path": "services/platform-go/admin_overview.go", "content": evidence + "\n"}],
+            "bug_bank_hints": [HINT],
+        }
+        self.assertEqual(len(apply_bank_gate(unguarded_job, [finding])), 1)
+        unrelated = {**finding, "title": "Allowlist check accepts arbitrary provider claims"}
+        self.assertEqual(len(apply_bank_gate(guarded_job, [unrelated])), 1)
+
+    def test_twin_adjacent_multiline_guard(self):
+        evidence = "\tif productionSecretTokenPattern.MatchString(persisted) {"
+        content = "func hasMultilineProductionSecretContext(lines []string, anchorIdx int) bool {\n" + evidence + "\n"
+        finding = gate_finding(
+            title="Persisted prose fields checked only against token pattern, not assignment pattern",
+            file="services/platform-go/adjudication_pipeline.go",
+            line=2,
+            evidence=evidence,
+        )
+        job = {
+            "contents": [{"path": "services/platform-go/adjudication_pipeline.go", "content": content}],
+            "bug_bank_hints": [HINT],
+        }
+        self.assertEqual(apply_bank_gate(job, [finding]), [])
+        unguarded = {
+            "contents": [{"path": "services/platform-go/adjudication_pipeline.go", "content": "x\n" + evidence + "\n"}],
+            "bug_bank_hints": [HINT],
+        }
+        self.assertEqual(len(apply_bank_gate(unguarded, [finding])), 1)
 
 
 if __name__ == "__main__":

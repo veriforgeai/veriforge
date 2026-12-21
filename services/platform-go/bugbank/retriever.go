@@ -105,27 +105,32 @@ type RetrievalResult struct {
 }
 
 type indexedEntry struct {
-	entry       Entry
-	hint        PromptHint
-	tokens      int
-	vector      []float32
-	contentHash string
-	codeTokens  []string
+	entry         Entry
+	hint          PromptHint
+	tokens        int
+	vector        []float32
+	contentHash   string
+	codeTokens    []string
+	contentTokens []string
+	anchorTokens  []string
 }
 
 // Retriever performs language-filtered cosine similarity retrieval over
 // production bug-bank entries. It is safe for concurrent use across worker
 // goroutines once configured.
 type Retriever struct {
-	embedder        Embedder
-	byLanguage      map[string][]indexedEntry
-	byID            map[string]indexedEntry
-	securityEntries []indexedEntry
-	idf             map[string]float64
-	totalEntries    int
-	minSimilarity   float64
-	maxEntries      int
-	maxTokens       int
+	embedder           Embedder
+	byLanguage         map[string][]indexedEntry
+	byID               map[string]indexedEntry
+	allEntries         []indexedEntry
+	securityEntries    []indexedEntry
+	idf                map[string]float64
+	contentIDF         map[string]float64
+	totalEntries       int
+	minSimilarity      float64
+	maxEntries         int
+	maxTokens          int
+	localRecallEnabled bool
 
 	// Optional neural embedding recall layer (flag-gated, fail-open to local).
 	zeroGEmbedder        QueryEmbedder
@@ -212,12 +217,14 @@ func NewRetriever(embedder Embedder, entries []Entry, minSimilarity float64, max
 		}
 
 		ie := indexedEntry{
-			entry:       stored,
-			hint:        hint,
-			tokens:      tokens,
-			vector:      vec,
-			contentHash: EntryContentHash(stored),
-			codeTokens:  extractCodeSymbolTokens(hint.Class + " " + hint.Trigger + " " + hint.GuardMissing + " " + hint.RootCause),
+			entry:         stored,
+			hint:          hint,
+			tokens:        tokens,
+			vector:        vec,
+			contentHash:   EntryContentHash(stored),
+			codeTokens:    extractCodeSymbolTokens(hint.Class + " " + hint.Trigger + " " + hint.GuardMissing + " " + hint.RootCause),
+			contentTokens: extractLocalRecallTokens(hint.Class + " " + hint.Trigger + " " + hint.GuardMissing + " " + hint.RootCause + " " + hint.Example + " " + hint.FixExample + " " + hint.Trap),
+			anchorTokens:  extractLocalRecallTokens(hint.Class),
 		}
 		byLang[stored.Language] = append(byLang[stored.Language], ie)
 		byID[stored.ID] = ie
@@ -235,8 +242,10 @@ func NewRetriever(embedder Embedder, entries []Entry, minSimilarity float64, max
 		embedder:        embedder,
 		byLanguage:      byLang,
 		byID:            byID,
+		allEntries:      allIndexed,
 		securityEntries: secIndexed,
 		idf:             buildCorpusIDF(allIndexed),
+		contentIDF:      buildContentCorpusIDF(allIndexed),
 		totalEntries:    total,
 		minSimilarity:   minSimilarity,
 		maxEntries:      maxEntries,
@@ -569,11 +578,11 @@ func (r *Retriever) Retrieve(items []QueryItem) RetrievalResult {
 		selected = append(selected, retrievedFromIndexed(c.idx, c.similarity, SourceLocal))
 	}
 
-	return RetrievalResult{
+	return r.augmentWithLocalFullContent(items, RetrievalResult{
 		Entries:     selected,
 		TotalTokens: totalTokens,
 		Source:      SourceLocal,
-	}
+	})
 }
 
 // RetrieveSecurityCrossLanguage retrieves up to maxEntries (hard-capped at
@@ -808,6 +817,10 @@ func (r *Retriever) RecallCandidatesWithContext(ctx context.Context, items []Que
 // timeouts and automatic fail-open) and enforces the hard maxEntries /
 // maxTokens prompt injection budget.
 func (r *Retriever) RetrieveWithContext(ctx context.Context, items []QueryItem) RetrievalResult {
+	return r.augmentWithLocalFullContent(items, r.retrieveWithContextCore(ctx, items))
+}
+
+func (r *Retriever) retrieveWithContextCore(ctx context.Context, items []QueryItem) RetrievalResult {
 	if r == nil || r.totalEntries == 0 || len(items) == 0 {
 		return RetrievalResult{}
 	}

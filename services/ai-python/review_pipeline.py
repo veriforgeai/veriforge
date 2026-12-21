@@ -11,8 +11,12 @@ from collections.abc import Mapping
 from typing import Any, Protocol
 
 from auth_postfinder import merge_auth_findings
+from bank_gate import apply_bank_gate
 from caller_context import attach_caller_context
+from csv_postfinder import merge_csv_findings
 from guard_postfinder import merge_guard_findings
+from markdown_postfinder import merge_markdown_findings
+from path_postfinder import merge_path_findings
 from secret_postfinder import merge_secret_findings
 from secret_redaction import env_reference_span, is_safe_assignment_value, redact_comprehensive
 
@@ -450,7 +454,11 @@ class ReviewPipeline:
         model_adapter: ReviewModelAdapter | None = None,
     ) -> dict[str, Any]:
         if status == "completed":
+            findings = apply_bank_gate(job, findings)
             merged = merge_auth_findings(job, findings)
+            merged = merge_markdown_findings(job, merged)
+            merged = merge_csv_findings(job, merged)
+            merged = merge_path_findings(job, merged)
             findings = _validate_findings(merge_guard_findings(job, merge_secret_findings(job, merged)))
         result: dict[str, Any] = {
             "job_id": job["job_id"],

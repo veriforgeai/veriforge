@@ -257,6 +257,7 @@ func loadBugBankRetrieverFromDir(cfg bugbank.Config, loadSeed func() ([]bugbank.
 	merged := bugbank.MergeEntries(dirEntries, seedEntries)
 	embedder := bugbank.NewHashedNGramEmbedder()
 	retriever := bugbank.NewRetriever(embedder, merged, cfg.MinSimilarity, cfg.MaxEntries, cfg.MaxTokens)
+	retriever.SetLocalFullContentRecallEnabled(true)
 	return bugBankLoadResult{
 		retriever:    retriever,
 		embedderName: embedder.Name(),

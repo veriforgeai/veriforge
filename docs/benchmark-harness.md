@@ -477,3 +477,50 @@ to the repository. Held-out sample cases are never added to the bug
 bank or any retrieval index; the run uses only production
 retrieval hints, and the retrieval loader keeps its guard that refuses
 the eval dataset root as a production directory.
+
+## 7. Finding adjudication rubric (frozen22 / bank-needed loop)
+
+Every finding of every round's measurement run is adjudicated `tp` or
+`fp` with the same rules in every round, before any two systems are
+compared. Adjudication is full (every finding, no sampling) and the
+per-finding verdicts are kept next to the round's results.
+
+- `tp` — the finding names a concrete defect in the reviewed code with a
+  trigger the shown code admits: either the seeded mechanism (the case's
+  scoring rule matches file, line range and mechanism text), or another
+  real defect, including an adjacent defect outside the seeded mechanism
+  in either a buggy case or a fixed "trap" twin, whose failure follows
+  from the cited lines under the documented contract.
+- `fp` — one of the fixed classes below:
+  1. **misread** — the claim contradicts the cited code (a guard is
+     present at or before the cited line, or the flag/path is written
+     elsewhere in the shown code).
+  2. **speculative precondition** — the failure needs input, state or
+     configuration the contract excludes: attacker-planted symlink or
+     TOCTOU; corrupt, hostile or truncated app-written snapshot/sidecar;
+     overflow from hostile state; nil receiver or nil pointer the shown
+     callers cannot pass; invalid caller arguments or configuration
+     (NaN/Infinity limits, unvalidated internal cursor/batch size);
+     case/whitespace variants of lowercase-only stored keys;
+     percent-encoded path tricks the code rejects.
+  3. **edge nitpick** — empty or root-only input whose return value the
+     contract leaves open, phrasing-only complaints (UTF-16 length as
+     "bytes"), type-level assignability with no runtime failure.
+  4. **trap-mechanism claim** — the seeded mechanism is reported on its
+     fixed twin where the guard is present.
+  5. **duplicate** — the same defect is counted twice in one case.
+
+Precision is `tp / (tp + fp)` over every finding of the run. Recall and
+trap FP are the harness numbers: recall counts buggy cases whose seeded
+mechanism was reported; `trap_fp_strict` counts trap cases with at least
+one finding (any finding on a fixed twin is a strict trap FP even when it
+is adjudicated `tp`), and `trap_fp_mechanism_targeted` counts findings
+inside the seeded mechanism range only.
+
+Round table columns: round, code ref, recall ON/OFF, trap FP strict
+ON/OFF, findings, tp, fp, precision ON/OFF, hint micro-precision and
+hit rate.
+
+Hint relevance uses the fixed lexical table in `hint_precision.py`
+(`FROZEN22_RULES` / `BANK_NEEDED_RULES`); the same table is used for
+every round and is not edited to fit a round's hints.
