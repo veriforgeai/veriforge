@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-library-node-attribute-access-raises-attributeerror",
+  "bank": "production",
+  "language": "Python",
+  "class": "library-node-attribute-access-raises-attributeerror",
+  "category": "api-contract",
+  "trigger": "Direct attribute read on a third-party library node whose type lacks that attribute",
+  "guard_missing": "Missing use of the documented accessor method instead of direct attribute reads",
+  "root_cause": "docutils Text nodes lack rawsource, so direct attribute access raises AttributeError",
+  "example": "Reading a parsed document node through an attribute its text class lacks crashes with AttributeError",
+  "fix_example": "Use the documented text accessor astext() instead of reading attributes the node class does not define",
+  "trap": "When the library version guarantees the attribute on that node type",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ros-infrastructure/catkin_pkg",
+    "pr_number": 331,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by wjwwood (NOASSERTION); verbatim comment not stored. Source: https://github.com/ros-infrastructure/catkin_pkg/pull/331#discussion_r848937009 at src/catkin_pkg/package_version.py:180.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

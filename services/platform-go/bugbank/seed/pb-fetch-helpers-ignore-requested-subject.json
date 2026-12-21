@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-fetch-helpers-ignore-requested-subject",
+  "bank": "production",
+  "language": "Python",
+  "class": "fetch-helpers-ignore-requested-subject",
+  "category": "api-contract",
+  "trigger": "Default-account helpers fetch data while the request targets a different subject",
+  "guard_missing": "Pass requested subject to every helper fetching related data",
+  "root_cause": "Default-account helper closures never receive the requested subject, returning wrong user data",
+  "example": "Another user's profile request returns the authenticated user's data; helpers never receive the requested username",
+  "fix_example": "Pass the requested subject to every helper, or reject requests for subjects helpers cannot serve",
+  "trap": "Not a bug when helpers explicitly reject requests for subjects they cannot serve",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "coddingtonbear/python-myfitnesspal",
+    "pr_number": 139,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by hannahburkhardt (MIT); verbatim comment not stored. Source: https://github.com/coddingtonbear/python-myfitnesspal/pull/139#discussion_r849818752 at myfitnesspal/client.py:501.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

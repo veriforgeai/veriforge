@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-listener-closed-before-readiness-flip",
+  "bank": "production",
+  "language": "Go",
+  "class": "listener-closed-before-readiness-flip",
+  "category": "concurrency",
+  "trigger": "SIGTERM handler closes the listener while the balancer still routes new connections",
+  "guard_missing": "Readiness must fail before listener close so the balancer removes the backend",
+  "root_cause": "Listener closes before balancer observes failed readiness, so new connections hit a dead port",
+  "example": "Server stops listening while health endpoint answers 200; balancer sends requests to the dead port",
+  "fix_example": "On SIGTERM flip readiness to failing first, wait shutdown delay for balancer removal, then close listener and drain",
+  "trap": "Not a bug when no load balancer routes new connections to the closing server",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "cuuduongthancong.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (cuuduongthancong.com); verbatim page text not stored. Source: https://cuuduongthancong.com/~galles/visualization/GracefulShutdown.html.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-scoped-spawn-missing-lifetime-invariance",
+  "bank": "production",
+  "language": "Rust",
+  "class": "scoped-spawn-missing-lifetime-invariance",
+  "category": "concurrency",
+  "trigger": "Nested scoped spawn captures outer local; inner thread runs after drop",
+  "guard_missing": "Lifetime invariance on scope type via PhantomData mutable reference",
+  "root_cause": "Without lifetime invariance, a nested spawn can capture an outer local dropped before the inner thread finishes.",
+  "example": "Scoped API without invariance lets nested spawns capture locals; use-after-free when inner tasks outlive outer frame",
+  "fix_example": "Make the scope type invariant over its lifetime with a PhantomData mutable reference so the lifetime cannot shrink.",
+  "trap": "When scope type already enforces invariance or spawns cannot nest",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "doc.rust-lang.org",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (doc.rust-lang.org); verbatim page text not stored. Source: https://doc.rust-lang.org/src/std/thread/scoped.rs.html.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "rust"
+    ]
+  }
+}

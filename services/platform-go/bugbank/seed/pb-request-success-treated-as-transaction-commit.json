@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-request-success-treated-as-transaction-commit",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "request-success-treated-as-transaction-commit",
+  "category": "data-integrity",
+  "trigger": "Caller treats request success as commit while enclosing transaction can still abort",
+  "guard_missing": "No transaction-complete listener before marking the write committed",
+  "root_cause": "Request success fires on queue, not commit; the enclosing transaction can still abort, losing the write",
+  "example": "Database add request fires success on queue; enclosing transaction aborts, losing the record",
+  "fix_example": "Mark write committed only in transaction complete handler; treat request success as queued and handle abort",
+  "trap": "APIs committing each request independently lack any enclosing transaction boundary",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "developer.mozilla.org",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (developer.mozilla.org); verbatim page text not stored. Source: https://developer.mozilla.org/en-US/docs/Web/API/IDBObjectStore/add.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unwrap-on-env-parse-panics",
+  "bank": "production",
+  "language": "Rust",
+  "class": "unwrap-on-env-parse-panics",
+  "category": "error-handling",
+  "trigger": "Environment variable parsed with unwrap, invalid value crashes app",
+  "guard_missing": "No error handling for invalid environment variable value",
+  "root_cause": "Log level parsed from an environment variable with unwrap, so an invalid value panics the application",
+  "example": "Log level from env var unwrapped, typo crashes application",
+  "fix_example": "Match on the parse result and fall back to a default level instead of unwrapping",
+  "trap": "Env var set programmatically with only valid values",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "WootingKb/wooting-macros",
+    "pr_number": 194,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by simon-wh (GPL-3.0); verbatim comment not stored. Source: https://github.com/WootingKb/wooting-macros/pull/194#discussion_r1482670515 at src-tauri/src/main.rs:68.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-duplicate-anchor-name-binds-last-element",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "duplicate-anchor-name-binds-last-element",
+  "category": "ui-state",
+  "trigger": "Multiple elements share same anchor-name without anchor-scope",
+  "guard_missing": "anchor-scope property limiting name resolution scope",
+  "root_cause": "Multiple elements share one anchor-name; name resolution binds the last in tree order, so dependents position against the wrong anchor.",
+  "example": "Cards each with anchor-name --share and tooltips using position-anchor --share all bind to last card",
+  "fix_example": "Give each anchor a unique anchor-name, or set anchor-scope on each container so the shared name resolves locally.",
+  "trap": "Single anchor element per name or anchor-scope already set",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "css.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (css.dev); verbatim page text not stored. Source: https://css.dev/learn/anchor-positioning.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "typescript"
+    ]
+  }
+}

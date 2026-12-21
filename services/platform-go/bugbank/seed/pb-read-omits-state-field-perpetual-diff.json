@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-read-omits-state-field-perpetual-diff",
+  "bank": "production",
+  "language": "Go",
+  "class": "read-omits-state-field-perpetual-diff",
+  "category": "data-integrity",
+  "trigger": "Read callback omits setting a state attribute, causing perpetual plan diffs after import",
+  "guard_missing": "Missing state-population call for the attribute during read refresh",
+  "root_cause": "Read callback omits a schema attribute, so refreshed state lacks the field and post-import plans always diff",
+  "example": "Provider read populates some attributes but skips one, so plans after import always show a diff",
+  "fix_example": "Set every schema attribute in the read callback so imported state matches configuration and plans show no diff",
+  "trap": "No diff when the read sets every attribute or the field is computed",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "go-gandi/terraform-provider-gandi",
+    "pr_number": 85,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by vincentbernat (MPL-2.0); verbatim comment not stored. Source: https://github.com/go-gandi/terraform-provider-gandi/pull/85#discussion_r778290240 at gandi/resource_nameservers.go:74.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-clock-bit-as-randomness-returns-constant",
+  "bank": "production",
+  "language": "Rust",
+  "class": "clock-bit-as-randomness-returns-constant",
+  "category": "concurrency",
+  "trigger": "Clock low bit randomness stays constant when clock ticks coarser than that bit",
+  "guard_missing": "No proper entropy source or RNG supplies the jitter variation",
+  "root_cause": "Jitter derived from clock low bit stays constant when clock ticks coarser than that bit, defeating randomization",
+  "example": "Retry backoff derives jitter from system time modulo two, producing one identical delay per call",
+  "fix_example": "Draw jitter from a proper RNG with adequate entropy, producing a continuous spread of delays rather than discrete clock bits",
+  "trap": "When a cryptographic or seeded RNG with adequate entropy drives the variation",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "adzoic.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (adzoic.com); verbatim page text not stored. Source: https://adzoic.com/blog-jitter-postmortem.html.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "rust"
+    ]
+  }
+}

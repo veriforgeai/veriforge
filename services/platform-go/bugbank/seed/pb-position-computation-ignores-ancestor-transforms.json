@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-position-computation-ignores-ancestor-transforms",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "position-computation-ignores-ancestor-transforms",
+  "category": "ui-state",
+  "trigger": "Positions computed in nested hierarchies without composing ancestor transforms",
+  "guard_missing": "No composition of all ancestor transforms including rotation and flip",
+  "root_cause": "Leaf-frame-only positions skip ancestor transforms, so rotated or flipped parents misplace gradient handles",
+  "example": "Tool positions selection handles from the leaf frame only, misplacing them under transformed parents",
+  "fix_example": "Compose all ancestor transforms (flip, rotation) for center, angle, and stop positions",
+  "trap": "Flat hierarchies without rotated or flipped ancestors need no transform composition",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "noya-app/noya",
+    "pr_number": 207,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by dabbott (unknown); verbatim comment not stored. Source: https://github.com/noya-app/noya/pull/207#discussion_r687987875 at packages/noya-state/src/selectors/gradientSelectors.ts:304.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

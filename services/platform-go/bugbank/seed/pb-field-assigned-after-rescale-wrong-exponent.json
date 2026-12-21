@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-field-assigned-after-rescale-wrong-exponent",
+  "bank": "production",
+  "language": "Rust",
+  "class": "field-assigned-after-rescale-wrong-exponent",
+  "category": "data-integrity",
+  "trigger": "Related field assigned after its parent struct was rescaled to a new exponent",
+  "guard_missing": "No ordering assigning dependent fields before rescaling changes their exponent",
+  "root_cause": "Confidence assigned after rescaling to a new exponent, so unscaled value lands in the wrong exponent",
+  "example": "Rescale struct to a new exponent, then assign a companion field from an unscaled value",
+  "fix_example": "Assign dependent fields before rescaling, or rescale each field to target exponent at assignment",
+  "trap": "When the rescale helper rescales every dependent field so assignment order cannot matter",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pyth-network/pyth-sdk-rs",
+    "pr_number": 98,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jayantk (Apache-2.0); verbatim comment not stored. Source: https://github.com/pyth-network/pyth-sdk-rs/pull/98#discussion_r1085785002 at pyth-sdk/src/price.rs:186.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

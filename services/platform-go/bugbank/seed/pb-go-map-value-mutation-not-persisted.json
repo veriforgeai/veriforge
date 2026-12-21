@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-go-map-value-mutation-not-persisted",
+  "bank": "production",
+  "language": "Go",
+  "class": "go-map-value-mutation-not-persisted",
+  "category": "data-integrity",
+  "trigger": "Struct retrieved from Go map by value is mutated; change does not persist to map",
+  "guard_missing": "Store pointer values in map or reassign mutated struct back to map entry",
+  "root_cause": "Struct retrieved from a Go map by value is mutated; the copy changes but the map entry stays unchanged.",
+  "example": "res.received = true on struct copied from map leaves the map entry unchanged",
+  "fix_example": "Store pointer values in the map, or reassign the mutated struct back to the map entry after mutation.",
+  "trap": "When map values are pointers or the struct is reassigned, mutations persist correctly",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "linkedin/diderot",
+    "pr_number": 15,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by PapaCharlie (BSD-2-Clause); verbatim comment not stored. Source: https://github.com/linkedin/diderot/pull/15#discussion_r2008402945 at internal/server/handlers.go:121.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

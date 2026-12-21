@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-idempotency-check-omits-required-state",
+  "bank": "production",
+  "language": "Python",
+  "class": "idempotency-check-omits-required-state",
+  "category": "data-integrity",
+  "trigger": "Seed function returns early when some required records exist, skipping others it must insert",
+  "guard_missing": "Skip condition checks only some records the function must seed",
+  "root_cause": "Early-return guard checks only some seeded tables, skipping required records when others are missing",
+  "example": "Seeding routine skips required records when some tables have rows, so readiness checks keep failing",
+  "fix_example": "Check every record type the function seeds before returning early; insert any missing records individually",
+  "trap": "When the early-return condition checks every record type the function seeds",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "djtelicloud/grok-mcp-server",
+    "pr_number": 519,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/djtelicloud/grok-mcp-server/pull/519#discussion_r3634178690 at src/unigrok_public/local_plane_loader.py:894.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}
