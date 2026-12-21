@@ -312,6 +312,8 @@ export function resolveActiveNavId(route: ShellRoute): ShellNavId | undefined {
     case 'docs':
     case 'eval':
     case 'privacy':
+    case 'terms':
+    case 'refund':
     case 'support':
     case 'changelog':
     case 'status':
@@ -563,6 +565,20 @@ export function pageMetaForRoute(route: ShellRoute): PageMeta {
         title: 'Privacy & Data Handling',
         subtitle: 'Minimal GitHub App permissions, secret masking, zero customer code in shared memory, and data deletion.',
         documentTitle: 'Privacy & Data Handling — MergeVet',
+      }
+    case 'terms':
+      return {
+        eyebrow: 'Legal',
+        title: 'Terms of Service',
+        subtitle: 'Accounts, acceptable use, plan quotas, the Pro trial, billing through Dodo Payments, refunds, ownership, and liability.',
+        documentTitle: 'Terms of Service — MergeVet',
+      }
+    case 'refund':
+      return {
+        eyebrow: 'Legal',
+        title: 'Refund Policy',
+        subtitle: 'Pro-rata refunds for the unused portion of a paid period, full refunds for outages or billing errors, and how to request one.',
+        documentTitle: 'Refund Policy — MergeVet',
       }
     case 'support':
       return {
@@ -2305,6 +2321,8 @@ const SIMPLE_PUBLIC_ROUTES: readonly (readonly [string, ShellRoute])[] = [
   ['/pricing', { page: 'pricing' }],
   ['/eval', { page: 'eval' }],
   ['/privacy', { page: 'privacy' }],
+  ['/terms', { page: 'terms' }],
+  ['/refund', { page: 'refund' }],
   ['/support', { page: 'support' }],
   ['/changelog', { page: 'changelog' }],
   ['/status', { page: 'status' }],
