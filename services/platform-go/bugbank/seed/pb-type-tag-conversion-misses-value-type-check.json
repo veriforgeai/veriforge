@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-type-tag-conversion-misses-value-type-check",
+  "bank": "production",
+  "language": "Python",
+  "class": "type-tag-conversion-misses-value-type-check",
+  "category": "api-contract",
+  "trigger": "Converter branches on declared type tag and applies bytes conversion to numeric limit values",
+  "guard_missing": "Check actual value type before applying type-specific conversion",
+  "root_cause": "Conversion branches on type tag alone, so numeric limits reach bytes.hex and raise TypeError.",
+  "example": "Export passes an integer limit of a bytes-typed variable into hex conversion and raises TypeError without a value type check",
+  "fix_example": "Check actual value type before tag-driven conversion, skipping bytes conversion for non-bytes values.",
+  "trap": "When all values reaching the conversion already match the declared type",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "canopen-python/canopen",
+    "pr_number": 658,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by acolomb (MIT); verbatim comment not stored. Source: https://github.com/canopen-python/canopen/pull/658#discussion_r3318631101 at canopen/objectdictionary/eds.py:262.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

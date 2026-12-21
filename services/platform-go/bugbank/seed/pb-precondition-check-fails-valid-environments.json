@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-precondition-check-fails-valid-environments",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "precondition-check-fails-valid-environments",
+  "category": "api-contract",
+  "trigger": "Validation rejects legitimate configs, failing startup on working hosts",
+  "guard_missing": "Warn instead of fail, or detect unsupported case first",
+  "root_cause": "Precondition fails when Docker socket exists without systemctl, rejecting working hosts",
+  "example": "requireToolsOnPath throws when docker.sock exists but systemctl absent, breaks ARC runners",
+  "fix_example": "Warn instead of failing on absent tools, detect unsupported local-daemon case first",
+  "trap": "Check fires only on genuinely unsupported configurations",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "code-cargo/cargowall-action",
+    "pr_number": 123,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by matthewdevenny (Apache-2.0); verbatim comment not stored. Source: https://github.com/code-cargo/cargowall-action/pull/123#discussion_r4688950508 at src/env.ts:301.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

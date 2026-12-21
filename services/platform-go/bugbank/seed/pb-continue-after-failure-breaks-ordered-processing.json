@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-continue-after-failure-breaks-ordered-processing",
+  "bank": "production",
+  "language": "Rust",
+  "class": "continue-after-failure-breaks-ordered-processing",
+  "category": "concurrency",
+  "trigger": "Per-item error catch keeps processing later records in ordered batches or streams.",
+  "guard_missing": "Halt at first failure and report later records in the same order scope.",
+  "root_cause": "Per-record error catch lets later records in the same order scope overtake the failed record.",
+  "example": "Ordered consumer continues after errors; a later record commits while an earlier one failed.",
+  "fix_example": "Stop at first failure and report the failed record plus every later record in the same group.",
+  "trap": "Items without ordering requirements may continue safely after individual failures.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "dev.to",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (dev.to); verbatim page text not stored. Source: https://dev.to/sascha-ms/why-your-sqs-fifo-queue-still-loses-order-and-how-to-stop-it-2ho6.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "rust"
+    ]
+  }
+}

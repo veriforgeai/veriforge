@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-block-on-panics-inside-tokio-runtime",
+  "bank": "production",
+  "language": "Rust",
+  "class": "block-on-panics-inside-tokio-runtime",
+  "category": "concurrency",
+  "trigger": "Calling block_on from within a tokio runtime thread panics",
+  "guard_missing": "No check that code runs outside async runtime context",
+  "root_cause": "Sync wrapper calls block_on from a tokio runtime worker thread, and tokio panics in that context.",
+  "example": "Sync wrapper calls Handle::block_on on a future while executing inside a tokio multi-threaded runtime worker thread",
+  "fix_example": "Run the blocking wait on a dedicated plain thread or via spawn with a channel, never block_on on a runtime worker thread.",
+  "trap": "Code always runs outside any tokio runtime context",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "scs/substrate-api-client",
+    "pr_number": 691,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by niklasad1 (Apache-2.0); verbatim comment not stored. Source: https://github.com/scs/substrate-api-client/pull/691#discussion_r1421284186 at src/rpc/jsonrpsee_client/mod.rs:92.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

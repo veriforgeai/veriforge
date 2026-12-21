@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-slice-bound-check-uses-capacity",
+  "bank": "production",
+  "language": "Go",
+  "class": "slice-bound-check-uses-capacity",
+  "category": "api-contract",
+  "trigger": "Using reslice expression for bounds validation when it checks capacity instead of length",
+  "guard_missing": "Explicit length comparison before writing to slice elements",
+  "root_cause": "Reslice bounds check tests capacity instead of length, so short outputs with spare capacity pass partially written",
+  "example": "Go code does _ = out[:n] to validate bounds, but reslice checks capacity, allowing partial writes before panic",
+  "fix_example": "Compare the output length against the required count explicitly before dispatching any writes",
+  "trap": "Reslice follows an explicit length check, or output length already covers the required count",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "erigontech/fastkeccak",
+    "pr_number": 41,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by AskAlexSharov (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/erigontech/fastkeccak/pull/41#discussion_r4725621315 at sum_many.go:18.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

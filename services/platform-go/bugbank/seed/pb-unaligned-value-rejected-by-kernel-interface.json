@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unaligned-value-rejected-by-kernel-interface",
+  "bank": "production",
+  "language": "Rust",
+  "class": "unaligned-value-rejected-by-kernel-interface",
+  "category": "api-contract",
+  "trigger": "Kernel rounds one limit to page boundary but sibling limit receives raw value",
+  "guard_missing": "No page-alignment or read-back of the rounded value before writing the sibling limit",
+  "root_cause": "Kernel page-rounding of the memory limit makes the raw byte count invalid for the sibling swap limit write",
+  "example": "Unaligned byte count written to a cgroup swap limit fails after the kernel page-rounds the memory limit",
+  "fix_example": "Read back the rounded memory limit or page-align the value up before writing the sibling swap limit",
+  "trap": "When the value is page-aligned or read back from the kernel beforehand",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "hust-open-atom-club/hustsync.rs",
+    "pr_number": 43,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Polardist (GPL-3.0); verbatim comment not stored. Source: https://github.com/hust-open-atom-club/hustsync.rs/pull/43#discussion_r4870215684 at crates/hustsync-worker/src/cgroup.rs:233.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

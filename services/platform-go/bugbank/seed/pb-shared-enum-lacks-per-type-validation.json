@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-shared-enum-lacks-per-type-validation",
+  "bank": "production",
+  "language": "Go",
+  "class": "shared-enum-lacks-per-type-validation",
+  "category": "api-contract",
+  "trigger": "Shared enum accepts values valid only for other discriminator types.",
+  "guard_missing": "No per-type narrowing of the shared enum against the selected discriminator.",
+  "root_cause": "Enum values join shared list without per-type narrowing, so invalid combinations pass validation.",
+  "example": "Driver field accepts a PostgreSQL driver value for an Oracle connection.",
+  "fix_example": "Narrow the shared enum per selected discriminator in config validation, rejecting invalid combinations.",
+  "trap": "All types share identical enum values, so no narrowing needed.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "trocco-io/terraform-provider-trocco",
+    "pr_number": 284,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by NamedPython (MPL-2.0); verbatim comment not stored. Source: https://github.com/trocco-io/terraform-provider-trocco/pull/284#discussion_r4387789383 at internal/provider/connection_resource.go:874.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

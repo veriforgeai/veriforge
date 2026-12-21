@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-missing-retry-transient-error-api-phase",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "missing-retry-transient-error-api-phase",
+  "category": "error-handling",
+  "trigger": "Some API calls lack transient-error retry while sibling calls in same workflow retry",
+  "guard_missing": "Apply consistent transient-error retry policy across all API call phases",
+  "root_cause": "Config and status calls omit the sibling phase's transient-error retry, so one timeout aborts the run",
+  "example": "Config fetch hits transient timeout, entire session run aborts without retry attempt",
+  "fix_example": "Wrap the config and status calls in the same Unavailable/DeadlineExceeded retry loop used by the sibling phase",
+  "trap": "Caller handles retry at higher level, phase-level retry intentionally omitted",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "OpenShift-Fleet/rehor",
+    "pr_number": 609,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by petrsimon (unknown); verbatim comment not stored. Source: https://github.com/OpenShift-Fleet/rehor/pull/609#discussion_r4467743396 at packages/agent-dispatcher/src/sandbox-session.ts:222.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

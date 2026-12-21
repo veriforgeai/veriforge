@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-sleep-after-work-drifts-periodic-schedule",
+  "bank": "production",
+  "language": "Go",
+  "class": "sleep-after-work-drifts-periodic-schedule",
+  "category": "concurrency",
+  "trigger": "Loop sleeps full period after each work iteration, drifting schedule",
+  "guard_missing": "No deadline anchored to schedule; sleep starts after work",
+  "root_cause": "Sleeping the full period after each work iteration adds work time to every cycle, drifting the schedule.",
+  "example": "Loop works one second then sleeps two, running every three seconds not two",
+  "fix_example": "Use an interval-style timer anchored to absolute deadlines instead of sleeping the full period after each iteration.",
+  "trap": "Not a bug when the full period must elapse after each work iteration, like cooldowns",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "bytecodealliance.github.io",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (bytecodealliance.github.io); verbatim page text not stored. Source: https://bytecodealliance.github.io/wrpc/tokio/time/. Merged near-duplicate pattern: Generalized pattern from public documentation case study (rage.github.io); verbatim page text not stored. Source: https://rage.github.io/tmc-langs-rust/tokio/time/.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-noop-fallback-lacks-chained-methods",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "noop-fallback-lacks-chained-methods",
+  "category": "api-contract",
+  "trigger": "No-op fallback logger omits chainable methods that callers invoke on the real logger",
+  "guard_missing": "Stub must implement every method of the interface it replaces",
+  "root_cause": "The no-op fallback implements only one method, so callers chaining further log methods throw TypeError when the fallback is active.",
+  "example": "No-op log entry lacking chainable exception method throws TypeError when callers chain logging calls through the fallback",
+  "fix_example": "Give the no-op stub every chainable method of the real logger, each returning the stub itself.",
+  "trap": "When no caller chains methods beyond those the stub implements",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "aws/connect-rtc-js",
+    "pr_number": 134,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by aman-aguptaaa (Apache-2.0); verbatim comment not stored. Source: https://github.com/aws/connect-rtc-js/pull/134#discussion_r3788469215 at src/strategies/CCPInitiationStrategyInterface.js:6.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

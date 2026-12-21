@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-preserve-env-names-absent-variable",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "preserve-env-names-absent-variable",
+  "category": "error-handling",
+  "trigger": "Preserve-env list names a variable whose value is absent from the process environment",
+  "guard_missing": "No check that each preserved name exists in the child environment",
+  "root_cause": "Preserve list supplies names only; sudo preserves from its own environment, which lacks the variable",
+  "example": "Tool receives a preserve-env name whose value was never exported, so it silently runs with defaults",
+  "fix_example": "Add the variable's value to the spawn environment as well as the preserve list, and assert the child receives it",
+  "trap": "When the variable is also set in the spawn environment, preservation works",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "code-cargo/cargowall-action",
+    "pr_number": 123,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by matthewdevenny (Apache-2.0); verbatim comment not stored. Source: https://github.com/code-cargo/cargowall-action/pull/123#discussion_r4689104373 at src/env.ts:278.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

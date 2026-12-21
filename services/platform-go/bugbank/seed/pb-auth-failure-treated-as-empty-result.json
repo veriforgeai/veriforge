@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-auth-failure-treated-as-empty-result",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "auth-failure-treated-as-empty-result",
+  "category": "error-handling",
+  "trigger": "Unauthenticated request receives 401, helper interprets failure as successful empty response",
+  "guard_missing": "Distinguish authentication errors from legitimate empty results in helper scripts",
+  "root_cause": "Unauthenticated helper requests receive 401 responses that are interpreted as successful empty task lists, hiding active work.",
+  "example": "Memory API returns 401, preflight reports zero active tasks and wrong capacity",
+  "fix_example": "Pass the credential provider into the loop and treat authorization failures as errors, never as empty results.",
+  "trap": "Endpoint returns 200 with genuinely empty list payload",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "OpenShift-Fleet/rehor",
+    "pr_number": 606,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by petrsimon (unknown); verbatim comment not stored. Source: https://github.com/OpenShift-Fleet/rehor/pull/606#discussion_r4454768181 at packages/agent-dispatcher/src/index.ts:100.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

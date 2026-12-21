@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-build-script-logs-errors-without-failing",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "build-script-logs-errors-without-failing",
+  "category": "error-handling",
+  "trigger": "Build script collects errors, logs them, but never sets exit status",
+  "guard_missing": "Set success flag to false when errors are detected",
+  "root_cause": "Build script logs collected errors but never clears the success flag, so CI reports success",
+  "example": "CI script logs build errors but never sets failure flag, pipeline reports success",
+  "fix_example": "Mark the run failed whenever collected errors are non-empty so the exit code reflects failure",
+  "trap": "Build script sets a failing exit status whenever it logs errors",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "71/dance",
+    "pr_number": 407,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by 71 (ISC); verbatim comment not stored. Source: https://github.com/71/dance/pull/407#discussion_r2366238522 at src/commands/misc.ts:327.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

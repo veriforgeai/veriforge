@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-manifest-branch-bypasses-push-gating",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "manifest-branch-bypasses-push-gating",
+  "category": "api-contract",
+  "trigger": "An early-return branch pushes manifests without the push gating the normal path applies.",
+  "guard_missing": "Reuse the existing push gating checks before creating the manifest.",
+  "root_cause": "The merge branch returns early after creating manifests, bypassing the push gating that the normal path applies.",
+  "example": "A merge-only run skips the push filters and publishes a manifest from an ordinary branch.",
+  "fix_example": "Apply the same push gating checks before creating the manifest, or require an explicit opt-in for merge-only runs.",
+  "trap": "Not a bug when the branch applies the same push checks or always pushes by design.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "devcontainers/ci",
+    "pr_number": 435,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/devcontainers/ci/pull/435#discussion_r3001409484 at azdo-task/DevcontainersCi/src/main.ts:234.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

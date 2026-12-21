@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-absent-optional-passes-invalid-default",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "absent-optional-passes-invalid-default",
+  "category": "api-contract",
+  "trigger": "Optional field absent, code passes empty string to validator rejecting empty input",
+  "guard_missing": "Check for absent optional field before invoking validator",
+  "root_cause": "An absent optional field is replaced with an empty-string default that the validator rejects, failing the call locally.",
+  "example": "Omitted optional ID hint causes code to substitute empty string that validator rejects, failing locally before request",
+  "fix_example": "Omit the optional field entirely when absent instead of substituting a default the validator rejects.",
+  "trap": "When the validator accepts empty strings or the field is always required",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "C7-Digital/c7_ledger",
+    "pr_number": 37,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (unknown); verbatim comment not stored. Source: https://github.com/C7-Digital/c7_ledger/pull/37#discussion_r3289168415 at ledger/src/ledger.ts:1497.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-afterfunc-stop-false-not-completion-barrier",
+  "bank": "production",
+  "language": "Go",
+  "class": "afterfunc-stop-false-not-completion-barrier",
+  "category": "concurrency",
+  "trigger": "AfterFunc stop returns false while callback still runs concurrently",
+  "guard_missing": "No completion signal awaited before reusing shared resources",
+  "root_cause": "A false stop() result does not wait for the callback, so shared state is reused while it still runs.",
+  "example": "Code calls stop(), sees false, resets connection deadline while callback still mutates it",
+  "fix_example": "Await an explicit completion signal from the callback before touching shared resources when stop returns false.",
+  "trap": "When stop returns true, callback never started and no coordination needed",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "nalar.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (nalar.dev); verbatim page text not stored. Source: https://nalar.dev/go-context-afterfunc-stop-does-not-wait-for-callback-completion.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

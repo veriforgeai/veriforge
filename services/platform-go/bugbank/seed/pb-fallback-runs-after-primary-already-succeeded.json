@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-fallback-runs-after-primary-already-succeeded",
+  "bank": "production",
+  "language": "Rust",
+  "class": "fallback-runs-after-primary-already-succeeded",
+  "category": "resource-lifecycle",
+  "trigger": "Fallback termination command runs unconditionally even after primary termination succeeded",
+  "guard_missing": "No success check on primary mechanism before spawning fallback",
+  "root_cause": "Fallback runs unconditionally after primary succeeded, blocking until its own timeout",
+  "example": "Job killer calls TerminateJobObject then always spawns taskkill, blocking full timeout",
+  "fix_example": "Have primary termination report success and skip fallback command whenever it succeeded",
+  "trap": "When fallback only runs if primary mechanism reports failure",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "hust-open-atom-club/hustsync.rs",
+    "pr_number": 64,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Polardist (GPL-3.0); verbatim comment not stored. Source: https://github.com/hust-open-atom-club/hustsync.rs/pull/64#discussion_r4870215653 at crates/hustsync-worker/src/provider/runner.rs:250.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

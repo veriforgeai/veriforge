@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unwrap-in-error-path-panics",
+  "bank": "production",
+  "language": "Rust",
+  "class": "unwrap-in-error-path-panics",
+  "category": "error-handling",
+  "trigger": "Error handling path calls unwrap on a fallible body read, panicking on secondary failure",
+  "guard_missing": "No match or error handling around the body read in the error branch",
+  "root_cause": "Error branch unwraps a fallible body read, so read or decode failure panics instead of returning an error.",
+  "example": "Response error branch calls unwrap on body read, crashing when the error body itself fails",
+  "fix_example": "Match on the body read result; on failure log it and substitute a placeholder message, still returning the original error.",
+  "trap": "The body read is infallible in this context, such as reading from an in-memory buffer",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "moly-ai/moly-ai",
+    "pr_number": 635,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/moly-ai/moly-ai/pull/635#discussion_r2774152184 at src/data/deep_inquire_client.rs:245.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

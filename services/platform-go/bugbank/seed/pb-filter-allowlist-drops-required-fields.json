@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-filter-allowlist-drops-required-fields",
+  "bank": "production",
+  "language": "Go",
+  "class": "filter-allowlist-drops-required-fields",
+  "category": "data-integrity",
+  "trigger": "Privacy filter allowlist removes fields the downstream parser reads, causing data loss",
+  "guard_missing": "Allowlist includes every field the downstream consumer requires before filtering records",
+  "root_cause": "Shared allowlist omits fields the parser reads, so filtering strips them before parsing",
+  "example": "Filtering trajectory records through a shared allowlist strips model and tool call fields the parser needs",
+  "fix_example": "Extend the allowlist with every field the parser consumes; test records through filter plus parser",
+  "trap": "The allowlist already retains every field the downstream parser consumes",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "wangjohn/agent-archive",
+    "pr_number": 748,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by wangjohn (MIT); verbatim comment not stored. Source: https://github.com/wangjohn/agent-archive/pull/748#discussion_r4379282888 at internal/agents/nativecodec/adapters.go:113.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

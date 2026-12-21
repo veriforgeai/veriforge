@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-success-condition-masks-failure-signal",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "success-condition-masks-failure-signal",
+  "category": "error-handling",
+  "trigger": "One true condition skips checking another failure signal",
+  "guard_missing": "Check all failure indicators before concluding still running",
+  "root_cause": "Pidfile appearance skips launcher exit check, early crash surfaces as timeout",
+  "example": "Pidfile existence skips exit status check, dead process costs 240s timeout",
+  "fix_example": "Check exit status with liveness, end wait early when exited and not alive",
+  "trap": "Skipped check provides no additional failure info",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "code-cargo/cargowall-action",
+    "pr_number": 124,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by matthewdevenny (Apache-2.0); verbatim comment not stored. Source: https://github.com/code-cargo/cargowall-action/pull/124#discussion_r4688645687 at src/startup.ts:119.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

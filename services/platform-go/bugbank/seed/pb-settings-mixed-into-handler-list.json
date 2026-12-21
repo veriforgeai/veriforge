@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-settings-mixed-into-handler-list",
+  "bank": "production",
+  "language": "Go",
+  "class": "settings-mixed-into-handler-list",
+  "category": "api-contract",
+  "trigger": "Parser returns a definition object mixing a boolean settings field with handler arrays",
+  "guard_missing": "Separate settings fields from handler arrays before passing the object to list-expecting helpers",
+  "root_cause": "Parser returns the definition object including the enabled boolean, which list-expecting helpers reject",
+  "example": "Hook definition with enabled boolean returned intact; handler iteration chokes on the boolean",
+  "fix_example": "Strip scalar settings like enabled before passing the definition to handler-list helpers",
+  "trap": "Definition object contains only event handler arrays with no scalar settings fields",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "wangjohn/agent-archive",
+    "pr_number": 748,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by wangjohn (MIT); verbatim comment not stored. Source: https://github.com/wangjohn/agent-archive/pull/748#discussion_r4379282908 at internal/agents/hookconfig/config.go:293.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

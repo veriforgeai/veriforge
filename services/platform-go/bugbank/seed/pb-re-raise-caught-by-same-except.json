@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-re-raise-caught-by-same-except",
+  "bank": "production",
+  "language": "Python",
+  "class": "re-raise-caught-by-same-except",
+  "category": "error-handling",
+  "trigger": "Re-raise inside nested try whose except catches same type",
+  "guard_missing": "Move re-raise outside try catching same exception type",
+  "root_cause": "Re-raised ModuleNotFoundError stays in inner try, same except swallows it again",
+  "example": "except ModuleNotFoundError: try: raise err except ModuleNotFoundError: pass swallows error again",
+  "fix_example": "Probe module in isolated try, re-raise outside except catching same type",
+  "trap": "Inner except catches different, more specific type",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "vintasoftware/django-ai-assistant",
+    "pr_number": 221,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by pyanderson (MIT); verbatim comment not stored. Source: https://github.com/vintasoftware/django-ai-assistant/pull/221#discussion_r3539198264 at django_ai_assistant/apps.py:26.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

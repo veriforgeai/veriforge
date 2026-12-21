@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-return-inside-event-loop-terminates-handler",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "return-inside-event-loop-terminates-handler",
+  "category": "concurrency",
+  "trigger": "Guard clause in event loop returns, permanently stopping processing",
+  "guard_missing": "No path continues loop after guard triggers",
+  "root_cause": "Guard returns from infinite loop, handler terminates, subsequent events never processed",
+  "example": "Empty payload ends handler, all subsequent events of that type skipped",
+  "fix_example": "Replace return with continue, keep loop alive for next event",
+  "trap": "Handler re-invoked per event or exit is intended",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Jameskmonger/creature-chess",
+    "pr_number": 442,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Jameskmonger (AGPL-3.0); verbatim comment not stored. Source: https://github.com/Jameskmonger/creature-chess/pull/442#discussion_r676142375 at packages/app/src/game/module/chat/sagas.ts:12.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

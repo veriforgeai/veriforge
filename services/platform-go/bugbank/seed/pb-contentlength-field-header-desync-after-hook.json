@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-contentlength-field-header-desync-after-hook",
+  "bank": "production",
+  "language": "Go",
+  "class": "contentlength-field-header-desync-after-hook",
+  "category": "api-contract",
+  "trigger": "ModifyResponse updates ContentLength field but header retains original value",
+  "guard_missing": "No synchronization of header values when struct fields change",
+  "root_cause": "Response hook updates the length field but the proxy still sends the original Content-Length header value",
+  "example": "Hook sets res.ContentLength=1 but Content-Length header still sends original 5",
+  "fix_example": "After the response hook runs, overwrite the Content-Length header from the updated length field before writing",
+  "trap": "When hook also updates the header map, values stay consistent",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "go.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (go.dev); verbatim page text not stored. Source: https://go.dev/issue/81149.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go",
+      "http-header-trust"
+    ]
+  }
+}

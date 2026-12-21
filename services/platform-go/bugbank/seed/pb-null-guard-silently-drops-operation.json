@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-null-guard-silently-drops-operation",
+  "bank": "production",
+  "language": "Rust",
+  "class": "null-guard-silently-drops-operation",
+  "category": "error-handling",
+  "trigger": "Early return on null FFI result hides failure from caller",
+  "guard_missing": "Assert or propagate error when resource construction fails",
+  "root_cause": "Null check returns early on allocation failure, silently dropping the operation instead of surfacing the error",
+  "example": "Set-title silently returns when string allocation fails leaving old title visible",
+  "fix_example": "Assert loudly inside the string constructor on null, or propagate the failure to the caller",
+  "trap": "When null is an expected non-error condition for that call",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "jppittman/pixelflow",
+    "pr_number": 1511,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jppittman (Apache-2.0); verbatim comment not stored. Source: https://github.com/jppittman/pixelflow/pull/1511#discussion_r4898710050 at pixelflow-runtime/src/platform/macos/cocoa.rs:262.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

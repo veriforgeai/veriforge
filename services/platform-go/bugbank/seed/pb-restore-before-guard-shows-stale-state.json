@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-restore-before-guard-shows-stale-state",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "restore-before-guard-shows-stale-state",
+  "category": "ui-state",
+  "trigger": "State restoration runs before the guard check, displaying stale data the guard should prevent",
+  "guard_missing": "No session-active check before restoring and displaying persisted usage state",
+  "root_cause": "Usage state restored and rendered before the active-session guard, so a stale usage bar displays with no session",
+  "example": "UI restores a usage bar from saved state before checking for an active session, showing stale data",
+  "fix_example": "Move the usage restore inside the active-session branch so the bar renders only when a session exists",
+  "trap": "The restored state is always valid regardless of the guard condition",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "formulahendry/vscode-acp",
+    "pr_number": 57,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by formulahendry (MIT); verbatim comment not stored. Source: https://github.com/formulahendry/vscode-acp/pull/57#discussion_r3657620056 at src/ui/ChatWebviewProvider.ts:1373.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

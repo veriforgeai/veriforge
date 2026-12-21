@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-sentinel-init-leaks-when-no-samples",
+  "bank": "production",
+  "language": "Rust",
+  "class": "sentinel-init-leaks-when-no-samples",
+  "category": "data-integrity",
+  "trigger": "Sentinel initializer reported as real minimum when no samples arrive",
+  "guard_missing": "No guard detecting zero recorded samples before reporting sentinel-initialized extremes",
+  "root_cause": "Minimum starts at type-max sentinel; zero samples means the sentinel is reported",
+  "example": "Accumulator inits minimum to type max; all-failed run reports that max as minimum",
+  "fix_example": "Record a sample count and suppress sentinel-initialized extremes when no successful sample updated them",
+  "trap": "No statistics are reported for runs without a single success",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Ackee-Blockchain/trident",
+    "pr_number": 203,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by lukacan (MIT); verbatim comment not stored. Source: https://github.com/Ackee-Blockchain/trident/pull/203#discussion_r1779436010 at crates/fuzz/src/fuzz_stats.rs:115.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

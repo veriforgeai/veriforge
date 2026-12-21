@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-schema-attribute-never-returned-by-api",
+  "bank": "production",
+  "language": "Go",
+  "class": "schema-attribute-never-returned-by-api",
+  "category": "api-contract",
+  "trigger": "Schema attribute is never returned by the backing API, so consumers always read null",
+  "guard_missing": "No check that the API returns the attribute before exposing it in schema",
+  "root_cause": "Serializer omits the attribute from responses, so the computed field never populates and reads null",
+  "example": "Provider exposes a read-only attribute the serializer omits from responses, so consumers read null",
+  "fix_example": "Remove the attribute from schema, model, and state, or document it as write-only, never returned",
+  "trap": "API returns the attribute for every resource type the schema covers",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "trocco-io/terraform-provider-trocco",
+    "pr_number": 284,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by NamedPython (MPL-2.0); verbatim comment not stored. Source: https://github.com/trocco-io/terraform-provider-trocco/pull/284#discussion_r4387237843 at internal/provider/connection_resource.go:1100.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

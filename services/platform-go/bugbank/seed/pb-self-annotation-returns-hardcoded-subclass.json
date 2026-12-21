@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-self-annotation-returns-hardcoded-subclass",
+  "bank": "production",
+  "language": "Python",
+  "class": "self-annotation-returns-hardcoded-subclass",
+  "category": "api-contract",
+  "trigger": "Self-annotated method returns hardcoded subclass, so sibling calls get wrong type.",
+  "guard_missing": "Result not built via type(self), breaking Self contract for other subclasses.",
+  "root_cause": "Method annotated Self returns a hardcoded subclass instance, so sibling calls receive the wrong type.",
+  "example": "Base build() returns Self yet returns fixed SqlStore; siblings get SqlStore.",
+  "fix_example": "Build results via type(self) so every subclass receives its own type, or annotate the base class.",
+  "trap": "Not a bug when every subclass overrides the method or no sibling subclasses exist.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "discuss.python.org",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (discuss.python.org); verbatim page text not stored. Source: https://discuss.python.org/t/return-type-self-returning-subclass/94739.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

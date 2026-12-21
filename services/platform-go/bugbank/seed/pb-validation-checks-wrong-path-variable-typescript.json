@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-validation-checks-wrong-path-variable-typescript",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "validation-checks-wrong-path-variable",
+  "category": "error-handling",
+  "trigger": "Pre-flight check reads hard-coded PATH, not the PATH the subprocess inherits",
+  "guard_missing": "No check against the runtime PATH the spawned process inherits",
+  "root_cause": "Check reads hard-coded PATH; subprocess inherits a different effective PATH under sudo",
+  "example": "Tool check reads CARGOWALL_PATH; sudo runs with secure_path from sudoers",
+  "fix_example": "Remove the check, or verify tool availability against the effective PATH the spawned process inherits",
+  "trap": "The checked variable is the same one the subprocess actually inherits",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "code-cargo/cargowall-action",
+    "pr_number": 123,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by matthewdevenny (Apache-2.0); verbatim comment not stored. Source: https://github.com/code-cargo/cargowall-action/pull/123#discussion_r4689059777 at src/env.ts:252.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-simd-dispatch-omits-required-cpu-flag",
+  "bank": "production",
+  "language": "Go",
+  "class": "simd-dispatch-omits-required-cpu-flag",
+  "category": "api-contract",
+  "trigger": "Dispatching to SIMD code without checking all required CPU feature flags",
+  "guard_missing": "Check for every CPU feature the dispatched code requires",
+  "root_cause": "AVX-512 dispatch checks only AVX512F and VL flags while the shared kernel also executes AVX2 instructions",
+  "example": "AVX-512 kernel selected with only AVX512F+VL checked, but shared code uses AVX2 instructions, causing SIGILL",
+  "fix_example": "Require every CPU feature the dispatched kernel uses, including AVX2, in the dispatch condition",
+  "trap": "Dispatch condition already checks every CPU feature the selected kernel requires",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "erigontech/fastkeccak",
+    "pr_number": 41,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by AskAlexSharov (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/erigontech/fastkeccak/pull/41#discussion_r4725629827 at sum_many_amd64.go:31.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

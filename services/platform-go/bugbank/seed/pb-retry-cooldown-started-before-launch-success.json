@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-retry-cooldown-started-before-launch-success",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "retry-cooldown-started-before-launch-success",
+  "category": "error-handling",
+  "trigger": "Cooldown recorded before launch confirmed, blocking retries after pre-launch failure",
+  "guard_missing": "Start cooldown only after confirmed launch; clear on not-created result",
+  "root_cause": "Cooldown set at offer check before launch, never cleared on pre-launch failure",
+  "example": "Secret render fails before launch; cooldown suppresses retries for full window",
+  "fix_example": "Set cooldown only after confirmed launch; clear offer if launch never started",
+  "trap": "Cooldown intentionally covers full offer lifecycle including pre-launch failures",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "OpenShift-Fleet/rehor",
+    "pr_number": 778,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by petrsimon (unknown); verbatim comment not stored. Source: https://github.com/OpenShift-Fleet/rehor/pull/778#discussion_r4910037820 at packages/preflights/src/preflights/fabric-project-state/index.ts:137.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

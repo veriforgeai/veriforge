@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-sql-delete-missing-required-where",
+  "bank": "production",
+  "language": "Python",
+  "class": "sql-delete-missing-required-where",
+  "category": "api-contract",
+  "trigger": "SQL compiler emits an ALTER TABLE DELETE statement without validating that a WHERE clause is present.",
+  "guard_missing": "Validate that a WHERE clause exists before emitting a DELETE statement.",
+  "root_cause": "Compiler skips WHERE validation and emits ALTER TABLE DELETE, which the database rejects as a syntax error",
+  "example": "Compiler generates ALTER TABLE DELETE without a WHERE clause; the database rejects the statement with a syntax error.",
+  "fix_example": "Raise a compile error when the delete statement has no WHERE clause before emitting SQL",
+  "trap": "The database dialect allows DELETE without a WHERE clause",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "xzkostyan/clickhouse-sqlalchemy",
+    "pr_number": 81,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by xzkostyan (NOASSERTION); verbatim comment not stored. Source: https://github.com/xzkostyan/clickhouse-sqlalchemy/pull/81#discussion_r379839247 at clickhouse_sqlalchemy/drivers/base.py:330.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

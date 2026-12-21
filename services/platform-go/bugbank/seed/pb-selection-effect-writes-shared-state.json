@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-selection-effect-writes-shared-state",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "selection-effect-writes-shared-state",
+  "category": "ui-state",
+  "trigger": "Selection effect repair mutates persisted state, adding undo steps on mere selection",
+  "guard_missing": "No separation of repair into a load-time migration outside the view effect",
+  "root_cause": "Selection effect writes repairs into shared state, creating undo entries and dropping params on selection",
+  "example": "Selection runs a repair effect that dispatches updates, creates an undo entry, blocks re-repair after undo",
+  "fix_example": "Move repair into a one-time load-time migration outside the view effect, before user history exists",
+  "trap": "Effect only reads state or repairs stay repeatable after undo, so nothing breaks",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "decentraland/creator-hub",
+    "pr_number": 1773,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by cyaiox (unknown); verbatim comment not stored. Source: https://github.com/decentraland/creator-hub/pull/1773#discussion_r4538771036 at packages/inspector/src/components/EntityInspector/ScriptInspector/ScriptInspector.tsx:155.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}
