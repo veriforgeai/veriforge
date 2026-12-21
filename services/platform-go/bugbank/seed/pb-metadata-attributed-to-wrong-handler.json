@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-metadata-attributed-to-wrong-handler",
+  "bank": "production",
+  "language": "Python",
+  "class": "metadata-attributed-to-wrong-handler",
+  "category": "data-integrity",
+  "trigger": "Report metadata assigned unconditionally from one tool while another produced results",
+  "guard_missing": "No conditional tying metadata assignment to the tool that ran",
+  "root_cause": "Metadata assigned unconditionally from one tool's handler though another tool produced results.",
+  "example": "Report records tool A version metadata though input mode ran tool B",
+  "fix_example": "Key metadata assignment off input mode, or set it inside the branch that ran.",
+  "trap": "When a single tool always runs or metadata set per branch",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ibbis-bio/common-mechanism",
+    "pr_number": 164,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by manu-script (MIT); verbatim comment not stored. Source: https://github.com/ibbis-bio/common-mechanism/pull/164#discussion_r4015655448 at commec/screen.py:756.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

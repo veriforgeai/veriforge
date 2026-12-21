@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-error-log-without-nil-check",
+  "bank": "production",
+  "language": "Go",
+  "class": "error-log-without-nil-check",
+  "category": "error-handling",
+  "trigger": "Error handler logs failure message without first checking whether error is nil",
+  "guard_missing": "No nil check on error before logging warning message",
+  "root_cause": "Deferred close handler logs a failure warning unconditionally without checking whether the close error is nil",
+  "example": "Deferred close handler logs warning even when close succeeds with nil error",
+  "fix_example": "Wrap the log call in an explicit err != nil check so successes stay silent",
+  "trap": "When the log call is inside an explicit error nil check",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "9elements/converged-security-suite",
+    "pr_number": 423,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by walterchris (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/9elements/converged-security-suite/pull/423#discussion_r3001998544 at cmd/core/bg-prov/cmd.go:335.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-mutable-global-used-as-constant",
+  "bank": "production",
+  "language": "Go",
+  "class": "mutable-global-used-as-constant",
+  "category": "api-contract",
+  "trigger": "Validation depends on a mutable global that callers can overwrite",
+  "guard_missing": "No immutable per-version constant; shared mutable global read in a switch",
+  "root_cause": "Validation switch compares against mutable package-level alias; overwriting it changes accepted error codes.",
+  "example": "Removing a global alias breaks a validation switch used for version detection",
+  "fix_example": "Replace mutable alias in the switch with immutable per-version constants, or move validation into version-specific packages.",
+  "trap": "When the global is truly constant and never reassigned",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "lorenzodonini/ocpp-go",
+    "pr_number": 232,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by lorenzodonini (MIT); verbatim comment not stored. Source: https://github.com/lorenzodonini/ocpp-go/pull/232#discussion_r1350585320 at ocppj/ocppj.go:216.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

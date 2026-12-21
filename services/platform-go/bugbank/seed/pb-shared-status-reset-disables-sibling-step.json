@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-shared-status-reset-disables-sibling-step",
+  "bank": "production",
+  "language": "Python",
+  "class": "shared-status-reset-disables-sibling-step",
+  "category": "data-integrity",
+  "trigger": "Statuses for two steps share one field so a reset marks every item skipped",
+  "guard_missing": "Give each step its own status field or scope the reset to its own consumers",
+  "root_cause": "Two steps share one status field, so resetting one marks every query skipped and the parser drops valid results",
+  "example": "Skipping one sub-step writes a shared skip flag so a sibling step's parser drops valid results",
+  "fix_example": "Give each step its own status field, or scope the reset so sibling consumers never read the flag",
+  "trap": "When each step owns a distinct status field that no other consumer reads",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ibbis-bio/common-mechanism",
+    "pr_number": 164,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by manu-script (MIT); verbatim comment not stored. Source: https://github.com/ibbis-bio/common-mechanism/pull/164#discussion_r4015655395 at commec/screen.py:869.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-type-self-instantiation-breaks-subclass-constructor",
+  "bank": "production",
+  "language": "Python",
+  "class": "type-self-instantiation-breaks-subclass-constructor",
+  "category": "api-contract",
+  "trigger": "Base method clones via zero-arg type(self) call",
+  "guard_missing": "No factory method or explicit base-class instantiation guards the subclass constructor",
+  "root_cause": "Zero-argument type(self) call in base clone method fails for subclasses whose constructors require arguments",
+  "example": "Subclass constructor requires a callback argument; inherited clone() raises TypeError",
+  "fix_example": "Instantiate base class explicitly or delegate to an overridable factory method that subclasses can customize",
+  "trap": "Subclass constructor accepts zero arguments or method instantiates base class directly",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "bugs.python.org",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (bugs.python.org); verbatim page text not stored. Source: https://bugs.python.org/issue32145.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

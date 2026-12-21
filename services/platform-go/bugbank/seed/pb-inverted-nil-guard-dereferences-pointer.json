@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-inverted-nil-guard-dereferences-pointer",
+  "bank": "production",
+  "language": "Go",
+  "class": "inverted-nil-guard-dereferences-pointer",
+  "category": "error-handling",
+  "trigger": "A nil guard dereferences the pointer inside the very branch that confirmed it nil",
+  "guard_missing": "Missing guard that skips writing through the pointer when it is nil",
+  "root_cause": "The nil guard is inverted, dereferencing the pointer inside the very branch that confirmed it nil",
+  "example": "A function writes through a result pointer inside an inverted nil branch, crashing whenever callers pass nil",
+  "fix_example": "Check the pointer for non-nil before writing through it, skipping the write when callers pass nil",
+  "trap": "When every caller guarantees a non-nil pointer argument",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "uber/ringpop-go",
+    "pr_number": 217,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by prashantv (MIT); verbatim comment not stored. Source: https://github.com/uber/ringpop-go/pull/217#discussion_r194904366 at forward/request_sender.go:265.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

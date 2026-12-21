@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-inconsistent-validation-permits-destructive-input",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "inconsistent-validation-permits-destructive-input",
+  "category": "api-contract",
+  "trigger": "Different routes apply different validation to same input field",
+  "guard_missing": "No shared schema enforcing consistent validation across routes",
+  "root_cause": "Inconsistent validation lets NUL bytes through, crashing database insert after mutation committed.",
+  "example": "One route rejects NUL bytes in reason; another accepts, breaking insert post-mutation",
+  "fix_example": "Apply one shared reason-validation schema on every route, rejecting control characters before mutation.",
+  "trap": "When all routes share the same validation schema",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "lexmount/artifact-site",
+    "pr_number": 54,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by xiongxz (Apache-2.0); verbatim comment not stored. Source: https://github.com/lexmount/artifact-site/pull/54#discussion_r4674581054 at src/app/api/admin/sites/_mutations.ts:14.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

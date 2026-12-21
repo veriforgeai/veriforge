@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-sync-cache-decorator-caches-awaitable",
+  "bank": "production",
+  "language": "Python",
+  "class": "sync-cache-decorator-caches-awaitable",
+  "category": "api-contract",
+  "trigger": "A sync caching decorator applied to an async callable",
+  "guard_missing": "No check that cached value is the awaited result, not coroutine",
+  "root_cause": "Synchronous cache decorator stores the returned coroutine object instead of the awaited result for async callables",
+  "example": "Caching an async function with a sync decorator stores the coroutine",
+  "fix_example": "Use an async-aware cache that awaits the callable before storing, or cache only synchronous callables",
+  "trap": "When the caching decorator awaits the callable first or the callable is synchronous",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "asyncstdlib.readthedocs.io",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (asyncstdlib.readthedocs.io); verbatim page text not stored. Source: https://asyncstdlib.readthedocs.io/en/v3.9.2/source/api/functools.html.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

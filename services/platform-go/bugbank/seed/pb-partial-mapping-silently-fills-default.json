@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-partial-mapping-silently-fills-default",
+  "bank": "production",
+  "language": "Python",
+  "class": "partial-mapping-silently-fills-default",
+  "category": "api-contract",
+  "trigger": "A mapping supplying only some keys leaves missing keys silently filled with field defaults",
+  "guard_missing": "Validation rejecting partial mappings instead of silently defaulting missing keys",
+  "root_cause": "A mapping supplying only one axis key leaves the other axis silently filled with its field default.",
+  "example": "A config model defaults each axis independently so a one-axis mapping silently yields a wrong mixed value",
+  "fix_example": "Reject partial mappings that omit required keys instead of silently applying per-field defaults.",
+  "trap": "When partial input is documented and the defaults are the intended values",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Biohub/waveorder",
+    "pr_number": 568,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by srivarra (NOASSERTION); verbatim comment not stored. Source: https://github.com/Biohub/waveorder/pull/568#discussion_r3669597296 at waveorder/_pixel_size.py:30.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

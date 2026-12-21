@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-lenient-parse-applies-valid-subset",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "lenient-parse-applies-valid-subset",
+  "category": "api-contract",
+  "trigger": "Extraction skips non-matching segments, applies matched subset of malformed payload.",
+  "guard_missing": "No validation that entire payload conforms before applying fragments.",
+  "root_cause": "Extraction applies regex-matched fragments while skipping non-matching segments.",
+  "example": "Terminal report parser applies well-formed pairs from corrupted input, ignoring broken remainder.",
+  "fix_example": "Validate entire payload is well-formed pairs before applying any fragment.",
+  "trap": "Malformed input rejected before parsing; all segments match.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ultralytics/lite",
+    "pr_number": 257,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by UltralyticsAssistant (AGPL-3.0); verbatim comment not stored. Source: https://github.com/ultralytics/lite/pull/257#discussion_r4254501594 at src/output-store.ts:140.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

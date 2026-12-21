@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-chunk-boundary-gap-skips-items",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "chunk-boundary-gap-skips-items",
+  "category": "data-integrity",
+  "trigger": "Consecutive chunked read windows leave an uncovered interval that is never read",
+  "guard_missing": "Make each chunk's read start where the previous chunk's read ended",
+  "root_cause": "Each chunk's read starts mid-hour, leaving an uncovered interval between chunks whose fixes are never read",
+  "example": "A chunked importer never reads records falling between two windows and loses those records",
+  "fix_example": "Start each chunk's read where the previous chunk's read ended, or re-fetch the carry fix per chunk",
+  "trap": "When chunk windows overlap or meet exactly with no unread interval",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "fiddur/aurboda",
+    "pr_number": 2069,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by fiddur (AGPL-3.0); verbatim comment not stored. Source: https://github.com/fiddur/aurboda/pull/2069#discussion_r4725641993 at apps/backend/src/services/weather.ts:73.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

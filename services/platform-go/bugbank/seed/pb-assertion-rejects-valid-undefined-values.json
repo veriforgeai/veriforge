@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-assertion-rejects-valid-undefined-values",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "assertion-rejects-valid-undefined-values",
+  "category": "api-contract",
+  "trigger": "Assertion rejects valid undefined entries in collection.",
+  "guard_missing": "No allowance for undefined as valid stored value.",
+  "root_cause": "values() asserts defined, rejecting legitimately undefined stored entries.",
+  "example": "OrderedMap values asserts non-undefined, breaking maps storing undefined.",
+  "fix_example": "Iterate order array, yield stored value per key without asserting non-undefined.",
+  "trap": "Collection contract explicitly forbids undefined values.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "microsoft/powerquery-language-services",
+    "pr_number": 358,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/microsoft/powerquery-language-services/pull/358#discussion_r4618741393 at packages/powerquery-parser/src/common/orderedMap.ts:90.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-timeout-anchored-to-discarded-padding-bytes",
+  "bank": "production",
+  "language": "Go",
+  "class": "timeout-anchored-to-discarded-padding-bytes",
+  "category": "concurrency",
+  "trigger": "Timeout clock starts on leading padding bytes the parser discards",
+  "guard_missing": "Clock never restarted after the parser discards padding bytes",
+  "root_cause": "Timeout clock starts on leading padding bytes the parser then discards, expiring before real request bytes arrive",
+  "example": "Keep-alive loop starts the read timeout on any bytes, then discards leading blanks",
+  "fix_example": "Re-anchor the timeout clock after discarding padding, starting it at the first real request byte",
+  "trap": "Not a bug when the timeout restarts after discarding padding or padding counts as request bytes",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "go.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (go.dev); verbatim page text not stored. Source: https://go.dev/issue/79196.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go",
+      "protocol-spec"
+    ]
+  }
+}

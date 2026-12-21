@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-library-panic-on-untrusted-input",
+  "bank": "production",
+  "language": "Rust",
+  "class": "library-panic-on-untrusted-input",
+  "category": "api-contract",
+  "trigger": "Library code uses assert or panic on data derived from caller input",
+  "guard_missing": "No validation that input is a true invariant before panicking",
+  "root_cause": "Assert treats caller-constructible values as invariants the library never enforces, panicking on user input",
+  "example": "A library struct method asserts on field values that users can construct arbitrarily",
+  "fix_example": "Return a Result error instead of panicking, or enforce the invariant at construction so only true invariants panic",
+  "trap": "When the value is a true invariant unconstructible outside the module",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "xJonathanLEI/starknet-rs",
+    "pr_number": 476,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by xJonathanLEI (Apache-2.0); verbatim comment not stored. Source: https://github.com/xJonathanLEI/starknet-rs/pull/476#discussion_r1381957244 at starknet-core/src/types/messaging.rs:57.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

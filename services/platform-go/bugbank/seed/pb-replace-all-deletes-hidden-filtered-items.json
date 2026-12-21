@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-replace-all-deletes-hidden-filtered-items",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "replace-all-deletes-hidden-filtered-items",
+  "category": "data-integrity",
+  "trigger": "Replace-all deletes child rows hidden by visibility filter.",
+  "guard_missing": "DELETE lacks clause restricting removal to visible rows.",
+  "root_cause": "Replace-all DELETE removes every child row including visibility-filtered ones permanently.",
+  "example": "Replacing note links deletes soft-deleted target links; restore doesn't recover.",
+  "fix_example": "Restrict DELETE to rows with live targets; replacement touches only visible rows.",
+  "trap": "All child rows visible; no filter hides any.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "fiddur/aurboda",
+    "pr_number": 1915,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by fiddur (AGPL-3.0); verbatim comment not stored. Source: https://github.com/fiddur/aurboda/pull/1915#discussion_r4652130690 at apps/backend/src/db/note-links.ts:61.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

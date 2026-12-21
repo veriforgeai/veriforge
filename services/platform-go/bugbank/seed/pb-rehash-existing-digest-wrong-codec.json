@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-rehash-existing-digest-wrong-codec",
+  "bank": "production",
+  "language": "Rust",
+  "class": "rehash-existing-digest-wrong-codec",
+  "category": "api-contract",
+  "trigger": "Hashing an already-computed digest again with a different algorithm",
+  "guard_missing": "Check input is not already hashed before re-hashing or encoding",
+  "root_cause": "Existing digest is re-hashed with a different algorithm and wrong codec.",
+  "example": "Re-hashing Ethereum tx hash with SHA2-256 instead of wrapping Keccak-256 yields unresolvable CID",
+  "fix_example": "Wrap the existing digest with the correct codec instead of re-hashing.",
+  "trap": "When re-hashing is intentional key derivation documented in the spec",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ceramicnetwork/rust-ceramic",
+    "pr_number": 742,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by stephhuynh18 (NOASSERTION); verbatim comment not stored. Source: https://github.com/ceramicnetwork/rust-ceramic/pull/742#discussion_r2548484375 at anchor-evm/src/proof_builder.rs:49.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

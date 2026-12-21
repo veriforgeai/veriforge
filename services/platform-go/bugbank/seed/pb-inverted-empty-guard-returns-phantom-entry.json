@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-inverted-empty-guard-returns-phantom-entry",
+  "bank": "production",
+  "language": "Rust",
+  "class": "inverted-empty-guard-returns-phantom-entry",
+  "category": "api-contract",
+  "trigger": "Entry-lookup method invoked on a collection guarded by an inverted emptiness check",
+  "guard_missing": "Non-inverted emptiness guard deciding between returning an entry and returning nothing",
+  "root_cause": "Emptiness check is inverted, returning no entry when items exist and fabricating an entry when empty",
+  "example": "A map accessor returns no entry when items exist yet fabricates an entry handle when empty",
+  "fix_example": "Invert the condition so a non-empty map returns its first entry and an empty map returns nothing",
+  "trap": "Guard looks inverted but matches a documented contract that acts only on empty collections",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "docs.rs",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (docs.rs); verbatim page text not stored. Source: https://docs.rs/btree_experiment/0.1.41/src/btree_experiment/lib.rs.html.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "rust"
+    ]
+  }
+}

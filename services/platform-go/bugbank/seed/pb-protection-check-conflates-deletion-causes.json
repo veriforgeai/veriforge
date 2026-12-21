@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-protection-check-conflates-deletion-causes",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "protection-check-conflates-deletion-causes",
+  "category": "data-integrity",
+  "trigger": "Protection check equates system-retired tombstones with user-deleted rows",
+  "guard_missing": "Distinguish deletion cause in protection clause; exclude system-retired rows",
+  "root_cause": "Protection clauses ignore deletion cause; system-retired tombstones stay protected, blocking live span recreation.",
+  "example": "Retired span with note stays protected, blocking new span for same range",
+  "fix_example": "Apply note and override clauses only to live rows, excluding system-retired tombstones.",
+  "trap": "When all protected rows are user-deleted and retirement never applies",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "fiddur/aurboda",
+    "pr_number": 2168,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by fiddur (AGPL-3.0); verbatim comment not stored. Source: https://github.com/fiddur/aurboda/pull/2168#discussion_r4783986604 at apps/backend/src/services/activitywatch-spans.ts:95.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

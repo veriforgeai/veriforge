@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-exit-chain-swallows-unsuppressed-inner-exception",
+  "bank": "production",
+  "language": "Python",
+  "class": "exit-chain-swallows-unsuppressed-inner-exception",
+  "category": "error-handling",
+  "trigger": "Inner exit callback raises during cleanup; no outer callback suppresses it",
+  "guard_missing": "No rethrow of the recorded error after outers decline",
+  "root_cause": "Exit chain forwards an inner callback's exception to outer callbacks but never re-raises it when none suppress",
+  "example": "A cleanup stack forwards an inner callback's error to outers, then returns normally",
+  "fix_example": "Track whether an exit callback raised and re-raise the exception after all outer callbacks decline suppression",
+  "trap": "Outermost callback raises directly, or an outer callback intentionally suppresses and handles the error",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "bugs.python.org",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (bugs.python.org); verbatim page text not stored. Source: https://bugs.python.org/msg198411.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

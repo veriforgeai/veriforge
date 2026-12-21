@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-set-operations-compare-objects-by-reference",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "set-operations-compare-objects-by-reference",
+  "category": "api-contract",
+  "trigger": "Set membership or intersection tests on objects expecting value equality",
+  "guard_missing": "No mapping of objects to stable primitive keys before set comparison",
+  "root_cause": "Set methods compare elements by reference identity, so separately parsed equal objects never match, yielding empty intersections.",
+  "example": "Intersecting two sets of separately parsed user objects returns empty",
+  "fix_example": "Map objects to stable primitive keys before set operations, or compare keys via a Map instead of object references.",
+  "trap": "Elements are primitives or shared references where identity comparison is intended",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "blog.openreplay.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (blog.openreplay.com); verbatim page text not stored. Source: https://blog.openreplay.com/javascript-set-methods.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "typescript",
+      "js-runtime-spec"
+    ]
+  }
+}

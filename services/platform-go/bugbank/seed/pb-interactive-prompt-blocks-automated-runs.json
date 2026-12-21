@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-interactive-prompt-blocks-automated-runs",
+  "bank": "production",
+  "language": "Python",
+  "class": "interactive-prompt-blocks-automated-runs",
+  "category": "api-contract",
+  "trigger": "Setup prompt for input runs on a path automated mode executes",
+  "guard_missing": "No guard skipping the prompt when run is non-interactive",
+  "root_cause": "Setup prompts for input on a path automated mode executes, pausing unattended runs.",
+  "example": "Installer offers to save config interactively, pausing unattended runs sharing the setup routine",
+  "fix_example": "Skip prompt when run is non-interactive, or move it to interactive paths only.",
+  "trap": "When prompt executes only in interactive invocations or reads no stdin",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ibbis-bio/common-mechanism",
+    "pr_number": 117,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by MichaelBarnett (MIT); verbatim comment not stored. Source: https://github.com/ibbis-bio/common-mechanism/pull/117#discussion_r3255989985 at commec/setup.py:648.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

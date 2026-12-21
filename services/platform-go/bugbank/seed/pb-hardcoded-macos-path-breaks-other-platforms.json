@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-hardcoded-macos-path-breaks-other-platforms",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "hardcoded-macos-path-breaks-other-platforms",
+  "category": "api-contract",
+  "trigger": "Installer hardcodes macOS config path on all platforms.",
+  "guard_missing": "No OS detection picks correct config directory.",
+  "root_cause": "Installer hardcodes macOS app-support directory; config writes fail elsewhere.",
+  "example": "Cross-platform CLI hardcodes one platform's app-support dir; writes fail elsewhere.",
+  "fix_example": "Detect OS and build config path from platform-appropriate directory.",
+  "trap": "Tool supports only that platform, rejects others clearly.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "jamsocket/forevervm",
+    "pr_number": 100,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jakelazaroff (MIT); verbatim comment not stored. Source: https://github.com/jamsocket/forevervm/pull/100#discussion_r1955228940 at javascript/mcp-server/src/index.ts:30.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}
