@@ -2147,7 +2147,7 @@ func TestLocalFullContentRecallSurfacesOnTargetHint(t *testing.T) {
 	}
 }
 
-func TestLocalFullContentRecallCrossLanguageFill(t *testing.T) {
+func TestLocalFullContentRecallRespectsLanguagePartition(t *testing.T) {
 	r := NewRetriever(NewHashedNGramEmbedder(), testOnlyLocalRecallEntries(), 0.99, 5, 400)
 	r.SetLocalFullContentRecallEnabled(true)
 	content := `
@@ -2159,14 +2159,11 @@ eager rebalance drops all assignments on every membership change.
 	res := r.RetrieveWithContext(context.Background(), []QueryItem{{
 		Path: "worker.go", Content: content, Kind: ContentKindSource,
 	}})
-	found := false
-	for _, e := range res.Entries {
-		if e.ID == "pb-test-local-unrelated" {
-			found = true
-		}
+	if len(res.Entries) != 0 {
+		t.Fatalf("expected no cross-language fill for a Go file, got %+v", res.Entries)
 	}
-	if !found {
-		t.Fatalf("expected cross-language fill entry, got %+v", res.Entries)
+	if strings.Contains(res.Source, SourceLocalFullContent) {
+		t.Fatalf("expected source without %q, got %q", SourceLocalFullContent, res.Source)
 	}
 }
 
@@ -2206,7 +2203,7 @@ sticky partition assignor with cooperative rebalancing.
 eager rebalance drops all assignments on every membership change.
 `
 	res := r.augmentWithLocalFullContent([]QueryItem{{
-		Path: "worker.go", Content: content, Kind: ContentKindSource,
+		Path: "worker.py", Content: content, Kind: ContentKindSource,
 	}}, base)
 	if len(res.Entries) < 2 {
 		t.Fatalf("expected base entry plus local fill, got %+v", res.Entries)
@@ -2220,6 +2217,25 @@ eager rebalance drops all assignments on every membership change.
 	if res.Entries[1].Similarity <= baseEntry.Similarity {
 		t.Fatalf("fixture expects local candidate to outscore base: local=%v base=%v",
 			res.Entries[1].Similarity, baseEntry.Similarity)
+	}
+}
+
+func TestLocalFullContentRecallEnforcesMinSimilarityFloor(t *testing.T) {
+	r := NewRetriever(NewHashedNGramEmbedder(), testOnlyLocalRecallEntries(), 0.0, 5, 400)
+	r.SetLocalFullContentRecallEnabled(true)
+	// A tiny excerpt sharing only a common token with an entry scores far
+	// below DefaultMinSimilarity and must never be injected.
+	res := r.RetrieveWithContext(context.Background(), []QueryItem{{
+		Path: "worker.py", Content: "consumer = connect()\n", Kind: ContentKindSource,
+	}})
+	for _, e := range res.Entries {
+		if e.Source == SourceLocalFullContent {
+			t.Fatalf("expected no local recall below DefaultMinSimilarity, got %+v", e)
+		}
+		if e.Similarity < DefaultMinSimilarity {
+			t.Fatalf("entry %s similarity %.4f below DefaultMinSimilarity %.2f",
+				e.ID, e.Similarity, DefaultMinSimilarity)
+		}
 	}
 }
 

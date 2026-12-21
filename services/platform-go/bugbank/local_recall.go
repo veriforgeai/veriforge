@@ -13,19 +13,16 @@ import (
 // external-minimization contract is untouched.
 const SourceLocalFullContent = "local-fullcontent"
 
-// Full-content lexical recall thresholds. Same-language candidates need at
-// least one matching class anchor plus enough rare-token mass; cross-language
-// fill is deliberately stricter so foreign-language hints only surface on
-// strong exact-anchor evidence.
+// Full-content lexical recall thresholds. Candidates must be same-language as
+// a query file (mirroring core retrieval's language partition) and clear
+// DefaultMinSimilarity so weak lexical noise is never injected below the
+// platform-wide minimum similarity floor.
 const (
-	localRecallChunkLines        = 25
-	localRecallChunkStep         = 13
-	localRecallMinMatched        = 2
-	localRecallMinScore          = 0.06
-	localRecallPrefilterTop      = 512
-	localRecallCrossMinMatched   = 3
-	localRecallCrossMinScore     = 0.11
-	localRecallCrossMinAnchorCov = 0.30
+	localRecallChunkLines   = 25
+	localRecallChunkStep    = 13
+	localRecallMinMatched   = 2
+	localRecallMinScore     = 0.06
+	localRecallPrefilterTop = 512
 )
 
 // localRecallStopwords is a minimal English stop list for the local channel.
@@ -127,9 +124,13 @@ func (r *Retriever) localFullContentCandidates(items []QueryItem, limit int) []R
 	itemLangs := make(map[string]bool, len(items))
 	whole := make(map[string]struct{}, 512)
 	for _, item := range items {
-		if lang, ok := LanguageFromPath(item.Path); ok {
-			itemLangs[lang] = true
+		lang, ok := LanguageFromPath(item.Path)
+		if !ok {
+			// Mirror core retrieval: items whose language cannot be mapped
+			// contribute neither tokens nor candidates.
+			continue
 		}
+		itemLangs[lang] = true
 		for _, tok := range extractLocalRecallTokens(item.Path) {
 			whole[tok] = struct{}{}
 		}
@@ -137,7 +138,7 @@ func (r *Retriever) localFullContentCandidates(items []QueryItem, limit int) []R
 			whole[tok] = struct{}{}
 		}
 	}
-	if len(whole) == 0 {
+	if len(whole) == 0 || len(itemLangs) == 0 {
 		return nil
 	}
 
@@ -180,33 +181,40 @@ func (r *Retriever) localFullContentCandidates(items []QueryItem, limit int) []R
 	// region of a large file is not diluted by unrelated sections.
 	chunks := make([]map[string]struct{}, 0, 16)
 	for _, item := range items {
+		if _, ok := LanguageFromPath(item.Path); !ok {
+			continue
+		}
 		chunks = append(chunks, localRecallChunkTokens(item.Content)...)
+	}
+	if len(chunks) == 0 {
+		return nil
 	}
 
 	cands := make([]localRecallCandidate, 0, 64)
 	for _, pf := range prefilts {
 		ie := &r.allEntries[pf.idx]
-		sameLang := len(itemLangs) == 0 || itemLangs[ie.entry.Language]
-		best, anchorCov, matched := 0.0, 0.0, 0
+		if !itemLangs[ie.entry.Language] {
+			// Same eligibility as core retrieval: only entries in a query
+			// file's language are ever injected.
+			continue
+		}
+		best, matched := 0.0, 0
 		for _, ct := range chunks {
-			score, acov, m, ok := r.scoreLocalRecallChunk(ie, ct)
+			score, _, m, ok := r.scoreLocalRecallChunk(ie, ct)
 			if ok && score > best {
-				best, anchorCov, matched = score, acov, m
+				best, matched = score, m
 			}
 		}
 		if best <= 0 {
 			continue
 		}
-		minScore := localRecallMinScore
-		minMatched := localRecallMinMatched
-		if !sameLang {
-			minScore = localRecallCrossMinScore
-			minMatched = localRecallCrossMinMatched
-		}
-		if matched < minMatched || best < minScore {
+		if matched < localRecallMinMatched || best < localRecallMinScore {
 			continue
 		}
-		if !sameLang && anchorCov < localRecallCrossMinAnchorCov {
+		// The reported Similarity feeds the same min-similarity contract as
+		// core retrieval, so candidates below DefaultMinSimilarity are never
+		// surfaced.
+		if score := roundSimilarity(best); score < DefaultMinSimilarity {
 			continue
 		}
 		cands = append(cands, localRecallCandidate{entry: *ie, score: best})
