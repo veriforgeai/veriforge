@@ -357,6 +357,14 @@ func (s *pocProverService) proveHandler() http.HandlerFunc {
 			}
 		}
 
+		// Charge the proof rate limit as soon as the actor and trial
+		// authorization are established, before result enrichment or input
+		// validation, so every authorized attempt counts.
+		rateStatus, allowed := s.checkRateLimit(w, r, "poc:"+actor.rateKey)
+		if !allowed {
+			return
+		}
+
 		req, err := decodePocProveRequest(w, r)
 		if err != nil {
 			var maxErr *http.MaxBytesError
@@ -428,18 +436,13 @@ func (s *pocProverService) proveHandler() http.HandlerFunc {
 			return
 		}
 
-		// Enforce bounded concurrent E2B sandbox runs before charging rate limit.
+		// Enforce bounded concurrent E2B sandbox runs.
 		select {
 		case s.slots <- struct{}{}:
 			defer func() { <-s.slots }()
 		default:
 			w.Header().Set("Retry-After", "5")
 			writeError(w, http.StatusTooManyRequests, "sandbox_busy", "E2B sandbox prover concurrency limit reached; retry shortly")
-			return
-		}
-
-		rateStatus, allowed := s.checkRateLimit(w, r, "poc:"+actor.rateKey)
-		if !allowed {
 			return
 		}
 

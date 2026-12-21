@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import type { AuditFinding, AuditResult, ProveResult } from './audit-page'
 import type { OpenReviewFinding, OpenReviewResult } from './open-review'
+import { SAMPLE_UNIFIED_DIFF } from './open-review'
 import {
   FREE_SCAN_COPY,
   REGISTER_NOTICE_TEXT,
@@ -16,12 +17,14 @@ import {
   proveReviewFinding,
   requestReviewAudit,
   reviewAuditErrorMessage,
+  reviewModeFromSearch,
   reviewPrFromSearch,
   reviewProveErrorMessage,
   selectProvableFindings,
   shouldShowRegisterNotice,
   sortFindingsBySeverity,
   unprovableAuditFindings,
+  validateDiffInput,
   validatePrUrlInput,
   type ReviewScanState,
 } from './review-page'
@@ -475,5 +478,38 @@ describe('dedicated /review wiring and styling', () => {
     expect(cssSource).toContain('[hidden]')
     expect(cssSource).toContain('var(--bg-canvas)')
     expect(cssSource).toContain('var(--brand-gold)')
+  })
+
+  it('offers unified-diff input and the Security and QA focus modes on /review', () => {
+    expect(reviewModeFromSearch('?mode=security')).toBe('security')
+    expect(reviewModeFromSearch('?mode=qa')).toBe('qa')
+    expect(reviewModeFromSearch('?mode=unknown')).toBe('review')
+    expect(reviewModeFromSearch('')).toBe('review')
+    const validDiff = validateDiffInput(SAMPLE_UNIFIED_DIFF)
+    expect(validDiff.ok).toBe(true)
+    const invalidDiff = validateDiffInput('not a diff at all')
+    expect(invalidDiff.ok).toBe(false)
+    expect(pageSource).toContain('Unified diff')
+    expect(pageSource).toContain('label: \'Security\'')
+    expect(pageSource).toContain('label: \'QA\'')
+    expect(pageSource).toContain('{ diff, mode, wait: false }')
+    expect(pageSource).toContain('{ pull_request_url: prUrl, mode, wait: false }')
+    expect(pageSource).toContain('reviewModeFromSearch(options.search ?? window.location.search)')
+  })
+
+  it('guards sample/retry against replacing an active or accepted scan', () => {
+    // an in-flight scan blocks new submissions instead of aborting them
+    expect(pageSource).toContain('if (scanController) return')
+    // the sample button is disabled together with the rest of the form
+    expect(pageSource).toContain('sampleButton.disabled = busy')
+    // retry resumes the accepted job instead of posting a second review
+    expect(pageSource).toContain('resumeFrom: OpenReviewResult | null = null')
+    expect(pageSource).toContain('const accepted = state.openResult')
+    expect(pageSource).toContain('void startScan(currentInputValue(), accepted)')
+  })
+
+  it('keeps the register notice text from shrinking on narrow screens', () => {
+    const mobile = cssSource.slice(cssSource.indexOf('@media (max-width: 640px)'))
+    expect(mobile).toMatch(/\.vf-review-register-text\s*\{\s*flex:\s*none;/)
   })
 })

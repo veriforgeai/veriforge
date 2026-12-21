@@ -12,6 +12,7 @@ import { deviceFingerprintHeader } from './device-fingerprint'
 import {
   AnonTrialUsedError,
   SAMPLE_PR_URL,
+  SAMPLE_UNIFIED_DIFF,
   buildOpenReviewMarkdown,
   emptyFindingsMessage,
   formatSeverityLabel,
@@ -21,10 +22,13 @@ import {
   mergePolledOpenReview,
   modelSummary,
   normalizeGitHubPullRequestUrl,
+  normalizeOpenReviewMode,
   openReviewCoverageSummary,
   postOpenReview,
   truncationBannerLines,
+  validateUnifiedDiffInput,
   type OpenReviewFinding,
+  type OpenReviewMode,
   type OpenReviewResult,
 } from './open-review'
 import {
@@ -110,6 +114,29 @@ export function validatePrUrlInput(raw: string): { ok: true; url: string } | { o
     return {
       ok: false,
       message: error instanceof Error ? error.message : 'Paste a public GitHub pull request URL.',
+    }
+  }
+}
+
+export type ReviewInputKind = 'pr' | 'diff'
+
+export const REVIEW_FOCUS_MODES: ReadonlyArray<{ value: OpenReviewMode; label: string }> = [
+  { value: 'review', label: 'Code Review' },
+  { value: 'security', label: 'Security' },
+  { value: 'qa', label: 'QA' },
+]
+
+export function reviewModeFromSearch(search: string): OpenReviewMode {
+  return normalizeOpenReviewMode(new URLSearchParams(search).get('mode') ?? undefined)
+}
+
+export function validateDiffInput(raw: string): { ok: true; diff: string } | { ok: false; message: string } {
+  try {
+    return { ok: true, diff: validateUnifiedDiffInput(raw) }
+  } catch (error) {
+    return {
+      ok: false,
+      message: error instanceof Error && error.message ? error.message : 'Paste a unified diff (for example, output from git diff).',
     }
   }
 }
@@ -581,9 +608,21 @@ export function mountReviewPage(root: HTMLElement, options: MountReviewPageOptio
   title.id = 'vf-review-title'
   const lead = el(
     'p',
-    'Paste a public GitHub pull request URL. MergeVet reviews the diff, ranks the bugs by severity, audits the code it touched, and tries to prove each finding in an isolated sandbox. One free PR scan per visitor — no account needed.',
+    'Paste a public GitHub pull request URL or a unified diff. MergeVet reviews the change, ranks the bugs by severity, audits the code it touched, and tries to prove each finding in an isolated sandbox. One free scan per visitor — no account needed.',
     'vf-review-lead',
   )
+
+  let activeInputKind: ReviewInputKind = 'pr'
+  let activeMode: OpenReviewMode = reviewModeFromSearch(options.search ?? window.location.search)
+
+  const controls = el('div', undefined, 'vf-review-controls')
+  const inputSwitch = el('div', undefined, 'vf-review-switch')
+  inputSwitch.setAttribute('role', 'group')
+  inputSwitch.setAttribute('aria-label', 'Scan input')
+  const modeSwitch = el('div', undefined, 'vf-review-switch')
+  modeSwitch.setAttribute('role', 'group')
+  modeSwitch.setAttribute('aria-label', 'Focus mode')
+  controls.append(inputSwitch, modeSwitch)
 
   const form = el('form', undefined, 'vf-hero-plg-form vf-review-form')
   form.setAttribute('role', 'search')
@@ -598,9 +637,20 @@ export function mountReviewPage(root: HTMLElement, options: MountReviewPageOptio
   input.spellcheck = false
   input.placeholder = 'https://github.com/owner/repo/pull/123'
   input.setAttribute('aria-describedby', 'vf-review-hint')
+  const diffLabel = el('label', 'Unified diff', 'vf-review-visually-hidden')
+  diffLabel.htmlFor = 'vf-review-diff'
+  const diffInput = el('textarea', undefined, 'vf-review-diff-input') as HTMLTextAreaElement
+  diffInput.id = 'vf-review-diff'
+  diffInput.rows = 7
+  diffInput.autocomplete = 'off'
+  diffInput.spellcheck = false
+  diffInput.placeholder = 'diff --git a/src/app.ts b/src/app.ts\n--- a/src/app.ts\n+++ b/src/app.ts\n@@ -12,6 +12,9 @@'
+  diffInput.setAttribute('aria-describedby', 'vf-review-hint')
+  diffInput.hidden = true
+  diffLabel.hidden = true
   const submitButton = el('button', 'Scan PR', 'vf-hero-plg-submit vf-review-submit') as HTMLButtonElement
   submitButton.type = 'submit'
-  form.append(inputLabel, input, submitButton)
+  form.append(inputLabel, input, diffLabel, diffInput, submitButton)
 
   const hint = el('p', undefined, 'vf-review-hint')
   hint.id = 'vf-review-hint'
@@ -615,7 +665,7 @@ export function mountReviewPage(root: HTMLElement, options: MountReviewPageOptio
   signInLink.href = '/login?next=%2Freview'
   heroMeta.append(sampleButton, metaDot, signInLink)
 
-  hero.append(eyebrow, title, lead, form, hint, heroMeta)
+  hero.append(eyebrow, title, lead, controls, form, hint, heroMeta)
 
   const liveRegion = el('p', undefined, 'vf-review-visually-hidden')
   liveRegion.setAttribute('aria-live', 'polite')
@@ -670,12 +720,77 @@ export function mountReviewPage(root: HTMLElement, options: MountReviewPageOptio
     heroMeta.hidden = authenticated
   }
 
+  function makeSwitchButton(label: string, group: 'input' | 'mode', value: string): HTMLButtonElement {
+    const button = el('button', label, 'vf-review-switch-button') as HTMLButtonElement
+    button.type = 'button'
+    button.dataset.inputGroup = group
+    button.dataset.inputValue = value
+    button.setAttribute('aria-pressed', 'false')
+    button.addEventListener('click', () => {
+      if (group === 'input') setInputKind(value as ReviewInputKind)
+      else setFocusMode(value as OpenReviewMode)
+    })
+    return button
+  }
+
+  const inputSwitchButtons: Record<ReviewInputKind, HTMLButtonElement> = {
+    pr: makeSwitchButton('Pull request URL', 'input', 'pr'),
+    diff: makeSwitchButton('Unified diff', 'input', 'diff'),
+  }
+  inputSwitch.append(inputSwitchButtons.pr, inputSwitchButtons.diff)
+
+  const modeSwitchButtons = {} as Record<OpenReviewMode, HTMLButtonElement>
+  for (const { value, label } of REVIEW_FOCUS_MODES) {
+    modeSwitchButtons[value] = makeSwitchButton(label, 'mode', value)
+    modeSwitch.append(modeSwitchButtons[value])
+  }
+
+  function syncControls(): void {
+    for (const kind of Object.keys(inputSwitchButtons) as ReviewInputKind[]) {
+      inputSwitchButtons[kind].setAttribute('aria-pressed', kind === activeInputKind ? 'true' : 'false')
+    }
+    for (const mode of Object.keys(modeSwitchButtons) as OpenReviewMode[]) {
+      modeSwitchButtons[mode].setAttribute('aria-pressed', mode === activeMode ? 'true' : 'false')
+    }
+    const diff = activeInputKind === 'diff'
+    input.hidden = diff
+    inputLabel.hidden = diff
+    diffInput.hidden = !diff
+    diffLabel.hidden = !diff
+    submitButton.textContent = diff ? 'Scan diff' : 'Scan PR'
+    sampleButton.textContent = diff ? 'Try a sample diff' : 'Try a sample PR'
+  }
+
+  function setInputKind(kind: ReviewInputKind): void {
+    if (scanController || activeInputKind === kind) return
+    activeInputKind = kind
+    showHint('')
+    syncControls()
+    if (kind === 'diff') diffInput.focus()
+    else input.focus()
+  }
+
+  function setFocusMode(mode: OpenReviewMode): void {
+    if (scanController || activeMode === mode) return
+    activeMode = mode
+    syncControls()
+  }
+
   function setFormBusy(busy: boolean): void {
     input.disabled = busy
+    diffInput.disabled = busy
     submitButton.disabled = busy
     submitButton.setAttribute('aria-busy', busy ? 'true' : 'false')
-    submitButton.textContent = busy ? 'Scanning…' : 'Scan PR'
+    submitButton.textContent = busy ? 'Scanning…' : activeInputKind === 'diff' ? 'Scan diff' : 'Scan PR'
+    sampleButton.disabled = busy
+    for (const button of [...Object.values(inputSwitchButtons), ...Object.values(modeSwitchButtons)]) {
+      button.disabled = busy
+    }
     form.classList.toggle('is-busy', busy)
+  }
+
+  function currentInputValue(): string {
+    return activeInputKind === 'diff' ? diffInput.value : input.value
   }
 
   function showHint(message: string): void {
@@ -1126,9 +1241,14 @@ export function mountReviewPage(root: HTMLElement, options: MountReviewPageOptio
     const retry = el('button', 'Try again', 'vf-review-secondary-button') as HTMLButtonElement
     retry.type = 'button'
     retry.addEventListener('click', () => {
-      const value = input.value.trim()
+      const accepted = state.openResult
+      if (accepted) {
+        void startScan(currentInputValue(), accepted)
+        return
+      }
+      const value = currentInputValue().trim()
       if (value) void startScan(value)
-      else input.focus()
+      else (activeInputKind === 'diff' ? diffInput : input).focus()
     })
     const register = el('a', 'Start Free', 'vf-landing-btn vf-landing-btn-pill vf-landing-btn-primary vf-review-register-link')
     register.href = '/signup?next=%2Freview'
@@ -1258,14 +1378,31 @@ export function mountReviewPage(root: HTMLElement, options: MountReviewPageOptio
     announce('Scan finished.')
   }
 
-  async function startScan(rawValue: string): Promise<void> {
-    const validated = validatePrUrlInput(rawValue)
-    if (!validated.ok) {
-      showHint(validated.message)
-      input.focus()
-      return
+  async function startScan(rawValue: string, resumeFrom: OpenReviewResult | null = null): Promise<void> {
+    if (scanController) return
+    let prUrl = ''
+    let diff = ''
+    if (!resumeFrom) {
+      if (activeInputKind === 'diff') {
+        const validated = validateDiffInput(rawValue)
+        if (!validated.ok) {
+          showHint(validated.message)
+          diffInput.focus()
+          return
+        }
+        diff = validated.diff
+      } else {
+        const validated = validatePrUrlInput(rawValue)
+        if (!validated.ok) {
+          showHint(validated.message)
+          input.focus()
+          return
+        }
+        prUrl = validated.url
+      }
     }
-    scanController?.abort()
+    const kind = activeInputKind
+    const mode = activeMode
     const controller = new AbortController()
     scanController = controller
     const runSignal = controller.signal
@@ -1274,17 +1411,34 @@ export function mountReviewPage(root: HTMLElement, options: MountReviewPageOptio
 
     scanError = null
     showHint('')
-    state = { phase: 'submitting', openResult: null, auditResult: null, auditError: null, provable: [], proofs: {} }
+    state = resumeFrom
+      ? { phase: 'reviewing', openResult: resumeFrom, auditResult: null, auditError: null, provable: [], proofs: {} }
+      : { phase: 'submitting', openResult: null, auditResult: null, auditError: null, provable: [], proofs: {} }
     setFormBusy(true)
     render()
-    announce('Submitting your pull request for one free PR scan.')
+    announce(
+      resumeFrom
+        ? 'Resuming your scan.'
+        : kind === 'diff'
+          ? 'Submitting your unified diff for one free scan.'
+          : 'Submitting your pull request for one free PR scan.',
+    )
 
     try {
-      const submitted = await postOpenReview({ pull_request_url: validated.url, mode: 'review', wait: false }, runSignal)
-      clearPrParamFromLocation()
-      state = { ...state, phase: 'reviewing', openResult: submitted }
-      render()
-      const reviewed = await pollOpenReviewUntilTerminal(submitted, runSignal)
+      let accepted = resumeFrom
+      if (!accepted) {
+        const submitted = await postOpenReview(
+          kind === 'diff'
+            ? { diff, mode, wait: false }
+            : { pull_request_url: prUrl, mode, wait: false },
+          runSignal,
+        )
+        clearPrParamFromLocation()
+        accepted = submitted
+        state = { ...state, phase: 'reviewing', openResult: submitted }
+        render()
+      }
+      const reviewed = await pollOpenReviewUntilTerminal(accepted, runSignal)
       if (reviewed.status !== 'completed') {
         state = { ...state, phase: 'done' }
         render()
@@ -1303,8 +1457,10 @@ export function mountReviewPage(root: HTMLElement, options: MountReviewPageOptio
       render()
     } finally {
       mountSignal.removeEventListener('abort', onMountAbort)
-      if (scanController === controller) scanController = null
-      setFormBusy(false)
+      if (scanController === controller) {
+        scanController = null
+        setFormBusy(false)
+      }
       render()
     }
   }
@@ -1314,24 +1470,28 @@ export function mountReviewPage(root: HTMLElement, options: MountReviewPageOptio
     'submit',
     (event) => {
       event.preventDefault()
-      void startScan(input.value)
+      void startScan(currentInputValue())
     },
     { signal: mountSignal },
   )
 
-  input.addEventListener(
-    'input',
-    () => {
-      if (hint.textContent) showHint('')
-    },
-    { signal: mountSignal },
-  )
+  const clearHintOnInput = (): void => {
+    if (hint.textContent) showHint('')
+  }
+  input.addEventListener('input', clearHintOnInput, { signal: mountSignal })
+  diffInput.addEventListener('input', clearHintOnInput, { signal: mountSignal })
 
   sampleButton.addEventListener(
     'click',
     () => {
-      input.value = SAMPLE_PR_URL
-      void startScan(SAMPLE_PR_URL)
+      if (scanController) return
+      if (activeInputKind === 'diff') {
+        diffInput.value = SAMPLE_UNIFIED_DIFF
+        void startScan(SAMPLE_UNIFIED_DIFF)
+      } else {
+        input.value = SAMPLE_PR_URL
+        void startScan(SAMPLE_PR_URL)
+      }
     },
     { signal: mountSignal },
   )
@@ -1346,6 +1506,7 @@ export function mountReviewPage(root: HTMLElement, options: MountReviewPageOptio
   mountSignal.addEventListener('abort', unsubscribeAuth, { once: true })
 
   renderHeaderAction()
+  syncControls()
   render()
 
   const initialPr = reviewPrFromSearch(options.search ?? window.location.search)

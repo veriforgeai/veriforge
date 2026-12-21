@@ -164,6 +164,92 @@
   line-height: 1.45;
 }
 
+/* Input type + focus mode controls */
+.vf-review-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2) var(--space-3);
+  max-width: 620px;
+  margin: 0 auto var(--space-4);
+}
+
+.vf-review-switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  background: var(--bg-interactive);
+}
+
+.vf-review-switch-button {
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.2;
+  padding: 6px 14px;
+  cursor: pointer;
+  transition:
+    color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+
+.vf-review-switch-button:hover:not(:disabled) {
+  color: var(--text-primary);
+}
+
+.vf-review-switch-button[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--brand-highlight);
+}
+
+.vf-review-switch-button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.vf-review-switch-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.vf-review-diff-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 96px;
+  padding: 10px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.vf-review-diff-input::placeholder {
+  color: var(--text-tertiary);
+}
+
+.vf-review-diff-input:focus-visible {
+  outline: none;
+}
+
+.vf-review-diff-input:disabled {
+  color: var(--text-tertiary);
+  cursor: not-allowed;
+}
+
+.vf-review-root [hidden] {
+  display: none !important;
+}
+
 .vf-review-hero-meta {
   display: inline-flex;
   align-items: center;
@@ -888,9 +974,27 @@
     align-items: flex-start;
   }
 
+  .vf-review-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .vf-review-switch {
+    justify-content: center;
+  }
+
+  .vf-review-diff-input {
+    min-height: 112px;
+    border-radius: var(--radius-lg);
+  }
+
   .vf-review-register-notice {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .vf-review-register-text {
+    flex: none;
   }
 
   .vf-review-register-link {

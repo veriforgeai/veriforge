@@ -149,3 +149,56 @@ func TestAnonymousTrialAuditOwnerMismatchStaysClosed(t *testing.T) {
 		t.Fatalf("anon prove of non-trial audit job = %d, want 401, body = %s", proveRec.Code, proveRec.Body.String())
 	}
 }
+
+func TestPocProveRateLimitChargedWithoutMatchingFinding(t *testing.T) {
+	t.Setenv("VERIFORGE_AUDIT_STORE_DIR", t.TempDir())
+	t.Setenv("VERIFORGE_EVAL_DATASET_DIR", t.TempDir())
+	t.Setenv("VERIFORGE_OPEN_REVIEW_RECORDINGS_DIR", t.TempDir())
+	t.Setenv("MERGEVET_ANON_TRIAL_STATE_PATH", t.TempDir()+"/anon-trial.json")
+	t.Setenv("MERGEVET_ANON_TRIAL_ALLOWLIST", "")
+	t.Setenv("MERGEVET_ANON_TRIAL_ALLOWLIST_PATH", "")
+	t.Setenv("VERIFORGE_BUGBANK_ENABLED", "false")
+	t.Setenv("VERIFORGE_AUDIT_RATE_LIMIT", "100")
+	t.Setenv("VERIFORGE_POC_RATE_LIMIT", "1")
+	t.Setenv("VERIFORGE_CODING_SANDBOX_SOCKET", "")
+	o := NewOrchestrator(RetryPolicy{MaxAttempts: 1})
+	open := newOpenReviewService(o)
+	authorizer, err := NewAuthorizerWithConfig(AuthModeDogfood, []configuredPrincipal{{Token: "test-token", Principal: Principal{ID: "test-user", TenantID: "test-tenant", Repository: "org/repo", Role: RoleOwner}}}, defaultTenantQuota)
+	if err != nil {
+		t.Fatalf("NewAuthorizerWithConfig: %v", err)
+	}
+	audit := newAuditService(o, authorizer, open, nil)
+	prover := newPocProverService(audit)
+
+	trial := submitAnonTrialDiff(t, open, "anon-poc-limit-device")
+	deriveReq := httptest.NewRequest(http.MethodPost, "/v1/open/reviews/"+trial.JobID+"/audit", nil)
+	deriveReq.SetPathValue("job_id", trial.JobID)
+	deriveRec := httptest.NewRecorder()
+	audit.auditFromOpenReviewHandler().ServeHTTP(deriveRec, deriveReq)
+	if deriveRec.Code != http.StatusAccepted && deriveRec.Code != http.StatusOK {
+		t.Fatalf("anon audit derive status = %d, body = %s", deriveRec.Code, deriveRec.Body.String())
+	}
+	var auditResp AuditResult
+	if err := json.Unmarshal(deriveRec.Body.Bytes(), &auditResp); err != nil {
+		t.Fatalf("decode audit derive response: %v", err)
+	}
+
+	// First attempt is rejected before finding resolution (no sandbox and no
+	// matching finding): it must still spend the proof rate-limit budget.
+	first := httptest.NewRequest(http.MethodPost, "/v1/audits/"+auditResp.JobID+"/prove", strings.NewReader(`{"finding_id":"finding-missing"}`))
+	first.SetPathValue("job_id", auditResp.JobID)
+	firstRec := httptest.NewRecorder()
+	prover.proveHandler().ServeHTTP(firstRec, first)
+	if firstRec.Code != http.StatusServiceUnavailable || !strings.Contains(firstRec.Body.String(), "sandbox_unavailable") {
+		t.Fatalf("first prove before finding resolution = %d, want 503 sandbox_unavailable, body = %s", firstRec.Code, firstRec.Body.String())
+	}
+
+	// The second attempt must be throttled by the already-spent budget.
+	second := httptest.NewRequest(http.MethodPost, "/v1/audits/"+auditResp.JobID+"/prove", strings.NewReader(`{"finding_id":"finding-missing"}`))
+	second.SetPathValue("job_id", auditResp.JobID)
+	secondRec := httptest.NewRecorder()
+	prover.proveHandler().ServeHTTP(secondRec, second)
+	if secondRec.Code != http.StatusTooManyRequests || !strings.Contains(secondRec.Body.String(), "rate_limit_exceeded") {
+		t.Fatalf("second prove after charged limit = %d, want 429 rate_limit_exceeded, body = %s", secondRec.Code, secondRec.Body.String())
+	}
+}
