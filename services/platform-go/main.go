@@ -1355,6 +1355,7 @@ func newHandlerWithOrchestratorUsersOutcomesAndRetriever(o *Orchestrator, author
 	mux.HandleFunc("POST /v1/missed-findings/{item_id}/export", missed.exportHandler())
 	mux.HandleFunc("POST /v1/open/reviews", openReviews.submitHandler())
 	mux.HandleFunc("GET /v1/open/reviews/{job_id}", openReviews.statusHandler())
+	mux.HandleFunc("POST /v1/open/reviews/{job_id}/audit", auditSvc.auditFromOpenReviewHandler())
 	mux.HandleFunc("POST /v1/open/bug-reports", bugReports.submitHandler())
 	mux.HandleFunc("GET /v1/open/bug-reports/{id}", bugReports.getHandler())
 	mux.HandleFunc("POST /v1/open/coding/turns", codingAgent.submitTurnHandler())

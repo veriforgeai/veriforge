@@ -1956,7 +1956,7 @@ export function mountDocsPage(root: HTMLElement, options: MountDocsOptions = {})
     el('h3', 'Pick your entry surface'),
     el(
       'p',
-      'Open /review (public GitHub PR URLs) for one free scan without an account; after that, sign in free and reviews draw on your monthly plan quota with saved history, Personal API Keys, and codebase audit + PoC proof, or run from your terminal and CI with the CLI and an API key.',
+      'Open /review (public GitHub PR URLs) for one free PR scan without an account — the PR review, a codebase audit derived from that pull request, and sandbox PoC proof scoped to the scan; after that, sign in free and reviews draw on your monthly plan quota with saved history, Personal API Keys, and full codebase audit + PoC proof, or run from your terminal and CI with the CLI and an API key.',
     ),
   )
   const st1Actions = el('div', undefined, 'vf-docs-inline-actions')

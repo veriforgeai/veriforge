@@ -52,7 +52,7 @@ export const PRICING_TIERS: readonly PricingTier[] = [
     summary:
       'Review public GitHub pull requests, verify citations against real diffs, and run browser-local security scans.',
     bullets: [
-      `First scan free without an account; after that reviews require a free account and count against your monthly plan quota (${PRICING_FACTS.reviewsPerHourPerIp} requests / hour / IP)`,
+      `One free PR scan without an account at /review (PR review plus the pull request's codebase audit and sandbox PoC proof, scoped to that scan); after that reviews require a free account and count against your monthly plan quota (${PRICING_FACTS.reviewsPerHourPerIp} requests / hour / IP)`,
       `Up to ${PRICING_FACTS.maxFiles} files and ${PRICING_FACTS.maxCharacters.toLocaleString('en-US')} characters per review`,
       `Automatic chunking into up to ${PRICING_FACTS.maxChunks} chunks (${PRICING_FACTS.maxChunkCharacters.toLocaleString('en-US')} chars/chunk)`,
       'Free account: 50 reviews / month with Bug Patterns Bank hints, saved history, Personal API Keys, and authenticated codebase audit + PoC proof (counts toward quota)',
@@ -176,12 +176,12 @@ export const PRICING_FAQS: readonly PricingFaqItem[] = [
   {
     question: 'Is MergeVet really free? Is there a paid plan or billing today?',
     answer:
-      'Your first scan is free without an account; after that a free account ($0, zero credit card required) includes 50 reviews/month. Pro ($15/mo, 200 reviews/month) and Team ($30/seat/mo, 2-seat minimum, 500 reviews/seat pooled) are opening soon via waitlist; billing is not live yet, so no card is collected today.',
+      'Your one free PR scan at /review needs no account — it covers the PR review, the pull request\'s codebase audit and sandbox PoC proof for that scan; after that a free account ($0, zero credit card required) includes 50 reviews/month. Pro ($15/mo, 200 reviews/month) and Team ($30/seat/mo, 2-seat minimum, 500 reviews/seat pooled) are opening soon via waitlist; billing is not live yet, so no card is collected today.',
   },
   {
     question: 'How do accounts, API keys, and checkout work?',
     answer:
-      '/review allows one free anonymous scan per device; after that, review routes (/review, /verify, /secure, /workspace) and account routes (/dashboard, /triage, /settings, /analytics, /automations, attack-surface and supply-chain views) require a free GitHub or email account (no credit card) so review capacity cannot be abused and your workspace stays isolated. Codebase audit, PoC proof, dedupe, and outcome recording are authenticated API operations on every plan. Once signed in, you can mint Personal API Keys (vf_live_...) in /settings/billing for CLI, SDK, and CI automation, or join the Pro or Team waitlist.',
+      '/review allows one free PR scan per visitor (IP and device) with no account: the PR review, a codebase audit derived from that pull request, and sandbox PoC proof for its audit findings, all scoped to that scan and rate-limited. After that, review routes (/review, /verify, /secure, /workspace) and account routes (/dashboard, /triage, /settings, /analytics, /automations, attack-surface and supply-chain views) require a free GitHub or email account (no credit card) so review capacity cannot be abused and your workspace stays isolated. Full codebase audit, dedupe, and outcome recording are authenticated API operations on every plan. Once signed in, you can mint Personal API Keys (vf_live_...) in /settings/billing for CLI, SDK, and CI automation, or join the Pro or Team waitlist.',
   },
   {
     question: 'What counts toward the 30 requests/hour/IP review limit?',
