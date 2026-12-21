@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-visibility-timeout-redelivery-duplicates-processing",
+  "bank": "production",
+  "language": "Rust",
+  "class": "visibility-timeout-redelivery-duplicates-processing",
+  "category": "concurrency",
+  "trigger": "Processing outlasts visibility timeout, redelivering message while first consumer runs",
+  "guard_missing": "No visibility heartbeat or timeout sizing against processing duration",
+  "root_cause": "Processing exceeds the visibility timeout, so the queue redelivers while the first consumer runs.",
+  "example": "Slow handler overruns visibility timeout; redelivered copy repeats same side effects",
+  "fix_example": "Size timeout above peak processing duration and extend via heartbeat during long processing.",
+  "trap": "Not a bug when processing finishes well within timeout or consumers tolerate duplicates",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "perun.au",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (perun.au); verbatim page text not stored. Source: https://perun.au/insights/amazon-sqs-production.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "rust"
+    ]
+  }
+}

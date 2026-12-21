@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cache-match-query-string-miss",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "cache-match-query-string-miss",
+  "category": "api-contract",
+  "trigger": "Cache lookup matches full request URL including query parameters absent from stored key",
+  "guard_missing": "No ignoreSearch option or query-parameter stripping before cache match",
+  "root_cause": "Cache match compares full URLs by default, so query parameters absent from the stored key cause misses.",
+  "example": "Service worker cache lookup on raw navigation URL misses entries when tracking parameters appear",
+  "fix_example": "Pass ignoreSearch true to cache match, or strip insignificant query parameters before matching entries.",
+  "trap": "Cached keys include the same query parameters carried by every incoming request",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "developer.chrome.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (developer.chrome.com); verbatim page text not stored. Source: https://developer.chrome.com/blog/cache-query-options.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "typescript"
+    ]
+  }
+}

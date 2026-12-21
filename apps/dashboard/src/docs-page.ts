@@ -397,7 +397,7 @@ export const DOCS_OVERVIEW_CARDS: readonly DocsOverviewCard[] = [
   {
     title: 'Self-Learning Bug Bank',
     description:
-      '9,807 curated Bug Patterns Bank patterns with fast hybrid retrieval and automatic fail-open so reviews never block, plus operator missed-finding adjudication & promotion.',
+      '9,879 curated Bug Patterns Bank patterns with fast hybrid retrieval and automatic fail-open so reviews never block, plus operator missed-finding adjudication & promotion.',
     href: DOCS_PAGE_PATHS.missedFindings,
     routeLabel: '/missed-findings',
     badge: 'Live',
@@ -542,7 +542,7 @@ export const DOCS_FEATURE_STATUS_ROWS: readonly DocsFeatureStatusRow[] = [
     feature: 'Self-Learning Bug Bank & Adjudication',
     surface: '/missed-findings · /v1/missed-findings',
     status: 'Live',
-    notes: '9,807 curated Bug Patterns Bank patterns + fast hybrid retrieval with automatic fail-open + operator verdict/export workflow.',
+    notes: '9,879 curated Bug Patterns Bank patterns + fast hybrid retrieval with automatic fail-open + operator verdict/export workflow.',
   },
   {
     feature: 'Eval Benchmarks Snapshot',
@@ -896,8 +896,8 @@ export const DOCS_LIMITATIONS: readonly DocsLimitation[] = [
     body: 'MergeVet provides per-user isolated dashboards with GitHub OAuth or email/password sign-in and personal API keys (vf_live_...) for CLI, SDK, and HTTP API access. Browser session reviews are scoped per signed-in user and cleared on sign-out, while multi-seat organization switchers and cross-user analytics are not yet available.',
   },
   {
-    title: 'Production Bug Patterns Bank ships with 9,807 curated patterns and fast hybrid retrieval (fail-open so reviews never block)',
-    body: 'Production retrieval uses fast hybrid lookup with automatic fail-open to local deterministic retrieval on timeout, transport error, or monthly budget limit, so reviews never block. The repository ships 9,807 curated Bug Patterns Bank patterns across TypeScript, JavaScript, Python, Go, and Rust, plus markup and config patterns; aggregate bank counts are published at /v1/open/bank-stats (totals only, pattern contents are never published).',
+    title: 'Production Bug Patterns Bank ships with 9,879 curated patterns and fast hybrid retrieval (fail-open so reviews never block)',
+    body: 'Production retrieval uses fast hybrid lookup with automatic fail-open to local deterministic retrieval on timeout, transport error, or monthly budget limit, so reviews never block. The repository ships 9,879 curated Bug Patterns Bank patterns across TypeScript, JavaScript, Python, Go, and Rust, plus markup and config patterns; aggregate bank counts are published at /v1/open/bank-stats (totals only, pattern contents are never published).',
   },
   {
     title: 'Browser runtime checks and Rust /v1/scan are heuristic',
@@ -2148,7 +2148,7 @@ export function mountDocsPage(root: HTMLElement, options: MountDocsOptions = {})
     },
     {
       heading: 'Production Bug Bank & Missed Findings',
-      body: 'Enabled via VERIFORGE_BUGBANK_ENABLED (true on staging, false locally). Ships with 9,807 curated Bug Patterns Bank patterns in the repository across TypeScript, JavaScript, Python, Go, and Rust, plus markup and config patterns, and learns from confirmed misses adjudicated at /missed-findings. Production retrieval uses fast hybrid lookup with automatic fail-open to local deterministic retrieval, so reviews never block. Live aggregate bank counts are published at /v1/open/bank-stats.',
+      body: 'Enabled via VERIFORGE_BUGBANK_ENABLED (true on staging, false locally). Ships with 9,879 curated Bug Patterns Bank patterns in the repository across TypeScript, JavaScript, Python, Go, and Rust, plus markup and config patterns, and learns from confirmed misses adjudicated at /missed-findings. Production retrieval uses fast hybrid lookup with automatic fail-open to local deterministic retrieval, so reviews never block. Live aggregate bank counts are published at /v1/open/bank-stats.',
     },
   ]
   for (const m of methodCards) {
@@ -2485,7 +2485,7 @@ export function mountDocsPage(root: HTMLElement, options: MountDocsOptions = {})
     ['VERIFORGE_RATE_LIMIT_ALLOWLIST', 'localhost (staging IP)', 'Comma-separated IPs/CIDRs exempt from per-IP rate limiting.'],
     ['VERIFORGE_GITHUB_APP_MAX_REVIEWS_PER_HOUR', '20 / hour', 'Per-installation hourly cap for GitHub App PR webhook reviews.'],
     ['VERIFORGE_BUGBANK_ENABLED', 'false (true in staging)', 'Enables Bug Patterns Bank retrieval with fast hybrid lookup and automatic fail-open so reviews never block.'],
-    ['VERIFORGE_BUGBANK_PRODUCTION_DIR', '(optional dir)', 'Directory containing exported production Bug Bank entries alongside the 9,807 curated patterns.'],
+    ['VERIFORGE_BUGBANK_PRODUCTION_DIR', '(optional dir)', 'Directory containing exported production Bug Bank entries alongside the 9,879 curated patterns.'],
     ['VERIFORGE_PLATFORM_AUTH_MODE', 'enforced (staging)', 'Requires Bearer token + X-Veriforge-Tenant on authenticated and operator endpoints.'],
     ['E2B_API_KEY', '(sandbox-runner only)', 'Held exclusively by sandbox-runner over Unix socket for ephemeral E2B execution.'],
     ['VERIFORGE_BASE_URL', 'https://mergevet.com', 'Target base URL used by @mergevet/cli, sdk, and mcp.'],

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-hex-pair-decode-uses-single-char",
+  "bank": "production",
+  "language": "Go",
+  "class": "hex-pair-decode-uses-single-char",
+  "category": "api-contract",
+  "trigger": "Decoding two hex characters into one byte but reading only the first character",
+  "guard_missing": "Second hex character of each byte pair is never read or validated",
+  "root_cause": "The 32-char hex parse loop assigns one character per byte instead of decoding pairs, corrupting every UUID byte.",
+  "example": "Parsing a 32-char hex string by assigning one char per byte instead of decoding pairs",
+  "fix_example": "Decode each output byte from its two hex characters and validate both, rather than mapping one character per byte.",
+  "trap": "When each output byte intentionally maps to a single input character",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "google/uuid",
+    "pr_number": 132,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by bormanp (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/google/uuid/pull/132#discussion_r1344878094 at uuid.go:119. Merged near-duplicate pattern: Generalized pattern from public PR review comment by bormanp (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/google/uuid/pull/132#discussion_r1344866107 at uuid.go:99.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

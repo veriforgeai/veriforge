@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-relative-path-breaks-on-cwd-change",
+  "bank": "production",
+  "language": "Rust",
+  "class": "relative-path-breaks-on-cwd-change",
+  "category": "resource-lifecycle",
+  "trigger": "Resource path is relative and resolves against process working directory",
+  "guard_missing": "Anchor path to module or manifest directory instead of cwd",
+  "root_cause": "The asset path is relative to the process working directory, so any cwd change breaks resource loading.",
+  "example": "A crate uses a relative path constant for CSS source; tests changing cwd break asset loading",
+  "fix_example": "Anchor the resource path to the module or manifest directory so resolution is independent of the working directory.",
+  "trap": "Path is always resolved from a fixed, known working directory",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "axodotdev/oranda",
+    "pr_number": 566,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Gankra (Apache-2.0); verbatim comment not stored. Source: https://github.com/axodotdev/oranda/pull/566#discussion_r1283296729 at generate-css/src/lib.rs:64.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

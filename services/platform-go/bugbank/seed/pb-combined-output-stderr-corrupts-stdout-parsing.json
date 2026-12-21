@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-combined-output-stderr-corrupts-stdout-parsing",
+  "bank": "production",
+  "language": "Go",
+  "class": "combined-output-stderr-corrupts-stdout-parsing",
+  "category": "api-contract",
+  "trigger": "Capturing stdout and stderr together then parsing the mix breaks when warnings appear on stderr",
+  "guard_missing": "no separation of stderr from stdout before parsing command output",
+  "root_cause": "Capturing stdout and stderr as one combined stream before parsing lets warning messages corrupt the parsed result",
+  "example": "Parsing subprocess output captured as one combined stream breaks whenever the tool emits warnings on stderr",
+  "fix_example": "Capture stdout only and parse that; keep stderr separate for error reporting",
+  "trap": "When the command never writes to stderr or its output is never parsed",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "sourcegraph/go-vcs",
+    "pr_number": 70,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by dmitshur (NOASSERTION); verbatim comment not stored. Source: https://github.com/sourcegraph/go-vcs/pull/70#discussion_r38601211 at vcs/gitcmd/repo.go:914.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

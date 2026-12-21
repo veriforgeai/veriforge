@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-length-check-compares-container-not-element",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "length-check-compares-container-not-element",
+  "category": "api-contract",
+  "trigger": "Validation compares outer array length instead of inner element length",
+  "guard_missing": "No per-row element length check; only container length checked",
+  "root_cause": "Validation compares row count to column count instead of each row's cell count",
+  "example": "Table parser checks rows.length against headers.length, comparing rows to columns",
+  "fix_example": "Compare each row's element count against header count, validating per-row cells",
+  "trap": "Container length itself is the validated dimension, like expected row count",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "blacksmithgu/obsidian-dataview",
+    "pr_number": 2177,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by mihaibirsan (MIT); verbatim comment not stored. Source: https://github.com/blacksmithgu/obsidian-dataview/pull/2177#discussion_r1487558479 at src/data-import/markdown-file.ts:332.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

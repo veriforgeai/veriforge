@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-request-passes-unrecognized-parameter-name",
+  "bank": "production",
+  "language": "Python",
+  "class": "request-passes-unrecognized-parameter-name",
+  "category": "api-contract",
+  "trigger": "API call sends a parameter name the server rejects as unrecognized",
+  "guard_missing": "Validating parameter names against the target API version",
+  "root_cause": "The search request sends a parameter name the server version rejects, so the whole query fails with an error.",
+  "example": "A search request sends an outdated option name and the server rejects the whole query",
+  "fix_example": "Rename the parameter to the name the target API version accepts, and validate parameter names against that version.",
+  "trap": "When the server actually accepts the parameter name in the deployed version",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "YelpArchive/elastalert",
+    "pr_number": 2176,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by stevegszabo (Apache-2.0); verbatim comment not stored. Source: https://github.com/YelpArchive/elastalert/pull/2176#discussion_r267297256 at elastalert/elastalert.py:282.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

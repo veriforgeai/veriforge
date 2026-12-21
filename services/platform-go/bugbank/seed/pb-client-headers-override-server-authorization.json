@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-client-headers-override-server-authorization",
+  "bank": "production",
+  "language": "Go",
+  "class": "client-headers-override-server-authorization",
+  "category": "security",
+  "trigger": "Client headers applied after server headers override authorization credentials",
+  "guard_missing": "Nothing stops forwarded headers overwriting server-set authorization headers",
+  "root_cause": "Client headers apply after server sets Authorization, letting clients overwrite the credential",
+  "example": "Proxy applies custom headers after Authorization, letting clients replace the credential",
+  "fix_example": "Apply server headers last or skip client headers colliding with server-set Authorization",
+  "trap": "Safe when server headers apply last or client headers get denylist-filtered",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "h2non/imaginary",
+    "pr_number": 258,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Dynom (MIT); verbatim comment not stored. Source: https://github.com/h2non/imaginary/pull/258#discussion_r272054101 at source_http.go:113.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

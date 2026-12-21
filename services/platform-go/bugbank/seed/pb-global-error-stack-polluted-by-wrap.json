@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-global-error-stack-polluted-by-wrap",
+  "bank": "production",
+  "language": "Go",
+  "class": "global-error-stack-polluted-by-wrap",
+  "category": "error-handling",
+  "trigger": "Error wrapping adds frames to a shared global stack visible to unrelated errors",
+  "guard_missing": "No isolation between global error state and per-wrap frame insertion",
+  "root_cause": "Wrap inserts frames into a shared global stack, so unrelated global errors display foreign wrap layers",
+  "example": "Wrapping an error appends frames to a global stack, so printing any global error shows foreign wrap layers",
+  "fix_example": "Keep per-error stacks isolated; append wrap frames only to the wrapped error's own stack, never shared global state",
+  "trap": "When each error maintains its own independent stack with no shared global state",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "rotisserie/eris",
+    "pr_number": 74,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by morningvera (MIT); verbatim comment not stored. Source: https://github.com/rotisserie/eris/pull/74#discussion_r378939480 at eris.go:66.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stale-change-flag-skips-required-update",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "stale-change-flag-skips-required-update",
+  "category": "ui-state",
+  "trigger": "Data replaced via clone or copy with change flag still false",
+  "guard_missing": "Change flag not revalidated when data is replaced through a clone",
+  "root_cause": "Flag stays false after cloning rows; stale id mappings read out of bounds",
+  "example": "Cloned provider reports no change; view keeps stale mappings, reads out of bounds",
+  "fix_example": "Revalidate the change flag on any clone or copy, updating stable id mappings",
+  "trap": "Flag intentionally ignores changes that cannot affect rendering or identifier stability",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Flipkart/recyclerlistview",
+    "pr_number": 348,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by kwketh (Apache-2.0); verbatim comment not stored. Source: https://github.com/Flipkart/recyclerlistview/pull/348#discussion_r282616262 at src/core/RecyclerListView.tsx:370.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

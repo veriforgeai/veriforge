@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-export-flag-set-before-elision-check",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "export-flag-set-before-elision-check",
+  "category": "api-contract",
+  "trigger": "Transpiler sets an export-tracking flag before the type-only elision check runs",
+  "guard_missing": "No elision check gating the flag, so skipped exports still mark default export present",
+  "root_cause": "Export flag set before the elision check runs, so skipped type-only exports still mark a default export present.",
+  "example": "A transpiler emits a default reexport line for a type-only export because the flag was set before elision",
+  "fix_example": "Run the elision check before setting export flags, so elided identifiers never mark an export as present.",
+  "trap": "When elision runs before the flag is set or no exports are elided",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "alangpierce/sucrase",
+    "pr_number": 804,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by alangpierce (MIT); verbatim comment not stored. Source: https://github.com/alangpierce/sucrase/pull/804#discussion_r1258928492 at src/transformers/CJSImportTransformer.ts:813.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

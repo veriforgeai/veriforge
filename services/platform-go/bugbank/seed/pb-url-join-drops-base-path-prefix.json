@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-url-join-drops-base-path-prefix",
+  "bank": "production",
+  "language": "Rust",
+  "class": "url-join-drops-base-path-prefix",
+  "category": "api-contract",
+  "trigger": "URL join resolution drops the base path prefix when appending a relative segment",
+  "guard_missing": "Code relies on URL join instead of pushing segments onto the existing path",
+  "root_cause": "Relative URL join replaces the base path's final segment, silently dropping any path prefix lacking a trailing slash.",
+  "example": "An object store client joins a table name onto a base URL whose path prefix is silently dropped",
+  "fix_example": "Push each segment onto the parsed URL's path segment list rather than joining a relative reference against the base URL.",
+  "trap": "Not a bug when the base URL has no path prefix to lose",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "splitgraph/seafowl",
+    "pr_number": 683,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by gruuya (Apache-2.0); verbatim comment not stored. Source: https://github.com/splitgraph/seafowl/pull/683#discussion_r1778351724 at src/object_store/factory.rs:151.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

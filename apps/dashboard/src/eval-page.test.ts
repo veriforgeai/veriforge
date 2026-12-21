@@ -164,7 +164,7 @@ describe('eval-results.json verified snapshot and invariants', () => {
       { language: 'Python', count: 10 },
     ])
 
-    expect(bank.curated_patterns).toBe(9807)
+    expect(bank.curated_patterns).toBe(9879)
     expect(bank.languages).toEqual(['TypeScript', 'JavaScript', 'Python', 'Go', 'Rust'])
   })
 
@@ -183,7 +183,7 @@ describe('eval-results.json verified snapshot and invariants', () => {
     expect(stats[3]?.value).toBe('58')
   })
 
-  it('includes an honest Python scope row in Round 4 table and comma-formats 9,807 without +', () => {
+  it('includes an honest Python scope row in Round 4 table and comma-formats 9,879 without +', () => {
     const rows = buildRound4TableRows(EVAL_RESULTS)
     expect(rows).toHaveLength(4)
     expect(rows.map((r) => r.cells[0])).toEqual(['TypeScript', 'Go', 'Rust', 'Python'])
@@ -196,7 +196,7 @@ describe('eval-results.json verified snapshot and invariants', () => {
     expect(pythonRow.cells[3]).toContain('held-out replay')
     expect(pythonRow.cells[3]).toContain('3 Python entries')
 
-    expect(formatCount(EVAL_RESULTS.dataset_counts.production_bug_bank.curated_patterns)).toBe('9,807')
+    expect(formatCount(EVAL_RESULTS.dataset_counts.production_bug_bank.curated_patterns)).toBe('9,879')
     expect(EVAL_RESULTS.dataset_counts.production_bug_bank.languages).toHaveLength(5)
   })
 

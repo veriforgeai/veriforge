@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-sync-subprocess-call-blocks-event-loop",
+  "bank": "production",
+  "language": "Python",
+  "class": "sync-subprocess-call-blocks-event-loop",
+  "category": "concurrency",
+  "trigger": "Synchronous subprocess execution runs on the single-threaded event loop thread",
+  "guard_missing": "Delegating the subprocess call to a worker outside the loop",
+  "root_cause": "A synchronous subprocess call runs on the single-threaded event loop, blocking it from draining child output pipes.",
+  "example": "Config loading shells out synchronously, preventing the loop from draining child output pipes",
+  "fix_example": "Run the blocking subprocess call on a separate thread so the event loop keeps draining child output meanwhile.",
+  "trap": "When the subprocess call runs in a separate thread or before loop startup",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Supervisor/supervisor",
+    "pr_number": 1431,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by mnaberez (NOASSERTION); verbatim comment not stored. Source: https://github.com/Supervisor/supervisor/pull/1431#discussion_r624167444 at supervisor/options.py:1984.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

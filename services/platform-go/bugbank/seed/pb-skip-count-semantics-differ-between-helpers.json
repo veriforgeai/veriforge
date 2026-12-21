@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-skip-count-semantics-differ-between-helpers",
+  "bank": "production",
+  "language": "Go",
+  "class": "skip-count-semantics-differ-between-helpers",
+  "category": "error-handling",
+  "trigger": "Same skip count passed to two helpers counting frames differently",
+  "guard_missing": "No per-helper skip adjustment for differing frame-count semantics",
+  "root_cause": "Helpers count skipped frames differently, so one skip value records wrong caller",
+  "example": "Error wrapping passes one skip value to two helpers with different counting",
+  "fix_example": "Adjust skip count per helper to match its own counting semantics",
+  "trap": "Not a bug when each call uses matching skip count",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "rotisserie/eris",
+    "pr_number": 74,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by morningvera (MIT); verbatim comment not stored. Source: https://github.com/rotisserie/eris/pull/74#discussion_r378937359 at eris.go:55.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-misspelled-dunder-init-never-invoked",
+  "bank": "production",
+  "language": "Python",
+  "class": "misspelled-dunder-init-never-invoked",
+  "category": "api-contract",
+  "trigger": "Initializer uses misspelled dunder _init_, so Python never invokes it at instantiation.",
+  "guard_missing": "No guard ensures the initializer name matches the dunder spelling Python invokes.",
+  "root_cause": "Initializer spelled _init_ instead of __init__, so Python never invokes it and instances stay uninitialized.",
+  "example": "Defining _init_ with single underscores instead of __init__ leaves custom initialization never executing.",
+  "fix_example": "Rename the method to __init__, or omit it when only delegating to the parent.",
+  "trap": "Method intentionally named with single underscores as a regular helper, not a constructor.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "mininet/mininet",
+    "pr_number": 267,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ybubnov (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/mininet/mininet/pull/267#discussion_r44864542 at mininet/node.py:907.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

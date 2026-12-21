@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-single-sample-rtt-premature-timeout",
+  "bank": "production",
+  "language": "Go",
+  "class": "single-sample-rtt-premature-timeout",
+  "category": "concurrency",
+  "trigger": "Liveness timeout derived from a single latest latency sample rather than an average",
+  "guard_missing": "Missing smoothing or averaging of latency samples before computing the timeout",
+  "root_cause": "Pong timeout derives from a single latest RTT sample, so one fast sample can close a healthy connection.",
+  "example": "A connection manager derives its liveness timeout from one packet round trip time, so a fast sample drops connections",
+  "fix_example": "Compute the timeout from an average of recent RTT samples rather than the single latest measurement.",
+  "trap": "Timeout uses averaged samples or only triggers a harmless retry",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "lightninglabs/lightning-node-connect",
+    "pr_number": 123,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ViktorT-11 (MIT); verbatim comment not stored. Source: https://github.com/lightninglabs/lightning-node-connect/pull/123#discussion_r2953046796 at gbn/timeout_manager.go:438.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-world-writable-mode-on-run-directories",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "world-writable-mode-on-run-directories",
+  "category": "security",
+  "trigger": "Work and results directories chmodded 0o777, world-writable",
+  "guard_missing": "Blanket world-writable chmod instead of narrowest workable mode",
+  "root_cause": "Run directories chmodded 0o777, leaving artifacts tamperable by any local user",
+  "example": "Benchmark runner makes output directories world-writable, allowing local tampering",
+  "fix_example": "Use narrowest workable mode, or map container uid/gid to host user",
+  "trap": "Ephemeral single-user scratch directories requiring broad mode",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "fastxyz/skill-optimizer",
+    "pr_number": 50,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/fastxyz/skill-optimizer/pull/50#discussion_r3228131402 at src/workbench/docker-runner.ts:414.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

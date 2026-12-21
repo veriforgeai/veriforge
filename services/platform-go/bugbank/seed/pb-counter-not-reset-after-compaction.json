@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-counter-not-reset-after-compaction",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "counter-not-reset-after-compaction",
+  "category": "data-integrity",
+  "trigger": "Size counter tracking stored items stays stale after compaction clears and rewrites the store",
+  "guard_missing": "Reset the counter to the remaining item count after compacting the store",
+  "root_cause": "Compaction rewrites the store with one entry but never resets the item counter, leaving it stale.",
+  "example": "A cache compacts ten entries into one but keeps its counter at ten, so every later write compacts again",
+  "fix_example": "After compacting, reset the counter to the number of entries actually written, e.g. one.",
+  "trap": "When the counter is recomputed from the store or compaction already performs the reset",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "jamsocket/y-sweet",
+    "pr_number": 354,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jakelazaroff (NOASSERTION); verbatim comment not stored. Source: https://github.com/jamsocket/y-sweet/pull/354#discussion_r1880737331 at js-pkg/client/src/indexeddb.ts:104.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

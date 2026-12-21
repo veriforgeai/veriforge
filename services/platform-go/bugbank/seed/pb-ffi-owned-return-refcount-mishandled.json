@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-ffi-owned-return-refcount-mishandled",
+  "bank": "production",
+  "language": "Go",
+  "class": "ffi-owned-return-refcount-mishandled",
+  "category": "resource-lifecycle",
+  "trigger": "C function returns owned reference; wrapper refs incorrectly",
+  "guard_missing": "Ownership transfer not matched to C return convention",
+  "root_cause": "C function returns owned reference, but wrapper adds ref, unbalancing count finalizer releases",
+  "example": "Wrapping count-one FFI return with ToGObject plus finalizer Unref instead of Take",
+  "fix_example": "Match wrapper to C transfer convention: take full returns, ref only borrowed",
+  "trap": "C function returns borrowed reference requiring explicit Ref call",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "gotk3/gotk3",
+    "pr_number": 507,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by founderio (ISC); verbatim comment not stored. Source: https://github.com/gotk3/gotk3/pull/507#discussion_r376738026 at gdk/gdk.go:2025.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-option-debug-format-in-client-message",
+  "bank": "production",
+  "language": "Rust",
+  "class": "option-debug-format-in-client-message",
+  "category": "api-contract",
+  "trigger": "Client-facing error message uses Debug formatting on an Option, printing Some and None wrappers.",
+  "guard_missing": "No unwrapping or Display formatting converts the Option before the client message.",
+  "root_cause": "Debug formatting applied to an Option prints Some and None wrappers in the client-facing error message.",
+  "example": "API error message shows Some(3) instead of 3 because Debug formatting was applied to an Option.",
+  "fix_example": "Unwrap or map the Option to a plain value and use Display formatting in the client message.",
+  "trap": "Value is a plain scalar with no Option wrapper, so Debug output matches Display.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "postgresml/pgcat",
+    "pr_number": 578,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by levkk (MIT); verbatim comment not stored. Source: https://github.com/postgresml/pgcat/pull/578#discussion_r1315214375 at src/client.rs:1020.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

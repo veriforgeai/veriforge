@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-exception-skips-task-done-hangs-join",
+  "bank": "production",
+  "language": "Python",
+  "class": "exception-skips-task-done-hangs-join",
+  "category": "error-handling",
+  "trigger": "Worker raises while processing queue item before task_done() runs",
+  "guard_missing": "task_done() not in try/finally so every item marked done",
+  "root_cause": "An exception during item processing propagates before task_done() runs, so the unfinished count never reaches zero and join() blocks.",
+  "example": "Poison item raises in worker pool; task_done() never runs, join() blocks forever",
+  "fix_example": "Wrap per-item processing in try/finally so task_done() always runs, catching item errors inside the worker loop.",
+  "trap": "Not a bug when all processing paths call task_done() or join() is never awaited",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "dev.to",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (dev.to); verbatim page text not stored. Source: https://dev.to/dmaxdev/asyncio-queue-worker-pools-in-python-backpressure-errors-and-shutdown-13di.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

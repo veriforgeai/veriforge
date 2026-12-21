@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-revocation-keyed-by-new-request-id",
+  "bank": "production",
+  "language": "Go",
+  "class": "revocation-keyed-by-new-request-id",
+  "category": "security",
+  "trigger": "Token revocation uses the incoming request's new ID instead of the stored session ID.",
+  "guard_missing": "Lookup of the persisted session by token signature before revoking.",
+  "root_cause": "Revocation uses the request's fresh random ID instead of the stored session ID looked up by token signature.",
+  "example": "Refresh grant revokes under the new request's identifier, so the previously issued token stays valid.",
+  "fix_example": "Look up the persisted session by token signature first, then revoke using the stored session ID.",
+  "trap": "The request ID deliberately matches the stored session identifier being rotated.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ory/fosite",
+    "pr_number": 838,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by mitar (Apache-2.0); verbatim comment not stored. Source: https://github.com/ory/fosite/pull/838#discussion_r2285127978 at handler/oauth2/flow_refresh.go:143.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}
