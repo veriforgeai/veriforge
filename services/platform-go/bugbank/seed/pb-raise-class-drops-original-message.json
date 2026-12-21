@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-raise-class-drops-original-message",
+  "bank": "production",
+  "language": "Python",
+  "class": "raise-class-drops-original-message",
+  "category": "error-handling",
+  "trigger": "Except block raises the exception class by name instead of bare raise.",
+  "guard_missing": "Bare raise re-raises the caught instance with its original message.",
+  "root_cause": "Handler raises the exception class anew instead of bare raise, discarding the caught instance and its message.",
+  "example": "Handler raises the error class anew, so callers catch an empty exception lacking original failure details.",
+  "fix_example": "Use a bare raise inside the except block to re-raise the original instance with its message intact.",
+  "trap": "A fresh exception with new context is deliberately raised instead of re-raising.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "numenta/nupic-legacy",
+    "pr_number": 3731,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by vitaly-krugl (MIT); verbatim comment not stored. Source: https://github.com/numenta/nupic-legacy/pull/3731#discussion_r125781572 at examples/swarm/test_db.py:71.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

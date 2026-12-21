@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-transferred-buffer-used-after-detach-go",
+  "bank": "production",
+  "language": "Go",
+  "class": "transferred-buffer-used-after-detach",
+  "category": "resource-lifecycle",
+  "trigger": "Code reads or writes an ArrayBuffer after transfer via structuredClone or postMessage",
+  "guard_missing": "No detached-state check or invalidation of the original reference after transfer",
+  "root_cause": "Transfer moves the buffer's backing memory to the clone and detaches the original, so later access throws.",
+  "example": "Worker transfers a buffer; main thread keeps writing its old reference and crashes",
+  "fix_example": "Treat transferred buffers as consumed: null the original reference, access data only via the clone.",
+  "trap": "Buffer is accessed only through the clone after transfer, never the detached original",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "www.phenomic.io",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (www.phenomic.io); verbatim page text not stored. Source: https://www.phenomic.io/transferring-arraybuffers-safely-with-structuredclone/.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go",
+      "js-runtime-spec"
+    ]
+  }
+}

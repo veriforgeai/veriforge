@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-variadic-slice-passed-without-spread",
+  "bank": "production",
+  "language": "Go",
+  "class": "variadic-slice-passed-without-spread",
+  "category": "api-contract",
+  "trigger": "Wrapper forwards variadic slice as one argument to inner variadic function",
+  "guard_missing": "Missing spread operator when forwarding slice to variadic parameter",
+  "root_cause": "The wrapper forwards the variadic slice as a single argument without spread, so formatting verbs receive wrong types.",
+  "example": "Logging wrapper passes args slice without spread, so printf verbs get wrong types and missing values",
+  "fix_example": "Forward the slice with the spread operator so each element maps to its own variadic parameter position.",
+  "trap": "When the variadic parameter intentionally takes the slice as one element",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "skydive-project/skydive",
+    "pr_number": 2248,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by safchain (Apache-2.0); verbatim comment not stored. Source: https://github.com/skydive-project/skydive/pull/2248#discussion_r526498883 at graffiti/storage/elasticsearch/client.go:110.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

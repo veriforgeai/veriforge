@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-undo-cursor-wrong-history-index",
+  "bank": "production",
+  "language": "Rust",
+  "class": "undo-cursor-wrong-history-index",
+  "category": "ui-state",
+  "trigger": "Undo loads cursor state from adjacent history entry using wrong index",
+  "guard_missing": "Missing validation that history index matches intended snapshot direction",
+  "root_cause": "Undo loads cursor from the current history entry instead of the following entry, restoring the wrong document position.",
+  "example": "Undo restores cursor from current entry instead of next, placing cursor at wrong document position",
+  "fix_example": "Load the cursor from the history entry after the snapshot being undone, not the snapshot entry itself.",
+  "trap": "Not a bug when the current entry's cursor field intentionally stores the post-undo position.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kneasle/sapling",
+    "pr_number": 81,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by kneasle (MIT); verbatim comment not stored. Source: https://github.com/kneasle/sapling/pull/81#discussion_r563922100 at src/editor/dag.rs:300.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

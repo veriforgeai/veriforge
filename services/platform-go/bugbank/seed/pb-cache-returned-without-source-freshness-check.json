@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cache-returned-without-source-freshness-check",
+  "bank": "production",
+  "language": "Rust",
+  "class": "cache-returned-without-source-freshness-check",
+  "category": "data-integrity",
+  "trigger": "Cached variables returned without checking whether the source config file changed",
+  "guard_missing": "No mtime or content check against source file before serving cache",
+  "root_cause": "Getter returns cached entries immediately, never checking source file mtime or content",
+  "example": "Global cache stores parsed variables and returns them indefinitely after external config edits",
+  "fix_example": "Validate cache against source file mtime or content hash before returning cached variables",
+  "trap": "Cache invalidated on every source file change via mtime comparison",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kosa12/hyprKCS",
+    "pr_number": 64,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (GPL-3.0); verbatim comment not stored. Source: https://github.com/kosa12/hyprKCS/pull/64#discussion_r2776012270 at src/parser/mod.rs:410.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

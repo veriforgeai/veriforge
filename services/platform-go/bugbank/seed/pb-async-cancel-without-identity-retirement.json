@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-async-cancel-without-identity-retirement",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "async-cancel-without-identity-retirement",
+  "category": "concurrency",
+  "trigger": "Async cancellation dispatched while identity guard still accepts replies",
+  "guard_missing": "No synchronous identity invalidation before async cancel request",
+  "root_cause": "Cancellation is async, so in-flight response passes identity check before id cleared",
+  "example": "Cancelling IPC request without clearing id lets late reply pass guard",
+  "fix_example": "Clear stored identity synchronously first, then dispatch cancellation with captured id",
+  "trap": "Identity cleared synchronously before cancellation dispatch",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "wulkano/Kap",
+    "pr_number": 1291,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by woahwhattheheck (MIT); verbatim comment not stored. Source: https://github.com/wulkano/Kap/pull/1291#discussion_r4190759280 at renderer/hooks/editor/use-gif-size-estimate.tsx:107.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-string-indent-crashes-json-dumps",
+  "bank": "production",
+  "language": "Python",
+  "class": "string-indent-crashes-json-dumps",
+  "category": "api-contract",
+  "trigger": "Passing a string as json.dumps indent crashes Python 2 with TypeError",
+  "guard_missing": "No check ensures the indent argument is an integer before encoding",
+  "root_cause": "Python 2 encoder multiplies string by indent level, so string indent raises TypeError",
+  "example": "Reporting tool passes a whitespace string as json indent and crashes with TypeError",
+  "fix_example": "Pass an integer indent count instead of a whitespace string for all Python versions",
+  "trap": "Python 3 accepts string indent, so the same call serializes fine",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "YelpArchive/elastalert",
+    "pr_number": 1816,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by JeffAshton (Apache-2.0); verbatim comment not stored. Source: https://github.com/YelpArchive/elastalert/pull/1816#discussion_r204063262 at elastalert/test_rule.py:407.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

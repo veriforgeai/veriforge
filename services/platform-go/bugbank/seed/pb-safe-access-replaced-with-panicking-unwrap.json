@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-safe-access-replaced-with-panicking-unwrap",
+  "bank": "production",
+  "language": "Rust",
+  "class": "safe-access-replaced-with-panicking-unwrap",
+  "category": "error-handling",
+  "trigger": "Bounds checked optional access replaced with direct indexing that panics on invalid input",
+  "guard_missing": "No fallback handling when index falls outside valid range",
+  "root_cause": "Bounds checked access replaced with direct indexing plus unwrap, panicking on invalid indices instead of early return",
+  "example": "Replacing text.get(range) with text.char_at(index).unwrap() introduces panic on out-of-bounds access",
+  "fix_example": "Retain bounds-checked access with a graceful fallback, or expose an indexing method yielding a slice for iteration",
+  "trap": "When the index is provably within bounds by construction",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "servo/unicode-bidi",
+    "pr_number": 109,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Manishearth (NOASSERTION); verbatim comment not stored. Source: https://github.com/servo/unicode-bidi/pull/109#discussion_r1373846729 at src/implicit.rs:493.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

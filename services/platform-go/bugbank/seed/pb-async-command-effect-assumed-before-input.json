@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-async-command-effect-assumed-before-input",
+  "bank": "production",
+  "language": "Rust",
+  "class": "async-command-effect-assumed-before-input",
+  "category": "concurrency",
+  "trigger": "Background command effect must be active before user input accepted",
+  "guard_missing": "No synchronization waits for the background command before enabling input",
+  "root_cause": "Background execution means blocking mode may be inactive when early keys arrive",
+  "example": "Recorder captures keystrokes after launching a background command, before blocking activates",
+  "fix_example": "Await the command completion or run synchronously before enabling dependent input",
+  "trap": "Command execution is synchronous or input gated until effect confirmed",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kosa12/hyprKCS",
+    "pr_number": 64,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (GPL-3.0); verbatim comment not stored. Source: https://github.com/kosa12/hyprKCS/pull/64#discussion_r2777244118 at src/ui/utils/widgets.rs:246.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

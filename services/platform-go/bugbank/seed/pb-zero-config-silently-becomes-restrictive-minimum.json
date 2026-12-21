@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-zero-config-silently-becomes-restrictive-minimum",
+  "bank": "production",
+  "language": "Rust",
+  "class": "zero-config-silently-becomes-restrictive-minimum",
+  "category": "api-contract",
+  "trigger": "Config validation omits fields, allowing zero values to silently convert to restrictive minimums",
+  "guard_missing": "Reject zero values during config validation before type conversion",
+  "root_cause": "Validation omits rate limit fields, so zero values silently convert to the restrictive nonzero minimum during conversion",
+  "example": "Builder accepts zero bytes per second and silently produces a one byte per second limit",
+  "fix_example": "Reject zero values in config validation before conversion, or explicitly document zero as meaning unlimited",
+  "trap": "Zero is explicitly documented as meaning unlimited",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ferro-labs/ferrotunnel",
+    "pr_number": 169,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by MitulShah1 (Apache-2.0); verbatim comment not stored. Source: https://github.com/ferro-labs/ferrotunnel/pull/169#discussion_r3695890677 at ferrotunnel/src/server.rs:391.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

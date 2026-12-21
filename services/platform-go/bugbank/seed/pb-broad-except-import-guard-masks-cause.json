@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-broad-except-import-guard-masks-cause",
+  "bank": "production",
+  "language": "Python",
+  "class": "broad-except-import-guard-masks-cause",
+  "category": "error-handling",
+  "trigger": "Broad catch around optional import hides root cause until later failure",
+  "guard_missing": "Catch only ImportError, set explicit None sentinel",
+  "root_cause": "Catching Exception around import swallows non-import failures, masking cause until later use",
+  "example": "Catching Exception on import, later misleading NameError about missing module",
+  "fix_example": "Catch only ImportError around optional import; set explicit None sentinel for downstream checks",
+  "trap": "Any exception during import should genuinely be silently ignored",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "dathudeptrai/TensorFlowTTS",
+    "pr_number": 815,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/dathudeptrai/TensorFlowTTS/pull/815#discussion_r3208897164 at tensorflow_tts/utils/cleaners.py:31.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

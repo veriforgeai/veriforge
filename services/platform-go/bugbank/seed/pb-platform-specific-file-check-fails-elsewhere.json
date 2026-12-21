@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-platform-specific-file-check-fails-elsewhere",
+  "bank": "production",
+  "language": "Rust",
+  "class": "platform-specific-file-check-fails-elsewhere",
+  "category": "api-contract",
+  "trigger": "Build script checks macOS-specific library file on all platforms",
+  "guard_missing": "No platform guard before platform-specific file check",
+  "root_cause": "Check requires macOS-only dynamic library, so validation fails elsewhere",
+  "example": "Extraction verifies libbinaryen.dylib exists, failing on Linux and Windows",
+  "fix_example": "Gate file check per target platform, or verify by running tool",
+  "trap": "Build target exclusively macOS, check intentionally platform-specific",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "MoonZoon/MoonZoon",
+    "pr_number": 171,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by MartinKavik (MIT); verbatim comment not stored. Source: https://github.com/MoonZoon/MoonZoon/pull/171#discussion_r1174660963 at crates/mzoon/src/wasm_opt.rs:123.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

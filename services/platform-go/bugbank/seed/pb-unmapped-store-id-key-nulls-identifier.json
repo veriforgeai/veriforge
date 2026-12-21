@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unmapped-store-id-key-nulls-identifier",
+  "bank": "production",
+  "language": "Python",
+  "class": "unmapped-store-id-key-nulls-identifier",
+  "category": "api-contract",
+  "trigger": "Spreading store rows into model constructor without renaming the store primary key field",
+  "guard_missing": "Explicit rename of the store primary key field to the model identifier name",
+  "root_cause": "Store rows keyed under different primary key name spread into model, leaving identifier field null",
+  "example": "Mongo documents keyed under _id spread into pydantic model, so returned records show null id",
+  "fix_example": "Rename the store primary key to the model identifier explicitly when constructing model instances from store rows",
+  "trap": "When model declares an alias or store key already matches field name",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Dataherald/dataherald",
+    "pr_number": 109,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jcjc712 (Apache-2.0); verbatim comment not stored. Source: https://github.com/Dataherald/dataherald/pull/109#discussion_r1300315266 at dataherald/repositories/golden_records.py:40.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

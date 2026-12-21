@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-ternary-else-applies-filter-by-default",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "ternary-else-applies-filter-by-default",
+  "category": "ui-state",
+  "trigger": "Hover ternary else branch applies darkening filter without customization",
+  "guard_missing": "Default hover branch emits darkening filter instead of no filter",
+  "root_cause": "Else branch applies darkening filter whenever no lighten customization set, including defaults",
+  "example": "Hover rule returns brightness(10%) filter for inputs lacking customize.onHover, making them nearly black",
+  "fix_example": "Emit a filter only when hover customization is provided; otherwise emit no filter by default",
+  "trap": "Design intentionally darkens all non-lighten hover states as a visible default",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "web3ui/web3uikit",
+    "pr_number": 942,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by AbhinavMV (MIT); verbatim comment not stored. Source: https://github.com/web3ui/web3uikit/pull/942#discussion_r1044993679 at packages/core/src/lib/InputNew/Input.styles.ts:115.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

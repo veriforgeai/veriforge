@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unbounded-channel-masks-backpressure-leaks-entries",
+  "bank": "production",
+  "language": "Rust",
+  "class": "unbounded-channel-masks-backpressure-leaks-entries",
+  "category": "resource-lifecycle",
+  "trigger": "Switching to unbounded channel hides backpressure and leaks stale entries",
+  "guard_missing": "Missing cleanup of stale entries and root-cause fix for blocking sends",
+  "root_cause": "Unbounded channel hides blocking sends, so dead peer entries are never removed and memory grows",
+  "example": "Replacing bounded receiver with unbounded receiver prevents sender blocking but accumulates dead peer entries",
+  "fix_example": "Spawn blocking sends inside a timeout and remove the peer entry from the map whenever a send fails",
+  "trap": "Not a bug when unbounded channel is appropriate and stale entries cleaned elsewhere",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Dusk-Labs/dim",
+    "pr_number": 591,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by mental32 (AGPL-3.0); verbatim comment not stored. Source: https://github.com/Dusk-Labs/dim/pull/591#discussion_r1421781600 at dim-web/src/routes/websocket.rs:65.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

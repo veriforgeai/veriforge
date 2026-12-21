@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-transferred-buffer-used-after-detach-typescript",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "transferred-buffer-used-after-detach",
+  "category": "resource-lifecycle",
+  "trigger": "Reading or writing an ArrayBuffer after listing it in a structuredClone transfer list",
+  "guard_missing": "No detached-state check or buffer re-fetch after the transfer call returns",
+  "root_cause": "Listing a buffer in the transfer array detaches the original immediately, so later reads or writes throw.",
+  "example": "Worker transfers a large buffer via structuredClone; main thread keeps reading the detached original",
+  "fix_example": "Discard the original reference after transfer; use only the clone and re-fetch or re-create the buffer if needed.",
+  "trap": "Not a bug when the buffer is never used again after transfer",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "phenomic.io",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (phenomic.io); verbatim page text not stored. Source: https://phenomic.io/transferring-arraybuffers-safely-with-structuredclone.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "typescript",
+      "js-runtime-spec"
+    ]
+  }
+}

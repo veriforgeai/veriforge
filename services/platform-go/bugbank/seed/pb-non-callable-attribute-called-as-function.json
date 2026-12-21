@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-non-callable-attribute-called-as-function",
+  "bank": "production",
+  "language": "Python",
+  "class": "non-callable-attribute-called-as-function",
+  "category": "api-contract",
+  "trigger": "Code calls an attribute holding a plain value instead of a method",
+  "guard_missing": "No verification that the invoked attribute is actually callable",
+  "root_cause": "Refactoring turned a method into a plain boolean attribute, but callers still invoke it with parentheses",
+  "example": "After refactoring a method into a plain attribute, callers still invoke it with parentheses and crash",
+  "fix_example": "Update all call sites to use the attribute without parentheses, or keep the method callable behind the same name",
+  "trap": "Attribute is genuinely callable, such as a bound method or function reference",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "sukeesh/Jarvis",
+    "pr_number": 1222,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by pnhofmann (MIT); verbatim comment not stored. Source: https://github.com/sukeesh/Jarvis/pull/1222#discussion_r1874401192 at installer/helper.py:171.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

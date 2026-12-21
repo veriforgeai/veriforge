@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-prefix-strip-yields-empty-string-unvalidated",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "prefix-strip-yields-empty-string-unvalidated",
+  "category": "error-handling",
+  "trigger": "Config value stripped of prefix yields empty string used without validation",
+  "guard_missing": "Missing non-empty check after stripping prefix from configuration string",
+  "root_cause": "Stripping a prefix-only config value yields an empty name, used unchecked in lookup and error reporting.",
+  "example": "Stripping 'env:' prefix from 'env:' leaves empty string used as environment variable name",
+  "fix_example": "After stripping the prefix, validate the result is non-empty and throw a clear configuration error before lookup.",
+  "trap": "Fine when the empty result is explicitly checked and handled.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "tintin-sh/tintin",
+    "pr_number": 34,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/tintin-sh/tintin/pull/34#discussion_r2780414017 at src/runtime/sessionManager.ts:846.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

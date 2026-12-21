@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cursor-scan-early-break-skips-keys",
+  "bank": "production",
+  "language": "Go",
+  "class": "cursor-scan-early-break-skips-keys",
+  "category": "api-contract",
+  "trigger": "Cursor scan breaks mid-partition at count limit, skipping keys",
+  "guard_missing": "No count check inside partitions, only at boundaries",
+  "root_cause": "Scan stops mid-shard at count limit; later keys in shard never returned",
+  "example": "Key scan stops inside partition at limit; later keys skipped",
+  "fix_example": "Finish current shard before checking count limit; return only at shard boundaries",
+  "trap": "Cursor resumes inside partition so all keys eventually returned",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "HDT3213/godis",
+    "pr_number": 199,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by HDT3213 (GPL-3.0); verbatim comment not stored. Source: https://github.com/HDT3213/godis/pull/199#discussion_r1278269017 at datastruct/dict/concurrent.go:471.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

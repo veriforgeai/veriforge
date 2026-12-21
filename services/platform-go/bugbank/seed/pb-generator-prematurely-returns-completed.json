@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-generator-prematurely-returns-completed",
+  "bank": "production",
+  "language": "Rust",
+  "class": "generator-prematurely-returns-completed",
+  "category": "api-contract",
+  "trigger": "Generator yields once then marks itself completed instead of continuing indefinitely",
+  "guard_missing": "No infinite yield loop before marking the generator completed",
+  "root_cause": "Generator transitions to Completed after one yield instead of looping, breaking consumers expecting continuous values",
+  "example": "Constant string generator returns after one yield, breaking consumers expecting continuous values",
+  "fix_example": "Loop indefinitely yielding the constant value on each next call instead of returning after one yield",
+  "trap": "One-shot generator intentionally yields a single value then completes by design",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "shuttle-hq/synth",
+    "pr_number": 230,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by vlushn (Apache-2.0); verbatim comment not stored. Source: https://github.com/shuttle-hq/synth/pull/230#discussion_r738305336 at core/src/graph/string/constant.rs:7.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

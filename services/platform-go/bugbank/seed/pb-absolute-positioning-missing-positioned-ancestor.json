@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-absolute-positioning-missing-positioned-ancestor",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "absolute-positioning-missing-positioned-ancestor",
+  "category": "ui-state",
+  "trigger": "Absolute element anchors to higher ancestor when parent lacks positioning",
+  "guard_missing": "No positioning declaration on the parent meant to anchor the child",
+  "root_cause": "Header lacks positioning, so its absolute child anchors to a higher positioned ancestor",
+  "example": "Popup with absolute offsets inside a header lands relative to an outer wrapper",
+  "fix_example": "Add position: relative on the intended parent to anchor the absolute child",
+  "trap": "Outer ancestor is the intended containing block or parent already positioned",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kevinshen56714/SkyOffice",
+    "pr_number": 25,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by DaxChen (MIT); verbatim comment not stored. Source: https://github.com/kevinshen56714/SkyOffice/pull/25#discussion_r767101781 at client/src/components/Chat.tsx:55.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

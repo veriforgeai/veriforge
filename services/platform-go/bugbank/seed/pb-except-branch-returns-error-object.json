@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-except-branch-returns-error-object",
+  "bank": "production",
+  "language": "Python",
+  "class": "except-branch-returns-error-object",
+  "category": "error-handling",
+  "trigger": "Except branch returns the caught exception object where callers expect the normal result type",
+  "guard_missing": "No fallback matching the expected result type and no rethrow in the handler",
+  "root_cause": "Except branch returns the caught exception object where callers expect a list, causing type errors when indexing",
+  "example": "Search function returns the caught error object on failure; callers index the result as a list and crash",
+  "fix_example": "Log the error and return an empty list matching the expected result type, or rethrow to the caller",
+  "trap": "Callers explicitly check the returned value for an error object first",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "stitionai/devika",
+    "pr_number": 70,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by BitoAgent (MIT); verbatim comment not stored. Source: https://github.com/stitionai/devika/pull/70#discussion_r1538299280 at src/browser/search.py:36.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

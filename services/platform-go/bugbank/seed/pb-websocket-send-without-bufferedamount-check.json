@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-websocket-send-without-bufferedamount-check",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "websocket-send-without-bufferedamount-check",
+  "category": "resource-lifecycle",
+  "trigger": "Broadcast sends to non-reading client; unsent bytes accumulate in memory",
+  "guard_missing": "No bufferedAmount check before send to skip lagging clients",
+  "root_cause": "Send accepts bytes into a user-space queue without backpressure; a non-reading client's unsent data accumulates until memory is exhausted.",
+  "example": "Chat server broadcasts updates; frozen client buffers megabytes until memory exhaustion",
+  "fix_example": "Before each send, check bufferedAmount against a threshold and skip or terminate clients exceeding it.",
+  "trap": "Not a bug when send volume is low or every client reads promptly",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "zeroexp.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (zeroexp.dev); verbatim page text not stored. Source: https://zeroexp.dev/library/node-websocket-backpressure. Merged near-duplicate pattern: Generalized pattern from public documentation case study (thenodebook.com); verbatim page text not stored. Source: https://thenodebook.com/realtime/realtime-backpressure.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "typescript"
+    ]
+  }
+}

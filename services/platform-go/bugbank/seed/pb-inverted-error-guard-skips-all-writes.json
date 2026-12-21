@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-inverted-error-guard-skips-all-writes",
+  "bank": "production",
+  "language": "Go",
+  "class": "inverted-error-guard-skips-all-writes",
+  "category": "error-handling",
+  "trigger": "Write wrapper performs its writes only when a prior error already exists",
+  "guard_missing": "Missing early return that stops writes once an error is recorded",
+  "root_cause": "The write wrapper gates its writes on a prior error existing, inverting the intended skip-on-error guard.",
+  "example": "A writer that records errors only writes when an error exists, so successful runs emit nothing yet report success",
+  "fix_example": "Invert the condition or early-return when an error is recorded, so writes proceed only while no error exists.",
+  "trap": "An early return on recorded error is correct and not a bug",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "llir/llvm",
+    "pr_number": 96,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by mewmew (0BSD); verbatim comment not stored. Source: https://github.com/llir/llvm/pull/96#discussion_r299394562 at ir/module.go:197.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-systemctl-only-command-skips-sysv-hosts",
+  "bank": "production",
+  "language": "Python",
+  "class": "systemctl-only-command-skips-sysv-hosts",
+  "category": "api-contract",
+  "trigger": "Restart command uses systemctl only, so non-systemd hosts silently skip restart",
+  "guard_missing": "No fallback to portable service tooling when systemctl is unavailable",
+  "root_cause": "Restart requires systemctl, absent on non-systemd hosts, so the restart silently never runs",
+  "example": "Restart command switched from portable tooling to systemctl only; non-systemd hosts never restart",
+  "fix_example": "Keep a portable fallback, checking systemctl availability and using the service command on non-systemd hosts",
+  "trap": "Target hosts all run systemd or command checks systemctl first",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "mininet/mininet",
+    "pr_number": 1259,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/mininet/mininet/pull/1259#discussion_r4670847689 at mininet/nodelib.py:110.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

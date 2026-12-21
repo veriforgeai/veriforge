@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-transmute-creates-invalid-wide-pointer",
+  "bank": "production",
+  "language": "Rust",
+  "class": "transmute-creates-invalid-wide-pointer",
+  "category": "security",
+  "trigger": "Transmuting integer pair to wide pointer yields null vtable",
+  "guard_missing": "No validation of pointer metadata before dereference",
+  "root_cause": "Zeroed integer pair transmuted to wide reference gives null vtable, undefined behavior",
+  "example": "Fake trait object from transmuted zeroed usize pair has invalid vtable",
+  "fix_example": "Construct via raw parts with valid metadata rather than transmuting integers",
+  "trap": "Transmuted type is thin pointer without metadata",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "glium/glium",
+    "pr_number": 1951,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by RalfJung (Apache-2.0); verbatim comment not stored. Source: https://github.com/glium/glium/pull/1951#discussion_r671831736 at src/macros.rs:238.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

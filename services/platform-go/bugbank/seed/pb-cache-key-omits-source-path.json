@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cache-key-omits-source-path",
+  "bank": "production",
+  "language": "Rust",
+  "class": "cache-key-omits-source-path",
+  "category": "data-integrity",
+  "trigger": "Cached entry validated by file metadata alone returned for different source path",
+  "guard_missing": "No record of the resolved source path stored alongside the cached metadata for comparison",
+  "root_cause": "Cache validation compares only mtime and size, never the source path, allowing stale hits after config relocation",
+  "example": "Cache stores mtime and size without path, so relocated config with matching metadata returns stale data",
+  "fix_example": "Store the resolved source path in the cache entry and compare it before returning cached data",
+  "trap": "When cache entry records source path or config location cannot change at runtime",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kosa12/hyprKCS",
+    "pr_number": 64,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (GPL-3.0); verbatim comment not stored. Source: https://github.com/kosa12/hyprKCS/pull/64#discussion_r2776239681 at src/config/mod.rs:90.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-template-literal-symbol-interpolation-throws",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "template-literal-symbol-interpolation-throws",
+  "category": "error-handling",
+  "trigger": "Error message template literal interpolates an identifier that can be a Symbol",
+  "guard_missing": "Convert the value with String() before interpolating it into the message",
+  "root_cause": "Template literal interpolation of a Symbol throws TypeError, so building the error message masks the intended error.",
+  "example": "An error handler interpolates an id that is a Symbol, so a TypeError replaces the intended error",
+  "fix_example": "Convert the identifier with String() or a safe toString before interpolating it into the message template.",
+  "trap": "When the interpolated value is always a string or number, never a Symbol",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "inversify/InversifyJS",
+    "pr_number": 1461,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by paul-marechal (MIT); verbatim comment not stored. Source: https://github.com/inversify/InversifyJS/pull/1461#discussion_r878631022 at src/container/container.ts:592.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -239,7 +239,7 @@ describe('/privacy trust page rendering and disclosures', () => {
     expect(allCopy).toContain('Fast hybrid retrieval')
     expect(allCopy).toContain('automatic fail-open')
     expect(allCopy).toContain('reviews never block')
-    expect(allCopy).toContain('9,807')
+    expect(allCopy).toContain('9,879')
     expect(allCopy).not.toContain('qwen3-embedding-8b')
     expect(allCopy).not.toContain('HashedNGramEmbedder')
     expect(allCopy).not.toContain('BM25')
@@ -321,7 +321,7 @@ describe('/support trust page rendering and links', () => {
       expect(main.textContent).toContain('mergevet report-bug')
       expect(main.textContent).toContain(GITHUB_ISSUES_URL)
       expect(main.textContent).toContain(SUPPORT_CONTACT_EMAIL)
-      expect(main.textContent).toContain('9,807')
+      expect(main.textContent).toContain('9,879')
       expect(main.textContent).toContain('12 modified/related files (384 KiB')
 
       const anchors = main.findAll((el) => el.tagName === 'A')

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-annotated-variable-reassigned-to-incompatible-type",
+  "bank": "production",
+  "language": "Python",
+  "class": "annotated-variable-reassigned-to-incompatible-type",
+  "category": "api-contract",
+  "trigger": "Type-annotated variable reassigned to an incompatible type, breaking static checking",
+  "guard_missing": "No separate variable or cast preserves the annotated type across reassignment",
+  "root_cause": "Reassigning a str-annotated parameter to a parsed object breaks static type checking downstream",
+  "example": "Parameter annotated as string then reassigned to a parsed object, causing mypy errors",
+  "fix_example": "Assign the parsed object to a fresh variable, preserving the annotated parameter type",
+  "trap": "Reassignment preserves the annotated type or uses a fresh variable",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "package-url/packageurl-python",
+    "pr_number": 201,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by bollwyvl (unknown); verbatim comment not stored. Source: https://github.com/package-url/packageurl-python/pull/201#discussion_r2257224277 at src/packageurl/contrib/purl2url.py:652.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

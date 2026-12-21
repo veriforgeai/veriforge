@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-bloom-filter-delete-causes-false-negatives",
+  "bank": "production",
+  "language": "Go",
+  "class": "bloom-filter-delete-causes-false-negatives",
+  "category": "data-integrity",
+  "trigger": "Delete on a standard bloom filter clears bits or counters shared with other keys",
+  "guard_missing": "No check that cleared bits belong exclusively to the deleted key",
+  "root_cause": "Deletion clears bits or decrements counters shared by other keys, so present keys later read as absent.",
+  "example": "Dedup service adds remove method clearing hash bits; present keys then read as absent",
+  "fix_example": "Remove the delete operation, or use a counting filter checking key presence before decrementing counters.",
+  "trap": "Filter has no delete operation, or counting variant verifies key presence before decrementing counters",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "thecodeforge.io",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (thecodeforge.io); verbatim page text not stored. Source: https://thecodeforge.io/system-design/bloom-filter/. Merged near-duplicate pattern: Generalized pattern from public documentation case study (thecodeforge.io); verbatim page text not stored. Source: https://thecodeforge.io/system-design/bloom-filter.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

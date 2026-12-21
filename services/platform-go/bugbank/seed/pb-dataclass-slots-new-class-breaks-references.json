@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-dataclass-slots-new-class-breaks-references",
+  "bank": "production",
+  "language": "Python",
+  "class": "dataclass-slots-new-class-breaks-references",
+  "category": "api-contract",
+  "trigger": "Applying slots=True to dataclass already in registries or isinstance checks",
+  "guard_missing": "No re-registration after decorator returns new class object",
+  "root_cause": "slots=True makes the decorator return a new class object, leaving registries and isinstance checks holding the original.",
+  "example": "Plugin registry maps original class; after slots=True rebuilds, lookups silently miss",
+  "fix_example": "Apply slots=True at initial class definition, or re-register references to the new class object after decoration.",
+  "trap": "Not a bug when no external references to the original class object exist",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "yaohehe.github.io",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (yaohehe.github.io); verbatim page text not stored. Source: https://yaohehe.github.io/2026-11-26-dataclasses-nine-silent-rewrites-i-measured-en.html.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}
