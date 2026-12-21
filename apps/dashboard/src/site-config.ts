@@ -7,6 +7,14 @@ export const GITHUB_APP_INSTALL_URL = 'https://github.com/apps/mergevet-code-rev
 export const GITHUB_APP_ACCOUNT_PICKER = `${GITHUB_APP_INSTALL_URL}/installations/new`
 export const SIERA_LABS_URL = 'https://sieralabs.com'
 
+export const SOCIAL_LINKS = [
+  { id: 'x', label: 'MergeVet on X', href: 'https://x.com/mergevet' },
+  { id: 'instagram', label: 'MergeVet on Instagram', href: 'https://www.instagram.com/mergevet/' },
+  { id: 'threads', label: 'MergeVet on Threads', href: 'https://www.threads.com/@mergevet' },
+  { id: 'linkedin', label: 'MergeVet on LinkedIn', href: 'https://www.linkedin.com/company/mergevet/' },
+  { id: 'github', label: 'MergeVet on GitHub', href: GITHUB_ORG_URL },
+] as const
+
 export const NPM_PACKAGE_URLS = {
   cli: 'https://www.npmjs.com/package/@mergevet/cli',
   sdk: 'https://www.npmjs.com/package/@mergevet/sdk',

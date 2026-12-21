@@ -15,7 +15,7 @@ import {
   PUBLIC_FOOTER_COLUMNS,
   PUBLIC_NAV_ITEMS,
 } from './public-chrome'
-import { GITHUB_APP_INSTALL_URL, GITHUB_REPO_URL, NPM_PACKAGE_URLS, SIERA_LABS_URL } from './site-config'
+import { GITHUB_APP_INSTALL_URL, GITHUB_REPO_URL, NPM_PACKAGE_URLS, SIERA_LABS_URL, SOCIAL_LINKS } from './site-config'
 
 type ListenerEntry = {
   type: string
@@ -307,6 +307,19 @@ describe('public-chrome navigation and SaaS footer data', () => {
       'Coding Agent',
       'Missed Findings',
     ])
+  })
+
+  it('links every MergeVet social profile from the footer', () => {
+    expect(SOCIAL_LINKS.map((link) => link.href)).toEqual([
+      'https://x.com/mergevet',
+      'https://www.instagram.com/mergevet/',
+      'https://www.threads.com/@mergevet',
+      'https://www.linkedin.com/company/mergevet/',
+      'https://github.com/mergevet',
+    ])
+    expect(publicChromeSource).toContain('createFooterSocialLinks()')
+    expect(publicChromeSource).toContain('MergeVet social links')
+    expect(publicChromeCss).toContain('.vf-footer-social-link')
   })
 
   it('does not render the stale open-access facts line in the footer', () => {
