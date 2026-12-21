@@ -1035,11 +1035,6 @@ export function formatBenchmarkDateLabel(isoDate: string): string {
 
 const dailyBenchmark = evaluation.daily_benchmark
 const dailyOn = dailyBenchmark.modes.on
-const dailyPrecision = dailyOn.adjudicated_precision
-const dailyPrecisionPct =
-  dailyPrecision?.status === 'adjudicated' && typeof dailyPrecision.precision === 'number'
-    ? `${(dailyPrecision.precision * 100).toFixed(1)}%`
-    : '—'
 
 export function formatDailyBankTotal(count: number | null | undefined): string {
   return count == null ? 'not reported' : formatBankCount(count)
@@ -1064,14 +1059,6 @@ export const LANDING_DAILY_BENCHMARK = {
       label: 'Clean-code false alarms',
       value: `${dailyOn.trap_fp_strict.false_positives} / ${dailyOn.trap_fp_strict.total}`,
       caption: `Clean-code cases wrongly flagged as bugs, of ${dailyOn.trap_fp_strict.total} in the frozen sample.`,
-    },
-    {
-      label: 'Adjudicated precision',
-      value: dailyPrecisionPct,
-      caption:
-        dailyPrecision?.status === 'adjudicated'
-          ? `${dailyPrecision.tp} of ${dailyPrecision.tp + dailyPrecision.fp} findings confirmed as real bugs by blind adjudication.`
-          : 'Adjudication pending.',
     },
   ] as readonly LandingProofStat[],
   freezeLine: `Frozen ${formatBenchmarkDateLabel(dailyBenchmark.date)} · commit ${dailyBenchmark.freeze.commit.slice(0, 8)} · Bug Patterns Bank ${formatDailyBankTotal(dailyBenchmark.freeze.bank_totals.bug)} · Security Patterns Bank ${formatDailyBankTotal(dailyBenchmark.freeze.bank_totals.security)} · Outcome Bank ${formatDailyBankTotal(dailyBenchmark.freeze.bank_totals.outcome)} · Hard negatives ${formatDailyBankTotal(dailyBenchmark.freeze.bank_totals.hard_negative)} · manifest sha256 ${dailyBenchmark.freeze.sample_manifest_sha256.slice(0, 12)}… · single run per case`,

@@ -336,13 +336,13 @@ describe('daily benchmark aggregate (21 Dec 2026)', () => {
     const rows = buildDailyBenchmarkTableRows(EVAL_RESULTS)
     const byLabel = new Map(rows.map((r) => [r[0]!, r]))
     expect(rows.every((row) => row.length === 2)).toBe(true)
-    expect(byLabel.get('Known bugs caught (recall)')![1]).toBe('10 / 12 (83.3%)')
-    expect(byLabel.get('Trap false positives (strict)')![1]).toBe('4 / 10')
+    expect(byLabel.get('Known bugs caught (recall)')![1]).toBe('12 / 12 (100%)')
+    expect(byLabel.get('Trap false positives (strict)')![1]).toBe('3 / 10')
     expect(byLabel.get('Trap false positives (mechanism-targeted)')![1]).toBe('0 / 10')
-    expect(byLabel.get('Missed known bugs')![1]).toBe('2')
-    expect(byLabel.get('Hints delivered')![1]).toBe('22 / 22 cases with hints (88 total, max 4 per case)')
+    expect(byLabel.get('Missed known bugs')![1]).toBe('0')
+    expect(byLabel.get('Hints delivered')![1]).toBe('22 / 22 cases with hints (85 total, max 5 per case)')
     const on = EVAL_RESULTS.daily_benchmark.modes.on
-    expect(formatDailyAdjudicatedPrecision(on)).toBe('56.9% (29/51 findings)')
+    expect(formatDailyAdjudicatedPrecision(on)).toBe('40.9% (18/44 findings)')
     expect(formatDailyAdjudicatedPrecision(undefined)).toBe('— (not adjudicated)')
     expect(formatDailyAdjudicatedPrecision({ ...on, adjudicated_precision: { status: 'not_adjudicated', precision: null, tp: 0, fp: 0, note: '' } })).toBe('— (not adjudicated)')
     expect(buildDailyBenchmarkDeltaLine(EVAL_RESULTS)).toBe(
