@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-bind-mount-pins-stale-inode",
+  "bank": "production",
+  "language": "Python",
+  "class": "bind-mount-pins-stale-inode",
+  "category": "resource-lifecycle",
+  "trigger": "Config file replaced via atomic rename while bind-mounted as single file",
+  "guard_missing": "Mount parent directory instead of individual file for atomic updates",
+  "root_cause": "Single-file bind mount pins the original inode; atomic rename installs a new inode the mounted file never reflects.",
+  "example": "Container bind-mounts single config file; atomic rename replaces inode; container reads stale data",
+  "fix_example": "Mount the parent directory instead of the individual file so atomic-rename replacements are visible through the path.",
+  "trap": "Not a bug when config is inline or directory is mounted",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "securityboulevard.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (securityboulevard.com); verbatim page text not stored. Source: https://securityboulevard.com/2026/09/the-tls-certificate-that-refused-to-rotate.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

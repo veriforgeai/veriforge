@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-archive-entry-omits-permission-mode",
+  "bank": "production",
+  "language": "Python",
+  "class": "archive-entry-omits-permission-mode",
+  "category": "data-integrity",
+  "trigger": "Writing archive entry from in-memory data without setting file permission attributes",
+  "guard_missing": "Writer must apply default permission bits when caller gives none",
+  "root_cause": "No default permission bits applied, so extracted files receive mode 000",
+  "example": "Backup script writes zip entries from strings; extracted files have no permissions",
+  "fix_example": "When no explicit attributes supplied, set default permission bits on entry metadata before writing",
+  "trap": "OK when entries carry explicit permissions or extractor applies defaults",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "bugs.python.org",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (bugs.python.org); verbatim page text not stored. Source: http://bugs.python.org/issue3394.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

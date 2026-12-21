@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-activation-string-parser-ignores-numeric-parameter",
+  "bank": "production",
+  "language": "Python",
+  "class": "activation-string-parser-ignores-numeric-parameter",
+  "category": "api-contract",
+  "trigger": "Activation lookup uses hardcoded dictionary keys instead of parsing numeric suffixes",
+  "guard_missing": "No parsing of numeric suffix from activation name into function parameter",
+  "root_cause": "Hardcoded dictionary keys ignore numeric suffixes like lrelu0.5, so defaults apply",
+  "example": "Dictionary maps lrelu0.2 to default leaky_relu; input lrelu0.5 silently uses wrong alpha",
+  "fix_example": "Parse numeric suffix from activation name and construct function with that parameter",
+  "trap": "OK when activation names never carry numeric parameters needing custom config",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "tensorlayer/TensorLayer",
+    "pr_number": 980,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by zsdonghao (NOASSERTION); verbatim comment not stored. Source: https://github.com/tensorlayer/TensorLayer/pull/980#discussion_r288472617 at tensorlayer/layers/core.py:24.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

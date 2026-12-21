@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-nullish-coalescing-guard-renders-empty-branch",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "nullish-coalescing-guard-renders-empty-branch",
+  "category": "ui-state",
+  "trigger": "Render guard with ?? reuses nullish value in its coalesced branch",
+  "guard_missing": "No explicit definedness check before rendering content that reuses the value",
+  "root_cause": "Coalescing renders guarded branch only when value undefined, so reused value stays blank",
+  "example": "label ?? <caption>label</caption> renders only when label nullish, text always blank",
+  "fix_example": "Use explicit definedness check before rendering content that reuses the guarded value",
+  "trap": "OK when coalesced branch renders static fallback never reusing nullish value",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "WarsWorld/WarsWorld",
+    "pr_number": 224,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by FunctionDJ (AGPL-3.0); verbatim comment not stored. Source: https://github.com/WarsWorld/WarsWorld/pull/224#discussion_r1473489737 at src/frontend/components/layout/forms/FormInput.tsx:31.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

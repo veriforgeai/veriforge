@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-convenience-path-omits-field-defaults",
+  "bank": "production",
+  "language": "Go",
+  "class": "convenience-path-omits-field-defaults",
+  "category": "api-contract",
+  "trigger": "Accepts object or string; string path omits permission metadata",
+  "guard_missing": "No default attribute assignment when building metadata from raw string",
+  "root_cause": "String-based convenience overload never assigns default attribute values the full-object path requires",
+  "example": "Archive library builds entry metadata from filename string, never initializes permission bits",
+  "fix_example": "When building metadata from a string, initialize all default fields like permissions and timestamp",
+  "trap": "OK when callers always pass fully initialized metadata objects",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "bugs.python.org",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (bugs.python.org); verbatim page text not stored. Source: https://bugs.python.org/issue3394.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

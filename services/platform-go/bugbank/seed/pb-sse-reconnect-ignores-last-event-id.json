@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-sse-reconnect-ignores-last-event-id",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "sse-reconnect-ignores-last-event-id",
+  "category": "api-contract",
+  "trigger": "Reconnecting client sends Last-Event-ID header with last received event id",
+  "guard_missing": "Server must resume stream from that event id instead of restarting",
+  "root_cause": "Server ignores the Last-Event-ID resume header on reconnect and restarts the stream from the beginning, duplicating events.",
+  "example": "News feed ignores resume header and replays full history per reconnect, duplicating messages",
+  "fix_example": "Parse Last-Event-ID on reconnect and resume the stream from that cursor, sending only events after it.",
+  "trap": "Not a bug when the stream is intentionally non-resumable and full replay is expected",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "aicassindra.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (aicassindra.com); verbatim page text not stored. Source: https://aicassindra.com/blogs/bidi/sse_reconnect_and_last_event_id.html.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "typescript",
+      "protocol-spec"
+    ]
+  }
+}

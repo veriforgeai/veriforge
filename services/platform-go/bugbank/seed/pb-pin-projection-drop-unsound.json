@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-pin-projection-drop-unsound",
+  "bank": "production",
+  "language": "Rust",
+  "class": "pin-projection-drop-unsound",
+  "category": "resource-lifecycle",
+  "trigger": "Projecting pinned fields on Drop types without Unpin bound",
+  "guard_missing": "Require Unpin bound or exclude Drop-implementing types from projection",
+  "root_cause": "Drop receives &mut Self rather than Pin<&mut Self>, so projecting pinned fields lets drop code move them, violating pinning.",
+  "example": "A struct with Drop projecting Pin<&mut self> to Pin<&mut field> allows field movement during drop",
+  "fix_example": "Require an Unpin bound on mutable projection for Drop-implementing types, or exclude them from projection entirely.",
+  "trap": "Types without Drop are safe for pin projection",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "internals.rust-lang.org",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (internals.rust-lang.org); verbatim page text not stored. Source: https://internals.rust-lang.org/t/generic-field-projection/16204.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "rust"
+    ]
+  }
+}

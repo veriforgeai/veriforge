@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unnormalized-angle-range-check-misclassifies",
+  "bank": "production",
+  "language": "Python",
+  "class": "unnormalized-angle-range-check-misclassifies",
+  "category": "ui-state",
+  "trigger": "Angular values outside canonical range compared without prior normalization",
+  "guard_missing": "Normalize angles to canonical range before range-check comparisons",
+  "root_cause": "Negative arc angles are compared against positive-only direction ranges without normalization, selecting the wrong envelope branch.",
+  "example": "Arc with negative angles falls into wrong envelope branch during rendering",
+  "fix_example": "Normalize angles into the canonical range before range-check comparisons in the envelope computation.",
+  "trap": "When all input angles are already normalized to the expected range",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "chalk-diagrams/chalk",
+    "pr_number": 78,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by danoneata (MIT); verbatim comment not stored. Source: https://github.com/chalk-diagrams/chalk/pull/78#discussion_r913272627 at chalk/shape.py:267.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

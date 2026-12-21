@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cache-return-ignores-request-offset",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "cache-return-ignores-request-offset",
+  "category": "data-integrity",
+  "trigger": "Cache hit path returns all cached rows without applying the request's offset and limit",
+  "guard_missing": "No slicing of cached rows to match the requested page window",
+  "root_cause": "Cache hit path returns all cached rows without slicing to the requested offset and limit window.",
+  "example": "Requesting page two with ten rows cached returns all ten rows instead of rows ten through nineteen",
+  "fix_example": "Slice cached rows to the request's offset and limit before returning them from the cache path.",
+  "trap": "When the cache always stores exactly one page and offset is always zero",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "hypertrace/hypertrace-ui",
+    "pr_number": 2546,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by aaron-steinfeld (NOASSERTION); verbatim comment not stored. Source: https://github.com/hypertrace/hypertrace-ui/pull/2546#discussion_r1407798648 at projects/components/src/table/data/table-cdk-data-source.ts:352.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

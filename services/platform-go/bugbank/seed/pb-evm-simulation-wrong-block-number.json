@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-evm-simulation-wrong-block-number",
+  "bank": "production",
+  "language": "Go",
+  "class": "evm-simulation-wrong-block-number",
+  "category": "api-contract",
+  "trigger": "Gas estimation builds EVM context from current header instead of the next block",
+  "guard_missing": "No block-number increment so the simulation targets the next block",
+  "root_cause": "Gas estimation uses the current header, simulating block N instead of the next block",
+  "example": "EstimateGas passes the current header; a block-number-timing precompile rejects a valid transaction",
+  "fix_example": "Increment the block number before building the simulation context so estimation targets the next block",
+  "trap": "Simulation intentionally targets the current block and no logic depends on next-block height",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "autonity/autonity",
+    "pr_number": 1137,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by lorenzo-dev1 (LGPL-3.0); verbatim comment not stored. Source: https://github.com/autonity/autonity/pull/1137#discussion_r2813102967 at accounts/abi/bind/backends/internal.go:240.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

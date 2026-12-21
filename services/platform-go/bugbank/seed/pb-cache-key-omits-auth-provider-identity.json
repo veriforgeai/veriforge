@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cache-key-omits-auth-provider-identity",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "cache-key-omits-auth-provider-identity",
+  "category": "data-integrity",
+  "trigger": "Cache key distinguishes config strings but not injected auth providers",
+  "guard_missing": "No stable identifier for injected dependencies in cache key",
+  "root_cause": "Key omits provider identity, so identical configs collide and reuse a transport holding another server's credentials",
+  "example": "Different OAuth providers share one cache key; second server reuses first's transport with wrong credentials",
+  "fix_example": "Key each injected dependency by a stable identifier, or skip caching when auth providers are supplied",
+  "trap": "When dependencies are stateless or identical across cache key variants",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "chris-schra/mcp-funnel",
+    "pr_number": 47,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by chris-schra (MIT); verbatim comment not stored. Source: https://github.com/chris-schra/mcp-funnel/pull/47#discussion_r2370487421 at packages/mcp/src/transports/transport-factory.ts:597.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

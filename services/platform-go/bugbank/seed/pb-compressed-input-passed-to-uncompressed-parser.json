@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-compressed-input-passed-to-uncompressed-parser",
+  "bank": "production",
+  "language": "Rust",
+  "class": "compressed-input-passed-to-uncompressed-parser",
+  "category": "api-contract",
+  "trigger": "Function receives compressed data when it expects uncompressed input format",
+  "guard_missing": "No format validation before passing data to the parsing function",
+  "root_cause": "Compressed keys are passed to a function expecting uncompressed input, causing the parse to fail",
+  "example": "Passing compressed public keys to a function that expects uncompressed key format causes parse failure",
+  "fix_example": "Pass uncompressed input to the parser, or decompress the data before parsing",
+  "trap": "When the function explicitly accepts both compressed and uncompressed input formats",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ChainSafe/Spectre",
+    "pr_number": 24,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ec2 (GPL-3.0); verbatim comment not stored. Source: https://github.com/ChainSafe/Spectre/pull/24#discussion_r1355858326 at lightclient-circuits/tests/step.rs:645.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

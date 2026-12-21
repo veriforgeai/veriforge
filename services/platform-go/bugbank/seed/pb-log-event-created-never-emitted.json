@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-log-event-created-never-emitted",
+  "bank": "production",
+  "language": "Go",
+  "class": "log-event-created-never-emitted",
+  "category": "error-handling",
+  "trigger": "Log event built with Error().Err() but never finalized with Msg() or Send()",
+  "guard_missing": "Missing Msg() or Send() call to flush the log event",
+  "root_cause": "Log event is built with level and error fields but never finalized, so the error is never emitted",
+  "example": "A zerolog event is constructed with level and error fields but no terminal call emits it",
+  "fix_example": "Finalize the log event with a message or send call so the error is actually emitted",
+  "trap": "Not a bug when the event is finalized later in the same chain",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "valkyrie-fnd/valkyrie",
+    "pr_number": 108,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by gnirb (MIT); verbatim comment not stored. Source: https://github.com/valkyrie-fnd/valkyrie/pull/108#discussion_r1127530563 at provider/internal/test/suite.go:76.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

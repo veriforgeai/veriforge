@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-disconnect-cleanup-skips-pending-dials",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "disconnect-cleanup-skips-pending-dials",
+  "category": "resource-lifecycle",
+  "trigger": "Disconnect cleanup closes established streams but never cancels pending dials",
+  "guard_missing": "No cancellation of in-flight dials for the disconnecting peer during cleanup",
+  "root_cause": "Cleanup closes only mapped streams and never cancels in-flight dials, so a late dial leaks an unclosed stream",
+  "example": "Disconnect handler closes mapped streams; a dial completing later opens a stream nobody closes",
+  "fix_example": "Track pending dials per peer and cancel them on disconnect before closing established streams",
+  "trap": "Not a bug when dials are registered in the same map cleanup iterates",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "btc-vision/opnet-node",
+    "pr_number": 239,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/btc-vision/opnet-node/pull/239#discussion_r2850524604 at src/src/poc/networking/stream/ReusableStreamManager.ts:140.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}
