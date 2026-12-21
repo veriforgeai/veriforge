@@ -49,16 +49,16 @@ Every accepted `pull_request` event (`opened`, `reopened`, `synchronize`, `ready
 | `MERGEVET_PUBLIC_BASE_URL` | No | `https://mergevet.com` | Base URL for full-review status links in PR comments |
 | `MERGEVET_GITHUB_APP_API_BASE` | No | `https://api.github.com` | GitHub API base URL (`https` only, or loopback `http` for local tests; no userinfo/query/fragment) |
 
-## Owner setup steps (`mergevetai` org)
+## Owner setup steps (`mergevet` org)
 
-You can create the GitHub App under the `mergevetai` organization either through the fast 1-click App Manifest flow (recommended) or manually in the GitHub organization settings UI.
+You can create the GitHub App under the `mergevet` organization either through the fast 1-click App Manifest flow (recommended) or manually in the GitHub organization settings UI.
 
 ### 1a. Fast 1-click App Manifest flow (recommended)
 
-The canonical manifest is committed at [docs/github-app-manifest.json](github-app-manifest.json) and paired with the local auto-form helper at `scripts/github-app-manifest-form.html` (which submits `POST https://github.com/organizations/mergevetai/settings/apps/new` with the `manifest` form field).
+The canonical manifest is committed at [docs/github-app-manifest.json](github-app-manifest.json) and paired with the local auto-form helper at `scripts/github-app-manifest-form.html` (which submits `POST https://github.com/organizations/mergevet/settings/apps/new` with the `manifest` form field).
 
-1. Open `scripts/github-app-manifest-form.html` in a browser while signed in as an owner of the `mergevetai` organization (or POST the JSON from [docs/github-app-manifest.json](github-app-manifest.json) as the `manifest` form field to `https://github.com/organizations/mergevetai/settings/apps/new`).
-2. Confirm the app name (`MergeVet`, or adjust if already taken globally) and click **Create GitHub App for mergevetai**.
+1. Open `scripts/github-app-manifest-form.html` in a browser while signed in as an owner of the `mergevet` organization (or POST the JSON from [docs/github-app-manifest.json](github-app-manifest.json) as the `manifest` form field to `https://github.com/organizations/mergevet/settings/apps/new`).
+2. Confirm the app name (`MergeVet`, or adjust if already taken globally) and click **Create GitHub App for mergevet**.
 3. Because `redirect_url` is set to `https://mergevet.com/`, GitHub redirects your browser directly to `https://mergevet.com/?code=<code>&state=<state>` (with no SSH tunnel or local callback server required). Copy the temporary `code` query parameter from the browser address bar (it is single-use and expires after **1 hour**).
 4. On the staging droplet in `/root/mergevet`, run the installer with the copied code:
 
@@ -72,9 +72,9 @@ scripts/install-github-app.sh --manifest-code <code>
 
 If you prefer not to use the manifest flow, create the app manually in GitHub:
 
-1. Open the `mergevetai` organization settings:
+1. Open the `mergevet` organization settings:
    - Go to **Organization Settings -> Developer settings -> GitHub Apps -> New GitHub App**
-   - Direct URL: `https://github.com/organizations/mergevetai/settings/apps/new`
+   - Direct URL: `https://github.com/organizations/mergevet/settings/apps/new`
 2. Fill in **Basic information**:
    - **GitHub App name:** `MergeVet` (or `MergeVet Code Review` if taken)
    - **Homepage URL:** `https://mergevet.com`
@@ -106,7 +106,7 @@ scripts/install-github-app.sh \
 
 ### App manifest reference
 
-[docs/github-app-manifest.json](github-app-manifest.json) contains the exact manifest payload for `mergevetai`:
+[docs/github-app-manifest.json](github-app-manifest.json) contains the exact manifest payload for `mergevet`:
 
 ```json
 {
@@ -182,7 +182,7 @@ Then run the `docker compose` command above, open **App Settings -> Advanced -> 
 
 ### 3. Smoke test on a repository (`scripts/verify-github-app-pr.sh`)
 
-1. Install the app on a test repository (from the app's **Install App** tab under `mergevetai`; a smoke repository is prepared at `mergevet/app-app-smoke` with non-draft PR `#1`).
+1. Install the app on a test repository (from the app's **Install App** tab under `mergevet`; a smoke repository is prepared at `mergevet/app-app-smoke` with non-draft PR `#1`).
 2. Open a non-draft pull request from a human GitHub account (not a bot) with at least one modified code file, or run the end-to-end verification helper against the installed repository/PR to trigger a `synchronize` event and verify webhook acceptance, app-attributed PR comment creation, idempotency, and the public review link:
 
 ```bash
