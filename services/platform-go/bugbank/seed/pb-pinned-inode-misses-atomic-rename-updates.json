@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-pinned-inode-misses-atomic-rename-updates",
+  "bank": "production",
+  "language": "Go",
+  "class": "pinned-inode-misses-atomic-rename-updates",
+  "category": "resource-lifecycle",
+  "trigger": "Writer atomically renames a replacement over a path the reader holds open by inode",
+  "guard_missing": "Reader never re-opens the path after the writer replaces the file",
+  "root_cause": "Reader holds the original inode open; atomic rename gives the path a new inode the reader never sees",
+  "example": "A service opens its config file once at startup and never sees updates deployed by atomic rename",
+  "fix_example": "Re-open the path on each read or watch the parent directory, so replacement via atomic rename is observed.",
+  "trap": "Writer modifies in place, or the reader re-opens the path for every read",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "securityboulevard.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (securityboulevard.com); verbatim page text not stored. Source: https://securityboulevard.com/2026/09/the-tls-certificate-that-refused-to-rotate/.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

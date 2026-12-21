@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-read-modify-write-lacks-conflict-retry",
+  "bank": "production",
+  "language": "Go",
+  "class": "read-modify-write-lacks-conflict-retry",
+  "category": "concurrency",
+  "trigger": "Concurrent get-then-update on shared state without retrying optimistic concurrency conflicts",
+  "guard_missing": "No retry-on-conflict wrapper around the update after reading state",
+  "root_cause": "Read-modify-write lacks conflict retry, so concurrent writers race and one update fails with a conflict error",
+  "example": "Controller reads, modifies, writes back; concurrent writer's conflict error surfaces to caller",
+  "fix_example": "Retry on conflict, re-reading state each attempt, or treat conflict as success when already signed",
+  "trap": "Not a bug with single-threaded access or no optimistic concurrency control",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Kapro-dev/kapro",
+    "pr_number": 198,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (NOASSERTION); verbatim comment not stored. Source: https://github.com/Kapro-dev/kapro/pull/198#discussion_r3293051205 at internal/decisiontrace/emitter.go:98.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

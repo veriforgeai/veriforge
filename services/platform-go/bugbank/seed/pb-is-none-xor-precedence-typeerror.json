@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-is-none-xor-precedence-typeerror",
+  "bank": "production",
+  "language": "Python",
+  "class": "is-none-xor-precedence-typeerror",
+  "category": "api-contract",
+  "trigger": "XOR binds tighter than `is`, so `None ^ b` evaluates before the comparison",
+  "guard_missing": "Missing parentheses around each `is None` comparison before applying XOR",
+  "root_cause": "XOR binds tighter than is, so None is XORed with a string before comparison and raises TypeError.",
+  "example": "Checking `start is None ^ end is None` raises TypeError because `None ^ end` is evaluated first",
+  "fix_example": "Parenthesize each is-None comparison before applying XOR so the guard evaluates booleans only.",
+  "trap": "When both operands are already parenthesized boolean expressions, XOR works without extra grouping",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "hammem/monarchmoney",
+    "pr_number": 80,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by grablair (MIT); verbatim comment not stored. Source: https://github.com/hammem/monarchmoney/pull/80#discussion_r1485203967 at monarchmoney/monarchmoney.py:2434.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-dry-run-swallows-transformation-errors",
+  "bank": "production",
+  "language": "Go",
+  "class": "dry-run-swallows-transformation-errors",
+  "category": "error-handling",
+  "trigger": "Preview path applies transformations only on success, silently discarding errors",
+  "guard_missing": "No recording of transformation errors in the result, unlike the real path",
+  "root_cause": "Dry-run applies transformed content only on success, discarding errors and misclassifying files",
+  "example": "Dry-run install marks a file unchanged because a failed transformation was never reported as an error",
+  "fix_example": "Append the transformation error to the result's error list and skip the file, same as the real path",
+  "trap": "Not a bug when inputs are validated earlier so transformation errors are impossible",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "willvelida/code-minions",
+    "pr_number": 151,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/willvelida/code-minions/pull/151#discussion_r2851185225 at internal/installer/installer.go:151.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

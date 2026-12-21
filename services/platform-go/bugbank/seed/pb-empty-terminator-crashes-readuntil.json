@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-empty-terminator-crashes-readuntil",
+  "bank": "production",
+  "language": "Python",
+  "class": "empty-terminator-crashes-readuntil",
+  "category": "error-handling",
+  "trigger": "Device config supplies an empty message terminator reaching a read-until call",
+  "guard_missing": "No empty-terminator guard before read-until and no timeout-based termination fallback",
+  "root_cause": "Empty terminator passed to readuntil raises ValueError instead of terminating the read on timeout",
+  "example": "Handler passes terminator to read-until; an empty one raises instead of ending on timeout",
+  "fix_example": "Guard against empty terminators before reading, falling back to timeout termination when none configured",
+  "trap": "Not a bug when config rejects empty terminators or readuntil allows empty separators",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ISISComputingGroup/lewis",
+    "pr_number": 336,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Tom-Willemsen (GPL-3.0); verbatim comment not stored. Source: https://github.com/ISISComputingGroup/lewis/pull/336#discussion_r3476455401 at lewis/adapters/stream.py:52.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

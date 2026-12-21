@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unrecorded-success-retry-duplicates-side-effect",
+  "bank": "production",
+  "language": "Go",
+  "class": "unrecorded-success-retry-duplicates-side-effect",
+  "category": "error-handling",
+  "trigger": "External call succeeds, record write fails, retry repeats the call",
+  "guard_missing": "No idempotency key on call and no state check before retry",
+  "root_cause": "Retry re-invokes external call after local record write fails, without checking prior success",
+  "example": "Payment succeeds, state write fails, retry repeats payment without dedup, charging twice",
+  "fix_example": "Attach idempotency key to external call and check persisted completion state before retry",
+  "trap": "OK when call is idempotent or retry checks persisted state first",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "whychose.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (whychose.com); verbatim page text not stored. Source: https://whychose.com/blog/saga-pattern-decision-record.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

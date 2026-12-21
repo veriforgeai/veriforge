@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-conditional-fallback-bypasses-security-filtering",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "conditional-fallback-bypasses-security-filtering",
+  "category": "security",
+  "trigger": "Unconfigured optional feature falls back to unfiltered passthrough, not default filter",
+  "guard_missing": "No filtering on fallback path when optional providers absent",
+  "root_cause": "Fallback copies entire host environment instead of allowlist resolver, forwarding all host variables to targets",
+  "example": "Proxy leaks all host environment variables to target servers when no secret providers are configured",
+  "fix_example": "Always resolve environment through the filtering resolver, even with no secret providers configured",
+  "trap": "When fallback path applies equivalent filtering to the primary path",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "chris-schra/mcp-funnel",
+    "pr_number": 47,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by chris-schra (MIT); verbatim comment not stored. Source: https://github.com/chris-schra/mcp-funnel/pull/47#discussion_r2370483916 at packages/mcp/src/proxy/mcp-proxy.ts:672.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

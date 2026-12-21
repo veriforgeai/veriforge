@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-glob-pattern-concatenated-without-separator",
+  "bank": "production",
+  "language": "Rust",
+  "class": "glob-pattern-concatenated-without-separator",
+  "category": "api-contract",
+  "trigger": "Directory path and file pattern joined by raw concatenation without separator",
+  "guard_missing": "No separator inserted between base directory and pattern before glob compilation",
+  "root_cause": "Path and glob pattern concatenated without separator, producing invalid pattern that panics parser",
+  "example": "Enumeration glues folder path to recursive wildcard, yielding invalid pattern that panics host",
+  "fix_example": "Join directory and pattern with a path separator or path-join API before compiling glob",
+  "trap": "OK if base path ends with separator or join API used",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "p4lang/p4analyzer",
+    "pr_number": 41,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by timjroberts (Apache-2.0); verbatim comment not stored. Source: https://github.com/p4lang/p4analyzer/pull/41#discussion_r1221670291 at crates/p4-analyzer/src/native_fs.rs:30.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

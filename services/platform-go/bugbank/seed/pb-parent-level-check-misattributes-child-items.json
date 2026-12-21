@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-parent-level-check-misattributes-child-items",
+  "bank": "production",
+  "language": "Rust",
+  "class": "parent-level-check-misattributes-child-items",
+  "category": "data-integrity",
+  "trigger": "Parent object's field is checked to conclude a property of each child item",
+  "guard_missing": "No per-child verification that the specific item actually holds the property",
+  "root_cause": "Wrapper-level fee field is checked instead of the specific inner transaction, misattributing the fee-payment property to every child",
+  "example": "All line items inherit a parent order's discount flag although only one item carries the discount",
+  "fix_example": "Move the check into the per-inner-transaction predicate so each child is verified individually",
+  "trap": "When the parent field is set only if every child shares the property",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "namada-net/namada-indexer",
+    "pr_number": 364,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by grarco (unknown); verbatim comment not stored. Source: https://github.com/namada-net/namada-indexer/pull/364#discussion_r2075060860 at shared/src/transaction.rs:337.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

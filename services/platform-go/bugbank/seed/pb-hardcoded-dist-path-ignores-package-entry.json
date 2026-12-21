@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-hardcoded-dist-path-ignores-package-entry",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "hardcoded-dist-path-ignores-package-entry",
+  "category": "api-contract",
+  "trigger": "Hot reload imports fixed dist/index.js path instead of the manifest entry point",
+  "guard_missing": "No package.json main/module check before constructing the import path",
+  "root_cause": "Hot reload uses a fixed build path instead of the manifest entry, breaking packages with different layouts",
+  "example": "CLI hardcodes ./dist/index.js for plugins, breaking packages declaring a different entry point",
+  "fix_example": "Resolve entry point from manifest main/module fields via the existing loader before hot-reload import",
+  "trap": "Not a bug when the tool only supports a known fixed build layout",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "chris-schra/mcp-funnel",
+    "pr_number": 75,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by chris-schra (MIT); verbatim comment not stored. Source: https://github.com/chris-schra/mcp-funnel/pull/75#discussion_r2380481064 at packages/mcp/src/tools/manage-commands/index.ts:79.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

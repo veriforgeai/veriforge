@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-deferred-cancel-loses-custom-cause",
+  "bank": "production",
+  "language": "Go",
+  "class": "deferred-cancel-loses-custom-cause",
+  "category": "concurrency",
+  "trigger": "WithTimeoutCause deferred cancel runs on early return before timer fires",
+  "guard_missing": "Early-return paths lack cause-preserving cancel; plain CancelFunc records only Canceled",
+  "root_cause": "WithTimeoutCause returns plain CancelFunc; deferred cancel records generic Canceled, discarding custom timeout cause",
+  "example": "defer cancel() on early return logs generic Canceled, hiding timeout reason",
+  "fix_example": "Use WithCancelCause plus manual timer so every path, including early return, records meaningful cause",
+  "trap": "Timeout fires first or cause never inspected, so generic recording appears harmless",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "0xgosu.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (0xgosu.dev); verbatim page text not stored. Source: https://0xgosu.dev/blog/go-context-cause-debugging-cancel-timeout.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

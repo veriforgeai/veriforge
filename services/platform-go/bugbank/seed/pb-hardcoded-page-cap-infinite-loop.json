@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-hardcoded-page-cap-infinite-loop",
+  "bank": "production",
+  "language": "Go",
+  "class": "hardcoded-page-cap-infinite-loop",
+  "category": "api-contract",
+  "trigger": "Loop capped at a fixed page count spins forever when results exceed that cap",
+  "guard_missing": "No check that accumulated count reached total before loop continues past cap",
+  "root_cause": "Loop stops fetching after a fixed page cap, so the completion condition never holds and it spins forever.",
+  "example": "Fetching validators limited to two pages never terminates when a chain has over two hundred validators",
+  "fix_example": "Remove the page cap and stop only when the accumulated count reaches the reported total.",
+  "trap": "Cap exceeds total results, so the loop terminates normally after the final page",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "forbole/juno",
+    "pr_number": 45,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by huichiaotsou (CC0-1.0); verbatim comment not stored. Source: https://github.com/forbole/juno/pull/45#discussion_r811565315 at node/remote/node.go:129.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

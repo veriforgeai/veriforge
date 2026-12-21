@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-error-check-examines-first-element-only",
+  "bank": "production",
+  "language": "Go",
+  "class": "error-check-examines-first-element-only",
+  "category": "error-handling",
+  "trigger": "Checking only the first element of a result collection for errors when multiple elements exist",
+  "guard_missing": "Iteration over all result elements to verify each one is error-free",
+  "root_cause": "Only the first response element's error field is checked, so failures in later elements are silently ignored",
+  "example": "A batch API response contains multiple results but only the first element's error field is checked",
+  "fix_example": "Iterate over all response elements and return an error if any element carries one",
+  "trap": "When the API guarantees at most one result element per response",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "crossplane-contrib/provider-kafka",
+    "pr_number": 211,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by fernandezcuesta (Apache-2.0); verbatim comment not stored. Source: https://github.com/crossplane-contrib/provider-kafka/pull/211#discussion_r3594599177 at internal/clients/kafka/acl/acl.go:134.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-reserved-names-collide-with-user-data",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "reserved-names-collide-with-user-data",
+  "category": "ui-state",
+  "trigger": "User folder names matching hardcoded reserved route names are misclassified as views",
+  "guard_missing": "No namespacing or qualification separates user data segments from reserved route names",
+  "root_cause": "Path segments match reserved view names without namespacing, so user folders with those names render as routes",
+  "example": "A user folder named like a reserved route renders as the route instead of the folder",
+  "fix_example": "Namespace reserved route segments or qualify user-data segments so the two namespaces cannot collide",
+  "trap": "When reserved names are namespaced or user data cannot adopt those names",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "music-markdown/music-markdown",
+    "pr_number": 65,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by shadanan (ISC); verbatim comment not stored. Source: https://github.com/music-markdown/music-markdown/pull/65#discussion_r266731436 at src/components/RouterBreadcrumbs.js:39.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

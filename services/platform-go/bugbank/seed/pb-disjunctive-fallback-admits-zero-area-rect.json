@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-disjunctive-fallback-admits-zero-area-rect",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "disjunctive-fallback-admits-zero-area-rect",
+  "category": "ui-state",
+  "trigger": "Fallback branch accepts rectangles with one nonzero dimension where primary required both",
+  "guard_missing": "No conjunctive width-and-height recheck in the fallback branch",
+  "root_cause": "Fallback relaxes the conjunctive area check to a disjunction, admitting zero-width rectangles for inline hosts",
+  "example": "Overlay draws a vertical bar and label for an element with zero width but nonzero height",
+  "fix_example": "Require non-zero width and height again in the fallback branch before returning the rectangle",
+  "trap": "When single-dimension boxes are legitimate targets like horizontal separators",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "a2ui-project/composer",
+    "pr_number": 341,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jgindin (Apache-2.0); verbatim comment not stored. Source: https://github.com/a2ui-project/composer/pull/341#discussion_r4828429087 at bridge/src/component-inspector.ts:202.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

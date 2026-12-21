@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-deferred-callback-repeats-immediate-mutation",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "deferred-callback-repeats-immediate-mutation",
+  "category": "ui-state",
+  "trigger": "Same mutating operation runs both immediately and inside a deferred callback",
+  "guard_missing": "Ensure deferred callback does not repeat an already-applied mutation",
+  "root_cause": "The same queue slice mutation runs immediately and again inside a deferred timeout, removing double the intended items.",
+  "example": "A mutating operation runs immediately and again in a scheduled callback, applying twice",
+  "fix_example": "Apply the queue removal exactly once, either immediately or inside the deferred callback, never both.",
+  "trap": "Deferred callback performs a different operation than the immediate one",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "TimLohrer/auth-rs",
+    "pr_number": 34,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/TimLohrer/auth-rs/pull/34#discussion_r2416810597 at src/lib/store/toastStore.ts:16.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-idempotency-check-reads-stale-replica",
+  "bank": "production",
+  "language": "Python",
+  "class": "idempotency-check-reads-stale-replica",
+  "category": "data-integrity",
+  "trigger": "Retry arrives while read replica lags behind primary",
+  "guard_missing": "Idempotency check must read from primary or consistent store",
+  "root_cause": "Idempotency lookup routes to a lagging read replica, missing the original key written to the primary moments earlier.",
+  "example": "Routing idempotency key lookup to read replica misses recent writes during lag",
+  "fix_example": "Route idempotency key checks to the primary or a strongly consistent store so retries observe recent writes.",
+  "trap": "Not a bug when reads go to primary or use strong consistency",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "michal-drozd.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (michal-drozd.com); verbatim page text not stored. Source: https://michal-drozd.com/en/blog/idempotency-keys-replica-lag.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

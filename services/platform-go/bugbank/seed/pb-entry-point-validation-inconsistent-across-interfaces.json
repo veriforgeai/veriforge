@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-entry-point-validation-inconsistent-across-interfaces",
+  "bank": "production",
+  "language": "Python",
+  "class": "entry-point-validation-inconsistent-across-interfaces",
+  "category": "api-contract",
+  "trigger": "One interface rejects empty required list while another accepts it, yielding invalid output",
+  "guard_missing": "No shared validation that required lists are non-empty across entry points",
+  "root_cause": "One entry point rejects empty required lists while another accepts them, publishing placeholder data",
+  "example": "CLI rejects empty creators list; MCP tool accepts it, writing placeholder person data to the document",
+  "fix_example": "Enforce non-empty required lists in one shared code path used by both interfaces",
+  "trap": "When empty list is valid for all interfaces and consumers handle it",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "MIT-LCP/croissant-baker",
+    "pr_number": 130,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by rafiattrach (MIT); verbatim comment not stored. Source: https://github.com/MIT-LCP/croissant-baker/pull/130#discussion_r4172830650 at src/croissant_baker/mcp_server.py:136.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}
