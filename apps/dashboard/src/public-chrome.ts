@@ -83,7 +83,9 @@ export const PUBLIC_FOOTER_COLUMNS: readonly FooterColumn[] = [
     heading: 'Company & Status',
     links: [
       { label: 'SIERA Labs', href: SIERA_LABS_URL, external: true },
+      { label: 'Terms of Service', href: '/terms' },
       { label: 'Privacy Policy', href: '/privacy' },
+      { label: 'Refund Policy', href: '/refund' },
       { label: 'Support', href: '/support' },
       { label: 'Settings & Capabilities', href: '/settings' },
       { label: 'Honest Limitations', href: '/docs#limitations' },

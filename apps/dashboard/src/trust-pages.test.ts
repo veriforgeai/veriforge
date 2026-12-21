@@ -21,6 +21,19 @@ import {
   SUPPORT_QUICK_LINKS,
   SUPPORT_TROUBLESHOOTING_CARDS,
 } from './support-page'
+import {
+  mountRefundPage,
+  REFUND_CONTACT_EMAIL,
+  REFUND_ELIGIBILITY_ROWS,
+  REFUND_PRO_RATA_EXAMPLE,
+  REFUND_SECTIONS,
+} from './refund-page'
+import {
+  mountTermsPage,
+  TERMS_CONTACT_EMAIL,
+  TERMS_PLAN_FACTS,
+  TERMS_SECTIONS,
+} from './terms-page'
 
 type StubEvent = {
   type: string
@@ -355,6 +368,217 @@ describe('/support trust page rendering and links', () => {
       reviewLink.click()
       expect(navigated).toEqual(['/docs', '/eval', '/review'])
 
+      dispose()
+    })
+  })
+})
+
+describe('public legal page routing (/terms, /refund, /privacy)', () => {
+  it('resolves /terms, /terms/, /refund, /refund/, and /privacy as public unprotected routes', () => {
+    expect(routeForPath('/terms')).toEqual({ page: 'terms' })
+    expect(routeForPath('/terms/')).toEqual({ page: 'terms' })
+    expect(routeForPath('/refund')).toEqual({ page: 'refund' })
+    expect(routeForPath('/refund/')).toEqual({ page: 'refund' })
+    expect(routeForPath('/privacy')).toEqual({ page: 'privacy' })
+
+    expect(resolveAppRoute('/terms')).toEqual({ page: 'terms' })
+    expect(resolveAppRoute('/terms/')).toEqual({ page: 'terms' })
+    expect(resolveAppRoute('/refund')).toEqual({ page: 'refund' })
+    expect(resolveAppRoute('/refund/')).toEqual({ page: 'refund' })
+    expect(resolveAppRoute('/privacy')).toEqual({ page: 'privacy' })
+
+    expect(isProtectedPathname('/terms')).toBe(false)
+    expect(isProtectedPathname('/refund')).toBe(false)
+    expect(isProtectedPathname('/privacy')).toBe(false)
+  })
+
+  it('links /terms, /refund, and /privacy in the public footer Company & Status column', () => {
+    const companyCol = PUBLIC_FOOTER_COLUMNS.find((col) => col.heading === 'Company & Status')
+    expect(companyCol).toBeDefined()
+    expect(companyCol!.links).toContainEqual({ label: 'Terms of Service', href: '/terms' })
+    expect(companyCol!.links).toContainEqual({ label: 'Refund Policy', href: '/refund' })
+    expect(companyCol!.links).toContainEqual({ label: 'Privacy Policy', href: '/privacy' })
+  })
+})
+
+describe('Terms of Service content', () => {
+  const allCopy = JSON.stringify({ TERMS_SECTIONS, TERMS_PLAN_FACTS })
+
+  it('covers acceptance, advisory service, accounts, acceptable use, IP, availability, termination, liability, changes, and contact', () => {
+    expect(allCopy).toContain('operated by Zyva')
+    expect(allCopy).toContain('selected repositories only')
+    expect(allCopy).toContain('Findings are advisory')
+    expect(allCopy).toContain('sandbox-verified proof')
+    expect(allCopy).toContain('No guarantee of completeness')
+    expect(allCopy).toContain('evade quotas, rate limits, or trial limits')
+    expect(allCopy).toContain('Customer code and content remain the customer’s property')
+    expect(allCopy).toContain('does not enter the pattern banks')
+    expect(allCopy).toContain('No uptime SLA')
+    expect(allCopy).toContain('SSO/SAML')
+    expect(allCopy).toContain('in the 12 months before the event that gave rise to the claim')
+    expect(allCopy).toContain('new effective date')
+    expect(allCopy).toContain(TERMS_CONTACT_EMAIL)
+    expect(TERMS_CONTACT_EMAIL).toBe('hello@mergevet.com')
+  })
+
+  it('states plan prices, quotas, Pro trial length and limits, trial eligibility, taxes, Dodo Payments, and cancellation accurately', () => {
+    expect(allCopy).toContain('$0 — 50 reviews per month')
+    expect(allCopy).toContain('$15 per month — 200 reviews per month')
+    expect(allCopy).toContain('$30 per seat per month — 2-seat minimum — 500 reviews per seat per month, pooled across the team')
+    expect(allCopy).toContain('14 days, no card required')
+    expect(allCopy).toContain('50 reviews per week')
+    expect(allCopy).toContain('5 reviews per hour')
+    expect(allCopy).toContain('One trial per GitHub account, per organization, and per repository')
+    expect(allCopy).toContain('repository that already had a trial does not get another')
+    expect(allCopy).toContain('Prices exclude tax')
+    expect(allCopy).toContain('calculated and added at checkout')
+    expect(allCopy).toContain('final total is shown before payment')
+    expect(allCopy).toContain('Dodo Payments')
+    expect(allCopy).toContain('Card details never touch MergeVet servers')
+    expect(allCopy).toContain('Access continues until the end of the paid period')
+    expect(allCopy).toContain('no further charges after cancellation')
+    expect(allCopy).toContain('Pro-rata refunds')
+    expect(allCopy).toContain('Duplicate or erroneous charges')
+    expect(allCopy).toContain('rate-limited per IP')
+  })
+
+  it('never mentions bounty', () => {
+    expect(allCopy.toLowerCase()).not.toContain('bounty')
+  })
+})
+
+describe('Refund Policy content', () => {
+  const allCopy = JSON.stringify({
+    REFUND_SECTIONS,
+    REFUND_ELIGIBILITY_ROWS,
+    REFUND_PRO_RATA_EXAMPLE,
+  })
+
+  it('spells out the pro-rata formula with a worked example', () => {
+    expect(allCopy).toContain('price paid for the current period × (days remaining in the current paid period ÷ total days in the current paid period)')
+    expect(REFUND_PRO_RATA_EXAMPLE).toEqual({
+      planPriceUsd: 30,
+      periodDays: 30,
+      remainingDays: 20,
+      refundUsd: 20,
+    })
+    expect(allCopy).toContain('A 30 USD monthly plan')
+    expect(allCopy).toContain('30 × 20 ÷ 30 = 20.00 USD')
+    const calculated =
+      (REFUND_PRO_RATA_EXAMPLE.planPriceUsd * REFUND_PRO_RATA_EXAMPLE.remainingDays) /
+      REFUND_PRO_RATA_EXAMPLE.periodDays
+    expect(calculated).toBe(REFUND_PRO_RATA_EXAMPLE.refundUsd)
+    expect(allCopy).toContain('within the current paid period')
+    expect(allCopy).toContain('not provided for time that has already elapsed')
+  })
+
+  it('covers materially unavailable service, billing errors, duplicate charges, and how to request by email', () => {
+    expect(allCopy).toContain('materially unavailable')
+    expect(allCopy).toContain('billing error')
+    expect(allCopy).toContain('Duplicate charges and charges that should not have occurred are refunded in full')
+    expect(allCopy).toContain('account email and charge date')
+    expect(allCopy).toContain(REFUND_CONTACT_EMAIL)
+    expect(allCopy).toContain('original payment method')
+    expect(allCopy).toContain('Dodo Payments')
+    expect(allCopy).toContain('5–10 business days')
+    expect(allCopy).toContain('14-day Pro trial')
+    expect(allCopy).toContain('no card')
+    expect(allCopy).toContain('non-waivable')
+  })
+
+  it('never mentions bounty', () => {
+    expect(allCopy.toLowerCase()).not.toContain('bounty')
+  })
+})
+
+describe('Privacy page plain-English disclosures', () => {
+  const allCopy = JSON.stringify({
+    PRIVACY_DATA_CARDS,
+    PRIVACY_MEMORY_CARDS,
+    PRIVACY_DELETION_ROWS,
+  })
+
+  it('states code never enters pattern banks, selected repositories only, masking before external processing, Dodo Payments, and account/session data', () => {
+    expect(allCopy).toContain('Customer code does not enter the pattern banks')
+    expect(allCopy).toContain('accesses only the repositories you explicitly select')
+    expect(allCopy).toContain('Secret masking before external processing')
+    expect(allCopy).toContain('Dodo Payments')
+    expect(allCopy).toContain('does not see or store card numbers')
+    expect(allCopy).toContain('GitHub profile and email')
+    expect(allCopy).toContain('session cookie')
+    expect(allCopy).toContain('operated by Zyva')
+    expect(allCopy).not.toContain('E2B')
+  })
+})
+
+describe('legal page rendering and navigation', () => {
+  function cardCopy(root: StubElement): string {
+    return root
+      .findAll(
+        (node) =>
+          'termsCard' in node.dataset ||
+          'legalSection' in node.dataset ||
+          'legalCard' in node.dataset,
+      )
+      .map((node) => node.textContent)
+      .join('\n')
+  }
+
+  it('mounts the terms page with mapped routes, section cards, and internal navigation', () => {
+    const navigated: string[] = []
+    withTrustDom((root) => {
+      const dispose = mountTermsPage(root as unknown as HTMLElement, {
+        onNavigate: (path) => navigated.push(path),
+      })
+      expect(globalThis.document.title).toBe('Terms of Service — MergeVet')
+      const copy = cardCopy(root)
+      expect(copy).toContain('14 days')
+      expect(copy).toContain('$30 per seat per month')
+      const sections = root.findAll((node) => 'legalSection' in node.dataset)
+      expect(sections.map((s) => s.dataset.legalSection)).toEqual([
+        'agreement-accounts',
+        'plans-billing',
+        'content-liability',
+      ])
+      const refundLink = root.findAll((node) => node.tagName === 'A' && node.href === '/refund' && node.listeners.has('click'))[0]
+      expect(refundLink).toBeDefined()
+      refundLink.click()
+      expect(navigated).toContain('/refund')
+      dispose()
+    })
+  })
+
+  it('mounts the refund page with sections, worked example, and internal terms link', () => {
+    const navigated: string[] = []
+    withTrustDom((root) => {
+      const dispose = mountRefundPage(root as unknown as HTMLElement, {
+        onNavigate: (path) => navigated.push(path),
+      })
+      expect(globalThis.document.title).toBe('Refund Policy — MergeVet')
+      const copy = cardCopy(root)
+      expect(copy).toContain('30 × 20 ÷ 30 = 20.00 USD')
+      expect(copy).toContain('hello@mergevet.com')
+      const sections = root.findAll((node) => 'legalSection' in node.dataset)
+      expect(sections.map((s) => s.dataset.legalSection)).toEqual(['when-refund', 'how-to-request'])
+      const termsLink = root.findAll((node) => node.tagName === 'A' && node.href === '/terms' && node.listeners.has('click'))[0]
+      expect(termsLink).toBeDefined()
+      termsLink.click()
+      expect(navigated).toContain('/terms')
+      dispose()
+    })
+  })
+
+  it('includes terms and refund links on the privacy page and operator Zyva', () => {
+    withTrustDom((root) => {
+      const dispose = mountPrivacyPage(root as unknown as HTMLElement)
+      const hrefs = root.findAll((node) => node.tagName === 'A').map((node) => node.href)
+      expect(hrefs).toContain('/terms')
+      expect(hrefs).toContain('/refund')
+      const copy = root
+        .findAll((node) => 'privacyCard' in node.dataset)
+        .map((node) => node.textContent)
+        .join('\n')
+      expect(copy).toContain('Dodo Payments')
       dispose()
     })
   })

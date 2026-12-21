@@ -58,3 +58,20 @@ generation tokens remain monotonic across expiry, eviction, and identifier
 reuse. Cancellation returns the result captured atomically with the state
 transition. Idempotency and tenant-ownership mappings are removed together
 with their record on expiry or eviction and can then be reused.
+
+## Dashboard routes
+
+The dashboard (`apps/dashboard`) is a client-rendered SPA whose route table lives in
+`apps/dashboard/src/landing.ts` (`routeForPath`) and `apps/dashboard/src/app-shell.ts`
+(`resolveAppRoute`). Current routes:
+
+- Public pages: `/` (landing), `/pricing`, `/eval`, `/privacy`, `/terms`, `/refund`,
+  `/support`, `/changelog`, `/status`, `/docs`, `/login`, `/signup`.
+- Review and verification workspace: `/review`, `/verify`, `/secure`, `/workspace`,
+  `/audit`, `/poc`, `/missed-findings`, `/dashboard`, `/triage`, `/automations`, `/slack`,
+  `/analytics`, `/scopes`, `/settings`, `/settings/billing`, `/secure/attack-surface`,
+  `/secure/supply-chain`.
+
+Legal pages: `/terms` (Terms of Service, `terms-page.ts`), `/refund` (Refund Policy,
+`refund-page.ts`), and `/privacy` (Privacy & Data Handling, `privacy-page.ts`) share the
+`legal-page.ts` renderer and are linked from the public footer in `public-chrome.ts`.

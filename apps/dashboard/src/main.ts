@@ -339,6 +339,34 @@ function mountCurrentRoute(): void {
     return
   }
 
+  if (route.page === 'terms') {
+    void routeLoader.loadInto(token, {
+      container: root,
+      label: 'Terms of Service',
+      fullPage: true,
+      load: () =>
+        Promise.all([import('./styles/eval.css'), import('./terms-page')]).then(
+          ([, mod]) => () => mod.mountTermsPage(root, { onNavigate: navigateTo }),
+        ),
+      onMounted: scrollToCurrentHash,
+    })
+    return
+  }
+
+  if (route.page === 'refund') {
+    void routeLoader.loadInto(token, {
+      container: root,
+      label: 'Refund Policy',
+      fullPage: true,
+      load: () =>
+        Promise.all([import('./styles/eval.css'), import('./refund-page')]).then(
+          ([, mod]) => () => mod.mountRefundPage(root, { onNavigate: navigateTo }),
+        ),
+      onMounted: scrollToCurrentHash,
+    })
+    return
+  }
+
   if (route.page === 'support') {
     void routeLoader.loadInto(token, {
       container: root,

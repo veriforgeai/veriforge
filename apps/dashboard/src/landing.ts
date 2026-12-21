@@ -89,6 +89,8 @@ export type AppRoute =
   | Readonly<{ page: 'pricing' }>
   | Readonly<{ page: 'eval' }>
   | Readonly<{ page: 'privacy' }>
+  | Readonly<{ page: 'terms' }>
+  | Readonly<{ page: 'refund' }>
   | Readonly<{ page: 'support' }>
   | Readonly<{ page: 'changelog' }>
   | Readonly<{ page: 'status' }>
@@ -118,6 +120,8 @@ const SIMPLE_PUBLIC_ROUTES: readonly (readonly [string, AppRoute])[] = [
   ['/pricing', { page: 'pricing' }],
   ['/eval', { page: 'eval' }],
   ['/privacy', { page: 'privacy' }],
+  ['/terms', { page: 'terms' }],
+  ['/refund', { page: 'refund' }],
   ['/support', { page: 'support' }],
   ['/changelog', { page: 'changelog' }],
   ['/status', { page: 'status' }],

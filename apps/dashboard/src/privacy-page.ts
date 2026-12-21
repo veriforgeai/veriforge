@@ -40,25 +40,29 @@ export const PRIVACY_DATA_CARDS: readonly PrivacyCard[] = [
         body: 'Platform orchestration tracks job IDs, chunk coverage metrics, verified line citations, and dropped-citation counts so incomplete or skipped runs are disclosed openly.',
       },
       {
+        lead: 'Selected repositories only: ',
+        body: 'The GitHub App accesses only the repositories you explicitly select when installing it. Repositories you did not select are never read, and uninstalling the app revokes access immediately.',
+      },
+      {
         lead: 'Private repository safeguards: ',
         body: 'GitHub App reviews on private repositories omit public review links and skip public missed-findings comparator collection.',
       },
       {
         lead: 'Local browser audits & ephemeral sandboxes: ',
-        body: 'The 9 browser runtime security checks execute locally in your browser; OSV.dev queries send only package names and versions (never source code). Sandbox-verified triage (codebase audit PoC proof) runs in per-run E2B sandboxes with allow_internet_access=False, a 10-second timeout, and immediate teardown in a finally block.',
+        body: 'The 9 browser runtime security checks execute locally in your browser; public vulnerability database queries send only package names and versions (never source code). Sandbox-verified triage (codebase audit PoC proof) runs in isolated, ephemeral cloud sandboxes with no internet access, a strict timeout, and immediate teardown after each run.',
       },
     ],
   },
   {
     id: 'secret-masking',
     kicker: 'PRE-DISPATCH PROTECTION',
-    title: 'Secret masking before external model & retrieval calls',
+    title: 'Secret masking before external processing',
     summary:
-      'Credentials and secret patterns are masked before any payload leaves MergeVet for external inference or retrieval.',
+      'Credentials and secret patterns are masked before any payload leaves MergeVet for external processing or retrieval.',
     bullets: [
       {
         lead: 'Pattern-based redaction ([REDACTED]): ',
-        body: 'Before dispatching diffs or fetched context to external LLM inference, MergeVet masks recognized API tokens, secret-shaped plain string literals, Bearer headers, PEM private keys, and secret-named assignments while preserving citation verification with [REDACTED] wildcards.',
+        body: 'Before dispatching diffs or fetched context to external inference, MergeVet masks recognized API tokens, secret-shaped plain string literals, Bearer headers, PEM private keys, and secret-named assignments while preserving citation verification with [REDACTED] wildcards.',
       },
       {
         lead: 'Minimized retrieval queries: ',
@@ -74,6 +78,31 @@ export const PRIVACY_DATA_CARDS: readonly PrivacyCard[] = [
       },
     ],
   },
+  {
+    id: 'account-billing-data',
+    kicker: 'ACCOUNT, SESSION & PAYMENT DATA',
+    title: 'What we collect to run your account and billing',
+    summary:
+      'MergeVet is operated by Zyva. We collect the account details needed to sign you in, the review metadata that links findings to your workspace, and a session cookie that keeps you signed in. Card numbers are handled only by our payment provider.',
+    bullets: [
+      {
+        lead: 'Account data: ',
+        body: 'When you sign in with GitHub we receive your GitHub profile and email to create and secure your isolated workspace.',
+      },
+      {
+        lead: 'Review metadata: ',
+        body: 'Reviews store workspace-linked metadata such as repository, pull request, commit, timestamps, findings, and coverage records so you can see and delete your history.',
+      },
+      {
+        lead: 'Cookies & session: ',
+        body: 'A session cookie keeps you signed in and protects your workspace. We do not use advertising trackers.',
+      },
+      {
+        lead: 'Payment data: ',
+        body: 'Payments are handled by Dodo Payments as merchant and payment provider. MergeVet does not see or store card numbers; we receive only billing status, plan, and limited transaction details such as the last four digits.',
+      },
+    ],
+  },
 ] as const
 
 export const PRIVACY_MEMORY_CARDS: readonly PrivacyCard[] = [
@@ -84,6 +113,10 @@ export const PRIVACY_MEMORY_CARDS: readonly PrivacyCard[] = [
     summary:
       'Your proprietary source code is never written into shared Bug Bank indexes or cross-session memory stores.',
     bullets: [
+      {
+        lead: 'Code never enters the pattern banks: ',
+        body: 'Customer code does not enter the pattern banks. Submitted code, diffs, file paths, and literals are never written into the Bug Patterns Bank, its indexes, or cross-session memory.',
+      },
       {
         lead: 'Curated-only Bug Patterns Bank retrieval: ',
         body: 'Retrieval indexes contain strictly MergeVet’s offline-curated Bug Patterns Bank pattern definitions (9,879 curated patterns) — never customer repositories, diffs, file paths, or literals.',
@@ -357,7 +390,7 @@ export function mountPrivacyPage(
     el('h3', 'Control your workspace data'),
     el(
       'p',
-      'Delete your account in-product, revoke the GitHub App at any time, or contact SIERA Labs directly for privacy and data-deletion requests.',
+      'Delete your account in-product, revoke the GitHub App at any time, or contact MergeVet support (operated by Zyva) at hello@mergevet.com for privacy and data-deletion requests.',
     ),
   )
   const deletionKv = el('ul', undefined, 'vf-eval-kv-list')
@@ -372,10 +405,6 @@ export function mountPrivacyPage(
 
   const contactNote = el('div', undefined, 'vf-eval-note vf-eval-note-strict')
   const contactP = el('p')
-  contactP.append(
-    el('strong', 'Privacy & security contact: '),
-    document.createTextNode('For data deletion requests, security disclosures, or compliance questions about MergeVet (built by '),
-  )
   const sieraLink = el('a', 'SIERA Labs', 'vf-landing-inline-link')
   sieraLink.href = SIERA_LABS_URL
   sieraLink.target = '_blank'
@@ -384,11 +413,23 @@ export function mountPrivacyPage(
   emailLink.href = PRIVACY_CONTACT_MAILTO
   const docsLimLink = el('a', 'Honest Limitations', 'vf-landing-inline-link')
   attachInternalLink(docsLimLink, '/docs#limitations', options.onNavigate, signal)
+  const termsLink = el('a', 'Terms of Service', 'vf-landing-inline-link')
+  attachInternalLink(termsLink, '/terms', options.onNavigate, signal)
+  const refundLink = el('a', 'Refund Policy', 'vf-landing-inline-link')
+  attachInternalLink(refundLink, '/refund', options.onNavigate, signal)
+  contactP.append(
+    el('strong', 'Privacy & security contact: '),
+    document.createTextNode('For data deletion requests, security disclosures, or compliance questions about MergeVet (operated by Zyva, built by '),
+  )
   contactP.append(
     sieraLink,
     document.createTextNode('), email '),
     emailLink,
-    document.createTextNode(' or review our technical boundaries in '),
+    document.createTextNode(', read our '),
+    termsLink,
+    document.createTextNode(' and '),
+    refundLink,
+    document.createTextNode(', or review our technical boundaries in '),
     docsLimLink,
     document.createTextNode('.'),
   )
