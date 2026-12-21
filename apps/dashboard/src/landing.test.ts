@@ -22,7 +22,6 @@ import {
   LANDING_FAQS,
   LANDING_INTEGRATIONS,
   LANDING_PRICING_TIERS,
-  LANDING_PROOF_STATS,
   LANDING_STORY_BLOCKS,
   isDemoResultStale,
   mergeDemoReviewResults,
@@ -1044,26 +1043,10 @@ describe('true zero-code SaaS product homepage', () => {
       expect(mainText.replace(/\s+/g, ' ')).toContain('Catch the bug before merge.')
       expect(mainText).toContain('Illustrative review')
       expect(mainText).not.toMatch(/zero ai noise|prevent forever|no false positives/i)
-      expect(mainText).toContain(evaluation.snapshot.audit_date_label)
-      expect(mainText).toContain(evaluation.snapshot.commit)
-      expect(mainText).toContain('not an overall accuracy score')
-      const runs = findStubElements(main, (node) => node.className === 'vf-replay-row')
-      expect(runs.map(collectText)).toEqual(evaluation.held_out_replay.runs.map(
-        run => `${run.label} ${run.caught} / ${run.total}`,
-      ))
-      const finalTs = evaluation.ts_round4_held_out.runs.find(run => run.id === 'after-run-2')!
-      expect(mainText).toContain(`False positives: ${finalTs.false_positives} on ${finalTs.traps_total} clean cases`)
-
-      // 1b. Daily benchmark proof band mirrors the dated published aggregate
-      const dailyBlock = findStubElements(main, (node) => (node.getAttribute('class') ?? node.className ?? '').includes('vf-daily-bench'))
-      expect(dailyBlock).toHaveLength(1)
-      expect(mainText).toContain('21 Dec 2026 (UTC)')
-      expect(mainText).toContain(`${evaluation.daily_benchmark.modes.on.recall.caught} / ${evaluation.daily_benchmark.modes.on.recall.total}`)
-      expect(mainText).toContain('1 → 4')
-      expect(mainText).toContain(String(evaluation.daily_benchmark.freeze.sample_count))
-      expect(mainText).toContain('2 → 2')
-      const dailyLinks = findStubElements(dailyBlock[0]!, (node) => node.tagName === 'A').map(node => node.href)
-      expect(dailyLinks).toContain('/benchmarks/daily/2026-12-21.json')
+      // Benchmark proof band removed from the landing page.
+      expect(mainText).not.toContain('Internal benchmark')
+      expect(mainText).not.toContain('What the tests caught')
+      expect(findStubElements(main, (node) => (node.getAttribute('class') ?? node.className ?? '').includes('vf-daily-bench'))).toHaveLength(0)
 
       // Verify rotating headline word sits in a fixed-width inline-grid slot so surrounding text never shifts
       const rotatingSlot = findStubElements(root, (el) => el.className.includes('vf-hero-h1-slot'))[0]
@@ -1084,8 +1067,6 @@ describe('true zero-code SaaS product homepage', () => {
       const links = findStubElements(main, (node) => node.tagName === 'A').map(node => node.href)
       expect(links).toEqual(expect.arrayContaining([
         `/review?pr=${encodeURIComponent(SAMPLE_PR_URL)}`, '/eval', '/audit', '/poc',
-        `${GITHUB_REPO_URL}/pull/${evaluation.pr92_first_catch.pr_number}`,
-        `${GITHUB_REPO_URL}/commit/${evaluation.snapshot.commit}`,
         '/privacy', '/support', '/docs#limitations', '/v1/open/bank-stats',
       ]))
 
@@ -1263,8 +1244,7 @@ describe('true zero-code SaaS product homepage', () => {
       VERIFIED_PROOF_METRICS,
       PIPELINE_STEPS,
       ARCHITECTURE_TABS,
-      LANDING_PROOF_STATS,
-      LANDING_PRICING_TIERS,
+          LANDING_PRICING_TIERS,
       LANDING_FAQS,
     })
 

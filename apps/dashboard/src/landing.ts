@@ -11,7 +11,6 @@ import {
   type OutcomeBankAggregate,
 } from './bank-stats'
 import { resolveDocsSectionSlug } from './docs-page'
-import evaluation from './eval-results.json'
 import { mountHeroBackdrop } from './hero-scene-loader'
 import { HERO_HEADLINE_SLIDES, mountLandingLivingUi } from './landing-living-ui'
 import { observeReveals, prefersReducedMotion } from './motion'
@@ -1009,43 +1008,6 @@ function svgEl<K extends keyof SVGElementTagNameMap>(
   return node
 }
 
-export type LandingProofStat = Readonly<{
-  label: string
-  value: string
-  accent?: boolean
-  caption: string
-}>
-
-const firstCatch = evaluation.pr92_first_catch
-const retest = firstCatch.runs.find((run) => run.id === 'live-prod-retest')
-const replay = evaluation.held_out_replay.runs.find((run) => run.id === 'after-run-2')
-const typescript = evaluation.ts_round4_held_out.runs.find((run) => run.id === 'after-run-2')
-
-export const LANDING_PROOF_STATS: readonly LandingProofStat[] = [
-  {
-    label: `PR #${firstCatch.pr_number} retest`,
-    value: retest?.total ? `${Number((100 * retest.caught / retest.total).toFixed(1))}%` : '—',
-    accent: true,
-    caption: retest?.total
-      ? `${retest.caught} of ${retest.total} known CSS and accessibility findings caught on one pull request.`
-      : 'Retest not available.',
-  },
-  {
-    label: 'Held-out replay',
-    value: replay ? `${replay.caught} / ${replay.total}` : '—',
-    caption: replay
-      ? `Known bugs caught across ${evaluation.held_out_replay.per_language.map(item => item.language).join(', ')}. Final run, Bug Bank off.`
-      : 'Replay not available.',
-  },
-  {
-    label: 'TypeScript test',
-    value: typescript ? `${typescript.bugs_caught} / ${typescript.bugs_total}` : '—',
-    caption: typescript
-      ? `Planted bugs caught. False positives: ${typescript.false_positives} on ${typescript.traps_total} clean cases in the final run.`
-      : 'Test not available.',
-  },
-] as const
-
 const MONTH_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const
 
 export function formatBenchmarkDateLabel(isoDate: string): string {
@@ -1062,44 +1024,6 @@ export function formatBenchmarkDateLabel(isoDate: string): string {
   }
   return `${day} ${month} ${match[1]} (UTC)`
 }
-
-const dailyBenchmark = evaluation.daily_benchmark
-const dailyOff = dailyBenchmark.modes.off
-const dailyOn = dailyBenchmark.modes.on
-
-export const LANDING_DAILY_BENCHMARK = {
-  dateLabel: formatBenchmarkDateLabel(dailyBenchmark.date),
-  resultPath: `/benchmarks/daily/${dailyBenchmark.date}.json`,
-  stats: [
-    {
-      label: `Daily benchmark · ${formatBenchmarkDateLabel(dailyBenchmark.date)}`,
-      value: `${dailyOn.recall.caught} / ${dailyOn.recall.total}`,
-      accent: true,
-      caption: 'Known bugs caught with Bug Bank on — one run of the frozen sample, same reviewer as the Bug Bank off run.',
-    },
-    {
-      label: 'Bug Bank off',
-      value: `${dailyOff.recall.caught} / ${dailyOff.recall.total}`,
-      caption: 'Known bugs caught on the same sample with Bug Bank off.',
-    },
-    {
-      label: 'Trap false positives',
-      value: `${dailyOff.trap_fp_strict.false_positives} → ${dailyOn.trap_fp_strict.false_positives}`,
-      caption: `Clean traps flagged (strict), Bug Bank off → on, of ${dailyOff.trap_fp_strict.total}. Mechanism-targeted: ${dailyOff.trap_fp_mechanism_targeted.false_positives} → ${dailyOn.trap_fp_mechanism_targeted.false_positives}.`,
-    },
-    {
-      label: 'Sample size',
-      value: `${dailyBenchmark.freeze.sample_count}`,
-      caption: `${dailyOff.recall.total} known bugs + ${dailyOff.trap_fp_strict.total} clean traps, frozen before the run.`,
-    },
-    {
-      label: 'Misses',
-      value: `${dailyOff.recall.total - dailyOff.recall.caught} → ${dailyOn.recall.total - dailyOn.recall.caught}`,
-      caption: 'Known bugs missed, Bug Bank off → on, on the same sample.',
-    },
-  ] as readonly LandingProofStat[],
-  freezeLine: `Frozen ${formatBenchmarkDateLabel(dailyBenchmark.date)} · commit ${dailyBenchmark.freeze.commit.slice(0, 8)} · Bug Patterns Bank ${formatBankCount(dailyBenchmark.freeze.bank_totals.bug)} · Security Patterns Bank ${formatBankCount(dailyBenchmark.freeze.bank_totals.security)} · Outcome Bank ${formatBankCount(dailyBenchmark.freeze.bank_totals.outcome)} · Hard negatives ${dailyBenchmark.freeze.bank_totals.hard_negative == null ? "not reported" : formatBankCount(dailyBenchmark.freeze.bank_totals.hard_negative)} · manifest sha256 ${dailyBenchmark.freeze.sample_manifest_sha256.slice(0, 12)}… · single run per case`,
-} as const
 
 export type LandingStoryBlock = Readonly<{
   id: 'zero-noise' | 'security' | 'memory'
@@ -1586,79 +1510,6 @@ function buildHero(signal: AbortSignal, onNavigate?: (path: string) => void): HT
   })
   return section
 }
-
-/* ---------- Section 2: Giant-Typography Proof Band ---------- */
-function buildProofBand(signal: AbortSignal, onNavigate?: (path: string) => void): HTMLElement {
-  const section = el('section', undefined, 'vf-proof-band')
-  section.id = 'benchmarks'
-  section.setAttribute('aria-label', 'Benchmark snapshot')
-
-  const container = el('div', undefined, 'vf-landing-container')
-  const head = el('div', undefined, 'vf-evidence-head')
-  const report = el('a', 'Full results & methodology →', 'vf-landing-inline-link')
-  bindRouteLink(report, '/eval', onNavigate, signal)
-  head.append(el('h2', 'What the tests caught.'), report)
-  const strip = el('div', undefined, 'vf-proof-strip')
-
-  for (const item of LANDING_PROOF_STATS) {
-    const col = el('div', undefined, 'vf-proof-item')
-    col.dataset.reveal = ''
-    const numEl = el('p', item.value, item.accent ? 'vf-proof-number is-accent' : 'vf-proof-number')
-    col.append(el('p', item.label, 'vf-proof-label'), numEl, el('p', item.caption, 'vf-proof-caption'))
-    strip.append(col)
-  }
-
-  const dailyBlock = el('div', undefined, 'vf-daily-bench')
-  dailyBlock.dataset.reveal = ''
-  const dailyGrid = el('div', undefined, 'vf-daily-grid')
-  for (const item of LANDING_DAILY_BENCHMARK.stats) {
-    const col = el('div', undefined, 'vf-daily-item')
-    col.append(
-      el('p', item.label, 'vf-proof-label'),
-      el('p', item.value, item.accent ? 'vf-proof-number is-accent' : 'vf-proof-number'),
-      el('p', item.caption, 'vf-proof-caption'),
-    )
-    dailyGrid.append(col)
-  }
-  const dailyNote = el('p', undefined, 'vf-daily-freeze')
-  const datedResult = el('a', 'Dated result JSON ↗', 'vf-landing-inline-link')
-  bindExternalLink(datedResult, LANDING_DAILY_BENCHMARK.resultPath)
-  dailyNote.append(
-    document.createTextNode(`${LANDING_DAILY_BENCHMARK.freezeLine} · `),
-    datedResult,
-  )
-  dailyBlock.append(dailyGrid, dailyNote)
-
-  const { audit_date_label, model, commit } = evaluation.snapshot
-  const note = el('p', undefined, 'vf-evidence-note')
-  const pr = el('a', `PR #${firstCatch.pr_number} ↗`, 'vf-landing-inline-link')
-  bindExternalLink(pr, `${GITHUB_REPO_URL}/pull/${firstCatch.pr_number}`)
-  const build = el('a', `Build ${commit} ↗`, 'vf-landing-inline-link')
-  bindExternalLink(build, `${GITHUB_REPO_URL}/commit/${commit}`)
-  note.append(
-    document.createTextNode(`Earlier snapshot (${audit_date_label}): ${model} · `), pr, document.createTextNode(' · '), build,
-    document.createTextNode(' · These are separate tests, not an overall accuracy score.'),
-  )
-  const details = el('details', undefined, 'vf-replay-details')
-  details.append(el('summary', 'Compare all replay runs'))
-  for (const run of evaluation.held_out_replay.runs) {
-    const row = el('div', undefined, 'vf-replay-row')
-    const meter = el('meter') as HTMLMeterElement
-    meter.setAttribute('aria-label', run.label)
-    meter.max = run.total
-    meter.value = run.caught
-    row.append(el('span', run.label), meter, el('strong', `${run.caught} / ${run.total}`))
-    details.append(row)
-  }
-  details.append(el('p', evaluation.held_out_replay.selection_method, 'vf-evidence-note'))
-  container.append(
-    el('p', `Internal benchmark · ${LANDING_DAILY_BENCHMARK.dateLabel}`, 'vf-landing-eyebrow'),
-    head, dailyBlock, strip, note, details,
-  )
-  section.append(container)
-  return section
-}
-
 
 /* ---------- Section 2b: Live Bank Stats (Bug Patterns Bank + Security Patterns Bank) ---------- */
 // Aggregate counts only, served by /v1/open/bank-stats. The security bank
@@ -2401,7 +2252,6 @@ export function mountLandingPage(
   main.append(
     notFoundContainer,
     buildHero(mountSignal, options.onNavigate),
-    buildProofBand(mountSignal, options.onNavigate),
     buildProductStories(mountSignal, options.onNavigate),
     buildBankStatsSection(mountSignal),
     buildWorkflowSection(mountSignal, options.onNavigate),
