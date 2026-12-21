@@ -3,7 +3,7 @@ export const GITHUB_ORG_URL = 'https://github.com/mergevet'
 // Historical pull-request and commit evidence lives in the original repository;
 // the public mirror has rewritten history, so evidence links keep the old base.
 export const EVIDENCE_REPO_URL = 'https://github.com/veriforgeai/veriforge'
-export const GITHUB_APP_INSTALL_URL = 'https://github.com/apps/mergevet-code-review'
+export const GITHUB_APP_INSTALL_URL = 'https://github.com/apps/mergevet'
 export const GITHUB_APP_ACCOUNT_PICKER = `${GITHUB_APP_INSTALL_URL}/installations/new`
 export const SIERA_LABS_URL = 'https://sieralabs.com'
 
