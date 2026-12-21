@@ -1,4 +1,4 @@
-const DEFAULT_BASE_URL = "https://veriforge.sieralabs.com";
+const DEFAULT_BASE_URL = "https://mergevet.com";
 const MAX_SERVER_WAIT_SECONDS = 900;
 const SUBMISSION_TIMEOUT_MARGIN_MS = 120_000;
 const MAX_NATIVE_FETCH_WAIT_SECONDS = 180;
@@ -264,7 +264,7 @@ export interface AdvisoryDedupeResult {
   checked_at: string;
 }
 
-export interface VeriforgeClientOptions {
+export interface MergeVetClientOptions {
   baseUrl?: string;
   apiKey?: string;
   fetch?: typeof fetch;
@@ -417,35 +417,41 @@ export interface BugReportResult {
   rate_limit: OpenRateLimit;
 }
 
-export interface VeriforgeApiErrorBody {
+export interface MergeVetApiErrorBody {
   error?: {
     code?: string;
     message?: string;
   };
 }
 
-export class VeriforgeApiError extends Error {
+export class MergeVetApiError extends Error {
   readonly status: number;
   readonly code?: string;
   readonly body: unknown;
 
   constructor(status: number, message: string, body: unknown, code?: string) {
     super(message);
-    this.name = "VeriforgeApiError";
+    this.name = "MergeVetApiError";
     this.status = status;
     this.code = code;
     this.body = body;
   }
 }
 
-export class VeriforgeClient {
+export class MergeVetClient {
   private readonly baseUrl: string;
   private readonly apiKey?: string;
   private readonly fetchImpl: typeof fetch;
 
-  constructor(options: VeriforgeClientOptions = {}) {
-    const environmentBaseUrl = typeof process === "undefined" ? undefined : process.env.VERIFORGE_BASE_URL?.trim();
-    const environmentApiKey = typeof process === "undefined" ? undefined : process.env.VERIFORGE_API_KEY?.trim();
+  constructor(options: MergeVetClientOptions = {}) {
+    const environmentBaseUrl =
+      typeof process === "undefined"
+        ? undefined
+        : process.env.MERGEVET_BASE_URL?.trim() || process.env.VERIFORGE_BASE_URL?.trim();
+    const environmentApiKey =
+      typeof process === "undefined"
+        ? undefined
+        : process.env.MERGEVET_API_KEY?.trim() || process.env.VERIFORGE_API_KEY?.trim();
     const rawBaseUrl = options.baseUrl ?? (environmentBaseUrl || DEFAULT_BASE_URL);
     if (rawBaseUrl.includes("?") || rawBaseUrl.includes("#")) {
       throw new TypeError("baseUrl must not include a query or fragment");
@@ -542,7 +548,7 @@ export class VeriforgeClient {
 
   async recordOutcome(input: RecordOutcomeInput): Promise<RecordOutcomeResult> {
     if (!this.apiKey) {
-      throw new TypeError("apiKey (or VERIFORGE_API_KEY) is required to record finding outcomes");
+      throw new TypeError("apiKey (or MERGEVET_API_KEY) is required to record finding outcomes");
     }
     if (!input || !FINDING_OUTCOMES.includes(input.outcome)) {
       throw new TypeError("outcome must be accepted, fixed, rejected, false_positive, or ignored");
@@ -615,7 +621,7 @@ export class VeriforgeClient {
 
   async submitAudit(input: SubmitAuditInput): Promise<AuditResult> {
     if (!this.apiKey) {
-      throw new TypeError("apiKey (or VERIFORGE_API_KEY) is required to submit a codebase audit");
+      throw new TypeError("apiKey (or MERGEVET_API_KEY) is required to submit a codebase audit");
     }
     const repository = typeof input?.repository === "string" ? input.repository.trim() : "";
     if (!repository || repository.length > 200 || !auditRepoPattern.test(repository)) {
@@ -682,7 +688,7 @@ export class VeriforgeClient {
 
   async getAudit(jobId: string): Promise<AuditResult> {
     if (!this.apiKey) {
-      throw new TypeError("apiKey (or VERIFORGE_API_KEY) is required to fetch an audit result");
+      throw new TypeError("apiKey (or MERGEVET_API_KEY) is required to fetch an audit result");
     }
     if (!auditJobPattern.test(jobId)) {
       throw new TypeError("jobId must be an audit job id (audit-<24-hex>)");
@@ -695,7 +701,7 @@ export class VeriforgeClient {
 
   async proveFinding(input: ProveFindingInput): Promise<ProveFindingResult> {
     if (!this.apiKey) {
-      throw new TypeError("apiKey (or VERIFORGE_API_KEY) is required to prove an audit finding");
+      throw new TypeError("apiKey (or MERGEVET_API_KEY) is required to prove an audit finding");
     }
     if (!input || !auditJobPattern.test(input.jobId)) {
       throw new TypeError("jobId must be an audit job id (audit-<24-hex>)");
@@ -747,7 +753,7 @@ export class VeriforgeClient {
    */
   async provePatchLoop(input: PatchProveInput): Promise<PatchProveResult> {
     if (!this.apiKey) {
-      throw new TypeError("apiKey (or VERIFORGE_API_KEY) is required to patch-verify an audit finding");
+      throw new TypeError("apiKey (or MERGEVET_API_KEY) is required to patch-verify an audit finding");
     }
     if (!input || !auditJobPattern.test(input.jobId)) {
       throw new TypeError("jobId must be an audit job id (audit-<24-hex>)");
@@ -807,7 +813,7 @@ export class VeriforgeClient {
 
   async dedupeAdvisory(input: AdvisoryDedupeInput): Promise<AdvisoryDedupeResult> {
     if (!this.apiKey) {
-      throw new TypeError("apiKey (or VERIFORGE_API_KEY) is required to run advisory dedupe");
+      throw new TypeError("apiKey (or MERGEVET_API_KEY) is required to run advisory dedupe");
     }
     if (!input || !ADVISORY_ECOSYSTEMS.includes(input.ecosystem)) {
       throw new TypeError(`ecosystem must be one of ${ADVISORY_ECOSYSTEMS.join(", ")}`);
@@ -973,17 +979,17 @@ function parseJson(text: string): unknown {
   }
 }
 
-function apiError(status: number, body: unknown, text: string): VeriforgeApiError {
+function apiError(status: number, body: unknown, text: string): MergeVetApiError {
   if (typeof body === "object" && body !== null) {
-    const errorBody = (body as VeriforgeApiErrorBody).error;
+    const errorBody = (body as MergeVetApiErrorBody).error;
     if (errorBody) {
       const detail = errorBody.message ?? errorBody.code;
-      const message = detail ? `Veriforge API error ${status}: ${detail}` : `Veriforge API error ${status}`;
-      return new VeriforgeApiError(status, message, body, errorBody.code);
+      const message = detail ? `MergeVet API error ${status}: ${detail}` : `MergeVet API error ${status}`;
+      return new MergeVetApiError(status, message, body, errorBody.code);
     }
   }
   const detail = text || undefined;
-  return new VeriforgeApiError(status, `Veriforge API error ${status}${detail ? `: ${detail}` : ""}`, body);
+  return new MergeVetApiError(status, `MergeVet API error ${status}${detail ? `: ${detail}` : ""}`, body);
 }
 
 function validateAuditFilesInput(

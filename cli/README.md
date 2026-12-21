@@ -1,23 +1,25 @@
-# @sieralabsveriforge/cli
+# @mergevet/cli
 
-Terminal CLI for [Veriforge](https://github.com/veriforgeai/veriforge) local
-reviews: review your uncommitted (or staged, committed, or branch-relative)
-changes from the command line, at parity with CodeRabbit CLI's local review
-workflow.
+Terminal CLI for [MergeVet](https://mergevet.com) local reviews: review your
+uncommitted (or staged, committed, or branch-relative) changes from the
+command line, at parity with CodeRabbit CLI's local review workflow.
 
-The CLI collects a unified diff in your repository, sends it to the Veriforge
+The CLI collects a unified diff in your repository, sends it to the MergeVet
 open review endpoint (no API key), waits for the result, prints the findings,
 and exits with a code your scripts and agents can act on.
 
 ## Install
 
-Published on npm as `@sieralabsveriforge/cli` (verified installable):
+Published on npm as `@mergevet/cli`:
 
 ```bash
-npx @sieralabsveriforge/cli review
+npx @mergevet/cli review
 # or install globally:
-npm install -g @sieralabsveriforge/cli
+npm install -g @mergevet/cli
 ```
+
+Installing provides the `mergevet` binary (the legacy `veriforge` bin name is
+kept as an alias).
 
 Or install from a clone of this repository:
 
@@ -26,14 +28,14 @@ git clone https://github.com/veriforgeai/veriforge.git
 cd veriforge
 npm ci
 npm run build
-node cli/bin/veriforge.js --help
+node cli/bin/mergevet.js --help
 ```
 
-Optionally expose the `veriforge` binary globally without npm:
+Optionally expose the `mergevet` binary globally without npm:
 
 ```bash
-npm link --workspace cli   # or: ln -s "$PWD/cli/bin/veriforge.js" ~/.local/bin/veriforge
-veriforge --version
+npm link --workspace cli   # or: ln -s "$PWD/cli/bin/mergevet.js" ~/.local/bin/mergevet
+mergevet --version
 ```
 
 
@@ -42,25 +44,25 @@ veriforge --version
 ```bash
 # Review uncommitted changes: git diff HEAD (staged + unstaged tracked)
 # plus untracked files rendered as new-file diffs.
-veriforge review
+mergevet review
 
 # Review staged changes only.
-veriforge review --staged
+mergevet review --staged
 
 # Review the last commit (HEAD~1..HEAD).
-veriforge review --committed
+mergevet review --committed
 
 # Review everything committed since a ref.
-veriforge review --committed main
+mergevet review --committed main
 
 # Review the working tree against a ref (staged + unstaged tracked, plus untracked files).
-veriforge review --base main
+mergevet review --base main
 
 # Machine-readable output; findings at or above medium fail the run.
-veriforge review --json --fail-on medium
+mergevet review --json --fail-on medium
 
 # Report a missed bug, false positive, or product issue (no API key required).
-veriforge report-bug \
+mergevet report-bug \
   --title "Missed null dereference in parser" \
   --description "Empty input causes nil dereference in parseHeader." \
   --category missed-bug \
@@ -76,7 +78,7 @@ veriforge report-bug \
 | `--committed [ref]` | Committed changes; no ref: `git diff HEAD~1 HEAD` (error if HEAD has no parent); with ref: `git diff <ref>..HEAD` |
 | `--base <ref>` | Working tree vs ref: `git diff <ref>`; untracked files are included, same as the default mode |
 | `--json` | Print the full review result (server fields intact) plus a CLI-defined `cli_summary` object to stdout; all progress and warnings go to stderr so stdout stays parseable |
-| `--base-url <url>` | Veriforge base URL. Default `https://veriforge.sieralabs.com`; `VERIFORGE_BASE_URL` env is honored, the flag wins. Remote URLs must use HTTPS; plaintext HTTP is loopback-only; no credentials, query, or fragment |
+| `--base-url <url>` | MergeVet base URL. Default `https://mergevet.com`; `MERGEVET_BASE_URL` env is honored (`VERIFORGE_BASE_URL` is still read as a fallback), the flag wins. Remote URLs must use HTTPS; plaintext HTTP is loopback-only; no credentials, query, or fragment |
 | `--fail-on <severity>` | Exit 1 when any finding is at or above this severity: `critical`, `high`, `medium`, `low`, `info`, `never`. Default `high`. A severity the CLI does not recognize fails every threshold (fail-safe) |
 | `--mode <mode>` | Review mode passed through to the server: `review` (default), `security`, or `qa` |
 
@@ -87,24 +89,25 @@ severity), `fail_on` (the threshold used), `findings_at_or_above_fail_on`, and
 ## Codebase audit, PoC prove, and advisory dedupe (authenticated)
 
 These commands call the authenticated `/v1/audits*` endpoints using
-`--api-key <key>` or `VERIFORGE_API_KEY`:
+`--api-key <key>` or `MERGEVET_API_KEY` (`VERIFORGE_API_KEY` is still read as a
+fallback):
 
 ```bash
 # Submit a local directory for full-codebase audit and poll until complete.
-veriforge audit submit ./my-plugin --repo wordpress/my-plugin --ecosystem wordpress --wait
+mergevet audit submit ./my-plugin --repo wordpress/my-plugin --ecosystem wordpress --wait
 
 # Poll or fetch an existing audit job by ID.
-veriforge audit status audit-0123456789abcdef01234567 --wait --json
+mergevet audit status audit-0123456789abcdef01234567 --wait --json
 
 # Prove a finding from a completed audit inside an isolated E2B sandbox.
-veriforge prove --job-id audit-0123456789abcdef01234567 --finding-id audf-0123456789abcdef
+mergevet prove --job-id audit-0123456789abcdef01234567 --finding-id audf-0123456789abcdef
 
 # Read-only duplicate check against public OSV.dev advisories.
-veriforge dedupe --ecosystem npm --package lodash --version 4.17.15 \
+mergevet dedupe --ecosystem npm --package lodash --version 4.17.15 \
   --title "Prototype pollution in defaultsDeep" --cwe CWE-1321
 ```
 
-### `veriforge audit submit [dir]`
+### `mergevet audit submit [dir]`
 
 Collects eligible UTF-8 text files from `[dir]` (or `--dir <path>`, default
 current directory) while mirroring server limits and path safety:
@@ -123,21 +126,21 @@ current directory) while mirroring server limits and path safety:
 | `--ecosystem <name>` | `auto`, `wordpress`, `php`, `go`, `typescript`, `javascript`, `python`, `rust`, or `generic` |
 | `--wait` | Wait and poll until the audit reaches a terminal status |
 | `--wait-seconds <n>` | Server wait window in seconds (`1..180`) |
-| `--api-key <key>` | Veriforge API key (or set `VERIFORGE_API_KEY`) |
+| `--api-key <key>` | MergeVet API key (or set `MERGEVET_API_KEY`) |
 | `--json` | Print the machine-readable audit JSON to stdout |
-| `--base-url <url>` | Veriforge base URL (same rules as `veriforge review`) |
+| `--base-url <url>` | MergeVet base URL (same rules as `mergevet review`) |
 
-### `veriforge audit status <job_id>`
+### `mergevet audit status <job_id>`
 
 | Flag | Meaning |
 | --- | --- |
 | `--job-id <id>` | Audit job ID (`audit-<24-hex>`; or pass as positional `<job_id>`) |
 | `--wait` | Poll until the audit reaches a terminal status |
-| `--api-key <key>` | Veriforge API key (or set `VERIFORGE_API_KEY`) |
+| `--api-key <key>` | MergeVet API key (or set `MERGEVET_API_KEY`) |
 | `--json` | Print the machine-readable audit JSON to stdout |
-| `--base-url <url>` | Veriforge base URL |
+| `--base-url <url>` | MergeVet base URL |
 
-### `veriforge prove`
+### `mergevet prove`
 
 | Flag | Meaning |
 | --- | --- |
@@ -145,11 +148,11 @@ current directory) while mirroring server limits and path safety:
 | `--finding-id <id>` | Finding ID (`audf-<16-hex>`); mutually exclusive with `--finding-index` |
 | `--finding-index <n>` | Zero-based finding index (`0..199`); mutually exclusive with `--finding-id` |
 | `--language <lang>` | Optional harness language override (`auto`, `python`, `node`, or `php`) |
-| `--api-key <key>` | Veriforge API key (or set `VERIFORGE_API_KEY`) |
+| `--api-key <key>` | MergeVet API key (or set `MERGEVET_API_KEY`) |
 | `--json` | Print the machine-readable proof JSON to stdout |
-| `--base-url <url>` | Veriforge base URL |
+| `--base-url <url>` | MergeVet base URL |
 
-### `veriforge dedupe`
+### `mergevet dedupe`
 
 | Flag | Meaning |
 | --- | --- |
@@ -160,11 +163,11 @@ current directory) while mirroring server limits and path safety:
 | `--category <cat>` | Optional finding category (max 64 characters) |
 | `--cwe <CWE-NNN>` | Optional CWE identifier (e.g. `CWE-89`) |
 | `--keywords <k1,k2,...>` | Optional comma-separated keywords (max 20) |
-| `--api-key <key>` | Veriforge API key (or set `VERIFORGE_API_KEY`) |
+| `--api-key <key>` | MergeVet API key (or set `MERGEVET_API_KEY`) |
 | `--json` | Print the machine-readable dedupe JSON to stdout |
-| `--base-url <url>` | Veriforge base URL |
+| `--base-url <url>` | MergeVet base URL |
 
-## Reporting bugs (`veriforge report-bug`)
+## Reporting bugs (`mergevet report-bug`)
 
 Submit a bug report directly to `POST /v1/open/bug-reports` without an API key
 or git repository:
@@ -174,14 +177,14 @@ or git repository:
 | `--title <text>` | Short summary of the bug (required, max 200 characters) |
 | `--description <text>` | Detailed description or reproduction steps (required, max 10,000 characters) |
 | `--category <category>` | `missed-bug`, `false-positive`, `product-bug`, or `other` (default `other`) |
-| `--review-id <id>` | Optional related Veriforge review job ID |
+| `--review-id <id>` | Optional related MergeVet review job ID |
 | `--repo <owner/repo>` | Optional related repository name |
 | `--url <url>` | Optional related pull request, issue, or page URL |
 | `--contact <contact>` | Optional contact email or handle for follow-up |
 | `--json` | Print the server JSON response (`id`, `status`, `category`, `created_at`, `rate_limit`) to stdout |
-| `--base-url <url>` | Veriforge base URL (same rules as `veriforge review`) |
+| `--base-url <url>` | MergeVet base URL (same rules as `mergevet review`) |
 
-`veriforge report-bug` exits `0` when the report is received and `2` on usage,
+`mergevet report-bug` exits `0` when the report is received and `2` on usage,
 network, or API errors.
 
 ## Diff source details
@@ -265,3 +268,9 @@ to stderr.
   you can check the dashboard.
 - The CLI runs `git` with argument arrays (no shell), so paths with spaces are
   safe; it requires a git repository and at least one commit for most modes.
+
+## Source and license
+
+Source: https://github.com/veriforgeai/veriforge (BUSL-1.1, see
+https://github.com/veriforgeai/veriforge/blob/main/LICENSE).
+Service: https://mergevet.com

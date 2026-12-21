@@ -1,7 +1,23 @@
 {
-  "name": "@sieralabsveriforge/sdk",
-  "version": "0.1.0",
-  "description": "Typed TypeScript client for the open Veriforge review API",
+  "name": "@mergevet/sdk",
+  "version": "0.2.0",
+  "description": "Typed TypeScript client for the open MergeVet review API",
+  "license": "BUSL-1.1",
+  "homepage": "https://mergevet.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/veriforgeai/veriforge.git",
+    "directory": "sdk"
+  },
+  "keywords": [
+    "mergevet",
+    "code-review",
+    "ai",
+    "pull-request",
+    "sdk",
+    "typescript",
+    "api-client"
+  ],
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

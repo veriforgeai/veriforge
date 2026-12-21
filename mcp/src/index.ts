@@ -5,7 +5,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { z } from "zod";
 
 import {
-  VeriforgeClient,
+  MergeVetClient,
   type AdvisoryDedupeInput,
   type AdvisoryDedupeResult,
   type AuditResult,
@@ -19,9 +19,9 @@ import {
   type RecordOutcomeResult,
   type SubmitAuditInput,
   type SubmitReviewOptions,
-} from "@sieralabsveriforge/sdk";
+} from "@mergevet/sdk";
 
-export interface VeriforgeReviewClient {
+export interface MergeVetReviewClient {
   submitPullRequestReview(pullRequestUrl: string, options?: SubmitReviewOptions): Promise<OpenReviewResult>;
   submitDiffReview(diff: string, options?: SubmitReviewOptions): Promise<OpenReviewResult>;
   getOpenReview(jobId: string): Promise<OpenReviewResult>;
@@ -34,8 +34,8 @@ export interface VeriforgeReviewClient {
   dedupeAdvisory?(input: AdvisoryDedupeInput): Promise<AdvisoryDedupeResult>;
 }
 
-export interface VeriforgeMcpServerOptions {
-  client?: VeriforgeReviewClient;
+export interface MergeVetMcpServerOptions {
+  client?: MergeVetReviewClient;
 }
 
 function jsonResult(value: unknown) {
@@ -49,14 +49,14 @@ function jsonResult(value: unknown) {
   };
 }
 
-export function createVeriforgeMcpServer(options: VeriforgeMcpServerOptions = {}): McpServer {
-  const client = options.client ?? new VeriforgeClient({
-    baseUrl: process.env.VERIFORGE_BASE_URL,
+export function createMergeVetMcpServer(options: MergeVetMcpServerOptions = {}): McpServer {
+  const client = options.client ?? new MergeVetClient({
+    baseUrl: process.env.MERGEVET_BASE_URL?.trim() || process.env.VERIFORGE_BASE_URL?.trim() || undefined,
   });
 
   const server = new McpServer({
-    name: "veriforge",
-    version: "0.1.0",
+    name: "mergevet",
+    version: "0.2.0",
   });
 
   const modeSchema = z.enum(["review", "security", "qa"]).describe("Review mode; use review for general defects, security for exploit-oriented review, or qa for test and behavior risks");
@@ -64,10 +64,10 @@ export function createVeriforgeMcpServer(options: VeriforgeMcpServerOptions = {}
   const waitSecondsSchema = z.number().int().min(1).max(900).optional().describe("Maximum seconds the service should wait before returning a queued result");
 
   server.registerTool(
-    "veriforge_review_pull_request",
+    "mergevet_review_pull_request",
     {
       title: "Review public GitHub pull request",
-      description: "Submit a public GitHub pull request URL to Veriforge and return findings as JSON. No API key, account, or token is required. Check the truncation object: when truncation.partial is true the input exceeded the review limits (50 files, 2,000,000 characters, 20 chunks) and findings cover only the reviewed portion; never present a partial review as a full or clean review.",
+      description: "Submit a public GitHub pull request URL to MergeVet and return findings as JSON. No API key, account, or token is required. Check the truncation object: when truncation.partial is true the input exceeded the review limits (50 files, 2,000,000 characters, 20 chunks) and findings cover only the reviewed portion; never present a partial review as a full or clean review.",
       inputSchema: {
         pull_request_url: z.string().min(1).describe("Public GitHub pull request URL, for example https://github.com/owner/repo/pull/123"),
         mode: modeSchema.optional(),
@@ -83,10 +83,10 @@ export function createVeriforgeMcpServer(options: VeriforgeMcpServerOptions = {}
   );
 
   server.registerTool(
-    "veriforge_review_diff",
+    "mergevet_review_diff",
     {
       title: "Review unified diff",
-      description: "Submit a unified diff to Veriforge and return findings as JSON. No API key, account, or token is required. Check the truncation object: when truncation.partial is true the input exceeded the review limits (50 files, 2,000,000 characters, 20 chunks) and findings cover only the reviewed portion; never present a partial review as a full or clean review.",
+      description: "Submit a unified diff to MergeVet and return findings as JSON. No API key, account, or token is required. Check the truncation object: when truncation.partial is true the input exceeded the review limits (50 files, 2,000,000 characters, 20 chunks) and findings cover only the reviewed portion; never present a partial review as a full or clean review.",
       inputSchema: {
         diff: z.string().min(1).describe("Unified diff text to review"),
         mode: modeSchema.optional(),
@@ -102,10 +102,10 @@ export function createVeriforgeMcpServer(options: VeriforgeMcpServerOptions = {}
   );
 
   server.registerTool(
-    "veriforge_get_review",
+    "mergevet_get_review",
     {
       title: "Get open review result",
-      description: "Poll a Veriforge open review job returned by veriforge_review_pull_request or veriforge_review_diff. When truncation.partial is true, report the review as partial with its received-versus-reviewed counts, never as a full or clean review.",
+      description: "Poll a MergeVet open review job returned by mergevet_review_pull_request or mergevet_review_diff. When truncation.partial is true, report the review as partial with its received-versus-reviewed counts, never as a full or clean review.",
       inputSchema: {
         job_id: z.string().regex(/^open-[0-9a-f]{24}$/).describe("Open review job id such as open-0123456789abcdef01234567"),
       },
@@ -114,15 +114,15 @@ export function createVeriforgeMcpServer(options: VeriforgeMcpServerOptions = {}
   );
 
   server.registerTool(
-    "veriforge_report_bug",
+    "mergevet_report_bug",
     {
-      title: "Report a Veriforge bug",
-      description: "Submit a bug report (missed bug, false positive, product bug, or other feedback) to Veriforge. No API key, account, or token is required.",
+      title: "Report a MergeVet bug",
+      description: "Submit a bug report (missed bug, false positive, product bug, or other feedback) to MergeVet. No API key, account, or token is required.",
       inputSchema: {
         title: z.string().trim().min(1).max(200).describe("Short summary of the bug"),
         description: z.string().trim().min(1).max(10000).describe("Detailed description, reproduction steps, or context"),
         category: z.enum(["missed-bug", "false-positive", "product-bug", "other"]).optional().describe("Bug category: missed-bug, false-positive, product-bug, or other (default other)"),
-        review_id: z.string().max(128).optional().describe("Optional related Veriforge review job id, for example open-0123456789abcdef01234567"),
+        review_id: z.string().max(128).optional().describe("Optional related MergeVet review job id, for example open-0123456789abcdef01234567"),
         repo: z.string().max(256).optional().describe("Optional related repository, for example owner/repo"),
         url: z.string().max(2048).optional().describe("Optional related pull request, issue, or page URL"),
         contact: z.string().max(256).optional().describe("Optional contact email or handle for follow-up"),
@@ -140,14 +140,14 @@ export function createVeriforgeMcpServer(options: VeriforgeMcpServerOptions = {}
   );
 
   server.registerTool(
-    "veriforge_record_outcome",
+    "mergevet_record_outcome",
     {
       title: "Record a finding outcome",
-      description: "Record a metadata-only finding outcome (accepted, fixed, rejected, false_positive, ignored) in the Veriforge Outcome Bank. Requires VERIFORGE_API_KEY. Never accepts or stores source code.",
+      description: "Record a metadata-only finding outcome (accepted, fixed, rejected, false_positive, ignored) in the MergeVet Outcome Bank. Requires MERGEVET_API_KEY. Never accepts or stores source code.",
       inputSchema: {
         outcome: z.enum(["accepted", "fixed", "rejected", "false_positive", "ignored"]).describe("Finding disposition"),
         finding_fingerprint: z.string().regex(/^[0-9a-f]{64}$/).optional().describe("64-character lowercase SHA-256 finding fingerprint"),
-        job_id: z.string().max(128).optional().describe("Veriforge review job id (pair with finding_index when finding_fingerprint is omitted)"),
+        job_id: z.string().max(128).optional().describe("MergeVet review job id (pair with finding_index when finding_fingerprint is omitted)"),
         finding_index: z.number().int().min(0).max(1000).optional().describe("Zero-based finding index in job_id"),
         pattern_ids: z.array(z.string().regex(/^(?:pb|sb)-[a-z0-9][a-z0-9-]{1,124}$/)).max(10).optional().describe("Optional hint pattern IDs"),
         category: z.enum(["concurrency", "error-handling", "security", "resource-lifecycle", "api-contract", "ui-state", "data-integrity", "uncategorized"]).optional(),
@@ -157,7 +157,7 @@ export function createVeriforgeMcpServer(options: VeriforgeMcpServerOptions = {}
     },
     async ({ outcome, finding_fingerprint, job_id, finding_index, pattern_ids, category, language, repo }) => {
       if (!client.recordOutcome) {
-        throw new Error("configured Veriforge client does not support recordOutcome");
+        throw new Error("configured MergeVet client does not support recordOutcome");
       }
       return jsonResult(await client.recordOutcome({
         outcome,
@@ -174,7 +174,7 @@ export function createVeriforgeMcpServer(options: VeriforgeMcpServerOptions = {}
   );
 
   server.registerTool(
-    "veriforge_outcome_stats",
+    "mergevet_outcome_stats",
     {
       title: "Get public Outcome Bank aggregate stats",
       description: "Fetch live aggregate-only Outcome Bank metrics (totals, acceptance rate, outcome/category/language breakdowns). No API key required.",
@@ -182,7 +182,7 @@ export function createVeriforgeMcpServer(options: VeriforgeMcpServerOptions = {}
     },
     async () => {
       if (!client.getOutcomeStats) {
-        throw new Error("configured Veriforge client does not support getOutcomeStats");
+        throw new Error("configured MergeVet client does not support getOutcomeStats");
       }
       return jsonResult(await client.getOutcomeStats());
     },
@@ -194,10 +194,10 @@ export function createVeriforgeMcpServer(options: VeriforgeMcpServerOptions = {}
   });
 
   server.registerTool(
-    "veriforge_submit_audit",
+    "mergevet_submit_audit",
     {
       title: "Submit full-codebase audit",
-      description: "Submit a repository or plugin file bundle to POST /v1/audits for surface-map extraction and risk-ranked codebase audit. Requires VERIFORGE_API_KEY. Defaults to wait: false so you can poll with veriforge_get_audit.",
+      description: "Submit a repository or plugin file bundle to POST /v1/audits for surface-map extraction and risk-ranked codebase audit. Requires MERGEVET_API_KEY. Defaults to wait: false so you can poll with mergevet_get_audit.",
       inputSchema: {
         repository: z.string().min(1).max(200).regex(/^[A-Za-z0-9._/@:-]+$/).describe("Repository or bundle identifier, e.g. wordpress/sample-plugin"),
         ref: z.string().min(1).max(128).regex(/^[A-Za-z0-9._/@:+-]+$/).optional().describe("Optional branch, tag, or commit identifier"),
@@ -209,7 +209,7 @@ export function createVeriforgeMcpServer(options: VeriforgeMcpServerOptions = {}
     },
     async ({ repository, ref, ecosystem, files, wait, wait_seconds }) => {
       if (!client.submitAudit) {
-        throw new Error("configured Veriforge client does not support submitAudit");
+        throw new Error("configured MergeVet client does not support submitAudit");
       }
       return jsonResult(await client.submitAudit({
         repository,
@@ -223,27 +223,27 @@ export function createVeriforgeMcpServer(options: VeriforgeMcpServerOptions = {}
   );
 
   server.registerTool(
-    "veriforge_get_audit",
+    "mergevet_get_audit",
     {
       title: "Get codebase audit result",
-      description: "Poll or fetch a full-codebase audit job returned by veriforge_submit_audit (GET /v1/audits/{job_id}). Requires VERIFORGE_API_KEY.",
+      description: "Poll or fetch a full-codebase audit job returned by mergevet_submit_audit (GET /v1/audits/{job_id}). Requires MERGEVET_API_KEY.",
       inputSchema: {
         job_id: z.string().regex(/^audit-[0-9a-f]{24}$/).describe("Audit job id such as audit-0123456789abcdef01234567"),
       },
     },
     async ({ job_id }) => {
       if (!client.getAudit) {
-        throw new Error("configured Veriforge client does not support getAudit");
+        throw new Error("configured MergeVet client does not support getAudit");
       }
       return jsonResult(await client.getAudit(job_id));
     },
   );
 
   server.registerTool(
-    "veriforge_prove_finding",
+    "mergevet_prove_finding",
     {
       title: "Prove an audit finding in E2B sandbox",
-      description: "Generate and run a PoC harness for one audit finding exclusively inside an isolated E2B cloud sandbox (POST /v1/audits/{job_id}/prove). Requires VERIFORGE_API_KEY. Provide exactly one of finding_id or finding_index.",
+      description: "Generate and run a PoC harness for one audit finding exclusively inside an isolated E2B cloud sandbox (POST /v1/audits/{job_id}/prove). Requires MERGEVET_API_KEY. Provide exactly one of finding_id or finding_index.",
       inputSchema: {
         job_id: z.string().regex(/^audit-[0-9a-f]{24}$/).describe("Completed audit job id such as audit-0123456789abcdef01234567"),
         finding_id: z.string().regex(/^audf-[0-9a-f]{16}$/).optional().describe("Finding identifier (audf-<16-hex>); mutually exclusive with finding_index"),
@@ -257,7 +257,7 @@ export function createVeriforgeMcpServer(options: VeriforgeMcpServerOptions = {}
     },
     async ({ job_id, finding_id, finding_index, language, files }) => {
       if (!client.proveFinding) {
-        throw new Error("configured Veriforge client does not support proveFinding");
+        throw new Error("configured MergeVet client does not support proveFinding");
       }
       const hasId = finding_id !== undefined;
       const hasIdx = finding_index !== undefined;
@@ -275,10 +275,10 @@ export function createVeriforgeMcpServer(options: VeriforgeMcpServerOptions = {}
   );
 
   server.registerTool(
-    "veriforge_dedupe_advisory",
+    "mergevet_dedupe_advisory",
     {
       title: "Check candidate finding against public advisories",
-      description: "Read-only pre-submit duplicate check against public OSV.dev advisories/CVEs (POST /v1/audits/dedupe). Requires VERIFORGE_API_KEY.",
+      description: "Read-only pre-submit duplicate check against public OSV.dev advisories/CVEs (POST /v1/audits/dedupe). Requires MERGEVET_API_KEY.",
       inputSchema: {
         ecosystem: z.enum(["npm", "PyPI", "Go", "crates.io", "Maven", "Packagist", "NuGet", "RubyGems", "WordPress"]).describe("Package ecosystem"),
         package: z.string().min(1).max(200).regex(/^[A-Za-z0-9._/@:+-]{1,200}$/).describe("Package name or plugin slug"),
@@ -291,7 +291,7 @@ export function createVeriforgeMcpServer(options: VeriforgeMcpServerOptions = {}
     },
     async ({ ecosystem, package: pkg, version, finding_title, finding_category, cwe, keywords }) => {
       if (!client.dedupeAdvisory) {
-        throw new Error("configured Veriforge client does not support dedupeAdvisory");
+        throw new Error("configured MergeVet client does not support dedupeAdvisory");
       }
       return jsonResult(await client.dedupeAdvisory({
         ecosystem,
@@ -308,6 +308,6 @@ export function createVeriforgeMcpServer(options: VeriforgeMcpServerOptions = {}
   return server;
 }
 
-export async function runVeriforgeMcpServer(): Promise<void> {
-  await createVeriforgeMcpServer().connect(new StdioServerTransport());
+export async function runMergeVetMcpServer(): Promise<void> {
+  await createMergeVetMcpServer().connect(new StdioServerTransport());
 }

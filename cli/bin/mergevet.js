@@ -7,7 +7,7 @@ const entryUrl = new URL("../dist/index.js", import.meta.url);
 try {
   await access(entryUrl);
 } catch {
-  console.error("veriforge is not built yet. Run `npm run build` from the repository root.");
+  console.error("mergevet is not built yet. Run `npm run build` from the repository root.");
   // Exit 2 per the documented contract: 1 is reserved for review findings.
   process.exit(2);
 }

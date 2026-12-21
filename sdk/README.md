@@ -1,15 +1,15 @@
-# @sieralabsveriforge/sdk
+# @mergevet/sdk
 
-Typed TypeScript client for Veriforge's open, unauthenticated PR review API.
+Typed TypeScript client for MergeVet's open, unauthenticated PR review API.
 It sends no API key, account token, or signup material.
 
 ## Use
 
 ```ts
-import { VeriforgeClient } from "@sieralabsveriforge/sdk";
+import { MergeVetClient } from "@mergevet/sdk";
 
-const client = new VeriforgeClient({
-  baseUrl: process.env.VERIFORGE_BASE_URL, // defaults to https://veriforge.sieralabs.com
+const client = new MergeVetClient({
+  baseUrl: process.env.MERGEVET_BASE_URL, // defaults to https://mergevet.com
 });
 
 const result = await client.submitPullRequestReview(
@@ -32,16 +32,17 @@ submits an unauthenticated bug report to `POST /v1/open/bug-reports` and returns
 `{ id, status: "received", ... }`. `getBugReport(id)` fetches a submitted report
 by ID from `GET /v1/open/bug-reports/{id}`.
 
-Authenticated methods (pass `apiKey` or set `VERIFORGE_API_KEY`) include
+Authenticated methods (pass `apiKey` or set `MERGEVET_API_KEY`) include
 `submitAudit`, `getAudit`, `proveFinding`, `provePatchLoop`
 (fail-before / pass-after patch verification in E2B only; iterations
 default to 5 with a hard cap of 8), `recordOutcome`, and
 `dedupeAdvisory`.
 
-The default base URL is the public Veriforge service.
-Set `VERIFORGE_BASE_URL` (or pass `baseUrl`) when calling from another machine.
-Remote base URLs must use HTTPS; plaintext HTTP is accepted only for loopback
-addresses such as `localhost`, `127.0.0.1`, or `::1`.
+The default base URL is the public MergeVet service, https://mergevet.com.
+Set `MERGEVET_BASE_URL` (or pass `baseUrl`) when calling from another machine.
+The legacy `VERIFORGE_BASE_URL` and `VERIFORGE_API_KEY` variables are still read
+as fallbacks. Remote base URLs must use HTTPS; plaintext HTTP is accepted only
+for loopback addresses such as `localhost`, `127.0.0.1`, or `::1`.
 
 ## Partial reviews (truncation)
 
@@ -51,3 +52,9 @@ the limits is truncated and the result is a **partial review**: check
 received-versus-reviewed counts, dropped file names). Findings cover only
 the reviewed portion; no findings there is not proof the dropped portion is
 clean. Never present a partial review as a full or clean review.
+
+## Source and license
+
+Source: https://github.com/veriforgeai/veriforge (BUSL-1.1, see
+https://github.com/veriforgeai/veriforge/blob/main/LICENSE).
+Service: https://mergevet.com

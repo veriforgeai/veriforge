@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { VeriforgeApiError, VeriforgeClient } from "../src/index.js";
+import { MergeVetApiError, MergeVetClient } from "../src/index.js";
 import type { BugReportResult, OpenReviewResult } from "../src/index.js";
 
 type FetchCall = {
@@ -62,7 +62,7 @@ function mockFetch(payload: unknown, status = 200) {
 
 test("pull request submission posts the open API body without credentials", async () => {
   const { fetchMock, calls } = mockFetch(resultPayload());
-  const client = new VeriforgeClient({ baseUrl: "https://platform.example.test/prefix/", fetch: fetchMock });
+  const client = new MergeVetClient({ baseUrl: "https://platform.example.test/prefix/", fetch: fetchMock });
 
   const result = await client.submitPullRequestReview("https://github.com/octo/repo/pull/7", {
     mode: "security",
@@ -88,7 +88,7 @@ test("pull request submission posts the open API body without credentials", asyn
 
 test("pull request submission accepts the API trailing-slash URL form", async () => {
   const { fetchMock, calls } = mockFetch(resultPayload());
-  const client = new VeriforgeClient({ baseUrl: "https://platform.example.test", fetch: fetchMock });
+  const client = new MergeVetClient({ baseUrl: "https://platform.example.test", fetch: fetchMock });
 
   await client.submitPullRequestReview("https://github.com/octo/repo/pull/7/", { wait: false });
 
@@ -98,7 +98,7 @@ test("pull request submission accepts the API trailing-slash URL form", async ()
 
 test("diff submission posts the unified diff", async () => {
   const { fetchMock, calls } = mockFetch(resultPayload(), 202);
-  const client = new VeriforgeClient({ baseUrl: "https://platform.example.test", fetch: fetchMock });
+  const client = new MergeVetClient({ baseUrl: "https://platform.example.test", fetch: fetchMock });
 
   await client.submitDiffReview("diff --git a/a.go b/a.go\n");
 
@@ -115,7 +115,7 @@ test("requested wait includes the initial server wait", async () => {
       headers: { "content-type": "application/json" },
     });
   }) as typeof fetch;
-  const client = new VeriforgeClient({ baseUrl: "https://platform.example.test", fetch: fetchMock });
+  const client = new MergeVetClient({ baseUrl: "https://platform.example.test", fetch: fetchMock });
 
   const result = await client.submitPullRequestReview("https://github.com/octo/repo/pull/7", { waitSeconds: 1 });
 
@@ -123,38 +123,77 @@ test("requested wait includes the initial server wait", async () => {
   assert.equal(calls.length, 1);
 });
 
-test("the default base URL is the public Veriforge service", async () => {
-  const previous = process.env.VERIFORGE_BASE_URL;
+test("the default base URL is the public MergeVet service", async () => {
+  const previousMergeVet = process.env.MERGEVET_BASE_URL;
+  const previousVeriforge = process.env.VERIFORGE_BASE_URL;
+  delete process.env.MERGEVET_BASE_URL;
   delete process.env.VERIFORGE_BASE_URL;
   try {
     const { fetchMock, calls } = mockFetch(resultPayload());
-    const client = new VeriforgeClient({ fetch: fetchMock });
+    const client = new MergeVetClient({ fetch: fetchMock });
 
     await client.getOpenReview("open-0123456789abcdef01234567");
 
-    assert.equal(calls[0]?.url, "https://veriforge.sieralabs.com/v1/open/reviews/open-0123456789abcdef01234567");
+    assert.equal(calls[0]?.url, "https://mergevet.com/v1/open/reviews/open-0123456789abcdef01234567");
   } finally {
-    if (previous !== undefined) {
-      process.env.VERIFORGE_BASE_URL = previous;
+    if (previousMergeVet !== undefined) {
+      process.env.MERGEVET_BASE_URL = previousMergeVet;
+    }
+    if (previousVeriforge !== undefined) {
+      process.env.VERIFORGE_BASE_URL = previousVeriforge;
     }
   }
 });
 
-test("VERIFORGE_BASE_URL configures the default remote endpoint", async () => {
-  const previous = process.env.VERIFORGE_BASE_URL;
-  process.env.VERIFORGE_BASE_URL = "https://platform.example.test/env";
+test("MERGEVET_BASE_URL configures the default remote endpoint", async () => {
+  const previous = process.env.MERGEVET_BASE_URL;
+  process.env.MERGEVET_BASE_URL = "https://platform.example.test/env";
   try {
     const { fetchMock, calls } = mockFetch(resultPayload());
-    const client = new VeriforgeClient({ fetch: fetchMock });
+    const client = new MergeVetClient({ fetch: fetchMock });
 
     await client.getOpenReview("open-0123456789abcdef01234567");
 
     assert.equal(calls[0]?.url, "https://platform.example.test/env/v1/open/reviews/open-0123456789abcdef01234567");
   } finally {
     if (previous === undefined) {
+      delete process.env.MERGEVET_BASE_URL;
+    } else {
+      process.env.MERGEVET_BASE_URL = previous;
+    }
+  }
+});
+
+test("legacy VERIFORGE_BASE_URL is still honored as a fallback, and MERGEVET_BASE_URL wins", async () => {
+  const previousMergeVet = process.env.MERGEVET_BASE_URL;
+  const previousVeriforge = process.env.VERIFORGE_BASE_URL;
+  delete process.env.MERGEVET_BASE_URL;
+  process.env.VERIFORGE_BASE_URL = "https://legacy.example.test/env";
+  try {
+    const { fetchMock, calls } = mockFetch(resultPayload());
+    const client = new MergeVetClient({ fetch: fetchMock });
+
+    await client.getOpenReview("open-0123456789abcdef01234567");
+
+    assert.equal(calls[0]?.url, "https://legacy.example.test/env/v1/open/reviews/open-0123456789abcdef01234567");
+
+    process.env.MERGEVET_BASE_URL = "https://platform.example.test/env";
+    const preferred = mockFetch(resultPayload());
+    const preferredClient = new MergeVetClient({ fetch: preferred.fetchMock });
+
+    await preferredClient.getOpenReview("open-0123456789abcdef01234567");
+
+    assert.equal(preferred.calls[0]?.url, "https://platform.example.test/env/v1/open/reviews/open-0123456789abcdef01234567");
+  } finally {
+    if (previousMergeVet === undefined) {
+      delete process.env.MERGEVET_BASE_URL;
+    } else {
+      process.env.MERGEVET_BASE_URL = previousMergeVet;
+    }
+    if (previousVeriforge === undefined) {
       delete process.env.VERIFORGE_BASE_URL;
     } else {
-      process.env.VERIFORGE_BASE_URL = previous;
+      process.env.VERIFORGE_BASE_URL = previousVeriforge;
     }
   }
 });
@@ -163,7 +202,7 @@ test("explicit baseUrl works when process is unavailable", () => {
   const descriptor = Object.getOwnPropertyDescriptor(globalThis, "process");
   Object.defineProperty(globalThis, "process", { value: undefined, configurable: true, writable: true });
   try {
-    assert.doesNotThrow(() => new VeriforgeClient({ baseUrl: "https://platform.example.test" }));
+    assert.doesNotThrow(() => new MergeVetClient({ baseUrl: "https://platform.example.test" }));
   } finally {
     if (descriptor) {
       Object.defineProperty(globalThis, "process", descriptor);
@@ -173,7 +212,7 @@ test("explicit baseUrl works when process is unavailable", () => {
 
 test("invalid input is rejected before making a request", async () => {
   const { fetchMock, calls } = mockFetch(resultPayload());
-  const client = new VeriforgeClient({ baseUrl: "https://platform.example.test", fetch: fetchMock });
+  const client = new MergeVetClient({ baseUrl: "https://platform.example.test", fetch: fetchMock });
 
   await assert.rejects(client.submitPullRequestReview("https://evil.example/octo/repo/pull/7"), /github\.com/);
   await assert.rejects(client.submitDiffReview(""), /must not be empty/);
@@ -197,7 +236,7 @@ test("recordOutcome posts authenticated metadata-only payload to /v1/outcomes", 
     rate_limit: { limit: 120, remaining: 119, reset_at: "2026-12-19T13:00:00Z" },
   };
   const { fetchMock, calls } = mockFetch(responseBody, 201);
-  const client = new VeriforgeClient({
+  const client = new MergeVetClient({
     baseUrl: "https://platform.example.test",
     apiKey: "vf_live_testsecret",
     fetch: fetchMock,
@@ -231,13 +270,17 @@ test("recordOutcome posts authenticated metadata-only payload to /v1/outcomes", 
 
 test("recordOutcome rejects missing apiKey or invalid inputs before sending", async () => {
   const { fetchMock, calls } = mockFetch({});
-  const unauthClient = new VeriforgeClient({ baseUrl: "https://platform.example.test", fetch: fetchMock });
+  const unauthClient = new MergeVetClient({
+    baseUrl: "https://platform.example.test",
+    apiKey: "",
+    fetch: fetchMock,
+  });
   await assert.rejects(
     unauthClient.recordOutcome({ outcome: "accepted", findingFingerprint: "a".repeat(64) }),
     /apiKey/,
   );
 
-  const authClient = new VeriforgeClient({
+  const authClient = new MergeVetClient({
     baseUrl: "https://platform.example.test",
     apiKey: "vf_live_key",
     fetch: fetchMock,
@@ -269,45 +312,45 @@ test("getOutcomeStats fetches /v1/open/outcome-stats", async () => {
     generated_at: "2026-12-19T12:00:00Z",
   };
   const { fetchMock, calls } = mockFetch(payload);
-  const client = new VeriforgeClient({ baseUrl: "https://platform.example.test", fetch: fetchMock });
+  const client = new MergeVetClient({ baseUrl: "https://platform.example.test", fetch: fetchMock });
   const stats = await client.getOutcomeStats();
   assert.equal(stats.total, 45);
   assert.equal(calls[0]?.url, "https://platform.example.test/v1/open/outcome-stats");
 });
 
 test("baseUrl rejects credentials, non-http schemes, query, and fragment components", () => {
-  assert.throws(() => new VeriforgeClient({ baseUrl: "ftp://example.test" }), /http or https/);
-  assert.throws(() => new VeriforgeClient({ baseUrl: "http://user:pass@example.test" }), /credentials/);
-  assert.throws(() => new VeriforgeClient({ baseUrl: "http://example.test" }), /remote baseUrl must use https/);
-  assert.throws(() => new VeriforgeClient({ baseUrl: "http://127.evil.test" }), /remote baseUrl must use https/);
-  assert.doesNotThrow(() => new VeriforgeClient({ baseUrl: "http://localhost:8088" }));
-  assert.doesNotThrow(() => new VeriforgeClient({ baseUrl: "http://127.0.0.2:8088" }));
-  assert.doesNotThrow(() => new VeriforgeClient({ baseUrl: "http://[::1]:8088" }));
-  assert.throws(() => new VeriforgeClient({ baseUrl: "http://example.test/path?x=1" }), /query or fragment/);
-  assert.throws(() => new VeriforgeClient({ baseUrl: "http://example.test/path#x" }), /query or fragment/);
+  assert.throws(() => new MergeVetClient({ baseUrl: "ftp://example.test" }), /http or https/);
+  assert.throws(() => new MergeVetClient({ baseUrl: "http://user:pass@example.test" }), /credentials/);
+  assert.throws(() => new MergeVetClient({ baseUrl: "http://example.test" }), /remote baseUrl must use https/);
+  assert.throws(() => new MergeVetClient({ baseUrl: "http://127.evil.test" }), /remote baseUrl must use https/);
+  assert.doesNotThrow(() => new MergeVetClient({ baseUrl: "http://localhost:8088" }));
+  assert.doesNotThrow(() => new MergeVetClient({ baseUrl: "http://127.0.0.2:8088" }));
+  assert.doesNotThrow(() => new MergeVetClient({ baseUrl: "http://[::1]:8088" }));
+  assert.throws(() => new MergeVetClient({ baseUrl: "http://example.test/path?x=1" }), /query or fragment/);
+  assert.throws(() => new MergeVetClient({ baseUrl: "http://example.test/path#x" }), /query or fragment/);
 });
 
 test("structured API errors expose status, code, and body", async () => {
   const body = { error: { code: "rate_limited", message: "open review rate limit exceeded for this IP" } };
   const { fetchMock } = mockFetch(body, 429);
-  const client = new VeriforgeClient({ baseUrl: "https://platform.example.test", fetch: fetchMock });
+  const client = new MergeVetClient({ baseUrl: "https://platform.example.test", fetch: fetchMock });
 
   const error = await client.submitDiffReview("diff").catch((caught: unknown) => caught);
 
-  assert.ok(error instanceof VeriforgeApiError);
+  assert.ok(error instanceof MergeVetApiError);
   assert.equal(error.status, 429);
   assert.equal(error.code, "rate_limited");
-  assert.equal(error.message, "Veriforge API error 429: open review rate limit exceeded for this IP");
+  assert.equal(error.message, "MergeVet API error 429: open review rate limit exceeded for this IP");
   assert.deepEqual(error.body, body);
 });
 
 test("plain-text API errors remain available without JSON parsing requirements", async () => {
   const { fetchMock } = mockFetch("not found", 404);
-  const client = new VeriforgeClient({ baseUrl: "https://platform.example.test", fetch: fetchMock });
+  const client = new MergeVetClient({ baseUrl: "https://platform.example.test", fetch: fetchMock });
 
   const error = await client.getOpenReview("open-0123456789abcdef01234567").catch((caught: unknown) => caught);
 
-  assert.ok(error instanceof VeriforgeApiError);
+  assert.ok(error instanceof MergeVetApiError);
   assert.equal(error.status, 404);
   assert.equal(error.body, "not found");
 });
@@ -318,7 +361,7 @@ test("fetch is invoked without the client as its receiver", async () => {
     receiver = this;
     return Promise.resolve(new Response(JSON.stringify(resultPayload())));
   }
-  const client = new VeriforgeClient({ baseUrl: "https://platform.example.test", fetch: fetchMock as typeof fetch });
+  const client = new MergeVetClient({ baseUrl: "https://platform.example.test", fetch: fetchMock as typeof fetch });
 
   await client.getOpenReview("open-0123456789abcdef01234567");
 
@@ -327,7 +370,7 @@ test("fetch is invoked without the client as its receiver", async () => {
 
 test("requests do not follow redirects to unvalidated targets", async () => {
   const { fetchMock, calls } = mockFetch(resultPayload());
-  const client = new VeriforgeClient({ baseUrl: "https://platform.example.test", fetch: fetchMock });
+  const client = new MergeVetClient({ baseUrl: "https://platform.example.test", fetch: fetchMock });
 
   await client.submitDiffReview("diff", { wait: false });
 
@@ -344,7 +387,7 @@ test("polling failure returns the accepted result with its job id", async () => 
     }
     return new Response(JSON.stringify(running), { status: 202, headers: { "content-type": "application/json" } });
   };
-  const client = new VeriforgeClient({ baseUrl: "https://platform.example.test", fetch: fetchMock as typeof fetch });
+  const client = new MergeVetClient({ baseUrl: "https://platform.example.test", fetch: fetchMock as typeof fetch });
 
   const result = await client.submitDiffReview("diff", { waitSeconds: 1 });
 
@@ -355,7 +398,7 @@ test("polling failure returns the accepted result with its job id", async () => 
 
 test("the initial server wait is capped for native fetch headers", async () => {
   const { fetchMock, calls } = mockFetch(resultPayload());
-  const client = new VeriforgeClient({ baseUrl: "https://platform.example.test", fetch: fetchMock });
+  const client = new MergeVetClient({ baseUrl: "https://platform.example.test", fetch: fetchMock });
 
   await client.submitDiffReview("diff", { waitSeconds: 900 });
 
@@ -379,7 +422,7 @@ function bugReportPayload(): BugReportResult {
 
 test("reportBug posts to /v1/open/bug-reports without credentials", async () => {
   const { fetchMock, calls } = mockFetch(bugReportPayload(), 201);
-  const client = new VeriforgeClient({ baseUrl: "https://platform.example.test/prefix/", fetch: fetchMock });
+  const client = new MergeVetClient({ baseUrl: "https://platform.example.test/prefix/", fetch: fetchMock });
 
   const result = await client.reportBug({
     title: " Missed null check ",
@@ -411,7 +454,7 @@ test("reportBug posts to /v1/open/bug-reports without credentials", async () => 
 
 test("reportBug and getBugReport validate input before sending requests", async () => {
   const { fetchMock, calls } = mockFetch(bugReportPayload());
-  const client = new VeriforgeClient({ baseUrl: "https://platform.example.test", fetch: fetchMock });
+  const client = new MergeVetClient({ baseUrl: "https://platform.example.test", fetch: fetchMock });
 
   await assert.rejects(client.reportBug({ title: "   ", description: "desc" }), /title/);
   await assert.rejects(client.reportBug({ title: "a".repeat(201), description: "desc" }), /at most 200 characters/);
@@ -441,7 +484,7 @@ test("reportBug and getBugReport validate input before sending requests", async 
 
 test("submitAudit, getAudit, proveFinding, and dedupeAdvisory authenticate and validate inputs", async () => {
   const calls: Array<{ url: string; method: string; auth: string | null; body?: unknown }> = [];
-  const client = new VeriforgeClient({
+  const client = new MergeVetClient({
     baseUrl: "https://platform.example.test",
     apiKey: "vf_live_test",
     fetch: async (input, init) => {
@@ -585,7 +628,7 @@ test("submitAudit, getAudit, proveFinding, and dedupeAdvisory authenticate and v
 
   // Polling error in submitAudit(wait: true) preserves accepted job_id
   let pollAttempt = 0;
-  const pollFailClient = new VeriforgeClient({
+  const pollFailClient = new MergeVetClient({
     baseUrl: "https://platform.example.test",
     apiKey: "vf_live_test",
     fetch: async (input) => {
@@ -610,7 +653,7 @@ test("submitAudit, getAudit, proveFinding, and dedupeAdvisory authenticate and v
 
 test("provePatchLoop authenticates, validates the iteration cap, and posts candidate patches", async () => {
   const calls: Array<{ url: string; auth: string | null; body?: unknown }> = [];
-  const client = new VeriforgeClient({
+  const client = new MergeVetClient({
     baseUrl: "https://platform.example.test",
     apiKey: "vf-test-key",
     fetch: async (input, init) => {

@@ -20,7 +20,7 @@ async function git(cwd: string, ...args: string[]): Promise<string> {
 }
 
 async function makeRepo(t: test.TestContext, initialFiles: Record<string, string> = { "src/app.py": "print('hello')\n" }): Promise<string> {
-  const dir = await mkdtemp(path.join(tmpdir(), "veriforge-cli-test-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "mergevet-cli-test-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
   await git(dir, "init", "-q");
   await git(dir, "config", "user.email", "test@example.com");
@@ -116,7 +116,7 @@ async function runCliCaptured(args: string[], io: Partial<CliIo> = {}): Promise<
     stdout: (text) => out.push(text),
     stderr: (text) => err.push(text),
     // Isolate from the developer's environment (e.g. an exported
-    // VERIFORGE_BASE_URL) unless a test explicitly passes its own env.
+    // MERGEVET_BASE_URL) unless a test explicitly passes its own env.
     env: {},
     pollIntervalMs: 1,
     overallTimeoutMs: 5_000,
@@ -164,7 +164,7 @@ test("unknown flag exits 2 with usage hint", async (t) => {
 });
 
 test("not a git repository exits 2", async (t) => {
-  const dir = await mkdtemp(path.join(tmpdir(), "veriforge-cli-nogit-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "mergevet-cli-nogit-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const { code, stderr } = await runCliCaptured(["review"], { cwd: dir });
   assert.equal(code, 2);
@@ -242,7 +242,7 @@ test("default mode skips binary and oversized untracked files with a note", asyn
       sentDiff = (JSON.parse(String(init?.body ?? "{}")) as { diff: string }).diff;
       return new Response(JSON.stringify(completedResult([])), { status: 200, headers: { "content-type": "application/json" } });
     },
-    env: { VERIFORGE_BASE_URL: "http://127.0.0.1:1" },
+    env: { MERGEVET_BASE_URL: "http://127.0.0.1:1" },
   });
 
   assert.equal(code, 0, `exit code; stderr: ${stderr}`);
@@ -444,7 +444,7 @@ test("privacy notice goes to stderr before sending", async (t) => {
     cwd: dir,
     fetchImpl: async () => new Response(JSON.stringify(completedResult([])), { status: 200, headers: { "content-type": "application/json" } }),
   });
-  assert.match(stderr, /Sending the selected diff to https:\/\/veriforge\.sieralabs\.com for review/);
+  assert.match(stderr, /Sending the selected diff to https:\/\/mergevet\.com for review/);
   assert.match(stderr, /do not review secrets/);
 });
 
@@ -493,7 +493,7 @@ test("HTTP error with an error body exits 2 with status and message", async (t) 
     fetchImpl: async () => new Response(JSON.stringify({ error: { code: "rate_limited", message: "slow down" } }), { status: 429, headers: { "content-type": "application/json" } }),
   });
   assert.equal(code, 2);
-  assert.match(stderr, /Veriforge API error 429: slow down/);
+  assert.match(stderr, /MergeVet API error 429: slow down/);
 });
 
 test("failed and cancelled job statuses exit 2", async (t) => {
@@ -599,7 +599,7 @@ test("network failure exits 2 with a named error", async (t) => {
   await writeFile(path.join(dir, "src/app.py"), "print('changed')\n");
   const { code, stderr } = await runCliCaptured(["review"], {
     cwd: dir,
-    env: { VERIFORGE_BASE_URL: "http://127.0.0.1:9" },
+    env: { MERGEVET_BASE_URL: "http://127.0.0.1:9" },
   });
   assert.equal(code, 2);
   assert.match(stderr, /network error while calling http:\/\/127\.0\.0\.1:9\/v1\/open\/reviews/);
@@ -617,7 +617,7 @@ test("poll deadline exhaustion exits 2 naming the job and status", async (t) => 
   assert.match(stderr, /did not reach a terminal status within the 0s budget \(job open-0123456789abcdef01234567 is still running\)/);
 });
 
-test("--base-url flag wins over VERIFORGE_BASE_URL", async (t) => {
+test("--base-url flag wins over MERGEVET_BASE_URL", async (t) => {
   const dir = await makeRepo(t);
   await writeFile(path.join(dir, "src/app.py"), "print('changed')\n");
   const server = await startServer((req, res) => {
@@ -626,13 +626,13 @@ test("--base-url flag wins over VERIFORGE_BASE_URL", async (t) => {
   });
   const { code, stderr } = await runCliCaptured(["review", "--json", "--base-url", server.url], {
     cwd: dir,
-    env: { VERIFORGE_BASE_URL: "http://127.0.0.1:9" },
+    env: { MERGEVET_BASE_URL: "http://127.0.0.1:9" },
   });
   await server.close();
   assert.equal(code, 0, `exit code; stderr: ${stderr}`);
 });
 
-test("VERIFORGE_BASE_URL env is honored when no flag is given", async (t) => {
+test("MERGEVET_BASE_URL env is honored when no flag is given", async (t) => {
   const dir = await makeRepo(t);
   await writeFile(path.join(dir, "src/app.py"), "print('changed')\n");
   const server = await startServer((req, res) => {
@@ -641,7 +641,7 @@ test("VERIFORGE_BASE_URL env is honored when no flag is given", async (t) => {
   });
   const { code, stderr } = await runCliCaptured(["review", "--json"], {
     cwd: dir,
-    env: { VERIFORGE_BASE_URL: server.url },
+    env: { MERGEVET_BASE_URL: server.url },
   });
   await server.close();
   assert.equal(code, 0, `exit code; stderr: ${stderr}`);
@@ -746,7 +746,7 @@ test("symlinked untracked files are skipped with a note", async (t) => {
 });
 
 test("--staged works in a repository without commits", async (t) => {
-  const dir = await mkdtemp(path.join(tmpdir(), "veriforge-cli-test-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "mergevet-cli-test-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
   await git(dir, "init", "-q");
   await git(dir, "config", "user.email", "test@example.com");
@@ -900,7 +900,7 @@ test("diff sent to the server has no ANSI escapes even with color.ui=always", as
 
 test("isInsideRealWorkTree rejects a file reached through a symlinked parent outside the repo", async (t) => {
   const dir = await makeRepo(t);
-  const outside = await mkdtemp(path.join(tmpdir(), "veriforge-outside-"));
+  const outside = await mkdtemp(path.join(tmpdir(), "mergevet-outside-"));
   t.after(() => rm(outside, { recursive: true, force: true }));
   await writeFile(path.join(outside, "secret.txt"), "outside content\n");
   await symlink(outside, path.join(dir, "leakdir"));
@@ -913,7 +913,7 @@ test("isInsideRealWorkTree rejects a file reached through a symlinked parent out
 
 test("isInsideRealWorkTree accepts a repository reached through a symlinked path", async (t) => {
   const real = await makeRepo(t);
-  const linkRoot = path.join(await mkdtemp(path.join(tmpdir(), "veriforge-link-")), "repo-link");
+  const linkRoot = path.join(await mkdtemp(path.join(tmpdir(), "mergevet-link-")), "repo-link");
   t.after(() => rm(path.dirname(linkRoot), { recursive: true, force: true }));
   await symlink(real, linkRoot);
 
@@ -922,7 +922,7 @@ test("isInsideRealWorkTree accepts a repository reached through a symlinked path
 
 test("untracked files under a symlinked directory are not sent and counted", async (t) => {
   const dir = await makeRepo(t);
-  const outside = await mkdtemp(path.join(tmpdir(), "veriforge-outside-"));
+  const outside = await mkdtemp(path.join(tmpdir(), "mergevet-outside-"));
   t.after(() => rm(outside, { recursive: true, force: true }));
   await writeFile(path.join(outside, "secret.txt"), "outside secret\n");
   await symlink(outside, path.join(dir, "leakdir"));
@@ -1022,7 +1022,7 @@ test("ANSI sequences in server warnings are fully stripped on stderr", async (t)
 });
 
 test("repository toplevel path with a trailing space is preserved", async (t) => {
-  const parent = await mkdtemp(path.join(tmpdir(), "veriforge-cli-space-"));
+  const parent = await mkdtemp(path.join(tmpdir(), "mergevet-cli-space-"));
   t.after(() => rm(parent, { recursive: true, force: true }));
   const dir = path.join(parent, "project ");
   await mkdir(dir);
@@ -1125,13 +1125,13 @@ test("untracked FIFO does not block or leak into the submitted diff", async (t) 
 });
 
 test("bin wrapper exits 2 when dist/index.js is missing", async (t) => {
-  const tmp = await mkdtemp(path.join(tmpdir(), "veriforge-cli-bin-"));
+  const tmp = await mkdtemp(path.join(tmpdir(), "mergevet-cli-bin-"));
   t.after(() => rm(tmp, { recursive: true, force: true }));
   await mkdir(path.join(tmp, "bin"), { recursive: true });
-  await copyFile(new URL("../../bin/veriforge.js", import.meta.url), path.join(tmp, "bin", "veriforge.js"));
+  await copyFile(new URL("../../bin/mergevet.js", import.meta.url), path.join(tmp, "bin", "mergevet.js"));
   // No dist/ next to the copied bin: the not-built branch must exit 2 (errors),
   // never 1 (reserved for review findings).
-  const outcome = await execFileP(process.execPath, [path.join(tmp, "bin", "veriforge.js")]).then(
+  const outcome = await execFileP(process.execPath, [path.join(tmp, "bin", "mergevet.js")]).then(
     () => ({ code: 0 as number | undefined, stderr: "" }),
     (err: NodeJS.ErrnoException & { code?: number | string; stderr?: string }) => ({ code: err.code, stderr: err.stderr ?? "" }),
   );
@@ -1227,7 +1227,7 @@ test("--json emits compact JSON without indentation amplification", async (t) =>
 test("report-bug --help prints subcommand usage and exits 0", async () => {
   const { code, stdout } = await runCliCaptured(["report-bug", "--help"]);
   assert.equal(code, 0);
-  assert.match(stdout, /veriforge report-bug/);
+  assert.match(stdout, /mergevet report-bug/);
   assert.match(stdout, /--title/);
   assert.match(stdout, /--description/);
   assert.match(stdout, /--category/);
@@ -1235,7 +1235,7 @@ test("report-bug --help prints subcommand usage and exits 0", async () => {
 });
 
 test("report-bug submits to POST /v1/open/bug-reports without git repo and prints human summary", async (t) => {
-  const dir = await mkdtemp(path.join(tmpdir(), "veriforge-cli-bug-nogit-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "mergevet-cli-bug-nogit-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
 
   const fake = await startServer((req, res) => {
@@ -1347,7 +1347,7 @@ test("report-bug validates required options and category before calling the serv
   const missingTitle = await runCliCaptured(["report-bug", "--description", "desc"], { fetchImpl });
   assert.equal(missingTitle.code, 2);
   assert.match(missingTitle.stderr, /--title is required/);
-  assert.match(missingTitle.stderr, /veriforge report-bug --help/);
+  assert.match(missingTitle.stderr, /mergevet report-bug --help/);
 
   const missingDesc = await runCliCaptured(["report-bug", "--title", "bug"], { fetchImpl });
   assert.equal(missingDesc.code, 2);
@@ -1370,7 +1370,7 @@ test("report-bug validates required options and category before calling the serv
   );
   assert.equal(longTitle.code, 2);
   assert.match(longTitle.stderr, /--title must be at most 200 characters/);
-  assert.match(longTitle.stderr, /veriforge report-bug --help/);
+  assert.match(longTitle.stderr, /mergevet report-bug --help/);
 
   const longDesc = await runCliCaptured(
     ["report-bug", "--title", "bug", "--description", "a".repeat(10_001)],
@@ -1378,7 +1378,7 @@ test("report-bug validates required options and category before calling the serv
   );
   assert.equal(longDesc.code, 2);
   assert.match(longDesc.stderr, /--description must be at most 10000 characters/);
-  assert.match(longDesc.stderr, /veriforge report-bug --help/);
+  assert.match(longDesc.stderr, /mergevet report-bug --help/);
 
   assert.equal(called, false);
 });
@@ -1429,7 +1429,7 @@ test("report-bug returns exit 2 on HTTP errors and malformed responses", async (
     },
   );
   assert.equal(rateLimited.code, 2);
-  assert.match(rateLimited.stderr, /Veriforge API error 429: rate limit exceeded/);
+  assert.match(rateLimited.stderr, /MergeVet API error 429: rate limit exceeded/);
 
   const malformed = await runCliCaptured(
     ["report-bug", "--title", "bug", "--description", "desc"],
@@ -1489,7 +1489,7 @@ test("human review output renders findings strictly ordered critical -> high -> 
   assert.equal(majorFail.code, 1);
 });
 
-test("veriforge feedback submits metadata-only outcome with API key and validates inputs", async () => {
+test("mergevet feedback submits metadata-only outcome with API key and validates inputs", async () => {
   const fp = "c".repeat(64);
   let capturedAuth: string | null = null;
   let capturedBody: Record<string, unknown> | undefined;
@@ -1510,7 +1510,7 @@ test("veriforge feedback submits metadata-only outcome with API key and validate
       "--json",
     ],
     {
-      env: { VERIFORGE_API_KEY: "vf_live_clitest" },
+      env: { MERGEVET_API_KEY: "vf_live_clitest" },
       fetchImpl: async (_input, init) => {
         capturedAuth = new Headers(init?.headers).get("authorization");
         capturedBody = JSON.parse(String(init?.body)) as Record<string, unknown>;
@@ -1544,17 +1544,17 @@ test("veriforge feedback submits metadata-only outcome with API key and validate
     env: {},
   });
   assert.equal(missingKey.code, 2);
-  assert.match(missingKey.stderr, /VERIFORGE_API_KEY/);
+  assert.match(missingKey.stderr, /MERGEVET_API_KEY/);
 
   const badOutcome = await runCliCaptured(["feedback", "--outcome", "bogus", "--fingerprint", fp], {
-    env: { VERIFORGE_API_KEY: "vf_live_clitest" },
+    env: { MERGEVET_API_KEY: "vf_live_clitest" },
   });
   assert.equal(badOutcome.code, 2);
   assert.match(badOutcome.stderr, /--outcome/);
 
   const overflowIndex = await runCliCaptured(
     ["feedback", "--outcome", "fixed", "--job-id", "open-0123456789abcdef01234567", "--finding-index", "99999999999999999999"],
-    { env: { VERIFORGE_API_KEY: "vf_live_clitest" } },
+    { env: { MERGEVET_API_KEY: "vf_live_clitest" } },
   );
   assert.equal(overflowIndex.code, 2);
   assert.match(overflowIndex.stderr, /between 0 and 1000/);

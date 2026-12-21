@@ -196,7 +196,7 @@ async function untrackedDiff(
   let skippedOverBudget = 0;
   let totalBytes = 0;
   const parts: string[] = [];
-  const tempRoot = await mkdtemp(path.join(tmpdir(), "veriforge-cli-untracked-"));
+  const tempRoot = await mkdtemp(path.join(tmpdir(), "mergevet-cli-untracked-"));
   try {
     // ":/" lists untracked files relative to the repository root, so running the
     // CLI from a subdirectory still reviews untracked files across the whole repo.
@@ -874,7 +874,7 @@ export async function collectDiff(mode: DiffMode, cwd: string): Promise<DiffColl
       // "no parent commit".
       const headLine = (await git(["rev-list", "--parents", "-n", "1", "HEAD"], toplevel)).trim();
       if (headLine.split(/\s+/).length < 2) {
-        throw new GitError("HEAD has no parent commit; pass a ref: veriforge review --committed <ref>");
+        throw new GitError("HEAD has no parent commit; pass a ref: mergevet review --committed <ref>");
       }
       diff = await git(["-c", "diff.submodule=short", "diff", ...SAFE_DIFF_ARGS, "HEAD~1", "HEAD"], toplevel);
     } else {

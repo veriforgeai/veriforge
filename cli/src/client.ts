@@ -14,7 +14,7 @@ import type {
   ProveResult,
 } from "./types.js";
 
-export const DEFAULT_BASE_URL = "https://veriforge.sieralabs.com";
+export const DEFAULT_BASE_URL = "https://mergevet.com";
 export const DEFAULT_POLL_INTERVAL_MS = 3_000;
 export const DEFAULT_OVERALL_TIMEOUT_MS = 900_000;
 /** The server holds a waiting POST at most this long; the CLI then polls. */
@@ -71,7 +71,8 @@ export function validateBaseUrl(rawBaseUrl: string): string {
 }
 
 export function resolveBaseUrl(flagValue: string | undefined, env: NodeJS.ProcessEnv): string {
-  const raw = flagValue?.trim() || env.VERIFORGE_BASE_URL?.trim() || DEFAULT_BASE_URL;
+  const raw =
+    flagValue?.trim() || env.MERGEVET_BASE_URL?.trim() || env.VERIFORGE_BASE_URL?.trim() || DEFAULT_BASE_URL;
   return validateBaseUrl(raw);
 }
 
@@ -94,13 +95,13 @@ export function isLoopbackHostname(hostname: string): boolean {
   );
 }
 
-export class VeriforgeRequestError extends Error {
+export class MergeVetRequestError extends Error {
   readonly status?: number;
   readonly code?: string;
 
   constructor(message: string, status?: number, code?: string) {
     super(message);
-    this.name = "VeriforgeRequestError";
+    this.name = "MergeVetRequestError";
     this.status = status;
     this.code = code;
   }
@@ -121,7 +122,7 @@ export interface SubmitAndPollOptions {
 /**
  * Submits the diff to POST /v1/open/reviews and polls GET /v1/open/reviews/{job_id}
  * until a terminal status or the overall timeout. Handles both synchronous (200)
- * and non-waiting (202) responses. Throws VeriforgeRequestError on HTTP errors,
+ * and non-waiting (202) responses. Throws MergeVetRequestError on HTTP errors,
  * network errors, malformed responses, and timeouts.
  */
 export async function submitAndPoll(options: SubmitAndPollOptions): Promise<OpenReviewResult> {
@@ -155,13 +156,13 @@ export async function submitAndPoll(options: SubmitAndPollOptions): Promise<Open
 
   while (!isTerminalStatus(result.status)) {
     if (result.status !== "queued" && result.status !== "running") {
-      throw new VeriforgeRequestError(
+      throw new MergeVetRequestError(
         `malformed response: unknown status "${String(result.status)}" (job ${result.job_id ?? "unknown"})`,
       );
     }
     if (now() >= deadline) {
       const job = result.job_id ?? "unknown";
-      throw new VeriforgeRequestError(
+      throw new MergeVetRequestError(
         `review did not reach a terminal status within the ${Math.round(options.overallTimeoutMs / 1000)}s budget (job ${job} is still ${result.status ?? "unknown"}); check the dashboard for its outcome`,
       );
     }
@@ -178,7 +179,7 @@ export async function submitAndPoll(options: SubmitAndPollOptions): Promise<Open
 
 function requireJobId(result: OpenReviewResult): string {
   if (typeof result.job_id !== "string" || result.job_id.length === 0) {
-    throw new VeriforgeRequestError("malformed response: missing job_id");
+    throw new MergeVetRequestError("malformed response: missing job_id");
   }
   return result.job_id;
 }
@@ -187,7 +188,7 @@ async function readBodyCapped(response: Response, cap: number): Promise<string> 
   const declared = response.headers.get("content-length");
   if (declared !== null && Number(declared) > cap) {
     await response.body?.cancel();
-    throw new VeriforgeRequestError(`malformed response: body exceeds ${cap} bytes`, response.status);
+    throw new MergeVetRequestError(`malformed response: body exceeds ${cap} bytes`, response.status);
   }
   const reader = response.body?.getReader();
   if (!reader) {
@@ -204,16 +205,16 @@ async function readBodyCapped(response: Response, cap: number): Promise<string> 
       total += value.byteLength;
       if (total > cap) {
         await reader.cancel();
-        throw new VeriforgeRequestError(`malformed response: body exceeds ${cap} bytes`, response.status);
+        throw new MergeVetRequestError(`malformed response: body exceeds ${cap} bytes`, response.status);
       }
       chunks.push(value);
     }
   } catch (error) {
-    if (error instanceof VeriforgeRequestError) {
+    if (error instanceof MergeVetRequestError) {
       throw error;
     }
     const detail = error instanceof Error ? error.message : String(error);
-    throw new VeriforgeRequestError(`network error while reading the response body: ${detail}`);
+    throw new MergeVetRequestError(`network error while reading the response body: ${detail}`);
   }
   return Buffer.concat(chunks).toString("utf8");
 }
@@ -435,18 +436,18 @@ async function pollAuditUntilTerminal(options: {
   let result = options.initial;
   while (!isTerminalStatus(result.status)) {
     if (result.status !== "queued" && result.status !== "running") {
-      throw new VeriforgeRequestError(
+      throw new MergeVetRequestError(
         `malformed response: unknown audit status "${String(result.status)}" (job ${result.job_id ?? "unknown"})`,
       );
     }
     if (options.now() >= options.deadline) {
-      throw new VeriforgeRequestError(
+      throw new MergeVetRequestError(
         `audit did not reach a terminal status within the ${Math.round(options.overallTimeoutMs / 1000)}s budget (job ${result.job_id ?? "unknown"} is still ${result.status ?? "unknown"})`,
       );
     }
     await sleep(Math.min(options.pollIntervalMs, Math.max(1, options.deadline - options.now())));
     if (typeof result.job_id !== "string" || result.job_id.length === 0) {
-      throw new VeriforgeRequestError("malformed response: missing job_id");
+      throw new MergeVetRequestError("malformed response: missing job_id");
     }
     result = await requestJson<AuditResult>(
       options,
@@ -560,14 +561,14 @@ async function requestJson<T>(
     response = await options.fetchImpl(url, { ...init, headers, redirect: "error" });
   } catch (error) {
     if (error instanceof Error && error.name === "TimeoutError") {
-      throw new VeriforgeRequestError(`request to ${options.baseUrl}${path} timed out`);
+      throw new MergeVetRequestError(`request to ${options.baseUrl}${path} timed out`);
     }
     const cause = error instanceof Error ? error.message : String(error);
     const causeDetail =
       error instanceof Error && error.cause instanceof Error && error.cause.message
         ? ` (${error.cause.message})`
         : "";
-    throw new VeriforgeRequestError(
+    throw new MergeVetRequestError(
       `network error while calling ${options.baseUrl}${path}: ${cause}${causeDetail}`,
     );
   }
@@ -577,23 +578,23 @@ async function requestJson<T>(
     parsed = text ? JSON.parse(text.replace(/^\uFEFF/, "")) : undefined;
   } catch {
     if (!response.ok) {
-      throw new VeriforgeRequestError(
-        `Veriforge API error ${response.status}: ${text.slice(0, 200) || "unparseable response"}`,
+      throw new MergeVetRequestError(
+        `MergeVet API error ${response.status}: ${text.slice(0, 200) || "unparseable response"}`,
         response.status,
       );
     }
-    throw new VeriforgeRequestError(`malformed response from ${path}: body is not valid JSON`, response.status);
+    throw new MergeVetRequestError(`malformed response from ${path}: body is not valid JSON`, response.status);
   }
   if (!response.ok) {
     throw apiError(response.status, parsed, text);
   }
   if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
-    throw new VeriforgeRequestError(`malformed response from ${path}: expected a JSON object`, response.status);
+    throw new MergeVetRequestError(`malformed response from ${path}: expected a JSON object`, response.status);
   }
   return parsed as T;
 }
 
-function apiError(status: number, parsed: unknown, text: string): VeriforgeRequestError {
+function apiError(status: number, parsed: unknown, text: string): MergeVetRequestError {
   const errorBody =
     typeof parsed === "object" && parsed !== null
       ? (parsed as { error?: { code?: string; message?: string } }).error
@@ -601,12 +602,12 @@ function apiError(status: number, parsed: unknown, text: string): VeriforgeReque
   if (errorBody) {
     const detail = errorBody.message ?? errorBody.code;
     const message = detail
-      ? `Veriforge API error ${status}: ${detail}`
-      : `Veriforge API error ${status}`;
-    return new VeriforgeRequestError(message, status, errorBody.code);
+      ? `MergeVet API error ${status}: ${detail}`
+      : `MergeVet API error ${status}`;
+    return new MergeVetRequestError(message, status, errorBody.code);
   }
   const detail = text ? `: ${text.slice(0, 200)}` : "";
-  return new VeriforgeRequestError(`Veriforge API error ${status}${detail}`, status);
+  return new MergeVetRequestError(`MergeVet API error ${status}${detail}`, status);
 }
 
 function sleep(ms: number): Promise<void> {

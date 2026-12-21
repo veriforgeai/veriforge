@@ -185,7 +185,7 @@ test("validateAuditPath mirrors server path safety rules", () => {
 });
 
 test("collectAuditBundle skips .git, node_modules, symlinks, binary, oversize, and enforces file/body caps", async () => {
-  const dir = await mkdtemp(path.join(tmpdir(), "veriforge-audit-bundle-"));
+  const dir = await mkdtemp(path.join(tmpdir(), "mergevet-audit-bundle-"));
   try {
     await mkdir(path.join(dir, ".git"));
     await writeFile(path.join(dir, ".git", "config"), "ignored");
@@ -214,7 +214,7 @@ test("collectAuditBundle skips .git, node_modules, symlinks, binary, oversize, a
     assert.equal(bundle.skippedInvalidPath, 1);
 
     // Enforce file count cap
-    const capDir = await mkdtemp(path.join(tmpdir(), "veriforge-audit-cap-"));
+    const capDir = await mkdtemp(path.join(tmpdir(), "mergevet-audit-cap-"));
     try {
       await writeFile(path.join(capDir, "a.txt"), "a");
       await writeFile(path.join(capDir, "b.txt"), "b");
@@ -235,8 +235,8 @@ test("collectAuditBundle skips .git, node_modules, symlinks, binary, oversize, a
   }
 });
 
-test("veriforge audit submit and status with --wait work with mocked fetch and emit JSON/human output", async () => {
-  const dir = await mkdtemp(path.join(tmpdir(), "veriforge-audit-cli-"));
+test("mergevet audit submit and status with --wait work with mocked fetch and emit JSON/human output", async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), "mergevet-audit-cli-"));
   try {
     await writeFile(path.join(dir, "plugin.php"), "<?php add_action('wp_ajax_nopriv_x', 'x');\n");
     await writeFile(path.join(dir, "logo.png"), Buffer.from([0x00, 0x01, 0x02]));
@@ -261,7 +261,7 @@ test("veriforge audit submit and status with --wait work with mocked fetch and e
 
     const cap = captureIo({
       cwd: dir,
-      env: { VERIFORGE_API_KEY: "vf_live_secret" },
+      env: { MERGEVET_API_KEY: "vf_live_secret" },
       fetchImpl,
     });
     const code = await runCli(
@@ -281,7 +281,7 @@ test("veriforge audit submit and status with --wait work with mocked fetch and e
     // Status poll with --wait in human mode
     pollCount = 0;
     const statusCap = captureIo({
-      env: { VERIFORGE_API_KEY: "vf_live_secret" },
+      env: { MERGEVET_API_KEY: "vf_live_secret" },
       fetchImpl,
     });
     const statusCode = await runCli(
@@ -296,7 +296,7 @@ test("veriforge audit submit and status with --wait work with mocked fetch and e
   }
 });
 
-test("veriforge prove and dedupe succeed and handle 401, 404, 503, and validation errors", async () => {
+test("mergevet prove and dedupe succeed and handle 401, 404, 503, and validation errors", async () => {
   let statusToReturn = 200;
   let errorPayload: unknown;
   const calls: Array<{ url: string; body?: unknown }> = [];
@@ -318,7 +318,7 @@ test("veriforge prove and dedupe succeed and handle 401, 404, 503, and validatio
   };
 
   // Prove success (JSON)
-  const proveCap = captureIo({ env: { VERIFORGE_API_KEY: "vf_live_key" }, fetchImpl });
+  const proveCap = captureIo({ env: { MERGEVET_API_KEY: "vf_live_key" }, fetchImpl });
   const proveCode = await runCli(
     ["prove", "--job-id", "audit-0123456789abcdef01234567", "--finding-id", "audf-0123456789abcdef", "--language", "auto", "--json"],
     proveCap.io,
@@ -327,7 +327,7 @@ test("veriforge prove and dedupe succeed and handle 401, 404, 503, and validatio
   assert.equal((JSON.parse(proveCap.stdout) as ProveResult).verdict, "proven");
 
   // Dedupe success (human)
-  const dedupeCap = captureIo({ env: { VERIFORGE_API_KEY: "vf_live_key" }, fetchImpl });
+  const dedupeCap = captureIo({ env: { MERGEVET_API_KEY: "vf_live_key" }, fetchImpl });
   const dedupeCode = await runCli(
     ["dedupe", "--ecosystem", "npm", "--package", "lodash", "--version", "4.17.15", "--title", "Prototype pollution", "--cwe", "CWE-1321", "--keywords", "merge,defaultsDeep"],
     dedupeCap.io,
@@ -339,21 +339,21 @@ test("veriforge prove and dedupe succeed and handle 401, 404, 503, and validatio
   // 401 error
   statusToReturn = 401;
   errorPayload = { error: { code: "unauthorized", message: "authentication required" } };
-  const unauthCap = captureIo({ env: { VERIFORGE_API_KEY: "bad" }, fetchImpl });
+  const unauthCap = captureIo({ env: { MERGEVET_API_KEY: "bad" }, fetchImpl });
   assert.equal(await runCli(["audit", "status", "audit-0123456789abcdef01234567"], unauthCap.io), 2);
   assert.match(unauthCap.stderr, /401/);
 
   // 404 error
   statusToReturn = 404;
   errorPayload = { error: { code: "job_not_found", message: "audit job not found" } };
-  const notFoundCap = captureIo({ env: { VERIFORGE_API_KEY: "vf_live_key" }, fetchImpl });
+  const notFoundCap = captureIo({ env: { MERGEVET_API_KEY: "vf_live_key" }, fetchImpl });
   assert.equal(await runCli(["audit", "status", "audit-0123456789abcdef01234567"], notFoundCap.io), 2);
   assert.match(notFoundCap.stderr, /404/);
 
   // 503 prove unavailable
   statusToReturn = 503;
   errorPayload = { error: { code: "sandbox_unavailable", message: "E2B sandbox unavailable" } };
-  const unavailCap = captureIo({ env: { VERIFORGE_API_KEY: "vf_live_key" }, fetchImpl });
+  const unavailCap = captureIo({ env: { MERGEVET_API_KEY: "vf_live_key" }, fetchImpl });
   assert.equal(
     await runCli(["prove", "--job-id", "audit-0123456789abcdef01234567", "--finding-index", "0"], unavailCap.io),
     2,
@@ -363,16 +363,16 @@ test("veriforge prove and dedupe succeed and handle 401, 404, 503, and validatio
   // Validation errors: missing API key, both finding-id and finding-index, bad ecosystem
   const noKeyCap = captureIo({ env: {}, fetchImpl });
   assert.equal(await runCli(["dedupe", "--ecosystem", "npm", "--package", "lodash", "--title", "Bug"], noKeyCap.io), 2);
-  assert.match(noKeyCap.stderr, /VERIFORGE_API_KEY/);
+  assert.match(noKeyCap.stderr, /MERGEVET_API_KEY/);
 
-  const bothCap = captureIo({ env: { VERIFORGE_API_KEY: "vf_live_key" }, fetchImpl });
+  const bothCap = captureIo({ env: { MERGEVET_API_KEY: "vf_live_key" }, fetchImpl });
   assert.equal(
     await runCli(["prove", "--job-id", "audit-0123456789abcdef01234567", "--finding-id", "audf-0123456789abcdef", "--finding-index", "0"], bothCap.io),
     2,
   );
   assert.match(bothCap.stderr, /exactly one/i);
 
-  const badEcoCap = captureIo({ env: { VERIFORGE_API_KEY: "vf_live_key" }, fetchImpl });
+  const badEcoCap = captureIo({ env: { MERGEVET_API_KEY: "vf_live_key" }, fetchImpl });
   assert.equal(await runCli(["dedupe", "--ecosystem", "bogus", "--package", "x", "--title", "Bug"], badEcoCap.io), 2);
   assert.match(badEcoCap.stderr, /--ecosystem/);
 
@@ -384,7 +384,7 @@ test("veriforge prove and dedupe succeed and handle 401, 404, 503, and validatio
   }
 
   // Empty --dir exits 2
-  const emptyDirCap = captureIo({ env: { VERIFORGE_API_KEY: "vf_live_key" }, fetchImpl });
+  const emptyDirCap = captureIo({ env: { MERGEVET_API_KEY: "vf_live_key" }, fetchImpl });
   assert.equal(await runCli(["audit", "submit", "--dir="], emptyDirCap.io), 2);
   assert.match(emptyDirCap.stderr, /--dir/);
 
@@ -398,7 +398,7 @@ test("veriforge prove and dedupe succeed and handle 401, 404, 503, and validatio
       }),
       { status: 200 },
     );
-  const skippedCap = captureIo({ env: { VERIFORGE_API_KEY: "vf_live_key" }, fetchImpl: skippedFetch });
+  const skippedCap = captureIo({ env: { MERGEVET_API_KEY: "vf_live_key" }, fetchImpl: skippedFetch });
   assert.equal(await runCli(["audit", "status", "audit-0123456789abcdef01234567"], skippedCap.io), 2);
   assert.match(skippedCap.stdout, /<malformed finding>/);
   assert.match(skippedCap.stderr, /model_status: skipped/);
@@ -412,7 +412,7 @@ test("veriforge prove and dedupe succeed and handle 401, 404, 503, and validatio
       }),
       { status: 200 },
     );
-  const weirdDedupeCap = captureIo({ env: { VERIFORGE_API_KEY: "vf_live_key" }, fetchImpl: weirdDedupeFetch });
+  const weirdDedupeCap = captureIo({ env: { MERGEVET_API_KEY: "vf_live_key" }, fetchImpl: weirdDedupeFetch });
   assert.equal(
     await runCli(["dedupe", "--ecosystem", "npm", "--package", "lodash", "--title", "Test"], weirdDedupeCap.io),
     0,

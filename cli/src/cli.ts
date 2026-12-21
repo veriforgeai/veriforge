@@ -17,7 +17,7 @@ import {
   submitAudit,
   submitBugReport,
   submitOutcomeFeedback,
-  VeriforgeRequestError,
+  MergeVetRequestError,
 } from "./client.js";
 import {
   buildCliSummary,
@@ -58,15 +58,15 @@ import type {
 } from "./types.js";
 
 const USAGE = `Usage:
-  veriforge review [options]             Review local changes with Veriforge
-  veriforge audit submit [dir] [options] Submit a local directory for full-codebase audit
-  veriforge audit status <id> [options]  Fetch or poll an audit job by ID
-  veriforge prove [options]              Prove an audit finding inside an isolated E2B sandbox
-  veriforge dedupe [options]             Check a finding against public OSV.dev advisories
-  veriforge feedback [options]           Record a finding outcome in the Outcome Bank
-  veriforge report-bug [options]         Submit a bug report to Veriforge
-  veriforge --help                       Show this help
-  veriforge --version                    Show the CLI version
+  mergevet review [options]             Review local changes with MergeVet
+  mergevet audit submit [dir] [options] Submit a local directory for full-codebase audit
+  mergevet audit status <id> [options]  Fetch or poll an audit job by ID
+  mergevet prove [options]              Prove an audit finding inside an isolated E2B sandbox
+  mergevet dedupe [options]             Check a finding against public OSV.dev advisories
+  mergevet feedback [options]           Record a finding outcome in the Outcome Bank
+  mergevet report-bug [options]         Submit a bug report to MergeVet
+  mergevet --help                       Show this help
+  mergevet --version                    Show the CLI version
 
 Diff source (mutually exclusive; default is uncommitted changes):
   (default)                Uncommitted changes: git diff HEAD (staged + unstaged tracked) plus untracked files
@@ -76,23 +76,23 @@ Diff source (mutually exclusive; default is uncommitted changes):
 
 Review options:
   --json                   Print the machine-readable review result to stdout (progress and warnings go to stderr)
-  --base-url <url>         Veriforge base URL (default https://veriforge.sieralabs.com, env VERIFORGE_BASE_URL; flag wins)
+  --base-url <url>         MergeVet base URL (default https://mergevet.com, env MERGEVET_BASE_URL; flag wins)
   --fail-on <severity>     Exit 1 when any finding is at or above this severity:
                            critical|major|minor|trivial|nitpick|high|medium|low|info|never (default high/major)
   --mode <mode>            Review mode passed to the server: review|security|qa (default review)
   --no-context             Send only the unified diff without full modified files or related repo context
   -h, --help               Show this help
 
-Bug report options (veriforge report-bug):
+Bug report options (mergevet report-bug):
   --title <text>           Short summary of the bug (required)
   --description <text>     Detailed description or reproduction steps (required)
   --category <category>    missed-bug|false-positive|product-bug|other (default other)
-  --review-id <id>         Related Veriforge review job ID
+  --review-id <id>         Related MergeVet review job ID
   --repo <owner/repo>      Related repository name
   --url <url>              Related PR, issue, or page URL
   --contact <contact>      Optional contact email or handle
   --json                   Print the machine-readable response to stdout
-  --base-url <url>         Veriforge base URL (default https://veriforge.sieralabs.com, env VERIFORGE_BASE_URL; flag wins)
+  --base-url <url>         MergeVet base URL (default https://mergevet.com, env MERGEVET_BASE_URL; flag wins)
 
 Exit codes:
   0  review completed with no finding at or above --fail-on (or no changes to review), or bug report submitted
@@ -100,40 +100,40 @@ Exit codes:
   2  error (usage, git, network, HTTP, failed/cancelled job, completed review without a model run, timeout, malformed response)`;
 
 const REPORT_BUG_USAGE = `Usage:
-  veriforge report-bug --title <text> --description <text> [options]
+  mergevet report-bug --title <text> --description <text> [options]
 
 Options:
   --title <text>           Short summary of the bug (required)
   --description <text>     Detailed description or reproduction steps (required)
   --category <category>    missed-bug|false-positive|product-bug|other (default other)
-  --review-id <id>         Related Veriforge review job ID
+  --review-id <id>         Related MergeVet review job ID
   --repo <owner/repo>      Related repository name
   --url <url>              Related PR, issue, or page URL
   --contact <contact>      Optional contact email or handle
   --json                   Print the machine-readable bug report response to stdout
-  --base-url <url>         Veriforge base URL (default https://veriforge.sieralabs.com, env VERIFORGE_BASE_URL; flag wins)
+  --base-url <url>         MergeVet base URL (default https://mergevet.com, env MERGEVET_BASE_URL; flag wins)
   -h, --help               Show this help`;
 
 const FEEDBACK_USAGE = `Usage:
-  veriforge feedback --outcome <outcome> (--fingerprint <sha256> | --job-id <id> --finding-index <n>) [options]
+  mergevet feedback --outcome <outcome> (--fingerprint <sha256> | --job-id <id> --finding-index <n>) [options]
 
 Options:
   --outcome <outcome>      accepted|fixed|rejected|false_positive|ignored (required)
   --fingerprint <sha256>   64-character lowercase SHA-256 finding fingerprint
-  --job-id <id>            Veriforge review job ID (use with --finding-index)
+  --job-id <id>            MergeVet review job ID (use with --finding-index)
   --finding-index <n>      Zero-based finding index within --job-id
   --category <category>    Optional taxonomy category (e.g. security, concurrency, error-handling)
   --language <language>    Optional language (e.g. Go, TypeScript, Python, Rust)
   --pattern-ids <list>     Optional comma-separated hint pattern IDs (e.g. pb-go-nil-check)
   --repo <owner/repo>      Optional repository name (hashed server-side, never stored raw)
-  --api-key <key>          Veriforge API key (or set VERIFORGE_API_KEY)
+  --api-key <key>          MergeVet API key (or set MERGEVET_API_KEY)
   --json                   Print the machine-readable response to stdout
-  --base-url <url>         Veriforge base URL (default https://veriforge.sieralabs.com, env VERIFORGE_BASE_URL; flag wins)
+  --base-url <url>         MergeVet base URL (default https://mergevet.com, env MERGEVET_BASE_URL; flag wins)
   -h, --help               Show this help`;
 
 const AUDIT_USAGE = `Usage:
-  veriforge audit submit [dir] [options]
-  veriforge audit status <job_id> [options]
+  mergevet audit submit [dir] [options]
+  mergevet audit status <job_id> [options]
 
 Submit options:
   --dir <path>             Local directory to bundle (default current directory; or pass as positional [dir])
@@ -142,34 +142,34 @@ Submit options:
   --ecosystem <name>       auto|wordpress|php|go|typescript|javascript|python|rust|generic (default auto)
   --wait                   Wait and poll until the audit reaches a terminal status
   --wait-seconds <n>       Server wait window in seconds (1..180)
-  --api-key <key>          Veriforge API key (or set VERIFORGE_API_KEY)
+  --api-key <key>          MergeVet API key (or set MERGEVET_API_KEY)
   --json                   Print the machine-readable response to stdout
-  --base-url <url>         Veriforge base URL (default https://veriforge.sieralabs.com, env VERIFORGE_BASE_URL; flag wins)
+  --base-url <url>         MergeVet base URL (default https://mergevet.com, env MERGEVET_BASE_URL; flag wins)
   -h, --help               Show this help
 
 Status options:
   --job-id <id>            Audit job ID (audit-<24-hex>; or pass as positional <job_id>)
   --wait                   Poll until the audit reaches a terminal status
-  --api-key <key>          Veriforge API key (or set VERIFORGE_API_KEY)
+  --api-key <key>          MergeVet API key (or set MERGEVET_API_KEY)
   --json                   Print the machine-readable response to stdout
-  --base-url <url>         Veriforge base URL (default https://veriforge.sieralabs.com, env VERIFORGE_BASE_URL; flag wins)
+  --base-url <url>         MergeVet base URL (default https://mergevet.com, env MERGEVET_BASE_URL; flag wins)
   -h, --help               Show this help`;
 
 const PROVE_USAGE = `Usage:
-  veriforge prove --job-id <audit_id> (--finding-id <audf_id> | --finding-index <n>) [options]
+  mergevet prove --job-id <audit_id> (--finding-id <audf_id> | --finding-index <n>) [options]
 
 Options:
   --job-id <id>            Completed audit job ID (audit-<24-hex>, required)
   --finding-id <id>        Finding ID (audf-<16-hex>); mutually exclusive with --finding-index
   --finding-index <n>      Zero-based finding index (0..199); mutually exclusive with --finding-id
   --language <lang>        Optional harness language override: auto|python|node|php
-  --api-key <key>          Veriforge API key (or set VERIFORGE_API_KEY)
+  --api-key <key>          MergeVet API key (or set MERGEVET_API_KEY)
   --json                   Print the machine-readable proof result to stdout
-  --base-url <url>         Veriforge base URL (default https://veriforge.sieralabs.com, env VERIFORGE_BASE_URL; flag wins)
+  --base-url <url>         MergeVet base URL (default https://mergevet.com, env MERGEVET_BASE_URL; flag wins)
   -h, --help               Show this help`;
 
 const DEDUPE_USAGE = `Usage:
-  veriforge dedupe --ecosystem <eco> --package <pkg> --title <title> [options]
+  mergevet dedupe --ecosystem <eco> --package <pkg> --title <title> [options]
 
 Options:
   --ecosystem <name>       npm|PyPI|Go|crates.io|Maven|Packagist|NuGet|RubyGems|WordPress (required)
@@ -179,9 +179,9 @@ Options:
   --category <cat>         Optional finding category (max 64 chars)
   --cwe <CWE-NNN>          Optional CWE identifier (e.g. CWE-89)
   --keywords <k1,k2,...>   Optional comma-separated keywords (max 20)
-  --api-key <key>          Veriforge API key (or set VERIFORGE_API_KEY)
+  --api-key <key>          MergeVet API key (or set MERGEVET_API_KEY)
   --json                   Print the machine-readable dedupe result to stdout
-  --base-url <url>         Veriforge base URL (default https://veriforge.sieralabs.com, env VERIFORGE_BASE_URL; flag wins)
+  --base-url <url>         MergeVet base URL (default https://mergevet.com, env MERGEVET_BASE_URL; flag wins)
   -h, --help               Show this help`;
 
 const AUDIT_JOB_ID_RE = /^audit-[0-9a-f]{24}$/;
@@ -497,9 +497,9 @@ function validateFeedbackArgs(parsed: ParsedFeedbackArgs, env: NodeJS.ProcessEnv
   } else if (!jobId || findingIndex === undefined) {
     throw new UsageError("provide --fingerprint <sha256> or both --job-id <id> and --finding-index <n>");
   }
-  const apiKey = (parsed.apiKey ?? env.VERIFORGE_API_KEY ?? "").trim();
+  const apiKey = (parsed.apiKey ?? env.MERGEVET_API_KEY ?? env.VERIFORGE_API_KEY ?? "").trim();
   if (!apiKey) {
-    throw new UsageError("authentication required: pass --api-key or set VERIFORGE_API_KEY");
+    throw new UsageError("authentication required: pass --api-key or set MERGEVET_API_KEY");
   }
   if (parsed.baseUrl !== undefined && parsed.baseUrl.trim().length === 0) {
     throw new UsageError("option --base-url requires a URL");
@@ -852,9 +852,9 @@ function parseDedupeArgs(argv: string[]): ParsedDedupeArgs {
 }
 
 function requireApiKey(flagValue: string | undefined, env: NodeJS.ProcessEnv): string {
-  const apiKey = (flagValue ?? env.VERIFORGE_API_KEY ?? "").trim();
+  const apiKey = (flagValue ?? env.MERGEVET_API_KEY ?? env.VERIFORGE_API_KEY ?? "").trim();
   if (!apiKey) {
-    throw new UsageError("authentication required: pass --api-key or set VERIFORGE_API_KEY");
+    throw new UsageError("authentication required: pass --api-key or set MERGEVET_API_KEY");
   }
   return apiKey;
 }
@@ -867,7 +867,7 @@ function emitAuditResult(
   stderr: (t: string) => void,
 ): number {
   if (!result || typeof result !== "object" || typeof result.job_id !== "string" || typeof result.status !== "string") {
-    stderr("veriforge: malformed response: audit response is missing job_id or status");
+    stderr("mergevet: malformed response: audit response is missing job_id or status");
     return 2;
   }
   if (result.truncation?.partial || result.truncation?.truncated) {
@@ -886,12 +886,12 @@ function emitAuditResult(
     stdout(formatAuditHuman(result));
   }
   if (waited && (result.status === "failed" || result.status === "cancelled")) {
-    stderr(`veriforge: audit job ${result.status} (job ${result.job_id})`);
+    stderr(`mergevet: audit job ${result.status} (job ${result.job_id})`);
     return 2;
   }
   if (result.status === "completed" && (result.model_status === "skipped" || result.model_status === "failed")) {
     stderr(
-      `veriforge: audit completed without a model review (model_status: ${String(result.model_status)}; job ${result.job_id}); the result above contains only fallback/deterministic output`,
+      `mergevet: audit completed without a model review (model_status: ${String(result.model_status)}; job ${result.job_id}); the result above contains only fallback/deterministic output`,
     );
     return 2;
   }
@@ -1029,8 +1029,8 @@ export async function runCli(argv: string[], io: CliIo = {}): Promise<number> {
             overallTimeoutMs: io.overallTimeoutMs ?? DEFAULT_OVERALL_TIMEOUT_MS,
           });
         } catch (error) {
-          if (error instanceof VeriforgeRequestError) {
-            stderr(`veriforge: ${error.message}`);
+          if (error instanceof MergeVetRequestError) {
+            stderr(`mergevet: ${error.message}`);
             return 2;
           }
           throw error;
@@ -1114,8 +1114,8 @@ export async function runCli(argv: string[], io: CliIo = {}): Promise<number> {
           overallTimeoutMs: io.overallTimeoutMs ?? DEFAULT_OVERALL_TIMEOUT_MS,
         });
       } catch (error) {
-        if (error instanceof VeriforgeRequestError) {
-          stderr(`veriforge: ${error.message}`);
+        if (error instanceof MergeVetRequestError) {
+          stderr(`mergevet: ${error.message}`);
           return 2;
         }
         throw error;
@@ -1186,14 +1186,14 @@ export async function runCli(argv: string[], io: CliIo = {}): Promise<number> {
           fetchImpl: io.fetchImpl ?? fetch,
         });
       } catch (error) {
-        if (error instanceof VeriforgeRequestError) {
-          stderr(`veriforge: ${error.message}`);
+        if (error instanceof MergeVetRequestError) {
+          stderr(`mergevet: ${error.message}`);
           return 2;
         }
         throw error;
       }
       if (!result || typeof result !== "object" || typeof result.proof_id !== "string" || typeof result.verdict !== "string") {
-        stderr("veriforge: malformed response: prove response is missing proof_id or verdict");
+        stderr("mergevet: malformed response: prove response is missing proof_id or verdict");
         return 2;
       }
       if (parsed.json) {
@@ -1281,14 +1281,14 @@ export async function runCli(argv: string[], io: CliIo = {}): Promise<number> {
           fetchImpl: io.fetchImpl ?? fetch,
         });
       } catch (error) {
-        if (error instanceof VeriforgeRequestError) {
-          stderr(`veriforge: ${error.message}`);
+        if (error instanceof MergeVetRequestError) {
+          stderr(`mergevet: ${error.message}`);
           return 2;
         }
         throw error;
       }
       if (!result || typeof result !== "object" || typeof result.likely_duplicate !== "boolean") {
-        stderr("veriforge: malformed response: dedupe response is missing likely_duplicate");
+        stderr("mergevet: malformed response: dedupe response is missing likely_duplicate");
         return 2;
       }
       if (parsed.json) {
@@ -1328,8 +1328,8 @@ export async function runCli(argv: string[], io: CliIo = {}): Promise<number> {
           fetchImpl: io.fetchImpl ?? fetch,
         });
       } catch (error) {
-        if (error instanceof VeriforgeRequestError) {
-          stderr(`veriforge: ${error.message}`);
+        if (error instanceof MergeVetRequestError) {
+          stderr(`mergevet: ${error.message}`);
           return 2;
         }
         throw error;
@@ -1342,7 +1342,7 @@ export async function runCli(argv: string[], io: CliIo = {}): Promise<number> {
         result.id.length === 0 ||
         typeof result.outcome !== "string"
       ) {
-        stderr("veriforge: malformed response: outcome response is missing id or outcome");
+        stderr("mergevet: malformed response: outcome response is missing id or outcome");
         return 2;
       }
 
@@ -1381,15 +1381,15 @@ export async function runCli(argv: string[], io: CliIo = {}): Promise<number> {
           fetchImpl: io.fetchImpl ?? fetch,
         });
       } catch (error) {
-        if (error instanceof VeriforgeRequestError) {
-          stderr(`veriforge: ${error.message}`);
+        if (error instanceof MergeVetRequestError) {
+          stderr(`mergevet: ${error.message}`);
           return 2;
         }
         throw error;
       }
 
       if (typeof result.id !== "string" || result.id.length === 0 || typeof result.status !== "string" || result.status.length === 0) {
-        stderr("veriforge: malformed response: bug report response is missing id or status");
+        stderr("mergevet: malformed response: bug report response is missing id or status");
         return 2;
       }
 
@@ -1402,7 +1402,7 @@ export async function runCli(argv: string[], io: CliIo = {}): Promise<number> {
     }
 
     if (argv[0] !== "review") {
-      throw new UsageError(`unknown command "${argv[0]}". Run \`veriforge --help\` for usage.`);
+      throw new UsageError(`unknown command "${argv[0]}". Run \`mergevet --help\` for usage.`);
     }
 
     const parsed = parseArgs(argv.slice(1));
@@ -1490,8 +1490,8 @@ export async function runCli(argv: string[], io: CliIo = {}): Promise<number> {
         overallTimeoutMs: io.overallTimeoutMs ?? DEFAULT_OVERALL_TIMEOUT_MS,
       });
     } catch (error) {
-      if (error instanceof VeriforgeRequestError) {
-        stderr(`veriforge: ${error.message}`);
+      if (error instanceof MergeVetRequestError) {
+        stderr(`mergevet: ${error.message}`);
         return 2;
       }
       throw error;
@@ -1506,11 +1506,11 @@ export async function runCli(argv: string[], io: CliIo = {}): Promise<number> {
         typeof (result as { error?: { message?: string } }).error?.message === "string"
           ? `: ${(result as { error?: { message?: string } }).error?.message}`
           : "";
-      stderr(`veriforge: ${detail}${serverMessage} (job ${result.job_id ?? "unknown"})`);
+      stderr(`mergevet: ${detail}${serverMessage} (job ${result.job_id ?? "unknown"})`);
       return 2;
     }
     if (!Array.isArray(result.findings)) {
-      stderr(`veriforge: malformed response: completed review has no findings array (job ${result.job_id ?? "unknown"})`);
+      stderr(`mergevet: malformed response: completed review has no findings array (job ${result.job_id ?? "unknown"})`);
       return 2;
     }
 
@@ -1543,31 +1543,31 @@ export async function runCli(argv: string[], io: CliIo = {}): Promise<number> {
     }
     if (modelDidNotRun) {
       stderr(
-        `veriforge: review completed without a model review (model_status: ${String(result.model_status)}; job ${result.job_id ?? "unknown"}); the result above is a fallback, not a model review`,
+        `mergevet: review completed without a model review (model_status: ${String(result.model_status)}; job ${result.job_id ?? "unknown"}); the result above is a fallback, not a model review`,
       );
       return 2;
     }
     return exitCode;
   } catch (error) {
-    if (error instanceof UsageError || error instanceof GitError || error instanceof AuditBundleError || error instanceof VeriforgeRequestError) {
-      stderr(`veriforge: ${error.message}`);
+    if (error instanceof UsageError || error instanceof GitError || error instanceof AuditBundleError || error instanceof MergeVetRequestError) {
+      stderr(`mergevet: ${error.message}`);
       const helpCmd =
         argv[0] === "report-bug"
-          ? "veriforge report-bug --help"
+          ? "mergevet report-bug --help"
           : argv[0] === "feedback"
-            ? "veriforge feedback --help"
+            ? "mergevet feedback --help"
             : argv[0] === "audit"
-              ? "veriforge audit --help"
+              ? "mergevet audit --help"
               : argv[0] === "prove"
-                ? "veriforge prove --help"
+                ? "mergevet prove --help"
                 : argv[0] === "dedupe"
-                  ? "veriforge dedupe --help"
-                  : "veriforge review --help";
+                  ? "mergevet dedupe --help"
+                  : "mergevet review --help";
       stderr(`Run \`${helpCmd}\` for usage.`);
       return 2;
     }
     const message = error instanceof Error ? error.message : String(error);
-    stderr(`veriforge: unexpected error: ${message}`);
+    stderr(`mergevet: unexpected error: ${message}`);
     return 2;
   }
 }
