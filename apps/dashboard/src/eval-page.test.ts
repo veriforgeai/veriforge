@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import evalResultsRaw from './eval-results.json?raw'
 import {
+  buildDailyBenchmarkBaselineLine,
+  buildDailyBenchmarkTableRows,
   buildEvalHeadlineStats,
   buildFullN58TableRows,
   buildRetrievalUpgradeTableRows,
@@ -9,12 +11,13 @@ import {
   computeStrictPrecision,
   EVAL_RESULTS,
   formatCount,
+  formatDailyAdjudicatedPrecision,
   formatLatencyPairMs,
   formatPercent,
   formatRatio,
   formatRound4Note,
 } from './eval-page'
-import { routeForPath } from './landing'
+import { formatBenchmarkDateLabel, routeForPath } from './landing'
 import { isPublicNavActive, PUBLIC_FOOTER_COLUMNS, PUBLIC_NAV_ITEMS } from './public-chrome'
 
 describe('eval-results.json verified snapshot and invariants', () => {
@@ -189,7 +192,7 @@ describe('eval-results.json verified snapshot and invariants', () => {
     expect(pythonRow.className).toBe('is-scope-note')
     expect(pythonRow.cells[1]).toBe('Held-out suite')
     expect(pythonRow.cells[2]).toBe('Held-out suite')
-    expect(pythonRow.cells[3]).toContain('Section 02')
+    expect(pythonRow.cells[3]).toContain('Section 03')
     expect(pythonRow.cells[3]).toContain('held-out replay')
     expect(pythonRow.cells[3]).toContain('3 Python entries')
 
@@ -308,5 +311,44 @@ describe('formatRound4Note honesty', () => {
       EVAL_RESULTS,
     )
     expect(note).toBe('6/8 planted bugs caught; 5/6 clean traps clean')
+  })
+})
+
+describe('daily benchmark aggregate (21 Dec 2026)', () => {
+  it('embeds the published dated aggregate verbatim with no per-case rows', () => {
+    const published = JSON.parse(
+      readFileSync(new URL('../../../benchmarks/daily/2026-12-21.json', import.meta.url), 'utf8'),
+    )
+    expect(EVAL_RESULTS.daily_benchmark).toEqual(published)
+    expect(published.status).toBe('complete')
+    expect(published.date).toBe('2026-12-21')
+    expect(published.freeze.sample_count).toBe(22)
+    expect(published.freeze.config.single_run).toBe(true)
+    const raw = readFileSync(new URL('../../../benchmarks/daily/2026-12-21.json', import.meta.url), 'utf8')
+    expect(raw).not.toContain('mr1-')
+    expect(raw).not.toContain('r4-01-')
+    expect(raw).not.toContain('diff_hunk')
+  })
+
+  it('renders OFF vs ON rows from the aggregate and labels dates', () => {
+    expect(formatBenchmarkDateLabel('2026-12-21')).toBe('21 Dec 2026 (UTC)')
+    expect(formatBenchmarkDateLabel('not-a-date')).toBe('not-a-date')
+    const rows = buildDailyBenchmarkTableRows(EVAL_RESULTS)
+    const byLabel = new Map(rows.map((r) => [r[0]!, r]))
+    expect(byLabel.get('Known bugs caught (recall)')![1]).toBe('10 / 12 (83.3%)')
+    expect(byLabel.get('Known bugs caught (recall)')![2]).toBe('10 / 12 (83.3%)')
+    expect(byLabel.get('Trap false positives (strict)')![1]).toBe('1 / 10')
+    expect(byLabel.get('Trap false positives (strict)')![2]).toBe('4 / 10')
+    expect(byLabel.get('Trap false positives (strict)')![3]).toBe('+3')
+    expect(byLabel.get('Trap false positives (mechanism-targeted)')![1]).toBe('0 / 10')
+    expect(byLabel.get('Missed known bugs')![1]).toBe('2')
+    expect(byLabel.get('Missed known bugs')![2]).toBe('2')
+    const off = EVAL_RESULTS.daily_benchmark.modes.off
+    const on = EVAL_RESULTS.daily_benchmark.modes.on
+    expect(formatDailyAdjudicatedPrecision(off)).toBe('64.7% (22/34 findings)')
+    expect(formatDailyAdjudicatedPrecision(on)).toBe('56.9% (29/51 findings)')
+    expect(formatDailyAdjudicatedPrecision(undefined)).toBe('— (not adjudicated)')
+    expect(formatDailyAdjudicatedPrecision({ ...off, adjudicated_precision: { status: 'not_adjudicated', precision: null, tp: 0, fp: 0, note: '' } })).toBe('— (not adjudicated)')
+    expect(buildDailyBenchmarkBaselineLine(EVAL_RESULTS)).toContain(EVAL_RESULTS.daily_benchmark.delta.baseline!.label)
   })
 })

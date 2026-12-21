@@ -36,6 +36,8 @@ func runEvalCLI(args []string) (int, bool) {
 		return runSyncZeroGMMemory(args[1:]), true
 	case "benchmark-retrieval":
 		return runBenchmarkRetrieval(args[1:]), true
+	case "bugbank-hints":
+		return runBugBankHints(args[1:]), true
 	}
 	return 0, false
 }

@@ -1042,6 +1042,61 @@ export const LANDING_PROOF_STATS: readonly LandingProofStat[] = [
   },
 ] as const
 
+const MONTH_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const
+
+export function formatBenchmarkDateLabel(isoDate: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate)
+  if (!match) return isoDate
+  const year = Number(match[1])
+  const monthIndex = Number(match[2]) - 1
+  const day = Number(match[3])
+  const month = MONTH_LABELS[monthIndex]
+  if (!month || day < 1) return isoDate
+  const check = new Date(Date.UTC(year, monthIndex, day))
+  if (check.getUTCFullYear() !== year || check.getUTCMonth() !== monthIndex || check.getUTCDate() !== day) {
+    return isoDate
+  }
+  return `${day} ${month} ${match[1]} (UTC)`
+}
+
+const dailyBenchmark = evaluation.daily_benchmark
+const dailyOff = dailyBenchmark.modes.off
+const dailyOn = dailyBenchmark.modes.on
+
+export const LANDING_DAILY_BENCHMARK = {
+  dateLabel: formatBenchmarkDateLabel(dailyBenchmark.date),
+  resultPath: `/benchmarks/daily/${dailyBenchmark.date}.json`,
+  stats: [
+    {
+      label: `Daily benchmark · ${formatBenchmarkDateLabel(dailyBenchmark.date)}`,
+      value: `${dailyOn.recall.caught} / ${dailyOn.recall.total}`,
+      accent: true,
+      caption: 'Known bugs caught with Bug Bank on — one run of the frozen sample, same reviewer as the Bug Bank off run.',
+    },
+    {
+      label: 'Bug Bank off',
+      value: `${dailyOff.recall.caught} / ${dailyOff.recall.total}`,
+      caption: 'Known bugs caught on the same sample with Bug Bank off.',
+    },
+    {
+      label: 'Trap false positives',
+      value: `${dailyOff.trap_fp_strict.false_positives} → ${dailyOn.trap_fp_strict.false_positives}`,
+      caption: `Clean traps flagged (strict), Bug Bank off → on, of ${dailyOff.trap_fp_strict.total}. Mechanism-targeted: ${dailyOff.trap_fp_mechanism_targeted.false_positives} → ${dailyOn.trap_fp_mechanism_targeted.false_positives}.`,
+    },
+    {
+      label: 'Sample size',
+      value: `${dailyBenchmark.freeze.sample_count}`,
+      caption: `${dailyOff.recall.total} known bugs + ${dailyOff.trap_fp_strict.total} clean traps, frozen before the run.`,
+    },
+    {
+      label: 'Misses',
+      value: `${dailyOff.recall.total - dailyOff.recall.caught} → ${dailyOn.recall.total - dailyOn.recall.caught}`,
+      caption: 'Known bugs missed, Bug Bank off → on, on the same sample.',
+    },
+  ] as readonly LandingProofStat[],
+  freezeLine: `Frozen ${formatBenchmarkDateLabel(dailyBenchmark.date)} · commit ${dailyBenchmark.freeze.commit.slice(0, 8)} · Bug Patterns Bank ${formatBankCount(dailyBenchmark.freeze.bank_totals.bug)} · Security Patterns Bank ${formatBankCount(dailyBenchmark.freeze.bank_totals.security)} · Outcome Bank ${formatBankCount(dailyBenchmark.freeze.bank_totals.outcome)} · Hard negatives ${dailyBenchmark.freeze.bank_totals.hard_negative == null ? "not reported" : formatBankCount(dailyBenchmark.freeze.bank_totals.hard_negative)} · manifest sha256 ${dailyBenchmark.freeze.sample_manifest_sha256.slice(0, 12)}… · single run per case`,
+} as const
+
 export type LandingStoryBlock = Readonly<{
   id: 'zero-noise' | 'security' | 'memory'
   eyebrow: string
@@ -1549,6 +1604,27 @@ function buildProofBand(signal: AbortSignal, onNavigate?: (path: string) => void
     strip.append(col)
   }
 
+  const dailyBlock = el('div', undefined, 'vf-daily-bench')
+  dailyBlock.dataset.reveal = ''
+  const dailyGrid = el('div', undefined, 'vf-daily-grid')
+  for (const item of LANDING_DAILY_BENCHMARK.stats) {
+    const col = el('div', undefined, 'vf-daily-item')
+    col.append(
+      el('p', item.label, 'vf-proof-label'),
+      el('p', item.value, item.accent ? 'vf-proof-number is-accent' : 'vf-proof-number'),
+      el('p', item.caption, 'vf-proof-caption'),
+    )
+    dailyGrid.append(col)
+  }
+  const dailyNote = el('p', undefined, 'vf-daily-freeze')
+  const datedResult = el('a', 'Dated result JSON ↗', 'vf-landing-inline-link')
+  bindExternalLink(datedResult, LANDING_DAILY_BENCHMARK.resultPath)
+  dailyNote.append(
+    document.createTextNode(`${LANDING_DAILY_BENCHMARK.freezeLine} · `),
+    datedResult,
+  )
+  dailyBlock.append(dailyGrid, dailyNote)
+
   const { audit_date_label, model, commit } = evaluation.snapshot
   const note = el('p', undefined, 'vf-evidence-note')
   const pr = el('a', `PR #${firstCatch.pr_number} ↗`, 'vf-landing-inline-link')
@@ -1556,7 +1632,7 @@ function buildProofBand(signal: AbortSignal, onNavigate?: (path: string) => void
   const build = el('a', `Build ${commit} ↗`, 'vf-landing-inline-link')
   bindExternalLink(build, `${GITHUB_REPO_URL}/commit/${commit}`)
   note.append(
-    document.createTextNode(`${model} · `), pr, document.createTextNode(' · '), build,
+    document.createTextNode(`Earlier snapshot (${audit_date_label}): ${model} · `), pr, document.createTextNode(' · '), build,
     document.createTextNode(' · These are separate tests, not an overall accuracy score.'),
   )
   const details = el('details', undefined, 'vf-replay-details')
@@ -1572,8 +1648,8 @@ function buildProofBand(signal: AbortSignal, onNavigate?: (path: string) => void
   }
   details.append(el('p', evaluation.held_out_replay.selection_method, 'vf-evidence-note'))
   container.append(
-    el('p', `Internal benchmark · ${audit_date_label}`, 'vf-landing-eyebrow'),
-    head, strip, note, details,
+    el('p', `Internal benchmark · ${LANDING_DAILY_BENCHMARK.dateLabel}`, 'vf-landing-eyebrow'),
+    head, dailyBlock, strip, note, details,
   )
   section.append(container)
   return section

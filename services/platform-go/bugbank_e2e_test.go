@@ -1429,3 +1429,75 @@ internal networks.`,
 		t.Fatalf("post-override meta = %+v, want top entry %q (%q)", metaOverride, override.ID, override.Class)
 	}
 }
+
+func TestBugBankHintsCLIEmitsProductionHintsAndKeepsHeldOutGuards(t *testing.T) {
+	prodDir, entry := makeTestOnlyProductionBank(t)
+	datasetDir := filepath.Join(t.TempDir(), "dataset")
+	t.Setenv("VERIFORGE_BUGBANK_ENABLED", "true")
+	t.Setenv("VERIFORGE_BUGBANK_PRODUCTION_DIR", prodDir)
+	t.Setenv("VERIFORGE_EVAL_DATASET_DIR", datasetDir)
+	t.Setenv("VERIFORGE_BUGBANK_0G_EMBED_ENABLED", "false")
+	t.Setenv("VERIFORGE_BUGBANK_RERANK_ENABLED", "false")
+	t.Setenv("VERIFORGE_BUGBANK_0GM_ENABLED", "false")
+	t.Setenv("VERIFORGE_RETRIEVAL_COST_LEDGER_PATH", "")
+
+	req := bugBankHintsRequest{Cases: []bugBankHintsCaseInput{{
+		CaseID: "cli-case-1",
+		Mode:   "review",
+		Items: []bugBankHintsItem{{
+			Path:    "internal/files/files.go",
+			Content: "func read(baseDir string, r *http.Request) ([]byte, error) { target := filepath.Join(baseDir, r.URL.Query().Get(\"file\")); return os.ReadFile(target) }",
+		}},
+	}}}
+	reqRaw, err := json.Marshal(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	reqPath := filepath.Join(dir, "request.json")
+	outPath := filepath.Join(dir, "out", "hints.json")
+	if err := os.WriteFile(reqPath, reqRaw, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if status := runBugBankHints([]string{"--input", reqPath, "--output", outPath}); status != 0 {
+		t.Fatalf("runBugBankHints status = %d, want 0", status)
+	}
+	raw, err := os.ReadFile(outPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out bugBankHintsOutput
+	if err := json.Unmarshal(raw, &out); err != nil {
+		t.Fatalf("parse output: %v", err)
+	}
+	if !out.OK || out.Bank.BugTotal < 1 || len(out.Cases) != 1 {
+		t.Fatalf("output = %+v, want ok with one case and at least one bank entry", out)
+	}
+	c := out.Cases[0]
+	if c.CaseID != "cli-case-1" || c.HintCount == 0 || c.HintCount != len(c.Hints) || len(c.Entries) == 0 {
+		t.Fatalf("case output = %+v, want production hints for the matching input", c)
+	}
+	if c.Entries[0].ID != entry.ID || c.Entries[0].Class != entry.Class {
+		t.Fatalf("top entry = %+v, want %q (%q)", c.Entries[0], entry.ID, entry.Class)
+	}
+	if c.Source == "" || c.RetrievalMS < 0 {
+		t.Fatalf("case output missing source/latency: %+v", c)
+	}
+
+	// Held-out guard: the eval dataset root is never accepted as the production dir.
+	t.Setenv("VERIFORGE_BUGBANK_PRODUCTION_DIR", datasetDir)
+	if status := runBugBankHints([]string{"--input", reqPath, "--output", filepath.Join(dir, "bad.json")}); status == 0 {
+		t.Fatalf("runBugBankHints accepted the eval dataset root as production dir")
+	}
+
+	t.Setenv("VERIFORGE_BUGBANK_PRODUCTION_DIR", prodDir)
+
+	// Validation: unknown request fields are rejected before any retrieval.
+	badReqPath := filepath.Join(dir, "bad-request.json")
+	if err := os.WriteFile(badReqPath, []byte(`{"cases":[{"case_id":"x","mode":"review","items":[{"path":"a.go","content":"x"}],"extra":true}]}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if status := runBugBankHints([]string{"--input", badReqPath}); status == 0 {
+		t.Fatalf("runBugBankHints accepted an unknown request field")
+	}
+}

@@ -13,9 +13,9 @@ import os
 import stat
 import sys
 import tempfile
-from typing import Optional
+from typing import Any, Optional
 
-from . import adjudication, freeze, metering, report as report_mod, runner
+from . import adjudication, daily, freeze, metering, report as report_mod, runner
 from .manifest import (
     render_control_placeholders,
     validate_manifest_file,
@@ -28,6 +28,7 @@ EXIT_OK = 0
 EXIT_ERROR = 1
 EXIT_INVALID = 2
 EXIT_NOT_IMPLEMENTED = 3
+EXIT_PENDING = 4
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -103,6 +104,87 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_sheet.add_argument("--output", help="write the sheet to PATH (default: stdout)")
     p_sheet.set_defaults(func=cmd_adjudication_sheet)
+
+    p_daily = sub.add_parser(
+        "daily-run",
+        help="run the frozen sample in BANK OFF and BANK ON modes for one UTC date",
+    )
+    p_daily.add_argument(
+        "--date", default=None,
+        help="UTC date YYYY-MM-DD (default: today's UTC date)",
+    )
+    p_daily.add_argument(
+        "--sample-dir", default=None,
+        help=f"sample directory outside the repo (default: ${daily.SAMPLE_DIR_ENV} or {daily.DEFAULT_SAMPLE_DIR})",
+    )
+    p_daily.add_argument(
+        "--results-dir", default=None,
+        help=f"results directory outside the repo (default: ${daily.RESULTS_DIR_ENV} or {daily.DEFAULT_RESULTS_DIR})",
+    )
+    p_daily.add_argument(
+        "--analyze-url", default=None,
+        help=f"local analyze endpoint (default: ${daily.ANALYZE_URL_ENV} or {daily.DEFAULT_ANALYZE_URL})",
+    )
+    p_daily.add_argument(
+        "--hints-cmd", default=None,
+        help=f"production retrieval CLI binary invoked as '<cmd> bugbank-hints --input FILE' (default: ${daily.HINTS_CMD_ENV})",
+    )
+    p_daily.add_argument(
+        "--hints-timeout", type=float, default=300.0,
+        help="timeout in seconds for the hints command (default: 300)",
+    )
+    p_daily.add_argument(
+        "--timeout", type=float, default=180.0,
+        help="timeout in seconds per analyze request (default: 180)",
+    )
+    p_daily.add_argument("--bank-stats-file", help="local bank-stats JSON file for the freeze")
+    p_daily.add_argument(
+        "--bank-stats-url", default=None,
+        help=f"bank-stats endpoint for the freeze (default: ${daily.BANK_STATS_URL_ENV} or {daily.DEFAULT_BANK_STATS_URL})",
+    )
+    p_daily.add_argument(
+        "--bank-stats-timeout", type=float, default=15.0,
+        help="timeout in seconds for --bank-stats-url (default: 15)",
+    )
+    p_daily.add_argument(
+        "--metering-log", default=None,
+        help=f"ai usage JSONL file to attribute cost (default: ${daily.METERING_LOG_ENV})",
+    )
+    p_daily.add_argument("--commit", default=None, help="freeze commit SHA (default: git HEAD)")
+    p_daily.add_argument("--git-repo", default=None, help="repository for git HEAD (default: cwd)")
+    p_daily.add_argument("--config-label", default="default", help="public-safe config label for the freeze")
+    p_daily.add_argument("--taxonomy", help="taxonomy JSON mapping case_id -> class")
+    p_daily.add_argument("--adjudication", help="adjudication JSON for extra findings")
+    p_daily.add_argument(
+        "--publish-dir", default=None,
+        help=f"directory for the committed aggregate copy (default: ${daily.PUBLISH_DIR_ENV})",
+    )
+    p_daily.add_argument(
+        "--replace-same-date", action="store_true",
+        help="atomically replace an existing published result for the same date",
+    )
+    p_daily.set_defaults(func=cmd_daily_run)
+
+    p_finalize = sub.add_parser(
+        "daily-finalize",
+        help="apply taxonomy/adjudication and publish a complete daily run artifact",
+    )
+    p_finalize.add_argument("--run", required=True, help="daily-run artifact JSON path")
+    p_finalize.add_argument("--taxonomy", help="taxonomy JSON mapping case_id -> class")
+    p_finalize.add_argument("--adjudication", help="adjudication JSON for extra findings")
+    p_finalize.add_argument(
+        "--results-dir", default=None,
+        help=f"results directory outside the repo (default: ${daily.RESULTS_DIR_ENV} or {daily.DEFAULT_RESULTS_DIR})",
+    )
+    p_finalize.add_argument(
+        "--publish-dir", default=None,
+        help=f"directory for the committed aggregate copy (default: ${daily.PUBLISH_DIR_ENV})",
+    )
+    p_finalize.add_argument(
+        "--replace-same-date", action="store_true",
+        help="atomically replace an existing published result for the same date",
+    )
+    p_finalize.set_defaults(func=cmd_daily_finalize)
     return parser
 
 
@@ -430,6 +512,114 @@ def cmd_adjudication_sheet(args: argparse.Namespace) -> int:
     _atomic_write_all(outputs)
     if not args.output:
         sys.stdout.write(sheet)
+    return EXIT_OK
+
+
+def _load_json_file(path: str) -> Any:
+    import json
+
+    with open(path, "r", encoding="utf-8-sig") as handle:
+        return json.load(handle)
+
+
+def cmd_daily_run(args: argparse.Namespace) -> int:
+    """Handle the daily-run command (both modes, fail-closed publish)."""
+    sample_dir = args.sample_dir or os.environ.get(daily.SAMPLE_DIR_ENV) or daily.DEFAULT_SAMPLE_DIR
+    results_dir = args.results_dir or os.environ.get(daily.RESULTS_DIR_ENV) or daily.DEFAULT_RESULTS_DIR
+    analyze_url = args.analyze_url or os.environ.get(daily.ANALYZE_URL_ENV) or daily.DEFAULT_ANALYZE_URL
+    hints_cmd = args.hints_cmd or os.environ.get(daily.HINTS_CMD_ENV)
+    publish_dir = args.publish_dir or os.environ.get(daily.PUBLISH_DIR_ENV)
+    metering_log = args.metering_log or os.environ.get(daily.METERING_LOG_ENV)
+    commit = args.commit or daily.resolve_git_commit(args.git_repo or os.getcwd())
+    if args.bank_stats_file:
+        bank_stats = freeze.load_bank_stats_file(args.bank_stats_file)
+    else:
+        url = args.bank_stats_url or os.environ.get(daily.BANK_STATS_URL_ENV) or daily.DEFAULT_BANK_STATS_URL
+        bank_stats = daily.fetch_bank_stats(url, timeout=args.bank_stats_timeout)
+    bank_totals = daily._extract_bank_totals(bank_stats)
+    taxonomy_map = _load_json_file(args.taxonomy) if args.taxonomy else None
+    adjudication_map = _load_json_file(args.adjudication) if args.adjudication else None
+    adapter = daily.HttpAnalyzeAdapter(analyze_url, timeout=args.timeout)
+    if hints_cmd:
+        hint_provider = daily.CommandHintProvider(hints_cmd, timeout=args.hints_timeout)
+    else:
+        hint_provider = daily.UnavailableHintProvider(
+            "no production retrieval hints command configured (--hints-cmd / BENCH_DAILY_HINTS_CMD)"
+        )
+
+    def progress(message: str) -> None:
+        print(message, file=sys.stderr)
+
+    outcome = daily.run_daily(
+        sample_dir=sample_dir,
+        results_dir=results_dir,
+        date=args.date,
+        commit=commit,
+        analyze_adapter=adapter,
+        hint_provider=hint_provider,
+        bank_totals=bank_totals,
+        config_label=args.config_label,
+        metering_log=metering_log,
+        taxonomy_map=taxonomy_map,
+        adjudication_map=adjudication_map,
+        publish_dir=publish_dir,
+        replace_same_date=args.replace_same_date,
+        on_progress=progress,
+    )
+    artifact = outcome["artifact"]
+    for mode in ("off", "on"):
+        summary = artifact["modes"][mode]["score"]["summary"]
+        print(
+            f"{mode.upper()}: recall {summary['recall']['label']} "
+            f"trap_fp_strict {summary['trap_fp_strict']['label']} "
+            f"trap_fp_mechanism_targeted {summary['trap_fp_mechanism_targeted']['label']} "
+            f"findings {summary['total_findings']} errored {summary['errored']} "
+            f"cost {summary['cost']['status']}"
+        )
+    print(f"run artifact: {outcome['artifact_path']}")
+    print(f"publish_status: {outcome['publish_status']}")
+    if outcome.get("publish_error"):
+        print(f"publish_error: {outcome['publish_error']}")
+    if outcome["published"]:
+        finalized = outcome["finalized"]
+        targets = [finalized["results_path"], finalized["report_path"]]
+        if finalized.get("publish_path"):
+            targets.append(finalized["publish_path"])
+        print("published: " + " ".join(targets))
+        return EXIT_OK
+    if outcome["publish_status"] == "pending_taxonomy":
+        print(
+            "not published yet: write a taxonomy JSON and run "
+            f"'daily-finalize --run {outcome['artifact_path']} --taxonomy <file>'"
+        )
+        return EXIT_PENDING
+    if outcome["publish_status"] == "refused":
+        return EXIT_ERROR
+    return EXIT_ERROR
+
+
+def cmd_daily_finalize(args: argparse.Namespace) -> int:
+    """Handle the daily-finalize command (publish a complete run artifact)."""
+    import json
+
+    results_dir = args.results_dir or os.environ.get(daily.RESULTS_DIR_ENV) or daily.DEFAULT_RESULTS_DIR
+    publish_dir = args.publish_dir or os.environ.get(daily.PUBLISH_DIR_ENV)
+    with open(args.run, "r", encoding="utf-8-sig") as handle:
+        artifact = json.load(handle)
+    taxonomy_map = _load_json_file(args.taxonomy) if args.taxonomy else None
+    adjudication_map = _load_json_file(args.adjudication) if args.adjudication else None
+    finalized = daily.finalize_run(
+        artifact,
+        taxonomy_map=taxonomy_map,
+        adjudication_map=adjudication_map,
+        results_dir=results_dir,
+        publish_dir=publish_dir,
+        replace_same_date=args.replace_same_date,
+    )
+    targets = [finalized["results_path"], finalized["report_path"]]
+    if finalized.get("publish_path"):
+        targets.append(finalized["publish_path"])
+    print("published: " + " ".join(targets))
     return EXIT_OK
 
 

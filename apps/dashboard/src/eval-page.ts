@@ -10,6 +10,7 @@ import {
 import evalResultsData from './eval-results.json'
 import { observeReveals } from './motion'
 import { createPublicFooter, createPublicHeader } from './public-chrome'
+import { formatBenchmarkDateLabel } from './landing'
 
 export type EvalSnapshotMeta = Readonly<{
   dated_snapshot: boolean
@@ -182,6 +183,124 @@ export type EvalResults = Readonly<{
     max_files_before_truncation: number
   }>
   retrieval_upgrade_benchmark?: EvalRetrievalUpgradeBenchmark
+  daily_benchmark: EvalDailyBenchmark
+}>
+
+export type EvalDailyBenchmarkMode = Readonly<{
+  hints: boolean
+  recall: Readonly<{
+    caught: number
+    total: number
+    rate: number | null
+    label: string
+    errored: number
+  }>
+  trap_fp_strict: Readonly<{
+    false_positives: number
+    clean: number
+    errored: number
+    total: number
+    label: string
+  }>
+  trap_fp_mechanism_targeted: Readonly<{
+    false_positives: number
+    total: number
+    label: string
+  }>
+  total_findings: number
+  latency_ms: Readonly<{
+    n: number
+    mean: number | null
+    median: number | null
+    p95: number | null
+  }>
+  cost: Readonly<{
+    status: string
+    usd: number | null
+    tokens: number | null
+    cases_with_usage?: number
+    cases?: number
+    note?: string
+  }>
+  adjudicated_precision?: Readonly<{
+    status: string
+    tp: number
+    fp: number
+    precision: number | null
+    note?: string
+  }> | null
+  taxonomy: Readonly<{
+    counts: Readonly<Record<string, number>>
+    total_misses: number
+  }>
+  hint_stats?: Readonly<{
+    cases_with_hints: number
+    total_hints: number
+    max_hints_per_case: number
+  }>
+}>
+
+export type EvalDailyBenchmark = Readonly<{
+  schema_version: number
+  benchmark: string
+  date: string
+  status: string
+  generated_at: string
+  finalized_at: string
+  freeze: Readonly<{
+    date: string
+    captured_at: string
+    commit: string
+    sample_benchmark_id: string
+    sample_manifest_sha256: string
+    sample_cases_sha256: string
+    sample_count: number
+    sample_counts: Readonly<{
+      class: Readonly<Record<string, number>>
+      kind: Readonly<Record<string, number>>
+    }>
+    bank_totals: Readonly<Record<string, number | null>>
+    config: Readonly<{
+      mode: string
+      temperature: string | number
+      single_run: boolean
+      label: string
+    }>
+  }>
+  modes: Readonly<{
+    off: EvalDailyBenchmarkMode
+    on: EvalDailyBenchmarkMode
+  }>
+  delta: Readonly<{
+    comparison: string
+    previous_date: string
+    previous_commit: string
+    note: string
+    modes: Readonly<
+      Record<
+        string,
+        Readonly<{
+          recall_caught: number
+          recall_total: number
+          recall_rate: number | null
+          trap_fp_strict: number
+          trap_fp_mechanism_targeted: number
+          total_findings: number
+        }>
+      >
+    >
+    bank_totals: Readonly<Record<string, number | null>>
+    baseline?: Readonly<{
+      label: string
+      recall: string
+      trap_fp_strict: string
+      trap_fp_mechanism_targeted: string
+      total_findings: number
+      bank_totals: Readonly<Record<string, number>>
+    }>
+  }>
+  historical?: Readonly<Record<string, unknown>> | null
+  notes?: readonly string[] | null
 }>
 
 export const EVAL_RESULTS: EvalResults = evalResultsData
@@ -433,7 +552,7 @@ export function buildRound4TableRows(data: EvalResults): readonly EvalTableRow[]
         'Python',
         'Held-out suite',
         'Held-out suite',
-        `Covered in Section 02 n=${data.held_out_replay.sample_size} held-out replay (${replayPython} Python entries) and Section 04 measurement dataset (${datasetPython} Python entries) — not part of the ${data.round4_fixtures.languages.length}-language Round 4 synthetic trap set`,
+        `Covered in Section 03 n=${data.held_out_replay.sample_size} held-out replay (${replayPython} Python entries) and Section 05 measurement dataset (${datasetPython} Python entries) — not part of the ${data.round4_fixtures.languages.length}-language Round 4 synthetic trap set`,
       ],
     })
   }
@@ -502,6 +621,114 @@ export function buildRetrievalUpgradeTableRows(
       ],
     }
   })
+}
+
+export const DAILY_BENCHMARK_TAXONOMY_LABELS: Readonly<Record<string, string>> = {
+  category_bank_gap: 'category bank gap',
+  retrieval_hint_not_selected: 'retrieval hint not selected',
+  hint_selected_but_dismissed: 'hint selected but dismissed',
+  context_file_incomplete: 'context file incomplete',
+  deterministic_checker_missing: 'deterministic checker missing',
+  trap_discipline_over_suppressed: 'trap discipline over-suppressed',
+  other: 'other',
+}
+
+function formatLatencyMsValue(ms: number | null): string {
+  if (ms === null || ms === undefined) return '—'
+  if (ms >= 1000) return `${(ms / 1000).toFixed(1)}s`
+  return `${Math.round(ms)}ms`
+}
+
+export function formatDailyLatencyMs(latency: EvalDailyBenchmarkMode['latency_ms']): string {
+  if (!latency || !latency.n) return '—'
+  return `${formatLatencyMsValue(latency.mean)} mean · ${formatLatencyMsValue(latency.median)} median · ${formatLatencyMsValue(latency.p95)} p95`
+}
+
+export function formatDailyCost(cost: EvalDailyBenchmarkMode['cost']): string {
+  if (!cost || cost.status !== 'measured' || cost.usd === null || cost.usd === undefined) return 'not measured'
+  const usd = cost.usd < 0.01 ? `$${cost.usd.toFixed(4)}` : `$${cost.usd.toFixed(2)}`
+  const tokens = cost.tokens === null || cost.tokens === undefined ? '' : ` (${formatCount(cost.tokens)} tokens)`
+  return `${usd}${tokens}`
+}
+
+export function formatDailyAdjudicatedPrecision(mode: EvalDailyBenchmarkMode | undefined): string {
+  const adj = mode?.adjudicated_precision
+  if (!adj || adj.status !== 'adjudicated' || adj.precision === null || adj.precision === undefined) {
+    return '— (not adjudicated)'
+  }
+  const total = adj.tp + adj.fp
+  return `${formatPercent(adj.tp, total)} (${formatRatio(adj.tp, total)} findings)`
+}
+
+function signedDelta(value: number | null | undefined): string {
+  if (value === null || value === undefined) return '—'
+  if (value === 0) return '0'
+  return value > 0 ? `+${value}` : `${value}`
+}
+
+export function buildDailyBenchmarkTableRows(data: EvalResults): readonly (readonly string[])[] {
+  const daily = data.daily_benchmark
+  const off = daily.modes.off
+  const on = daily.modes.on
+  const offMisses = off.recall.total - off.recall.caught
+  const onMisses = on.recall.total - on.recall.caught
+  const onHintCell = on.hint_stats
+    ? `${on.hint_stats.cases_with_hints} / ${off.recall.total + off.trap_fp_strict.total} cases with hints (${on.hint_stats.total_hints} total, max ${on.hint_stats.max_hints_per_case} per case)`
+    : '—'
+  return [
+    [
+      'Known bugs caught (recall)',
+      `${off.recall.caught} / ${off.recall.total} (${formatPercent(off.recall.caught, off.recall.total)})`,
+      `${on.recall.caught} / ${on.recall.total} (${formatPercent(on.recall.caught, on.recall.total)})`,
+      signedDelta(on.recall.caught - off.recall.caught),
+    ],
+    [
+      'Trap false positives (strict)',
+      `${off.trap_fp_strict.false_positives} / ${off.trap_fp_strict.total}`,
+      `${on.trap_fp_strict.false_positives} / ${on.trap_fp_strict.total}`,
+      signedDelta(on.trap_fp_strict.false_positives - off.trap_fp_strict.false_positives),
+    ],
+    [
+      'Trap false positives (mechanism-targeted)',
+      `${off.trap_fp_mechanism_targeted.false_positives} / ${off.trap_fp_mechanism_targeted.total}`,
+      `${on.trap_fp_mechanism_targeted.false_positives} / ${on.trap_fp_mechanism_targeted.total}`,
+      signedDelta(on.trap_fp_mechanism_targeted.false_positives - off.trap_fp_mechanism_targeted.false_positives),
+    ],
+    [
+      'Total findings',
+      `${off.total_findings}`,
+      `${on.total_findings}`,
+      signedDelta(on.total_findings - off.total_findings),
+    ],
+    ['Missed known bugs', `${offMisses}`, `${onMisses}`, signedDelta(onMisses - offMisses)],
+    [
+      'Adjudicated precision',
+      formatDailyAdjudicatedPrecision(off),
+      formatDailyAdjudicatedPrecision(on),
+      '—',
+    ],
+    ['Latency per review', formatDailyLatencyMs(off.latency_ms), formatDailyLatencyMs(on.latency_ms), '—'],
+    ['Reviewer cost (metered)', formatDailyCost(off.cost), formatDailyCost(on.cost), '—'],
+    ['Hints delivered', '— (Bug Bank off)', onHintCell, '—'],
+  ]
+}
+
+export function buildDailyBenchmarkTaxonomyLine(mode: EvalDailyBenchmarkMode): string {
+  const counts = mode.taxonomy?.counts ?? {}
+  const parts = Object.entries(counts)
+    .filter(([, count]) => typeof count === 'number' && count > 0)
+    .map(([cls, count]) => `${DAILY_BENCHMARK_TAXONOMY_LABELS[cls] ?? cls} ×${count}`)
+  if (parts.length === 0) return 'none'
+  return parts.join(', ')
+}
+
+export function buildDailyBenchmarkBaselineLine(data: EvalResults): string {
+  const daily = data.daily_benchmark
+  const baseline = daily.delta.baseline
+  const off = daily.delta.modes.off
+  const on = daily.delta.modes.on
+  if (!baseline || !off || !on) return ''
+  return `Delta vs the hints-off miss-audit baseline on the same frozen sample (${baseline.label}; recall ${baseline.recall}, trap FP strict ${baseline.trap_fp_strict}, mechanism-targeted ${baseline.trap_fp_mechanism_targeted}, ${baseline.total_findings} findings): Bug Bank off recall ${signedDelta(off.recall_caught)} caught, trap FP strict ${signedDelta(off.trap_fp_strict)}, mechanism-targeted ${signedDelta(off.trap_fp_mechanism_targeted)}, findings ${signedDelta(off.total_findings)}; Bug Bank on recall ${signedDelta(on.recall_caught)} caught, trap FP strict ${signedDelta(on.trap_fp_strict)}, mechanism-targeted ${signedDelta(on.trap_fp_mechanism_targeted)}, findings ${signedDelta(on.total_findings)}.`
 }
 
 export type MountEvalOptions = Readonly<{
@@ -592,13 +819,62 @@ export function mountEvalPage(
   heroContainer.append(statGrid)
   hero.append(heroContainer)
 
-  // 2. Section 01: PR #92 First-Catch Recall
+  // 2. Section 01: Daily benchmark (Bug Bank OFF vs ON)
+  const daily = data.daily_benchmark
+  const dailyLabel = formatBenchmarkDateLabel(daily.date)
+  const dailyCounts = daily.freeze.sample_counts
+  const dailySection = el('section', undefined, 'vf-pricing-section vf-pricing-section-border')
+  const dailyContainer = el('div', undefined, 'vf-landing-container')
+  const dailyHead = el('div', undefined, 'vf-landing-section-head')
+  dailyHead.dataset.reveal = ''
+  dailyHead.append(
+    el('p', `01 / DAILY BENCHMARK · ${dailyLabel.toUpperCase()}`, 'vf-landing-eyebrow'),
+    el('h2', `Daily benchmark — Bug Bank on vs off, ${dailyLabel}`),
+    el(
+      'p',
+      `A frozen ${daily.freeze.sample_count}-case sample (${dailyCounts.class.buggy} known bugs and ${dailyCounts.class.trap} clean traps; ${dailyCounts.kind.bug} bug, ${dailyCounts.kind.security} security, ${dailyCounts.kind.trap} trap) runs through the configured reviewer twice on the same date: Bug Bank off, then Bug Bank on with retrieved Bug Pattern hints. Single run per case — these are point measurements, not averaged scores.`,
+      'vf-landing-lead',
+    ),
+  )
+  dailyContainer.append(
+    dailyHead,
+    createTable(['Metric', 'Bug Bank off', 'Bug Bank on', 'On − off'], buildDailyBenchmarkTableRows(data), [1, 2, 3]),
+    el(
+      'p',
+      `Misses by cause — Bug Bank off: ${buildDailyBenchmarkTaxonomyLine(daily.modes.off)}. Bug Bank on: ${buildDailyBenchmarkTaxonomyLine(daily.modes.on)}.`,
+      'vf-eval-note',
+    ),
+  )
+  const dailyBaselineLine = buildDailyBenchmarkBaselineLine(data)
+  if (dailyBaselineLine) dailyContainer.append(el('p', dailyBaselineLine, 'vf-eval-note'))
+  const dailyResultLink = el('a', `Dated result JSON (${daily.date}) ↗`, 'vf-landing-inline-link')
+  dailyResultLink.href = `/benchmarks/daily/${daily.date}.json`
+  dailyResultLink.target = '_blank'
+  dailyResultLink.rel = 'noopener noreferrer'
+  const dailyFreeze = el('p', undefined, 'vf-eval-note')
+  dailyFreeze.append(
+    document.createTextNode(
+      `Freeze: ${dailyLabel} · commit ${daily.freeze.commit.slice(0, 8)} · Bug Patterns Bank ${formatBankCount(daily.freeze.bank_totals.bug ?? 0)} · Security Patterns Bank ${formatBankCount(daily.freeze.bank_totals.security ?? 0)} · Outcome Bank ${formatBankCount(daily.freeze.bank_totals.outcome ?? 0)} · Hard negatives ${daily.freeze.bank_totals.hard_negative == null ? "not reported" : formatBankCount(daily.freeze.bank_totals.hard_negative)} · manifest sha256 ${daily.freeze.sample_manifest_sha256} · single run per case. `,
+    ),
+    dailyResultLink,
+  )
+  dailyContainer.append(
+    dailyFreeze,
+    el(
+      'p',
+      `Earlier history: the ${data.snapshot.audit_date_label} held-out replay (${data.held_out_replay.runs.length} dated runs) used a different ${data.held_out_replay.sample_size}-case sample. It stays below as dated history and is not compared as a same-sample delta.`,
+      'vf-eval-note',
+    ),
+  )
+  dailySection.append(dailyContainer)
+
+  // 3. Section 02: PR #92 First-Catch Recall
   const pr92Section = el('section', undefined, 'vf-pricing-section vf-pricing-section-border')
   const pr92Container = el('div', undefined, 'vf-landing-container')
   const pr92Head = el('div', undefined, 'vf-landing-section-head')
   pr92Head.dataset.reveal = ''
   pr92Head.append(
-    el('p', `01 / PR #${data.pr92_first_catch.pr_number} RECALL`, 'vf-landing-eyebrow'),
+    el('p', `02 / PR #${data.pr92_first_catch.pr_number} RECALL`, 'vf-landing-eyebrow'),
     el('h2', `PR #${data.pr92_first_catch.pr_number} before & after first-catch recall`),
     el(
       'p',
@@ -619,7 +895,7 @@ export function mountEvalPage(
   pr92Container.append(pr92Head, pr92Table)
   pr92Section.append(pr92Container)
 
-  // 3. Section 02: Held-out Measurement Bank Replay (Stratified n=12)
+  // 4. Section 03: Held-out Measurement Bank Replay (Stratified n=12)
   const replaySection = el('section', undefined, 'vf-pricing-section vf-pricing-section-border')
   const replayContainer = el('div', undefined, 'vf-landing-container')
   const replayHead = el('div', undefined, 'vf-landing-section-head')
@@ -628,7 +904,7 @@ export function mountEvalPage(
     .map((item) => `${item.count} ${item.language}`)
     .join(', ')
   replayHead.append(
-    el('p', `02 / HELD-OUT REPLAY (N=${data.held_out_replay.sample_size})`, 'vf-landing-eyebrow'),
+    el('p', `03 / HELD-OUT REPLAY (N=${data.held_out_replay.sample_size})`, 'vf-landing-eyebrow'),
     el('h2', `Stratified n=${data.held_out_replay.sample_size} held-out replay`),
     el(
       'p',
@@ -664,17 +940,17 @@ export function mountEvalPage(
   replayContainer.append(replayHead, replayTable, varianceNote)
   replaySection.append(replayContainer)
 
-  // 4. Section 03: Round 4 Fixture Sets & ts-round4 Held-out Variance
+  // 5. Section 04: Round 4 Fixture Sets & ts-round4 Held-out Variance
   const round4Section = el('section', undefined, 'vf-pricing-section vf-pricing-section-border')
   const round4Container = el('div', undefined, 'vf-landing-container')
   const round4Head = el('div', undefined, 'vf-landing-section-head')
   round4Head.dataset.reveal = ''
   round4Head.append(
-    el('p', '03 / ROUND 4 FIXTURES & TRAPS', 'vf-landing-eyebrow'),
+    el('p', '04 / ROUND 4 FIXTURES & TRAPS', 'vf-landing-eyebrow'),
     el('h2', 'Per-language Round 4 sets & ts-round4 variance'),
     el(
       'p',
-      `The Round 4 synthetic trap suite covers ${data.round4_fixtures.languages.map((l) => l.language).join(', ')} (${data.round4_fixtures.planted_bugs_per_language} planted bugs and ${data.round4_fixtures.clean_traps_per_language} clean traps per language under the ${data.round4_fixtures.prompt_variant}); Python is evaluated in Section 02's stratified held-out replay. Clean traps are scored strictly: any finding on a clean trap counts against precision.`,
+      `The Round 4 synthetic trap suite covers ${data.round4_fixtures.languages.map((l) => l.language).join(', ')} (${data.round4_fixtures.planted_bugs_per_language} planted bugs and ${data.round4_fixtures.clean_traps_per_language} clean traps per language under the ${data.round4_fixtures.prompt_variant}); Python is evaluated in Section 03's stratified held-out replay. Clean traps are scored strictly: any finding on a clean trap counts against precision.`,
     ),
   )
 
@@ -719,7 +995,7 @@ export function mountEvalPage(
   const datasetHead = el('div', undefined, 'vf-landing-section-head')
   datasetHead.dataset.reveal = ''
   datasetHead.append(
-    el('p', '04 / DATASET & BANK SPLIT', 'vf-landing-eyebrow'),
+    el('p', '05 / DATASET & BANK SPLIT', 'vf-landing-eyebrow'),
     el('h2', 'Aggregate counts and strict prompt isolation'),
     el(
       'p',
@@ -874,7 +1150,7 @@ export function mountEvalPage(
   const methodHead = el('div', undefined, 'vf-landing-section-head')
   methodHead.dataset.reveal = ''
   methodHead.append(
-    el('p', '05 / METHODOLOGY & LIMITATIONS', 'vf-landing-eyebrow'),
+    el('p', '06 / METHODOLOGY & LIMITATIONS', 'vf-landing-eyebrow'),
     el('h2', 'How we measure and where the numbers stop'),
     el(
       'p',
@@ -964,7 +1240,7 @@ export function mountEvalPage(
     const rbHead = el('div', undefined, 'vf-landing-section-head')
     rbHead.dataset.reveal = ''
     rbHead.append(
-      el('p', '06 / RETRIEVAL BENCHMARK', 'vf-landing-eyebrow'),
+      el('p', '07 / RETRIEVAL BENCHMARK', 'vf-landing-eyebrow'),
       el('h2', 'Held-out retrieval & hybrid matching measurement'),
       el(
         'p',
@@ -1054,7 +1330,7 @@ export function mountEvalPage(
   ctaContainer.append(ctaBand)
   ctaSection.append(ctaContainer)
 
-  const sections: HTMLElement[] = [hero, pr92Section, replaySection, round4Section, datasetSection, methodSection]
+  const sections: HTMLElement[] = [hero, dailySection, pr92Section, replaySection, round4Section, datasetSection, methodSection]
   if (retrievalSection) {
     sections.push(retrievalSection)
   }

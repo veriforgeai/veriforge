@@ -11,7 +11,6 @@ import (
 	"sort"
 	"strconv"
 	"strings"
-	"time"
 	"unicode/utf8"
 
 	"github.com/sieralabs/veriforge/services/platform-go/bugbank"
@@ -570,24 +569,6 @@ func (w *reviewWorker) attachBugBankHintsWithEntries(ctx context.Context, job Re
 	if retriever == nil || retriever.EntryCount() == 0 {
 		return job, nil, nil
 	}
-	if ctx == nil {
-		ctx = context.Background()
-	}
-	// Reserve the majority of the review context deadline for AI analysis:
-	// cap pre-model retrieval to at most 25% of remaining parent budget when
-	// the parent context has a deadline.
-	retrievalCtx := ctx
-	var cancelRetrieval context.CancelFunc
-	if dl, ok := ctx.Deadline(); ok {
-		if rem := time.Until(dl); rem > 0 {
-			budget := rem / 4
-			if budget < 200*time.Millisecond {
-				budget = rem / 2
-			}
-			retrievalCtx, cancelRetrieval = context.WithTimeout(ctx, budget)
-			defer cancelRetrieval()
-		}
-	}
 	items := make([]bugbank.QueryItem, len(job.Contents))
 	for i, item := range job.Contents {
 		path := item.Path
@@ -596,40 +577,7 @@ func (w *reviewWorker) attachBugBankHintsWithEntries(ctx context.Context, job Re
 		}
 		items[i] = bugbank.QueryItem{Path: path, Content: item.Content, Kind: job.contentKind}
 	}
-	res := retriever.RetrieveWithContext(retrievalCtx, items)
-	if res.FallbackReason != "" {
-		log.Printf("veriforge platform: bug-bank retrieval fallback=%s effective_source=%s entries=%d",
-			sanitizeForLog(res.FallbackReason), sanitizeForLog(res.Source), len(res.Entries))
-	}
-	if job.Mode == "security" && len(res.Entries) < bugbank.MaxInjectedEntries {
-		secRes := retriever.RetrieveSecurityCrossLanguage(items, bugbank.MaxInjectedEntries-len(res.Entries))
-		if len(secRes.Entries) > 0 {
-			seenID := make(map[string]bool, len(res.Entries))
-			seenClass := make(map[string]bool, len(res.Entries))
-			for _, e := range res.Entries {
-				seenID[e.ID] = true
-				seenClass[strings.ToLower(e.Class)] = true
-			}
-			for _, e := range secRes.Entries {
-				if len(res.Entries) >= bugbank.MaxInjectedEntries {
-					break
-				}
-				if seenID[e.ID] || seenClass[strings.ToLower(e.Class)] {
-					continue
-				}
-				if res.TotalTokens+e.Tokens > bugbank.MaxInjectedTokens {
-					continue
-				}
-				seenID[e.ID] = true
-				seenClass[strings.ToLower(e.Class)] = true
-				res.Entries = append(res.Entries, e)
-				res.TotalTokens += e.Tokens
-			}
-			if res.Source == "" {
-				res.Source = secRes.Source
-			}
-		}
-	}
+	res := retrieveBugBankResult(ctx, retriever, items, job.Mode)
 	if len(res.Entries) == 0 {
 		return job, nil, nil
 	}
