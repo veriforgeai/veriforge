@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-preflight-open-consumes-one-shot-stream",
+  "bank": "production",
+  "language": "Go",
+  "class": "preflight-open-consumes-one-shot-stream",
+  "category": "resource-lifecycle",
+  "trigger": "Accessibility preflight opens and closes a FIFO before reading, consuming one-shot writer data",
+  "guard_missing": "Avoid opening stream-like sources for preflight, or reuse the opened handle",
+  "root_cause": "Preflight opens and closes a FIFO before the real read, so the one-shot writer finishes and reads block.",
+  "example": "Preflight open on FIFO lets writer finish, leaving read blocked awaiting another writer",
+  "fix_example": "Never open stream-like sources for preflight; reuse the opened handle for loading, plus a FIFO regression test.",
+  "trap": "When the source is a regular file where reopening is safe and idempotent",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "crossplane/cli",
+    "pr_number": 730,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/crossplane/cli/pull/730#discussion_r4975470271 at pkg/load/document.go:198.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

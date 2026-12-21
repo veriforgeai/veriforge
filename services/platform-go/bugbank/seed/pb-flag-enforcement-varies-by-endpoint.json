@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-flag-enforcement-varies-by-endpoint",
+  "bank": "production",
+  "language": "Go",
+  "class": "flag-enforcement-varies-by-endpoint",
+  "category": "api-contract",
+  "trigger": "A safety flag is honored on some endpoints but only warns on others",
+  "guard_missing": "No pre-write check that rejects the flag on endpoints lacking support",
+  "root_cause": "The endpoint allowlist only warns instead of rejecting unsupported writes, so the mute flag silently fails on some endpoints.",
+  "example": "Safety flag errors on one endpoint but only warns and proceeds on another",
+  "fix_example": "Fail the write before sending when the endpoint lacks mute support, so the flag always means muted or not done.",
+  "trap": "All endpoints uniformly support the flag or the flag is rejected everywhere",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "JetBrains/youtrack-cli",
+    "pr_number": 136,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ve-ev (NOASSERTION); verbatim comment not stored. Source: https://github.com/JetBrains/youtrack-cli/pull/136#discussion_r4387836626 at api/mute.go:93.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

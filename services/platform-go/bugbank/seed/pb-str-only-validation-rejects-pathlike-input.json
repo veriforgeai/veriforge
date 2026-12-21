@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-str-only-validation-rejects-pathlike-input",
+  "bank": "production",
+  "language": "Python",
+  "class": "str-only-validation-rejects-pathlike-input",
+  "category": "api-contract",
+  "trigger": "Input validation accepts only str, so os.PathLike values raise a parse error instead of being converted",
+  "guard_missing": "No os.fspath conversion of path-like values before the string-only parse",
+  "root_cause": "Input validation accepts only plain strings, so path-like values raise a parse error instead of conversion",
+  "example": "A path-like object passed as input fails parsing because the validator accepts only plain strings",
+  "fix_example": "Convert path-like values to strings via os.fspath before the string-only parse",
+  "trap": "Callers pass only plain strings, or the validator already converts path-like objects",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pixxelhq/clay",
+    "pr_number": 30,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by riteeksrivastav (NOASSERTION); verbatim comment not stored. Source: https://github.com/pixxelhq/clay/pull/30#discussion_r4766753132 at python/clay/testing.py:181.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

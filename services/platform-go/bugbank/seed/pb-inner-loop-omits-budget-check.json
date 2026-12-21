@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-inner-loop-omits-budget-check",
+  "bank": "production",
+  "language": "Rust",
+  "class": "inner-loop-omits-budget-check",
+  "category": "resource-lifecycle",
+  "trigger": "Nested loop within a budget-limited traversal fails to increment or check the node counter",
+  "guard_missing": "Budget check inside the inner loop matching the outer loop guard",
+  "root_cause": "The inner pattern loop neither increments nor checks the node counter, bypassing the traversal budget on nested patterns",
+  "example": "A pattern-matching worklist checks its node budget externally while an inner destructuring loop skips it",
+  "fix_example": "Increment and check the node budget inside the inner loop, matching the outer loop's guard",
+  "trap": "When the inner loop processes a bounded number of items per outer iteration",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "rgctl/rgctl",
+    "pr_number": 273,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sshaaf (MIT); verbatim comment not stored. Source: https://github.com/rgctl/rgctl/pull/273#discussion_r4742669138 at crates/rgctl-analysis/src/receiver_scope.rs:130.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

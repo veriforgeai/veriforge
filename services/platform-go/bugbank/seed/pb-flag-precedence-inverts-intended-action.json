@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-flag-precedence-inverts-intended-action",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "flag-precedence-inverts-intended-action",
+  "category": "ui-state",
+  "trigger": "Two boolean flags conflict and the wrong one is checked first",
+  "guard_missing": "No disambiguation when both flags are set simultaneously by caller",
+  "root_cause": "Two conflicting boolean flags are set together and the wrong one is checked first, inverting the intended action.",
+  "example": "Forward button sets both clickBack and forward; clickBack checked first navigates backward",
+  "fix_example": "Disambiguate when both flags are set: check the forward flag first, or fix the caller to set only one flag.",
+  "trap": "When flags are mutually exclusive by construction and cannot both be set",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "BIDMCDigitalPsychiatry/LAMP-dashboard",
+    "pr_number": 964,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by MattMatt27 (NOASSERTION); verbatim comment not stored. Source: https://github.com/BIDMCDigitalPsychiatry/LAMP-dashboard/pull/964#discussion_r4949177034 at src/components/GroupActivity.tsx:159.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-scope-check-ignores-descendant-expansion",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "scope-check-ignores-descendant-expansion",
+  "category": "security",
+  "trigger": "Read access is authorized for one resource id, then expanded to all its child ids",
+  "guard_missing": "No intersection of expanded ids with the ids the scope actually authorizes",
+  "root_cause": "Authorized id is expanded to all descendant ids without intersecting the ids the scope authorizes",
+  "example": "Key authorized on one resource only still receives data rows for its child resources",
+  "fix_example": "Intersect expanded descendant ids with the ids the caller's scope actually authorizes before querying",
+  "trap": "Expansion limited to ids the caller's scope list explicitly authorizes",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "dam-agents/dam",
+    "pr_number": 7215,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jezekra1 (Apache-2.0); verbatim comment not stored. Source: https://github.com/dam-agents/dam/pull/7215#discussion_r4826108396 at packages/api-server-api/src/scopes.ts:382.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

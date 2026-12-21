@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-missing-capability-auto-approves-destructive-action",
+  "bank": "production",
+  "language": "Python",
+  "class": "missing-capability-auto-approves-destructive-action",
+  "category": "security",
+  "trigger": "No elicitation capability means destructive operations proceed without user confirmation",
+  "guard_missing": "Fail-closed fallback demanding explicit confirmation when elicitation unavailable",
+  "root_cause": "Missing elicitation capability makes the approval helper return True, auto-approving destructive operations",
+  "example": "MCP server auto-approves system removal when client cannot prompt user",
+  "fix_example": "Fail closed when elicitation unavailable: refuse the operation or require explicit confirmation flag",
+  "trap": "Read-only operations need no confirmation regardless of capability",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "uyuni-project/mcp-server-uyuni",
+    "pr_number": 173,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/uyuni-project/mcp-server-uyuni/pull/173#discussion_r3319822053 at src/mcp_server_uyuni/utils/elicitation.py:19.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python",
+      "protocol-spec"
+    ]
+  }
+}

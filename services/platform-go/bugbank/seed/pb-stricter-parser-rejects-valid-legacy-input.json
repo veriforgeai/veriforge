@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stricter-parser-rejects-valid-legacy-input",
+  "bank": "production",
+  "language": "Python",
+  "class": "stricter-parser-rejects-valid-legacy-input",
+  "category": "api-contract",
+  "trigger": "Input validation becomes stricter, rejecting format that previous versions accepted",
+  "guard_missing": "Missing backward-compatible parsing for previously accepted input formats",
+  "root_cause": "New parser treats only bracket-leading values as JSON, rejecting the previously accepted object form",
+  "example": "CLI flag that accepted any JSON now only accepts arrays, breaking object-form callers",
+  "fix_example": "Accept values starting with either a bracket or a brace as JSON, preserving the legacy object form",
+  "trap": "When the format was never documented or supported in prior releases",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pixxelhq/clay",
+    "pr_number": 40,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by riteeksrivastav (NOASSERTION); verbatim comment not stored. Source: https://github.com/pixxelhq/clay/pull/40#discussion_r4841892401 at python/clay/run.py:44.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

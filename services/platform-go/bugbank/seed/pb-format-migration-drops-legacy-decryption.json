@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-format-migration-drops-legacy-decryption",
+  "bank": "production",
+  "language": "Go",
+  "class": "format-migration-drops-legacy-decryption",
+  "category": "data-integrity",
+  "trigger": "Switching encryption format removes old decryption path, breaking stored ciphertexts",
+  "guard_missing": "Keep legacy decryption fallback or version ciphertext for old values",
+  "root_cause": "Decryption assumes only new format; old ciphertexts can no longer be decrypted",
+  "example": "Session token store switches cipher modes; tokens saved under previous mode fail",
+  "fix_example": "Retain legacy decryption fallback with re-encryption on read, or version ciphertexts for readability",
+  "trap": "When nothing stored under old format or values deliberately invalidated",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "mattermost/mattermost-plugin-msteams-meetings",
+    "pr_number": 162,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (NOASSERTION); verbatim comment not stored. Source: https://github.com/mattermost/mattermost-plugin-msteams-meetings/pull/162#discussion_r2402950385 at server/user.go:195.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

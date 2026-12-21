@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-silent-truncation-replaces-error-return",
+  "bank": "production",
+  "language": "Go",
+  "class": "silent-truncation-replaces-error-return",
+  "category": "error-handling",
+  "trigger": "Silent slice truncation replaces error return, dropping items",
+  "guard_missing": "error return when operands lack required concat operator",
+  "root_cause": "Error return replaced by silent truncation, dropping extra operands",
+  "example": "Multi-value operand list sliced to one element, weakening checks",
+  "fix_example": "Return an error when multiple operands lack a required concat operator",
+  "trap": "truncation deliberate and every dropped operand redundant",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "opencodeco/validgen",
+    "pr_number": 70,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/opencodeco/validgen/pull/70#discussion_r2331569899 at internal/codegenerator/test_elements.go:54.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

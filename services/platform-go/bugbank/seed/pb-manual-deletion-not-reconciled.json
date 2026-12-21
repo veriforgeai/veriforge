@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-manual-deletion-not-reconciled",
+  "bank": "production",
+  "language": "Go",
+  "class": "manual-deletion-not-reconciled",
+  "category": "resource-lifecycle",
+  "trigger": "User deletes managed resource and controller does not recreate it",
+  "guard_missing": "No watch or reconcile trigger for externally deleted resources",
+  "root_cause": "Controller lacks a watch or reconcile trigger for externally deleted managed resources, so deletion is never corrected",
+  "example": "Deleting a required network policy causes silent job failures",
+  "fix_example": "Watch the managed resource and recreate it during reconciliation whenever it is found missing",
+  "trap": "When deletion is intentional, like namespace garbage collection, and recreation is unwanted",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "openshift/must-gather-operator",
+    "pr_number": 440,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by swghosh (Apache-2.0); verbatim comment not stored. Source: https://github.com/openshift/must-gather-operator/pull/440#discussion_r4853581797 at controllers/mustgather/admission_policy.go:101.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

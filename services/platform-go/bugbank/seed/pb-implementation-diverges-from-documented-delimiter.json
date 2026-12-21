@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-implementation-diverges-from-documented-delimiter",
+  "bank": "production",
+  "language": "Go",
+  "class": "implementation-diverges-from-documented-delimiter",
+  "category": "api-contract",
+  "trigger": "Code splits on broader delimiter than documented, truncating values",
+  "guard_missing": "parsing lacks delimiter matching the documented form",
+  "root_cause": "Docs specify space-hash-space delimiter; code cuts on any hash",
+  "example": "A value containing '#' gets truncated at the hash",
+  "fix_example": "Split on the documented spaced delimiter, or update docs to match code",
+  "trap": "no bug when implementation and docs agree on delimiter",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "sapcc/go-makefile-maker",
+    "pr_number": 520,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/sapcc/go-makefile-maker/pull/520#discussion_r3317696262 at internal/util/template.go:66.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

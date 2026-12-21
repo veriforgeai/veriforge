@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-declared-minimum-version-never-enforced",
+  "bank": "production",
+  "language": "Go",
+  "class": "declared-minimum-version-never-enforced",
+  "category": "api-contract",
+  "trigger": "Minimum version constant declared but no runtime check compares actual version to it",
+  "guard_missing": "Validate server version against declared minimum before operations",
+  "root_cause": "Minimum console version constant is declared but never checked against the actual server version.",
+  "example": "Provider declares minimum console version v1.29.0 but never checks, allowing unsupported operations",
+  "fix_example": "Before operations, query the server version and reject clearly when below the declared minimum.",
+  "trap": "When the constant is documentation-only and the API fails naturally on unsupported versions",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "conduktor/terraform-provider-conduktor",
+    "pr_number": 105,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by marnas (Apache-2.0); verbatim comment not stored. Source: https://github.com/conduktor/terraform-provider-conduktor/pull/105#discussion_r2239194599 at internal/provider/console_connector_v2_resource.go:81. Merged near-duplicate pattern: Generalized pattern from public PR review comment by qboileau (Apache-2.0); verbatim comment not stored. Source: https://github.com/conduktor/terraform-provider-conduktor/pull/90#discussion_r2144543879 at internal/provider/console_resource_policy_v1_resource.go:19.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-empty-array-fallthrough-to-legacy-parse",
+  "bank": "production",
+  "language": "Go",
+  "class": "empty-array-fallthrough-to-legacy-parse",
+  "category": "api-contract",
+  "trigger": "Valid empty array fails the length guard and falls through to a legacy parser that errors",
+  "guard_missing": "No explicit empty-array case that initializes fresh state before the legacy fallback",
+  "root_cause": "An empty state array fails the length guard and falls through to a legacy parser that rejects it",
+  "example": "An empty state array is valid saved state, but detection sends it to the legacy parser, which errors",
+  "fix_example": "Handle the empty array explicitly, initializing fresh state before the legacy fallback",
+  "trap": "An empty array is invalid input for this format, so falling through is correct",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "planetscale/airbyte-source",
+    "pr_number": 153,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by mhamza15 (Apache-2.0); verbatim comment not stored. Source: https://github.com/planetscale/airbyte-source/pull/153#discussion_r3437963351 at cmd/airbyte-source/read.go:189. Merged near-duplicate pattern: Generalized pattern from public PR review comment by maxenglander (Apache-2.0); verbatim comment not stored. Source: https://github.com/planetscale/airbyte-source/pull/153#discussion_r3437998817 at cmd/airbyte-source/read.go:189.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

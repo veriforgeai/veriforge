@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-errgroup-context-canceled-on-wait-return",
+  "bank": "production",
+  "language": "Go",
+  "class": "errgroup-context-canceled-on-wait-return",
+  "category": "concurrency",
+  "trigger": "Derived context from errgroup.WithContext is canceled when Wait returns even if no goroutine failed",
+  "guard_missing": "Use a separate context for operations that must outlive the errgroup Wait call",
+  "root_cause": "The errgroup-derived context is canceled when Wait returns, even if no goroutine failed",
+  "example": "Passing the errgroup derived context to a database commit that runs after Wait returns",
+  "fix_example": "Use a separate context for operations that must outlive the errgroup's Wait call",
+  "trap": "Context cancellation on the first goroutine error is the intended fail-fast behavior",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "gaultier.github.io",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (gaultier.github.io); verbatim page text not stored. Source: https://gaultier.github.io/blog/subtle_bug_with_go_errgroup.html.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

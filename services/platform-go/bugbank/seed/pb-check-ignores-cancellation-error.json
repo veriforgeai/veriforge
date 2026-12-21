@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-check-ignores-cancellation-error",
+  "bank": "production",
+  "language": "Go",
+  "class": "check-ignores-cancellation-error",
+  "category": "concurrency",
+  "trigger": "A fallible check maps every error including context cancellation to the proceed branch.",
+  "guard_missing": "Distinguish cancellation errors from other failures before continuing.",
+  "root_cause": "The cached-client check returns true on every error including cancellation, so login proceeds after abort.",
+  "example": "A probe returns true on any error including cancellation, so the flow continues after abort.",
+  "fix_example": "Check ctx.Err() before continuing; abort login on cancellation, other errors keep the fallback.",
+  "trap": "When all errors including cancellation trigger the same fallback and returning true is correct.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "dash0hq/dash0-cli",
+    "pr_number": 482,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by nicolastakashi (Apache-2.0); verbatim comment not stored. Source: https://github.com/dash0hq/dash0-cli/pull/482#discussion_r4893195034 at internal/login/client_cache.go:108.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

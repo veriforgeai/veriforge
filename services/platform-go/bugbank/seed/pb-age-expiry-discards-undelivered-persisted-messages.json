@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-age-expiry-discards-undelivered-persisted-messages",
+  "bank": "production",
+  "language": "Go",
+  "class": "age-expiry-discards-undelivered-persisted-messages",
+  "category": "data-integrity",
+  "trigger": "Startup replay deletes day-old persisted entries without delivery attempts",
+  "guard_missing": "no confirmed-delivery check protecting aged entries from being purged and settled",
+  "root_cause": "Startup replay purges day-old entries without delivery confirmation, settling undelivered messages",
+  "example": "After restart, day-old unsent reply dropped from persisted outbox although backend healthy",
+  "fix_example": "Keep valid entries until confirmed delivery, or record explicit recoverable failure instead of settling",
+  "trap": "not a bug when expiry only removes entries already confirmed delivered",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "nairiai/nairid",
+    "pr_number": 251,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by presmihaylov (MIT); verbatim comment not stored. Source: https://github.com/nairiai/nairid/pull/251#discussion_r4457269854 at handlers/message_sender.go:218.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

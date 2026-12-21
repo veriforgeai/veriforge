@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-public-exemption-skips-variables-and-aliases",
+  "bank": "production",
+  "language": "Rust",
+  "class": "public-exemption-skips-variables-and-aliases",
+  "category": "api-contract",
+  "trigger": "Public functions exempt from deletion warnings, not public variables or type aliases",
+  "guard_missing": "No visibility check on variable and alias symbols before assigning deletion confidence",
+  "root_cause": "Exported constants get high deletion confidence because variables and aliases bypass the public exemption",
+  "example": "Exported constant flagged safe-to-delete while exported function in same file is exempted",
+  "fix_example": "Apply public-symbol visibility check to variables and aliases before assigning deletion confidence",
+  "trap": "Not a bug when only public symbols are exempted and private ones flagged",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "rgctl/rgctl",
+    "pr_number": 232,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sshaaf (MIT); verbatim comment not stored. Source: https://github.com/rgctl/rgctl/pull/232#discussion_r4643253819 at crates/rgctl-analysis/src/dead_code.rs:997.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

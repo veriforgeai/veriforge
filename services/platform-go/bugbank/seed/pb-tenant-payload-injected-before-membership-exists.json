@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-tenant-payload-injected-before-membership-exists",
+  "bank": "production",
+  "language": "Go",
+  "class": "tenant-payload-injected-before-membership-exists",
+  "category": "data-integrity",
+  "trigger": "Login flow update carries tenant id before membership join runs",
+  "guard_missing": "session-login gate missing from earlier tenant injection call",
+  "root_cause": "Tenant id injected before membership-granting join, so downstream checks reject",
+  "example": "Pending invitee signs in; flow update already carries tenant id",
+  "fix_example": "Gate early payload injection with same condition as later post-update handling",
+  "trap": "tenant id injected only after membership exists, or downstream ignores payload",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "canonical/identity-platform-login-ui",
+    "pr_number": 993,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by shipperizer (NOASSERTION); verbatim comment not stored. Source: https://github.com/canonical/identity-platform-login-ui/pull/993#discussion_r4739294153 at pkg/kratos/handlers.go:785.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

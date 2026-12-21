@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unmaterialized-values-lost-on-copy",
+  "bank": "production",
+  "language": "Rust",
+  "class": "unmaterialized-values-lost-on-copy",
+  "category": "data-integrity",
+  "trigger": "Lazy loading means values never read before a copy are never written to the destination store",
+  "guard_missing": "No materialization of unloaded values before copying or committing to another store",
+  "root_cause": "Lazy loading leaves unread values unwritten, so copying to another store silently drops them",
+  "example": "A snapshot cloned onto a fresh store commits successfully, but values never read from the source are missing",
+  "fix_example": "Materialize all values before copying or committing into a different store",
+  "trap": "Not a bug when copying forces loading of all values or both stores share data",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "tezos/riscv-pvm",
+    "pr_number": 1197,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by victor-dumitrescu (unknown); verbatim comment not stored. Source: https://github.com/tezos/riscv-pvm/pull/1197#discussion_r3947779374 at durable-storage/src/merkle_layer.rs:1239.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-partial-object-cast-to-full-interface",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "partial-object-cast-to-full-interface",
+  "category": "api-contract",
+  "trigger": "Casting a partial object to a full interface type hides missing method implementations",
+  "guard_missing": "No compile-time check that all interface methods exist before casting",
+  "root_cause": "Noop object with four methods cast to a full interface, so calls to unimplemented methods crash",
+  "example": "Noop span with four methods cast to full Span; callers using addEvent crash at runtime",
+  "fix_example": "Implement every interface method on the noop object, or return the library's built-in noop span",
+  "trap": "The cast object implements every interface method, so no runtime crash occurs",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Junirezz/YieldVault-RWA",
+    "pr_number": 658,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/Junirezz/YieldVault-RWA/pull/658#discussion_r3328743400 at backend/src/tracing.ts:103. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/Junirezz/YieldVault-RWA/pull/656#discussion_r3328741239 at backend/src/tracing.ts:96. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/Junirezz/YieldVault-RWA/pull/655#discussion_r3328740081 at backend/src/tracing.ts:96.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

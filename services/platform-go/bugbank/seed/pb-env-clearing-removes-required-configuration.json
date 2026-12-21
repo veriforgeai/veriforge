@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-env-clearing-removes-required-configuration",
+  "bank": "production",
+  "language": "Python",
+  "class": "env-clearing-removes-required-configuration",
+  "category": "resource-lifecycle",
+  "trigger": "Clearing environment variables removes configuration required by the system",
+  "guard_missing": "No preservation of required variables before clearing environment",
+  "root_cause": "Environment clearing removes required configuration variables, causing fallback to user defaults",
+  "example": "Wiping environment removes PEX_ROOT causing fallback to user default",
+  "fix_example": "Preserve required variables across the environment clear, or set them explicitly after clearing",
+  "trap": "Clean environment is intentional and all variables are optional",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pantsbuild/scie-pants",
+    "pr_number": 226,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jsirois (Apache-2.0); verbatim comment not stored. Source: https://github.com/pantsbuild/scie-pants/pull/226#discussion_r2892914835 at tools/src/scie_pants/install_pants.py:116.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

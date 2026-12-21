@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-json-field-serialized-as-string-not-parsed",
+  "bank": "production",
+  "language": "Rust",
+  "class": "json-field-serialized-as-string-not-parsed",
+  "category": "api-contract",
+  "trigger": "JSON-encoded string field wrapped as a string value instead of being parsed",
+  "guard_missing": "No deserialization of stored JSON string into structured value",
+  "root_cause": "JSON-encoded string field is emitted as a string value instead of being parsed, double-encoding the payload.",
+  "example": "Event data stored as JSON string emitted as Value::String instead of parsed Value",
+  "fix_example": "Parse the stored JSON string into a structured value during conversion, falling back to null on invalid JSON.",
+  "trap": "When the field is intentionally a plain string, not JSON-encoded data",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Extheoisah/nodegaze",
+    "pr_number": 46,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/Extheoisah/nodegaze/pull/46#discussion_r2231850728 at backend/src/database/models.rs:436.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-retry-attempts-share-single-timeout",
+  "bank": "production",
+  "language": "Go",
+  "class": "retry-attempts-share-single-timeout",
+  "category": "concurrency",
+  "trigger": "All retry attempts share one timeout context, so a single hung attempt exhausts the entire budget",
+  "guard_missing": "No per-attempt timeout wrapper around each retry iteration",
+  "root_cause": "All retry attempts share one timeout context, so a single hung attempt consumes the entire retry budget",
+  "example": "Database wait loop gives each ping the full 60s context; one hung dial consumes all retries",
+  "fix_example": "Wrap each attempt in its own short timeout context derived from the overall deadline",
+  "trap": "When each attempt already has its own independent timeout context",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pixxelhq/clay",
+    "pr_number": 46,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by riteeksrivastav (NOASSERTION); verbatim comment not stored. Source: https://github.com/pixxelhq/clay/pull/46#discussion_r4925482635 at registry/api/http/server.go:138.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-empty-table-installs-defaults-on-load",
+  "bank": "production",
+  "language": "Go",
+  "class": "empty-table-installs-defaults-on-load",
+  "category": "data-integrity",
+  "trigger": "Absent config section serializes as empty table; deserialization installs defaults on presence",
+  "guard_missing": "No omission of zero-value tables during serialization round trip",
+  "root_cause": "Absent section archived as empty table; re-reading treats presence as intent and installs defaults",
+  "example": "Archiver writes empty agglayerClient table; re-reader installs default gRPC client",
+  "fix_example": "Omit zero-value tables during serialization, preserving absence across the round trip",
+  "trap": "Serializer omits tables whose entire effective value is zero",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "agglayer/aggkit",
+    "pr_number": 2038,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by joanestebanr (Apache-2.0); verbatim comment not stored. Source: https://github.com/agglayer/aggkit/pull/2038#discussion_r4886151020 at tools/exit_certificate/archive_parameters.go:129.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

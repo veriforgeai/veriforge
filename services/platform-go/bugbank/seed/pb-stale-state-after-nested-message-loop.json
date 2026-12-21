@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stale-state-after-nested-message-loop",
+  "bank": "production",
+  "language": "Rust",
+  "class": "stale-state-after-nested-message-loop",
+  "category": "concurrency",
+  "trigger": "State read after a nested modal message loop that could mutate it",
+  "guard_missing": "Post-loop revalidation of window handle and item index validity",
+  "root_cause": "A nested modal loop during dragging can reload items or destroy the window, leaving the saved handle and index stale.",
+  "example": "After a modal drag dialog closes, code uses a stale item index without checking if items reloaded",
+  "fix_example": "After the nested loop returns, revalidate the window handle and re-check the item index against the current item count.",
+  "trap": "Single-threaded code with no nested message loops during the operation",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "The-Rustceeans/WinRust",
+    "pr_number": 770,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by theguy000 (Apache-2.0); verbatim comment not stored. Source: https://github.com/The-Rustceeans/WinRust/pull/770#discussion_r4987429991 at plugins/rust-explorer/src/desk_alpha.rs:610.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

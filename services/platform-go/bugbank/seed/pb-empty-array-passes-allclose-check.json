@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-empty-array-passes-allclose-check",
+  "bank": "production",
+  "language": "Python",
+  "class": "empty-array-passes-allclose-check",
+  "category": "error-handling",
+  "trigger": "Allclose on empty array returns True, bypassing intended zero-check guard",
+  "guard_missing": "No explicit empty-collection size check before allclose aggregation",
+  "root_cause": "Allclose on an empty array returns True, so the zero-check passes vacuously and downstream statistics emit NaN.",
+  "example": "No lines means empty array; allclose returns True and downstream stats produce NaN",
+  "fix_example": "Check the flattened array is non-empty before the allclose guard; return early when no data exists.",
+  "trap": "When the collection is guaranteed non-empty by upstream construction",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "BranniganLab/safep",
+    "pr_number": 86,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jhenin (GPL-3.0); verbatim comment not stored. Source: https://github.com/BranniganLab/safep/pull/86#discussion_r4435844811 at safep/AFEP_parse.py:45.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

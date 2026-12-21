@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-assert-compares-list-with-itself",
+  "bank": "production",
+  "language": "Rust",
+  "class": "assert-compares-list-with-itself",
+  "category": "data-integrity",
+  "trigger": "A check compares a list against another list derived from the same underlying data",
+  "guard_missing": "An independent expected-value source outside the data being validated",
+  "root_cause": "The expected list is built from the same data being validated, so the comparison never fails.",
+  "example": "A signature verification recomputes the expected digest from the same unverified payload it is checking",
+  "fix_example": "Build the expected list from an independent trusted source rather than the data under validation.",
+  "trap": "When both sides intentionally come from one trusted source, the redundant comparison is harmless",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "UTEXO-Protocol/enclave-signer",
+    "pr_number": 427,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by dcorral (Apache-2.0); verbatim comment not stored. Source: https://github.com/UTEXO-Protocol/enclave-signer/pull/427#discussion_r4663669364 at enclave/src/networks/rgb/validation/runner.rs:621.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

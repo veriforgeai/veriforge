@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-sliding-window-tracks-only-last-element",
+  "bank": "production",
+  "language": "Rust",
+  "class": "sliding-window-tracks-only-last-element",
+  "category": "data-integrity",
+  "trigger": "Sliding window counter stores only the most recent result, not all windowed results",
+  "guard_missing": "Store all windowed results in a circular buffer or deque to evict the oldest",
+  "root_cause": "Counter stores only counts and the newest result, so evicting the oldest when full corrupts the windowed totals",
+  "example": "Acceptance counter claims a 100-sample sliding window but only records the last result, corrupting ratios",
+  "fix_example": "Store windowed results in a circular buffer or deque so the true oldest is evicted per enqueue",
+  "trap": "When the window size is one, tracking only the last result is correct behavior",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "lucidfrontier45/localsearch",
+    "pr_number": 64,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/lucidfrontier45/localsearch/pull/64#discussion_r2544560859 at src/counter.rs:37.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

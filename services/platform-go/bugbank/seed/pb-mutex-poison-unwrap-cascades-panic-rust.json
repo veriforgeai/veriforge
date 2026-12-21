@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-mutex-poison-unwrap-cascades-panic-rust",
+  "bank": "production",
+  "language": "Rust",
+  "class": "mutex-poison-unwrap-cascades-panic",
+  "category": "error-handling",
+  "trigger": "Thread panics while holding a lock, poisoning it for every subsequent caller",
+  "guard_missing": "Lock error unwrapped without recovering the still-usable guard from the poison error",
+  "root_cause": "A panic while holding a mutex poisons it, and unwrapping later lock errors panics every caller",
+  "example": "A worker panics while holding a shared mutex; subsequent lock calls that unwrap the error panic in every thread",
+  "fix_example": "Recover the still-usable guard from the poison error via into_inner instead of unwrapping",
+  "trap": "When panic propagation across threads is intended behavior for the protected data",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "docs.rs",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (docs.rs); verbatim page text not stored. Source: https://docs.rs/bamboo-domain/2026.11.22/bamboo_domain/poison.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "rust"
+    ]
+  }
+}

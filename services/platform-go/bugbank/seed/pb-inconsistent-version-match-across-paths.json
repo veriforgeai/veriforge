@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-inconsistent-version-match-across-paths",
+  "bank": "production",
+  "language": "Go",
+  "class": "inconsistent-version-match-across-paths",
+  "category": "api-contract",
+  "trigger": "One path requires exact apiVersion match, another accepts any version, misclassifying documents",
+  "guard_missing": "Use consistent version matching across all document classification paths",
+  "root_cause": "One path requires exact apiVersion match, another accepts any known-group version, misclassifying documents.",
+  "example": "Document with unknown apiVersion gets warning in one path but silent pass in another",
+  "fix_example": "Use one version-matching notion in both paths: unknown version of known group matches with warning.",
+  "trap": "When different strictness levels are intentional for different classification outcomes",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "crossplane/cli",
+    "pr_number": 714,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jcogilvie (Apache-2.0); verbatim comment not stored. Source: https://github.com/crossplane/cli/pull/714#discussion_r4932051772 at internal/test/discovery/notsuite/notsuite.go:219.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

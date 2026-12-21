@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-flow-restart-invalidates-challenge-bound-cookie",
+  "bank": "production",
+  "language": "Go",
+  "class": "flow-restart-invalidates-challenge-bound-cookie",
+  "category": "ui-state",
+  "trigger": "Flow restart rotates the challenge-bound freshness cookie, invalidating the proof",
+  "guard_missing": "No freshness proof carried across restart independent of the rotated challenge",
+  "root_cause": "The freshness cookie binds to the original login challenge, which the restart rotates, invalidating the proof.",
+  "example": "Mid-flow revocation issues a new challenge, so the freshness cookie no longer matches",
+  "fix_example": "Carry the fresh-login proof across the restart keyed by something stable, not the rotated challenge.",
+  "trap": "Not a bug when restart requires re-authentication or the cookie is reissued",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "canonical/identity-platform-login-ui",
+    "pr_number": 993,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by shipperizer (NOASSERTION); verbatim comment not stored. Source: https://github.com/canonical/identity-platform-login-ui/pull/993#discussion_r4739294183 at pkg/byosso/accept.go:74.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

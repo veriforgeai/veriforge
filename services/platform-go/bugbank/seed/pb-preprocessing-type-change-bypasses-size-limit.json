@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-preprocessing-type-change-bypasses-size-limit",
+  "bank": "production",
+  "language": "Go",
+  "class": "preprocessing-type-change-bypasses-size-limit",
+  "category": "api-contract",
+  "trigger": "Log pipeline decodes JSON strings into maps before truncation, which only handles string types",
+  "guard_missing": "Handle decoded map and slice types in the truncation function",
+  "root_cause": "JSON decoding before truncation turns strings into maps, which the string-only truncator returns untruncated",
+  "example": "A logging middleware unmarshals JSON body fields, then a size cap misses the resulting maps",
+  "fix_example": "Serialize map and slice values before byte truncation, or run truncation before the decode step",
+  "trap": "When no preprocessing step transforms values before the size check runs",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "retail-ai-inc/bean",
+    "pr_number": 437,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by SunJinping-TRE-C (MIT); verbatim comment not stored. Source: https://github.com/retail-ai-inc/bean/pull/437#discussion_r3511479116 at log/truncate.go:71.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

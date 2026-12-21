@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-recursive-fetch-bypasses-root-only-validation",
+  "bank": "production",
+  "language": "Go",
+  "class": "recursive-fetch-bypasses-root-only-validation",
+  "category": "security",
+  "trigger": "Validation runs only on the root artifact while recursive fetching introduces unvalidated nested artifacts",
+  "guard_missing": "No per-level validation of each newly fetched nested artifact before recursing deeper",
+  "root_cause": "Only the root manifest is validated; recursion lets nested manifests bypass those checks.",
+  "example": "Recursive clone validates only the root manifest, letting nested manifests inject options or unsafe paths",
+  "fix_example": "Validate each nested manifest after checkout, before recursing deeper.",
+  "trap": "When recursion is disabled or every nested artifact is validated before use",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "GoogleCloudPlatform/marketplace-tools",
+    "pr_number": 117,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by lamjonathan (Apache-2.0); verbatim comment not stored. Source: https://github.com/GoogleCloudPlatform/marketplace-tools/pull/117#discussion_r4701437382 at mpdev/internal/pkgget/pkgget.go:663.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go",
+      "url-allowlist"
+    ]
+  }
+}

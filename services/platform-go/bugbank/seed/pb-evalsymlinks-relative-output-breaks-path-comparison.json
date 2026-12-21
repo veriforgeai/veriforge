@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-evalsymlinks-relative-output-breaks-path-comparison",
+  "bank": "production",
+  "language": "Go",
+  "class": "evalsymlinks-relative-output-breaks-path-comparison",
+  "category": "security",
+  "trigger": "Symlink resolution returns relative path for relative input, compared against absolute path",
+  "guard_missing": "Absolutize both paths before comparison after symlink resolution",
+  "root_cause": "Resolution preserves relative paths, so comparison against an absolute path errors, skipping containment",
+  "example": "EvalSymlinks(relative dir) returns relative path; Rel against absolute file errors, skipping containment check",
+  "fix_example": "Make each directory absolute before resolving symlinks, then compare like-form paths",
+  "trap": "Both paths are already absolute or both relative before comparison",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "mozership/probe",
+    "pr_number": 676,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/mozership/probe/pull/676#discussion_r4988648220 at internal/check/base.go:207.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

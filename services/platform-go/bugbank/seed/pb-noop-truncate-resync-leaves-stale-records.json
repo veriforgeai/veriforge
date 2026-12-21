@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-noop-truncate-resync-leaves-stale-records",
+  "bank": "production",
+  "language": "Rust",
+  "class": "noop-truncate-resync-leaves-stale-records",
+  "category": "data-integrity",
+  "trigger": "Clear during resync no-ops on append-only destinations yet reports success",
+  "guard_missing": "Resync needs explicit deletion protocol or rejection on append-only destinations",
+  "root_cause": "Resync truncate no-ops on append-only destinations yet reports success, leaving deleted rows visible",
+  "example": "Republish after no-op clear leaves deleted rows visible to consumers",
+  "fix_example": "Add snapshot-replacement or deletion protocol, else reject resync on destinations without real truncation",
+  "trap": "Not a bug when destination truncates or deletes before republish",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "isdaniel/pg2any",
+    "pr_number": 126,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/isdaniel/pg2any/pull/126#discussion_r4725904810 at pg2any-lib/src/destinations/destination_factory.rs:172.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

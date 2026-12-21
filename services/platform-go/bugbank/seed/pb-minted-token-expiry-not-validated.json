@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-minted-token-expiry-not-validated",
+  "bank": "production",
+  "language": "Rust",
+  "class": "minted-token-expiry-not-validated",
+  "category": "security",
+  "trigger": "Newly minted token cached without checking its expiry against current time",
+  "guard_missing": "No post-mint expiry validation before caching the token",
+  "root_cause": "Freshly minted token is cached without checking its own expiry, so expired tokens are served and short-lived ones re-mint endlessly.",
+  "example": "OAuth provider returns already-expired token, cached and sent, causing guaranteed 401",
+  "fix_example": "Validate the minted token's expiry against current time before caching; reject already-expired tokens and scale the refresh margin to lifetime.",
+  "trap": "Provider contract guarantees tokens are valid on return",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "warpllm/warpllm",
+    "pr_number": 83,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by lee12jin (Apache-2.0); verbatim comment not stored. Source: https://github.com/warpllm/warpllm/pull/83#discussion_r3858733796 at crates/warpllm/src/auth/oauth.rs:55.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-skew-exceeds-remaining-lifetime-skips-retry",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "skew-exceeds-remaining-lifetime-skips-retry",
+  "category": "error-handling",
+  "trigger": "Skew minus remaining lifetime goes negative, so no retry timer gets scheduled",
+  "guard_missing": "No minimum clamp on the computed retry delay before the positive check",
+  "root_cause": "Skew subtracted from remaining lifetime goes negative, so the positive check skips scheduling any retry",
+  "example": "Tokens fail refresh near expiry; fixed skew exceeds remaining lifetime, so no retry schedules",
+  "fix_example": "Clamp the computed delay to a positive minimum before the check, so a retry always schedules",
+  "trap": "Lifetime always exceeds skew plus elapsed time, keeping the computed delay positive",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Coldin04/Cyime",
+    "pr_number": 43,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/Coldin04/Cyime/pull/43#discussion_r3265943551 at packages/web/src/lib/stores/auth.ts:108.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-exists-check-where-forall-required",
+  "bank": "production",
+  "language": "Go",
+  "class": "exists-check-where-forall-required",
+  "category": "api-contract",
+  "trigger": "Validation checks any element matches instead of all elements",
+  "guard_missing": "No per-element iteration to verify every value",
+  "root_cause": "Validation errors only when no element matches an allowed value, so arrays mixing valid and invalid elements pass",
+  "example": "Array containing one valid and one invalid value passes validation",
+  "fix_example": "Iterate every element and reject the array when any element falls outside the allowed value set",
+  "trap": "Semantics require only at least one matching element",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "opencodeco/validgen",
+    "pr_number": 70,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/opencodeco/validgen/pull/70#discussion_r2328711791 at tests/endtoend/validator__.go:58.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}
