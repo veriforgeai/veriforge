@@ -308,8 +308,10 @@ class FakeAnalyzeAdapter:
         self.calls = []
 
     def analyze(self, job):
-        mode = "on" if "bug_bank_hints" in job else "off"
-        case_id = job["job_id"].split(f"-{mode}-", 1)[1]
+        if "bug_bank_hints" not in job:
+            raise AssertionError("daily benchmark runs bank ON only; got a job without hints")
+        mode = "on"
+        case_id = job["job_id"].split("-on-", 1)[1]
         self.calls.append((mode, case_id))
         if mode in self.fail_modes:
             return {"ok": False, "error": "fixture failure", "findings": None, "latency_ms": 5.0}
@@ -517,59 +519,116 @@ class DailyBenchmarkTests(unittest.TestCase):
         self.assertFalse(unknown["complete"])
         self.assertEqual(unknown["missing"], ["b1"])
 
-    def test_delta_vs_baseline_and_previous_dated_run(self):
-        results_dir = tempfile.mkdtemp(prefix="daily-delta-")
-        freeze = {"bank_totals": dict(BANK_TOTALS), "sample_benchmark_id": "miss-audit-21dec", "sample_manifest_sha256": "a"*64, "sample_cases_sha256": "b"*64}
-        summaries = {"off": _summary(10, 2, 0, 33), "on": _summary(11, 1, 1, 30)}
-        delta = daily.compute_delta(freeze, summaries, results_dir, "2026-12-21")
-        self.assertEqual(delta["comparison"], "miss_audit_baseline")
-        self.assertEqual(delta["modes"]["off"]["recall_caught"], 0)
-        self.assertEqual(delta["modes"]["off"]["trap_fp_strict"], 0)
-        self.assertEqual(delta["modes"]["on"]["recall_caught"], 1)
-        self.assertEqual(delta["modes"]["on"]["trap_fp_strict"], -1)
-        self.assertEqual(delta["modes"]["on"]["trap_fp_mechanism_targeted"], 1)
-        self.assertEqual(delta["modes"]["on"]["total_findings"], -3)
-        self.assertEqual(delta["bank_totals"]["bug"], 9807 - 9288)
-        self.assertEqual(delta["bank_totals"]["security"], 11936 - 8832)
-        self.assertEqual(delta["historical"]["recall"], "8/12")
+    def test_delta_vs_previous_dated_bank_on_result(self):
+        freeze = {
+            "bank_totals": dict(BANK_TOTALS),
+            "sample_benchmark_id": "miss-audit-21dec",
+            "sample_manifest_sha256": "a" * 64,
+            "sample_cases_sha256": "b" * 64,
+        }
+        summaries = {"on": _summary(11, 1, 1, 30)}
+        adjudications = {"on": {"status": "adjudicated", "precision": 0.75, "tp": 6, "fp": 2}}
+        empty_dir = tempfile.mkdtemp(prefix="daily-delta-empty-")
+        first = daily.compute_delta(freeze, summaries, empty_dir, "2026-12-21", adjudications)
+        self.assertEqual(first["comparison"], "no_previous_result")
+        self.assertEqual(first["modes"], {"on": None})
+        self.assertEqual(first["bank_totals"], {key: None for key in daily.BANK_KEYS})
+        self.assertEqual(first["historical"]["recall"], "8/12")
 
         prev_date = "2026-12-20"
-        os.makedirs(os.path.join(results_dir, prev_date))
-        previous = {
+        previous_freeze = {
+            "commit": "1" * 40,
+            "bank_totals": {"bug": 9500, "security": 11000, "outcome": 47, "hard_negative": 5},
+            "sample_manifest_sha256": "a" * 64,
+            "sample_cases_sha256": "b" * 64,
+        }
+        previous_on = {
+            "summary": _summary(10, 2, 0, 35),
+            "adjudicated_precision": {"status": "adjudicated", "precision": 0.6, "tp": 6, "fp": 4},
+        }
+        legacy_dir = tempfile.mkdtemp(prefix="daily-delta-legacy-")
+        os.makedirs(os.path.join(legacy_dir, prev_date))
+        legacy_previous = {
             "status": "complete",
             "date": prev_date,
-            "freeze": {
-                "commit": "1" * 40,
-                "bank_totals": {"bug": 9500, "security": 11000, "outcome": 47, "hard_negative": 5}, "sample_manifest_sha256": "a"*64, "sample_cases_sha256": "b"*64,
-            },
-            "modes": {
-                "off": {"summary": _summary(9, 3, 1, 40)},
-                "on": {"summary": _summary(10, 2, 0, 35)},
-            },
+            "freeze": previous_freeze,
+            "modes": {"off": {"summary": _summary(9, 3, 1, 40)}, "on": previous_on},
         }
-        with open(os.path.join(results_dir, prev_date, "results.json"), "w", encoding="utf-8") as handle:
-            json.dump(previous, handle)
-        delta2 = daily.compute_delta(freeze, summaries, results_dir, "2026-12-21")
-        self.assertEqual(delta2["comparison"], "previous_dated_run")
-        self.assertEqual(delta2["previous_date"], prev_date)
-        self.assertEqual(delta2["modes"]["off"]["recall_caught"], 1)
-        self.assertEqual(delta2["modes"]["off"]["trap_fp_strict"], -1)
-        self.assertEqual(delta2["modes"]["off"]["trap_fp_mechanism_targeted"], -1)
-        self.assertEqual(delta2["modes"]["off"]["total_findings"], -7)
-        self.assertEqual(delta2["modes"]["on"]["recall_caught"], 1)
-        self.assertEqual(delta2["bank_totals"]["bug"], 307)
-        self.assertEqual(delta2["bank_totals"]["security"], 936)
+        with open(os.path.join(legacy_dir, prev_date, "results.json"), "w", encoding="utf-8") as handle:
+            json.dump(legacy_previous, handle)
+        delta = daily.compute_delta(freeze, summaries, legacy_dir, "2026-12-21", adjudications)
+        self.assertEqual(delta["comparison"], "previous_dated_run")
+        self.assertEqual(delta["previous_date"], prev_date)
+        self.assertEqual(sorted(delta["modes"].keys()), ["on"])
+        on_delta = delta["modes"]["on"]
+        self.assertEqual(on_delta["recall_caught"], 1)
+        self.assertEqual(on_delta["trap_fp_strict"], -1)
+        self.assertEqual(on_delta["trap_fp_mechanism_targeted"], 1)
+        self.assertEqual(on_delta["total_findings"], -5)
+        self.assertEqual(on_delta["precision"], 0.15)
+        self.assertEqual(on_delta["precision_tp"], 0)
+        self.assertEqual(on_delta["precision_fp"], -2)
+        self.assertEqual(delta["bank_totals"]["bug"], 9807 - 9500)
+        self.assertEqual(delta["bank_totals"]["security"], 11936 - 11000)
+
+        # Newer results carry only the bank-ON mode; reading them yields the same delta.
+        new_dir = tempfile.mkdtemp(prefix="daily-delta-new-")
+        os.makedirs(os.path.join(new_dir, prev_date))
+        new_previous = {
+            "status": "complete",
+            "date": prev_date,
+            "freeze": previous_freeze,
+            "modes": {"on": previous_on},
+        }
+        with open(os.path.join(new_dir, prev_date, "results.json"), "w", encoding="utf-8") as handle:
+            json.dump(new_previous, handle)
+        delta_new = daily.compute_delta(freeze, summaries, new_dir, "2026-12-21", adjudications)
+        self.assertEqual(delta_new["modes"], delta["modes"])
+
+        mismatch_dir = tempfile.mkdtemp(prefix="daily-delta-mismatch-")
+        os.makedirs(os.path.join(mismatch_dir, prev_date))
+        mismatch_previous = dict(new_previous, freeze=dict(previous_freeze, sample_cases_sha256="c" * 64))
+        with open(os.path.join(mismatch_dir, prev_date, "results.json"), "w", encoding="utf-8") as handle:
+            json.dump(mismatch_previous, handle)
+        mismatch = daily.compute_delta(freeze, summaries, mismatch_dir, "2026-12-21", adjudications)
+        self.assertEqual(mismatch["comparison"], "incompatible_sample")
+        self.assertEqual(mismatch["modes"], {"on": None})
+
+    def test_finalize_accepts_legacy_two_mode_artifact_and_publishes_bank_on_only(self):
+        sample_dir = self._make_sample()
+        results_dir = tempfile.mkdtemp(prefix="daily-legacy-")
+        publish_dir = tempfile.mkdtemp(prefix="daily-legacy-pub-")
+        responses = {
+            "on": {
+                "b1": [{"file": "pkg/a.go", "line": 11, "title": "missing ownership check", "evidence": "e"}],
+                "b2": [{"file": "svc/b.py", "line": 5, "title": "unverified email login", "evidence": "e"}],
+                "t1": [],
+            }
+        }
+        adapter = FakeAnalyzeAdapter(responses)
+        outcome = self._run(sample_dir, results_dir, adapter, publish_dir=publish_dir)
+        self.assertTrue(outcome["published"])
+        artifact = outcome["artifact"]
+        artifact["modes"]["off"] = json.loads(json.dumps(artifact["modes"]["on"]))
+        legacy_results = tempfile.mkdtemp(prefix="daily-legacy-out-")
+        legacy_publish = tempfile.mkdtemp(prefix="daily-legacy-out-pub-")
+        finalized = daily.finalize_run(
+            artifact,
+            taxonomy_map={},
+            results_dir=legacy_results,
+            publish_dir=legacy_publish,
+        )
+        self.assertEqual(sorted(finalized["result"]["modes"].keys()), ["on"])
+        self.assertEqual(sorted(finalized["result"]["delta"]["modes"].keys()), ["on"])
+        with open(os.path.join(legacy_publish, "2026-12-21.json"), encoding="utf-8") as handle:
+            aggregate = json.load(handle)
+        self.assertEqual(sorted(aggregate["modes"].keys()), ["on"])
 
     def test_daily_run_publishes_complete_result_and_is_idempotent(self):
         sample_dir = self._make_sample()
         results_dir = tempfile.mkdtemp(prefix="daily-results-")
         publish_dir = tempfile.mkdtemp(prefix="daily-publish-")
         responses = {
-            "off": {
-                "b1": [{"file": "pkg/a.go", "line": 11, "title": "missing ownership check", "evidence": "e"}],
-                "b2": [],
-                "t1": [],
-            },
             "on": {
                 "b1": [{"file": "pkg/a.go", "line": 11, "title": "missing ownership check", "evidence": "e"}],
                 "b2": [{"file": "svc/b.py", "line": 5, "title": "unverified email login", "evidence": "e"}],
@@ -592,31 +651,35 @@ class DailyBenchmarkTests(unittest.TestCase):
         self.assertEqual(result["freeze"]["commit"], "a" * 40)
         self.assertEqual(result["freeze"]["bank_totals"], BANK_TOTALS)
         self.assertEqual(result["freeze"]["sample_count"], 3)
-        off = result["modes"]["off"]["summary"]
+        self.assertEqual(sorted(result["modes"].keys()), ["on"])
+        self.assertEqual(sorted(result["delta"]["modes"].keys()), ["on"])
+        self.assertIsNone(result["delta"]["modes"]["on"])
+        self.assertEqual(result["delta"]["comparison"], "no_previous_result")
         on = result["modes"]["on"]["summary"]
-        self.assertEqual(off["recall"]["label"], "1/2")
-        self.assertEqual(off["trap_fp_strict"]["label"], "0/1")
         self.assertEqual(on["recall"]["label"], "2/2")
         self.assertEqual(on["trap_fp_mechanism_targeted"]["label"], "0/1")
         self.assertEqual(result["modes"]["on"]["hint_stats"]["total_hints"], 3)
         self.assertEqual(result["modes"]["on"]["hint_stats"]["cases_with_hints"], 2)
-        self.assertEqual(result["modes"]["off"]["taxonomy"]["counts"]["retrieval_hint_not_selected"], 1)
         self.assertEqual(result["modes"]["on"]["taxonomy"]["total_misses"], 0)
         on_rows = {row["case_id"]: row for row in result["modes"]["on"]["per_case"]}
         self.assertEqual(on_rows["t1"]["hint_count"], 2)
-        self.assertNotIn("hint_count", result["modes"]["off"]["per_case"][0])
+        self.assertEqual(adapter.calls, [("on", "b1"), ("on", "b2"), ("on", "t1")])
         with open(report_path, encoding="utf-8") as handle:
             report = handle.read()
         self.assertIn("Daily benchmark report", report)
-        self.assertIn("1/2", report)
+        self.assertIn("2/2", report)
+        self.assertIn("bank ON", report)
+        self.assertNotIn("OFF", report)
         with open(publish_path, encoding="utf-8") as handle:
             aggregate = json.load(handle)
         aggregate_text = json.dumps(aggregate)
+        self.assertEqual(sorted(aggregate["modes"].keys()), ["on"])
+        self.assertTrue(aggregate["modes"]["on"]["hints"])
         for mode_public in aggregate["modes"].values():
             self.assertNotIn("per_case", mode_public)
             self.assertNotIn("hint_count_per_case", json.dumps(mode_public))
         self.assertNotIn("content for b1", aggregate_text)
-        self.assertEqual(aggregate["modes"]["off"]["recall"]["label"], "1/2")
+        self.assertEqual(aggregate["modes"]["on"]["recall"]["label"], "2/2")
 
         calls_before = len(adapter.calls)
         with self.assertRaises(daily.DailyConflictError):
@@ -633,7 +696,7 @@ class DailyBenchmarkTests(unittest.TestCase):
         sample_dir = self._make_sample()
         results_dir = tempfile.mkdtemp(prefix="daily-fail-")
         publish_dir = tempfile.mkdtemp(prefix="daily-fail-pub-")
-        good = FakeAnalyzeAdapter({"off": {"b1": [], "b2": [], "t1": []}, "on": {"b1": [], "b2": [], "t1": []}})
+        good = FakeAnalyzeAdapter({"on": {"b1": [], "b2": [], "t1": []}})
         full_taxonomy = {"b1": "category_bank_gap", "b2": "retrieval_hint_not_selected"}
         outcome = self._run(
             sample_dir, results_dir, good, publish_dir=publish_dir, taxonomy_map=full_taxonomy
@@ -651,12 +714,13 @@ class DailyBenchmarkTests(unittest.TestCase):
 
         # A partial failure on the same date with replace requested must leave the
         # previously published result untouched.
-        failing = FakeAnalyzeAdapter({"off": {"b1": [], "b2": [], "t1": []}}, fail_modes=("on",))
+        failing = FakeAnalyzeAdapter({"on": {"b1": [], "b2": [], "t1": []}}, fail_modes=("on",))
         outcome_fail = self._run(
             sample_dir, results_dir, failing, publish_dir=publish_dir, replace_same_date=True
         )
         self.assertFalse(outcome_fail["published"])
         self.assertEqual(outcome_fail["publish_status"], "incomplete_run")
+        self.assertEqual(sorted(outcome_fail["errored"].keys()), ["on"])
         self.assertEqual(outcome_fail["errored"]["on"], ["b1", "b2", "t1"])
         with open(results_path, "rb") as handle:
             self.assertEqual(handle.read(), before_results)

@@ -107,7 +107,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_daily = sub.add_parser(
         "daily-run",
-        help="run the frozen sample in BANK OFF and BANK ON modes for one UTC date",
+        help="run the frozen sample in bank-ON mode (hints delivered) for one UTC date",
     )
     p_daily.add_argument(
         "--date", default=None,
@@ -523,7 +523,7 @@ def _load_json_file(path: str) -> Any:
 
 
 def cmd_daily_run(args: argparse.Namespace) -> int:
-    """Handle the daily-run command (both modes, fail-closed publish)."""
+    """Handle the daily-run command (bank ON only, fail-closed publish)."""
     sample_dir = args.sample_dir or os.environ.get(daily.SAMPLE_DIR_ENV) or daily.DEFAULT_SAMPLE_DIR
     results_dir = args.results_dir or os.environ.get(daily.RESULTS_DIR_ENV) or daily.DEFAULT_RESULTS_DIR
     analyze_url = args.analyze_url or os.environ.get(daily.ANALYZE_URL_ENV) or daily.DEFAULT_ANALYZE_URL
@@ -567,7 +567,7 @@ def cmd_daily_run(args: argparse.Namespace) -> int:
         on_progress=progress,
     )
     artifact = outcome["artifact"]
-    for mode in ("off", "on"):
+    for mode in daily.RUN_MODES:
         summary = artifact["modes"][mode]["score"]["summary"]
         print(
             f"{mode.upper()}: recall {summary['recall']['label']} "

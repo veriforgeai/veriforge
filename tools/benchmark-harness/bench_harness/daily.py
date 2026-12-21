@@ -1,12 +1,15 @@
-"""Daily benchmark runner: BANK OFF vs BANK ON over a frozen sample.
+"""Daily benchmark runner: bank ON only over a frozen sample.
 
 Stdlib only. Drives the frozen miss-audit sample (default: the 22-case
 sample under ``/root/veriforge-miss-audit-21dec/miss-audit-artifacts``)
-through the local Veriforge analyze path twice per day:
+through the local Veriforge analyze path once per day in the product
+configuration being sold:
 
-- ``off``: no ``bug_bank_hints`` in the analyze job (miss-audit path);
-- ``on``: the same job plus hints obtained from the production retrieval
+- ``on``: the analyze job plus hints obtained from the production retrieval
   CLI (``platform-go bugbank-hints``), one hint list per case.
+
+Legacy results that still carry an ``off`` mode remain readable: deltas
+and aggregates only ever use the bank-ON (``on``) numbers.
 
 Rules enforced here:
 
@@ -85,21 +88,10 @@ TAXONOMY_LABELS = {
 
 BANK_KEYS = ("bug", "security", "outcome", "hard_negative")
 
-# First-run comparison baseline: the miss-audit 21 Dec AFTER run (hints OFF)
-# over the same frozen 22-case sample, frozen at commit c0cc2d88.
-MISS_AUDIT_BASELINE = {
-    "label": "miss-audit-21dec AFTER (hints OFF, same frozen 22-case sample)",
-    "date": "2026-12-20",
-    "commit": "c0cc2d882ff6c838663e473ca0c648d059ce17008",
-    "recall_caught": 10,
-    "recall_total": 12,
-    "recall_rate": round(10 / 12, 4),
-    "trap_fp_strict": 2,
-    "trap_total": 10,
-    "trap_fp_mechanism_targeted": 0,
-    "total_findings": 33,
-    "bank_totals": {"bug": 9288, "security": 8832, "outcome": 47, "hard_negative": 5},
-}
+# The daily benchmark measures the product configuration only (bank ON,
+# production hints delivered). Old results that still contain both modes
+# are read through their ``on`` block.
+RUN_MODES = ("on",)
 
 HISTORICAL_DIFFERENT_SAMPLE = {
     "label": "16 Dec held-out recall",
@@ -974,7 +966,32 @@ def compute_adjudication(records: list[dict], verdicts: dict) -> dict:
     }
 
 
-def _mode_delta(current_summary: dict, previous_metrics: dict) -> dict:
+def _precision_delta_fields(current_adjudication: dict | None, previous_adjudication: dict | None) -> dict:
+    cur = current_adjudication if isinstance(current_adjudication, dict) else {}
+    prev = previous_adjudication if isinstance(previous_adjudication, dict) else {}
+    if cur.get("status") != "adjudicated" or prev.get("status") != "adjudicated":
+        return {"precision": None, "precision_tp": None, "precision_fp": None}
+    cur_precision = cur.get("precision")
+    prev_precision = prev.get("precision")
+    cur_tp, prev_tp = cur.get("tp"), prev.get("tp")
+    cur_fp, prev_fp = cur.get("fp"), prev.get("fp")
+    return {
+        "precision": (
+            _round(cur_precision - prev_precision, 4)
+            if isinstance(cur_precision, (int, float)) and isinstance(prev_precision, (int, float))
+            else None
+        ),
+        "precision_tp": cur_tp - prev_tp if isinstance(cur_tp, int) and isinstance(prev_tp, int) else None,
+        "precision_fp": cur_fp - prev_fp if isinstance(cur_fp, int) and isinstance(prev_fp, int) else None,
+    }
+
+
+def _mode_delta(
+    current_summary: dict,
+    previous_metrics: dict,
+    current_adjudication: dict | None = None,
+    previous_adjudication: dict | None = None,
+) -> dict:
     cur_caught = current_summary["recall"]["caught"]
     cur_total = current_summary["recall"]["total"]
     cur_rate = current_summary["recall"]["rate"]
@@ -982,7 +999,7 @@ def _mode_delta(current_summary: dict, previous_metrics: dict) -> dict:
     cur_mt = current_summary["trap_fp_mechanism_targeted"]["false_positives"]
     cur_findings = current_summary["total_findings"]
     prev_rate = previous_metrics.get("recall_rate")
-    return {
+    delta = {
         "recall_caught": cur_caught - int(previous_metrics.get("recall_caught", 0)),
         "recall_total": cur_total,
         "recall_rate": _round(cur_rate - prev_rate, 4) if cur_rate is not None and prev_rate is not None else None,
@@ -990,6 +1007,8 @@ def _mode_delta(current_summary: dict, previous_metrics: dict) -> dict:
         "trap_fp_mechanism_targeted": cur_mt - int(previous_metrics.get("trap_fp_mechanism_targeted", 0)),
         "total_findings": cur_findings - int(previous_metrics.get("total_findings", 0)),
     }
+    delta.update(_precision_delta_fields(current_adjudication, previous_adjudication))
+    return delta
 
 
 def _mode_metrics_from_summary(summary: dict) -> dict:
@@ -1037,89 +1056,71 @@ def load_previous_published(results_dir: str, date: str) -> dict | None:
     return candidates[-1]
 
 
-def compute_delta(current_freeze: dict, mode_summaries: dict, results_dir: str, date: str) -> dict:
+def compute_delta(
+    current_freeze: dict,
+    mode_summaries: dict,
+    results_dir: str,
+    date: str,
+    current_adjudications: dict | None = None,
+) -> dict:
+    """Delta vs the previous dated result's bank-ON numbers (recall, trap FP
+    strict and mechanism-targeted, adjudicated precision, findings, bank
+    totals). Old results that still contain both modes are read through
+    their ``on`` block; new results only carry ``on``."""
     previous = load_previous_published(results_dir, date)
     current_totals = current_freeze.get("bank_totals") or {}
-    if previous is not None and (
-        (previous.get("freeze") or {}).get("sample_manifest_sha256")
-        != current_freeze.get("sample_manifest_sha256")
-        or (previous.get("freeze") or {}).get("sample_cases_sha256")
-        != current_freeze.get("sample_cases_sha256")
-    ):
+    base = {
+        "modes": {mode: None for mode in RUN_MODES},
+        "bank_totals": {key: None for key in BANK_KEYS},
+        "historical": HISTORICAL_DIFFERENT_SAMPLE,
+    }
+    if previous is None:
         return {
-            "comparison": "incompatible_sample",
-            "previous_date": previous.get("date"),
-            "previous_commit": (previous.get("freeze") or {}).get("commit"),
-            "note": "previous dated run used a different frozen sample; no delta computed",
-            "modes": {"off": None, "on": None},
-            "bank_totals": {key: None for key in BANK_KEYS},
-            "historical": HISTORICAL_DIFFERENT_SAMPLE,
-        }
-    if previous is not None:
-        prev_modes = previous.get("modes") or {}
-        prev_freeze = previous.get("freeze") or {}
-        prev_totals = prev_freeze.get("bank_totals") or {}
-        bank_delta = {}
-        for key in BANK_KEYS:
-            cur = current_totals.get(key)
-            prev = prev_totals.get(key)
-            bank_delta[key] = cur - prev if isinstance(cur, (int, float)) and isinstance(prev, (int, float)) else None
-        modes = {}
-        for mode in ("off", "on"):
-            prev_summary = (prev_modes.get(mode) or {}).get("summary") if isinstance(prev_modes.get(mode), dict) else None
-            if prev_summary is None:
-                modes[mode] = None
-                continue
-            prev_metrics = _mode_metrics_from_summary(prev_summary)
-            modes[mode] = _mode_delta(mode_summaries[mode], prev_metrics)
-        return {
-            "comparison": "previous_dated_run",
-            "previous_date": previous.get("date"),
-            "previous_commit": prev_freeze.get("commit"),
-            "note": "delta vs the previous published dated run in the results directory",
-            "modes": modes,
-            "bank_totals": bank_delta,
-            "historical": HISTORICAL_DIFFERENT_SAMPLE,
-        }
-    if current_freeze.get("sample_benchmark_id") != "miss-audit-21dec":
-        return {
-            "comparison": "incompatible_sample",
+            **base,
+            "comparison": "no_previous_result",
             "previous_date": None,
             "previous_commit": None,
-            "note": "no previous dated run and sample is not the baseline sample; no delta computed",
-            "modes": {"off": None, "on": None},
-            "bank_totals": {key: None for key in BANK_KEYS},
-            "historical": HISTORICAL_DIFFERENT_SAMPLE,
+            "note": "no previous dated bank-ON result; no delta computed",
         }
-    modes = {}
-    for mode in ("off", "on"):
-        modes[mode] = _mode_delta(mode_summaries[mode], MISS_AUDIT_BASELINE)
-    base_totals = MISS_AUDIT_BASELINE["bank_totals"]
+    prev_freeze = previous.get("freeze") or {}
+    if (
+        prev_freeze.get("sample_manifest_sha256") != current_freeze.get("sample_manifest_sha256")
+        or prev_freeze.get("sample_cases_sha256") != current_freeze.get("sample_cases_sha256")
+    ):
+        return {
+            **base,
+            "comparison": "incompatible_sample",
+            "previous_date": previous.get("date"),
+            "previous_commit": prev_freeze.get("commit"),
+            "note": "previous dated run used a different frozen sample; no delta computed",
+        }
+    prev_modes = previous.get("modes") or {}
+    prev_totals = prev_freeze.get("bank_totals") or {}
     bank_delta = {}
     for key in BANK_KEYS:
         cur = current_totals.get(key)
-        prev = base_totals.get(key)
+        prev = prev_totals.get(key)
         bank_delta[key] = cur - prev if isinstance(cur, (int, float)) and isinstance(prev, (int, float)) else None
+    modes = {mode: None for mode in RUN_MODES}
+    for mode in RUN_MODES:
+        prev_mode = prev_modes.get(mode) if isinstance(prev_modes.get(mode), dict) else None
+        prev_summary = prev_mode.get("summary") if prev_mode else None
+        if not isinstance(prev_summary, dict):
+            continue
+        prev_metrics = _mode_metrics_from_summary(prev_summary)
+        modes[mode] = _mode_delta(
+            mode_summaries[mode],
+            prev_metrics,
+            (current_adjudications or {}).get(mode),
+            prev_mode.get("adjudicated_precision"),
+        )
     return {
-        "comparison": "miss_audit_baseline",
-        "previous_date": MISS_AUDIT_BASELINE["date"],
-        "previous_commit": MISS_AUDIT_BASELINE["commit"],
-        "note": (
-            "first daily run has no previous dated result; deltas compare each mode to the "
-            "miss-audit AFTER baseline (hints OFF, same frozen 22-case sample). The on-mode "
-            "delta vs that earlier hints-OFF baseline mixes bank, date and run variance; "
-            "the same-day off-vs-on comparison is the bank effect estimate."
-        ),
+        "comparison": "previous_dated_run",
+        "previous_date": previous.get("date"),
+        "previous_commit": prev_freeze.get("commit"),
+        "note": "delta vs the previous published dated result's bank-ON numbers",
         "modes": modes,
         "bank_totals": bank_delta,
-        "baseline": {
-            "label": MISS_AUDIT_BASELINE["label"],
-            "recall": f"{MISS_AUDIT_BASELINE['recall_caught']}/{MISS_AUDIT_BASELINE['recall_total']}",
-            "trap_fp_strict": f"{MISS_AUDIT_BASELINE['trap_fp_strict']}/{MISS_AUDIT_BASELINE['trap_total']}",
-            "trap_fp_mechanism_targeted": f"{MISS_AUDIT_BASELINE['trap_fp_mechanism_targeted']}/{MISS_AUDIT_BASELINE['trap_total']}",
-            "total_findings": MISS_AUDIT_BASELINE["total_findings"],
-            "bank_totals": dict(MISS_AUDIT_BASELINE["bank_totals"]),
-        },
         "historical": HISTORICAL_DIFFERENT_SAMPLE,
     }
 
@@ -1127,7 +1128,6 @@ def compute_delta(current_freeze: dict, mode_summaries: dict, results_dir: str, 
 def run_mode(
     *,
     sample: dict,
-    mode: str,
     date: str,
     commit: str,
     adapter: Any,
@@ -1135,88 +1135,85 @@ def run_mode(
     metering_log: str | None,
     on_progress: Callable[[str], None] | None = None,
 ) -> list[dict]:
+    mode = RUN_MODES[0]
     mode_label = mode.upper()
     if on_progress:
         on_progress(f"running {mode_label}: {len(sample['samples'])} cases")
     records: list[dict] = []
-    if mode == "on":
-        requests = [
-            {
-                "case_id": s["case_id"],
-                "mode": "review",
-                "items": [{"path": s["path"], "content": s["content"]}],
-            }
-            for s in sample["samples"]
-        ]
-        hint_result = hint_provider.hints_for_batch(requests)
-        hint_cases = hint_result.get("cases") or {}
-        if not hint_result.get("ok"):
-            error = f"production hint retrieval unavailable: {hint_result.get('error')}"
-            if on_progress:
-                on_progress(f"{mode_label}: {error}")
-            for s in sample["samples"]:
-                records.append(
-                    {
-                        "case_id": s["case_id"],
-                        "mode": mode,
-                        "ok": False,
-                        "error": error,
-                        "findings": None,
-                        "latency_ms": None,
-                        "usage": None,
-                        "hints": {"hint_count": 0, "source": "", "error": error},
-                    }
-                )
-            return records
-        saved_hints = hint_cases
-    else:
-        saved_hints = {}
+    requests = [
+        {
+            "case_id": s["case_id"],
+            "mode": "review",
+            "items": [{"path": s["path"], "content": s["content"]}],
+        }
+        for s in sample["samples"]
+    ]
+    hint_result = hint_provider.hints_for_batch(requests)
+    hint_cases = hint_result.get("cases") or {}
+    if not hint_result.get("ok"):
+        error = f"production hint retrieval unavailable: {hint_result.get('error')}"
+        if on_progress:
+            on_progress(f"{mode_label}: {error}")
+        for s in sample["samples"]:
+            records.append(
+                {
+                    "case_id": s["case_id"],
+                    "mode": mode,
+                    "ok": False,
+                    "error": error,
+                    "findings": None,
+                    "latency_ms": None,
+                    "usage": None,
+                    "hints": {"hint_count": 0, "source": "", "error": error},
+                }
+            )
+        return records
+    saved_hints = hint_cases
 
     for s in sample["samples"]:
         cid = s["case_id"]
         hint_meta: dict[str, Any] = {"hint_count": 0, "source": "", "error": None}
         job = build_job(date=date, mode=mode, case_id=cid, path=s["path"], content=s["content"], commit=commit)
-        if mode == "on":
-            entry = saved_hints.get(cid)
-            if entry is None:
-                error = "production hint retrieval returned no entry for this case"
-                records.append(
-                    {
-                        "case_id": cid,
-                        "mode": mode,
-                        "ok": False,
-                        "error": error,
-                        "findings": None,
-                        "latency_ms": None,
-                        "usage": None,
-                        "hints": {"hint_count": 0, "source": "", "error": error},
-                    }
-                )
-                continue
-            if entry.get("error"):
-                error = f"production hint retrieval failed: {entry['error']}"
-                records.append(
-                    {
-                        "case_id": cid,
-                        "mode": mode,
-                        "ok": False,
-                        "error": error,
-                        "findings": None,
-                        "latency_ms": None,
-                        "usage": None,
-                        "hints": {"hint_count": 0, "source": "", "error": error},
-                    }
-                )
-                continue
-            hints = entry.get("hints") or []
-            hint_meta = {
-                "hint_count": len(hints),
-                "source": entry.get("source") or "",
-                "fallback_reason": entry.get("fallback_reason") or "",
-                "retrieval_ms": entry.get("retrieval_ms"),
-                "error": None,
-            }
-            job["bug_bank_hints"] = hints
+        entry = saved_hints.get(cid)
+        if entry is None:
+            error = "production hint retrieval returned no entry for this case"
+            records.append(
+                {
+                    "case_id": cid,
+                    "mode": mode,
+                    "ok": False,
+                    "error": error,
+                    "findings": None,
+                    "latency_ms": None,
+                    "usage": None,
+                    "hints": {"hint_count": 0, "source": "", "error": error},
+                }
+            )
+            continue
+        if entry.get("error"):
+            error = f"production hint retrieval failed: {entry['error']}"
+            records.append(
+                {
+                    "case_id": cid,
+                    "mode": mode,
+                    "ok": False,
+                    "error": error,
+                    "findings": None,
+                    "latency_ms": None,
+                    "usage": None,
+                    "hints": {"hint_count": 0, "source": "", "error": error},
+                }
+            )
+            continue
+        hints = entry.get("hints") or []
+        hint_meta = {
+            "hint_count": len(hints),
+            "source": entry.get("source") or "",
+            "fallback_reason": entry.get("fallback_reason") or "",
+            "retrieval_ms": entry.get("retrieval_ms"),
+            "error": None,
+        }
+        job["bug_bank_hints"] = hints
         before = _read_metering_lines(metering_log)
         try:
             result = adapter.analyze(job)
@@ -1240,7 +1237,7 @@ def run_mode(
         records.append(record)
         if on_progress:
             status = "ok" if record["ok"] else "ERROR"
-            hint_note = f" hints={hint_meta['hint_count']}" if mode == "on" else ""
+            hint_note = f" hints={hint_meta['hint_count']}"
             on_progress(f"{mode_label} {cid}: {status}{hint_note}")
     return records
 
@@ -1345,11 +1342,11 @@ def check_public_safe(payload: Any) -> None:
 def build_public_aggregate(result: dict) -> dict:
     """Aggregate-only public copy: no per-case rows, no sample contents."""
     modes_public = {}
-    for mode in ("off", "on"):
+    for mode in RUN_MODES:
         mode_result = result["modes"].get(mode) or {}
         summary = mode_result.get("summary") or {}
         public_summary = {
-            "hints": mode == "on",
+            "hints": True,
             "recall": {
                 k: summary.get("recall", {}).get(k)
                 for k in ("caught", "total", "rate", "label", "errored")
@@ -1371,10 +1368,9 @@ def build_public_aggregate(result: dict) -> dict:
                 "total_misses": (mode_result.get("taxonomy") or {}).get("total_misses"),
             },
         }
-        if mode == "on":
-            hint_stats = dict(mode_result.get("hint_stats") or {})
-            hint_stats.pop("hint_count_per_case", None)
-            public_summary["hint_stats"] = hint_stats
+        hint_stats = dict(mode_result.get("hint_stats") or {})
+        hint_stats.pop("hint_count_per_case", None)
+        public_summary["hint_stats"] = hint_stats
         modes_public[mode] = public_summary
     return {
         "schema_version": SCHEMA_VERSION,
@@ -1402,7 +1398,7 @@ def _fmt_metric(value: Any) -> str:
 def render_report_markdown(result: dict) -> str:
     lines: list[str] = []
     freeze = result["freeze"]
-    lines.append(f"# Daily benchmark report — {result['date']}")
+    lines.append(f"# Daily benchmark report — {result['date']} (bank ON)")
     lines.append("")
     lines.append(f"- Benchmark: `{result['benchmark']}` (schema v{result['schema_version']})")
     lines.append(f"- Run id: `{result.get('run_id', '')}`")
@@ -1424,14 +1420,14 @@ def render_report_markdown(result: dict) -> str:
         f"single_run={config.get('single_run')}, label={config.get('label')}"
     )
     lines.append("")
-    lines.append("## Metrics by mode")
+    lines.append("## Metrics (bank ON, hints delivered)")
     lines.append("")
     lines.append(
-        "| Mode | Recall | Trap FP strict | Trap FP mechanism-targeted | Total findings | "
+        "| Recall | Trap FP strict | Trap FP mechanism-targeted | Total findings | "
         "Latency ms mean / median / p95 | Cost |"
     )
-    lines.append("| --- | --- | --- | --- | --- | --- | --- |")
-    for mode in ("off", "on"):
+    lines.append("| --- | --- | --- | --- | --- | --- |")
+    for mode in RUN_MODES:
         summary = result["modes"][mode]["summary"]
         latency = summary["latency_ms"]
         cost = summary["cost"]
@@ -1441,7 +1437,7 @@ def render_report_markdown(result: dict) -> str:
             else f"not measured ({cost.get('status')})"
         )
         lines.append(
-            f"| {mode.upper()} | {summary['recall']['label']} | {summary['trap_fp_strict']['label']} | "
+            f"| {summary['recall']['label']} | {summary['trap_fp_strict']['label']} | "
             f"{summary['trap_fp_mechanism_targeted']['label']} | {summary['total_findings']} | "
             f"{_fmt_metric(latency.get('mean'))} / {_fmt_metric(latency.get('median'))} / "
             f"{_fmt_metric(latency.get('p95'))} | {cost_text} |"
@@ -1449,27 +1445,21 @@ def render_report_markdown(result: dict) -> str:
     lines.append("")
     lines.append("## Per-case outcomes")
     lines.append("")
-    lines.append("| Case | Class | Kind | Language | OFF | ON | ON hints |")
+    lines.append("| Case | Class | Kind | Language | Outcome | Findings | Hints |")
     lines.append("| --- | --- | --- | --- | --- | --- | --- |")
-    off_rows = {r["case_id"]: r for r in result["modes"]["off"]["per_case"]}
-    on_rows = {r["case_id"]: r for r in result["modes"]["on"]["per_case"]}
-    for case_id in off_rows:
-        off_row = off_rows[case_id]
-        on_row = on_rows.get(case_id, {})
-        hint_info = on_row.get("hint_count")
+    on_rows = result["modes"]["on"]["per_case"]
+    for row in on_rows:
+        hint_info = row.get("hint_count")
         lines.append(
-            f"| {case_id} | {off_row.get('class')} | {off_row.get('kind')} | {off_row.get('language')} | "
-            f"{off_row.get('outcome')} ({off_row.get('finding_count', 0)} findings) | "
-            f"{on_row.get('outcome')} ({on_row.get('finding_count', 0)} findings) | "
+            f"| {row.get('case_id')} | {row.get('class')} | {row.get('kind')} | {row.get('language')} | "
+            f"{row.get('outcome')} | {row.get('finding_count', 0)} | "
             f"{hint_info if hint_info is not None else 'n/a'} |"
         )
     lines.append("")
-    lines.append("## Miss taxonomy")
+    lines.append("## Miss taxonomy (bank ON)")
     lines.append("")
-    for mode in ("off", "on"):
+    for mode in RUN_MODES:
         taxonomy = result["modes"][mode].get("taxonomy") or {}
-        lines.append(f"### {mode.upper()}")
-        lines.append("")
         lines.append(
             f"Missed buggy cases: {taxonomy.get('total_misses', 0)}; classified: {taxonomy.get('classified', 0)}"
         )
@@ -1481,32 +1471,34 @@ def render_report_markdown(result: dict) -> str:
             note = f" — {entry['note']}" if entry.get("note") else ""
             lines.append(f"  - {case_id}: {TAXONOMY_LABELS.get(entry['class'], entry['class'])}{note}")
         lines.append("")
-    lines.append("## Adjudicated precision")
+    lines.append("## Adjudicated precision (bank ON)")
     lines.append("")
-    for mode in ("off", "on"):
+    for mode in RUN_MODES:
         adj = result["modes"][mode].get("adjudicated_precision") or {}
         if adj.get("status") == "adjudicated":
             lines.append(
-                f"- {mode.upper()}: precision {adj.get('precision')} (tp {adj.get('tp')}, fp {adj.get('fp')})"
+                f"- precision {adj.get('precision')} (tp {adj.get('tp')}, fp {adj.get('fp')})"
             )
         else:
-            lines.append(f"- {mode.upper()}: {adj.get('status', 'not_adjudicated')} (precision not reported)")
+            lines.append(f"- {adj.get('status', 'not_adjudicated')} (precision not reported)")
     lines.append("")
-    lines.append("## Delta")
+    lines.append("## Delta vs previous bank-ON result")
     lines.append("")
     delta = result.get("delta") or {}
     lines.append(f"- Comparison: {delta.get('comparison')} ({delta.get('previous_date')})")
     lines.append(f"- {delta.get('note', '')}")
-    for mode in ("off", "on"):
+    for mode in RUN_MODES:
         mode_delta = (delta.get("modes") or {}).get(mode)
         if mode_delta:
             rate = mode_delta.get("recall_rate")
             rate_text = f"{rate:+.4f}" if isinstance(rate, (int, float)) else "n/a"
+            precision = mode_delta.get("precision")
+            precision_text = f"{precision:+.4f}" if isinstance(precision, (int, float)) else "n/a"
             lines.append(
-                f"- {mode.upper()} delta: recall caught {mode_delta['recall_caught']:+d}, "
+                f"- Bank ON delta: recall caught {mode_delta['recall_caught']:+d}, "
                 f"rate {rate_text}, trap FP strict {mode_delta['trap_fp_strict']:+d}, "
                 f"trap FP mechanism-targeted {mode_delta['trap_fp_mechanism_targeted']:+d}, "
-                f"findings {mode_delta['total_findings']:+d}"
+                f"precision {precision_text}, findings {mode_delta['total_findings']:+d}"
             )
     bank_delta = delta.get("bank_totals") or {}
     lines.append(
@@ -1539,7 +1531,7 @@ def _check_artifact_complete(artifact: dict) -> None:
     modes = artifact.get("modes")
     if not isinstance(modes, dict):
         raise DailyIncompleteError("run artifact has no modes")
-    for mode in ("off", "on"):
+    for mode in RUN_MODES:
         mode_doc = modes.get(mode)
         if not isinstance(mode_doc, dict):
             raise DailyIncompleteError(f"run artifact is missing mode {mode!r}")
@@ -1555,11 +1547,10 @@ def _check_artifact_complete(artifact: dict) -> None:
             raise DailyIncompleteError(f"mode {mode!r} has an incomplete record list")
         if any(not r.get("ok") for r in records):
             raise DailyIncompleteError(f"mode {mode!r} has failed records")
-        if mode == "on":
-            for record in records:
-                hints = record.get("hints") or {}
-                if hints.get("error"):
-                    raise DailyIncompleteError(f"mode 'on' record {record.get('case_id')!r} has a hint error")
+        for record in records:
+            hints = record.get("hints") or {}
+            if hints.get("error"):
+                raise DailyIncompleteError(f"mode 'on' record {record.get('case_id')!r} has a hint error")
 
 
 def finalize_run(
@@ -1584,7 +1575,7 @@ def finalize_run(
     taxonomies = {}
     adjudications = {}
     verdicts = normalize_adjudication(adjudication_map) if adjudication_map is not None else {}
-    for mode in ("off", "on"):
+    for mode in RUN_MODES:
         mode_doc = artifact["modes"][mode]
         rows = mode_doc["score"]["per_case"]
         summary = dict(mode_doc["score"]["summary"])
@@ -1624,10 +1615,10 @@ def finalize_run(
             f"{date} ({', '.join(existing)}); pass --replace-same-date to atomically replace it"
         )
 
-    delta = compute_delta(freeze, mode_summaries, results_dir, date)
+    delta = compute_delta(freeze, mode_summaries, results_dir, date, adjudications)
 
     modes_result: dict[str, dict] = {}
-    for mode in ("off", "on"):
+    for mode in RUN_MODES:
         mode_doc = artifact["modes"][mode]
         rows = mode_doc["score"]["per_case"]
         on_rows = []
@@ -1644,29 +1635,25 @@ def finalize_run(
                 slim["matched_findings"] = row.get("matched_findings", 0)
             else:
                 slim["mechanism_targeted"] = bool(row.get("mechanism_targeted"))
-            if mode == "on":
-                record = next((r for r in mode_doc["records"] if r.get("case_id") == row["case_id"]), None)
-                slim["hint_count"] = ((record or {}).get("hints") or {}).get("hint_count", 0)
+            record = next((r for r in mode_doc["records"] if r.get("case_id") == row["case_id"]), None)
+            slim["hint_count"] = ((record or {}).get("hints") or {}).get("hint_count", 0)
             on_rows.append(slim)
-        hint_stats = None
-        if mode == "on":
-            counts = [(((r.get("hints") or {}).get("hint_count", 0))) for r in mode_doc["records"]]
-            hint_stats = {
-                "cases_with_hints": sum(1 for c in counts if c > 0),
-                "total_hints": sum(counts),
-                "max_hints_per_case": max(counts) if counts else 0,
-                "hint_count_per_case": {
-                    r["case_id"]: (r.get("hints") or {}).get("hint_count", 0) for r in mode_doc["records"]
-                },
-            }
+        counts = [(((r.get("hints") or {}).get("hint_count", 0))) for r in mode_doc["records"]]
+        hint_stats = {
+            "cases_with_hints": sum(1 for c in counts if c > 0),
+            "total_hints": sum(counts),
+            "max_hints_per_case": max(counts) if counts else 0,
+            "hint_count_per_case": {
+                r["case_id"]: (r.get("hints") or {}).get("hint_count", 0) for r in mode_doc["records"]
+            },
+        }
         modes_result[mode] = {
             "summary": mode_doc["score"]["summary"],
             "taxonomy": taxonomies[mode],
             "adjudicated_precision": adjudications[mode],
             "per_case": on_rows,
+            "hint_stats": hint_stats,
         }
-        if hint_stats is not None:
-            modes_result[mode]["hint_stats"] = hint_stats
 
     result = {
         "schema_version": SCHEMA_VERSION,
@@ -1681,7 +1668,7 @@ def finalize_run(
         "delta": delta,
         "historical": HISTORICAL_DIFFERENT_SAMPLE,
         "notes": [
-            "Single run per case per mode; a rerun must repeat the full sample in both modes and be documented.",
+            "Bank ON only (hints delivered); single run per case. A rerun must repeat the full frozen sample and be documented.",
             "Sample contents stay on the droplet outside the repository; only the manifest hash and aggregates are committed.",
             "Held-out sample cases were not added to any bug bank or retrieval index.",
         ],
@@ -1736,7 +1723,7 @@ def run_daily(
     now: _dt.datetime | None = None,
     on_progress: Callable[[str], None] | None = None,
 ) -> dict:
-    """Run both modes, score, and publish only when the run is complete."""
+    """Run bank ON only, score, and publish only when the run is complete."""
     now = now or utc_now()
     date = validate_date(date or now.astimezone(_dt.timezone.utc).strftime("%Y-%m-%d"))
     results_path = os.path.join(results_dir, date, "results.json")
@@ -1760,10 +1747,9 @@ def run_daily(
     )
 
     modes: dict[str, dict] = {}
-    for mode in ("off", "on"):
+    for mode in RUN_MODES:
         records = run_mode(
             sample=sample,
-            mode=mode,
             date=date,
             commit=commit,
             adapter=analyze_adapter,
@@ -1774,9 +1760,9 @@ def run_daily(
         modes[mode] = {"records": records, "score": score_mode(sample, records)}
 
     errored = {
-        mode: [r["case_id"] for r in modes[mode]["records"] if not r.get("ok")] for mode in ("off", "on")
+        mode: [r["case_id"] for r in modes[mode]["records"] if not r.get("ok")] for mode in RUN_MODES
     }
-    complete = not errored["off"] and not errored["on"]
+    complete = not any(errored[mode] for mode in RUN_MODES)
     run_id = f"{date}T{now.astimezone(_dt.timezone.utc).strftime('%H%M%S')}Z"
     artifact = {
         "schema_version": SCHEMA_VERSION,
