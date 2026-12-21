@@ -1,0 +1,142 @@
+{
+  "benchmark": "veriforge-daily-benchmark",
+  "date": "2026-12-22",
+  "delta": {
+    "bank_totals": {
+      "bug": 103,
+      "hard_negative": null,
+      "outcome": 0,
+      "security": 1780
+    },
+    "comparison": "previous_dated_run",
+    "historical": {
+      "label": "16 Dec held-out recall",
+      "note": "historical, different sample; reported for context only and never compared to the daily sample",
+      "recall": "8/12"
+    },
+    "modes": {
+      "on": {
+        "precision": 0.0909,
+        "precision_fp": -1,
+        "precision_tp": 7,
+        "recall_caught": 0,
+        "recall_rate": 0.0,
+        "recall_total": 12,
+        "total_findings": 6,
+        "trap_fp_mechanism_targeted": 0,
+        "trap_fp_strict": 1
+      }
+    },
+    "note": "delta vs the previous published dated result's bank-ON numbers",
+    "previous_commit": "659e8ee146734d53019e7bcb51b258d39724eb2c",
+    "previous_date": "2026-12-21"
+  },
+  "finalized_at": "2026-12-21T23:15:40Z",
+  "freeze": {
+    "bank_totals": {
+      "bug": 9982,
+      "hard_negative": null,
+      "outcome": 47,
+      "security": 15209
+    },
+    "captured_at": "2026-12-21T23:03:01Z",
+    "commit": "93c1e90ccf4d0766f6a473551f9e93664b76dcdb",
+    "config": {
+      "label": "default",
+      "mode": "review",
+      "single_run": true,
+      "temperature": "provider-default"
+    },
+    "date": "2026-12-22",
+    "sample_benchmark_id": "miss-audit-21dec",
+    "sample_cases_sha256": "a654f4e5d9395432e7ccd441cdeed2b4210a4b90ea8c4b001301bdab094d6974",
+    "sample_count": 22,
+    "sample_counts": {
+      "class": {
+        "buggy": 12,
+        "trap": 10
+      },
+      "kind": {
+        "bug": 9,
+        "security": 3,
+        "trap": 10
+      }
+    },
+    "sample_manifest_sha256": "ba8e1f7ea218ef9d530be854850e144c3f144394aa92db87ac82919ce78c97d5"
+  },
+  "generated_at": "2026-12-21T23:03:01Z",
+  "historical": {
+    "label": "16 Dec held-out recall",
+    "note": "historical, different sample; reported for context only and never compared to the daily sample",
+    "recall": "8/12"
+  },
+  "modes": {
+    "on": {
+      "adjudicated_precision": {
+        "fp": 25,
+        "note": "",
+        "precision": 0.5,
+        "status": "adjudicated",
+        "tp": 25
+      },
+      "cost": {
+        "cases": 22,
+        "cases_with_usage": 22,
+        "status": "measured",
+        "tokens": 433923,
+        "usd": 0.044538
+      },
+      "hint_stats": {
+        "cases_with_hints": 22,
+        "max_hints_per_case": 4,
+        "total_hints": 88
+      },
+      "hints": true,
+      "latency_ms": {
+        "mean": 14207.72,
+        "median": 5996.4,
+        "n": 22,
+        "p95": 51390.79
+      },
+      "recall": {
+        "caught": 12,
+        "errored": 0,
+        "label": "12/12",
+        "rate": 1.0,
+        "total": 12
+      },
+      "taxonomy": {
+        "counts": {
+          "category_bank_gap": 0,
+          "context_file_incomplete": 0,
+          "deterministic_checker_missing": 0,
+          "hint_selected_but_dismissed": 0,
+          "other": 0,
+          "retrieval_hint_not_selected": 0,
+          "trap_discipline_over_suppressed": 0
+        },
+        "total_misses": 0
+      },
+      "total_findings": 50,
+      "trap_fp_mechanism_targeted": {
+        "false_positives": 0,
+        "label": "0/10",
+        "total": 10
+      },
+      "trap_fp_strict": {
+        "clean": 6,
+        "errored": 0,
+        "false_positives": 4,
+        "label": "4/10",
+        "total": 10
+      }
+    }
+  },
+  "notes": [
+    "Bank ON only (hints delivered); single run per case. A rerun must repeat the full frozen sample and be documented.",
+    "Sample contents stay on the droplet outside the repository; only the manifest hash and aggregates are committed.",
+    "Held-out sample cases were not added to any bug bank or retrieval index."
+  ],
+  "schema_version": 1,
+  "status": "complete"
+}

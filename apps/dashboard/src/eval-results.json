@@ -2,44 +2,54 @@
   "schema_version": 1,
   "daily_benchmark": {
     "benchmark": "veriforge-daily-benchmark",
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "delta": {
       "bank_totals": {
-        "bug": null,
+        "bug": 103,
         "hard_negative": null,
-        "outcome": null,
-        "security": null
+        "outcome": 0,
+        "security": 1780
       },
-      "comparison": "no_previous_result",
+      "comparison": "previous_dated_run",
       "historical": {
         "label": "16 Dec held-out recall",
         "note": "historical, different sample; reported for context only and never compared to the daily sample",
         "recall": "8/12"
       },
       "modes": {
-        "on": null
+        "on": {
+          "precision": 0.0909,
+          "precision_fp": -1,
+          "precision_tp": 7,
+          "recall_caught": 0,
+          "recall_rate": 0.0,
+          "recall_total": 12,
+          "total_findings": 6,
+          "trap_fp_mechanism_targeted": 0,
+          "trap_fp_strict": 1
+        }
       },
-      "note": "no previous dated bank-ON result; no delta computed",
-      "previous_commit": null,
-      "previous_date": null
+      "note": "delta vs the previous published dated result's bank-ON numbers",
+      "previous_commit": "659e8ee146734d53019e7bcb51b258d39724eb2c",
+      "previous_date": "2026-12-21"
     },
-    "finalized_at": "2026-12-21T13:27:32Z",
+    "finalized_at": "2026-12-21T23:15:40Z",
     "freeze": {
       "bank_totals": {
-        "bug": 9879,
+        "bug": 9982,
         "hard_negative": null,
         "outcome": 47,
-        "security": 13429
+        "security": 15209
       },
-      "captured_at": "2026-12-21T13:17:24Z",
-      "commit": "659e8ee146734d53019e7bcb51b258d39724eb2c",
+      "captured_at": "2026-12-21T23:03:01Z",
+      "commit": "93c1e90ccf4d0766f6a473551f9e93664b76dcdb",
       "config": {
         "label": "default",
         "mode": "review",
         "single_run": true,
         "temperature": "provider-default"
       },
-      "date": "2026-12-21",
+      "date": "2026-12-22",
       "sample_benchmark_id": "miss-audit-21dec",
       "sample_cases_sha256": "a654f4e5d9395432e7ccd441cdeed2b4210a4b90ea8c4b001301bdab094d6974",
       "sample_count": 22,
@@ -56,7 +66,7 @@
       },
       "sample_manifest_sha256": "ba8e1f7ea218ef9d530be854850e144c3f144394aa92db87ac82919ce78c97d5"
     },
-    "generated_at": "2026-12-21T13:17:24Z",
+    "generated_at": "2026-12-21T23:03:01Z",
     "historical": {
       "label": "16 Dec held-out recall",
       "note": "historical, different sample; reported for context only and never compared to the daily sample",
@@ -65,30 +75,30 @@
     "modes": {
       "on": {
         "adjudicated_precision": {
-          "fp": 26,
+          "fp": 25,
           "note": "",
-          "precision": 0.4091,
+          "precision": 0.5,
           "status": "adjudicated",
-          "tp": 18
+          "tp": 25
         },
         "cost": {
           "cases": 22,
           "cases_with_usage": 22,
           "status": "measured",
-          "tokens": 428947,
-          "usd": 0.041195
+          "tokens": 433923,
+          "usd": 0.044538
         },
         "hint_stats": {
           "cases_with_hints": 22,
-          "max_hints_per_case": 5,
-          "total_hints": 85
+          "max_hints_per_case": 4,
+          "total_hints": 88
         },
         "hints": true,
         "latency_ms": {
-          "mean": 15512.32,
-          "median": 5589.29,
+          "mean": 14207.72,
+          "median": 5996.4,
           "n": 22,
-          "p95": 50061.96
+          "p95": 51390.79
         },
         "recall": {
           "caught": 12,
@@ -109,17 +119,17 @@
           },
           "total_misses": 0
         },
-        "total_findings": 44,
+        "total_findings": 50,
         "trap_fp_mechanism_targeted": {
           "false_positives": 0,
           "label": "0/10",
           "total": 10
         },
         "trap_fp_strict": {
-          "clean": 7,
+          "clean": 6,
           "errored": 0,
-          "false_positives": 3,
-          "label": "3/10",
+          "false_positives": 4,
+          "label": "4/10",
           "total": 10
         }
       }
@@ -356,7 +366,7 @@
     "configs": [
       {
         "id": "A",
-        "label": "A · Local deterministic baseline",
+        "label": "A \u00b7 Local deterministic baseline",
         "recall_at_5_hits": 3,
         "recall_at_5_total": 12,
         "hint_hit_count": 11,
@@ -373,7 +383,7 @@
       },
       {
         "id": "B",
-        "label": "B · + External semantic retrieval",
+        "label": "B \u00b7 + External semantic retrieval",
         "recall_at_5_hits": 7,
         "recall_at_5_total": 12,
         "hint_hit_count": 12,
@@ -390,7 +400,7 @@
       },
       {
         "id": "B+Hybrid",
-        "label": "B+Hybrid · + Fast hybrid matching (4,730-pattern bank)",
+        "label": "B+Hybrid \u00b7 + Fast hybrid matching (4,730-pattern bank)",
         "recall_at_5_hits": 6,
         "recall_at_5_total": 12,
         "hint_hit_count": 12,
@@ -407,7 +417,7 @@
       },
       {
         "id": "C",
-        "label": "C · + Local CPU scoring",
+        "label": "C \u00b7 + Local CPU scoring",
         "recall_at_5_hits": 6,
         "recall_at_5_total": 12,
         "hint_hit_count": 12,
@@ -424,7 +434,7 @@
       },
       {
         "id": "D",
-        "label": "D · + Cross-session memory (over Config B)",
+        "label": "D \u00b7 + Cross-session memory (over Config B)",
         "recall_at_5_hits": 7,
         "recall_at_5_total": 12,
         "hint_hit_count": 12,
@@ -469,7 +479,7 @@
       "configs": [
         {
           "id": "A",
-          "label": "A · Local deterministic baseline",
+          "label": "A \u00b7 Local deterministic baseline",
           "recall_at_5_hits": 17,
           "recall_at_5_total": 58,
           "hint_hit_count": 48,
@@ -501,7 +511,7 @@
         },
         {
           "id": "B",
-          "label": "B · External semantic retrieval",
+          "label": "B \u00b7 External semantic retrieval",
           "recall_at_5_hits": 26,
           "recall_at_5_total": 58,
           "hint_hit_count": 57,
@@ -533,7 +543,7 @@
         },
         {
           "id": "B+Hybrid",
-          "label": "B+Hybrid · Hybrid retrieval (fast in-process matching)",
+          "label": "B+Hybrid \u00b7 Hybrid retrieval (fast in-process matching)",
           "recall_at_5_hits": 29,
           "recall_at_5_total": 58,
           "hint_hit_count": 57,
