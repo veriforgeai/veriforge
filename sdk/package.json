@@ -1,12 +1,12 @@
 {
   "name": "@mergevet/sdk",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Typed TypeScript client for the open MergeVet review API",
   "license": "BUSL-1.1",
   "homepage": "https://mergevet.com",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/veriforgeai/veriforge.git",
+    "url": "git+https://github.com/mergevet/app.git",
     "directory": "sdk"
   },
   "keywords": [

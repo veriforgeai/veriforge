@@ -59,7 +59,7 @@ func SameCanonicalDir(a, b string) bool {
 // directory as eval.DatasetDirFromEnv(getenv).
 func IsEvalDatasetRoot(dir string, getenv func(string) string) bool {
 	if getenv == nil {
-		getenv = os.Getenv
+		getenv = mergevetGetenv
 	}
 	return SameCanonicalDir(dir, eval.DatasetDirFromEnv(getenv))
 }
@@ -92,7 +92,7 @@ func LoadProductionDir(dir string) ([]Entry, []LoadSkip, error) {
 	if isForbiddenBankDir(cleaned) || isForbiddenBankDir(resolveExistingPrefix(cleaned)) {
 		return nil, nil, fmt.Errorf("refusing to load forbidden measurement/held-out directory %q", cleaned)
 	}
-	if IsEvalDatasetRoot(cleaned, os.Getenv) {
+	if IsEvalDatasetRoot(cleaned, mergevetGetenv) {
 		return nil, nil, fmt.Errorf("%w: %q", ErrEvalDatasetRoot, cleaned)
 	}
 	dirEntries, err := os.ReadDir(cleaned)

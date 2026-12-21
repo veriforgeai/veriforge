@@ -54,14 +54,14 @@ type secBankSnapshot struct {
 }
 
 func secBankStatsPath() string {
-	if p := strings.TrimSpace(os.Getenv("VERIFORGE_SEC_BANK_STATS_PATH")); p != "" {
+	if p := strings.TrimSpace(mergevetGetenv("VERIFORGE_SEC_BANK_STATS_PATH")); p != "" {
 		return p
 	}
 	return "/var/lib/veriforge/eval-dataset/bank-stats/sec-bank.json"
 }
 
 func secBankStatsKey() []byte {
-	p := strings.TrimSpace(os.Getenv("VERIFORGE_SEC_BANK_STATS_HMAC_KEY_FILE"))
+	p := strings.TrimSpace(mergevetGetenv("VERIFORGE_SEC_BANK_STATS_HMAC_KEY_FILE"))
 	if p == "" {
 		return nil
 	}

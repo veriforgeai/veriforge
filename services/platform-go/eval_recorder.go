@@ -5,7 +5,6 @@ import (
 	"errors"
 	"log"
 	"net/http"
-	"os"
 	"regexp"
 	"strconv"
 	"strings"
@@ -74,12 +73,12 @@ func datasetMaxEntriesFromEnv(getenv func(string) string) int {
 }
 
 func newEvalRecorderFromEnv(o *Orchestrator, tenant string) *evalRecorder {
-	store, err := eval.NewStore(eval.DatasetDirFromEnv(os.Getenv))
+	store, err := eval.NewStore(eval.DatasetDirFromEnv(mergevetGetenv))
 	if err != nil {
 		log.Printf("veriforge platform: eval dataset recording disabled: %s", sanitizeForLog(err.Error()))
 		return nil
 	}
-	return &evalRecorder{store: store, orchestrator: o, tenant: strings.TrimSpace(tenant), authors: comparatorAuthorsFromEnv(os.Getenv), maxEntries: datasetMaxEntriesFromEnv(os.Getenv), clock: func() time.Time { return time.Now().UTC() }}
+	return &evalRecorder{store: store, orchestrator: o, tenant: strings.TrimSpace(tenant), authors: comparatorAuthorsFromEnv(mergevetGetenv), maxEntries: datasetMaxEntriesFromEnv(mergevetGetenv), clock: func() time.Time { return time.Now().UTC() }}
 }
 
 // headReport is the pipeline outcome for one reviewed head, used both to

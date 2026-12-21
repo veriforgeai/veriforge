@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
-	"os"
 	"strconv"
 	"strings"
 	"sync"
@@ -88,11 +87,11 @@ func NewAuthorizerWithConfig(mode AuthMode, principals []configuredPrincipal, qu
 }
 
 func AuthorizerFromEnv() (*Authorizer, error) {
-	mode := AuthMode(strings.TrimSpace(os.Getenv(platformAuthModeEnv)))
+	mode := AuthMode(strings.TrimSpace(mergevetGetenv(platformAuthModeEnv)))
 	if mode == "" {
 		mode = AuthModeEnforced
 	}
-	value := os.Getenv(platformAuthEnv)
+	value := mergevetGetenv(platformAuthEnv)
 	if value == "" {
 		return nil, errors.New("required platform authentication configuration is missing")
 	}
@@ -101,7 +100,7 @@ func AuthorizerFromEnv() (*Authorizer, error) {
 		return nil, errors.New("platform authentication configuration is invalid")
 	}
 	quota := defaultTenantQuota
-	if value := strings.TrimSpace(os.Getenv(platformQuotaEnv)); value != "" {
+	if value := strings.TrimSpace(mergevetGetenv(platformQuotaEnv)); value != "" {
 		parsed, err := strconv.Atoi(value)
 		if err != nil {
 			return nil, errors.New("tenant quota configuration is invalid")

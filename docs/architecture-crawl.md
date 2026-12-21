@@ -126,7 +126,7 @@ file, and fully runtime-built route strings with no literal suffix
 remain unresolved.
 External links are fetched only when an audit opts in
 (`check_external_links: true`, or the operator sets
-`VERIFORGE_AUDIT_EXTERNAL_LINKS=on`; `=off` forces it off, and the
+`MERGEVET_AUDIT_EXTERNAL_LINKS=on`; `=off` forces it off, and the
 default is off). Checking is bounded (50 links, limited concurrency,
 per-request and total timeouts, redirect and body caps, a short
 result cache) and SSRF-hardened: http/https on default ports only,

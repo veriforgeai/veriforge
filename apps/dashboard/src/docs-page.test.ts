@@ -568,7 +568,7 @@ describe('MergeVet 3-column docs portal data & helpers', () => {
     const md = buildDocsPageMarkdown({ categoryId: 'api', sectionId: 'api-reference' })
     expect(md).toContain('# MergeVet Documentation')
     expect(md).toContain('Scope: API · Section 06 (API Reference)')
-    expect(md).toContain('npx -y @mergevet/cli@0.2.0')
+    expect(md).toContain('npx -y @mergevet/cli@0.2.1')
     expect(md).toContain('Live Dashboard Workspace: Triage, Automations, Slack Bot')
   })
 })

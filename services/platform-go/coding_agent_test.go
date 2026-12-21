@@ -48,7 +48,7 @@ func newTestCodingMux(t *testing.T, aiURL, sandboxSocket string, limit int, allo
 	mux.HandleFunc("POST /v1/open/coding/turns", svc.submitTurnHandler())
 	mux.HandleFunc("GET /v1/open/coding/turns/{job_id}", svc.getTurnHandler())
 	mux.HandleFunc("POST /v1/open/coding/run", svc.runHandler())
-	return mux, svc
+	return attachTestSession(t, openReviews)(mux), svc
 }
 
 func waitForCodingTurnTerminal(t *testing.T, handler http.Handler, jobID string) map[string]any {
@@ -975,7 +975,7 @@ func newCodingLimitTestMux(
 	mux.HandleFunc("POST /v1/open/coding/turns", svc.submitTurnHandler())
 	mux.HandleFunc("GET /v1/open/coding/turns/{job_id}", svc.getTurnHandler())
 	mux.HandleFunc("POST /v1/open/coding/run", svc.runHandler())
-	return mux, svc
+	return attachTestSession(t, openReviews)(mux), svc
 }
 
 func codingRunRequestBody(t *testing.T) []byte {

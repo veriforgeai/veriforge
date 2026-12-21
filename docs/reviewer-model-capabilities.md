@@ -20,7 +20,7 @@ that did not answer.
 
 - **Structured findings output** with contract validation and a plain
   prompt/parser retry on schema rejection or invalid payload, so no
-  finding is lost. `VERIFORGE_AI_STRUCTURED_OUTPUT=off` disables it.
+  finding is lost. `MERGEVET_AI_STRUCTURED_OUTPUT=off` disables it.
 - **Reasoning effort per task**: light reviews run `low`, security/audit
   and larger reviews run `high` (env-configurable). On the same buggy
   fixture both efforts found the same 2 defects; low took 1,845 ms and
@@ -43,7 +43,7 @@ that did not answer.
   conservative: on small fixtures the classification call can cost more
   than the skipped review volume saves, so it only engages at 8+ files
   and 60,000+ chars and can be disabled with
-  `VERIFORGE_AI_ROUTING_PREFILTER=off`.
+  `MERGEVET_AI_ROUTING_PREFILTER=off`.
 
 ## Queued
 

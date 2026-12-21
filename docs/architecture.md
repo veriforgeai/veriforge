@@ -38,19 +38,19 @@ in the README [Limitations](../README.md#limitations) section.
 
 ## Deployment-owned bind and authentication boundary
 
-The service processes HTTP requests on its configured bind address and port, but deployment owns the exposure boundary. `VERIFORGE_AI_HOST` and `VERIFORGE_AI_PORT` select the listener; deployments must bind the AI service to a private interface or loopback and must not expose port 8090 directly to untrusted networks. Authentication, TLS termination, ingress allowlists, and network policy belong to the deployment gateway in front of the service, not to this handler. The gateway must authenticate callers and restrict access before forwarding review jobs to `/v1/analyze`. The Compose stack keeps the platform, AI, and security services on internal networks and publishes only the dashboard on loopback; `scripts/self-host.sh` starts that stack with generated local secrets for a one-command trial.
+The service processes HTTP requests on its configured bind address and port, but deployment owns the exposure boundary. `MERGEVET_AI_HOST` and `MERGEVET_AI_PORT` select the listener; deployments must bind the AI service to a private interface or loopback and must not expose port 8090 directly to untrusted networks. Authentication, TLS termination, ingress allowlists, and network policy belong to the deployment gateway in front of the service, not to this handler. The gateway must authenticate callers and restrict access before forwarding review jobs to `/v1/analyze`. The Compose stack keeps the platform, AI, and security services on internal networks and publishes only the dashboard on loopback; `scripts/self-host.sh` starts that stack with generated local secrets for a one-command trial.
 
 ## Go lifecycle store
 
 Two backends share the same lifecycle semantics. Without a state path the
 store is process-local: jobs are retained for 30 minutes after their last
 lifecycle update, capped at 10,000 entries, and lost on restart. The Compose
-stack sets `VERIFORGE_PLATFORM_STATE_PATH` inside the dataset volume, which
+stack sets `MERGEVET_PLATFORM_STATE_PATH` inside the dataset volume, which
 selects the durable file-backed store: terminal records are pruned after
-`VERIFORGE_PLATFORM_RETENTION` (default `24h`; explicit `0` disables
+`MERGEVET_PLATFORM_RETENTION` (default `24h`; explicit `0` disables
 age-based cleanup), retained records are capped by
-`VERIFORGE_PLATFORM_MAX_JOBS` (default 1,000) and
-`VERIFORGE_PLATFORM_MAX_CONTENT_BYTES` (default 128 MiB), and jobs survive
+`MERGEVET_PLATFORM_MAX_JOBS` (default 1,000) and
+`MERGEVET_PLATFORM_MAX_CONTENT_BYTES` (default 128 MiB), and jobs survive
 container recreates. In both backends, expired entries are removed during
 store operations; when a cap is reached, only the oldest terminal jobs may
 be evicted while active and retryable jobs are protected. Internal

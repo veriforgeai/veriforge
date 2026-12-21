@@ -1,4 +1,8 @@
-export const GITHUB_REPO_URL = 'https://github.com/veriforgeai/veriforge'
+export const GITHUB_REPO_URL = 'https://github.com/mergevet/app'
+export const GITHUB_ORG_URL = 'https://github.com/mergevet'
+// Historical pull-request and commit evidence lives in the original repository;
+// the public mirror has rewritten history, so evidence links keep the old base.
+export const EVIDENCE_REPO_URL = 'https://github.com/veriforgeai/veriforge'
 export const GITHUB_APP_INSTALL_URL = 'https://github.com/apps/mergevet-code-review'
 export const GITHUB_APP_ACCOUNT_PICKER = `${GITHUB_APP_INSTALL_URL}/installations/new`
 export const SIERA_LABS_URL = 'https://sieralabs.com'
@@ -27,7 +31,7 @@ export const INSTALL_COMMANDS = {
 
 export const PRICING_FACTS = {
   priceLabel: '$0',
-  accessModel: 'Free open access — no account, no API key',
+  accessModel: 'First scan free — then a free account, 50 reviews/month, no credit card',
   reviewsPerHourPerIp: 30,
   githubAppReviewsPerHour: 20,
   maxFiles: 50,
@@ -37,5 +41,5 @@ export const PRICING_FACTS = {
   maxChunks: 20,
   maxRequestBodyMiB: 8,
   sandboxTimeoutSeconds: 10,
-  paidPlanStatus: 'There is no paid plan today, and open-access limits may change.',
+  paidPlanStatus: 'Pro and Team are opening soon via waitlist; billing is not live yet.',
 } as const

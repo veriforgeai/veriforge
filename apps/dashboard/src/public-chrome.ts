@@ -4,6 +4,7 @@ import { createBrandLogo } from './brand-mark'
 import { probeServiceHealth, type FetchLike, type HealthCheckState } from './health'
 import {
   GITHUB_APP_INSTALL_URL,
+  GITHUB_ORG_URL,
   GITHUB_REPO_URL,
   NPM_PACKAGE_URLS,
   SIERA_LABS_URL,
@@ -41,13 +42,11 @@ export const ANNOUNCEMENT_BAR = {
 } as const
 
 export const PUBLIC_NAV_ITEMS: readonly PublicNavItem[] = [
-  { label: 'Reviews', href: '/review' },
   { label: 'Verify', href: '/verify' },
   { label: 'Secure', href: '/secure' },
   { label: 'Audit', href: '/audit' },
   { label: 'Docs', href: '/docs' },
   { label: 'Pricing', href: '/pricing' },
-  { label: 'Dashboard', href: '/dashboard' },
   { label: 'FAQ', href: '/#faq' },
   { label: 'Changelog', href: '/changelog' },
 ] as const
@@ -74,6 +73,7 @@ export const PUBLIC_FOOTER_COLUMNS: readonly FooterColumn[] = [
       { label: 'Changelog', href: '/changelog' },
       { label: 'Install GitHub App', href: GITHUB_APP_INSTALL_URL, external: true },
       { label: 'GitHub Repository', href: GITHUB_REPO_URL, external: true },
+      { label: 'GitHub Organization', href: GITHUB_ORG_URL, external: true },
       { label: 'CLI Package', href: NPM_PACKAGE_URLS.cli, external: true },
       { label: 'TypeScript SDK', href: NPM_PACKAGE_URLS.sdk, external: true },
       { label: 'MCP Server', href: NPM_PACKAGE_URLS.mcp, external: true },
@@ -393,18 +393,11 @@ export function createPublicHeader(options: PublicHeaderOptions): HTMLElement {
   }
 
   const actions = el('div', undefined, 'vf-landing-nav-actions')
-  const authLink = el('a', 'Sign In', 'vf-landing-nav-auth')
-  const mobileAuthLink = el('a', 'Sign In', 'vf-landing-mobile-auth')
   const openAppCta = el('a', undefined, 'vf-landing-nav-cta')
   const appTarget = { href: '/signup' }
   bindLink(openAppCta, appTarget, options.onNavigate, closeMobileMenu, undefined, options.signal)
-  for (const link of [authLink, mobileAuthLink]) {
-    bindLink(link, { href: '/login' }, options.onNavigate, closeMobileMenu, undefined, options.signal)
-    if (isPublicNavActive(options.activePath, '/login')) link.setAttribute('aria-current', 'page')
-  }
 
   function syncAuthLinks(user: AuthUser | null): void {
-    authLink.hidden = mobileAuthLink.hidden = Boolean(user)
     appTarget.href = user ? '/dashboard' : '/signup'
     openAppCta.href = appTarget.href
     openAppCta.textContent = user ? 'My Dashboard' : 'Start Free →'
@@ -420,9 +413,7 @@ export function createPublicHeader(options: PublicHeaderOptions): HTMLElement {
     options.signal.addEventListener('abort', unsub, { once: true })
   }
 
-  mobileMenu.append(mobileAuthLink)
-
-  actions.append(authLink, openAppCta, menuBtn)
+  actions.append(openAppCta, menuBtn)
   container.append(brand, nav, actions)
   header.append(container, mobileMenu)
   return header

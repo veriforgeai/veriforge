@@ -215,7 +215,7 @@ func runBugBankHints(args []string) int {
 	if err != nil {
 		return fail(2, "bugbank-hints: %v", err)
 	}
-	retriever := newBugBankRetriever(os.Getenv, bugbank.SeedEntries)
+	retriever := newBugBankRetriever(mergevetGetenv, bugbank.SeedEntries)
 	if retriever == nil || retriever.EntryCount() == 0 {
 		return fail(1, "bugbank-hints: production bug-bank retrieval is unavailable (disabled or failed to load)")
 	}

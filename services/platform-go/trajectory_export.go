@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
-	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -40,7 +39,7 @@ type trajectoryBankService struct {
 }
 
 func newTrajectoryStoreFromEnv() (*trajectories.Store, bool) {
-	cfg := trajectories.StoreConfigFromEnv(os.Getenv)
+	cfg := trajectories.StoreConfigFromEnv(mergevetGetenv)
 	store, err := trajectories.OpenStore(cfg)
 	if err != nil {
 		// Fail-open: trajectory recording never blocks proofs or outcomes.

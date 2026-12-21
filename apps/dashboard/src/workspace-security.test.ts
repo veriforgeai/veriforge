@@ -224,7 +224,7 @@ describe('manifest parsers', () => {
       'partial = "1.0"',
       '',
       '[dependencies.subtable_crate]',
-      'version = "0.2.0"',
+      'version = "0.2.1"',
       '',
       '[dev-dependencies]',
       'proptest = "1.4.0"',

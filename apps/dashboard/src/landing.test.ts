@@ -39,6 +39,7 @@ import {
   type DemoReviewResult,
   type LandingRoute,
 } from './landing'
+import { EVIDENCE_REPO_URL } from './site-config'
 
 function jsonResponse(body: unknown, status = 200, headers: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(body), {
@@ -395,7 +396,8 @@ describe('verified install commands and pricing facts', () => {
     expect(INSTALL_COMMANDS.apiSubmitCurl).toContain('https://mergevet.com/v1/open/reviews')
     expect(INSTALL_COMMANDS.apiSubmitCurl).toContain('"wait":false')
     expect(INSTALL_COMMANDS.apiPollCurl).toContain('/v1/open/reviews/{job_id}')
-    expect(GITHUB_REPO_URL).toBe('https://github.com/veriforgeai/veriforge')
+    expect(GITHUB_REPO_URL).toBe('https://github.com/mergevet/app')
+    expect(EVIDENCE_REPO_URL).toBe('https://github.com/veriforgeai/veriforge')
   })
 
   it('exports honest open-access pricing and limit facts', () => {
@@ -1256,7 +1258,7 @@ describe('true zero-code SaaS product homepage', () => {
     expect(allLandingCopy).not.toContain('4,730')
     expect(allLandingCopy).not.toContain('2470+')
     expect(allLandingCopy.toLowerCase()).not.toContain('zero signup')
-    expect(allLandingCopy.toLowerCase()).not.toContain('no account')
+    expect(allLandingCopy.toLowerCase()).toContain('first scan free')
 
     withLandingDom((root) => {
       const cleanup = mountLandingPage(

@@ -406,7 +406,7 @@ export const DOCS_OVERVIEW_CARDS: readonly DocsOverviewCard[] = [
   {
     title: 'CLI · SDK · MCP',
     description:
-      'Published @mergevet/* (v0.2.0) packages for local git diff CI gating, programmatic TypeScript calls, and stdio MCP agent tools.',
+      'Published @mergevet/* (v0.2.1) packages for local git diff CI gating, programmatic TypeScript calls, and stdio MCP agent tools.',
     href: '/docs#cli-sdk-mcp',
     routeLabel: '#cli-sdk-mcp',
     badge: 'Live',
@@ -419,14 +419,14 @@ export const DOCS_QUICKSTART_TABS: readonly DocsQuickstartTab[] = [
   {
     id: 'cli',
     label: 'CLI (npx)',
-    codeLabel: 'bash · @mergevet/cli@0.2.0',
+    codeLabel: 'bash · @mergevet/cli@0.2.1',
     copyLabel: 'Copy CLI quickstart commands',
     code: [
       '# Review local uncommitted changes against https://mergevet.com',
-      'npx -y @mergevet/cli@0.2.0 review',
+      'npx -y @mergevet/cli@0.2.1 review',
       '',
       '# Gate CI on staged or branch changes (exit code 1 if findings >= high)',
-      'npx -y @mergevet/cli@0.2.0 review --base origin/main --fail-on high',
+      'npx -y @mergevet/cli@0.2.1 review --base origin/main --fail-on high',
     ].join('\n'),
   },
   {
@@ -444,10 +444,10 @@ export const DOCS_QUICKSTART_TABS: readonly DocsQuickstartTab[] = [
   {
     id: 'sdk',
     label: 'TypeScript SDK',
-    codeLabel: 'typescript · @mergevet/sdk@0.2.0',
+    codeLabel: 'typescript · @mergevet/sdk@0.2.1',
     copyLabel: 'Copy TypeScript SDK quickstart',
     code: [
-      'npm install @mergevet/sdk@0.2.0',
+      'npm install @mergevet/sdk@0.2.1',
       '',
       'import { MergeVetClient } from "@mergevet/sdk";',
       'const client = new MergeVetClient();',
@@ -458,14 +458,14 @@ export const DOCS_QUICKSTART_TABS: readonly DocsQuickstartTab[] = [
   {
     id: 'mcp',
     label: 'MCP Server',
-    codeLabel: 'json · @mergevet/mcp@0.2.0 (stdio)',
+    codeLabel: 'json · @mergevet/mcp@0.2.1 (stdio)',
     copyLabel: 'Copy MCP server JSON configuration',
     code: JSON.stringify(
       {
         mcpServers: {
           mergevet: {
             command: 'npx',
-            args: ['-y', '@mergevet/mcp@0.2.0'],
+            args: ['-y', '@mergevet/mcp@0.2.1'],
           },
         },
       },
@@ -552,7 +552,7 @@ export const DOCS_FEATURE_STATUS_ROWS: readonly DocsFeatureStatusRow[] = [
   },
   {
     feature: 'CLI, TypeScript SDK & Stdio MCP',
-    surface: '@mergevet/* (v0.2.0)',
+    surface: '@mergevet/* (v0.2.1)',
     status: 'Live',
     notes: 'Published on npm; defaults to https://mergevet.com with HTTPS enforcement.',
   },
@@ -726,7 +726,7 @@ export function buildDocsPageMarkdown(options: Readonly<{ categoryId?: string; s
     '',
     '## Quickstart',
     '```bash',
-    'npx -y @mergevet/cli@0.2.0 review --base origin/main --fail-on high',
+    'npx -y @mergevet/cli@0.2.1 review --base origin/main --fail-on high',
     '```',
     '',
     '## Open HTTP API',
@@ -748,7 +748,7 @@ export function buildDocsPageMarkdown(options: Readonly<{ categoryId?: string; s
   lines.push(
     '',
     '## Live Production Surfaces & Dashboard Capabilities',
-    '- Core Open Surfaces: /review, /verify, /secure, /workspace, /missed-findings, /eval, @mergevet/* (v0.2.0), GitHub App',
+    '- Core Open Surfaces: /review, /verify, /secure, /workspace, /missed-findings, /eval, @mergevet/* (v0.2.1), GitHub App',
     '- Live Dashboard Workspace: Triage, Automations, Slack Bot, Analytics, Review Rules, Attack Surface, Supply Chain, Plan & API Keys',
     '',
     `Source: ${GITHUB_REPO_URL}`,
@@ -783,7 +783,7 @@ export const DOCS_ARCHITECTURE_ROWS: readonly Readonly<{
   {
     service: 'sandbox-runner',
     runtime: 'Python (Unix socket)',
-    interface: '/run/veriforge-sandbox/runner.sock',
+    interface: 'internal Unix socket',
     role: 'Isolated E2B broker holding E2B_API_KEY; no TCP listener, read-only rootfs, cap_drop: [ALL], fresh per-run teardown.',
   },
   {
@@ -853,7 +853,7 @@ export const DOCS_API_ENDPOINTS: readonly DocsApiRow[] = [
   {
     method: 'GET',
     path: DOCS_API_PATHS.missedFindings,
-    access: 'Bearer + X-Veriforge-Tenant',
+    access: 'Bearer + X-MergeVet-Tenant',
     summary: 'Operator comparison of recorded MergeVet findings vs external bot review comments for a job or PR.',
   },
   {
@@ -885,7 +885,7 @@ export const DOCS_RUNTIME_RULES: readonly DocsRuntimeRule[] = [
 export const DOCS_LIMITATIONS: readonly DocsLimitation[] = [
   {
     title: 'Model reviews are opt-in and empty findings never prove code is safe',
-    body: 'Self-hosted deployments without VERIFORGE_AI_MODEL_API_KEY skip model analysis and report model_status: "skipped". Even when model_status is "reviewed", zero findings only means no issues were cited within the reviewed chunks — never a formal proof of correctness or security.',
+    body: 'Self-hosted deployments without MERGEVET_AI_MODEL_API_KEY skip model analysis and report model_status: "skipped". Even when model_status is "reviewed", zero findings only means no issues were cited within the reviewed chunks — never a formal proof of correctness or security.',
   },
   {
     title: 'Secret redaction is shape-based — never submit real secrets',
@@ -933,7 +933,7 @@ export const DOCS_FAQS: readonly DocsFaqItem[] = [
   {
     question: 'How does the E2B sandbox isolate untrusted code?',
     answer:
-      'POST /v1/open/coding/run delegates over an internal Unix socket (/run/veriforge-sandbox/runner.sock) to a read-only broker with all Linux capabilities dropped. Each run boots a fresh ephemeral E2B sandbox with allow_internet_access=False, enforces a 10-second command timeout, retains 64 KiB per stdout/stderr stream (1 MiB combined hard abort), and destroys the sandbox immediately in a finally block.',
+      'POST /v1/open/coding/run delegates over an internal Unix socket to a read-only broker with all Linux capabilities dropped. Each run boots a fresh ephemeral E2B sandbox with allow_internet_access=False, enforces a 10-second command timeout, retains 64 KiB per stdout/stderr stream (1 MiB combined hard abort), and destroys the sandbox immediately in a finally block.',
   },
   {
     question: 'Is there a .mergevet.yml configuration file?',
@@ -1942,7 +1942,7 @@ export function mountDocsPage(root: HTMLElement, options: MountDocsOptions = {})
     '02',
     'Getting Started',
     'Run your first citation-verified review in 60 seconds',
-    'Follow the 4-step workflow below using the hosted web dashboard (open review needs no account; a free GitHub/Email account adds history, API keys, and codebase audit), local CLI, Open HTTP API, TypeScript SDK, or stdio MCP server.',
+    'Follow the 4-step workflow below using the hosted web dashboard (a free GitHub/Email account opens review, history, API keys, and codebase audit), local CLI, HTTP API, TypeScript SDK, or stdio MCP server.',
   )
 
   const stepper = el('ol', undefined, 'vf-docs-stepper')
@@ -1956,7 +1956,7 @@ export function mountDocsPage(root: HTMLElement, options: MountDocsOptions = {})
     el('h3', 'Pick your entry surface'),
     el(
       'p',
-      'Open /review (public GitHub PR URLs) or /verify (raw unified diffs) in your browser — no account or API key needed. Anonymous reviews are rate-limited per IP and share a global anonymous budget; sign in free for saved history, a monthly review quota, Personal API Keys, and codebase audit + PoC proof, or run from your terminal and CI with the CLI.',
+      'Open /review (public GitHub PR URLs) for one free scan without an account; after that, sign in free and reviews draw on your monthly plan quota with saved history, Personal API Keys, and codebase audit + PoC proof, or run from your terminal and CI with the CLI and an API key.',
     ),
   )
   const st1Actions = el('div', undefined, 'vf-docs-inline-actions')
@@ -2148,7 +2148,7 @@ export function mountDocsPage(root: HTMLElement, options: MountDocsOptions = {})
     },
     {
       heading: 'Production Bug Bank & Missed Findings',
-      body: 'Enabled via VERIFORGE_BUGBANK_ENABLED (true on staging, false locally). Ships with 9,879 curated Bug Patterns Bank patterns in the repository across TypeScript, JavaScript, Python, Go, and Rust, plus markup and config patterns, and learns from confirmed misses adjudicated at /missed-findings. Production retrieval uses fast hybrid lookup with automatic fail-open to local deterministic retrieval, so reviews never block. Live aggregate bank counts are published at /v1/open/bank-stats.',
+      body: 'Enabled via MERGEVET_BUGBANK_ENABLED (true on staging, false locally). Ships with 9,879 curated Bug Patterns Bank patterns in the repository across TypeScript, JavaScript, Python, Go, and Rust, plus markup and config patterns, and learns from confirmed misses adjudicated at /missed-findings. Production retrieval uses fast hybrid lookup with automatic fail-open to local deterministic retrieval, so reviews never block. Live aggregate bank counts are published at /v1/open/bank-stats.',
     },
   ]
   for (const m of methodCards) {
@@ -2254,8 +2254,8 @@ export function mountDocsPage(root: HTMLElement, options: MountDocsOptions = {})
     'cli-sdk-mcp',
     '05',
     'CLI, SDK & MCP',
-    'Published @mergevet/* v0.2.0 packages',
-    'All three packages are published to npm under @mergevet/* (v0.2.0) and default to https://mergevet.com (override with VERIFORGE_BASE_URL).',
+    'Published @mergevet/* v0.2.1 packages',
+    'All three packages are published to npm under @mergevet/* (v0.2.1) and default to https://mergevet.com (override with MERGEVET_BASE_URL).',
   )
 
   const pkgSteps = el('div', undefined, 'vf-docs-pkg-stack')
@@ -2264,7 +2264,7 @@ export function mountDocsPage(root: HTMLElement, options: MountDocsOptions = {})
   cliRow.id = 'pkg-cli'
   const cliInfo = el('div', undefined, 'vf-docs-pkg-info')
   cliInfo.append(
-    el('span', 'PACKAGE 01 · CLI (@mergevet/cli@0.2.0)', 'vf-card-kicker'),
+    el('span', 'PACKAGE 01 · CLI (@mergevet/cli@0.2.1)', 'vf-card-kicker'),
     el('h3', 'Local git diffs & CI gating'),
     el(
       'p',
@@ -2276,8 +2276,8 @@ export function mountDocsPage(root: HTMLElement, options: MountDocsOptions = {})
     createCodeCard(
       'bash · @mergevet/cli',
       [
-        'npx -y @mergevet/cli@0.2.0 review --base origin/main --fail-on high',
-        'npm install -g @mergevet/cli@0.2.0',
+        'npx -y @mergevet/cli@0.2.1 review --base origin/main --fail-on high',
+        'npm install -g @mergevet/cli@0.2.1',
         'mergevet review --staged --json',
       ].join('\n'),
       'Copy CLI install and usage commands',
@@ -2289,7 +2289,7 @@ export function mountDocsPage(root: HTMLElement, options: MountDocsOptions = {})
   sdkRow.id = 'pkg-sdk'
   const sdkInfo = el('div', undefined, 'vf-docs-pkg-info')
   sdkInfo.append(
-    el('span', 'PACKAGE 02 · TYPESCRIPT SDK (@mergevet/sdk@0.2.0)', 'vf-card-kicker'),
+    el('span', 'PACKAGE 02 · TYPESCRIPT SDK (@mergevet/sdk@0.2.1)', 'vf-card-kicker'),
     el('h3', 'Programmatic MergeVetClient'),
     el(
       'p',
@@ -2301,7 +2301,7 @@ export function mountDocsPage(root: HTMLElement, options: MountDocsOptions = {})
     createCodeCard(
       'typescript · @mergevet/sdk',
       [
-        'npm install @mergevet/sdk@0.2.0',
+        'npm install @mergevet/sdk@0.2.1',
         '',
         'import { MergeVetClient } from "@mergevet/sdk";',
         'const client = new MergeVetClient();',
@@ -2317,7 +2317,7 @@ export function mountDocsPage(root: HTMLElement, options: MountDocsOptions = {})
   mcpRow.id = 'pkg-mcp'
   const mcpInfo = el('div', undefined, 'vf-docs-pkg-info')
   mcpInfo.append(
-    el('span', 'PACKAGE 03 · STDIO MCP SERVER (@mergevet/mcp@0.2.0)', 'vf-card-kicker'),
+    el('span', 'PACKAGE 03 · STDIO MCP SERVER (@mergevet/mcp@0.2.1)', 'vf-card-kicker'),
     el('h3', '3 tools for MCP-compatible agents'),
     el(
       'p',
@@ -2333,7 +2333,7 @@ export function mountDocsPage(root: HTMLElement, options: MountDocsOptions = {})
           mcpServers: {
             mergevet: {
               command: 'npx',
-              args: ['-y', '@mergevet/mcp@0.2.0'],
+              args: ['-y', '@mergevet/mcp@0.2.1'],
             },
           },
         },
@@ -2356,7 +2356,7 @@ export function mountDocsPage(root: HTMLElement, options: MountDocsOptions = {})
     '06',
     'API Reference',
     'HTTP endpoints, payloads & rate limits',
-    'Public open endpoints are proxied at https://mergevet.com without authentication. The legacy API host https://veriforge.sieralabs.com stays served for /v1/* (including GitHub and billing webhooks) and /healthz so existing CLI/SDK clients keep working, while page visits there redirect to https://mergevet.com. Public Cloudflare ingress always returns non-waiting 202 Accepted after preparation so long model runs never hit edge timeouts — poll GET /v1/open/reviews/{job_id} until terminal status.',
+    'Public open endpoints are proxied at https://mergevet.com without authentication. The legacy API host https://mergevet.com stays served for /v1/* (including GitHub and billing webhooks) and /healthz so existing CLI/SDK clients keep working, while page visits there redirect to https://mergevet.com. Public Cloudflare ingress always returns non-waiting 202 Accepted after preparation so long model runs never hit edge timeouts — poll GET /v1/open/reviews/{job_id} until terminal status.',
   )
   const apiWrap = el('div', undefined, 'vf-docs-table-wrap')
   apiWrap.id = 'api-endpoints'
@@ -2433,7 +2433,7 @@ export function mountDocsPage(root: HTMLElement, options: MountDocsOptions = {})
   const ghFacts: ReadonlyArray<{ title: string; body: string }> = [
     {
       title: 'Events, Bounded Repo Context & Idempotent Comments',
-      body: 'Handles pull_request opened, reopened, synchronize, and ready_for_review. Fetches bounded full modified source files and related sibling/relative-import context at the PR head SHA (up to 12 files / 384 KiB, secret-masked, fail-open to diff-only). Updates a single marker-tracked comment (<!-- veriforge-review:... -->) with up to 20 inline findings and skips draft and bot PRs.',
+      body: 'Handles pull_request opened, reopened, synchronize, and ready_for_review. Fetches bounded full modified source files and related sibling/relative-import context at the PR head SHA (up to 12 files / 384 KiB, secret-masked, fail-open to diff-only). Updates a single marker-tracked comment (marker-tracked) with up to 20 inline findings and skips draft and bot PRs.',
     },
     {
       title: 'Per-Installation Limits & Privacy',
@@ -2479,16 +2479,16 @@ export function mountDocsPage(root: HTMLElement, options: MountDocsOptions = {})
   cfgHead.append(cfgHeadRow)
   const cfgBody = el('tbody')
   const envRows: ReadonlyArray<[string, string, string]> = [
-    ['VERIFORGE_AI_MODEL_API_KEY', '(empty — opt-in)', 'API key for OpenAI-compatible model endpoint; required for active model analysis.'],
-    ['VERIFORGE_AI_MODEL', 'configured reviewer', 'Model identifier used by services/ai-python (300s default timeout).'],
-    ['VERIFORGE_OPEN_RATE_LIMIT_PER_IP', '30 / hour', 'Per-IP sliding window shared across /v1/open/reviews, coding/turns, and coding/run.'],
-    ['VERIFORGE_RATE_LIMIT_ALLOWLIST', 'localhost (staging IP)', 'Comma-separated IPs/CIDRs exempt from per-IP rate limiting.'],
-    ['VERIFORGE_GITHUB_APP_MAX_REVIEWS_PER_HOUR', '20 / hour', 'Per-installation hourly cap for GitHub App PR webhook reviews.'],
-    ['VERIFORGE_BUGBANK_ENABLED', 'false (true in staging)', 'Enables Bug Patterns Bank retrieval with fast hybrid lookup and automatic fail-open so reviews never block.'],
-    ['VERIFORGE_BUGBANK_PRODUCTION_DIR', '(optional dir)', 'Directory containing exported production Bug Bank entries alongside the 9,879 curated patterns.'],
-    ['VERIFORGE_PLATFORM_AUTH_MODE', 'enforced (staging)', 'Requires Bearer token + X-Veriforge-Tenant on authenticated and operator endpoints.'],
+    ['MERGEVET_AI_MODEL_API_KEY', '(empty — opt-in)', 'API key for OpenAI-compatible model endpoint; required for active model analysis.'],
+    ['MERGEVET_AI_MODEL', 'configured reviewer', 'Model identifier used by services/ai-python (300s default timeout).'],
+    ['MERGEVET_OPEN_RATE_LIMIT_PER_IP', '30 / hour', 'Per-IP sliding window shared across /v1/open/reviews, coding/turns, and coding/run.'],
+    ['MERGEVET_RATE_LIMIT_ALLOWLIST', 'localhost (staging IP)', 'Comma-separated IPs/CIDRs exempt from per-IP rate limiting.'],
+    ['MERGEVET_GITHUB_APP_MAX_REVIEWS_PER_HOUR', '20 / hour', 'Per-installation hourly cap for GitHub App PR webhook reviews.'],
+    ['MERGEVET_BUGBANK_ENABLED', 'false (true in staging)', 'Enables Bug Patterns Bank retrieval with fast hybrid lookup and automatic fail-open so reviews never block.'],
+    ['MERGEVET_BUGBANK_PRODUCTION_DIR', '(optional dir)', 'Directory containing exported production Bug Bank entries alongside the 9,879 curated patterns.'],
+    ['MERGEVET_PLATFORM_AUTH_MODE', 'enforced (staging)', 'Requires Bearer token + X-MergeVet-Tenant on authenticated and operator endpoints.'],
     ['E2B_API_KEY', '(sandbox-runner only)', 'Held exclusively by sandbox-runner over Unix socket for ephemeral E2B execution.'],
-    ['VERIFORGE_BASE_URL', 'https://mergevet.com', 'Target base URL used by @mergevet/cli, sdk, and mcp.'],
+    ['MERGEVET_BASE_URL', 'https://mergevet.com', 'Target base URL used by @mergevet/cli, sdk, and mcp.'],
   ]
   for (const [key, def, desc] of envRows) {
     const tr = el('tr')

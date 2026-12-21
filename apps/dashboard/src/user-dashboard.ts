@@ -1085,7 +1085,7 @@ export function mountUserDashboardPage(
         if (!isValidRepoFullName(fullName)) {
           repoFeedback = {
             tone: 'error',
-            message: 'Enter a valid repository in owner/repo format (e.g. veriforgeai/veriforge).',
+            message: 'Enter a valid repository in owner/repo format (e.g. mergevet/app).',
           }
           renderDashboard()
           return

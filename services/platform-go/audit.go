@@ -180,13 +180,13 @@ type auditService struct {
 
 func auditRateLimitFromEnv() (int, time.Duration) {
 	limit := defaultAuditRateLimit
-	if raw := strings.TrimSpace(os.Getenv("VERIFORGE_AUDIT_RATE_LIMIT")); raw != "" {
+	if raw := strings.TrimSpace(mergevetGetenv("VERIFORGE_AUDIT_RATE_LIMIT")); raw != "" {
 		if parsed, err := strconv.Atoi(raw); err == nil && parsed >= 1 && parsed <= 10000 {
 			limit = parsed
 		}
 	}
 	window := defaultAuditRateWindow
-	if raw := strings.TrimSpace(os.Getenv("VERIFORGE_AUDIT_RATE_WINDOW")); raw != "" {
+	if raw := strings.TrimSpace(mergevetGetenv("VERIFORGE_AUDIT_RATE_WINDOW")); raw != "" {
 		if parsed, err := time.ParseDuration(raw); err == nil && parsed >= time.Second && parsed <= 24*time.Hour {
 			window = parsed
 		}
@@ -195,10 +195,10 @@ func auditRateLimitFromEnv() (int, time.Duration) {
 }
 
 func auditStoreDirFromEnv() string {
-	if p := strings.TrimSpace(os.Getenv("VERIFORGE_AUDIT_STORE_DIR")); p != "" {
+	if p := strings.TrimSpace(mergevetGetenv("VERIFORGE_AUDIT_STORE_DIR")); p != "" {
 		return p
 	}
-	if dir := eval.DatasetDirFromEnv(os.Getenv); dir != "" {
+	if dir := eval.DatasetDirFromEnv(mergevetGetenv); dir != "" {
 		return filepath.Join(dir, "audits")
 	}
 	return ""
@@ -244,7 +244,7 @@ func (s *auditService) getRetriever() *bugbank.Retriever {
 		return s.retriever
 	}
 	s.retrieverInit = true
-	if strings.TrimSpace(os.Getenv("VERIFORGE_SECBANK_PRODUCTION_DIR")) != "" {
+	if strings.TrimSpace(mergevetGetenv("VERIFORGE_SECBANK_PRODUCTION_DIR")) != "" {
 		s.retriever = newAuditBankRetriever()
 		return s.retriever
 	}
@@ -265,13 +265,13 @@ func newAuditBankRetriever() *bugbank.Retriever {
 		log.Printf("veriforge platform: audit bank seed load failed: %s", sanitizeForLog(err.Error()))
 		entries = nil
 	}
-	cfg := bugbank.ConfigFromEnv(os.Getenv)
+	cfg := bugbank.ConfigFromEnv(mergevetGetenv)
 	if cfg.ProductionDir != "" {
 		if dirEntries, _, dirErr := bugbank.LoadProductionDir(cfg.ProductionDir); dirErr == nil && len(dirEntries) > 0 {
 			entries = bugbank.MergeEntries(dirEntries, entries)
 		}
 	}
-	if secDir := strings.TrimSpace(os.Getenv("VERIFORGE_SECBANK_PRODUCTION_DIR")); secDir != "" {
+	if secDir := strings.TrimSpace(mergevetGetenv("VERIFORGE_SECBANK_PRODUCTION_DIR")); secDir != "" {
 		if secEntries, _, secErr := bugbank.LoadProductionDir(secDir); secErr == nil && len(secEntries) > 0 {
 			entries = bugbank.MergeEntries(secEntries, entries)
 		}
@@ -323,7 +323,7 @@ func validateAuditPath(raw string) error {
 // operator environment forces it on or off, otherwise the audit
 // request decides. Default is off.
 func auditExternalLinksEnabled(req auditSubmitRequest) bool {
-	switch strings.ToLower(strings.TrimSpace(os.Getenv("VERIFORGE_AUDIT_EXTERNAL_LINKS"))) {
+	switch strings.ToLower(strings.TrimSpace(mergevetGetenv("VERIFORGE_AUDIT_EXTERNAL_LINKS"))) {
 	case "1", "true", "on", "yes":
 		return true
 	case "0", "false", "off", "no":
@@ -499,7 +499,7 @@ func (s *auditService) authenticateAuditRequest(w http.ResponseWriter, r *http.R
 	if strings.TrimSpace(r.Header.Get("Authorization")) != "" {
 		if s.authorizer != nil {
 			if principal, ok := s.authorizer.Authenticate(r); ok {
-				tenantHeader := strings.TrimSpace(r.Header.Get("X-Veriforge-Tenant"))
+				tenantHeader := strings.TrimSpace(tenantHeader(r))
 				if tenantHeader != "" && tenantHeader != principal.TenantID {
 					writeDenied(w)
 					return authenticatedAuditActor{}, false

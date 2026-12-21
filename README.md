@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/veriforgeai/veriforge/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/veriforgeai/veriforge/ci.yml?branch=main&label=CI" alt="CI"></a>
+  <a href="https://github.com/mergevet/app/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/mergevet/app/ci.yml?branch=main&label=CI" alt="CI"></a>
   <img src="https://img.shields.io/badge/Go-1.27.5-00ADD8?logo=go&logoColor=white" alt="Go 1.27.5">
   <img src="https://img.shields.io/badge/Rust-2021%20edition-DEA584?logo=rust&logoColor=black" alt="Rust 2021 edition">
   <img src="https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white" alt="Python 3.12">
@@ -41,7 +41,7 @@
 get an evidence-backed review — no signup, no API key.
 
 > Host note: `https://mergevet.com` is the canonical host. The legacy API host
-> `https://veriforge.sieralabs.com` stays served for `/v1/*` (including the
+> `https://mergevet.com` stays served for `/v1/*` (including the
 > GitHub and billing webhooks) and `/healthz` so existing CLI/SDK clients,
 > OAuth callbacks and webhooks keep working; page visits there redirect to
 > `https://mergevet.com`.
@@ -56,8 +56,8 @@ get an evidence-backed review — no signup, no API key.
   (`POST /v1/open/coding/turns` and `POST /v1/open/coding/run`) add their own
   per-IP caps of 10/hour and 30/day on top of the shared limiter and global
   budget; both limits fail closed and are tunable with
-  `VERIFORGE_CODING_RATE_LIMIT_PER_IP_HOURLY` and
-  `VERIFORGE_CODING_RATE_LIMIT_PER_IP_DAILY`. Exhaustion returns `429` with
+  `MERGEVET_CODING_RATE_LIMIT_PER_IP_HOURLY` and
+  `MERGEVET_CODING_RATE_LIMIT_PER_IP_DAILY`. Exhaustion returns `429` with
   `Retry-After`; it never silently queues forever.
 - **Free account** (GitHub or email, no credit card): saved history,
   dashboard/triage/settings, Personal API Keys, and a monthly quota of
@@ -91,7 +91,7 @@ npx @mergevet/cli review
     "mergevet": {
       "command": "npx",
       "args": ["-y", "@mergevet/mcp"],
-      "env": { "VERIFORGE_BASE_URL": "https://mergevet.com" }
+      "env": { "MERGEVET_BASE_URL": "https://mergevet.com" }
     }
   }
 }
@@ -258,7 +258,7 @@ PyPI, Maven, Packagist, NuGet, RubyGems). See
   closed when the client IP or limiter state is unavailable; exhaustion returns an
   honest `429` with `Retry-After` and a reason code, authenticated API-key
   requests bypass the anonymous budget, and a configurable IP/CIDR allowlist
-  (`VERIFORGE_RATE_LIMIT_ALLOWLIST`) exempts owner infrastructure.
+  (`MERGEVET_RATE_LIMIT_ALLOWLIST`) exempts owner infrastructure.
   Secret-shaped values are redacted before findings are published or sent to
   a model provider (see [Architecture](#architecture) for the exact masking
   rules and their honest limits), and any input trimmed by the review limits
@@ -313,9 +313,9 @@ Design rules enforced in code:
    tenant quota (100 submissions by default). Because one job can now
    retain up to roughly 8 MiB of content, durable storage ships safe
    defaults: terminal records are pruned after
-   `VERIFORGE_PLATFORM_RETENTION` (default `24h`; explicit `0` disables
+   `MERGEVET_PLATFORM_RETENTION` (default `24h`; explicit `0` disables
    cleanup), retained content is capped by
-   `VERIFORGE_PLATFORM_MAX_CONTENT_BYTES` (default 128 MiB, minus the
+   `MERGEVET_PLATFORM_MAX_CONTENT_BYTES` (default 128 MiB, minus the
    authenticated reserve for public admissions), and under capacity
    pressure the oldest terminal records are evicted before admission is
    refused — queued and running jobs are never evicted. Storage usage
@@ -335,18 +335,18 @@ Prerequisite: Docker with the Compose plugin. From a fresh clone:
 
 The script generates the two required secrets (platform auth identity and
 security-gateway token) into a mode-`0600` `.env.selfhost` file that is
-git-ignored, creates a local `.veriforge-data/` directory for durable state,
+git-ignored, creates a local `.mergevet-data/` directory for durable state,
 builds and starts the Compose stack, and waits for the dashboard health
 check. It never prints the generated secrets, and re-running it reuses the
 existing env file instead of rotating them. The dashboard binds to loopback
 only (`127.0.0.1:8088` by default; set `DASHBOARD_PORT` before the first run
 to change it) — put your own TLS reverse proxy in front before exposing it
-beyond the local host, and set `VERIFORGE_OPEN_TRUSTED_PROXY_COUNT` to your
+beyond the local host, and set `MERGEVET_OPEN_TRUSTED_PROXY_COUNT` to your
 real trusted hop count (see [Configuration](docs/configuration.md)).
 
 Two honest defaults of a fresh self-host:
 
-- **No model key, no model review.** Without `VERIFORGE_AI_MODEL_API_KEY`
+- **No model key, no model review.** Without `MERGEVET_AI_MODEL_API_KEY`
   (export it before the first run, or add it to `.env.selfhost` and re-run
   the script), reviews complete with `model_status: "skipped"` and empty
   findings — that is the deterministic fallback, not a clean bill of health.
@@ -370,7 +370,7 @@ Python AI service — terminal 1 (no third-party dependencies):
 
 ```bash
 cd services/ai-python
-VERIFORGE_AI_HOST=127.0.0.1 python3 server.py
+MERGEVET_AI_HOST=127.0.0.1 python3 server.py
 # listening on port 8090
 ```
 
@@ -382,9 +382,9 @@ value outside a throwaway local run:
 
 ```bash
 cd services/platform-go
-export VERIFORGE_LOCAL_TOKEN='replace-with-a-generated-local-secret'
-export VERIFORGE_PLATFORM_AUTH_IDENTITIES="[{\"token\":\"$VERIFORGE_LOCAL_TOKEN\",\"id\":\"local-user\",\"tenant_id\":\"local-tenant\",\"repository\":\"veriforgeai/veriforge\",\"role\":\"owner\"}]"
-export VERIFORGE_AI_ANALYZE_URL='http://127.0.0.1:8090/v1/analyze'
+export MERGEVET_LOCAL_TOKEN='replace-with-a-generated-local-secret'
+export MERGEVET_PLATFORM_AUTH_IDENTITIES="[{\"token\":\"$MERGEVET_LOCAL_TOKEN\",\"id\":\"local-user\",\"tenant_id\":\"local-tenant\",\"repository\":\"mergevet/app\",\"role\":\"owner\"}]"
+export MERGEVET_AI_ANALYZE_URL='http://127.0.0.1:8090/v1/analyze'
 go run .
 # MergeVet platform listening on :8080
 ```
@@ -399,12 +399,12 @@ placeholder):
 
 ```bash
 cd services/security-rust
-VERIFORGE_SECURITY_TOKEN='replace-with-a-generated-local-secret' cargo run
+MERGEVET_SECURITY_TOKEN='replace-with-a-generated-local-secret' cargo run
 # MergeVet security gateway listening on 127.0.0.1:8091
 ```
 
 For the hardened token-file quickstart (mode-`0600` token under
-`$XDG_STATE_HOME/veriforge/`), see
+`$XDG_STATE_HOME/mergevet/`), see
 [`services/security-rust/README.md`](services/security-rust/README.md).
 
 Dashboard — terminal 4:
@@ -450,7 +450,7 @@ dashboard). The SPA shell itself is served `no-store`, so this is a
 safety net, not a requirement for correctness.
 
 ```bash
-sudo docker compose --env-file /etc/veriforge/staging.env -f docker-compose.staging.yml -f docker-compose.public.yml up -d --build
+sudo docker compose --env-file /etc/mergevet/staging.env -f docker-compose.staging.yml -f docker-compose.public.yml up -d --build
 ```
 
 Provision the required secrets in a root-owned, mode-`0600` file outside the
@@ -460,21 +460,21 @@ the topology and start the stack:
 
 ```bash
 # Safe topology check (does not render secret values):
-sudo docker compose --env-file /etc/veriforge/staging.env -f docker-compose.staging.yml config --no-interpolate
+sudo docker compose --env-file /etc/mergevet/staging.env -f docker-compose.staging.yml config --no-interpolate
 
-sudo docker compose --env-file /etc/veriforge/staging.env -f docker-compose.staging.yml up -d --build
-sudo docker compose --env-file /etc/veriforge/staging.env -f docker-compose.staging.yml ps
+sudo docker compose --env-file /etc/mergevet/staging.env -f docker-compose.staging.yml up -d --build
+sudo docker compose --env-file /etc/mergevet/staging.env -f docker-compose.staging.yml ps
 
-dashboard_endpoint=$(sudo docker compose --env-file /etc/veriforge/staging.env -f docker-compose.staging.yml port dashboard 8080)
+dashboard_endpoint=$(sudo docker compose --env-file /etc/mergevet/staging.env -f docker-compose.staging.yml port dashboard 8080)
 curl --fail "http://${dashboard_endpoint}/healthz"
 # {"service":"dashboard","status":"ok"}
 
-sudo docker compose --env-file /etc/veriforge/staging.env -f docker-compose.staging.yml down
+sudo docker compose --env-file /etc/mergevet/staging.env -f docker-compose.staging.yml down
 ```
 
 Put TLS and any reverse proxy in front of the dashboard before exposing
 staging beyond the local host. The staging default
-`VERIFORGE_OPEN_TRUSTED_PROXY_COUNT=1` matches exactly one trusted forwarding
+`MERGEVET_OPEN_TRUSTED_PROXY_COUNT=1` matches exactly one trusted forwarding
 entry. The same count fits both dashboard listeners: port `8080` uses the
 normal host-proxy chain, while public port `8081` canonicalizes Cloudflare and
 Traefik into one trusted ingress entry. Set the count to the real trusted hop
@@ -497,14 +497,14 @@ while `curl` runs; on a shared machine, pass it through a private
 [`services/security-rust/README.md`](services/security-rust/README.md)).
 
 ```bash
-export VERIFORGE_LOCAL_TOKEN='replace-with-a-generated-local-secret'
+export MERGEVET_LOCAL_TOKEN='replace-with-a-generated-local-secret'
 
 curl -s -X POST http://127.0.0.1:8080/v1/reviews \
   -H 'Content-Type: application/json' \
-  -H "Authorization: Bearer $VERIFORGE_LOCAL_TOKEN" \
-  -H 'X-Veriforge-Tenant: local-tenant' \
+  -H "Authorization: Bearer $MERGEVET_LOCAL_TOKEN" \
+  -H 'X-MergeVet-Tenant: local-tenant' \
   -H 'Idempotency-Key: readme-example-1' \
-  -d '{"job_id":"job-001","repository":"veriforgeai/veriforge","commit_sha":"abcdef1","mode":"review"}'
+  -d '{"job_id":"job-001","repository":"mergevet/app","commit_sha":"abcdef1","mode":"review"}'
 ```
 
 Response (`202 Accepted`):
@@ -519,8 +519,8 @@ is configured and the job carries no excerpts:
 
 ```bash
 curl -s http://127.0.0.1:8080/v1/reviews/job-001 \
-  -H "Authorization: Bearer $VERIFORGE_LOCAL_TOKEN" \
-  -H 'X-Veriforge-Tenant: local-tenant'
+  -H "Authorization: Bearer $MERGEVET_LOCAL_TOKEN" \
+  -H 'X-MergeVet-Tenant: local-tenant'
 ```
 
 ```json
@@ -587,17 +587,17 @@ The public one-link review page is `/review`: paste a public GitHub pull
 request URL, submit it, and keep the page open while the same-origin
 `/v1/open/reviews` API is polled. In development, Vite proxies `/v1/open/*`
 to the local platform on `127.0.0.1:8080` unless
-`VITE_VERIFORGE_OPEN_REVIEW_PROXY_TARGET` overrides that target. The page does
+`VITE_MERGEVET_OPEN_REVIEW_PROXY_TARGET` overrides that target. The page does
 not use the operator adapter or any credential state.
 
 By default the operator dashboard uses its built-in demo adapter
 (`demoJobs` in `apps/dashboard/src/adapter.ts`), which returns one completed
-job — `rvw_8f31d2` for `veriforgeai/veriforge` pull request 14 — so you can
+job — `rvw_8f31d2` for `mergevet/app` pull request 14 — so you can
 explore the queue, finding detail, logs, reproduction, and provenance views
 without any backend.
 
-Set `VITE_VERIFORGE_DASHBOARD_ADAPTER=live` with
-`VITE_VERIFORGE_API_BASE_URL` and the `VITE_VERIFORGE_*_PATH` variables to
+Set `VITE_MERGEVET_DASHBOARD_ADAPTER=live` with
+`VITE_MERGEVET_API_BASE_URL` and the `VITE_MERGEVET_*_PATH` variables to
 point the dashboard at an HTTP backend that serves the
 `dashboard-adapter/v1` contract defined in `apps/dashboard/src/adapter.ts`.
 
@@ -659,7 +659,7 @@ python3 -m venv .venv
 .venv/bin/python -m json.tool contracts/review-job.schema.json >/dev/null && \
 .venv/bin/python -m json.tool contracts/review-result.schema.json >/dev/null && \
 .venv/bin/python -m json.tool contracts/eval-dataset-entry.schema.json >/dev/null && \
-VERIFORGE_INTEGRATION_TIMEOUT=120 .venv/bin/python -m unittest tests.test_contracts tests.test_contract_fixtures tests.test_integration
+MERGEVET_INTEGRATION_TIMEOUT=120 .venv/bin/python -m unittest tests.test_contracts tests.test_contract_fixtures tests.test_integration
 
 # Architecture crawl: deterministic cross-artifact consistency checks
 # (docs vs code, example vs schema, anchors/links, claim vs evidence,
@@ -738,11 +738,11 @@ docker-compose.public.yml  Optional Coolify/Traefik public HTTPS overlay
   or runtime is unavailable) proof runs return an honest `503` / `unproven`;
   nothing executes on the MergeVet host itself, and unproven findings are
   never presented as proven.
-- **Model reviews are opt-in.** Without `VERIFORGE_AI_MODEL_API_KEY` (or
+- **Model reviews are opt-in.** Without `MERGEVET_AI_MODEL_API_KEY` (or
   without excerpts in the job), the AI service returns `completed` with
   empty findings via the deterministic fallback. Empty findings therefore
   do not prove a change is defect-free. An optional fallback model
-  (`VERIFORGE_AI_FALLBACK_MODEL_NAME` + key) runs only after the primary model
+  (`MERGEVET_AI_FALLBACK_MODEL_NAME` + key) runs only after the primary model
   times out; it is inert unless both are configured and is never the default
   review path.
 - **Dashboard live mode needs a `dashboard-adapter/v1` backend.** In this
@@ -763,7 +763,7 @@ docker-compose.public.yml  Optional Coolify/Traefik public HTTPS overlay
   over-report intentional configurations. An empty scan result is not
   proof that source is safe.
 - **Production Bug Patterns Bank retrieval uses fast hybrid lookup with
-  automatic fail-open.** Setting `VERIFORGE_BUGBANK_ENABLED=true` enables
+  automatic fail-open.** Setting `MERGEVET_BUGBANK_ENABLED=true` enables
   pre-model retrieval over compressed curated patterns (`class` / `trigger` /
   `guard-missing` / `example` / `trap` summaries, kept to a bounded hint
   budget; offline provenance is never sent in prompts). The binary/local
@@ -772,7 +772,7 @@ docker-compose.public.yml  Optional Coolify/Traefik public HTTPS overlay
   9,879 curated Bug Patterns Bank patterns shipped with the repository
   (across Go, Rust, TypeScript, JavaScript, and Python, plus markup and
   config patterns) with any optional on-disk entries under
-  `<VERIFORGE_EVAL_DATASET_DIR>/production/` (on-disk entries win on ID
+  `<MERGEVET_EVAL_DATASET_DIR>/production/` (on-disk entries win on ID
   collision). The hosted deployment enables an optional external retrieval
   layer paired with fast in-process hybrid matching; a fresh self-host does
   not, so retrieval uses local deterministic matching until an operator
@@ -784,7 +784,7 @@ docker-compose.public.yml  Optional Coolify/Traefik public HTTPS overlay
   load and retrieval time.
 - **Storage retention is bounded by default.** The Compose stack stores
   durable state in the dataset volume: terminal jobs are pruned after
-  `VERIFORGE_PLATFORM_RETENTION` (default `24h`; explicit `0` disables
+  `MERGEVET_PLATFORM_RETENTION` (default `24h`; explicit `0` disables
   age-based cleanup), at most 1,000 records and 128 MiB of retained content
   are kept, and under capacity pressure the oldest terminal records are
   evicted before new work is refused — queued and running jobs are never

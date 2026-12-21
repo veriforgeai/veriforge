@@ -92,7 +92,7 @@ describe('missed API client', () => {
     const [url, init] = (fetchImpl as unknown as ReturnType<typeof vi.fn>).mock.calls[0] as [string, RequestInit]
     expect(url).toBe('/v1/missed-findings?repository=org%2Frepo&pull_request=58')
     expect((init.headers as Record<string, string>).Authorization).toBe('Bearer owner-token')
-    expect((init.headers as Record<string, string>)['X-Veriforge-Tenant']).toBe('open')
+    expect((init.headers as Record<string, string>)['X-MergeVet-Tenant']).toBe('open')
   })
   it('adjudicates and exports with the job id body', async () => {
     const fetchImpl = vi.fn(async (url: string) =>

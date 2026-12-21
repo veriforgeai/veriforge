@@ -12,7 +12,6 @@ import (
 	"math"
 	"net/http"
 	"net/url"
-	"os"
 	"regexp"
 	"sort"
 	"strconv"
@@ -133,13 +132,13 @@ type advisoryDedupeService struct {
 
 func newAdvisoryDedupeService(audits *auditService) *advisoryDedupeService {
 	queryURL := defaultOSVQueryURL
-	if raw := strings.TrimSpace(os.Getenv("VERIFORGE_OSV_QUERY_URL")); raw != "" {
+	if raw := strings.TrimSpace(mergevetGetenv("VERIFORGE_OSV_QUERY_URL")); raw != "" {
 		if parsed, err := url.Parse(raw); err == nil && (parsed.Scheme == "https" || (parsed.Scheme == "http" && (parsed.Hostname() == "127.0.0.1" || parsed.Hostname() == "localhost"))) {
 			queryURL = raw
 		}
 	}
 	limit := defaultDedupeRateLimit
-	if raw := strings.TrimSpace(os.Getenv("VERIFORGE_DEDUPE_RATE_LIMIT")); raw != "" {
+	if raw := strings.TrimSpace(mergevetGetenv("VERIFORGE_DEDUPE_RATE_LIMIT")); raw != "" {
 		if parsed, err := strconv.Atoi(raw); err == nil && parsed >= 1 && parsed <= 10000 {
 			limit = parsed
 		}

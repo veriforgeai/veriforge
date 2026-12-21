@@ -87,7 +87,7 @@ export const SUPPORT_TROUBLESHOOTING_CARDS: readonly SupportTroubleshootingCard[
       },
       {
         lead: 'Rate limits & idempotent comment updates: ',
-        body: 'Installations allow up to 20 reviews/hour (4 workers, queue depth 32). Subsequent commits update the existing <!-- veriforge-review:... --> comment in place rather than spamming new threads.',
+        body: 'Installations allow up to 20 reviews/hour (4 workers, queue depth 32). Subsequent commits update the existing marker-tracked comment in place rather than spamming new threads.',
       },
     ],
   },
@@ -108,7 +108,7 @@ export const SUPPORT_TROUBLESHOOTING_CARDS: readonly SupportTroubleshootingCard[
       },
       {
         lead: 'Authentication & rate limits: ',
-        body: 'Open access allows 30 requests/hour/IP. For authenticated dashboard/CI workflows, mint a personal API key (vf_live_...) in /settings/billing and verify VERIFORGE_BASE_URL uses HTTPS.',
+        body: 'Open access allows 30 requests/hour/IP. For authenticated dashboard/CI workflows, mint a personal API key (vf_live_...) in /settings/billing and verify MERGEVET_BASE_URL uses HTTPS.',
       },
       {
         lead: 'Verify live service health: ',
@@ -192,14 +192,14 @@ export function mountSupportPage(
     el('span', 'DIRECT CHANNELS', 'vf-pricing-status-badge'),
     el(
       'p',
-      `Open a public issue at github.com/veriforgeai/veriforge/issues, submit a missed defect via mergevet report-bug, or email ${SUPPORT_CONTACT_EMAIL} for direct support and security disclosures.`,
+      `Open a public issue at github.com/mergevet/app/issues, submit a missed defect via mergevet report-bug, or email ${SUPPORT_CONTACT_EMAIL} for direct support and security disclosures.`,
     ),
   )
 
   const metaStrip = el('div', undefined, 'vf-eval-meta-strip')
   const metaPills: readonly (readonly [string, string])[] = [
     ['Support & Security', SUPPORT_CONTACT_EMAIL],
-    ['Bug Tracker', 'veriforgeai/veriforge'],
+    ['Bug Tracker', 'mergevet/app'],
     ['Bug Bank CLI', 'mergevet report-bug'],
   ]
   for (const [label, value] of metaPills) {

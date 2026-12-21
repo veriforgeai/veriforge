@@ -127,7 +127,7 @@ type adminOverviewResponse struct {
 
 func newAdminOverviewHandler(deps adminOverviewDeps) http.HandlerFunc {
 	if deps.getenv == nil {
-		deps.getenv = os.Getenv
+		deps.getenv = mergevetGetenv
 	}
 	return func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
@@ -399,7 +399,7 @@ func readAdminMetering() adminMeteringSummary {
 		TokensCostAvailable: false,
 		Note:                "Review metering counts admitted reviews and input characters; token and cost totals come from the AI service usage log.",
 	}
-	path := strings.TrimSpace(os.Getenv("VERIFORGE_METERING_LOG"))
+	path := strings.TrimSpace(mergevetGetenv("VERIFORGE_METERING_LOG"))
 	if path == "" {
 		path = defaultMeteringLog
 	}
@@ -458,7 +458,7 @@ func readAdminMetering() adminMeteringSummary {
 }
 
 func readAIUsageMetering(summary *adminMeteringSummary) {
-	path := strings.TrimSpace(os.Getenv("VERIFORGE_AI_METERING_LOG"))
+	path := strings.TrimSpace(mergevetGetenv("VERIFORGE_AI_METERING_LOG"))
 	if path == "" {
 		path = defaultAIUsageLog
 	}

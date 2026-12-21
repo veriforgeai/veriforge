@@ -14,12 +14,12 @@ MERGEVET_BASE_URL=https://mergevet.com npx -y @mergevet/mcp
 
 The default base URL is already `https://mergevet.com`, the public MergeVet
 service. Set `MERGEVET_BASE_URL` when the service is reachable through another
-host or reverse proxy (the legacy `VERIFORGE_BASE_URL` variable is still read
+host or reverse proxy (the legacy `MERGEVET_BASE_URL` variable is still read
 as a fallback). Remote base URLs must use HTTPS; plaintext HTTP is accepted
 only for loopback addresses.
 
 Installing the package provides the `mergevet-mcp` binary (the legacy
-`veriforge-mcp` bin name is kept as an alias).
+`mergevet-mcp` bin name is kept as an alias).
 
 ## Build from source
 
@@ -95,6 +95,6 @@ clean. Never present a partial review as a full or clean review.
 
 ## Source and license
 
-Source: https://github.com/veriforgeai/veriforge (BUSL-1.1, see
-https://github.com/veriforgeai/veriforge/blob/main/LICENSE).
+Source: https://github.com/mergevet/app (BUSL-1.1, see
+https://github.com/mergevet/app/blob/main/LICENSE).
 Service: https://mergevet.com

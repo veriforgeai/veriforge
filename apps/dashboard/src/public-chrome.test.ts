@@ -274,13 +274,10 @@ describe('public-chrome navigation and SaaS footer data', () => {
   it('ensures every public nav item points to a valid route or external URL', () => {
     const labels = PUBLIC_NAV_ITEMS.map((item) => item.label)
     const hrefs = PUBLIC_NAV_ITEMS.map((item) => item.href)
-    expect(labels).toContain('Reviews')
-    expect(labels).toContain('Docs')
-    expect(labels).toContain('Pricing')
-    expect(labels).toContain('Dashboard')
-    expect(labels).toContain('FAQ')
-    expect(labels).toContain('Changelog')
-    expect(hrefs).toContain('/dashboard')
+    expect(labels).toEqual(['Verify', 'Secure', 'Audit', 'Docs', 'Pricing', 'FAQ', 'Changelog'])
+    expect(labels).not.toContain('Reviews')
+    expect(labels).not.toContain('Dashboard')
+    expect(hrefs).not.toContain('/dashboard')
     expect(hrefs).toContain('/#faq')
     expect(hrefs).toContain('/changelog')
     expect(labels).not.toContain('GitHub')
@@ -498,7 +495,9 @@ describe('public-chrome announcement bar and polished sticky navbar', () => {
       const mobileMenu = findElements(header, (node) => node.id === 'vf-public-mobile-nav')[0]!
       const mobileLinks = findElements(mobileMenu, (node) => node.tagName === 'A')
       const mobileLinkHrefs = mobileLinks.map((node) => node.href)
-      expect(mobileLinkHrefs).toContain('/dashboard')
+      expect(mobileLinkHrefs).not.toContain('/dashboard')
+      expect(mobileLinkHrefs).not.toContain('/review')
+      expect(mobileLinkHrefs).not.toContain('/login')
       expect(mobileLinkHrefs).toContain('/#faq')
       expect(mobileLinkHrefs).toContain('/changelog')
       expect(mobileMenu.hidden).toBe(true)
@@ -515,7 +514,7 @@ describe('public-chrome announcement bar and polished sticky navbar', () => {
       menuBtn.click()
       mobileLinks[0]!.focus()
       mobileLinks[0]!.click()
-      expect(navigated).toEqual(['/review'])
+      expect(navigated).toEqual(['/verify'])
       expect(mobileMenu.hidden).toBe(true)
       expect(ctx.doc.activeElement).toBe(menuBtn)
 
@@ -540,7 +539,7 @@ describe('public-chrome announcement bar and polished sticky navbar', () => {
     expect(publicChromeCss).toContain('backdrop-filter: blur(18px)')
   })
 
-  it('shows Sign In when unauthenticated and My Dashboard when authenticated in the public header', () => {
+  it('shows a single Start Free CTA when unauthenticated and My Dashboard when authenticated in the public header', () => {
     withStubDom(() => {
       const controller = new AbortController()
       const navigated: string[] = []
@@ -551,16 +550,10 @@ describe('public-chrome announcement bar and polished sticky navbar', () => {
         authUser: null,
         onNavigate: (path) => navigated.push(path),
       }) as unknown as StubElement
-      const anonAuth = findElements(anonHeader, (node) => node.className.includes('vf-landing-nav-auth'))[0]!
       const anonCta = findElements(anonHeader, (node) => node.className.includes('vf-landing-nav-cta'))[0]!
-      const mobileLogin = findElements(anonHeader, (node) => node.className.includes('vf-landing-mobile-auth'))[0]!
-      expect(anonAuth.textContent).toBe('Sign In')
-      expect(anonAuth.href).toBe('/login')
+      expect(findElements(anonHeader, (node) => node.href === '/login')).toHaveLength(0)
       expect(anonCta.textContent).toBe('Start Free →')
       expect(anonCta.href).toBe('/signup')
-      expect(mobileLogin.href).toBe('/login')
-      expect(mobileLogin.hidden).toBe(false)
-      anonAuth.click()
       anonCta.click()
 
       const authedHeader = createPublicHeader({
@@ -576,18 +569,16 @@ describe('public-chrome announcement bar and polished sticky navbar', () => {
         },
         onNavigate: (path) => navigated.push(path),
       }) as unknown as StubElement
-      const authedLink = findElements(authedHeader, (node) => node.className.includes('vf-landing-nav-auth'))[0]!
       const authedCta = findElements(authedHeader, (node) => node.className.includes('vf-landing-nav-cta'))[0]!
-      expect(authedLink.hidden).toBe(true)
       expect(authedCta.textContent).toBe('My Dashboard')
       expect(authedCta.href).toBe('/dashboard')
       const dashboardLinks = findElements(authedHeader, (node) => node.href === '/dashboard')
-      expect(dashboardLinks).toHaveLength(3)
+      expect(dashboardLinks).toHaveLength(1)
       expect(dashboardLinks).toContain(authedCta)
       expect(findElements(authedHeader, (node) => node.href === '/login' && !node.hidden)).toHaveLength(0)
       authedCta.click()
 
-      expect(navigated).toEqual(['/login', '/signup', '/dashboard'])
+      expect(navigated).toEqual(['/signup', '/dashboard'])
       controller.abort()
     })
   })

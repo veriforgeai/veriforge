@@ -58,10 +58,10 @@ total; a different verdict for the same finding stays distinguishable.
 
 ## Durable Persistence & Retention
 
-- **Storage path**: configured via `VERIFORGE_HARD_NEGATIVE_BANK_PATH`,
+- **Storage path**: configured via `MERGEVET_HARD_NEGATIVE_BANK_PATH`,
   defaulting to
-  `<VERIFORGE_EVAL_DATASET_DIR>/hard-negative-bank/hard-negative-bank.json`
-  when `VERIFORGE_EVAL_DATASET_DIR` is set, so records survive container
+  `<MERGEVET_EVAL_DATASET_DIR>/hard-negative-bank/hard-negative-bank.json`
+  when `MERGEVET_EVAL_DATASET_DIR` is set, so records survive container
   recreates.
 - **File safety**: atomic temp-file write + `fsync` + `0600` permissions +
   directory sync; symlinks are rejected.
@@ -69,7 +69,7 @@ total; a different verdict for the same finding stays distinguishable.
   never blocks a proof, a review, or an outcome submission. A store that
   fails to open falls back to a process-local in-memory store.
 - **Retention**: records are retained for **90 days**
-  (`VERIFORGE_HARD_NEGATIVE_RETENTION_DAYS`, default `90`, max `365`,
+  (`MERGEVET_HARD_NEGATIVE_RETENTION_DAYS`, default `90`, max `365`,
   capped at 50,000 records, oldest pruned first). Aggregates cover the
   retained window.
 
@@ -85,7 +85,7 @@ are hashed server-side and never persisted). Authentication matches
 session with CSRF); unauthenticated calls return `401`, and payloads
 carrying code or unknown fields return `400`. Rate limited per
 authenticated actor (default `120/hour`,
-`VERIFORGE_HARD_NEGATIVE_RATE_LIMIT` / `VERIFORGE_HARD_NEGATIVE_RATE_WINDOW`).
+`MERGEVET_HARD_NEGATIVE_RATE_LIMIT` / `MERGEVET_HARD_NEGATIVE_RATE_WINDOW`).
 
 ### `GET /v1/open/hard-negative-stats` (Public, Aggregate-Only)
 

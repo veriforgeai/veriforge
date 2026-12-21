@@ -30,12 +30,12 @@ Repeated submissions for the same `(finding_fingerprint, actor_hash)` update the
 
 ## Durable Persistence & Retention Policy
 
-- **Storage path**: configured via `VERIFORGE_OUTCOME_BANK_PATH`, defaulting to `<VERIFORGE_EVAL_DATASET_DIR>/outcome-bank/outcome-bank.json` when `VERIFORGE_EVAL_DATASET_DIR` is set (matching `platform-state.json` durability across container recreates without placing files in the root eval-dataset entry scan directory).
+- **Storage path**: configured via `MERGEVET_OUTCOME_BANK_PATH`, defaulting to `<MERGEVET_EVAL_DATASET_DIR>/outcome-bank/outcome-bank.json` when `MERGEVET_EVAL_DATASET_DIR` is set (matching `platform-state.json` durability across container recreates without placing files in the root eval-dataset entry scan directory).
 - **File safety**: atomic temp-file write + `fsync` + `0600` permissions + directory sync; symlinks are rejected.
 - **Fail-open for reviews**: any outcome-store I/O or weight lookup error fails open so code review jobs are never blocked or degraded.
 - **Retention**:
-  - **Raw outcome records**: retained for **90 days** (`VERIFORGE_OUTCOME_RAW_RETENTION_DAYS`, default `90`, capped at 50,000 raw records). Older raw records are pruned and folded into counts-only monthly rollups (`YYYY-MM`).
-  - **Monthly aggregate rollups**: retained for **24 months** (`VERIFORGE_OUTCOME_AGGREGATE_RETENTION_MONTHS`, default `24`). Buckets older than 24 months are pruned automatically.
+  - **Raw outcome records**: retained for **90 days** (`MERGEVET_OUTCOME_RAW_RETENTION_DAYS`, default `90`, capped at 50,000 raw records). Older raw records are pruned and folded into counts-only monthly rollups (`YYYY-MM`).
+  - **Monthly aggregate rollups**: retained for **24 months** (`MERGEVET_OUTCOME_AGGREGATE_RETENTION_MONTHS`, default `24`). Buckets older than 24 months are pruned automatically.
 
 ## Endpoints
 
@@ -44,12 +44,12 @@ Repeated submissions for the same `(finding_fingerprint, actor_hash)` update the
 Records or updates a finding outcome. Accepts any of:
 
 1. **Personal API key**: `Authorization: Bearer vf_live_...` (requires `review` scope).
-2. **Dashboard session cookie**: `veriforge_session` (same-origin CSRF enforced).
-3. **Platform bearer token**: `Authorization: Bearer <token>` configured in `VERIFORGE_PLATFORM_AUTH_IDENTITIES`.
+2. **Dashboard session cookie**: `mergevet_session` (same-origin CSRF enforced).
+3. **Platform bearer token**: `Authorization: Bearer <token>` configured in `MERGEVET_PLATFORM_AUTH_IDENTITIES`.
 
 Unauthenticated calls return `401 Unauthorized`. Callers may submit either `finding_fingerprint` directly or `job_id` + `finding_index` (in which case the platform hashes the finding server-side and auto-attaches language and injected `bug_bank` pattern IDs without storing any finding text).
 
-Rate limited per authenticated actor (default `120/hour`, configurable via `VERIFORGE_OUTCOME_RATE_LIMIT` and `VERIFORGE_OUTCOME_RATE_WINDOW`, reusing the platform allowlist).
+Rate limited per authenticated actor (default `120/hour`, configurable via `MERGEVET_OUTCOME_RATE_LIMIT` and `MERGEVET_OUTCOME_RATE_WINDOW`, reusing the platform allowlist).
 
 ### `POST /v1/outcomes/external` (Authenticated, Metadata-Only)
 
@@ -81,7 +81,7 @@ are exposed in public stats. See
 On HMAC-SHA256-verified `issue_comment` and `pull_request_review_comment` (`action: created`, non-bot sender) deliveries for pull requests, a comment whose first line matches:
 
 ```text
-/veriforge outcome <accepted|fixed|rejected|false_positive|ignored> [fingerprint=<64-hex>] [category=<cat>] [language=<lang>] [patterns=<id1,id2>]
+/mergevet outcome <accepted|fixed|rejected|false_positive|ignored> [fingerprint=<64-hex>] [category=<cat>] [language=<lang>] [patterns=<id1,id2>]
 ```
 
 records an outcome with `source: "github_app"` and an installation+repository `actor_hash`. The comment body is never persisted. Comments without this command prefix continue to return the standard `ignored` webhook response.
@@ -113,12 +113,12 @@ see [hard-negative-bank.md](hard-negative-bank.md).
 
 ## Learning Loop v1 (Flag-Gated, Default OFF)
 
-- Controlled by `VERIFORGE_OUTCOME_WEIGHTS_ENABLED` (**default `false` / OFF**).
+- Controlled by `MERGEVET_OUTCOME_WEIGHTS_ENABLED` (**default `false` / OFF**).
 - Computes a damped, strictly clamped multiplier in **`[0.75, 1.25]`** per pattern ID:
   - Positive signals: `fixed` (`+1.2`), `accepted` (`+1.0`).
   - Negative signals: `false_positive` (`-1.2`), `rejected` (`-0.8`).
   - Neutral: `ignored` (`0.0`).
-  - Minimum sample threshold: **5 decided outcomes** (`VERIFORGE_OUTCOME_WEIGHT_MIN_SAMPLES`, default `5`); patterns below this threshold stay neutral (`1.0`).
+  - Minimum sample threshold: **5 decided outcomes** (`MERGEVET_OUTCOME_WEIGHT_MIN_SAMPLES`, default `5`); patterns below this threshold stay neutral (`1.0`).
 - Applied only to already match-filtered production Bug Patterns Bank candidates during hint ranking. Match filtering runs before weighting so irrelevant hints cannot bypass the bar.
 - **Held-out & measurement banks are never touched or injected.**
 - **Current production flag state**: `OFF` (`false`) because initial dogfood history has 3 outcomes linked to pattern IDs (below the 5-sample minimum); enabling awaits measured held-out verification once live pattern-linked outcomes accumulate.

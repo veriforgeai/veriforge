@@ -39,11 +39,11 @@ func runSyncZeroGMMemory(args []string) int {
 	flags := flag.NewFlagSet("sync-0gm-memory", flag.ContinueOnError)
 	flags.SetOutput(os.Stderr)
 
-	defaultCfg := bugbank.ZeroGMConfigFromEnv(os.Getenv)
-	defaultCost := bugbank.CostGuardConfigFromEnv(os.Getenv)
-	datasetDir := eval.DatasetDirFromEnv(os.Getenv)
+	defaultCfg := bugbank.ZeroGMConfigFromEnv(mergevetGetenv)
+	defaultCost := bugbank.CostGuardConfigFromEnv(mergevetGetenv)
+	datasetDir := eval.DatasetDirFromEnv(mergevetGetenv)
 
-	prodDir := flags.String("production-dir", bugbank.ProductionDirFromEnv(os.Getenv), "production bug-bank directory (merged with embedded seed)")
+	prodDir := flags.String("production-dir", bugbank.ProductionDirFromEnv(mergevetGetenv), "production bug-bank directory (merged with embedded seed)")
 	statePath := flags.String("state", defaultCfg.SyncStatePath, "path to 0GM sync state JSON file")
 	model := flags.String("model", defaultCfg.Model, "0GM memory model id")
 	baseURL := flags.String("base-url", defaultCfg.BaseURL, "0G router OpenAI-compatible base URL")
@@ -136,9 +136,9 @@ func runSyncZeroGMMemory(args []string) int {
 			if hasExplicitKeyFile {
 				return explicitKeyFile
 			}
-			return os.Getenv(k)
+			return mergevetGetenv(k)
 		default:
-			return os.Getenv(k)
+			return mergevetGetenv(k)
 		}
 	})
 	if hasExplicitKeyFile {

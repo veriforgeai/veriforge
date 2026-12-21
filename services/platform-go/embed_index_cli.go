@@ -54,11 +54,11 @@ func runBuildEmbedIndex(args []string) int {
 	flags := flag.NewFlagSet("build-embed-index", flag.ContinueOnError)
 	flags.SetOutput(os.Stderr)
 
-	defaultCfg := bugbank.ZeroGEmbedConfigFromEnv(os.Getenv)
-	defaultCost := bugbank.CostGuardConfigFromEnv(os.Getenv)
-	datasetDir := eval.DatasetDirFromEnv(os.Getenv)
+	defaultCfg := bugbank.ZeroGEmbedConfigFromEnv(mergevetGetenv)
+	defaultCost := bugbank.CostGuardConfigFromEnv(mergevetGetenv)
+	datasetDir := eval.DatasetDirFromEnv(mergevetGetenv)
 
-	prodDir := flags.String("production-dir", bugbank.ProductionDirFromEnv(os.Getenv), "production bug-bank directory (merged with embedded seed)")
+	prodDir := flags.String("production-dir", bugbank.ProductionDirFromEnv(mergevetGetenv), "production bug-bank directory (merged with embedded seed)")
 	outputPath := flags.String("output", defaultCfg.IndexPath, "output .vfidx file path")
 	model := flags.String("model", defaultCfg.Model, "0G embedding model id")
 	baseURL := flags.String("base-url", defaultCfg.BaseURL, "0G router OpenAI-compatible base URL")
@@ -145,7 +145,7 @@ func runBuildEmbedIndex(args []string) int {
 				BaseURL:    *baseURL,
 				Model:      resolvedModel,
 				APIKeyFile: strings.TrimSpace(*apiKeyFile),
-				APIKey:     os.Getenv("VERIFORGE_BUGBANK_0G_API_KEY"),
+				APIKey:     mergevetGetenv("VERIFORGE_BUGBANK_0G_API_KEY"),
 				Timeout:    time.Duration(*timeoutMs) * time.Millisecond,
 			}, costGuard, nil)
 		},

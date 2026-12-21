@@ -214,7 +214,7 @@ func runBenchmarkRetrieval(args []string) int {
 		fmt.Fprintf(os.Stderr, "benchmark-retrieval: load production seed: %v\n", err)
 		return 1
 	}
-	prodDirEntries, _, err := bugbank.LoadProductionDir(bugbank.ProductionDirFromEnv(os.Getenv))
+	prodDirEntries, _, err := bugbank.LoadProductionDir(bugbank.ProductionDirFromEnv(mergevetGetenv))
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "benchmark-retrieval: load production dir: %v\n", err)
 		return 1

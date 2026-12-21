@@ -22,7 +22,7 @@ The Team quota is read as 500 reviews per seat per month pooled across the team 
 - Seats are resolved server-side before any provider call:
   - Pro: omitted or `1` only; any other quantity is `400`.
   - Team: omitted defaults to `2`; below `2` or above `100` is `400`.
-- The provider request carries `product_cart: [{product_id, quantity}]` and a `return_url` on `VERIFORGE_PUBLIC_BASE_URL`.
+- The provider request carries `product_cart: [{product_id, quantity}]` and a `return_url` on `MERGEVET_PUBLIC_BASE_URL`.
 - Response: `{session_id, checkout_url, plan, quantity, mode}`. Creating a checkout session never changes the account plan; only a signed webhook does.
 - `POST /v1/me/billing/portal` creates a Dodo customer portal session for the signed-in user (also `401` when anonymous).
 
@@ -58,15 +58,15 @@ Environment variable names only; values live in the deployment's secret store an
 
 | Variable | Purpose |
 | --- | --- |
-| `VERIFORGE_DODO_ENV` | `test` (default when empty) or `live` |
-| `VERIFORGE_DODO_API_BASE_URL` | Optional override; defaults to `https://test.dodopayments.com` for test and `https://live.dodopayments.com` for live |
-| `VERIFORGE_DODO_API_KEY` | Dodo API key for the selected environment |
-| `VERIFORGE_DODO_PRODUCT_PRO_ID` | Product id for the Pro plan |
-| `VERIFORGE_DODO_PRODUCT_TEAM_ID` | Product id for the Team plan |
-| `VERIFORGE_DODO_WEBHOOK_SECRET` | Standard Webhooks signing secret (`whsec_...`) |
-| `VERIFORGE_PUBLIC_BASE_URL` | Public platform origin used for checkout return URLs |
-| `VERIFORGE_USERS_DIR` | Persisted account state (where plan, subscription status and processed webhook ids are stored) |
-| `VERIFORGE_PLATFORM_AUTH_IDENTITIES` | Platform token identities |
+| `MERGEVET_DODO_ENV` | `test` (default when empty) or `live` |
+| `MERGEVET_DODO_API_BASE_URL` | Optional override; defaults to `https://test.dodopayments.com` for test and `https://live.dodopayments.com` for live |
+| `MERGEVET_DODO_API_KEY` | Dodo API key for the selected environment |
+| `MERGEVET_DODO_PRODUCT_PRO_ID` | Product id for the Pro plan |
+| `MERGEVET_DODO_PRODUCT_TEAM_ID` | Product id for the Team plan |
+| `MERGEVET_DODO_WEBHOOK_SECRET` | Standard Webhooks signing secret (`whsec_...`) |
+| `MERGEVET_PUBLIC_BASE_URL` | Public platform origin used for checkout return URLs |
+| `MERGEVET_USERS_DIR` | Persisted account state (where plan, subscription status and processed webhook ids are stored) |
+| `MERGEVET_PLATFORM_AUTH_IDENTITIES` | Platform token identities |
 
 ## What is proven in test mode
 
@@ -76,8 +76,8 @@ Read on 2026-12-21 from the Dodo test API (`https://test.dodopayments.com`) with
 
 | Product id | Name | Price | Currency | Interval | Expected | Result |
 | --- | --- | --- | --- | --- | --- | --- |
-| `pdt_0NuIY3cqqNj5oPG6d1bVV` | Veriforge Pro | 1500 minor units = $15.00 | USD | 1 Month, recurring | $15.00 / month | Match |
-| `pdt_0NuIY6cWjpzvZzcLZT5mu` | Veriforge Team | 4900 minor units = $49.00 | USD | 1 Month, recurring | $30.00 / seat / month | **Mismatch** |
+| `pdt_0NuIY3cqqNj5oPG6d1bVV` | MergeVet Pro | 1500 minor units = $15.00 | USD | 1 Month, recurring | $15.00 / month | Match |
+| `pdt_0NuIY6cWjpzvZzcLZT5mu` | MergeVet Team | 4900 minor units = $49.00 | USD | 1 Month, recurring | $30.00 / seat / month | **Mismatch** |
 
 The test account lists exactly these two products; there is no $30 Team product. Because the Team price does not match the locked price, the test-mode proof stopped at this gate: **no Dodo checkout sessions were created and no products were edited**.
 
@@ -111,10 +111,10 @@ Run against the built platform binary with the Dodo API base pointed at a loopba
 Every item below is owner-only; none of them was done in this change.
 
 1. Fix the Dodo **test** Team product to $30.00 USD per seat per month (it is currently $49.00) and confirm per-seat quantity pricing, then re-run the test-mode proof for Pro and Team `quantity: 2` checkout sessions and a real signed webhook round trip.
-2. Buy the production domain and set `VERIFORGE_PUBLIC_BASE_URL` to it.
+2. Buy the production domain and set `MERGEVET_PUBLIC_BASE_URL` to it.
 3. Approve the final prices: Pro $15/month, Team $30/seat/month with a 2-seat minimum.
 4. Create the live Dodo products for $15/month (Pro) and $30/seat/month (Team); record their product ids.
-5. Store the live API key, both live product ids and the live webhook secret in the deployment secret store under the variable names in the Configuration table; set `VERIFORGE_DODO_ENV=live`.
+5. Store the live API key, both live product ids and the live webhook secret in the deployment secret store under the variable names in the Configuration table; set `MERGEVET_DODO_ENV=live`.
 6. Configure the live webhook endpoint at `https://<domain>/v1/webhooks/dodo` with the subscription events `subscription.active`, `subscription.renewed`, `subscription.on_hold`, `subscription.failed`, `subscription.cancelled` and `subscription.expired`.
 7. Deploy, run one real checkout per plan, confirm the signed webhook updates plan and quota in `GET /v1/me/billing`, and confirm a cancellation returns the account to Free.
 8. Decide when (and whether) the public pricing page moves from the waitlist call to action to live checkout; the code change is a separate release step.

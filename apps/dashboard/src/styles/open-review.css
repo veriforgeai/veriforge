@@ -321,6 +321,27 @@
   display: none;
 }
 
+.open-result-register-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+}
+
+.open-result-register-notice p {
+  margin: 0;
+}
+
+.open-result-register-link {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .open-result-summary {
   display: grid;
   gap: 8px;

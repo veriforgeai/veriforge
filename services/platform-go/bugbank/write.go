@@ -44,7 +44,7 @@ func WriteProductionEntry(dir string, entry Entry) (bool, error) {
 	if isForbiddenBankDir(cleaned) || isForbiddenBankDir(resolveExistingPrefix(cleaned)) {
 		return false, fmt.Errorf("refusing to write to forbidden measurement/held-out directory %q", cleaned)
 	}
-	if IsEvalDatasetRoot(cleaned, os.Getenv) {
+	if IsEvalDatasetRoot(cleaned, mergevetGetenv) {
 		return false, fmt.Errorf("%w: %q", ErrEvalDatasetRoot, cleaned)
 	}
 	if err := validateProductionEntryForWrite(entry); err != nil {
@@ -84,7 +84,7 @@ func WriteProductionEntry(dir string, entry Entry) (bool, error) {
 	if isForbiddenBankDir(resolveExistingPrefix(cleaned)) {
 		return false, fmt.Errorf("refusing to write to forbidden measurement/held-out directory %q", cleaned)
 	}
-	if IsEvalDatasetRoot(cleaned, os.Getenv) {
+	if IsEvalDatasetRoot(cleaned, mergevetGetenv) {
 		return false, fmt.Errorf("%w: %q", ErrEvalDatasetRoot, cleaned)
 	}
 
@@ -185,7 +185,7 @@ func ReadProductionEntry(dir, id string) (Entry, error) {
 	if isForbiddenBankDir(cleaned) || isForbiddenBankDir(resolveExistingPrefix(cleaned)) {
 		return Entry{}, fmt.Errorf("refusing to read forbidden measurement/held-out directory %q", cleaned)
 	}
-	if IsEvalDatasetRoot(cleaned, os.Getenv) {
+	if IsEvalDatasetRoot(cleaned, mergevetGetenv) {
 		return Entry{}, fmt.Errorf("%w: %q", ErrEvalDatasetRoot, cleaned)
 	}
 	if !productionEntryIDPattern.MatchString(id) || len(id) > 128 {

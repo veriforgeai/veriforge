@@ -97,7 +97,7 @@ type openBudget struct {
 }
 
 func openBudgetLimitFromEnv(name string, fallback int) int {
-	raw := strings.TrimSpace(os.Getenv(name))
+	raw := strings.TrimSpace(mergevetGetenv(name))
 	if raw == "" {
 		return fallback
 	}
@@ -114,7 +114,7 @@ func newOpenBudgetFromEnv() *openBudget {
 		dailyLimit:        openBudgetLimitFromEnv("VERIFORGE_OPEN_BUDGET_DAILY", defaultOpenBudgetDaily),
 		globalConcurrency: openBudgetLimitFromEnv("VERIFORGE_OPEN_BUDGET_GLOBAL_CONCURRENCY", defaultOpenBudgetGlobalConcurrency),
 		perIPConcurrency:  openBudgetLimitFromEnv("VERIFORGE_OPEN_BUDGET_PER_IP_CONCURRENCY", defaultOpenBudgetPerIPConcurrency),
-		path:              strings.TrimSpace(os.Getenv("VERIFORGE_OPEN_BUDGET_STATE_PATH")),
+		path:              strings.TrimSpace(mergevetGetenv("VERIFORGE_OPEN_BUDGET_STATE_PATH")),
 		pending:           make(map[uint64]string),
 		inFlight:          make(map[string]string),
 		now:               func() time.Time { return time.Now().UTC() },

@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"log"
 	"net/http"
-	"os"
 	"regexp"
 	"strconv"
 	"strings"
@@ -116,7 +115,7 @@ func (s *missedService) resolvedProductionBankDir() string {
 	if s != nil && strings.TrimSpace(s.productionBankDir) != "" {
 		return strings.TrimSpace(s.productionBankDir)
 	}
-	return bugbank.ProductionDirFromEnv(os.Getenv)
+	return bugbank.ProductionDirFromEnv(mergevetGetenv)
 }
 
 func isHeldOutPRNumber(pr *int) bool {
@@ -1240,7 +1239,7 @@ func sameProductionEntryKnowledge(a, b bugbank.Entry) bool {
 }
 
 func isProductionEvalRootConflict(prodDir string, evalStore *eval.Store) bool {
-	if bugbank.IsEvalDatasetRoot(prodDir, os.Getenv) {
+	if bugbank.IsEvalDatasetRoot(prodDir, mergevetGetenv) {
 		return true
 	}
 	if evalStore != nil && strings.TrimSpace(evalStore.Dir()) != "" {

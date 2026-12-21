@@ -417,7 +417,7 @@ func parseIPAllowlist(raw string) *ipAllowlist {
 }
 
 func openRateAllowlistFromEnv() *ipAllowlist {
-	raw := strings.TrimSpace(os.Getenv("VERIFORGE_RATE_LIMIT_ALLOWLIST"))
+	raw := strings.TrimSpace(mergevetGetenv("VERIFORGE_RATE_LIMIT_ALLOWLIST"))
 	if raw == "" {
 		raw = defaultOpenRateAllowlist
 	}
@@ -1668,6 +1668,8 @@ type openReviewService struct {
 	quotaJobTokens   map[string][]uint64
 	nextQuotaToken   uint64
 	nextOwnerSeq     uint64
+	anonTrial        *anonTrialStore
+	anonTrialOnce    sync.Once
 }
 
 type jobOwnerEntry struct {
@@ -1679,13 +1681,13 @@ var openReviewJobIDPattern = regexp.MustCompile(`^open-[0-9a-f]{24}$`)
 
 func openRateConfigFromEnv() (int, time.Duration) {
 	limit := defaultOpenRateLimit
-	if raw := strings.TrimSpace(os.Getenv("VERIFORGE_OPEN_RATE_LIMIT_PER_IP")); raw != "" {
+	if raw := strings.TrimSpace(mergevetGetenv("VERIFORGE_OPEN_RATE_LIMIT_PER_IP")); raw != "" {
 		if parsed, err := strconv.Atoi(raw); err == nil && parsed > 0 {
 			limit = parsed
 		}
 	}
 	window := defaultOpenRateWindow
-	if raw := strings.TrimSpace(os.Getenv("VERIFORGE_OPEN_RATE_WINDOW")); raw != "" {
+	if raw := strings.TrimSpace(mergevetGetenv("VERIFORGE_OPEN_RATE_WINDOW")); raw != "" {
 		if parsed, err := time.ParseDuration(raw); err == nil && parsed > 0 {
 			window = parsed
 		}
@@ -1694,7 +1696,7 @@ func openRateConfigFromEnv() (int, time.Duration) {
 }
 
 func openPreparationConcurrencyFromEnv() int {
-	if raw := strings.TrimSpace(os.Getenv("VERIFORGE_OPEN_PREPARATION_CONCURRENCY")); raw != "" {
+	if raw := strings.TrimSpace(mergevetGetenv("VERIFORGE_OPEN_PREPARATION_CONCURRENCY")); raw != "" {
 		if parsed, err := strconv.Atoi(raw); err == nil && parsed > 0 && parsed <= maxPreparationSlots {
 			return parsed
 		}
@@ -1703,7 +1705,7 @@ func openPreparationConcurrencyFromEnv() int {
 }
 
 func openWaitTimeoutFromEnv() time.Duration {
-	if raw := strings.TrimSpace(os.Getenv("VERIFORGE_OPEN_REVIEW_WAIT_TIMEOUT")); raw != "" {
+	if raw := strings.TrimSpace(mergevetGetenv("VERIFORGE_OPEN_REVIEW_WAIT_TIMEOUT")); raw != "" {
 		if parsed, err := time.ParseDuration(raw); err == nil && parsed > 0 && parsed <= maxOpenReviewWait {
 			return parsed
 		}
@@ -1714,7 +1716,7 @@ func openWaitTimeoutFromEnv() time.Duration {
 func newOpenReviewService(o *Orchestrator) *openReviewService {
 	limit, window := openRateConfigFromEnv()
 	github := newGitHubOpenClient()
-	service := &openReviewService{orchestrator: o, github: github, limiter: newIPRateLimiter(limit, window), budget: newOpenBudgetFromEnv(), allowlist: openRateAllowlistFromEnv(), waitTimeout: openWaitTimeoutFromEnv(), recorder: newOpenReviewRecorderFromEnv(github), preparationSlots: make(chan struct{}, openPreparationConcurrencyFromEnv()), jobOwners: make(map[string]jobOwnerEntry)}
+	service := &openReviewService{orchestrator: o, github: github, limiter: newIPRateLimiter(limit, window), budget: newOpenBudgetFromEnv(), allowlist: openRateAllowlistFromEnv(), waitTimeout: openWaitTimeoutFromEnv(), recorder: newOpenReviewRecorderFromEnv(github), preparationSlots: make(chan struct{}, openPreparationConcurrencyFromEnv()), jobOwners: make(map[string]jobOwnerEntry), anonTrial: newAnonTrialStore()}
 	if service.recorder != nil {
 		service.recorder.orchestrator = o
 		o.openArchiveAcked = service.recorder.archiveAckedFor
@@ -1764,8 +1766,8 @@ func parsePersonalAPIKeyHeader(r *http.Request) (string, bool) {
 }
 
 // authenticatePersonalAPIKey validates an optional Authorization: Bearer vf_live_...
-// header on open review endpoints. When no vf_live_ header is present it returns
-// (nil, true) so anonymous behavior remains 100% unchanged.
+// header. When no vf_live_ header is present it returns (nil, true); callers
+// that require an account use authenticateReviewCaller instead.
 func (s *openReviewService) authenticatePersonalAPIKey(w http.ResponseWriter, r *http.Request, requiredScopes ...string) (*UserAccount, bool) {
 	rawKey, present := parsePersonalAPIKeyHeader(r)
 	if !present {
@@ -1787,6 +1789,48 @@ func (s *openReviewService) authenticatePersonalAPIKey(w http.ResponseWriter, r 
 		return nil, false
 	}
 	return user, true
+}
+
+// authenticateReviewCaller requires an account on review and coding
+// endpoints: either a personal API key (CLI/SDK/MCP) or the dashboard
+// session cookie. Anonymous requests are rejected with 401 so review
+// capacity cannot be consumed without an account.
+func (s *openReviewService) authenticateReviewCaller(w http.ResponseWriter, r *http.Request, requiredScopes ...string) (*UserAccount, bool) {
+	user, ok := s.authenticateReviewCallerOptional(w, r, requiredScopes...)
+	if !ok {
+		return nil, false
+	}
+	if user == nil {
+		w.Header().Set("Cache-Control", "no-store")
+		writeUserError(w, http.StatusUnauthorized, "authentication required")
+		return nil, false
+	}
+	return user, true
+}
+
+// authenticateReviewCallerOptional resolves an API key or session cookie
+// when present. A presented-but-invalid credential is rejected; no
+// credential at all returns (nil, true) for the anonymous trial path.
+func (s *openReviewService) authenticateReviewCallerOptional(w http.ResponseWriter, r *http.Request, requiredScopes ...string) (*UserAccount, bool) {
+	if _, present := parsePersonalAPIKeyHeader(r); present {
+		return s.authenticatePersonalAPIKey(w, r, requiredScopes...)
+	}
+	userSvc := s.getUserAccounts()
+	token := readSessionToken(r)
+	if token == "" {
+		return nil, true
+	}
+	w.Header().Set("Cache-Control", "no-store")
+	if userSvc == nil || userSvc.initErr != nil || userSvc.store == nil {
+		writeUserError(w, http.StatusUnauthorized, "authentication required")
+		return nil, false
+	}
+	user, ok := userSvc.store.authenticateSession(token)
+	if !ok {
+		writeUserError(w, http.StatusUnauthorized, "authentication required")
+		return nil, false
+	}
+	return &user, true
 }
 
 func (s *openReviewService) addJobOwner(jobID, userID string) {
@@ -2123,7 +2167,7 @@ func loopbackForSinglePrivateProxyHop(raw string) string {
 }
 
 func openReservedAuthenticatedJobs(limit int) int {
-	if raw := strings.TrimSpace(os.Getenv("VERIFORGE_OPEN_AUTH_RESERVED_JOBS")); raw != "" {
+	if raw := strings.TrimSpace(mergevetGetenv("VERIFORGE_OPEN_AUTH_RESERVED_JOBS")); raw != "" {
 		if parsed, err := strconv.Atoi(raw); err == nil && parsed >= 0 {
 			if parsed >= limit {
 				if limit == 1 {
@@ -2148,7 +2192,7 @@ func openReservedAuthenticatedJobs(limit int) int {
 }
 
 func trustForwardedHeaders() bool {
-	switch strings.ToLower(strings.TrimSpace(os.Getenv("VERIFORGE_OPEN_TRUST_X_FORWARDED_FOR"))) {
+	switch strings.ToLower(strings.TrimSpace(mergevetGetenv("VERIFORGE_OPEN_TRUST_X_FORWARDED_FOR"))) {
 	case "1", "true", "yes":
 		return true
 	}
@@ -2156,7 +2200,7 @@ func trustForwardedHeaders() bool {
 }
 
 func trustedProxyCount() int {
-	value := strings.TrimSpace(os.Getenv("VERIFORGE_OPEN_TRUSTED_PROXY_COUNT"))
+	value := strings.TrimSpace(mergevetGetenv("VERIFORGE_OPEN_TRUSTED_PROXY_COUNT"))
 	if value == "" {
 		return 0
 	}
@@ -2705,7 +2749,7 @@ func setRateHeaders(w http.ResponseWriter, rate openRateStatus) {
 
 func (s *openReviewService) submitHandler() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		authUser, authOK := s.authenticatePersonalAPIKey(w, r, "review")
+		authUser, authOK := s.authenticateReviewCallerOptional(w, r, "review")
 		if !authOK {
 			return
 		}
@@ -2742,6 +2786,21 @@ func (s *openReviewService) submitHandler() http.HandlerFunc {
 			w.Header().Set("Retry-After", strconv.Itoa(int(retryAfter.Seconds())))
 			writeError(w, http.StatusTooManyRequests, "rate_limited", "open review rate limit exceeded for this IP")
 			return
+		}
+		// Anonymous callers get exactly one free scan per IP/device, ever.
+		// The claim is refunded if the scan never becomes a job.
+		var trialClaim *anonTrialClaim
+		if authUser == nil {
+			claim, trialOK := s.trialStore().claim(ip, deviceFingerprintFromRequest(r))
+			if !trialOK {
+				s.limiter.refund(ip, charge)
+				setRateHeaders(w, s.statusRate(ip, loopbackProxy, untrustedProxy))
+				w.Header().Set("Cache-Control", "no-store")
+				writeError(w, http.StatusUnauthorized, "anon_trial_used", "your free scan is used; sign in or register free to keep reviewing")
+				return
+			}
+			trialClaim = claim
+			defer trialClaim.release()
 		}
 		// Anonymous submissions also charge the global budget, so rotating
 		// source IPs cannot burn unbounded model quota. Authenticated
@@ -2824,6 +2883,9 @@ func (s *openReviewService) submitHandler() http.HandlerFunc {
 			submit = s.orchestrator.SubmitOwnedDeterministicWithWaitPinSnapshot
 		}
 		result, admittedJob, admittedMetadata, duplicate, err := submit(job, idempotencyKey, openReviewTenant, metadata)
+		if err == nil && trialClaim != nil {
+			trialClaim.attachJob(job.JobID)
+		}
 		admittedInput := input
 		if err == nil {
 			admittedInput = openInputFromStoredJob(admittedJob)
@@ -2920,12 +2982,30 @@ func (s *openReviewService) submitHandler() http.HandlerFunc {
 	}
 }
 
+// trialStore lazily initializes the anonymous trial store for services
+// constructed without the constructor (tests); production wiring sets it.
+func (s *openReviewService) trialStore() *anonTrialStore {
+	s.anonTrialOnce.Do(func() {
+		if s.anonTrial == nil {
+			s.anonTrial = newAnonTrialStore()
+		}
+	})
+	return s.anonTrial
+}
+
 func (s *openReviewService) statusHandler() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		if _, authOK := s.authenticatePersonalAPIKey(w, r, "read", "review"); !authOK {
+		jobID := r.PathValue("job_id")
+		authUser, authOK := s.authenticateReviewCallerOptional(w, r, "read", "review")
+		if !authOK {
 			return
 		}
-		jobID := r.PathValue("job_id")
+		if authUser == nil && !s.trialStore().isTrialJob(jobID) &&
+			!s.trialStore().allowlisted(clientIP(r, trustForwardedHeaders()), deviceFingerprintFromRequest(r)) {
+			w.Header().Set("Cache-Control", "no-store")
+			writeUserError(w, http.StatusUnauthorized, "authentication required")
+			return
+		}
 		if !openReviewJobIDPattern.MatchString(jobID) {
 			writeError(w, http.StatusNotFound, "job_not_found", "job not found")
 			return
@@ -2991,7 +3071,7 @@ func recordReviewMetering(authUser *UserAccount, input openReviewInput, budgetSt
 	for _, c := range input.contents {
 		chars += utf8.RuneCountInString(c.Content)
 	}
-	path := os.Getenv("VERIFORGE_METERING_LOG")
+	path := mergevetGetenv("VERIFORGE_METERING_LOG")
 	if path == "" {
 		path = "/tmp/veriforge-metering.jsonl"
 	}

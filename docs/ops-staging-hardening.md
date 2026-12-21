@@ -4,7 +4,7 @@ Status: proposal only. This document does not apply SSH, UFW, Docker, backup, or
 
 ## Repository/deployment findings
 
-The repository currently documents four local listeners: Go platform `8080`, Python AI `8090`, Rust security gateway `8091`, and dashboard `5173`. The code exposes `/healthz`; the Rust service fails closed unless `VERIFORGE_SECURITY_TOKEN` is present. The repository ships a Dockerfile per service (`apps/dashboard/Dockerfile`, `services/ai-python/Dockerfile`, `services/platform-go/Dockerfile`, `services/security-rust/Dockerfile`, `services/sandbox-runner/Dockerfile`) and two Compose bundles (`docker-compose.staging.yml`, `docker-compose.public.yml`); there is currently no systemd unit, backup script, or other deployment manifest in this repository. Do not infer production bind addresses, persistent volumes, database names, or public ports until the staging host owner confirms them.
+The repository currently documents four local listeners: Go platform `8080`, Python AI `8090`, Rust security gateway `8091`, and dashboard `5173`. The code exposes `/healthz`; the Rust service fails closed unless `MERGEVET_SECURITY_TOKEN` is present. The repository ships a Dockerfile per service (`apps/dashboard/Dockerfile`, `services/ai-python/Dockerfile`, `services/platform-go/Dockerfile`, `services/security-rust/Dockerfile`, `services/sandbox-runner/Dockerfile`) and two Compose bundles (`docker-compose.staging.yml`, `docker-compose.public.yml`); there is currently no systemd unit, backup script, or other deployment manifest in this repository. Do not infer production bind addresses, persistent volumes, database names, or public ports until the staging host owner confirms them.
 
 The intended staging topology is:
 
@@ -41,22 +41,22 @@ Do not paste `/etc/environment`, `.env` files, Docker inspect output containing 
 
 ### 1. Non-root deploy user
 
-Owner confirmation required. Choose a unique username; the example `veriforge-deploy` is a placeholder, not a value to copy blindly.
+Owner confirmation required. Choose a unique username; the example `mergevet-deploy` is a placeholder, not a value to copy blindly.
 
 ```sh
-sudo adduser --disabled-password --gecos '' veriforge-deploy
-sudo usermod --append --groups docker veriforge-deploy   # only if Docker group access is approved
-sudo install -d -m 0700 -o veriforge-deploy -g veriforge-deploy /home/veriforge-deploy/.ssh
-sudo install -m 0600 -o veriforge-deploy -g veriforge-deploy /path/to/approved/public-key.pub /home/veriforge-deploy/.ssh/authorized_keys
-sudo visudo -f /etc/sudoers.d/veriforge-deploy
+sudo adduser --disabled-password --gecos '' mergevet-deploy
+sudo usermod --append --groups docker mergevet-deploy   # only if Docker group access is approved
+sudo install -d -m 0700 -o mergevet-deploy -g mergevet-deploy /home/mergevet-deploy/.ssh
+sudo install -m 0600 -o mergevet-deploy -g mergevet-deploy /path/to/approved/public-key.pub /home/mergevet-deploy/.ssh/authorized_keys
+sudo visudo -f /etc/sudoers.d/mergevet-deploy
 ```
 
 If Docker group membership is used, treat it as root-equivalent. Prefer a narrowly scoped, reviewed sudo rule or a deployment runner with no interactive shell. Never grant passwordless unrestricted sudo merely for convenience. Validate ownership and permissions:
 
 ```sh
-sudo chown -R veriforge-deploy:veriforge-deploy /home/veriforge-deploy/.ssh
-sudo chmod 0700 /home/veriforge-deploy/.ssh
-sudo chmod 0600 /home/veriforge-deploy/.ssh/authorized_keys
+sudo chown -R mergevet-deploy:mergevet-deploy /home/mergevet-deploy/.ssh
+sudo chmod 0700 /home/mergevet-deploy/.ssh
+sudo chmod 0600 /home/mergevet-deploy/.ssh/authorized_keys
 ```
 
 ### 2. SSH key-only policy
@@ -70,9 +70,9 @@ CHANGE_ID='APPROVED_CHANGE_ID'
 case "$CHANGE_ID" in
   ''|*/*|*[!A-Za-z0-9._-]*) echo 'invalid APPROVED_CHANGE_ID' >&2; exit 1 ;;
 esac
-RECORD="/var/backups/veriforge-ssh/${CHANGE_ID}"
-DROPIN='/etc/ssh/sshd_config.d/60-veriforge-staging-hardening.conf'
-sudo install -d -m 0700 /var/backups/veriforge-ssh
+RECORD="/var/backups/mergevet-ssh/${CHANGE_ID}"
+DROPIN='/etc/ssh/sshd_config.d/60-mergevet-staging-hardening.conf'
+sudo install -d -m 0700 /var/backups/mergevet-ssh
 write_ssh_state_record() {
   state="$1"
   tmp="$RECORD/.state-write.tmp"
@@ -136,15 +136,15 @@ When a `Match` block can apply, also check the effective result with `sudo sshd 
 `PermitRootLogin no` must not be applied until a tested non-root administrative path exists. Validate from a separate terminal:
 
 ```sh
-ssh -o IdentitiesOnly=yes -o PreferredAuthentications=publickey -o PasswordAuthentication=no -o KbdInteractiveAuthentication=no -o StrictHostKeyChecking=yes veriforge-deploy@STAGING_HOST 'test "$(id -u)" -ne 0 && id -u && hostname'
+ssh -o IdentitiesOnly=yes -o PreferredAuthentications=publickey -o PasswordAuthentication=no -o KbdInteractiveAuthentication=no -o StrictHostKeyChecking=yes mergevet-deploy@STAGING_HOST 'test "$(id -u)" -ne 0 && id -u && hostname'
 ```
 
 Rollback, only from console or a still-open verified privileged session:
 
 ```sh
 CHANGE_ID='APPROVED_CHANGE_ID'
-RECORD="/var/backups/veriforge-ssh/${CHANGE_ID}"
-DROPIN='/etc/ssh/sshd_config.d/60-veriforge-staging-hardening.conf'
+RECORD="/var/backups/mergevet-ssh/${CHANGE_ID}"
+DROPIN='/etc/ssh/sshd_config.d/60-mergevet-staging-hardening.conf'
 case "$(sudo cat "$RECORD/state")" in
   present) sudo cp -a "$RECORD/dropin" "$DROPIN" ;;
   absent) sudo rm -f "$DROPIN" ;;
@@ -193,8 +193,8 @@ CHANGE_ID='APPROVED_CHANGE_ID'
 case "$CHANGE_ID" in
   ''|*/*|*[!A-Za-z0-9._-]*) echo 'invalid APPROVED_CHANGE_ID' >&2; exit 1 ;;
 esac
-RECORD="/var/backups/veriforge-ufw/${CHANGE_ID}"
-sudo install -d -m 0700 /var/backups/veriforge-ufw "$RECORD"
+RECORD="/var/backups/mergevet-ufw/${CHANGE_ID}"
+sudo install -d -m 0700 /var/backups/mergevet-ufw "$RECORD"
 record_recovery_value() {
   file="$1"
   expected="$2"
@@ -293,7 +293,7 @@ sudo ufw status numbered
 # Delete a desired rule only when this change added it; preserve rules that
 # predated it.
 CHANGE_ID='APPROVED_CHANGE_ID'
-RECORD="/var/backups/veriforge-ufw/${CHANGE_ID}"
+RECORD="/var/backups/mergevet-ufw/${CHANGE_ID}"
 SSH_RULE_PREEXISTING=$(sudo cat "$RECORD/ssh-rule-preexisting")
 TLS_RULE_PREEXISTING=$(sudo cat "$RECORD/tls-rule-preexisting")
 HTTP_RULE_PREEXISTING=$(sudo cat "$RECORD/http-rule-preexisting")
@@ -351,10 +351,10 @@ Owner confirmation required because this repository does not provide a productio
 A deployment must fail closed if required secret variables are absent. Use an external file with strict permissions, for example:
 
 ```sh
-sudo install -d -m 0750 -o root -g veriforge-deploy /etc/veriforge
-sudo install -m 0600 -o root -g root /securely-provisioned/veriforge-staging.env /etc/veriforge/staging.env
-test "$(sudo stat -c '%a %U %G' /etc/veriforge/staging.env)" = '600 root root'
-sudo grep -Eq '^VERIFORGE_SECURITY_TOKEN=[^[:space:]]+$' /etc/veriforge/staging.env
+sudo install -d -m 0750 -o root -g mergevet-deploy /etc/mergevet
+sudo install -m 0600 -o root -g root /securely-provisioned/mergevet-staging.env /etc/mergevet/staging.env
+test "$(sudo stat -c '%a %U %G' /etc/mergevet/staging.env)" = '600 root root'
+sudo grep -Eq '^MERGEVET_SECURITY_TOKEN=[^[:space:]]+$' /etc/mergevet/staging.env
 ```
 
 The provisioning mechanism must write the token without echoing it. Do not use `set -x`; do not pass secrets as command-line arguments.
@@ -427,37 +427,37 @@ Example operator-run skeleton; replace placeholders only in a private change rec
 
 Concurrent runs are not allowed. The lock is mandatory, and a second run must exit rather than queue or reuse the same timestamped path:
 
-Create or verify a dedicated `veriforge-backup` identity before use. Do not run
+Create or verify a dedicated `mergevet-backup` identity before use. Do not run
 the backup as a shared operator account. The directory is provisioned once for
 that identity; later runs verify it rather than changing ownership while another
 run may hold the lock:
 
 ```sh
-if ! sudo test -d /var/lib/veriforge-backup; then
-  sudo install -d -m 0700 -o veriforge-backup -g veriforge-backup /var/lib/veriforge-backup
+if ! sudo test -d /var/lib/mergevet-backup; then
+  sudo install -d -m 0700 -o mergevet-backup -g mergevet-backup /var/lib/mergevet-backup
 fi
-if test "$(sudo stat -c '%U:%G:%a' /var/lib/veriforge-backup)" = 'veriforge-backup:veriforge-backup:700'; then
-  sudo -u veriforge-backup bash <<'BACKUP'
+if test "$(sudo stat -c '%U:%G:%a' /var/lib/mergevet-backup)" = 'mergevet-backup:mergevet-backup:700'; then
+  sudo -u mergevet-backup bash <<'BACKUP'
 (
 set -Eeuo pipefail
 umask 077
 STAMP=$(date -u +%Y%m%dT%H%M%SZ)
-DEST='approved-encrypted-offhost:/veriforge/staging/'
+DEST='approved-encrypted-offhost:/mergevet/staging/'
 SRC='/approved/persistent-data/'
-ARCHIVE="/var/lib/veriforge-backup/veriforge-staging-${STAMP}.tar.zst"
-LOCK='/var/lib/veriforge-backup/.veriforge-staging.lock'
+ARCHIVE="/var/lib/mergevet-backup/mergevet-staging-${STAMP}.tar.zst"
+LOCK='/var/lib/mergevet-backup/.mergevet-staging.lock'
 BACKUP_COMPLETE=0
 ARCHIVE_CREATED_BY_SESSION=0
 exec 9>"$LOCK"
 if ! flock -n 9; then
-  echo 'another veriforge backup run is already active' >&2
+  echo 'another mergevet backup run is already active' >&2
   exit 1
 fi
 if [[ -e "$ARCHIVE" || -e "${ARCHIVE}.sha256" ]]; then
   echo 'refusing to overwrite an existing backup path' >&2
   exit 1
 fi
-WORKDIR=$(mktemp -d /var/lib/veriforge-backup/.work.XXXXXX)
+WORKDIR=$(mktemp -d /var/lib/mergevet-backup/.work.XXXXXX)
 TMP_ARCHIVE="$WORKDIR/archive.tar.zst"
 TMP_CHECKSUM="$WORKDIR/archive.sha256"
 cleanup() {
@@ -491,7 +491,7 @@ fi
 )
 BACKUP
 else
-  echo 'backup directory is not owned by veriforge-backup with mode 0700' >&2
+  echo 'backup directory is not owned by mergevet-backup with mode 0700' >&2
   false
 fi
 ```

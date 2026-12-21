@@ -74,7 +74,7 @@ function bugReportPayload(): BugReportResult {
 
 async function connectedClient(reviewClient: MergeVetReviewClient) {
   const server = createMergeVetMcpServer({ client: reviewClient });
-  const client = new Client({ name: "mergevet-test", version: "0.2.0" });
+  const client = new Client({ name: "mergevet-test", version: "0.2.1" });
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
   await Promise.all([
     server.connect(serverTransport),

@@ -11,7 +11,6 @@ import (
 	"log"
 	"net/http"
 	"net/url"
-	"os"
 	"path"
 	"regexp"
 	"sort"
@@ -89,7 +88,7 @@ func (c githubContextConfig) normalize() githubContextConfig {
 
 func githubContextConfigFromEnv() githubContextConfig {
 	cfg := defaultGitHubContextConfig()
-	if raw := strings.TrimSpace(os.Getenv("VERIFORGE_GITHUB_WEBHOOK_CONTEXT_ENABLED")); raw != "" {
+	if raw := strings.TrimSpace(mergevetGetenv("VERIFORGE_GITHUB_WEBHOOK_CONTEXT_ENABLED")); raw != "" {
 		switch strings.ToLower(raw) {
 		case "0", "false", "no", "off":
 			cfg.Enabled = false
@@ -99,28 +98,28 @@ func githubContextConfigFromEnv() githubContextConfig {
 			log.Printf("github context config: invalid VERIFORGE_GITHUB_WEBHOOK_CONTEXT_ENABLED; using default %t", defaultGitHubContextEnabled)
 		}
 	}
-	if raw := strings.TrimSpace(os.Getenv("VERIFORGE_GITHUB_WEBHOOK_CONTEXT_MAX_FILES")); raw != "" {
+	if raw := strings.TrimSpace(mergevetGetenv("VERIFORGE_GITHUB_WEBHOOK_CONTEXT_MAX_FILES")); raw != "" {
 		if parsed, err := strconv.Atoi(raw); err == nil && parsed > 0 {
 			cfg.MaxFiles = parsed
 		} else {
 			log.Printf("github context config: invalid VERIFORGE_GITHUB_WEBHOOK_CONTEXT_MAX_FILES; using default %d", defaultGitHubContextMaxFiles)
 		}
 	}
-	if raw := strings.TrimSpace(os.Getenv("VERIFORGE_GITHUB_WEBHOOK_CONTEXT_MAX_FILE_BYTES")); raw != "" {
+	if raw := strings.TrimSpace(mergevetGetenv("VERIFORGE_GITHUB_WEBHOOK_CONTEXT_MAX_FILE_BYTES")); raw != "" {
 		if parsed, err := strconv.Atoi(raw); err == nil && parsed > 0 {
 			cfg.MaxFileBytes = parsed
 		} else {
 			log.Printf("github context config: invalid VERIFORGE_GITHUB_WEBHOOK_CONTEXT_MAX_FILE_BYTES; using default %d", defaultGitHubContextMaxFileBytes)
 		}
 	}
-	if raw := strings.TrimSpace(os.Getenv("VERIFORGE_GITHUB_WEBHOOK_CONTEXT_MAX_TOTAL_BYTES")); raw != "" {
+	if raw := strings.TrimSpace(mergevetGetenv("VERIFORGE_GITHUB_WEBHOOK_CONTEXT_MAX_TOTAL_BYTES")); raw != "" {
 		if parsed, err := strconv.Atoi(raw); err == nil && parsed > 0 {
 			cfg.MaxTotalBytes = parsed
 		} else {
 			log.Printf("github context config: invalid VERIFORGE_GITHUB_WEBHOOK_CONTEXT_MAX_TOTAL_BYTES; using default %d", defaultGitHubContextMaxTotalBytes)
 		}
 	}
-	if raw := strings.TrimSpace(os.Getenv("VERIFORGE_GITHUB_WEBHOOK_CONTEXT_TIMEOUT")); raw != "" {
+	if raw := strings.TrimSpace(mergevetGetenv("VERIFORGE_GITHUB_WEBHOOK_CONTEXT_TIMEOUT")); raw != "" {
 		if parsed, err := time.ParseDuration(raw); err == nil && parsed > 0 {
 			cfg.Timeout = parsed
 		} else {
