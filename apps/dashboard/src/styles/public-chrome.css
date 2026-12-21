@@ -363,6 +363,33 @@
     color var(--dur-fast) var(--ease-out);
 }
 
+.vf-footer-social {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vf-footer-social-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-full);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+.vf-footer-social-link:hover {
+  border-color: var(--border-hover);
+  color: var(--text-primary);
+}
+
 .vf-footer-status-pill:hover {
   border-color: var(--border-hover);
   color: var(--text-primary);
@@ -556,6 +583,7 @@
 .vf-landing-menu-btn:focus-visible,
 .vf-landing-mobile-menu a:focus-visible,
 .vf-footer-status-pill:focus-visible,
+.vf-footer-social-link:focus-visible,
 .vf-site-footer-link:focus-visible {
   outline: 2px solid var(--brand-gold);
   outline-offset: 2px;

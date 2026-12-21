@@ -8,6 +8,7 @@ import {
   GITHUB_REPO_URL,
   NPM_PACKAGE_URLS,
   SIERA_LABS_URL,
+  SOCIAL_LINKS,
 } from './site-config'
 
 export type PublicNavItem = Readonly<{
@@ -449,6 +450,69 @@ export function syncPublicNavActive(root: HTMLElement, activePath: string | unde
   visit(root)
 }
 
+type SocialIconId = (typeof SOCIAL_LINKS)[number]['id']
+
+function createSocialIcon(id: SocialIconId): SVGSVGElement {
+  const ns = 'http://www.w3.org/2000/svg'
+  const svg = document.createElementNS(ns, 'svg')
+  svg.setAttribute('width', '17')
+  svg.setAttribute('height', '17')
+  svg.setAttribute('viewBox', '0 0 24 24')
+  svg.setAttribute('fill', 'none')
+  svg.setAttribute('stroke', 'currentColor')
+  svg.setAttribute('stroke-width', '1.8')
+  svg.setAttribute('stroke-linecap', 'round')
+  svg.setAttribute('stroke-linejoin', 'round')
+  svg.setAttribute('aria-hidden', 'true')
+  const shapes: Record<SocialIconId, readonly (readonly [string, Record<string, string>])[]> = {
+    x: [
+      ['path', { d: 'M4 4l16 16' }],
+      ['path', { d: 'M20 4L4 20' }],
+    ],
+    instagram: [
+      ['rect', { x: '3', y: '3', width: '18', height: '18', rx: '5' }],
+      ['circle', { cx: '12', cy: '12', r: '4' }],
+      ['circle', { cx: '17.2', cy: '6.8', r: '0.6', fill: 'currentColor' }],
+    ],
+    threads: [
+      ['path', { d: 'M15.5 12.6a3.6 3.6 0 1 1-3.6-3.6c2.1 0 3.6 1.7 3.6 3.6 0 2.9-2.1 4.7-4.9 4.7A6.4 6.4 0 1 1 17.2 10' }],
+    ],
+    linkedin: [
+      ['path', { d: 'M6.5 10.5V17' }],
+      ['circle', { cx: '6.5', cy: '6.8', r: '0.7', fill: 'currentColor' }],
+      ['path', { d: 'M11 17v-6.5' }],
+      ['path', { d: 'M11 13.8a3.2 3.2 0 0 1 6.4 0V17' }],
+      ['rect', { x: '3', y: '3', width: '18', height: '18', rx: '3.5' }],
+    ],
+    github: [
+      ['path', { d: 'M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.1-1.3-.3-2.5-1-3.5.3-1.2.3-2.4 0-3.5 0 0-1 0-3 1.5a13.4 13.4 0 0 0-8 0C6 2 5 2 5 2c-.3 1.1-.3 2.3 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5a4.8 4.8 0 0 0-1 3.5v4' }],
+      ['path', { d: 'M9 18c-4.5 2-5-2-7-2' }],
+    ],
+  }
+  for (const [tag, attrs] of shapes[id]) {
+    const node = document.createElementNS(ns, tag)
+    for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value)
+    svg.append(node)
+  }
+  return svg
+}
+
+function createFooterSocialLinks(): HTMLElement {
+  const nav = el('nav', undefined, 'vf-footer-social')
+  nav.setAttribute('aria-label', 'MergeVet social links')
+  for (const item of SOCIAL_LINKS) {
+    const a = el('a', undefined, 'vf-footer-social-link')
+    a.href = item.href
+    a.target = '_blank'
+    a.rel = 'noopener noreferrer'
+    a.setAttribute('aria-label', item.label)
+    a.title = item.label
+    a.append(createSocialIcon(item.id))
+    nav.append(a)
+  }
+  return nav
+}
+
 export function createPublicFooter(options: PublicFooterOptions = {}): PublicFooterElement {
   const footer = el('footer', undefined, 'vf-site-footer')
   footer.setAttribute('aria-label', 'Site footer')
@@ -479,7 +543,7 @@ export function createPublicFooter(options: PublicFooterOptions = {}): PublicFoo
   const statusText = el('span', 'Checking status…')
   statusLink.append(statusDot, statusText)
 
-  brandCol.append(brandLink, summary, statusLink)
+  brandCol.append(brandLink, summary, statusLink, createFooterSocialLinks())
   grid.append(brandCol)
 
   for (const column of PUBLIC_FOOTER_COLUMNS) {
