@@ -179,14 +179,21 @@ func (r *Retriever) localFullContentCandidates(items []QueryItem, limit int) []R
 
 	// Stage 2: chunk windows localize the evidence, so a strongly matching
 	// region of a large file is not diluted by unrelated sections.
-	chunks := make([]map[string]struct{}, 0, 16)
+	type localRecallWindow struct {
+		tokens map[string]struct{}
+		lang   string
+	}
+	windows := make([]localRecallWindow, 0, 16)
 	for _, item := range items {
-		if _, ok := LanguageFromPath(item.Path); !ok {
+		lang, ok := LanguageFromPath(item.Path)
+		if !ok {
 			continue
 		}
-		chunks = append(chunks, localRecallChunkTokens(item.Content)...)
+		for _, ct := range localRecallChunkTokens(item.Content) {
+			windows = append(windows, localRecallWindow{tokens: ct, lang: lang})
+		}
 	}
-	if len(chunks) == 0 {
+	if len(windows) == 0 {
 		return nil
 	}
 
@@ -199,8 +206,13 @@ func (r *Retriever) localFullContentCandidates(items []QueryItem, limit int) []R
 			continue
 		}
 		best, matched := 0.0, 0
-		for _, ct := range chunks {
-			score, _, m, ok := r.scoreLocalRecallChunk(ie, ct)
+		for _, win := range windows {
+			if win.lang != ie.entry.Language {
+				// A window from another language's file never supplies the
+				// evidence for this entry.
+				continue
+			}
+			score, _, m, ok := r.scoreLocalRecallChunk(ie, win.tokens)
 			if ok && score > best {
 				best, matched = score, m
 			}
@@ -311,6 +323,10 @@ func (r *Retriever) scoreLocalRecallChunk(ie *indexedEntry, chunk map[string]str
 	}
 	if anchorWeight > 0 {
 		anchorCov = anchorHit / anchorWeight
+	} else if len(ie.anchorTokens) > 0 {
+		// Every anchor token is uninformative (zero IDF); use unweighted
+		// coverage so complete matching evidence still scores fully.
+		anchorCov = float64(anchorHits) / float64(len(ie.anchorTokens))
 	}
 	if anchorHits == 0 {
 		return 0, 0, matched, false
@@ -349,23 +365,36 @@ func (r *Retriever) augmentWithLocalFullContent(items []QueryItem, base Retrieva
 		byClass[strings.ToLower(e.Hint.Class)] = len(combined)
 		combined = append(combined, e)
 	}
+	usedTokens := base.TotalTokens
 	added := false
 	for _, c := range local {
 		classKey := strings.ToLower(c.Hint.Class)
 		if idx, ok := byClass[classKey]; ok {
-			if c.Similarity > combined[idx].Similarity {
-				combined[idx] = c
-				byID[c.ID] = idx
-				added = true
+			current := combined[idx]
+			if c.Similarity <= current.Similarity {
+				continue
 			}
+			// A replacement that no longer fits the token budget would
+			// be dropped by SelectBounded, losing the base hint too.
+			if usedTokens-current.Tokens+c.Tokens > r.maxTokens {
+				continue
+			}
+			combined[idx] = c
+			byID[c.ID] = idx
+			usedTokens += c.Tokens - current.Tokens
+			added = true
 			continue
 		}
 		if _, ok := byID[c.ID]; ok {
 			continue
 		}
+		if usedTokens+c.Tokens > r.maxTokens {
+			continue
+		}
 		byID[c.ID] = len(combined)
 		byClass[classKey] = len(combined)
 		combined = append(combined, c)
+		usedTokens += c.Tokens
 		added = true
 	}
 	if !added {
@@ -389,7 +418,14 @@ func buildContentCorpusIDF(entries []indexedEntry) map[string]float64 {
 	}
 	df := make(map[string]int, 8192)
 	for _, ie := range entries {
+		// Document frequency counts entries, not occurrences: a token
+		// repeated inside one entry must raise its DF by exactly one.
+		seen := make(map[string]struct{}, len(ie.contentTokens))
 		for _, tok := range ie.contentTokens {
+			if _, dup := seen[tok]; dup {
+				continue
+			}
+			seen[tok] = struct{}{}
 			df[tok]++
 		}
 	}

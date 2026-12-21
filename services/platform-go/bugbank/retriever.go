@@ -536,7 +536,7 @@ func (r *Retriever) Retrieve(items []QueryItem) RetrievalResult {
 	}
 
 	if len(bestByID) == 0 {
-		return RetrievalResult{}
+		return r.augmentWithLocalFullContent(items, RetrievalResult{})
 	}
 
 	ranked := make([]candidate, 0, len(bestByID))

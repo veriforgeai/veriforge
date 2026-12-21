@@ -25,7 +25,12 @@ _READER_ASSIGN = re.compile(r"(\w+)\s*=\s*csv\.(?:reader|DictReader)\s*\(")
 _LOOP_IN_NAME = re.compile(r"for\s+[^:\n]+?\s+in\s+(\w+)\s*(?::|\))")
 _LOOP_INLINE = re.compile(r"for\s+[^:\n]+?\s+in\s+csv\.(?:reader|DictReader)\s*\(")
 _NEXT_NAME = re.compile(r"next\(\s*(\w+)\s*[,)]")
-_ERROR_GUARD = re.compile(r"except\s*\(?[^:\n]*\bcsv\.Error\b|field_size_limit\s*\(")
+_ERROR_GUARD = re.compile(r"except\s*\(?[^:\n]*\bcsv\.Error\b")
+_FIELD_LIMIT = re.compile(r"field_size_limit\s*\(")
+_REGISTERED_DIALECT = re.compile(
+    r"csv\.register_dialect\(\s*[\"']([\w.-]+)[\"']\s*,([^)\n]*)\)"
+)
+_DIALECT_ARG = re.compile(r"\bdialect\s*=\s*[\"']?([\w.-]+)[\"']?")
 _SIBLING = {
     "strict": re.compile(r"strict|unclosed|unterminated|swallow", re.IGNORECASE),
     "error": re.compile(r"csv\.?error|field[- ]?size|oversized|field limit", re.IGNORECASE),
@@ -55,6 +60,78 @@ def _call_text(content: str, start: int) -> str:
 
 def _strip(line: str) -> str:
     return re.sub(r"\s+", " ", line.strip())
+
+
+def _indent(line: str) -> int:
+    return len(line) - len(line.lstrip())
+
+
+def _try_has_csv_error_handler(lines: list[str], try_index: int) -> bool:
+    try_indent = _indent(lines[try_index])
+    for index in range(try_index + 1, len(lines)):
+        line = lines[index]
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        indent = _indent(line)
+        if indent > try_indent:
+            continue
+        if indent < try_indent:
+            return False
+        stripped = line.strip()
+        if stripped.startswith("except"):
+            if _ERROR_GUARD.match(stripped):
+                return True
+            continue
+        if stripped.startswith(("else:", "finally:")):
+            continue
+        return False
+    return False
+
+
+def _try_guard_protects(lines: list[str], index: int) -> bool:
+    limit = _indent(lines[index])
+    for back in range(index - 1, -1, -1):
+        line = lines[back]
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        indent = _indent(line)
+        if indent >= limit:
+            continue
+        stripped = line.strip()
+        if stripped == "try:":
+            if _try_has_csv_error_handler(lines, back):
+                return True
+        elif stripped.startswith(("def ", "async def ", "class ")):
+            return False
+        limit = indent
+    return False
+
+
+def _field_limit_protects(lines: list[str], index: int) -> bool:
+    indent = _indent(lines[index])
+    fn_start, fn_indent = 0, -1
+    for back in range(index - 1, -1, -1):
+        line = lines[back]
+        if not line.strip():
+            continue
+        bi = _indent(line)
+        if bi < indent and line.lstrip().startswith(("def ", "async def ")):
+            fn_start, fn_indent = back, bi
+            break
+    for k in range(fn_start, index):
+        if not _FIELD_LIMIT.search(lines[k]):
+            continue
+        if fn_indent < 0 and _indent(lines[k]) != 0:
+            continue
+        return True
+    return False
+
+
+def _iteration_protected(lines: list[str], anchor: int) -> bool:
+    index = anchor - 1
+    if index < 0 or index >= len(lines):
+        return False
+    return _try_guard_protects(lines, index) or _field_limit_protects(lines, index)
 
 
 def _duplicate(findings: list[Mapping[str, Any]], path: str, anchor: int, mech: str) -> bool:
@@ -88,10 +165,18 @@ def analyze_file(path: str, content: str) -> list[dict[str, Any]]:
         return []
     lines = content.split("\n")
     out: list[dict[str, Any]] = []
+    strict_dialects = {
+        name
+        for name, options in _REGISTERED_DIALECT.findall(content)
+        if _STRICT.search(options)
+    }
     seen_reader_lines: set[int] = set()
     for match in _READER_CALL.finditer(content):
         text = _call_text(content, match.start())
         if _STRICT.search(text):
+            continue
+        dialect = _DIALECT_ARG.search(text)
+        if dialect and dialect.group(1) in strict_dialects:
             continue
         anchor = _line_of(content, match.start())
         if anchor in seen_reader_lines:
@@ -99,23 +184,23 @@ def analyze_file(path: str, content: str) -> list[dict[str, Any]]:
         seen_reader_lines.add(anchor)
         if not _duplicate(out, path, anchor, "strict"):
             out.append(_candidate(path, "strict", anchor, lines[anchor - 1]))
-    if not _ERROR_GUARD.search(content):
-        names = set(_READER_ASSIGN.findall(content))
-        anchors: list[int] = []
-        for k, line in enumerate(lines):
-            if _LOOP_INLINE.search(line):
+    names = set(_READER_ASSIGN.findall(content))
+    anchors: list[int] = []
+    for k, line in enumerate(lines):
+        if _LOOP_INLINE.search(line):
+            anchors.append(k + 1)
+            continue
+        for name in _LOOP_IN_NAME.findall(line):
+            if name in names:
                 anchors.append(k + 1)
-                continue
-            for name in _LOOP_IN_NAME.findall(line):
-                if name in names:
-                    anchors.append(k + 1)
-        for match in _NEXT_NAME.finditer(content):
-            if match.group(1) in names:
-                anchors.append(_line_of(content, match.start()))
-        if anchors:
-            anchor = max(anchors)
-            if not _duplicate(out, path, anchor, "error"):
-                out.append(_candidate(path, "error", anchor, lines[anchor - 1]))
+    for match in _NEXT_NAME.finditer(content):
+        if match.group(1) in names:
+            anchors.append(_line_of(content, match.start()))
+    unguarded = [anchor for anchor in anchors if not _iteration_protected(lines, anchor)]
+    if unguarded:
+        anchor = max(unguarded)
+        if not _duplicate(out, path, anchor, "error"):
+            out.append(_candidate(path, "error", anchor, lines[anchor - 1]))
     return out
 
 

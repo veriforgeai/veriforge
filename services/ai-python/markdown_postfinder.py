@@ -3,10 +3,12 @@
 Bank hints often return topically related Markdown classes that silence the
 model on delimiter-level defects.  These checks re-examine the reviewed
 TypeScript/JavaScript file for four concrete defects.  Like the other
-postfinders, they only fire on the unguarded parser: when the file carries any
-of the hardened variants (code-span aware delimiter scan, fence run-length
-check, nested-bold adjustment, bracket-depth label scan), every check for that
-file stays quiet so fixed guard twins never receive a finding:
+postfinders, they only fire on the unguarded parser: each mechanism is
+silenced only by its own hardened variant (code-span aware delimiter scan,
+fence run-length check, nested-bold adjustment, bracket-depth label scan),
+scoped to the function that implements it, and the fence check additionally
+requires evidence of the defective ``startsWith("```")`` predicate rather
+than falling back to the ``isFence`` declaration:
 
 * the closing-delimiter scan does not skip backtick code spans;
 * the fence predicate ignores fence run length and closing-fence shape;
@@ -125,39 +127,38 @@ def analyze_file(path: str, content: str) -> list[dict[str, Any]]:
     closing = _function_span(lines, _FN["closing"])
     closing_body = "\n".join(lines[closing[0] : closing[1] + 1]) if closing else ""
     fence = _function_span(lines, _FN["fence"])
+    fence_body = "\n".join(lines[fence[0] : fence[1] + 1]) if fence else ""
     nested_at = next((k for k, line in enumerate(lines) if _NESTED_CALL.search(line)), None)
     link = _function_span(lines, _FN["link"])
     link_body = "\n".join(lines[link[0] : link[1] + 1]) if link else ""
-    guarded = (
-        (bool(closing) and "`" in closing_body)
-        or bool(_FENCE_LENGTH_GUARD.search(content))
-        or (
-            nested_at is not None
-            and bool(_NESTED_GUARD.search("\n".join(lines[nested_at : nested_at + 7])))
-        )
-        or (bool(link) and bool(_LABEL_BRACKET_GUARD.search(link_body)))
+    # Each mechanism is silenced only by its own hardened variant, scoped to
+    # the function that implements it.
+    closing_guarded = bool(closing) and "`" in closing_body
+    fence_guarded = bool(fence) and bool(_FENCE_LENGTH_GUARD.search(fence_body))
+    nested_guarded = (
+        nested_at is not None
+        and bool(_NESTED_GUARD.search("\n".join(lines[nested_at : nested_at + 7])))
     )
-    if guarded:
-        return []
+    link_guarded = bool(link) and bool(_LABEL_BRACKET_GUARD.search(link_body))
     out: list[dict[str, Any]] = []
-    if closing and _CODE_SPAN_USE.search(content):
+    if closing and not closing_guarded and _CODE_SPAN_USE.search(content):
         anchor = next(
             (k + 1 for k in range(closing[0], closing[1] + 1) if "indexOf(delimiter" in lines[k]),
             closing[0] + 1,
         )
         if not _duplicate(out, path, anchor, "closing"):
             out.append(_candidate(path, "closing", anchor, lines[anchor - 1]))
-    if fence:
+    if fence and not fence_guarded:
         anchor = next(
             (k + 1 for k in range(fence[0], fence[1] + 1) if _FENCE_STARTS.search(lines[k])),
-            fence[0] + 1,
+            None,
         )
-        if not _duplicate(out, path, anchor, "fence"):
+        if anchor is not None and not _duplicate(out, path, anchor, "fence"):
             out.append(_candidate(path, "fence", anchor, lines[anchor - 1]))
-    if nested_at is not None:
+    if nested_at is not None and not nested_guarded:
         if not _duplicate(out, path, nested_at + 1, "nested"):
             out.append(_candidate(path, "nested", nested_at + 1, lines[nested_at]))
-    if link:
+    if link and not link_guarded:
         anchor = next(
             (k + 1 for k in range(link[0], link[1] + 1) if _LABEL_SCAN.search(lines[k])),
             link[0] + 1,

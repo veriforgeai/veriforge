@@ -16,22 +16,28 @@ _PY_PATH = re.compile(r"\.py$", re.IGNORECASE)
 _GO_PATH = re.compile(r"\.go$", re.IGNORECASE)
 _PY_OUTPUT_ARG = re.compile(r'add_argument\(\s*["\'](?:--output|-o)["\']')
 _PY_OUTPUT_WRITE = re.compile(
-    r'open\(\s*(?:args\.)?output\b[^)\n]*["\'][wa]b?["\']|open\(\s*(?:args\.)?output\b'
+    r'open\(\s*(?:args\.)?output\b[^)\n]*["\'][wa]b?["\']'
     r"|Path\(\s*(?:args\.)?output\s*\)\.write_text"
 )
 _PY_CONTAINMENT = re.compile(
-    r"os\.path\.normpath|os\.path\.realpath|\.resolve\(\)|commonpath|commonprefix"
-    r"|os\.path\.isabs|isabs\(|startswith\(\s*[\"']\.\.|relative_to|Path\([^)]*\)\.resolve"
+    r"commonpath|commonprefix|os\.path\.isabs|isabs\(|startswith\(\s*[\"']\.\.|relative_to"
 )
 _GO_OUTPUT_FLAG = re.compile(r'(?:fs|flag)\.String\(\s*"output"')
 _GO_OUTPUT_WRITE = re.compile(
-    r"(?:writeLines|os\.Create|os\.WriteFile|os\.OpenFile|filepath\.Join)\(\s*\*output\b"
+    r"(?:writeLines|os\.Create|os\.WriteFile|os\.OpenFile)\(\s*\*output\b"
 )
 _GO_OUTPUT_TEST = re.compile(r'if\s+\*output\s*!=\s*""')
 _GO_CONTAINMENT = re.compile(
     r'strings\.Contains\(\s*\*output\s*,\s*"\.\."|strings\.HasPrefix\(\s*\*output'
-    r"|filepath\.IsAbs\(\s*\*output|filepath\.Rel\(|filepath\.Clean\(\s*\*output\s*\)\s*[!=]|\.\.`?\)"
+    r"|filepath\.IsAbs\(\s*\*output|filepath\.Rel\("
+    r"|filepath\.Clean\(\s*\*output\s*\)\s*[!=]="
 )
+_PY_NORMALIZE = re.compile(r"os\.path\.normpath|os\.path\.realpath|\.resolve\(\)|Path\([^)]*\)\.resolve")
+_PY_REJECTION = re.compile(
+    r"\braise\b|sys\.exit|os\._exit|abort\(|ValueError|ArgumentTypeError|BadRequest|HTTPException"
+)
+_GO_NORMALIZE = re.compile(r"filepath\.Clean\(\s*\*output\s*\)")
+_GO_REJECTION = re.compile(r"\breturn\b[^\n]*(?:err|fmt\.Errorf)|log\.Fatal|os\.Exit|panic\(")
 _TITLES = {
     "py": "Output path from the --output argument is written without containment validation, allowing path traversal outside the working directory via .. segments or absolute paths",
     "go": "Output path from the --output flag is written without traversal validation, allowing parent-directory or absolute paths outside the working directory",
@@ -68,24 +74,56 @@ def _candidate(path: str, lang: str, anchor: int, line: str) -> dict[str, Any]:
     }
 
 
+def _guard_name_checked(line: str) -> bool:
+    return bool(re.search(r"\boutput\b", line))
+
+
+def _py_guard_protects(lines: list[str], anchor: int) -> bool:
+    for back in range(anchor - 2, -1, -1):
+        line = lines[back]
+        if line.lstrip().startswith(("def ", "async def ", "class ")):
+            return False
+        if not _guard_name_checked(line):
+            continue
+        if _PY_CONTAINMENT.search(line):
+            return True
+        if _PY_NORMALIZE.search(line) and _PY_REJECTION.search(
+            "\n".join(lines[back : min(anchor - 1, back + 3)])
+        ):
+            return True
+    return False
+
+
+def _go_guard_protects(lines: list[str], anchor: int) -> bool:
+    for back in range(anchor - 2, -1, -1):
+        line = lines[back]
+        if line.lstrip().startswith("func "):
+            return False
+        if not _guard_name_checked(line):
+            continue
+        if _GO_CONTAINMENT.search(line):
+            return True
+        if _GO_NORMALIZE.search(line) and _GO_REJECTION.search(
+            "\n".join(lines[back : min(anchor - 1, back + 3)])
+        ):
+            return True
+    return False
+
+
 def _analyze_python(path: str, content: str, lines: list[str]) -> list[dict[str, Any]]:
     if not _PY_OUTPUT_ARG.search(content) or not _PY_OUTPUT_WRITE.search(content):
-        return []
-    if _PY_CONTAINMENT.search(content):
         return []
     anchor = next(
         (k + 1 for k, line in enumerate(lines) if _PY_OUTPUT_WRITE.search(line)),
         None,
     )
-    if anchor is None:
+    if anchor is None or _py_guard_protects(lines, anchor):
         return []
     return [_candidate(path, "py", anchor, lines[anchor - 1])]
 
 
 def _analyze_go(path: str, content: str, lines: list[str]) -> list[dict[str, Any]]:
     if not _GO_OUTPUT_FLAG.search(content) or not _GO_OUTPUT_WRITE.search(content):
-        return []
-    if _GO_CONTAINMENT.search(content):
         return []
     anchor = next(
         (k + 1 for k, line in enumerate(lines) if _GO_OUTPUT_WRITE.search(line)),
@@ -94,7 +132,7 @@ def _analyze_go(path: str, content: str, lines: list[str]) -> list[dict[str, Any
         (k + 1 for k, line in enumerate(lines) if _GO_OUTPUT_TEST.search(line)),
         None,
     )
-    if anchor is None:
+    if anchor is None or _go_guard_protects(lines, anchor):
         return []
     return [_candidate(path, "go", anchor, lines[anchor - 1])]
 

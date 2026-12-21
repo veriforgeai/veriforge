@@ -514,8 +514,9 @@ Precision is `tp / (tp + fp)` over every finding of the run. Recall and
 trap FP are the harness numbers: recall counts buggy cases whose seeded
 mechanism was reported; `trap_fp_strict` counts trap cases with at least
 one finding (any finding on a fixed twin is a strict trap FP even when it
-is adjudicated `tp`), and `trap_fp_mechanism_targeted` counts findings
-inside the seeded mechanism range only.
+is adjudicated `tp`), and `trap_fp_mechanism_targeted` counts trap cases with
+at least one finding inside the seeded mechanism range (several targeted
+findings on one trap still count once).
 
 Round table columns: round, code ref, recall ON/OFF, trap FP strict
 ON/OFF, findings, tp, fp, precision ON/OFF, hint micro-precision and

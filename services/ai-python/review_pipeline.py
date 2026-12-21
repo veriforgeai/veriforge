@@ -265,6 +265,17 @@ def _validate_findings(value: Any) -> list[dict[str, Any]]:
     return validated
 
 
+def _validate_candidates(value: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Validate merged candidates one by one, dropping any invalid one."""
+    validated: list[dict[str, Any]] = []
+    for candidate in value:
+        try:
+            validated.extend(_validate_findings([candidate]))
+        except ValueError:
+            continue
+    return validated
+
+
 _INTERNAL_RUBRIC_FIELDS = frozenset({"reasoning_rubric", "reasoning_rubric_domains"})
 
 
@@ -454,12 +465,19 @@ class ReviewPipeline:
         model_adapter: ReviewModelAdapter | None = None,
     ) -> dict[str, Any]:
         if status == "completed":
-            findings = apply_bank_gate(job, findings)
+            gate_contents = [
+                {**item, "content": str(redact_sensitive(item["content"]))}
+                if isinstance(item, Mapping) and isinstance(item.get("content"), str)
+                else item
+                for item in (job.get("contents") or [])
+            ]
+            findings = apply_bank_gate({**job, "contents": gate_contents}, findings)
             merged = merge_auth_findings(job, findings)
             merged = merge_markdown_findings(job, merged)
             merged = merge_csv_findings(job, merged)
             merged = merge_path_findings(job, merged)
-            findings = _validate_findings(merge_guard_findings(job, merge_secret_findings(job, merged)))
+            merged = merge_guard_findings(job, merge_secret_findings(job, merged))
+            findings = _validate_candidates(merged)
         result: dict[str, Any] = {
             "job_id": job["job_id"],
             "status": status,

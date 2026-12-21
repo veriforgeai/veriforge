@@ -10,9 +10,13 @@ from review_pipeline import (
     ModelAdapterError,
     PipelineConfig,
     ReviewPipeline,
+    _validate_candidates,
     attach_state_machine_rubric,
     redact_sensitive,
 )
+from csv_postfinder import analyze_file as analyze_csv, merge_csv_findings
+from markdown_postfinder import analyze_file as analyze_markdown
+from path_postfinder import analyze_file as analyze_path
 
 
 JOB = {"job_id": "job-1", "repository": "org/repo", "commit_sha": "abcdef1", "mode": "review"}
@@ -1721,12 +1725,20 @@ class BankGateTests(unittest.TestCase):
         )
         self.assertEqual(self._gate_with(evidence, log_id), [])
 
-    def test_speculative_nil_receiver_class_is_dropped(self):
+    def test_speculative_nil_receiver_class_is_dropped_only_with_excluded_precondition(self):
         nil_recv = gate_finding(
             title="closeArchive called on nil receiver dereferences nil pointer",
             evidence=self.OPEN_LINE,
         )
-        self.assertEqual(self._gate_with(self.OPEN_LINE, nil_recv), [])
+        # Without an excluded precondition the missing nil check is the
+        # defect itself, so the speculative class must not suppress it.
+        self.assertEqual(len(self._gate_with(self.OPEN_LINE, nil_recv)), 1)
+        precondition_ev = self.OPEN_LINE + "\n// closeArchive takes a value receiver; callers cannot pass nil"
+        preconditioned = gate_finding(
+            title="closeArchive called on nil receiver dereferences nil pointer",
+            evidence=precondition_ev,
+        )
+        self.assertEqual(self._gate_with(precondition_ev, preconditioned), [])
 
     def test_speculative_app_state_class_is_dropped(self):
         snapshot_ev = "if err := json.Unmarshal(data, &snap); err != nil {"
@@ -1997,7 +2009,7 @@ class BankGateDocumentedBehaviorFamilyTests(unittest.TestCase):
             "bug_bank_hints": [HINT],
         }
 
-    def test_twin_adjacent_nitpick_dropped_only_when_twin_guard_present(self):
+    def test_file_level_twin_adjacent_family_no_longer_suppresses(self):
         evidence = "\treturn summary"
         guard = '\tif !strings.EqualFold(strings.TrimSpace(profile.AuthProvider), "github") {\n\t\treturn false\n\t}\n'
         finding = gate_finding(
@@ -2006,11 +2018,14 @@ class BankGateDocumentedBehaviorFamilyTests(unittest.TestCase):
             line=1,
             evidence=evidence,
         )
+        # A guard that does not protect the reported operation (an unrelated
+        # AuthProvider comparison) no longer silences scanner or quota-error
+        # titles: the file-level suppression family was removed.
         guarded_job = {
             "contents": [{"path": "services/platform-go/admin_overview.go", "content": guard + evidence + "\n"}],
             "bug_bank_hints": [HINT],
         }
-        self.assertEqual(apply_bank_gate(guarded_job, [finding]), [])
+        self.assertEqual(len(apply_bank_gate(guarded_job, [finding])), 1)
         unguarded_job = {
             "contents": [{"path": "services/platform-go/admin_overview.go", "content": evidence + "\n"}],
             "bug_bank_hints": [HINT],
@@ -2019,7 +2034,7 @@ class BankGateDocumentedBehaviorFamilyTests(unittest.TestCase):
         unrelated = {**finding, "title": "Allowlist check accepts arbitrary provider claims"}
         self.assertEqual(len(apply_bank_gate(guarded_job, [unrelated])), 1)
 
-    def test_twin_adjacent_multiline_guard(self):
+    def test_twin_adjacent_multiline_family_no_longer_suppresses(self):
         evidence = "\tif productionSecretTokenPattern.MatchString(persisted) {"
         content = "func hasMultilineProductionSecretContext(lines []string, anchorIdx int) bool {\n" + evidence + "\n"
         finding = gate_finding(
@@ -2032,12 +2047,229 @@ class BankGateDocumentedBehaviorFamilyTests(unittest.TestCase):
             "contents": [{"path": "services/platform-go/adjudication_pipeline.go", "content": content}],
             "bug_bank_hints": [HINT],
         }
-        self.assertEqual(apply_bank_gate(job, [finding]), [])
+        self.assertEqual(len(apply_bank_gate(job, [finding])), 1)
         unguarded = {
             "contents": [{"path": "services/platform-go/adjudication_pipeline.go", "content": "x\n" + evidence + "\n"}],
             "bug_bank_hints": [HINT],
         }
         self.assertEqual(len(apply_bank_gate(unguarded, [finding])), 1)
+
+
+class PostfinderGuardTests(unittest.TestCase):
+    def test_csv_registered_strict_dialect_does_not_emit_strict_finding(self):
+        content = (
+            "import csv\n"
+            'csv.register_dialect("checked", csv.excel, strict=True)\n'
+            "def read(path):\n"
+            '    with open(path, newline="") as f:\n'
+            '        return list(csv.reader(f, dialect="checked"))\n'
+        )
+        self.assertEqual(analyze_csv("svc/reader.py", content), [])
+
+    def test_csv_unregistered_dialect_still_emits_strict_finding(self):
+        content = (
+            "import csv\n"
+            "def read(path):\n"
+            '    with open(path, newline="") as f:\n'
+            '        return list(csv.reader(f, dialect="checked"))\n'
+        )
+        titles = [f["title"] for f in analyze_csv("svc/reader.py", content)]
+        self.assertTrue(any("strict mode" in title for title in titles))
+
+    def test_csv_error_guard_is_scoped_to_the_enclosing_iteration(self):
+        guarded = (
+            "import csv\n"
+            "def read(path):\n"
+            '    with open(path, newline="") as f:\n'
+            "        try:\n"
+            "            for row in csv.reader(f, strict=True):\n"
+            "                use(row)\n"
+            "        except csv.Error:\n"
+            "            return []\n"
+        )
+        self.assertEqual(
+            [f for f in analyze_csv("svc/reader.py", guarded) if "without catching csv.Error" in f["title"]],
+            [],
+        )
+        mixed = guarded + ("# padding\n" * 12) + (
+            "def read_other(path):\n"
+            '    with open(path, newline="") as f:\n'
+            "        for row in csv.reader(f, strict=True):\n"
+            "            use(row)\n"
+        )
+        titles = [f["title"] for f in analyze_csv("svc/reader.py", mixed)]
+        self.assertTrue(any("without catching csv.Error" in title for title in titles))
+
+    def test_csv_field_size_limit_elsewhere_does_not_protect_every_reader(self):
+        content = (
+            "import csv\n"
+            "def read_guarded(path):\n"
+            "    csv.field_size_limit(10 * 1024 * 1024)\n"
+            '    with open(path, newline="") as f:\n'
+            "        for row in csv.reader(f, strict=True):\n"
+            "            use(row)\n"
+            + ("# padding\n" * 12)
+            + "def read_other(path):\n"
+            '    with open(path, newline="") as f:\n'
+            "        for row in csv.reader(f, strict=True):\n"
+            "            use(row)\n"
+        )
+        titles = [f["title"] for f in analyze_csv("svc/reader.py", content)]
+        self.assertTrue(any("without catching csv.Error" in title for title in titles))
+        guarded = (
+            "import csv\n"
+            "def read(path):\n"
+            "    csv.field_size_limit(10 * 1024 * 1024)\n"
+            '    with open(path, newline="") as f:\n'
+            "        for row in csv.reader(f, strict=True):\n"
+            "            use(row)\n"
+        )
+        self.assertEqual(
+            [f for f in analyze_csv("svc/reader.py", guarded) if "without catching csv.Error" in f["title"]],
+            [],
+        )
+
+    def test_markdown_guard_silences_only_its_own_mechanism(self):
+        fence_guarded = (
+            'const isBacktick = ch === "`";\n'
+            "function isFence(line: string): boolean {\n"
+            "  const fenceRun = line.match(/^`{3,}/);\n"
+            "  return !!fenceRun && line.trim().length >= fenceRun[0].length;\n"
+            "}\n"
+            "function findClosingDelimiter(text: string, start: number): number {\n"
+            "  return text.indexOf(delimiter, start);\n"
+            "}\n"
+        )
+        titles = [f["title"] for f in analyze_markdown("web/markdown.ts", fence_guarded)]
+        self.assertTrue(any("code spans" in t for t in titles))
+        self.assertFalse(any("Fence detection" in t for t in titles))
+
+        closing_guarded = (
+            'const isBacktick = ch === "`";\n'
+            "function findClosingDelimiter(text: string, start: number): number {\n"
+            '  const span = text.indexOf("`", start);\n'
+            "  return span > start ? span : text.indexOf(delimiter, start);\n"
+            "}\n"
+            "function isFence(line: string): boolean {\n"
+            '  return line.startsWith("```");\n'
+            "}\n"
+        )
+        titles = [f["title"] for f in analyze_markdown("web/markdown.ts", closing_guarded)]
+        self.assertTrue(any("Fence detection" in t for t in titles))
+        self.assertFalse(any("code spans" in t for t in titles))
+
+    def test_markdown_fence_finding_requires_defective_predicate_evidence(self):
+        hardened = (
+            "function isFence(line: string): boolean {\n"
+            "  const opener = line.match(/^ {0,3}`{3,}[ \\t]*$/);\n"
+            "  return !!opener && line.trim().length >= opener[0].length;\n"
+            "}\n"
+        )
+        self.assertEqual(analyze_markdown("web/markdown.ts", hardened), [])
+        naive = (
+            "function isFence(line: string): boolean {\n"
+            '  return line.startsWith("```");\n'
+            "}\n"
+        )
+        titles = [f["title"] for f in analyze_markdown("web/markdown.ts", naive)]
+        self.assertTrue(any("Fence detection" in t for t in titles))
+
+    def test_path_read_mode_write_never_fires(self):
+        base = (
+            "import argparse\n"
+            "parser = argparse.ArgumentParser()\n"
+            'parser.add_argument("--output", default="out.txt")\n'
+        )
+        read_only = base + (
+            "def run(args):\n"
+            '    with open(args.output, "r") as fh:\n'
+            "        return fh.read()\n"
+        )
+        self.assertEqual(analyze_path("tool/export.py", read_only), [])
+        default_mode = base + (
+            "def run(args):\n"
+            "    with open(args.output) as fh:\n"
+            "        return fh.read()\n"
+        )
+        self.assertEqual(analyze_path("tool/export.py", default_mode), [])
+
+    def test_path_normalization_without_rejection_does_not_suppress(self):
+        base = (
+            "import argparse\n"
+            "parser = argparse.ArgumentParser()\n"
+            'parser.add_argument("--output", default="out.txt")\n'
+        )
+        normalize_only = base + (
+            "def run(args):\n"
+            "    target = os.path.normpath(args.output)\n"
+            '    with open(args.output, "w") as fh:\n'
+            "        fh.write(data)\n"
+        )
+        self.assertEqual(len(analyze_path("tool/export.py", normalize_only)), 1)
+        escaped = base + (
+            "def run(args):\n"
+            "    target = os.path.normpath(args.output)\n"
+            "    if not target.startswith(OUT_BASE):\n"
+            "        raise ValueError('output escapes working directory')\n"
+            '    with open(args.output, "w") as fh:\n'
+            "        fh.write(data)\n"
+        )
+        self.assertEqual(analyze_path("tool/export.py", escaped), [])
+        isabs = base + (
+            "def run(args):\n"
+            "    if os.path.isabs(args.output):\n"
+            "        raise ValueError('absolute output path')\n"
+            '    with open(args.output, "w") as fh:\n'
+            "        fh.write(data)\n"
+        )
+        self.assertEqual(analyze_path("tool/export.py", isabs), [])
+
+    def test_merger_drops_unsafe_generated_candidates_individually(self):
+        job = {
+            "contents": [
+                {
+                    "path": "safe.py",
+                    "content": "import csv\nfor row in csv.reader(f, strict=True):\n    use(row)\n",
+                },
+                {"path": "password=hunter2.py", "content": "payload = 'csv.reader(f)'\n"},
+            ]
+        }
+        merged = merge_csv_findings(job, [])
+        self.assertTrue(any(f["file"] == "safe.py" for f in merged))
+        kept = _validate_candidates(merged)
+        self.assertTrue(any(f["file"] == "safe.py" for f in kept))
+        self.assertEqual([f for f in kept if "hunter2" in f["file"]], [])
+        self.assertEqual(_validate_candidates([{"severity": ["high"], "title": "bad"}]), [])
+
+    def test_validate_candidates_drops_only_invalid_entries(self):
+        good = gate_finding()
+        bad = {"severity": ["high"], "title": "bad", "validated": True}
+        self.assertEqual(_validate_candidates([good, bad]), [good])
+
+    def test_redacted_evidence_still_anchors_against_gate_contents(self):
+        raw = 'password=hunter2secret\nif err == nil {\n\tuse(f)\n}\n'
+        job = {
+            **JOB,
+            "contents": [{"path": "svc/main.go", "content": raw}],
+            "bug_bank_hints": [HINT],
+        }
+
+        class Adapter:
+            def review(self, inner_job):
+                return [
+                    {
+                        "severity": "medium",
+                        "title": "Missing error check on Open",
+                        "file": "svc/main.go",
+                        "line": 2,
+                        "evidence": "password=[REDACTED]",
+                        "validated": False,
+                    }
+                ]
+
+        result = ReviewPipeline(Adapter(), config=PipelineConfig(max_retries=0)).run(job)
+        self.assertEqual(result["status"], "completed")
+        self.assertEqual([f["title"] for f in result["findings"]], ["Missing error check on Open"])
 
 
 if __name__ == "__main__":

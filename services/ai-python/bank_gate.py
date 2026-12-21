@@ -188,6 +188,14 @@ _NIL_RECEIVER_CLAIM = re.compile(
     r"|\bdereferenc\w*\s+(?:a\s+)?nil\b|\bnil\s+[a-z]\w*\s+panic\b",
     re.IGNORECASE,
 )
+_NIL_EXCLUDED_PRECONDITION = re.compile(
+    r"\b(?:cannot|can\s*not|never|does\s+not|do\s+not|won't|will\s+not)\s+"
+    r"(?:be\s+|pass\w*\s+|accept\w*\s+|receive\w*\s+|supply\b\s*)?nil\b"
+    r"|\bcannot\s+(?:pass|receive|supply|provide|be)\b|\bnon-?nil(?:able)?\b"
+    r"|\bvalue\s+receiver\b|\bexclu(?:des?|ding)\s+nil\b|\bnil\s+is\s+excluded\b"
+    r"|\bcallers?\s+cannot\b",
+    re.IGNORECASE,
+)
 _APP_STATE_CLAIM = re.compile(
     r"\b(?:snapshot|lifecycle|persisted|on-disk|sidecar|coverage|job\s+states?|state\s+file)\b",
     re.IGNORECASE,
@@ -519,62 +527,6 @@ _DOCUMENTED_BEHAVIOR_FAMILIES: list[tuple[re.Pattern[str], re.Pattern[str] | Non
     (_NON_HTTPS_AUTHORIZE_CLAIM, _NON_HTTPS_AUTHORIZE_EVIDENCE),
     (_HOST_REDIRECT_CLAIM, _HOST_REDIRECT_EVIDENCE),
 ]
-_TWIN_ADJACENT_GUARDS: list[tuple[re.Pattern[str], tuple[re.Pattern[str], ...]]] = [
-    (
-        re.compile(
-            r"EqualFold\s*\(\s*strings\.TrimSpace\s*\(\s*profile\.AuthProvider\s*\)\s*,\s*\"github\"\s*\)",
-            re.IGNORECASE,
-        ),
-        (
-            re.compile(
-                r"\bscanner\b.{0,40}\berror\b.{0,40}\bignored\b|\bmetering\b.{0,50}\btruncat\w*\b"
-                r"|\bmetering\b.{0,60}\b(?:silently\s+)?(?:skipped?|dropped?)\b"
-                r"|\bmetering\b.{0,60}\bwithout\s+marking\b",
-                re.IGNORECASE,
-            ),
-            re.compile(
-                r"\bquota errors?\b.{0,40}\b(?:silently|swallowed|dropped|skipped)\b"
-                r"|\bquota totals silently\b|\bquota\b.{0,40}\b(?:undercount\w*|partial totals)\b"
-                r"|\bquota\b.{0,40}\bsilently\s+(?:skips?|drops?|swallows?|undercounts?|omits?)\b"
-                r"|\bquota\b.{0,60}\bwhile\s+reporting\s+(?:available|partial totals)\b",
-                re.IGNORECASE,
-            ),
-        ),
-    ),
-    (
-        re.compile(r"func\s+hasMultilineProductionSecretContext\s*\("),
-        (
-            re.compile(
-                r"\bpersisted\b.{0,60}\b(?:token[- ]patterns?|token formats?|secret[- ]assignments?"
-                r"|assignment[- ](?:patterns?|style)|assignment secrets?|credentials?)\b",
-                re.IGNORECASE,
-            ),
-            re.compile(
-                r"\binjection pattern misses\b|\binstruction-injection pattern misses\b",
-                re.IGNORECASE,
-            ),
-            re.compile(
-                r"\b(?:css\s+custom[- ]propert\w*|custom[- ]propert\w*|parenthes\w*|comparison"
-                r"|function[- ]call|quoted|unquoted)\b.{0,60}\b(?:bypass\w*|exclu\w*|skip\w*"
-                r"|miss\w*|ignor\w*)\b",
-                re.IGNORECASE,
-            ),
-        ),
-    ),
-]
-
-
-def _twin_adjacent_nitpick(
-    finding: Mapping[str, Any], guarded: Mapping[str, tuple[re.Pattern[str], ...]]
-) -> bool:
-    if not guarded:
-        return False
-    file_name = str(finding.get("file") or "").rsplit("/", 1)[-1].strip()
-    families = guarded.get(file_name)
-    if not families:
-        return False
-    title = str(finding.get("title") or "")
-    return any(rx.search(title) for rx in families)
 
 
 def _speculative_fp_class(finding: Mapping[str, Any]) -> bool:
@@ -611,7 +563,7 @@ def _speculative_fp_class(finding: Mapping[str, Any]) -> bool:
         and _LOG_WRITE.search(evidence)
     ):
         return True
-    if _NIL_RECEIVER_CLAIM.search(title):
+    if _NIL_RECEIVER_CLAIM.search(title) and _NIL_EXCLUDED_PRECONDITION.search(text):
         return True
     if (
         _APP_STATE_CLAIM.search(title)
@@ -684,6 +636,21 @@ def _speculative_fp_class(finding: Mapping[str, Any]) -> bool:
     return False
 
 
+_GENERIC_GUARD_COND = re.compile(r"\b(?:if|switch|guard|assert)\b[ \t]*([^\n]+)")
+_GUARD_VALUE = re.compile(r"[A-Za-z_][A-Za-z0-9_]{2,}")
+
+
+def _generic_guard_protects(title: str, evidence: str) -> bool:
+    for match in _GENERIC_GUARD_COND.finditer(evidence):
+        checked = re.split(r"[{;:]", match.group(1), maxsplit=1)[0]
+        if any(
+            re.search(rf"\b{re.escape(token)}\b", title, re.IGNORECASE)
+            for token in _GUARD_VALUE.findall(checked)
+        ):
+            return True
+    return False
+
+
 def _guard_present_twin(finding: Mapping[str, Any]) -> bool:
     title = str(finding.get("title") or "").strip()
     evidence = str(finding.get("evidence") or "")
@@ -692,7 +659,13 @@ def _guard_present_twin(finding: Mapping[str, Any]) -> bool:
     if not _MISSING_GUARD_TITLE.search(title):
         return False
     for noun, pattern in _GUARD_LINE.items():
-        if re.search(noun, title, re.IGNORECASE) and pattern.search(evidence):
+        if not re.search(noun, title, re.IGNORECASE):
+            continue
+        if noun == "guard":
+            if _generic_guard_protects(title, evidence):
+                return True
+            continue
+        if pattern.search(evidence):
             return True
     return False
 
@@ -737,15 +710,6 @@ def apply_bank_gate(
             contents[item["path"]] = item["content"]
     kept: list[dict[str, Any]] = []
     seen: set[tuple[str, int, str]] = set()
-    guarded: dict[str, tuple[re.Pattern[str], ...]] = {}
-    for path, content in contents.items():
-        base = path.rsplit("/", 1)[-1].strip()
-        fams: list[re.Pattern[str]] = []
-        for guard_re, family_res in _TWIN_ADJACENT_GUARDS:
-            if guard_re.search(content):
-                fams.extend(family_res)
-        if fams:
-            guarded[base] = tuple(fams)
     for raw in findings:
         if not isinstance(raw, dict):
             continue
@@ -758,8 +722,6 @@ def apply_bank_gate(
         if _speculative_fp_class(finding):
             continue
         if _guard_present_twin(finding):
-            continue
-        if _twin_adjacent_nitpick(finding, guarded):
             continue
         key = _dedupe_key(finding, resolved)
         if key in seen:
