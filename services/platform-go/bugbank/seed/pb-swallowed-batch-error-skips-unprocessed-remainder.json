@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-swallowed-batch-error-skips-unprocessed-remainder",
+  "bank": "production",
+  "language": "Python",
+  "class": "swallowed-batch-error-skips-unprocessed-remainder",
+  "category": "data-integrity",
+  "trigger": "Per-statement commits plus logged failure leave partial batch resume skips",
+  "guard_missing": "No transaction around batch, no resume check for partial rows",
+  "root_cause": "Autocommit commits partial inserts; logged failure lets resume skip remaining rows",
+  "example": "Indexer commits each insert, logs mid-block failure, resumes past block skipping rows",
+  "fix_example": "Wrap block inserts in one transaction, roll back on failure so restart reprocesses",
+  "trap": "Not a bug when batch rolls back or process exits",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Adamant-im/ETH-transactions-storage",
+    "pr_number": 28,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by massivedev0 (GPL-3.0); verbatim comment not stored. Source: https://github.com/Adamant-im/ETH-transactions-storage/pull/28#discussion_r3844544986 at ethsync.py:192. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (GPL-3.0); verbatim comment not stored. Source: https://github.com/Adamant-im/ETH-transactions-storage/pull/28#discussion_r3844383830 at ethsync.py:195.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

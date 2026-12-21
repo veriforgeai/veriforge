@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-oidc-identity-regexp-accepts-any-ref",
+  "bank": "production",
+  "language": "Go",
+  "class": "oidc-identity-regexp-accepts-any-ref",
+  "category": "security",
+  "trigger": "OIDC trust policy uses a regexp matching any workflow on any branch or tag",
+  "guard_missing": "Regexp not restricted to exact publisher workflow and protected ref",
+  "root_cause": "Identity regexp wildcards match any workflow and ref, so tokens from unprotected branches satisfy the trust policy",
+  "example": "A certificate identity regexp like .+@refs/.+ accepts tokens from workflows on unprotected branches",
+  "fix_example": "Restrict the identity regexp to the exact publisher workflow file and protected branch or tag refs",
+  "trap": "Regexp intentionally trusts all refs when any repository workflow is considered a valid publisher",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kubewarden/sbomscanner",
+    "pr_number": 1387,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/kubewarden/sbomscanner/pull/1387#discussion_r4227902980 at internal/sbomscannerdb/oci/verify.go:27.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-guard-after-protected-access-short-circuit",
+  "bank": "production",
+  "language": "Python",
+  "class": "guard-after-protected-access-short-circuit",
+  "category": "error-handling",
+  "trigger": "Guard placed after protected access in and-expression; access still executes",
+  "guard_missing": "Guard must precede the fallible access to short-circuit before KeyError",
+  "root_cause": "Guard evaluates after the protected key read, so missing key raises KeyError regardless",
+  "example": "Code checks jwk['kid'] before verifying setting; missing kid raises KeyError regardless",
+  "fix_example": "Put the settings guard first in the and-expression so it short-circuits before the key access",
+  "trap": "Protected key guaranteed present by an earlier invariant in same function",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "mozilla/mozilla-django-oidc",
+    "pr_number": 300,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by cfra (MPL-2.0); verbatim comment not stored. Source: https://github.com/mozilla/mozilla-django-oidc/pull/300#discussion_r534343030 at mozilla_django_oidc/auth.py:161.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

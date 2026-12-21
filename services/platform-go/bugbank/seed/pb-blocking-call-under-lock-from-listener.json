@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-blocking-call-under-lock-from-listener",
+  "bank": "production",
+  "language": "Go",
+  "class": "blocking-call-under-lock-from-listener",
+  "category": "concurrency",
+  "trigger": "Synchronous long operation under mutex from event listener goroutine",
+  "guard_missing": "Run operation async so lock holders and listeners not blocked",
+  "root_cause": "Batch settlement runs sync under mutex on listener, stalls processing and shutdown",
+  "example": "renewVtxos runs batch session sync under scheduleMu from tx listener, stalls processing",
+  "fix_example": "Run settle-now async in separate goroutine, lock holders and listener never block",
+  "trap": "Operation fast and non-blocking, or already in separate goroutine",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "arkade-os/go-sdk",
+    "pr_number": 214,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by bitcoin-coder-bob (MIT); verbatim comment not stored. Source: https://github.com/arkade-os/go-sdk/pull/214#discussion_r3647718695 at init.go:307.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-error-boundary-reset-omits-prevstate-check",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "error-boundary-reset-omits-prevstate-check",
+  "category": "ui-state",
+  "trigger": "Reset logic compares only props, so a crash arriving with a key change resets and rethrows.",
+  "guard_missing": "Also require the previous state to have hasError before resetting on changed keys.",
+  "root_cause": "Reset checks only prop keys, so a crash arriving with a key change resets and the child throws twice.",
+  "example": "A route change that lands on a throwing component resets the boundary immediately, so the crash renders and reports twice.",
+  "fix_example": "Require a prior error in previous state before resetting on changed keys.",
+  "trap": "Not a bug when previous state is checked or keys cannot change mid-crash.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "decentraland/creator-hub",
+    "pr_number": 1763,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by decentraland-bot (unknown); verbatim comment not stored. Source: https://github.com/decentraland/creator-hub/pull/1763#discussion_r4496194792 at packages/creator-hub/renderer/src/components/ErrorBoundary/component.tsx:43.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-conditional-mutation-leaves-stale-shared-state",
+  "bank": "production",
+  "language": "Python",
+  "class": "conditional-mutation-leaves-stale-shared-state",
+  "category": "data-integrity",
+  "trigger": "Shared instance attribute mutated only when truthy, persisting stale value across calls",
+  "guard_missing": "No reset or unconditional assignment of shared state per call",
+  "root_cause": "Conditional assignment leaves a stale proxy on the shared wrapper, so later calls on the same instance keep using it.",
+  "example": "Proxy set on shared wrapper only when provided; later calls inherit stale proxy",
+  "fix_example": "Assign the proxies attribute from kwargs on every call unconditionally, or pass proxies per call instead of mutating shared state.",
+  "trap": "Attribute is reset or reassigned on every invocation",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Undertone0809/promptulate",
+    "pr_number": 501,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Undertone0809 (Apache-2.0); verbatim comment not stored. Source: https://github.com/Undertone0809/promptulate/pull/501#discussion_r3270821802 at promptulate/tools/duckduckgo/tools.py:37.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

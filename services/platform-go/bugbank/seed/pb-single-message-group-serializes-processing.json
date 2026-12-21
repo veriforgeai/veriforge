@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-single-message-group-serializes-processing",
+  "bank": "production",
+  "language": "Go",
+  "class": "single-message-group-serializes-processing",
+  "category": "concurrency",
+  "trigger": "All work items share one FIFO message group ID, forcing sequential processing.",
+  "guard_missing": "No partitioning across message group IDs to allow concurrent processing.",
+  "root_cause": "A single shared FIFO message group serializes all batches despite available worker capacity.",
+  "example": "Notifier sends all recipient messages under one campaign group ID, so batches process sequentially.",
+  "fix_example": "Partition work across message group IDs keyed by the smallest ordering unit, allowing parallel processing.",
+  "trap": "Not a bug when strict global ordering is required or one worker suffices.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "builder.aws.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (builder.aws.com); verbatim page text not stored. Source: https://builder.aws.com/content/3K8rxPwjhF5C0gX0Qy9kmVJv9ey.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cancel-during-create-orphans-remote-resource",
+  "bank": "production",
+  "language": "Rust",
+  "class": "cancel-during-create-orphans-remote-resource",
+  "category": "resource-lifecycle",
+  "trigger": "Cancellation during creation leaves remote resource running after client kill",
+  "guard_missing": "No post-create cancellation recheck or forced remote cleanup fallback",
+  "root_cause": "Cancellation arrives after pre-spawn check; no recheck or forced cleanup removes resource",
+  "example": "Client killed after cancellation leaves the just-created remote resource running",
+  "fix_example": "Recheck cancellation after creation; force-remove remote resource if graceful cleanup fails",
+  "trap": "Cancellation is rechecked after creation and cleanup force-removes the resource",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "hust-open-atom-club/hustsync.rs",
+    "pr_number": 87,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Polardist (GPL-3.0); verbatim comment not stored. Source: https://github.com/hust-open-atom-club/hustsync.rs/pull/87#discussion_r4850770572 at crates/hustsync-worker/src/provider/mod.rs:528.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

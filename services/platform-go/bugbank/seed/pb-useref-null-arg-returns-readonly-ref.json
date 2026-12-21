@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-useref-null-arg-returns-readonly-ref",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "useref-null-arg-returns-readonly-ref",
+  "category": "api-contract",
+  "trigger": "useRef called with null initial value and non-nullable type argument returns a readonly ref",
+  "guard_missing": "Type argument must include null to get a mutable ref",
+  "root_cause": "useRef overload with a non-nullable type argument and null initial value returns a readonly ref, blocking later assignment.",
+  "example": "Ref created with null initial value and non-nullable type argument returns readonly object so later assignment fails compilation",
+  "fix_example": "Add null to the type argument union so the overload returns a mutable ref instead of a readonly one.",
+  "trap": "When the ref is only read and never reassigned",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "bem/bem-react",
+    "pr_number": 552,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by yarastqt (NOASSERTION); verbatim comment not stored. Source: https://github.com/bem/bem-react/pull/552#discussion_r402194244 at packages/di/di.tsx:25.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

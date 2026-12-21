@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-free-text-status-message-as-control-flow-marker",
+  "bank": "production",
+  "language": "Go",
+  "class": "free-text-status-message-as-control-flow-marker",
+  "category": "data-integrity",
+  "trigger": "Error paths overwrite status message used as control flow marker",
+  "guard_missing": "Use structural field or annotation instead of free-text for checks",
+  "root_cause": "Rotation detection parses free-text message error paths overwrite, falls back to stale secret",
+  "example": "Controller checks condition.Message equals magic string for rotation, error path rewrites message",
+  "fix_example": "Use structural field or annotation as rotation marker, not free-text message",
+  "trap": "Message field only for human display, never parsed",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "securesign/secure-sign-operator",
+    "pr_number": 2334,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by osmman (Apache-2.0); verbatim comment not stored. Source: https://github.com/securesign/secure-sign-operator/pull/2334#discussion_r4337814225 at internal/controller/rekor/actions/server/generate_signer.go:49.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-result-used-before-error-check",
+  "bank": "production",
+  "language": "Go",
+  "class": "result-used-before-error-check",
+  "category": "error-handling",
+  "trigger": "Fallible call's result is used before its accompanying error is checked",
+  "guard_missing": "Check the error return before any use of the returned value",
+  "root_cause": "The added call uses the result before the constructor's error is checked, so a nil result can panic.",
+  "example": "Constructor returns nil on failure, yet a method is called on it before the error check runs",
+  "fix_example": "Check the error immediately after the constructor call and return before any use of the result.",
+  "trap": "Error is checked immediately after the call and before any use of the result",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "tursodatabase/libsql-shell-go",
+    "pr_number": 104,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by luisfvieirasilva (MIT); verbatim comment not stored. Source: https://github.com/tursodatabase/libsql-shell-go/pull/104#discussion_r1204548260 at pkg/shell/shell.go:27. Merged near-duplicate pattern: Generalized pattern from public PR review comment by DoubleDi (MIT); verbatim comment not stored. Source: https://github.com/mailru/go-clickhouse/pull/139#discussion_r692286390 at dataparser.go:139.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

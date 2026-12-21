@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unrecovered-prior-operation-blocks-newer-work",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "unrecovered-prior-operation-blocks-newer-work",
+  "category": "concurrency",
+  "trigger": "Newer requests routed while earlier operation completion only partially recorded",
+  "guard_missing": "No recovery priority for earlier incomplete operation before routing newer work",
+  "root_cause": "Routing newer work while prior operation partly recorded deadlocks both; scans repeat rejection",
+  "example": "Router sends new command while previous publication uncommitted; every scan repeats rejection",
+  "fix_example": "Prioritize recovering earlier incomplete operation when authenticated receipt matches prepared draft before routing newer work",
+  "trap": "Not a bug when routing checks incomplete prior operations first",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "OpenShift-Fleet/rehor",
+    "pr_number": 761,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by petrsimon (unknown); verbatim comment not stored. Source: https://github.com/OpenShift-Fleet/rehor/pull/761#discussion_r4872439676 at packages/preflights/src/preflights/fabric-project-state/planner.ts:321.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

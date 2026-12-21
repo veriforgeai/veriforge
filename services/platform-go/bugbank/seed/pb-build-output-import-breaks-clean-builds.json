@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-build-output-import-breaks-clean-builds",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "build-output-import-breaks-clean-builds",
+  "category": "api-contract",
+  "trigger": "Code imports module from build output directory that fresh checkouts lack",
+  "guard_missing": "No check keeps imports pointed at source files not generated output",
+  "root_cause": "Import points at build output directory that fresh checkouts lack, breaking compilation",
+  "example": "Package imports type from own dist folder; clones without artifacts cannot compile",
+  "fix_example": "Import from source type module instead of generated output path so clean checkouts compile",
+  "trap": "When build output is committed to repository or generated before compilation",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "formwerkjs/formwerk",
+    "pr_number": 201,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by logaretm (MIT); verbatim comment not stored. Source: https://github.com/formwerkjs/formwerk/pull/201#discussion_r2273175818 at packages/core/src/useCheckbox/useCheckboxGroup.ts:27.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

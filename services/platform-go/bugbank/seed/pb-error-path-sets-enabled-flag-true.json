@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-error-path-sets-enabled-flag-true",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "error-path-sets-enabled-flag-true",
+  "category": "error-handling",
+  "trigger": "Catch block for a failed health check sets the enabled flag to true",
+  "guard_missing": "Setting the flag to false in the failure branch",
+  "root_cause": "Catch block for a failed health check sets the enabled flag true, so scanning proceeds despite an unreachable service.",
+  "example": "When a service ping fails, the catch block enables the integration instead of disabling it",
+  "fix_example": "Set the enabled flag false in the failure branch, or exit when the dependency is required.",
+  "trap": "When the failure branch intentionally enables a degraded fallback mode rather than the failed integration.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "TaskMinder/TaskMinder",
+    "pr_number": 118,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (AGPL-3.0); verbatim comment not stored. Source: https://github.com/TaskMinder/TaskMinder/pull/118#discussion_r3059225648 at backend/src/utils/upload.process.worker.ts:87. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (AGPL-3.0); verbatim comment not stored. Source: https://github.com/TaskMinder/TaskMinder/pull/118#discussion_r3068422175 at backend/src/utils/upload.process.worker.ts:86.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

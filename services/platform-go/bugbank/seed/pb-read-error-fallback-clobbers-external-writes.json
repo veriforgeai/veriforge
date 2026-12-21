@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-read-error-fallback-clobbers-external-writes",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "read-error-fallback-clobbers-external-writes",
+  "category": "data-integrity",
+  "trigger": "Read failure falls back to a stale snapshot written over another writer's newer keys",
+  "guard_missing": "No retry or error on read failure before writing the fallback snapshot",
+  "root_cause": "On re-read failure the write falls back to the load-time snapshot, overwriting keys another writer updated since load.",
+  "example": "Config write re-reads the file; on read failure it writes the load-time copy, reverting another writer's keys",
+  "fix_example": "Retry the read or abort the write on read failure; never write a stale snapshot fallback.",
+  "trap": "Fallback snapshot is refreshed on every write or no other writer exists",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "decentraland/creator-hub",
+    "pr_number": 1750,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by decentraland-bot (unknown); verbatim comment not stored. Source: https://github.com/decentraland/creator-hub/pull/1750#discussion_r4484161974 at packages/inspector/src/lib/data-layer/host/scene-provider.ts:205.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

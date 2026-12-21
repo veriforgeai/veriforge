@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-display-cap-acks-unseen-events",
+  "bank": "production",
+  "language": "Go",
+  "class": "display-cap-acks-unseen-events",
+  "category": "data-integrity",
+  "trigger": "A drain loop acknowledges every page while a display cap hides older events",
+  "guard_missing": "Acknowledgement limited to events actually shown or recovery path for capped-out events",
+  "root_cause": "Drain loop acks every event while the cap shows only newest, so older reminders are consumed unseen",
+  "example": "Queue drain acks every page but displays only newest twenty, so an older notice is consumed unseen",
+  "fix_example": "Ack only displayed events; keep reminders and capability calls visible past the cap or replay from a pending queue",
+  "trap": "Capped-out events stay retrievable via a pending queue or reappear on the next poll",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "presmihaylov/openchatter",
+    "pr_number": 10,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by presmihaylov (unknown); verbatim comment not stored. Source: https://github.com/presmihaylov/openchatter/pull/10#discussion_r4206622780 at services/api/skill.go:1920.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

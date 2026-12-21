@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-asm-codegen-hardcodes-register-literals",
+  "bank": "production",
+  "language": "Go",
+  "class": "asm-codegen-hardcodes-register-literals",
+  "category": "data-integrity",
+  "trigger": "Generated assembly names physical registers literally, breaking when allocation changes",
+  "guard_missing": "No symbolic register constants or assertions on block pointer register allocation",
+  "root_cause": "Generator emits literal register names, so reallocation silently reads wrong registers",
+  "example": "Codegen emits instructions naming physical registers; reallocating the block pointer reads wrong memory",
+  "fix_example": "Bind block pointer register via symbolic constants; assert allocation before emitting instructions",
+  "trap": "When register allocation is fixed by convention and verified, literals are safe",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "erigontech/fastkeccak",
+    "pr_number": 43,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by awskii (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/erigontech/fastkeccak/pull/43#discussion_r4883641615 at gen_keccakx4.go:100.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

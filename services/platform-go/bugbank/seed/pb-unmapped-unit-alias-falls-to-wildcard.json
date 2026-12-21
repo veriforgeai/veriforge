@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unmapped-unit-alias-falls-to-wildcard",
+  "bank": "production",
+  "language": "Rust",
+  "class": "unmapped-unit-alias-falls-to-wildcard",
+  "category": "api-contract",
+  "trigger": "Unit match omits an alias the calling system uses, so input hits the wildcard arm",
+  "guard_missing": "Map every accepted external unit alias to its internal equivalent arm",
+  "root_cause": "Match omits an accepted unit alias, so matching input falls through to the wildcard arm and silently no-ops.",
+  "example": "Frontend sends a day alias the engine match never lists, so interval handling silently no-ops",
+  "fix_example": "Map every accepted external unit alias to its internal equivalent arm before the wildcard.",
+  "trap": "Both systems share one unit vocabulary and every alias has a match arm",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "vega/vegafusion",
+    "pr_number": 573,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by OlegWock (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/vega/vegafusion/pull/573#discussion_r2545984946 at vegafusion-runtime/src/expression/compiler/builtin_functions/date_time/time_offset.rs:93.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

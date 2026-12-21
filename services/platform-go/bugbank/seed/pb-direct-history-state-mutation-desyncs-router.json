@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-direct-history-state-mutation-desyncs-router",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "direct-history-state-mutation-desyncs-router",
+  "category": "ui-state",
+  "trigger": "Code rewrites history state directly, leaving router's cached URL stale",
+  "guard_missing": "No synchronization of router's internal URL after direct history mutation",
+  "root_cause": "Direct history.state mutation leaves router's cached URL stale, so refresh reuses old hash",
+  "example": "Toolbar strips URL hash via replaceState; router keeps it, so refreshes skip fetching",
+  "fix_example": "Synchronize router's internal URL before triggering refresh, or fall back to full page reload",
+  "trap": "When router reads URL only from location, never cached state",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "prismicio/prismic-toolbar",
+    "pr_number": 170,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by filip-prismic (Apache-2.0); verbatim comment not stored. Source: https://github.com/prismicio/prismic-toolbar/pull/170#discussion_r4361350146 at src/prismic.ts:79.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

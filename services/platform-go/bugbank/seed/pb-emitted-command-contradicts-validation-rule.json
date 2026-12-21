@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-emitted-command-contradicts-validation-rule",
+  "bank": "production",
+  "language": "Go",
+  "class": "emitted-command-contradicts-validation-rule",
+  "category": "api-contract",
+  "trigger": "Printed command tells users to run action validation silently rejects",
+  "guard_missing": "No check that validation honors the emitted command for every input",
+  "root_cause": "Printed ack command uses reactions, but validation only records acks for direct mentions",
+  "example": "CLI hint says acknowledge via reaction, but reactions only count for direct mentions",
+  "fix_example": "Emit explicit ack command for broadcasts, or extend auto-ack rule beyond direct mentions",
+  "trap": "When acceptance rule already covers every case the printed command targets",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "presmihaylov/openchatter",
+    "pr_number": 11,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by presmihaylov (unknown); verbatim comment not stored. Source: https://github.com/presmihaylov/openchatter/pull/11#discussion_r4207461629 at services/api/skill.go:1877.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

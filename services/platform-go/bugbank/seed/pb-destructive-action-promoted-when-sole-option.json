@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-destructive-action-promoted-when-sole-option",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "destructive-action-promoted-when-sole-option",
+  "category": "ui-state",
+  "trigger": "Sole visible action is destructive yet classification promotes it to direct",
+  "guard_missing": "No check keeps destructive actions in overflow regardless of action count",
+  "root_cause": "Partition promotes any sole visible action to direct, including destructive ones that must stay in overflow",
+  "example": "Row action partition returns delete button as sole direct action when download is hidden",
+  "fix_example": "Keep destructive actions in overflow regardless of count; promote only non-destructive sole actions to direct.",
+  "trap": "When the sole action is non-destructive, promoting it to direct is correct behavior",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "bashrusakh/DeskForge",
+    "pr_number": 348,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by bashrusakh (AGPL-3.0); verbatim comment not stored. Source: https://github.com/bashrusakh/DeskForge/pull/348#discussion_r4933063218 at admin-ui/src/components/ui/rowActions.mjs:5.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

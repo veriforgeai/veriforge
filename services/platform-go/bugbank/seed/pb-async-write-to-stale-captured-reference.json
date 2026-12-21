@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-async-write-to-stale-captured-reference",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "async-write-to-stale-captured-reference",
+  "category": "concurrency",
+  "trigger": "Async function captures mutable object, awaits, then writes to possibly-replaced reference",
+  "guard_missing": "Re-fetch the object after await or verify it is still current",
+  "root_cause": "Cache rebuild during the await orphans captured objects, so subsequent writes are lost",
+  "example": "Cache object captured before await is orphaned when the cache rebuilds mid-await, losing writes",
+  "fix_example": "Re-fetch the collection and connection after each await, or verify the captured reference is still current",
+  "trap": "When the captured object is immutable or the await cannot trigger replacement",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Couchbase-Ecosystem/VSCode-Couchbase",
+    "pr_number": 489,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by AayushTyagi1 (Apache-2.0); verbatim comment not stored. Source: https://github.com/Couchbase-Ecosystem/VSCode-Couchbase/pull/489#discussion_r4421856595 at src/util/cacheService/cacheService.ts:525.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

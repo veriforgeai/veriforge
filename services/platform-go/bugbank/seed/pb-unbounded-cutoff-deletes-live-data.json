@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unbounded-cutoff-deletes-live-data",
+  "bank": "production",
+  "language": "Python",
+  "class": "unbounded-cutoff-deletes-live-data",
+  "category": "data-integrity",
+  "trigger": "Retention cutoff accepted without upper bound, truncating slots holding live rows",
+  "guard_missing": "No validation that cutoff date does not exceed current day",
+  "root_cause": "Cutoff checked only against NULL; future date truncates slots with live rows",
+  "example": "Future cutoff truncates yesterday's partitions, deleting rows still referenced elsewhere",
+  "fix_example": "Validate cutoff against upper bound such as current UTC date before destructive truncation",
+  "trap": "Upper bound enforced before truncation, or cutoff cannot exceed today",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "HarvardMadSys/hybridInference",
+    "pr_number": 2079,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by 1a1a11a (MIT); verbatim comment not stored. Source: https://github.com/HarvardMadSys/hybridInference/pull/2079#discussion_r4922211129 at apps/backend/migrations/versions/0044_api_log_content_ring.py:225.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

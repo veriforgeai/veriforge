@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-implicit-config-load-failure-blocks-commands",
+  "bank": "production",
+  "language": "Go",
+  "class": "implicit-config-load-failure-blocks-commands",
+  "category": "error-handling",
+  "trigger": "Implicit default config load makes parse errors fatal for all commands",
+  "guard_missing": "Skip implicit default config loading unless explicit config path provided",
+  "root_cause": "Implicit load treats parse errors as fatal, blocking commands that never requested config",
+  "example": "File-inspection command fails in any directory whose default config is broken",
+  "fix_example": "Only load default config when explicitly requested, or downgrade implicit load failures for config-ignoring commands",
+  "trap": "Not a bug when config-ignoring commands skip loading it entirely",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "taskctl/taskctl",
+    "pr_number": 125,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (GPL-3.0); verbatim comment not stored. Source: https://github.com/taskctl/taskctl/pull/125#discussion_r3610328643 at cmd/root.go:179.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

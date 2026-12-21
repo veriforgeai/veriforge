@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-clients-claim-in-install-rejects",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "clients-claim-in-install-rejects",
+  "category": "resource-lifecycle",
+  "trigger": "clients.claim() called from install handler before worker is activated.",
+  "guard_missing": "No activation-state check before claiming; claim must run from activate handler.",
+  "root_cause": "Calling clients.claim() during install rejects with InvalidStateError because the worker is not yet activated.",
+  "example": "Install listener awaits clients.claim(); promise rejects with InvalidStateError while worker installs.",
+  "fix_example": "Move clients.claim() into the activate handler, after the worker reaches activated state.",
+  "trap": "Not a bug when claim() runs in the activate handler after activation.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "progressivewebapps.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (progressivewebapps.com); verbatim page text not stored. Source: https://progressivewebapps.com/service-workers/lifecycle.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "typescript",
+      "js-runtime-spec"
+    ]
+  }
+}

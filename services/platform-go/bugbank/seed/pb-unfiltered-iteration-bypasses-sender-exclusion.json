@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unfiltered-iteration-bypasses-sender-exclusion",
+  "bank": "production",
+  "language": "Rust",
+  "class": "unfiltered-iteration-bypasses-sender-exclusion",
+  "category": "security",
+  "trigger": "One path iterates all broadcasts while siblings filter required senders",
+  "guard_missing": "No exclusion-set filter before hard-fail validation in residual consumer",
+  "root_cause": "Consumer iterates all broadcasts without sender filter, hard-failing on malformed fields",
+  "example": "Excluded participant sends valid message with malformed field; unfiltered loop aborts honest parties",
+  "fix_example": "Restrict every consumer of round data to required-sender set, applying hard rejects only after filter",
+  "trap": "All consumers consistently apply same sender exclusion filter",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Quantus-Network/qp-rusty-crystals",
+    "pr_number": 96,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by n13 (Apache-2.0); verbatim comment not stored. Source: https://github.com/Quantus-Network/qp-rusty-crystals/pull/96#discussion_r3577917043 at threshold/src/resharing/protocol.rs:1470.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

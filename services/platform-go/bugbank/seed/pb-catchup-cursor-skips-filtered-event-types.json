@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-catchup-cursor-skips-filtered-event-types",
+  "bank": "production",
+  "language": "Go",
+  "class": "catchup-cursor-skips-filtered-event-types",
+  "category": "data-integrity",
+  "trigger": "Startup catchup advances cursor past filtered events, never delivered",
+  "guard_missing": "No receipt or replay path preserves filter-excluded events",
+  "root_cause": "Ack events uncommitted, catchup cursor passes filtered types, acks never delivered",
+  "example": "Replay filter drops receipt event, cursor moves past, sender sees no confirmation",
+  "fix_example": "Commit ack with transaction, preserve filtered types via receipts before cursor advance",
+  "trap": "Filtered types replayed separately or cursor waits before advancing",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "presmihaylov/openchatter",
+    "pr_number": 11,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by presmihaylov (unknown); verbatim comment not stored. Source: https://github.com/presmihaylov/openchatter/pull/11#discussion_r4207461622 at models/acks.go:117.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

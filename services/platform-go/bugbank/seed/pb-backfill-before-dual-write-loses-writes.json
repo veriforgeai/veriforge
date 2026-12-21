@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-backfill-before-dual-write-loses-writes",
+  "bank": "production",
+  "language": "Rust",
+  "class": "backfill-before-dual-write-loses-writes",
+  "category": "data-integrity",
+  "trigger": "Backfill starts before dual-write is enabled, missing concurrent writes.",
+  "guard_missing": "No ordering check that dual-write is active before backfill begins.",
+  "root_cause": "Backfill precedes dual-write activation; concurrent writes land only in the old store, never the new one.",
+  "example": "Backfill runs before dual-write is enabled; rows written meanwhile miss new store.",
+  "fix_example": "Enable dual-write first, then backfill; enforce phase ordering so backfill cannot start before dual-write is live.",
+  "trap": "Safe when dual-write precedes backfill or migration is single-store without backfill.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "dev.to",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (dev.to); verbatim page text not stored. Source: https://dev.to/freddie_thompson_e0488262/zero-downtime-database-migration-the-dual-write-window-is-where-it-goes-wrong-5dm1.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "rust"
+    ]
+  }
+}

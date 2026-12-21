@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-token-expiry-not-updated-on-refresh",
+  "bank": "production",
+  "language": "Python",
+  "class": "token-expiry-not-updated-on-refresh",
+  "category": "data-integrity",
+  "trigger": "Token expiration updated only at login, not on refresh",
+  "guard_missing": "Refresh path omits updating stored expiration after issuing new tokens",
+  "root_cause": "Refresh stores new tokens but never updates session expiration recorded at login",
+  "example": "Refresh succeeds but stored expiration stays stale, triggering refresh every request",
+  "fix_example": "Update stored expiration whenever tokens are stored, deriving it from new tokens' expiry",
+  "trap": "Refresh response carries no new expiry; reusing original expiration is correct",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "mozilla/mozilla-django-oidc",
+    "pr_number": 377,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by atosearas (MPL-2.0); verbatim comment not stored. Source: https://github.com/mozilla/mozilla-django-oidc/pull/377#discussion_r2349227378 at mozilla_django_oidc/auth.py:43.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

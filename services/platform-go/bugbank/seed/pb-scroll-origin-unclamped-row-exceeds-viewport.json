@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-scroll-origin-unclamped-row-exceeds-viewport",
+  "bank": "production",
+  "language": "Go",
+  "class": "scroll-origin-unclamped-row-exceeds-viewport",
+  "category": "ui-state",
+  "trigger": "Scroll origin from the row's last line, unclamped when the row exceeds viewport height",
+  "guard_missing": "No clamp keeping the cursor line non-negative when the row cannot fit the viewport",
+  "root_cause": "Origin from the row's last line unclamped; rows taller than viewport scroll first line out, cursor negative",
+  "example": "Wrapped row taller than the viewport yields origin past the row start and a negative cursor line",
+  "fix_example": "Clamp origin to the row's first line when the row exceeds viewport height, keeping cursor line non-negative",
+  "trap": "Not a bug when rows are guaranteed to fit within the viewport height",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "agntcy/lazydir",
+    "pr_number": 60,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/agntcy/lazydir/pull/60#discussion_r4548488316 at internal/gui/views.go:264.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

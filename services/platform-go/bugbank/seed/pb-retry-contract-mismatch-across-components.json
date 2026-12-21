@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-retry-contract-mismatch-across-components",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "retry-contract-mismatch-across-components",
+  "category": "api-contract",
+  "trigger": "One component signals retry eligible while consumer rejects that request",
+  "guard_missing": "No shared eligibility check agreeing between emitting and consuming components",
+  "root_cause": "One component signals retry eligible while consumer rejects same request, so contracts diverge",
+  "example": "Upstream emits retry signal that downstream consumer always rejects as blocked",
+  "fix_example": "Share one eligibility check between emitting and consuming components so signaled retries are accepted",
+  "trap": "Not a bug when both components check same eligibility state",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "OpenShift-Fleet/rehor",
+    "pr_number": 755,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by petrsimon (unknown); verbatim comment not stored. Source: https://github.com/OpenShift-Fleet/rehor/pull/755#discussion_r4856830566 at packages/preflights/src/preflights/fabric-project-state/index.ts:370.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-grep-after-context-crosses-section-boundary",
+  "bank": "production",
+  "language": "Rust",
+  "class": "grep-after-context-crosses-section-boundary",
+  "category": "api-contract",
+  "trigger": "Grep after-context reads past next header, absorbing later sections' keys",
+  "guard_missing": "No termination at the next section header",
+  "root_cause": "After-context grep reads past next header, absorbing later sections' keys into script names",
+  "example": "Suggests later sections' keys as script names because scan never stops at header",
+  "fix_example": "Stop extraction at next header, e.g. awk range between section header and following header",
+  "trap": "When extracted section is last in file, nothing follows to absorb",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "popomore/projj",
+    "pr_number": 75,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/popomore/projj/pull/75#discussion_r3037773700 at src/main.rs:104. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/popomore/projj/pull/75#discussion_r3037773759 at src/main.rs:130. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/popomore/projj/pull/75#discussion_r3037773724 at src/main.rs:156.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

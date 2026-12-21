@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-lock-release-without-ownership-verification-python",
+  "bank": "production",
+  "language": "Python",
+  "class": "lock-release-without-ownership-verification",
+  "category": "concurrency",
+  "trigger": "Lock holder lease expired and another client acquired before release",
+  "guard_missing": "No ownership token check before deleting lock key",
+  "root_cause": "Expired holder deletes the lock key unconditionally, removing a new owner's acquisition",
+  "example": "Client runs DEL on lock key after lease expiry deleting new owner lock",
+  "fix_example": "Release via compare-and-delete: verify the ownership token matches, then delete atomically in one script",
+  "trap": "Release verifies ownership token matches before deleting lock key",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "wanglong.cv",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (wanglong.cv); verbatim page text not stored. Source: https://wanglong.cv/articles/redis-distributed-lock-pitfalls.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-overly-restrictive-guard-skips-fallback-detection",
+  "bank": "production",
+  "language": "Go",
+  "class": "overly-restrictive-guard-skips-fallback-detection",
+  "category": "api-contract",
+  "trigger": "Guard condition includes extra flag check, preventing auto-detection fallback from running",
+  "guard_missing": "Missing check for empty target before skipping detection",
+  "root_cause": "The auto-detect guard requires every optional flag empty, so the exporter name alone disables detection.",
+  "example": "CLI requires all optional flags empty before auto-detecting, so providing one flag silently disables detection",
+  "fix_example": "Detect whenever the target flag is empty, failing only when neither name nor selector is provided.",
+  "trap": "When detection is intentionally disabled by any explicit flag",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "centos-automotive-suite/automotive-dev-operator",
+    "pr_number": 880,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by bennyz (Apache-2.0); verbatim comment not stored. Source: https://github.com/centos-automotive-suite/automotive-dev-operator/pull/880#discussion_r4992607607 at cmd/caib/flashcmd/flash.go:207.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

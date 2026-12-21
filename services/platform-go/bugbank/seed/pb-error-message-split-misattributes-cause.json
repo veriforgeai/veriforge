@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-error-message-split-misattributes-cause",
+  "bank": "production",
+  "language": "Rust",
+  "class": "error-message-split-misattributes-cause",
+  "category": "error-handling",
+  "trigger": "Heuristic delimiter split of a free-form error message guesses unguaranteed structure",
+  "guard_missing": "No check that the delimiter cannot appear inside message content",
+  "root_cause": "Heuristic split of free-form error text on a delimiter guesses structure, misattributing fragments as causes",
+  "example": "Splitting an error string on the first colon extracts a timestamp fragment as false cause",
+  "fix_example": "Use only the error chain for causes; never split free-form message text on heuristic delimiters",
+  "trap": "Not a bug when the message format guarantees the delimiter appears only as separator",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "NillionNetwork/nilvm",
+    "pr_number": 91,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by mfontanini (MIT); verbatim comment not stored. Source: https://github.com/NillionNetwork/nilvm/pull/91#discussion_r2027448657 at tools/nillion/src/serialize.rs:42.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}
