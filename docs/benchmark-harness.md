@@ -341,6 +341,9 @@ test command.
 
 ## 6. Daily benchmark runner (BANK OFF vs BANK ON)
 
+Published daily results are the evidence for any number quoted from
+this runner: see the /eval page and benchmarks/daily/2026-12-21.json.
+
 `daily-run` drives the frozen 22-case miss-audit sample through the
 local Veriforge analyze path twice on the same date:
 
@@ -357,6 +360,7 @@ local Veriforge analyze path twice on the same date:
 (cd /root/veriforge-deploy-main/services/platform-go && \
   go build -o /root/veriforge-daily-bin/platform-go .)
 
+# evidence: /eval and benchmarks/daily/2026-12-21.json
 # daily run (date defaults to today's UTC date); run from tools/benchmark-harness
 cd /root/veriforge-deploy-main/tools/benchmark-harness && \
 BENCH_DAILY_SAMPLE_DIR=/root/veriforge-miss-audit-21dec/miss-audit-artifacts \
