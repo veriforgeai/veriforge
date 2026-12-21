@@ -1,4 +1,4 @@
-# Veriforge Structured Trajectories & Internal Export v1
+# MergeVet Structured Trajectories & Internal Export v1
 
 Every completed verification of an audited finding is recorded as a
 **structured trajectory**: a hashed target slice, a label, metadata-only

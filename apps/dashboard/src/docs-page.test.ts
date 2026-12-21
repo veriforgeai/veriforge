@@ -481,7 +481,7 @@ describe('docs-page structure, filtering, and verified MergeVet facts', () => {
     expect(docsSource).not.toMatch(/qwen|0GM|0g-embed|IDF|RRF|HashedNGram|4096-dim|384-dim|source=0g|seed entries|seed patterns/)
 
     const faqText = JSON.stringify(DOCS_FAQS)
-    expect(faqText).toContain('.veriforge.yml')
+    expect(faqText).toContain('.mergevet.yml')
     expect(faqText).toContain('2,000,000')
     expect(faqText).toContain('vf_live_')
   })
@@ -568,7 +568,7 @@ describe('MergeVet 3-column docs portal data & helpers', () => {
     const md = buildDocsPageMarkdown({ categoryId: 'api', sectionId: 'api-reference' })
     expect(md).toContain('# MergeVet Documentation')
     expect(md).toContain('Scope: API · Section 06 (API Reference)')
-    expect(md).toContain('npx -y @sieralabsveriforge/cli@0.1.0')
+    expect(md).toContain('npx -y @mergevet/cli@0.2.0')
     expect(md).toContain('Live Dashboard Workspace: Triage, Automations, Slack Bot')
   })
 })

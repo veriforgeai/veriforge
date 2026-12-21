@@ -1,4 +1,4 @@
-# Veriforge Hard Negative Bank v1
+# MergeVet Hard Negative Bank v1
 
 The **Hard Negative Bank** records findings that real execution or a real
 reviewer disposition did not support, using metadata-only records:

@@ -7,7 +7,7 @@ with [Full Codebase Audit Mode](audit-mode.md) and the
 1. **External program disposition recording (`POST /v1/outcomes/external` and `POST /v1/outcomes` with `source: "external"`)**
 2. **Read-only pre-submit advisory dedupe check (`POST /v1/audits/dedupe`)**
 
-Veriforge never submits reports to external programs, never creates accounts,
+MergeVet never submits reports to external programs, never creates accounts,
 and never stores source code in the Outcome Bank.
 
 ## External Program Outcome Recording
@@ -30,7 +30,7 @@ auto-enrichment from a completed `audit-*` job (`job_id` + `finding_id` or
 
 - Stored records carry `source: "external"`, response payloads echo the
   normalized disposition in `external_disposition`, and `language: "PHP"` is
-  supported alongside all existing Veriforge languages.
+  supported alongside all existing MergeVet languages.
 - Source code, diffs, file paths, and finding text are never persisted.
 - Public stats (`GET /v1/open/outcome-stats` and `GET /v1/open/bank-stats`)
   expose aggregate counts only (`by_source.external`, `by_outcome`,

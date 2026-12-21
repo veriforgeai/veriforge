@@ -442,7 +442,7 @@ describe('mountScopesPage', () => {
         expect(yamlPanelAfter.hidden).toBe(false)
         expect(copyBtn.hidden).toBe(false)
         expect(pre.textContent).toContain('repo_pattern: "acme/platform-*"')
-        expect(yamlPanelAfter.textContent).toContain('veriforge.yaml 1:1')
+        expect(yamlPanelAfter.textContent).toContain('mergevet.yaml 1:1')
 
         // 1-click Copy YAML from toolbar
         copyBtn.click()
@@ -452,7 +452,7 @@ describe('mountScopesPage', () => {
         const yamlBanner = root.findAll((el) => el.dataset.feedbackSlot === 'yaml')[0]!
         expect(yamlBanner.hidden).toBe(false)
         expect(yamlBanner.getAttribute('aria-live')).toBe('polite')
-        expect(yamlBanner.textContent).toContain('Copied veriforge.yaml')
+        expect(yamlBanner.textContent).toContain('Copied mergevet.yaml')
 
         cleanup()
       } finally {

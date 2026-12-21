@@ -2,15 +2,15 @@ Business Source License 1.1
 
 Licensor: SIERA Labs
 
-Licensor Trademark(s): Veriforge
+Licensor Trademark(s): MergeVet
 
-Licensed Work: Veriforge — the Veriforge code review software in this
+Licensed Work: MergeVet — the MergeVet code review software in this
 repository, excluding the Excluded Data defined below.
 
 Additional Use Grant: You may use the Licensed Work for non-production and
 non-commercial purposes, including viewing, copying, modifying, benchmarking,
 evaluation, and self-hosted internal use inside your own organization.
-Production or commercial use, including running Veriforge as a hosted or
+Production or commercial use, including running MergeVet as a hosted or
 competing code review service for third parties, requires a commercial
 license from SIERA Labs.
 
@@ -31,7 +31,7 @@ accumulated data assets built over time; neither is part of the licensed
 code.
 
 The banks are used to serve paying customers, and our own reviews, through
-the Veriforge service and its API, MCP server, SDK, and CLI as a paid
+the MergeVet service and its API, MCP server, SDK, and CLI as a paid
 offering. Access to the banks is through that service only; the data itself
 is not licensed, sold, or extractable.
 
@@ -48,7 +48,7 @@ All rights in the Excluded Data are reserved by SIERA Labs:
 - Trap data, held-out and measurement data, and evaluation datasets.
 - Accumulated review, outcome, feedback, and usage data.
 
-Access to Veriforge through its API, MCP server, SDK, CLI, GitHub App, or
+Access to MergeVet through its API, MCP server, SDK, CLI, GitHub App, or
 hosted service does not grant any right to extract, copy, scrape,
 reconstruct, or reuse the Excluded Data, in whole or in part, including by
 systematically querying the service to rebuild the bug bank or the security

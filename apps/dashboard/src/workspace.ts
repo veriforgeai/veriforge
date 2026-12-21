@@ -1018,7 +1018,7 @@ function downloadMarkdownFile(filename: string, content: string): void {
 
 function safeReportFilename(jobId: string): string {
   const cleaned = (typeof jobId === 'string' ? jobId : '').replace(/[^A-Za-z0-9._-]/g, '-') || 'review'
-  return `veriforge-${cleaned}.md`
+  return `mergevet-${cleaned}.md`
 }
 
 export type WorkspaceFocus = 'all' | 'verify' | 'secure'

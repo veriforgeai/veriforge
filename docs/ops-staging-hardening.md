@@ -1,4 +1,4 @@
-# Veriforge staging operational hardening baseline
+# MergeVet staging operational hardening baseline
 
 Status: proposal only. This document does not apply SSH, UFW, Docker, backup, or service changes.
 

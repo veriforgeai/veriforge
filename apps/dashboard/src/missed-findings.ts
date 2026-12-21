@@ -270,16 +270,16 @@ export function mergeMissedAdjudicationAck(base: MissedItem, result: MissedItem)
 
 export const demoMissedComparison: MissedComparison = {
   job_id: 'open-000000000000000000000000',
-  repository: 'sieralabs/veriforge',
+  repository: 'veriforgeai/veriforge',
   pull_request: 58,
   commit_sha: '0000000000000000000000000000000000000000',
   recording_revision: 'demo-recording-revision',
   generated_at: '2026-01-01T00:00:00Z',
   counts: { matched: 1, veriforge_only: 1, coderabbit_only: 1 },
   items: [
-    { id: 'matched-coderabbit-1', classification: 'matched', repository: 'sieralabs/veriforge', pull_request: 58, file: 'services/platform-go/main.go', line: 120, severity: 'high', title: 'Unchecked error return value', summary: 'The error return value is unchecked here', same_head: true, similarity: 0.9 },
-    { id: 'veriforge-2', classification: 'veriforge_only', repository: 'sieralabs/veriforge', pull_request: 58, file: 'docs/configuration.md', line: 11, severity: 'medium', title: 'Invalid freshness value silently disables the check', same_head: false, similarity: 0 },
-    { id: 'coderabbit-3', classification: 'coderabbit_only', status: 'candidate', repository: 'sieralabs/veriforge', pull_request: 58, file: 'docs/api.md', line: 77, severity: 'unknown', title: 'Polling examples omit the failure exit code', summary: 'Polling examples omit the failure exit code', same_head: true, similarity: 0 },
+    { id: 'matched-coderabbit-1', classification: 'matched', repository: 'veriforgeai/veriforge', pull_request: 58, file: 'services/platform-go/main.go', line: 120, severity: 'high', title: 'Unchecked error return value', summary: 'The error return value is unchecked here', same_head: true, similarity: 0.9 },
+    { id: 'mergevet-2', classification: 'veriforge_only', repository: 'veriforgeai/veriforge', pull_request: 58, file: 'docs/configuration.md', line: 11, severity: 'medium', title: 'Invalid freshness value silently disables the check', same_head: false, similarity: 0 },
+    { id: 'coderabbit-3', classification: 'coderabbit_only', status: 'candidate', repository: 'veriforgeai/veriforge', pull_request: 58, file: 'docs/api.md', line: 77, severity: 'unknown', title: 'Polling examples omit the failure exit code', summary: 'Polling examples omit the failure exit code', same_head: true, similarity: 0 },
   ],
 }
 

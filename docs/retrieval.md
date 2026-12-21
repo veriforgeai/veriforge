@@ -1,4 +1,4 @@
-# Veriforge Retrieval
+# MergeVet Retrieval
 
 ## Source of Truth & Precision Gate
 
@@ -10,7 +10,7 @@ The deterministic curated Bug Patterns Bank remains the sole source of truth for
 
 ## Privacy & Data Minimization
 
-- **Index side:** Only Veriforge's own curated Bug Patterns Bank pattern text is indexed. No customer repositories or held-out benchmarks are indexed.
+- **Index side:** Only MergeVet's own curated Bug Patterns Bank pattern text is indexed. No customer repositories or held-out benchmarks are indexed.
 - **Query side:** Before querying any optional external retrieval layer, MergeVet extracts only changed diff hunks and declaration signatures, strips credentials and secrets, and caps total query length. Those minimized hunks and signatures can contain customer source lines, identifiers, and literals, so treat external retrieval queries as external transit with secrets masked, not as zero-code egress.
 - **Feature defaults:** All external retrieval layers default to **OFF**. Enabling any layer requires explicit operator opt-in after held-out evaluation passes.
 

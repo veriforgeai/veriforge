@@ -1,4 +1,4 @@
-# Veriforge Retrieval Benchmark — Held-Out Evaluation (18 Dec 2026)
+# MergeVet Retrieval Benchmark — Held-Out Evaluation (18 Dec 2026)
 
 ## Objective
 

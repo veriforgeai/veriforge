@@ -777,7 +777,7 @@ export function mountSettingsPage(
   const exportControlCol = el('div', undefined, 'vf-settings-row-control')
   const exportMeta = el(
     'p',
-    'Workspace export (JSON) · Saves as veriforge-account-export.json',
+    'Workspace export (JSON) · Saves as mergevet-account-export.json',
     'vf-settings-meta',
   )
   const exportFeedback = el('div', undefined, 'vf-settings-banner')

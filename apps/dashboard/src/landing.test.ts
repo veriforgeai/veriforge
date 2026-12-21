@@ -386,14 +386,14 @@ describe('mergeDemoReviewResults and demoEmptyFindingsMessage', () => {
 
 describe('verified install commands and pricing facts', () => {
   it('exports exact verified CLI, SDK, MCP, and API commands', () => {
-    expect(INSTALL_COMMANDS.cliNpx).toBe('npx -y @sieralabsveriforge/cli review')
-    expect(INSTALL_COMMANDS.cliGlobal).toBe('npm install -g @sieralabsveriforge/cli')
-    expect(INSTALL_COMMANDS.cliBinary).toBe('veriforge')
-    expect(INSTALL_COMMANDS.sdk).toBe('npm install @sieralabsveriforge/sdk')
-    expect(INSTALL_COMMANDS.mcpNpx).toBe('npx -y @sieralabsveriforge/mcp')
-    expect(INSTALL_COMMANDS.mcpBinary).toBe('veriforge-mcp')
-    expect(INSTALL_COMMANDS.apiEndpoint).toBe('https://veriforge.sieralabs.com/v1/open/reviews')
-    expect(INSTALL_COMMANDS.apiSubmitCurl).toContain('https://veriforge.sieralabs.com/v1/open/reviews')
+    expect(INSTALL_COMMANDS.cliNpx).toBe('npx -y @mergevet/cli review')
+    expect(INSTALL_COMMANDS.cliGlobal).toBe('npm install -g @mergevet/cli')
+    expect(INSTALL_COMMANDS.cliBinary).toBe('mergevet')
+    expect(INSTALL_COMMANDS.sdk).toBe('npm install @mergevet/sdk')
+    expect(INSTALL_COMMANDS.mcpNpx).toBe('npx -y @mergevet/mcp')
+    expect(INSTALL_COMMANDS.mcpBinary).toBe('mergevet-mcp')
+    expect(INSTALL_COMMANDS.apiEndpoint).toBe('https://mergevet.com/v1/open/reviews')
+    expect(INSTALL_COMMANDS.apiSubmitCurl).toContain('https://mergevet.com/v1/open/reviews')
     expect(INSTALL_COMMANDS.apiSubmitCurl).toContain('"wait":false')
     expect(INSTALL_COMMANDS.apiPollCurl).toContain('/v1/open/reviews/{job_id}')
     expect(GITHUB_REPO_URL).toBe('https://github.com/veriforgeai/veriforge')

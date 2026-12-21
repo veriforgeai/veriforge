@@ -348,7 +348,7 @@ export function validateCreateTriageDraft(draft: CreateTriageDraft): CreateTriag
     return { ok: false, error: 'Repository is required (owner/repo).' }
   }
   if (!isValidTriageRepo(repository)) {
-    return { ok: false, error: 'Enter repository as owner/repo (for example, veriforge/core).' }
+    return { ok: false, error: 'Enter repository as owner/repo (for example, mergevet/core).' }
   }
 
   const pull_request = draft.pull_request.trim()
@@ -936,7 +936,7 @@ export function mountTriagePage(
     repoInput.id = 'vf-triage-repo'
     repoInput.name = 'repository'
     repoInput.type = 'text'
-    repoInput.placeholder = 'veriforge/core'
+    repoInput.placeholder = 'mergevet/core'
     repoInput.value = createDraft.repository
     repoInput.disabled = creating
     repoInput.dataset.focusKey = 'create-repository'
@@ -1056,7 +1056,7 @@ export function mountTriagePage(
     prUrlInput.id = 'vf-triage-pr-url'
     prUrlInput.name = 'pull_request_url'
     prUrlInput.type = 'url'
-    prUrlInput.placeholder = 'https://github.com/veriforge/core/pull/142'
+    prUrlInput.placeholder = 'https://github.com/mergevet/core/pull/142'
     prUrlInput.value = createDraft.pull_request_url
     prUrlInput.disabled = creating
     prUrlInput.dataset.focusKey = 'create-pr-url'

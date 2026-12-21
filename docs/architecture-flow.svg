@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="470" viewBox="0 0 960 470" role="img" aria-labelledby="title desc">
-  <title id="title">Veriforge architecture</title>
+  <title id="title">MergeVet architecture</title>
   <desc id="desc">GitHub webhooks and API clients submit jobs to the Go platform on port 8080. The platform worker sends review jobs to the Python AI service on port 8090, which returns review results. The Rust security gateway on port 8091 validates commands and scans source. The dashboard reads the platform through a demo or live adapter. All services share the JSON Schemas in contracts/.</desc>
 
   <defs>

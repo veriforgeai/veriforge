@@ -101,7 +101,7 @@ export const STARTER_SNIPPETS = {
     filename: 'package.json',
     content: JSON.stringify(
       {
-        name: 'veriforge-dependency-check-sample',
+        name: 'mergevet-dependency-check-sample',
         version: '0.1.0',
         dependencies: {
           lodash: '4.17.20',

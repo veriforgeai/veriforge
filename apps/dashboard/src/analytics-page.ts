@@ -1027,7 +1027,7 @@ export function mountAnalyticsPage(
       'click',
       () => {
         if (!data) return
-        const filename = `veriforge-analytics-${data.window_days}d.csv`
+        const filename = `mergevet-analytics-${data.window_days}d.csv`
         const csv = buildAnalyticsCsv(data)
         const ok = triggerAnalyticsDownload(filename, csv, 'text/csv;charset=utf-8')
         if (ok) {
@@ -1055,7 +1055,7 @@ export function mountAnalyticsPage(
       'click',
       () => {
         if (!data) return
-        const filename = `veriforge-analytics-${data.window_days}d.json`
+        const filename = `mergevet-analytics-${data.window_days}d.json`
         const json = buildAnalyticsJson(data)
         const ok = triggerAnalyticsDownload(filename, json, 'application/json;charset=utf-8')
         if (ok) {

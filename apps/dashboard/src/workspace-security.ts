@@ -2118,7 +2118,7 @@ function matchesAffectedPackage(
 }
 
 /**
- * Map an OSV advisory to Veriforge severity:
+ * Map an OSV advisory to MergeVet severity:
  * 1. database_specific.severity (top-level or matching affected entry): CRITICAL/HIGH/MODERATE/LOW.
  * 2. CVSS_V3 vector via official FIRST CVSS v3.0/v3.1 base score formula (highest score wins).
  * 3. Honest fallback: 'high' with severityDefaulted=true when OSV omits severity metadata.

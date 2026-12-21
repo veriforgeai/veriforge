@@ -1,4 +1,4 @@
-// Veriforge Live Security Intelligence Pages
+// MergeVet Live Security Intelligence Pages
 // Exports mountAttackSurfacePage (/secure/attack-surface) and mountSupplyChainPage (/secure/supply-chain).
 // Note: Styles live in ./styles/security-intel.css and are wired at the app entrypoint.
 
@@ -128,19 +128,19 @@ export const SECURITY_EXPORT_LINKS = [
     format: 'sarif',
     label: 'Export SARIF',
     href: '/v1/me/security/export?format=sarif',
-    filename: 'veriforge-security.sarif.json',
+    filename: 'mergevet-security.sarif.json',
   },
   {
     format: 'json',
     label: 'Export JSON',
     href: '/v1/me/security/export?format=json',
-    filename: 'veriforge-security.json',
+    filename: 'mergevet-security.json',
   },
   {
     format: 'csv',
     label: 'Export CSV',
     href: '/v1/me/security/export?format=csv',
-    filename: 'veriforge-security.csv',
+    filename: 'mergevet-security.csv',
   },
 ] as const
 
@@ -754,7 +754,7 @@ function buildCsvExportLink(prefix: string): HTMLAnchorElement {
     format: 'csv' as const,
     label: 'Export CSV',
     href: '/v1/me/security/export?format=csv',
-    filename: 'veriforge-security.csv',
+    filename: 'mergevet-security.csv',
   }
   const link = el('a', 'Export CSV', 'vf-ds-btn vf-ds-btn-outline vf-sec-btn vf-sec-export-single') as HTMLAnchorElement
   link.href = csv.href

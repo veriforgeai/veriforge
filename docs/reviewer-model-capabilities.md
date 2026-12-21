@@ -1,4 +1,4 @@
-# Reviewer model capabilities in Veriforge
+# Reviewer model capabilities in MergeVet
 
 Probed live against the configured model provider with the production
 reviewer model on 2026-12-20, then implemented where measurable. Anything the provider
@@ -48,7 +48,7 @@ that did not answer.
 ## Queued
 
 - **Multimodal / PDF input**: The reviewer model accepts image, audio, video, and PDF
-  input, but Veriforge audit inputs are repository text today; there is
+  input, but MergeVet audit inputs are repository text today; there is
   no clean fit in the audit docs path yet. Queued until an audit input
   surface carries non-text artifacts (for example screenshots or spec
   PDFs attached to a review), at which point it should reuse the same

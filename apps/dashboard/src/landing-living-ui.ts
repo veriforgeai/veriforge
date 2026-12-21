@@ -517,7 +517,7 @@ function mountNoiseFilterEngine(root: ParentNode, signal: AbortSignal): void {
       }
     })
 
-    // Step B: Veriforge filters signal into 1 crisp emerald verified bar
+    // Step B: MergeVet filters signal into 1 crisp emerald verified bar
     timerId = globalThis.setTimeout(() => {
       if (!running || signal.aborted) return
       afterCard.classList.add('is-filtering')

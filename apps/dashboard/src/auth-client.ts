@@ -511,7 +511,7 @@ function isAbortError(error: unknown, signal?: AbortSignal): boolean {
   )
 }
 
-const DEFAULT_EXPORT_FILENAME = 'veriforge-account-export.json'
+const DEFAULT_EXPORT_FILENAME = 'mergevet-account-export.json'
 const SAFE_EXPORT_FILENAME_PATTERN = /^[A-Za-z0-9._-]{1,120}\.json$/
 
 function sanitizeExportFilename(contentDisposition: string | null | undefined): string {

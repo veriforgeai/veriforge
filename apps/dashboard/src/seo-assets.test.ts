@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
@@ -24,8 +24,8 @@ describe('SEO, OpenGraph, crawler, and social preview assets', () => {
   const EXPECTED_TITLE = 'MergeVet — AI Code Review & Verification'
   const EXPECTED_DESC =
     'Review GitHub pull requests with MergeVet. Check citations against changed lines, explore codebase reports, and inspect published benchmark results.'
-  const CANONICAL_URL = 'https://veriforge.sieralabs.com/'
-  const OG_IMAGE_URL = 'https://veriforge.sieralabs.com/og-image.png'
+  const CANONICAL_URL = 'https://mergevet.com/'
+  const OG_IMAGE_URL = 'https://mergevet.com/og-image.png'
 
   it('includes canonical, OpenGraph, Twitter Card, and JSON-LD metadata in index.html', () => {
     const html = readDashboardText('index.html')
@@ -34,7 +34,7 @@ describe('SEO, OpenGraph, crawler, and social preview assets', () => {
     expect(titleMatch?.[1]?.trim()).toBe(EXPECTED_TITLE)
     expect(getMetaContent(html, 'name', 'description')).toBe(EXPECTED_DESC)
 
-    expect(html).toMatch(/<link\s+rel="canonical"\s+href="https:\/\/veriforge\.sieralabs\.com\/"\s*\/>/i)
+    expect(html).toMatch(/<link\s+rel="canonical"\s+href="https:\/\/mergevet\.com\/"\s*\/>/i)
 
     expect(getMetaContent(html, 'property', 'og:type')).toBe('website')
     expect(getMetaContent(html, 'property', 'og:site_name')).toBe('MergeVet')
@@ -74,6 +74,34 @@ describe('SEO, OpenGraph, crawler, and social preview assets', () => {
     expect(schema.offers?.priceCurrency).toBe('USD')
   })
 
+  it('wires MergeVet favicon and logo assets in index.html and ships them in public/', () => {
+    const html = readDashboardText('index.html')
+
+    expect(html).toContain('<link rel="icon" type="image/svg+xml" href="/favicon.svg" />')
+    expect(html).toContain('<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />')
+    expect(html).toContain('<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />')
+    expect(html).toContain('<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />')
+
+    for (const asset of [
+      'public/favicon.svg',
+      'public/mergevet-logo.svg',
+      'public/favicon.ico',
+      'public/favicon-16x16.png',
+      'public/favicon-32x32.png',
+      'public/favicon-64x64.png',
+      'public/favicon-128x128.png',
+      'public/favicon-256x256.png',
+      'public/apple-touch-icon.png',
+      'public/og-image.png',
+    ]) {
+      expect(existsSync(resolve(DASHBOARD_ROOT, asset)), asset).toBe(true)
+    }
+
+    const faviconSvg = readDashboardText('public/favicon.svg')
+    expect(faviconSvg).toContain('#EAB308')
+    expect(faviconSvg).toContain('#101113')
+  })
+
   it('publishes robots.txt allowing public pages, blocking private routes, and referencing sitemap.xml', () => {
     const robots = readDashboardText('public/robots.txt')
     const lines = robots
@@ -100,7 +128,7 @@ describe('SEO, OpenGraph, crawler, and social preview assets', () => {
       expect(lines).toContain(`Disallow: ${route}`)
     }
 
-    expect(lines).toContain('Sitemap: https://veriforge.sieralabs.com/sitemap.xml')
+    expect(lines).toContain('Sitemap: https://mergevet.com/sitemap.xml')
   })
 
   it('publishes a valid sitemap.xml containing public MergeVet URLs and excluding private routes', () => {
@@ -115,7 +143,7 @@ describe('SEO, OpenGraph, crawler, and social preview assets', () => {
 
     const locs: string[] = []
     for (const block of urlBlocks) {
-      const locMatch = block.match(/<loc>(https:\/\/veriforge\.sieralabs\.com[^<]*)<\/loc>/)
+      const locMatch = block.match(/<loc>(https:\/\/mergevet\.com[^<]*)<\/loc>/)
       expect(locMatch?.[1]).toBeTruthy()
       locs.push(locMatch![1])
 
@@ -127,13 +155,13 @@ describe('SEO, OpenGraph, crawler, and social preview assets', () => {
     }
 
     for (const expectedLoc of [
-      'https://veriforge.sieralabs.com/',
-      'https://veriforge.sieralabs.com/pricing',
-      'https://veriforge.sieralabs.com/docs',
-      'https://veriforge.sieralabs.com/review',
-      'https://veriforge.sieralabs.com/verify',
-      'https://veriforge.sieralabs.com/secure',
-      'https://veriforge.sieralabs.com/workspace',
+      'https://mergevet.com/',
+      'https://mergevet.com/pricing',
+      'https://mergevet.com/docs',
+      'https://mergevet.com/review',
+      'https://mergevet.com/verify',
+      'https://mergevet.com/secure',
+      'https://mergevet.com/workspace',
     ]) {
       expect(locs).toContain(expectedLoc)
     }
