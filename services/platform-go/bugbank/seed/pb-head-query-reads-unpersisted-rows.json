@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-head-query-reads-unpersisted-rows",
+  "bank": "production",
+  "language": "Rust",
+  "class": "head-query-reads-unpersisted-rows",
+  "category": "data-integrity",
+  "trigger": "Event query at head finality reads rows that storage writes only after finalization",
+  "guard_missing": "No guard rejecting head finality or resolving the tip from the last finalized block",
+  "root_cause": "Head-finality queries assume event rows exist, but storage writes them only after block finalization",
+  "example": "Querying events for a just-included head block returns an internal error because its row is not stored",
+  "fix_example": "Resolve head queries against the last finalized block, or persist event rows at inclusion time",
+  "trap": "Not a bug when rows are written synchronously before a block becomes queryable",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "logos-blockchain/logos-execution-zone",
+    "pr_number": 1217,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by erhant (MIT); verbatim comment not stored. Source: https://github.com/logos-blockchain/logos-execution-zone/pull/1217#discussion_r4975525851 at lez/sequencer/actors/rpc_server/src/actor/service.rs:510.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

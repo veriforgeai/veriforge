@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-endpoint-removal-breaks-deployment-config-reference",
+  "bank": "production",
+  "language": "Go",
+  "class": "endpoint-removal-breaks-deployment-config-reference",
+  "category": "api-contract",
+  "trigger": "Deleting an HTTP route breaks deployment manifests still invoking the endpoint",
+  "guard_missing": "No check that deployment config references were updated before route removal",
+  "root_cause": "Shutdown route deleted while deployment preStop hook still calls it, breaking graceful pod termination",
+  "example": "Deployment lifecycle hook still calls removed shutdown endpoint; pods terminate without graceful drain",
+  "fix_example": "Remove the route only after updating every manifest referencing it, or defer removal",
+  "trap": "No manifest or external caller still references the removed route",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "eclipse-disuko/disuko",
+    "pr_number": 373,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ogruene (Apache-2.0); verbatim comment not stored. Source: https://github.com/eclipse-disuko/disuko/pull/373#discussion_r3987586742 at backend/server/routes.go:552.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

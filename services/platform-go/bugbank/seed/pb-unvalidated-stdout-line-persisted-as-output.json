@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unvalidated-stdout-line-persisted-as-output",
+  "bank": "production",
+  "language": "Go",
+  "class": "unvalidated-stdout-line-persisted-as-output",
+  "category": "api-contract",
+  "trigger": "Last stdout line written as JSON output without validating it parses as the expected object",
+  "guard_missing": "No JSON validity or object-shape check on the line before persisting",
+  "root_cause": "The last stdout line is persisted as the result file without validating it parses as the expected object",
+  "example": "An older runtime's final log line is saved as the outputs file and success is reported",
+  "fix_example": "Validate the line parses as a JSON object before persisting; return an error for invalid lines",
+  "trap": "The producer contract guarantees the final stdout line is always the outputs object",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pixxelhq/clay",
+    "pr_number": 37,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by riteeksrivastav (NOASSERTION); verbatim comment not stored. Source: https://github.com/pixxelhq/clay/pull/37#discussion_r4854547293 at pkg/docker/docker.go:424.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-dropped-primary-key-breaks-replica-identity",
+  "bank": "production",
+  "language": "Go",
+  "class": "dropped-primary-key-breaks-replica-identity",
+  "category": "data-integrity",
+  "trigger": "Schema change drops the primary key while logical replication publications exist",
+  "guard_missing": "No replica identity set after dropping the primary key column",
+  "root_cause": "Dropping the primary key removes the table's replica identity, so published updates fail under logical replication",
+  "example": "A migration drops a table's primary key and later updates fail under an existing for-all-tables publication",
+  "fix_example": "Set REPLICA IDENTITY FULL or add a surrogate key after dropping the primary key",
+  "trap": "Not a bug when no publication covers the table or replica identity remains",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pgEdge/ace",
+    "pr_number": 341,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ibrarahmad (PostgreSQL); verbatim comment not stored. Source: https://github.com/pgEdge/ace/pull/341#discussion_r4964627769 at internal/consistency/blockmap/sql.go:370.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

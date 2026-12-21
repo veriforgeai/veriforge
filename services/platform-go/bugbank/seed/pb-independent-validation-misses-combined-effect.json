@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-independent-validation-misses-combined-effect",
+  "bank": "production",
+  "language": "Rust",
+  "class": "independent-validation-misses-combined-effect",
+  "category": "api-contract",
+  "trigger": "Validating items independently without checking their combination, where individually-safe changes interact badly together",
+  "guard_missing": "No re-validation of the merged set after combining individually-approved items",
+  "root_cause": "Each half is validated alone, never together, so jointly-breaking combinations pass and disable all linking.",
+  "example": "Two URL substitutions each pass alone but together break the parse, yet both are kept",
+  "fix_example": "Re-validate the joined set, or add halves incrementally checking each addition.",
+  "trap": "When items are validated as a set rather than individually",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Ask-Loft/loft",
+    "pr_number": 24,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ariloudev (Apache-2.0); verbatim comment not stored. Source: https://github.com/Ask-Loft/loft/pull/24#discussion_r4645516213 at crates/loft-cli/src/yard/serve/markdown/autolink.rs:106.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

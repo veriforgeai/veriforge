@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unchanged-counter-reexports-stale-sample",
+  "bank": "production",
+  "language": "Go",
+  "class": "unchanged-counter-reexports-stale-sample",
+  "category": "data-integrity",
+  "trigger": "Counter advancing only at GC boundaries yields zero-delta windows",
+  "guard_missing": "no check dropping zero-delta samples instead of re-exporting",
+  "root_cause": "Zero-delta windows re-export prior busy reading after idle",
+  "example": "CPU gauge sampled each minute keeps publishing stale busy reading",
+  "fix_example": "Drop the sample when counter delta is zero instead of re-exporting",
+  "trap": "counter advances every interval, so each sample is fresh",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "viamrobotics/goutils",
+    "pr_number": 623,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by cheukt (Apache-2.0); verbatim comment not stored. Source: https://github.com/viamrobotics/goutils/pull/623#discussion_r4098990662 at perf/runtime_metrics.go:124.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

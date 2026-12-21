@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-mutex-poison-unwrap-cascades-panic-go",
+  "bank": "production",
+  "language": "Go",
+  "class": "mutex-poison-unwrap-cascades-panic",
+  "category": "concurrency",
+  "trigger": "Thread panics while holding a Mutex or RwLock, poisoning it for subsequent callers",
+  "guard_missing": "Lock result unwrapped without handling PoisonError from a poisoned lock",
+  "root_cause": "Thread panics holding the lock; unwrapping later lock results propagates poison as panics everywhere",
+  "example": ".lock().unwrap() on a mutex poisoned by a panicking thread crashes every future caller",
+  "fix_example": "Recover the inner guard from PoisonError instead of unwrapping, continuing with last-good data",
+  "trap": "When protected data stays consistent and panic propagation is desired",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "docs.rs",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (docs.rs); verbatim page text not stored. Source: https://docs.rs/bamboo-domain/2026.11.22/bamboo_domain/poison/.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

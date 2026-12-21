@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-computed-floor-overrides-explicit-user-value",
+  "bank": "production",
+  "language": "Go",
+  "class": "computed-floor-overrides-explicit-user-value",
+  "category": "api-contract",
+  "trigger": "Resource request computed as max of user value and a per-CPU floor, overriding explicit lower requests",
+  "guard_missing": "No path preserving an explicit user request below the computed floor",
+  "root_cause": "Resource request is the max of user value and a per-CPU floor, overriding explicit lower requests.",
+  "example": "Translator inflates a user's memory request to a per-CPU minimum, then rejects it against node limits",
+  "fix_example": "Preserve explicit user requests below the floor; apply it only when the user specified no value.",
+  "trap": "When the floor is a documented minimum that user requests may not undercut",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "GoogleCloudPlatform/k8s-bridge",
+    "pr_number": 35,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sharabiani (Apache-2.0); verbatim comment not stored. Source: https://github.com/GoogleCloudPlatform/k8s-bridge/pull/35#discussion_r4410948829 at internal/controller/slurmjob/translator.go:212.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-local-write-before-remote-retention-diverges",
+  "bank": "production",
+  "language": "Go",
+  "class": "local-write-before-remote-retention-diverges",
+  "category": "data-integrity",
+  "trigger": "Local file written before upload confirms whether previous remote object retained",
+  "guard_missing": "Re-read retained remote bytes before writing local copy",
+  "root_cause": "Local parameters are written before upload decides to retain the previous remote object, diverging from the manifest",
+  "example": "Local parameters file contains new bytes while archived object and manifest retain previous hash after partial resume",
+  "fix_example": "Re-read the retained remote bytes and write those locally after upload reports retention",
+  "trap": "Local write occurs only after upload confirms which remote bytes are retained",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "agglayer/aggkit",
+    "pr_number": 2038,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by joanestebanr (Apache-2.0); verbatim comment not stored. Source: https://github.com/agglayer/aggkit/pull/2038#discussion_r4886151028 at tools/exit_certificate/archive.go:382.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

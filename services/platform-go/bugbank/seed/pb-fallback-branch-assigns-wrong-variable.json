@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-fallback-branch-assigns-wrong-variable",
+  "bank": "production",
+  "language": "Go",
+  "class": "fallback-branch-assigns-wrong-variable",
+  "category": "error-handling",
+  "trigger": "Parallel fallback blocks copied from a sibling keep the wrong assignment target",
+  "guard_missing": "No check that each empty-field fallback targets its own variable",
+  "root_cause": "Copied fallback blocks assign defaults to a neighboring variable, leaving the intended field unset",
+  "example": "An empty-field fallback writes its default into a neighboring variable, leaving the intended field unset",
+  "fix_example": "Point each empty-field fallback assignment at its own declared variable",
+  "trap": "Not a bug when each fallback block assigns to its own declared variable",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "mongodb/grip",
+    "pr_number": 181,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by athammer (Apache-2.0); verbatim comment not stored. Source: https://github.com/mongodb/grip/pull/181#discussion_r3926623851 at send/github_status.go:62.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

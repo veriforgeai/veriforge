@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-batch-routed-by-first-element-only",
+  "bank": "production",
+  "language": "Rust",
+  "class": "batch-routed-by-first-element-only",
+  "category": "api-contract",
+  "trigger": "Batch routed by first element's type alone",
+  "guard_missing": "no check that all elements share one type",
+  "root_cause": "Pipeline chosen from first element's type only, misrouting mixed batches",
+  "example": "Mixed driver and crew pings follow first ping's pipeline",
+  "fix_example": "Check every element's type before routing; reject mixed-type batches",
+  "trap": "correct when all elements share one type",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "nammayatri/location-tracking-service",
+    "pr_number": 237,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (AGPL-3.0); verbatim comment not stored. Source: https://github.com/nammayatri/location-tracking-service/pull/237#discussion_r3310560018 at crates/location_tracking_service/src/domain/api/ui/location.rs:49.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

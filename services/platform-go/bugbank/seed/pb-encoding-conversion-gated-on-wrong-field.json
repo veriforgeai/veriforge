@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-encoding-conversion-gated-on-wrong-field",
+  "bank": "production",
+  "language": "Go",
+  "class": "encoding-conversion-gated-on-wrong-field",
+  "category": "api-contract",
+  "trigger": "Character encoding conversion decisions based on column type instead of collation charset",
+  "guard_missing": "Missing collation-based check before applying encoding conversion",
+  "root_cause": "Conversion gate checks column type instead of collation charset, so binary-typed latin1 columns skip conversion",
+  "example": "Latin1 binary columns typed as VARBINARY skip conversion because the gate checks type not charset",
+  "fix_example": "Gate the encoding conversion on the column's collation charset rather than its type",
+  "trap": "When column type correctly determines the encoding without needing collation lookup",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "planetscale/airbyte-source",
+    "pr_number": 159,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by lizztheblizz (Apache-2.0); verbatim comment not stored. Source: https://github.com/planetscale/airbyte-source/pull/159#discussion_r4253041012 at cmd/internal/types.go:230.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-latest-fallback-ignores-stale-local-state",
+  "bank": "production",
+  "language": "Go",
+  "class": "latest-fallback-ignores-stale-local-state",
+  "category": "data-integrity",
+  "trigger": "Absent installed marker; fallback records latest version as base though local files may be older",
+  "guard_missing": "No check that local files match the fallback version before the base is persisted",
+  "root_cause": "Fallback records the latest version as base though local files may come from an older release",
+  "example": "Version manager records newest release as parent though workspace files come from an older release",
+  "fix_example": "Confirm the local files match the fallback version before persisting it as the recorded base",
+  "trap": "Fallback runs only when local state is verified empty or already matching",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "nebari-dev/nebi",
+    "pr_number": 716,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by MUFFANUJ (Apache-2.0); verbatim comment not stored. Source: https://github.com/nebari-dev/nebi/pull/716#discussion_r4781178343 at internal/client/sdk/local/version_create.go:664.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

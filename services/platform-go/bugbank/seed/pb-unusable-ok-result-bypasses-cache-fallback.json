@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unusable-ok-result-bypasses-cache-fallback",
+  "bank": "production",
+  "language": "Rust",
+  "class": "unusable-ok-result-bypasses-cache-fallback",
+  "category": "error-handling",
+  "trigger": "Refresh returns success with an unusable value while a valid cached fallback exists.",
+  "guard_missing": "No check of cached fallback validity before propagating errors from unusable success results.",
+  "root_cause": "Refresh success with an unusable token returns an error before consulting the still-valid cached fallback.",
+  "example": "A token refresh returns an already-expired token; instead of using the still-valid cache, the request fails.",
+  "fix_example": "Route unusable mint results through the same cached-token fallback used for mint errors.",
+  "trap": "Not a bug when no valid cached fallback exists.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "warpllm/warpllm",
+    "pr_number": 83,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by lee12jin (Apache-2.0); verbatim comment not stored. Source: https://github.com/warpllm/warpllm/pull/83#discussion_r3869299930 at crates/warpllm/src/auth/oauth.rs:66. Merged near-duplicate pattern: Generalized pattern from public PR review comment by lee12jin (Apache-2.0); verbatim comment not stored. Source: https://github.com/warpllm/warpllm/pull/83#discussion_r3869313239 at crates/warpllm/src/auth/oauth.rs:64.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

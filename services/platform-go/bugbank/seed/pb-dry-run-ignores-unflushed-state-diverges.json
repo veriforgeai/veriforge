@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-dry-run-ignores-unflushed-state-diverges",
+  "bank": "production",
+  "language": "Go",
+  "class": "dry-run-ignores-unflushed-state-diverges",
+  "category": "data-integrity",
+  "trigger": "Dry-run hashes database without checkpointing WAL, predicting success while real upload fails",
+  "guard_missing": "Checkpoint or account for unflushed WAL before hashing in preview mode",
+  "root_cause": "Dry-run hashes the database file without checkpointing the WAL, so it evaluates stale state the real upload never sees.",
+  "example": "A dry-run tool hashes a SQLite DB file directly, missing WAL changes the real upload includes",
+  "fix_example": "Hash a checkpointed copy of the database, or mark the plan inconclusive whenever a WAL exists.",
+  "trap": "When no unflushed pending state exists between preview and real execution",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "agglayer/aggkit",
+    "pr_number": 2031,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by joanestebanr (Apache-2.0); verbatim comment not stored. Source: https://github.com/agglayer/aggkit/pull/2031#discussion_r4870799030 at tools/exit_certificate/archive_dryrun.go:67.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

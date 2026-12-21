@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-header-stripped-by-name-not-value",
+  "bank": "production",
+  "language": "Go",
+  "class": "header-stripped-by-name-not-value",
+  "category": "api-contract",
+  "trigger": "Response headers removed by name match regardless of actual content",
+  "guard_missing": "No value comparison before stripping response headers",
+  "root_cause": "Response headers are stripped by configured request-header names alone, without checking whether values echo the secret",
+  "example": "Configuring Cache-Control request header strips backend Cache-Control from all responses",
+  "fix_example": "Strip a response header only when its value matches the sensitive value; preserve unrelated end-to-end headers",
+  "trap": "Only headers echoing the secret value are stripped",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "agglayer/aggkit",
+    "pr_number": 2024,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by joanestebanr (Apache-2.0); verbatim comment not stored. Source: https://github.com/agglayer/aggkit/pull/2024#discussion_r4802379674 at proxy/service.go:431.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go",
+      "http-header-trust"
+    ]
+  }
+}

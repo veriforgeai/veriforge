@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-destructive-path-skips-mode-scoped-guard",
+  "bank": "production",
+  "language": "Go",
+  "class": "destructive-path-skips-mode-scoped-guard",
+  "category": "data-integrity",
+  "trigger": "Hold guards one mode; alternate mode hard-resets checkout without hold check",
+  "guard_missing": "no hold check on alternate path before destructive reset",
+  "root_cause": "Hold check guards only one preparation mode; alternate path hard-resets without checking hold",
+  "example": "Set-aside interlock blocks cleanup in isolated mode, but shared-checkout mode resets active work",
+  "fix_example": "Check hold on every preparation path before any destructive reset or clean",
+  "trap": "not a bug when every mode checks hold before destructive ops",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "nairiai/nairid",
+    "pr_number": 260,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by presmihaylov (MIT); verbatim comment not stored. Source: https://github.com/nairiai/nairid/pull/260#discussion_r4490142781 at usecases/git.go:1269.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

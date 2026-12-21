@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-handle-used-after-invalidation",
+  "bank": "production",
+  "language": "Rust",
+  "class": "handle-used-after-invalidation",
+  "category": "resource-lifecycle",
+  "trigger": "Handle invalidated by one call then used by subsequent call in same sequence",
+  "guard_missing": "No ordering or re-validation between calls that invalidate and use the handle",
+  "root_cause": "Close resets clipboard handle to null; subsequent set_text passes the null handle to OpenClipboard",
+  "example": "Close resets clipboard handle to null; set_text then passes null to OpenClipboard",
+  "fix_example": "Inject text via SendInput with KEYEVENTF_UNICODE instead of clipboard, or reopen a valid handle before setting data",
+  "trap": "Handle re-initialized between the invalidating call and the using call",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "The-Rustceeans/WinRust",
+    "pr_number": 798,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by theguy000 (Apache-2.0); verbatim comment not stored. Source: https://github.com/The-Rustceeans/WinRust/pull/798#discussion_r4987457139 at plugins/topbar/src/fly.rs:1596.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

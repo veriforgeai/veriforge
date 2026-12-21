@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-major-version-gate-misses-minor-minimum",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "major-version-gate-misses-minor-minimum",
+  "category": "api-contract",
+  "trigger": "Version gate compares only major version while dependency requires specific minor release",
+  "guard_missing": "Compare full major.minor version against documented minimum required by dependency",
+  "root_cause": "Gate compares only Node major version while dependency requires a specific minor release for runtime API",
+  "example": "Gate checks only major version although dependency needs newer minor, so older releases crash at import",
+  "fix_example": "Compare full major.minor version against documented dependency minimum before running its tests",
+  "trap": "When gate already compares major, minor, and patch against true minimum",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "getappmap/appmap-node",
+    "pr_number": 228,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (NOASSERTION); verbatim comment not stored. Source: https://github.com/getappmap/appmap-node/pull/228#discussion_r3795869053 at test/vitest.test.ts:18.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

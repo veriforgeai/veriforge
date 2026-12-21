@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-default-ignore-rules-bypass-validation",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "default-ignore-rules-bypass-validation",
+  "category": "api-contract",
+  "trigger": "Enabled default ignores plus a multiline regex matching body lines let invalid titles pass.",
+  "guard_missing": "Default ignores not disabled; multiline ignore regex not anchored to the title.",
+  "root_cause": "Built-in default ignore rules stay enabled and a multiline regex matches body lines, bypassing title validation.",
+  "example": "A commit linter meant to reject bad titles still accepts them when any body line resembles a merge.",
+  "fix_example": "Disable default ignore rules so every commit title is validated against the configured rules.",
+  "trap": "Not a bug when default ignores are disabled or regexes anchor to line one.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "substrait-io/substrait-validator",
+    "pr_number": 589,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by andrew-coleman (Apache-2.0); verbatim comment not stored. Source: https://github.com/substrait-io/substrait-validator/pull/589#discussion_r4295135033 at commitlint.config.js:1.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

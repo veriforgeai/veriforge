@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-partial-state-restore-crash-loss-window",
+  "bank": "production",
+  "language": "Go",
+  "class": "partial-state-restore-crash-loss-window",
+  "category": "data-integrity",
+  "trigger": "Restore rewrites the whole file per item; a crash partway loses all remaining items",
+  "guard_missing": "Hydrate all state in memory first, then persist atomically in a single write",
+  "root_cause": "Restore persists each item via full rewrite, so a crash partway loses remaining entries",
+  "example": "Recovery writes each restored job separately; crash after first write loses subsequent outbox entries",
+  "fix_example": "Hydrate all state in memory first, then atomically replace the state file in a single write",
+  "trap": "Each incremental write is itself atomic and idempotent across restarts",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "nairiai/nairid",
+    "pr_number": 251,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by presmihaylov (MIT); verbatim comment not stored. Source: https://github.com/nairiai/nairid/pull/251#discussion_r4457269843 at handlers/recovery.go:334.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

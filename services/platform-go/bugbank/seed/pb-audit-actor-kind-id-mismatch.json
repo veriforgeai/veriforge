@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-audit-actor-kind-id-mismatch",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "audit-actor-kind-id-mismatch",
+  "category": "data-integrity",
+  "trigger": "The audit record pairs an agent actor kind with the owner's user identifier",
+  "guard_missing": "No single typed actor supplying kind and id from the authenticated holder",
+  "root_cause": "Actor kind changes to agent while the actor id still comes from the owner dependency",
+  "example": "An agent key acts; the audit log records the owner's user id while marking the actor kind as agent",
+  "fix_example": "Derive actor kind and id together from one typed authenticated holder passed through composition",
+  "trap": "Actor kind and id derived together from the same authenticated identity",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "dam-agents/dam",
+    "pr_number": 7215,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jezekra1 (Apache-2.0); verbatim comment not stored. Source: https://github.com/dam-agents/dam/pull/7215#discussion_r4826108409 at packages/api-server/src/modules/skills/services/skills-service.ts:930.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

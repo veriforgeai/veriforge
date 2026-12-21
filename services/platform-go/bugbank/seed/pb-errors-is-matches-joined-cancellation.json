@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-errors-is-matches-joined-cancellation",
+  "bank": "production",
+  "language": "Go",
+  "class": "errors-is-matches-joined-cancellation",
+  "category": "error-handling",
+  "trigger": "errors.Is matches context.Canceled inside errors.Join, masking the real shutdown error",
+  "guard_missing": "No separate check for the non-cancellation error component",
+  "root_cause": "errors.Is matches context.Canceled inside a joined error, masking a real shutdown failure as clean exit",
+  "example": "Joined error containing context.Canceled causes errors.Is to match, hiding a shutdown failure",
+  "fix_example": "Check the shutdown error component separately from cancellation, or return only the shutdown error on cancel",
+  "trap": "Caller intentionally treats any cancellation as a clean exit",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "telekom/sparrow",
+    "pr_number": 541,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by y-eight (Apache-2.0); verbatim comment not stored. Source: https://github.com/telekom/sparrow/pull/541#discussion_r4840538769 at cmd/run.go:85.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-inline-retry-io-blocks-shared-queue",
+  "bank": "production",
+  "language": "Go",
+  "class": "inline-retry-io-blocks-shared-queue",
+  "category": "concurrency",
+  "trigger": "Sync retries on shared queue stall jobs behind slow network I/O",
+  "guard_missing": "no off-queue deferral bounding retry I/O block time on shared sender",
+  "root_cause": "Retries do network I/O synchronously on shared sender queue, stalling unrelated jobs",
+  "example": "Shared queue consumer resends backlog inline; each network attempt blocks for a minute",
+  "fix_example": "Defer backlog retries off shared queue goroutine so per-job network I/O never blocks",
+  "trap": "not a bug when retry I/O runs off the shared queue",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "nairiai/nairid",
+    "pr_number": 252,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by presmihaylov (MIT); verbatim comment not stored. Source: https://github.com/nairiai/nairid/pull/252#discussion_r4458677703 at handlers/message_sender.go:325.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

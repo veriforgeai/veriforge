@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-prefix-trim-mistargets-overwrite-columns",
+  "bank": "production",
+  "language": "Rust",
+  "class": "prefix-trim-mistargets-overwrite-columns",
+  "category": "ui-state",
+  "trigger": "Trimming buffer head without saved offset lets overwrites clobber cells",
+  "guard_missing": "no persisted column offset for discarded prefix during overwrites",
+  "root_cause": "Trim discards prefix without preserving column offset, so overwrites hit wrong cells",
+  "example": "After trim, carriage return plus shorter rewrite erases error suffix",
+  "fix_example": "Persist discarded prefix offset and apply it when mapping overwrites onto retained cells",
+  "trap": "no prefix discarded, so buffer columns match logical columns",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "vorn-run/vorn",
+    "pr_number": 940,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/vorn-run/vorn/pull/940#discussion_r4515750409 at packages/core/crates/analysis/src/lib.rs:379.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

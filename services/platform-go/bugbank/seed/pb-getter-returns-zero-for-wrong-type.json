@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-getter-returns-zero-for-wrong-type",
+  "bank": "production",
+  "language": "Go",
+  "class": "getter-returns-zero-for-wrong-type",
+  "category": "api-contract",
+  "trigger": "Getter returns zero value when argument type mismatches expected type",
+  "guard_missing": "No type check before reading argument value",
+  "root_cause": "String getter returns empty for object-typed arguments, so client input is silently dropped without error",
+  "example": "JSON object argument read via string getter returns empty string, silently dropping user input",
+  "fix_example": "Inspect the raw argument type; accept objects and JSON strings, return an error for anything else",
+  "trap": "Getter explicitly handles multiple types or returns error for mismatches",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "freeformz/paperless-ngx-mcp",
+    "pr_number": 37,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by freeformz (MIT); verbatim comment not stored. Source: https://github.com/freeformz/paperless-ngx-mcp/pull/37#discussion_r4251657227 at helpers.go:361.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unvalidated-404-treated-as-not-found",
+  "bank": "production",
+  "language": "Go",
+  "class": "unvalidated-404-treated-as-not-found",
+  "category": "api-contract",
+  "trigger": "Any 404 is classified as not-found without verifying the server implements the expected API",
+  "guard_missing": "No check that the 404 body carries the expected API's error field before classifying",
+  "root_cause": "Any 404 with a JSON body is classified as not-found without verifying the API's error field",
+  "example": "A gateway's generic 404 JSON body makes a mistyped endpoint URL read as an empty resource list",
+  "fix_example": "Treat a 404 as not-found only when the body carries the expected error field, else return an error",
+  "trap": "Endpoint guaranteed to be the expected API, so any 404 means not found",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pixxelhq/clay",
+    "pr_number": 45,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by riteeksrivastav (NOASSERTION); verbatim comment not stored. Source: https://github.com/pixxelhq/clay/pull/45#discussion_r4925482478 at pkg/registry/registry.go:187.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

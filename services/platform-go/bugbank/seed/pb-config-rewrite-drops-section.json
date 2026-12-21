@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-config-rewrite-drops-section",
+  "bank": "production",
+  "language": "Go",
+  "class": "config-rewrite-drops-section",
+  "category": "data-integrity",
+  "trigger": "Config regeneration rewrites files without reapplying all required sections",
+  "guard_missing": "Rewrite path omits reapplication of sections set elsewhere",
+  "root_cause": "Config refresh deletes and recreates the file without reapplying the permissions section set only at startup",
+  "example": "A refresh process deletes and recreates a config file but only restores some sections, silently dropping permissions",
+  "fix_example": "Reapply the permissions processing after any config rewrite, or preserve existing sections when regenerating the file",
+  "trap": "All config sections are reapplied after any rewrite operation",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "nairiai/nairid",
+    "pr_number": 246,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by presmihaylov (MIT); verbatim comment not stored. Source: https://github.com/nairiai/nairid/pull/246#discussion_r4443311992 at cmd/main.go:515.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

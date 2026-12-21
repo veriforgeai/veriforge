@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-version-format-mismatch-misses-legacy-entries",
+  "bank": "production",
+  "language": "Go",
+  "class": "version-format-mismatch-misses-legacy-entries",
+  "category": "api-contract",
+  "trigger": "Lookup tries only the input format, missing entries stored in a different format",
+  "guard_missing": "Missing normalization that tries alternate format variants during lookup",
+  "root_cause": "Lookup tries only the input's version format, missing legacy entries stored with a prefix variant",
+  "example": "Version stored as v1.0.0 but query uses 1.0.0, so the legacy entry is not found",
+  "fix_example": "Normalize the version and try alternate format variants, such as the prefixed form, during lookup",
+  "trap": "When lookup normalizes both stored and query formats before comparison",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pixxelhq/clay",
+    "pr_number": 44,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by riteeksrivastav (NOASSERTION); verbatim comment not stored. Source: https://github.com/pixxelhq/clay/pull/44#discussion_r4925482382 at pkg/registry/registry.go:278.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

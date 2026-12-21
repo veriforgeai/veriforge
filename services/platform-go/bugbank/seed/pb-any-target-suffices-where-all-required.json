@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-any-target-suffices-where-all-required",
+  "bank": "production",
+  "language": "Rust",
+  "class": "any-target-suffices-where-all-required",
+  "category": "data-integrity",
+  "trigger": "Aggregating call targets accepts the result when any single target produces output",
+  "guard_missing": "No verification that every target produced expected output before qualifying the result",
+  "root_cause": "First target emitting a return marks the call resolved, so silent targets are dropped",
+  "example": "Combining per-target returns drops silent targets while reporting the call resolved",
+  "fix_example": "Require every target to produce the expected return before qualifying the result; mark bad otherwise",
+  "trap": "Call semantics require only one target to answer, so any match suffices",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "rgctl/rgctl",
+    "pr_number": 273,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sshaaf (MIT); verbatim comment not stored. Source: https://github.com/rgctl/rgctl/pull/273#discussion_r4742669114 at crates/rgctl-analysis/src/receiver_program.rs:315.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

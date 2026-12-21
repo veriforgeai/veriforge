@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-all-zero-weights-pin-first-candidate",
+  "bank": "production",
+  "language": "Rust",
+  "class": "all-zero-weights-pin-first-candidate",
+  "category": "api-contract",
+  "trigger": "Zero weights tie every current weight, so selection silently pins to the first list entry",
+  "guard_missing": "no validation rejecting a candidate set whose weights sum to zero",
+  "root_cause": "Zero weights deserialize unchecked, so every current weight ties at zero and the first candidate always wins",
+  "example": "Three zero-weight backends route all traffic to the first list entry while the config reads as balanced",
+  "fix_example": "Reject candidate sets whose weights sum to zero during validation",
+  "trap": "Not a bug when construction already rejects a zero total weight",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "warpllm/warpllm",
+    "pr_number": 79,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by lee12jin (Apache-2.0); verbatim comment not stored. Source: https://github.com/warpllm/warpllm/pull/79#discussion_r3871431360 at crates/warpllm/src/json_client.rs:138.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

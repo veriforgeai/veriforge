@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-encoding-error-ignored-sends-malformed",
+  "bank": "production",
+  "language": "Go",
+  "class": "encoding-error-ignored-sends-malformed",
+  "category": "error-handling",
+  "trigger": "Encoding or packing errors are ignored, so an empty or malformed payload is sent",
+  "guard_missing": "No error check on fallible encoding call before transmitting result",
+  "root_cause": "ABI type construction and packing errors discarded, so failed packs send transactions with only the selector",
+  "example": "ABI pack error ignored; transaction sent with only function selector and empty arguments",
+  "fix_example": "Propagate wrapped errors from type construction and packing, returning before any transaction is sent with a partial payload",
+  "trap": "Encoding function is infallible for all possible inputs by construction",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "OpenGradient/og-evm",
+    "pr_number": 38,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/OpenGradient/og-evm/pull/38#discussion_r2920732369 at scripts/tee-mgmt-cli/registry/client.go:341.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-remediation-advice-ignores-input-position",
+  "bank": "production",
+  "language": "Rust",
+  "class": "remediation-advice-ignores-input-position",
+  "category": "ui-state",
+  "trigger": "Refusal text appends position advice keyed only on error reason and mode",
+  "guard_missing": "No check whether the refused word already sits in the advised position",
+  "root_cause": "The refusal advice is keyed only on reason and mode, ignoring where the refused word actually stood.",
+  "example": "Input already matching the advised form still gets advice to adopt that form",
+  "fix_example": "Append the position advice only when the refused word is not already in the advised position.",
+  "trap": "When the refused word genuinely stands outside the advised position",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "brave/bravebot",
+    "pr_number": 5452,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by netzenbot-reviewer (MPL-2.0); verbatim comment not stored. Source: https://github.com/brave/bravebot/pull/5452#discussion_r4993546994 at crates/agent/src/cmdline.rs:550.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

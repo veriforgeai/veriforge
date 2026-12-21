@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-rbac-missing-for-new-api-group",
+  "bank": "production",
+  "language": "Go",
+  "class": "rbac-missing-for-new-api-group",
+  "category": "security",
+  "trigger": "Code lists resources from a new API group without updating RBAC permissions",
+  "guard_missing": "RBAC role lacks get/list permissions for the new API group",
+  "root_cause": "New API group's snapshots are listed but the service account's RBAC role grants permissions only for the old group",
+  "example": "Garbage collector lists konflux-ci.dev snapshots but service account only has appstudio.redhat.com permissions, causing Forbidden",
+  "fix_example": "Add get, list, and delete permissions for the new API group to the garbage collector's RBAC role manifest",
+  "trap": "When RBAC already grants wildcard or equivalent permissions across API groups",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "konflux-ci/integration-service",
+    "pr_number": 1951,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jencull (Apache-2.0); verbatim comment not stored. Source: https://github.com/konflux-ci/integration-service/pull/1951#discussion_r4948876238 at cmd/snapshotgc/snapshotgc.go:235.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

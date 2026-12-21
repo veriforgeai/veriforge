@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stale-context-parent-prevents-gc",
+  "bank": "production",
+  "language": "Go",
+  "class": "stale-context-parent-prevents-gc",
+  "category": "resource-lifecycle",
+  "trigger": "Refresh loop derives new context from previous loop context, chaining references that prevent garbage collection",
+  "guard_missing": "No root context anchors each refresh loop independently",
+  "root_cause": "Each refresh derived its context from the previous loop's context, chaining references that kept every old loop alive",
+  "example": "Each CA refresh derives context from prior refresh, creating unbreakable reference chain",
+  "fix_example": "Parent every refresh loop's context from one stable root owned by the manager, never from the previous loop",
+  "trap": "Each iteration derives context from a stable root",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Twingate/gateway",
+    "pr_number": 721,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by clement0010 (MPL-2.0); verbatim comment not stored. Source: https://github.com/Twingate/gateway/pull/721#discussion_r4801285278 at internal/backend/postgres/tls.go:61.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

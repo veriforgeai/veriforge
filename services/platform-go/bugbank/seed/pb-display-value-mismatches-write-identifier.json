@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-display-value-mismatches-write-identifier",
+  "bank": "production",
+  "language": "Go",
+  "class": "display-value-mismatches-write-identifier",
+  "category": "api-contract",
+  "trigger": "Listing displays a human-readable name while write operations expect a different identifier",
+  "guard_missing": "No normalization ensuring displayed values match identifiers accepted by write paths",
+  "root_cause": "Listing displays a human-readable name while write operations resolve the same field by a different identifier.",
+  "example": "List output shows a display name while the write command expects a login identifier",
+  "fix_example": "Display the same identifier the write path accepts, preferring login over display name for user fields.",
+  "trap": "Display and write paths use the same identifier field for the entity",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "JetBrains/youtrack-cli",
+    "pr_number": 108,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ve-ev (NOASSERTION); verbatim comment not stored. Source: https://github.com/JetBrains/youtrack-cli/pull/108#discussion_r4454203938 at internal/output/table.go:22.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

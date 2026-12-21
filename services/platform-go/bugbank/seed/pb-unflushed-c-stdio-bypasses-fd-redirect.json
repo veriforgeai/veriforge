@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unflushed-c-stdio-bypasses-fd-redirect",
+  "bank": "production",
+  "language": "Python",
+  "class": "unflushed-c-stdio-bypasses-fd-redirect",
+  "category": "resource-lifecycle",
+  "trigger": "Buffered C library output flushes at exit after fd 1 is restored, landing on real stdout",
+  "guard_missing": "No fflush of C stdio buffers before restoring the redirected file descriptor",
+  "root_cause": "Buffered C stdio output flushes at exit after the redirected descriptor is restored, landing on real stdout",
+  "example": "A subprocess's C printf output appears after the JSON outputs line, breaking downstream JSON parsing",
+  "fix_example": "Flush C stdio buffers before restoring the saved file descriptor",
+  "trap": "All writers use Python-level stdout only, so no C buffers hold pending output",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pixxelhq/clay",
+    "pr_number": 37,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by riteeksrivastav (NOASSERTION); verbatim comment not stored. Source: https://github.com/pixxelhq/clay/pull/37#discussion_r4854547240 at python/clay/run.py:57.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

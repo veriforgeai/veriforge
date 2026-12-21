@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unbounded-recursive-fallback-quadratic-cost",
+  "bank": "production",
+  "language": "Rust",
+  "class": "unbounded-recursive-fallback-quadratic-cost",
+  "category": "security",
+  "trigger": "A recursive fallback retries full parsing per item without a cap, causing quadratic worst-case cost",
+  "guard_missing": "No bound on recursion depth or total parse attempts",
+  "root_cause": "Recursive fallback re-parses the entire field per address with no cap, yielding quadratic worst-case parsing cost.",
+  "example": "N addresses each triggering a full re-parse of the field yields roughly 2N parses",
+  "fix_example": "Cap total full-field parse attempts and render remaining addresses as plain text past the cap.",
+  "trap": "When the input size is strictly bounded by an external limit",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Ask-Loft/loft",
+    "pr_number": 24,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ariloudev (Apache-2.0); verbatim comment not stored. Source: https://github.com/Ask-Loft/loft/pull/24#discussion_r4645516219 at crates/loft-cli/src/yard/serve/markdown/autolink.rs:117.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

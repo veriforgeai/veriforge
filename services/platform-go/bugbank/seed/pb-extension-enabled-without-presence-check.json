@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-extension-enabled-without-presence-check",
+  "bank": "production",
+  "language": "Rust",
+  "class": "extension-enabled-without-presence-check",
+  "category": "api-contract",
+  "trigger": "Instance creation requests an optional extension unconditionally, failing where loaders lack support",
+  "guard_missing": "Enumerate available extensions first; request the extension only when reported",
+  "root_cause": "Unconditional optional-extension request makes creation fail on loaders lacking support",
+  "example": "Graphics app always enables an optional instance extension; loaders without it reject creation",
+  "fix_example": "Enumerate instance extensions first; request extension plus its flag only when reported present",
+  "trap": "Not a bug when the extension is guaranteed present on every supported loader",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "MicroPerceptron/virtio-accel",
+    "pr_number": 187,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/MicroPerceptron/virtio-accel/pull/187#discussion_r3944648233 at crates/virtio-accel-vulkan/src/native.rs:117.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

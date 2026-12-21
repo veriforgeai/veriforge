@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-submission-detector-misses-alternate-encoding",
+  "bank": "production",
+  "language": "Go",
+  "class": "submission-detector-misses-alternate-encoding",
+  "category": "api-contract",
+  "trigger": "Submission detection checks only fields an alternate encoding omits, misclassifying submissions",
+  "guard_missing": "No detection branch for the alternate field set the other encoding carries",
+  "root_cause": "Detection checks only fields the alternate encoding omits, so it misclassifies those submissions.",
+  "example": "Passwordless submissions carry neither method nor provider fields, skipping freshness marking",
+  "fix_example": "Treat alternate-encoding marker fields as first-factor submissions when primary fields are absent.",
+  "trap": "Not a bug when all encodings carry detected fields or detection covers each encoding",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "canonical/identity-platform-login-ui",
+    "pr_number": 993,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by shipperizer (NOASSERTION); verbatim comment not stored. Source: https://github.com/canonical/identity-platform-login-ui/pull/993#discussion_r4739294133 at pkg/byosso/helpers.go:245.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

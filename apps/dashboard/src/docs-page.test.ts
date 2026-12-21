@@ -458,7 +458,7 @@ describe('docs-page structure, filtering, and verified MergeVet facts', () => {
     expect(DOCS_FAQS.length).toBeGreaterThanOrEqual(6)
 
     const limText = JSON.stringify(DOCS_LIMITATIONS)
-    expect(limText).toContain('9,549 curated Bug Patterns Bank patterns')
+    expect(limText).toContain('9,687 curated Bug Patterns Bank patterns')
     expect(limText).not.toContain('9288')
     expect(limText).not.toContain('4,730')
     expect(limText).toContain('fast hybrid lookup')
@@ -476,7 +476,7 @@ describe('docs-page structure, filtering, and verified MergeVet facts', () => {
     const docsSource = readFileSync(new URL('./docs-page.ts', import.meta.url), 'utf8')
     expect(docsSource).not.toMatch(/\b2911\+?\b/)
     expect(docsSource).not.toContain('4,730')
-    expect(docsSource).toContain('9,549')
+    expect(docsSource).toContain('9,687')
     expect(docsSource).toContain('12 files / 384 KiB')
     expect(docsSource).not.toMatch(/qwen|0GM|0g-embed|IDF|RRF|HashedNGram|4096-dim|384-dim|source=0g|seed entries|seed patterns/)
 

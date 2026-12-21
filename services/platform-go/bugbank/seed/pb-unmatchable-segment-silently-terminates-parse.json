@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unmatchable-segment-silently-terminates-parse",
+  "bank": "production",
+  "language": "Python",
+  "class": "unmatchable-segment-silently-terminates-parse",
+  "category": "api-contract",
+  "trigger": "Segment fails pattern so scanning stops, dropping later valid segments",
+  "guard_missing": "No guard to skip bad segment and resume scanning",
+  "root_cause": "One malformed pair fails the item pattern, halting the scan so all later well-formed pairs are silently dropped.",
+  "example": "Cookie parser halts at one malformed pair, silently dropping every following pair",
+  "fix_example": "Skip past the unmatchable segment and resume scanning subsequent pairs instead of terminating the parse silently.",
+  "trap": "When the format spec defines the first invalid segment as terminating the input",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "bugs.python.org",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (bugs.python.org); verbatim page text not stored. Source: https://bugs.python.org/issue41945.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

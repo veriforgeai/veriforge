@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-slow-operation-in-low-level-hook",
+  "bank": "production",
+  "language": "Rust",
+  "class": "slow-operation-in-low-level-hook",
+  "category": "concurrency",
+  "trigger": "Synchronous expensive call inside a time-critical low-level hook callback",
+  "guard_missing": "Cached or precomputed result updated outside the hook thread",
+  "root_cause": "The hook thread hits a cold thread-local cache and runs synchronous process queries per foreground window, risking the hook timeout.",
+  "example": "Keyboard hook runs OpenProcess and image name query per foreground window, risking hook timeout",
+  "fix_example": "Precompute the result on the main thread into an atomic flag that the hook callback only reads, keeping the callback lock-free.",
+  "trap": "Hook callback only reads pre-cached atomic values with no I/O",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "The-Rustceeans/WinRust",
+    "pr_number": 759,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by theguy000 (Apache-2.0); verbatim comment not stored. Source: https://github.com/The-Rustceeans/WinRust/pull/759#discussion_r4987395472 at plugins/topbar/src/run.rs:276.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

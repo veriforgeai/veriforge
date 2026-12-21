@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-update-coalesce-keyed-on-predicate-text",
+  "bank": "production",
+  "language": "Rust",
+  "class": "update-coalesce-keyed-on-predicate-text",
+  "category": "data-integrity",
+  "trigger": "Updates coalesced by predicate text though distinct predicates hit same row",
+  "guard_missing": "Coalesce only equality predicates on unchanged keys with identical layout",
+  "root_cause": "Coalescing by predicate text merges distinct predicates on one row, keeping stale values",
+  "example": "Sequential updates change filtered column, merged statement keeps stale value",
+  "fix_example": "Coalesce only equality predicates on unchanged key columns, never distinct texts targeting one row",
+  "trap": "Not a bug when coalescing keys on stable unique row identifiers",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "isdaniel/pg2any",
+    "pr_number": 126,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/isdaniel/pg2any/pull/126#discussion_r4706965950 at pg2any-lib/src/destinations/coalescing.rs:1014.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

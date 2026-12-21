@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-system-dpi-ignores-target-monitor-scale",
+  "bank": "production",
+  "language": "Rust",
+  "class": "system-dpi-ignores-target-monitor-scale",
+  "category": "ui-state",
+  "trigger": "Using system-wide DPI instead of per-monitor DPI for window rendering",
+  "guard_missing": "Per-window DPI query after window creation on target monitor",
+  "root_cause": "DPI comes from the system primary monitor, not the window's monitor, so secondary displays render at wrong scale.",
+  "example": "An app reads GetDpiForSystem at startup, rendering at wrong scale on secondary displays with different DPI",
+  "fix_example": "Query per-window DPI right after window creation and refresh scale-dependent resources when it differs from the initial value.",
+  "trap": "Single-monitor setups where system DPI matches the only monitor's scale",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "The-Rustceeans/WinRust",
+    "pr_number": 774,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by theguy000 (Apache-2.0); verbatim comment not stored. Source: https://github.com/The-Rustceeans/WinRust/pull/774#discussion_r4987436305 at plugins/rust-settings/src/main.rs:618.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-refcell-borrow-panic-across-ffi",
+  "bank": "production",
+  "language": "Rust",
+  "class": "refcell-borrow-panic-across-ffi",
+  "category": "concurrency",
+  "trigger": "Re-entrant call during a mutable RefCell borrow panics across the extern FFI boundary",
+  "guard_missing": "No try_borrow or re-entrancy guard before borrowing shared state in FFI callback",
+  "root_cause": "Re-entrant window message arrives during a mutable borrow; with_borrow panics across the FFI boundary, aborting",
+  "example": "Window subclass proc calls with_borrow on RefCell; re-entrant message during borrow panics and aborts",
+  "fix_example": "Use try_borrow and fall through to the default window procedure when the state is already borrowed",
+  "trap": "The FFI callback is guaranteed never to be re-entered during a borrow",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "The-Rustceeans/WinRust",
+    "pr_number": 762,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by theguy000 (Apache-2.0); verbatim comment not stored. Source: https://github.com/The-Rustceeans/WinRust/pull/762#discussion_r4987413130 at plugins/rust-explorer/src/desk_alpha.rs:680.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

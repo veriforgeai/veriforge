@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-structured-logger-key-value-malformed",
+  "bank": "production",
+  "language": "Go",
+  "class": "structured-logger-key-value-malformed",
+  "category": "api-contract",
+  "trigger": "Logger call passes a level value where a key is expected, breaking structured log output.",
+  "guard_missing": "Missing correct key-value pairing in logger invocation",
+  "root_cause": "Logger call passes a level value in a key position, breaking key-value pairing in log output",
+  "example": "Calling a structured logger with an odd number of arguments or values in key positions corrupts log entries.",
+  "fix_example": "Pass an explicit key before every value, such as level and message keys in logger calls",
+  "trap": "Correct when every value in the logger call is preceded by an explicit key",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "giantswarm/cert-exporter",
+    "pr_number": 92,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-21T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by whites11 (Apache-2.0); verbatim comment not stored. Source: https://github.com/giantswarm/cert-exporter/pull/92#discussion_r532459641 at exporters/secret/exporter.go:44.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}
