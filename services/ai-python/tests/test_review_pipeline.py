@@ -1,6 +1,8 @@
+import os
 import threading
 import time
 import unittest
+from unittest import mock
 
 from auth_postfinder import analyze_items, merge_auth_findings
 from review_pipeline import (
@@ -1356,6 +1358,173 @@ class AuthPostfinderTests(unittest.TestCase):
         result = ReviewPipeline(Broken(), fallback=BrokenFallback(), config=PipelineConfig(max_retries=0)).run(job)
         self.assertEqual(result["status"], "failed")
         self.assertEqual(result["findings"], [])
+
+
+SECRET_PATH = "services/example/adjudication_pipeline.go"
+SECRET_BUGGY = """package main
+
+import "strings"
+
+var secretTokenPattern = regexp.MustCompile(`token=[0-9a-f]+`)
+
+func isSecretLine(line string) bool {
+	return secretTokenPattern.MatchString(line)
+}
+
+func extractHunk(diff string, anchorIdx int) string {
+	lines := strings.Split(diff, "\\n")
+	var out []string
+	for j := anchorIdx; j >= 0; j-- {
+		if isSecretLine(lines[j]) {
+			return ""
+		}
+		out = append(out, lines[j])
+	}
+	return strings.Join(out, "\\n")
+}
+"""
+
+SECRET_GUARDED = SECRET_BUGGY.replace(
+    'lines := strings.Split(diff, "\\n")',
+    'lines := strings.Split(maskMultilineSecretText(diff), "\\n")',
+)
+
+
+class CallerContextAndSecretWiringTests(unittest.TestCase):
+    def _secret_job(self, content):
+        return {
+            "job_id": "job-secret",
+            "repository": "org/repo",
+            "commit_sha": "abcdef1",
+            "mode": "review",
+            "contents": [{"path": SECRET_PATH, "content": content}],
+        }
+
+    def test_pipeline_merges_deterministic_multiline_secret_finding(self):
+        class EmptyAdapter:
+            def review(self, job):
+                return []
+
+        result = ReviewPipeline(EmptyAdapter()).run(self._secret_job(SECRET_BUGGY))
+        self.assertEqual(result["status"], "completed")
+        matches = [
+            finding
+            for finding in result["findings"]
+            if finding["file"] == SECRET_PATH and "secret" in finding["title"].lower()
+        ]
+        self.assertEqual(len(matches), 1)
+        self.assertTrue(matches[0]["title"].lower().startswith("multiline secret"))
+
+    def test_pipeline_guarded_secret_twin_drops_speculative_claim(self):
+        class SpeculativeAdapter:
+            def review(self, job):
+                return [
+                    {
+                        "severity": "medium",
+                        "file": SECRET_PATH,
+                        "line": 14,
+                        "title": "Multiline secret screening missing",
+                        "evidence": "anchor line only",
+                        "validated": True,
+                    }
+                ]
+
+        result = ReviewPipeline(SpeculativeAdapter()).run(self._secret_job(SECRET_GUARDED))
+        self.assertEqual(result["findings"], [])
+
+    def test_pipeline_attaches_caller_context_when_missing(self):
+        class CaptureAdapter:
+            def __init__(self):
+                self.job = None
+
+            def review(self, job):
+                self.job = job
+                return []
+
+        adapter = CaptureAdapter()
+        job = {
+            "job_id": "job-context",
+            "repository": "veriforgeai/veriforge",
+            "commit_sha": "a" * 40,
+            "mode": "review",
+            "contents": [{"path": "services/platform-go/persistence.go", "content": "package main\n"}],
+        }
+        with mock.patch.dict(os.environ, {"VERIFORGE_AI_CALLER_CONTEXT": "1"}):
+            with mock.patch(
+                "caller_context.fetch_related_context",
+                return_value=[{"path": "services/platform-go/main.go", "content": "package main\n"}],
+            ):
+                ReviewPipeline(adapter).run(job)
+        self.assertEqual(
+            adapter.job["context_files"],
+            [{"path": "services/platform-go/main.go", "content": "package main\n"}],
+        )
+
+    def test_pipeline_skips_caller_context_when_disabled(self):
+        class CaptureAdapter:
+            def __init__(self):
+                self.job = None
+
+            def review(self, job):
+                self.job = job
+                return []
+
+        adapter = CaptureAdapter()
+        job = {
+            "job_id": "job-context-off",
+            "repository": "veriforgeai/veriforge",
+            "commit_sha": "a" * 40,
+            "mode": "review",
+            "contents": [{"path": "services/platform-go/persistence.go", "content": "package main\n"}],
+        }
+        with mock.patch.dict(os.environ, {"VERIFORGE_AI_CALLER_CONTEXT": "0"}):
+            with mock.patch("caller_context.GitHubPublicFetcher") as fetcher_cls:
+                ReviewPipeline(adapter).run(job)
+        fetcher_cls.assert_not_called()
+        self.assertNotIn("context_files", adapter.job)
+
+    def test_pipeline_merges_cross_file_guard_omission_with_fetched_context(self):
+        class EmptyAdapter:
+            def review(self, job):
+                return []
+
+        buggy = (
+            "package main\n\n"
+            "func (o *Orchestrator) pruneLocked() bool {\n"
+            "\tfor id, r := range o.jobs {\n"
+            "\t\tif !r.durabilityPending {\n"
+            "\t\t\to.removeRecordLocked(id, r)\n"
+            "\t\t}\n"
+            "\t}\n"
+            "\treturn true\n"
+            "}\n"
+        )
+        context = [
+            {
+                "path": "services/platform-go/main.go",
+                "content": (
+                    "package main\n"
+                    "type Orchestrator struct {\n"
+                    "\topenArchiveAcked func(jobID string, admissionID uint64) bool\n"
+                    "}\n"
+                    "func (o *Orchestrator) ok() bool { return o.openArchiveAcked(\"a\", 1) }\n"
+                ),
+            }
+        ]
+        job = {
+            "job_id": "job-guard-context",
+            "repository": "veriforgeai/veriforge",
+            "commit_sha": "a" * 40,
+            "mode": "review",
+            "contents": [{"path": "services/platform-go/persistence.go", "content": buggy}],
+        }
+        with mock.patch.dict(os.environ, {"VERIFORGE_AI_CALLER_CONTEXT": "1"}):
+            with mock.patch("caller_context.fetch_related_context", return_value=context):
+                result = ReviewPipeline(EmptyAdapter()).run(job)
+        self.assertEqual(result["status"], "completed")
+        self.assertEqual(len(result["findings"]), 1)
+        self.assertEqual(result["findings"][0]["line"], 5)
+        self.assertIn("openArchiveAcked", result["findings"][0]["title"])
 
 
 if __name__ == "__main__":

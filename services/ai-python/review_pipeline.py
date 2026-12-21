@@ -11,6 +11,9 @@ from collections.abc import Mapping
 from typing import Any, Protocol
 
 from auth_postfinder import merge_auth_findings
+from caller_context import attach_caller_context
+from guard_postfinder import merge_guard_findings
+from secret_postfinder import merge_secret_findings
 from secret_redaction import env_reference_span, is_safe_assignment_value, redact_comprehensive
 
 # The review wait derived from the provider timeout is capped so a
@@ -447,7 +450,8 @@ class ReviewPipeline:
         model_adapter: ReviewModelAdapter | None = None,
     ) -> dict[str, Any]:
         if status == "completed":
-            findings = _validate_findings(merge_auth_findings(job, findings))
+            merged = merge_auth_findings(job, findings)
+            findings = _validate_findings(merge_guard_findings(job, merge_secret_findings(job, merged)))
         result: dict[str, Any] = {
             "job_id": job["job_id"],
             "status": status,
@@ -465,7 +469,7 @@ class ReviewPipeline:
         last_error: ModelAdapterError | None = None
         # Compute deterministic state-machine rubric once per job (zero extra
         # LLM calls, never mutates caller's job mapping, strips spoofed keys).
-        prepared_job = attach_state_machine_rubric(job)
+        prepared_job = attach_caller_context(attach_state_machine_rubric(job))
         # Whether ANY primary attempt timed out. The final error alone can
         # hide a timeout: when attempt 1 times out at the pipeline wait the
         # worker thread keeps running and holds the marker, so the retry

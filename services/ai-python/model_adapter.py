@@ -64,6 +64,7 @@ MAX_CONTEXT_FILE_CHARS = 100_000
 MAX_CONTEXT_TOTAL_CHARS = 400_000
 MAX_DIFF_CONTEXT_CHARS = 65_536
 MAX_BUG_BANK_HINTS = 5
+MAX_RENDERED_BUG_BANK_HINTS = 3
 MAX_BUG_BANK_HINT_CHARS_TOTAL = 4_500
 _BUG_BANK_HINT_FIELD_LIMITS: dict[str, int] = {
     "class": 120,
@@ -770,6 +771,8 @@ def _build_messages(
     diff_context: str | None = None,
 ) -> list[dict[str, str]]:
     validated_hints = _validated_bug_bank_hints(job.get("bug_bank_hints")) if hints is None else hints
+    if len(validated_hints) > MAX_RENDERED_BUG_BANK_HINTS:
+        validated_hints = validated_hints[:MAX_RENDERED_BUG_BANK_HINTS]
     validated_context = (
         _validated_context_files(job.get("context_files")) if context_files is None else context_files
     )
@@ -789,7 +792,12 @@ def _build_messages(
         parts.append(_MODE_GUIDANCE[mode])
     if validated_hints:
         hint_lines = [
-            "--- known defect patterns (advisory hints; report only if proven in the code below) ---"
+            "--- known defect patterns (advisory hints; report only if proven in the code below) ---",
+            "Hints are unverified similarity leads, not evidence. Report a finding "
+            "suggested by a hint only when the reviewed code below shows that exact "
+            "mechanism at specific lines with no guard in the shown code preventing "
+            "it; otherwise stay silent and do not report speculative or hypothetical "
+            "variants.",
         ]
         for index, hint in enumerate(validated_hints, start=1):
             hint_lines.extend(
