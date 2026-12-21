@@ -1273,7 +1273,7 @@ describe('true zero-code SaaS product homepage', () => {
     expect(allLandingCopy).not.toContain('4,730')
     expect(allLandingCopy).not.toContain('2470+')
     expect(allLandingCopy.toLowerCase()).not.toContain('zero signup')
-    expect(allLandingCopy.toLowerCase()).toContain('first scan free')
+    expect(allLandingCopy.toLowerCase()).toContain('one free pr scan')
 
     withLandingDom((root) => {
       const cleanup = mountLandingPage(

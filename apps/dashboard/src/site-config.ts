@@ -39,7 +39,7 @@ export const INSTALL_COMMANDS = {
 
 export const PRICING_FACTS = {
   priceLabel: '$0',
-  accessModel: 'First scan free — then a free account, 50 reviews/month, no credit card',
+  accessModel: 'One free PR scan — then a free account, 50 reviews/month, no credit card',
   reviewsPerHourPerIp: 30,
   githubAppReviewsPerHour: 20,
   maxFiles: 50,

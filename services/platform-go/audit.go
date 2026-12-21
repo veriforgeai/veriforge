@@ -568,6 +568,17 @@ func (s *auditService) checkRateLimit(w http.ResponseWriter, r *http.Request, ra
 	return status, true
 }
 
+func writeAuditDecodeError(w http.ResponseWriter, r *http.Request, err error) {
+	var maxErr *http.MaxBytesError
+	if errors.As(err, &maxErr) {
+		r.Body = http.NoBody
+		writeError(w, http.StatusRequestEntityTooLarge, "request_too_large", "audit bundle exceeds the 8 MiB maximum size")
+		return
+	}
+	r.Body = http.NoBody
+	writeError(w, http.StatusBadRequest, "invalid_audit_request", redactSecretsInText(err.Error()))
+}
+
 func (s *auditService) submitHandler() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
@@ -579,274 +590,295 @@ func (s *auditService) submitHandler() http.HandlerFunc {
 
 		req, err := decodeAuditSubmitRequest(w, r)
 		if err != nil {
-			var maxErr *http.MaxBytesError
-			if errors.As(err, &maxErr) {
-				r.Body = http.NoBody
-				writeError(w, http.StatusRequestEntityTooLarge, "request_too_large", "audit bundle exceeds the 8 MiB maximum size")
-				return
-			}
-			r.Body = http.NoBody
-			writeError(w, http.StatusBadRequest, "invalid_audit_request", redactSecretsInText(err.Error()))
+			writeAuditDecodeError(w, r, err)
 			return
 		}
 
-		// Platform bearer tokens enforce repository + role authorization matching /v1/reviews.
-		if actor.actorKind == "tenant" && actor.principal != nil {
-			if !s.authorizer.Authorize(*actor.principal, "audit_submit", actor.tenantID, req.Repository) {
-				writeDenied(w)
-				return
-			}
-		}
+		s.submitDecodedAudit(w, r, actor, req, nil)
+	}
+}
 
-		// User accounts enforce monthly plan quota matching /v1/open/reviews.
-		// Hold quotaMu across the quota lookup and in-flight reservation so
-		// concurrent submissions cannot race past the monthly cap.
-		quotaReleased := true
-		quotaKey := ""
-		if actor.actorKind == "user" && s.userAccounts != nil && s.userAccounts.store != nil {
-			quotaKey = actor.userID + ":" + s.now().UTC().Format("2006-01")
-			s.quotaMu.Lock()
-			used, limit, plan, qerr := s.userAccounts.store.monthlyReviewQuota(actor.userID)
-			if qerr != nil {
-				s.quotaMu.Unlock()
-				log.Printf("veriforge platform: audit monthly quota lookup failed for user %s: %s", sanitizeForLog(actor.userID), sanitizeForLog(qerr.Error()))
-				writeError(w, http.StatusServiceUnavailable, "quota_unavailable", "could not verify monthly plan quota")
-				return
-			}
-			if limit > 0 {
-				if s.quotaInFly == nil {
-					s.quotaInFly = make(map[string]int)
-				}
-				if used+s.quotaInFly[quotaKey]+s.quotaFallback[quotaKey] >= limit {
-					s.quotaMu.Unlock()
-					writeError(w, http.StatusTooManyRequests, "monthly_quota_exceeded", "monthly review quota exceeded for "+plan+" plan")
-					return
-				}
-				s.quotaInFly[quotaKey]++
-				quotaReleased = false
-			}
-			s.quotaMu.Unlock()
-		}
-		releaseUserQuota := func() {
-			if !quotaReleased && quotaKey != "" {
-				s.quotaMu.Lock()
-				if s.quotaInFly[quotaKey] <= 1 {
-					delete(s.quotaInFly, quotaKey)
-				} else {
-					s.quotaInFly[quotaKey]--
-				}
-				s.quotaMu.Unlock()
-				quotaReleased = true
-			}
-		}
-		defer releaseUserQuota()
-
-		rateStatus, allowed := s.checkRateLimit(w, r, actor.rateKey)
-		if !allowed {
-			return
-		}
-
-		// Stage 1: deterministic surface map across validated bundle files.
-		surface, detFindings := buildAuditSurfaceMap(req.Files, req.Ecosystem)
-
-		// Stage 1b: deterministic architecture structure findings across
-		// the whole validated bundle (docs vs code, example vs schema,
-		// anchors/links, claim vs evidence). The bundle is the complete
-		// submission, so absence is provable here.
-		structureDet, structureWarnings := structureFindingsWithOptions(req.Files, nil, true, structureOptions{})
-		detFindings = append(detFindings, structureDet...)
-
-		// Stage 1c: deterministic config/supply-chain findings (leaked
-		// secret shapes in config, excessive CI workflow permissions,
-		// pull_request_target head checkout, unpinned actions). Local
-		// checks only here; the OSV dependency stage runs after durable
-		// queueing below so non-waiting submissions return 202 without
-		// waiting on the network. Evidence is pre-redacted because
-		// audit records persist deterministic findings.
-		detFindings = append(detFindings, supplyChainLocalFindings(req.Files, true)...)
-
-		// Stage 2: enforce bundle caps with PR #230 explicit truncation tracking.
-		admittedContents, trunc, warnings := prepareAuditBundleContents(req.Files, surface)
-		warnings = append(warnings, structureWarnings...)
-		if len(admittedContents) == 0 {
-			writeError(w, http.StatusBadRequest, "invalid_audit_request", "bundle contains no reviewable files within size limits")
-			return
-		}
-
-		jobID, err := generateAuditJobID()
-		if err != nil {
-			writeError(w, http.StatusServiceUnavailable, "audit_unavailable", "could not allocate audit job identifier")
-			return
-		}
-
-		job := ReviewJob{
-			JobID:       jobID,
-			Repository:  req.Repository,
-			CommitSHA:   normalizeAuditCommitSHA(req.Ref),
-			Mode:        "security",
-			Files:       extractPaths(admittedContents),
-			Contents:    admittedContents,
-			DiffContext: formatAuditSurfaceContext(surface),
-			contentKind: bugbank.ContentKindSource,
-		}
-
-		tenantReserved := false
-		var submitErr error
-		if actor.actorKind == "tenant" && actor.principal != nil {
-			_, _, submitErr = s.orchestrator.SubmitOwnedWithReservation(job, "", actor.orchestratorTenant, func() bool {
-				tenantReserved = s.authorizer.Reserve(*actor.principal, "audit_submit", actor.tenantID, req.Repository)
-				return tenantReserved
-			})
-			if submitErr != nil && tenantReserved && !isUncertainPersistence(submitErr) {
-				s.authorizer.Release(actor.tenantID)
-			}
-		} else {
-			_, _, submitErr = s.orchestrator.SubmitOwned(job, "", actor.orchestratorTenant)
-		}
-		if errors.Is(submitErr, errTenantQuotaExceeded) || errors.Is(submitErr, errTenantOwnership) {
+// submitDecodedAudit runs the authorized audit pipeline for an already
+// decoded request. onQueued, when set, runs once the stored record is durable
+// so callers can bind the job to the capability that created it.
+func (s *auditService) submitDecodedAudit(w http.ResponseWriter, r *http.Request, actor authenticatedAuditActor, req auditSubmitRequest, onQueued func(jobID string)) {
+	// Platform bearer tokens enforce repository + role authorization matching /v1/reviews.
+	if actor.actorKind == "tenant" && actor.principal != nil {
+		if !s.authorizer.Authorize(*actor.principal, "audit_submit", actor.tenantID, req.Repository) {
 			writeDenied(w)
 			return
 		}
-		if submitErr != nil {
-			if errors.Is(submitErr, errLifecycleCapacity) {
-				writeError(w, http.StatusConflict, "lifecycle_capacity_exceeded", submitErr.Error())
-				return
-			}
-			writeError(w, http.StatusServiceUnavailable, "audit_unavailable", "audit job could not be durably queued")
+	}
+
+	// User accounts enforce monthly plan quota matching /v1/open/reviews.
+	// Hold quotaMu across the quota lookup and in-flight reservation so
+	// concurrent submissions cannot race past the monthly cap.
+	quotaReleased := true
+	quotaKey := ""
+	if actor.actorKind == "user" && s.userAccounts != nil && s.userAccounts.store != nil {
+		quotaKey = actor.userID + ":" + s.now().UTC().Format("2006-01")
+		s.quotaMu.Lock()
+		used, limit, plan, qerr := s.userAccounts.store.monthlyReviewQuota(actor.userID)
+		if qerr != nil {
+			s.quotaMu.Unlock()
+			log.Printf("veriforge platform: audit monthly quota lookup failed for user %s: %s", sanitizeForLog(actor.userID), sanitizeForLog(qerr.Error()))
+			writeError(w, http.StatusServiceUnavailable, "quota_unavailable", "could not verify monthly plan quota")
 			return
 		}
-
-		now := s.now().UTC()
-		rec := &auditStoredRecord{
-			JobID:                 jobID,
-			OwnerKey:              actor.ownerKey,
-			OrchestratorTenant:    actor.orchestratorTenant,
-			Repository:            req.Repository,
-			Ref:                   req.Ref,
-			Ecosystem:             req.Ecosystem,
-			SurfaceMap:            surface,
-			DeterministicFindings: detFindings,
-			Truncation:            cloneOpenReviewTruncation(trunc),
-			Warnings:              append([]string(nil), warnings...),
-			CreatedAt:             now,
+		if limit > 0 {
+			if s.quotaInFly == nil {
+				s.quotaInFly = make(map[string]int)
+			}
+			if used+s.quotaInFly[quotaKey]+s.quotaFallback[quotaKey] >= limit {
+				s.quotaMu.Unlock()
+				writeError(w, http.StatusTooManyRequests, "monthly_quota_exceeded", "monthly review quota exceeded for "+plan+" plan")
+				return
+			}
+			s.quotaInFly[quotaKey]++
+			quotaReleased = false
 		}
-		s.saveRecord(rec)
-
-		// OSV dependency checks run only after the job is durably
-		// queued, mirroring external link checks: waiting callers run
-		// them inline, non-waiting (public ingress) callers get their
-		// 202 immediately and findings append to the stored record.
-		{
-			runOSV := func() {
-				osvCtx, cancelOSV := context.WithTimeout(context.Background(), supplyChainOSVTimeout)
-				defer cancelOSV()
-				findings, osvWarnings := supplyChainOSVFindings(osvCtx, req.Files, defaultSupplyChainOSVQuerier(), true)
-				s.appendExternalLinkResults(rec, findings, osvWarnings)
-			}
-			wait := true
-			if req.Wait != nil {
-				wait = *req.Wait
-			}
-			if strings.TrimSpace(r.Header.Get(publicIngressHeader)) == "1" {
-				wait = false
-			}
-			if wait {
-				runOSV()
+		s.quotaMu.Unlock()
+	}
+	releaseUserQuota := func() {
+		if !quotaReleased && quotaKey != "" {
+			s.quotaMu.Lock()
+			if s.quotaInFly[quotaKey] <= 1 {
+				delete(s.quotaInFly, quotaKey)
 			} else {
-				go runOSV()
+				s.quotaInFly[quotaKey]--
 			}
+			s.quotaMu.Unlock()
+			quotaReleased = true
 		}
+	}
+	defer releaseUserQuota()
 
-		// External link checks run only after the job is durably
-		// queued: waiting callers run them inline while the model
-		// works, non-waiting (public ingress) callers get their 202
-		// immediately and results append to the stored record.
-		if auditExternalLinksEnabled(req) {
-			runExternal := func() {
-				externalCtx, cancelExternal := context.WithTimeout(context.Background(), 30*time.Second)
-				defer cancelExternal()
-				findings, extWarnings := structureExternalLinkFindings(req.Files, structureOptions{
-					externalLinks: true,
-					ctx:           externalCtx,
-				})
-				s.appendExternalLinkResults(rec, findings, extWarnings)
-			}
-			wait := true
-			if req.Wait != nil {
-				wait = *req.Wait
-			}
-			if strings.TrimSpace(r.Header.Get(publicIngressHeader)) == "1" {
-				wait = false
-			}
-			if wait {
-				runExternal()
-			} else {
-				go runExternal()
-			}
+	rateStatus, allowed := s.checkRateLimit(w, r, actor.rateKey)
+	if !allowed {
+		return
+	}
+
+	// Stage 1: deterministic surface map across validated bundle files.
+	surface, detFindings := buildAuditSurfaceMap(req.Files, req.Ecosystem)
+
+	// Stage 1b: deterministic architecture structure findings across
+	// the whole validated bundle (docs vs code, example vs schema,
+	// anchors/links, claim vs evidence). The bundle is the complete
+	// submission, so absence is provable here.
+	structureDet, structureWarnings := structureFindingsWithOptions(req.Files, nil, true, structureOptions{})
+	detFindings = append(detFindings, structureDet...)
+
+	// Stage 1c: deterministic config/supply-chain findings (leaked
+	// secret shapes in config, excessive CI workflow permissions,
+	// pull_request_target head checkout, unpinned actions). Local
+	// checks only here; the OSV dependency stage runs after durable
+	// queueing below so non-waiting submissions return 202 without
+	// waiting on the network. Evidence is pre-redacted because
+	// audit records persist deterministic findings.
+	detFindings = append(detFindings, supplyChainLocalFindings(req.Files, true)...)
+
+	// Stage 2: enforce bundle caps with PR #230 explicit truncation tracking.
+	admittedContents, trunc, warnings := prepareAuditBundleContents(req.Files, surface)
+	warnings = append(warnings, structureWarnings...)
+	if len(admittedContents) == 0 {
+		writeError(w, http.StatusBadRequest, "invalid_audit_request", "bundle contains no reviewable files within size limits")
+		return
+	}
+
+	jobID, err := generateAuditJobID()
+	if err != nil {
+		writeError(w, http.StatusServiceUnavailable, "audit_unavailable", "could not allocate audit job identifier")
+		return
+	}
+
+	job := ReviewJob{
+		JobID:       jobID,
+		Repository:  req.Repository,
+		CommitSHA:   normalizeAuditCommitSHA(req.Ref),
+		Mode:        "security",
+		Files:       extractPaths(admittedContents),
+		Contents:    admittedContents,
+		DiffContext: formatAuditSurfaceContext(surface),
+		contentKind: bugbank.ContentKindSource,
+	}
+
+	tenantReserved := false
+	var submitErr error
+	if actor.actorKind == "tenant" && actor.principal != nil {
+		_, _, submitErr = s.orchestrator.SubmitOwnedWithReservation(job, "", actor.orchestratorTenant, func() bool {
+			tenantReserved = s.authorizer.Reserve(*actor.principal, "audit_submit", actor.tenantID, req.Repository)
+			return tenantReserved
+		})
+		if submitErr != nil && tenantReserved && !isUncertainPersistence(submitErr) {
+			s.authorizer.Release(actor.tenantID)
 		}
-
-		// Record usage for user accounts on accepted submission so audits share the
-		// exact same monthly plan quota accounting as review submissions. If durable
-		// upsert fails transiently, preserve the usage count in quotaFallback so
-		// the monthly cap still holds for this process lifetime.
-		if actor.actorKind == "user" && s.userAccounts != nil && s.userAccounts.store != nil {
-			if _, upsertErr := s.userAccounts.store.upsertReview(actor.userID, UserReviewRecord{
-				JobID:      jobID,
-				Kind:       "audit",
-				Repository: req.Repository,
-				Status:     string(StateQueued),
-				Mode:       "security",
-				RecordedAt: now,
-			}); upsertErr != nil {
-				log.Printf("veriforge platform: failed to record audit usage for user %s job %s: %s",
-					sanitizeForLog(actor.userID), sanitizeJobIDForLog(jobID), sanitizeForLog(upsertErr.Error()))
-				if quotaKey != "" {
-					s.quotaMu.Lock()
-					if s.quotaFallback == nil {
-						s.quotaFallback = make(map[string]int)
-					}
-					s.quotaFallback[quotaKey]++
-					s.quotaMu.Unlock()
-				}
-			}
+	} else {
+		_, _, submitErr = s.orchestrator.SubmitOwned(job, "", actor.orchestratorTenant)
+	}
+	if errors.Is(submitErr, errTenantQuotaExceeded) || errors.Is(submitErr, errTenantOwnership) {
+		writeDenied(w)
+		return
+	}
+	if submitErr != nil {
+		if errors.Is(submitErr, errLifecycleCapacity) {
+			writeError(w, http.StatusConflict, "lifecycle_capacity_exceeded", submitErr.Error())
+			return
 		}
-		releaseUserQuota()
+		writeError(w, http.StatusServiceUnavailable, "audit_unavailable", "audit job could not be durably queued")
+		return
+	}
 
-		// Public Cloudflare ingress always returns 202 immediately so edge timeouts cannot occur.
-		waitForCompletion := true
+	now := s.now().UTC()
+	rec := &auditStoredRecord{
+		JobID:                 jobID,
+		OwnerKey:              actor.ownerKey,
+		OrchestratorTenant:    actor.orchestratorTenant,
+		Repository:            req.Repository,
+		Ref:                   req.Ref,
+		Ecosystem:             req.Ecosystem,
+		SurfaceMap:            surface,
+		DeterministicFindings: detFindings,
+		Truncation:            cloneOpenReviewTruncation(trunc),
+		Warnings:              append([]string(nil), warnings...),
+		CreatedAt:             now,
+	}
+	s.saveRecord(rec)
+	if onQueued != nil {
+		onQueued(jobID)
+	}
+
+	// OSV dependency checks run only after the job is durably
+	// queued, mirroring external link checks: waiting callers run
+	// them inline, non-waiting (public ingress) callers get their
+	// 202 immediately and findings append to the stored record.
+	{
+		runOSV := func() {
+			osvCtx, cancelOSV := context.WithTimeout(context.Background(), supplyChainOSVTimeout)
+			defer cancelOSV()
+			findings, osvWarnings := supplyChainOSVFindings(osvCtx, req.Files, defaultSupplyChainOSVQuerier(), true)
+			s.appendExternalLinkResults(rec, findings, osvWarnings)
+		}
+		wait := true
 		if req.Wait != nil {
-			waitForCompletion = *req.Wait
+			wait = *req.Wait
 		}
 		if strings.TrimSpace(r.Header.Get(publicIngressHeader)) == "1" {
-			waitForCompletion = false
+			wait = false
 		}
-		if waitForCompletion {
-			timeout := defaultAuditWaitTimeout
-			if req.WaitSeconds != nil {
-				timeout = time.Duration(*req.WaitSeconds) * time.Second
-			}
-			s.waitForTerminal(r.Context(), rec, timeout)
+		if wait {
+			runOSV()
+		} else {
+			go runOSV()
 		}
-
-		res := s.buildAuditResult(rec, rateStatus)
-		statusCode := http.StatusAccepted
-		if res.Status == StateCompleted || res.Status == StateFailed || res.Status == StateCancelled {
-			statusCode = http.StatusOK
-		}
-		w.Header().Set("Location", "/v1/audits/"+jobID)
-		writeJSON(w, statusCode, res)
 	}
+
+	// External link checks run only after the job is durably
+	// queued: waiting callers run them inline while the model
+	// works, non-waiting (public ingress) callers get their 202
+	// immediately and results append to the stored record.
+	if auditExternalLinksEnabled(req) {
+		runExternal := func() {
+			externalCtx, cancelExternal := context.WithTimeout(context.Background(), 30*time.Second)
+			defer cancelExternal()
+			findings, extWarnings := structureExternalLinkFindings(req.Files, structureOptions{
+				externalLinks: true,
+				ctx:           externalCtx,
+			})
+			s.appendExternalLinkResults(rec, findings, extWarnings)
+		}
+		wait := true
+		if req.Wait != nil {
+			wait = *req.Wait
+		}
+		if strings.TrimSpace(r.Header.Get(publicIngressHeader)) == "1" {
+			wait = false
+		}
+		if wait {
+			runExternal()
+		} else {
+			go runExternal()
+		}
+	}
+
+	// Record usage for user accounts on accepted submission so audits share the
+	// exact same monthly plan quota accounting as review submissions. If durable
+	// upsert fails transiently, preserve the usage count in quotaFallback so
+	// the monthly cap still holds for this process lifetime.
+	if actor.actorKind == "user" && s.userAccounts != nil && s.userAccounts.store != nil {
+		if _, upsertErr := s.userAccounts.store.upsertReview(actor.userID, UserReviewRecord{
+			JobID:      jobID,
+			Kind:       "audit",
+			Repository: req.Repository,
+			Status:     string(StateQueued),
+			Mode:       "security",
+			RecordedAt: now,
+		}); upsertErr != nil {
+			log.Printf("veriforge platform: failed to record audit usage for user %s job %s: %s",
+				sanitizeForLog(actor.userID), sanitizeJobIDForLog(jobID), sanitizeForLog(upsertErr.Error()))
+			if quotaKey != "" {
+				s.quotaMu.Lock()
+				if s.quotaFallback == nil {
+					s.quotaFallback = make(map[string]int)
+				}
+				s.quotaFallback[quotaKey]++
+				s.quotaMu.Unlock()
+			}
+		}
+	}
+	releaseUserQuota()
+
+	// Public Cloudflare ingress always returns 202 immediately so edge timeouts cannot occur.
+	waitForCompletion := true
+	if req.Wait != nil {
+		waitForCompletion = *req.Wait
+	}
+	if strings.TrimSpace(r.Header.Get(publicIngressHeader)) == "1" {
+		waitForCompletion = false
+	}
+	if waitForCompletion {
+		timeout := defaultAuditWaitTimeout
+		if req.WaitSeconds != nil {
+			timeout = time.Duration(*req.WaitSeconds) * time.Second
+		}
+		s.waitForTerminal(r.Context(), rec, timeout)
+	}
+
+	res := s.buildAuditResult(rec, rateStatus)
+	statusCode := http.StatusAccepted
+	if res.Status == StateCompleted || res.Status == StateFailed || res.Status == StateCancelled {
+		statusCode = http.StatusOK
+	}
+	w.Header().Set("Location", "/v1/audits/"+jobID)
+	writeJSON(w, statusCode, res)
 }
 
 func (s *auditService) statusHandler() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 
+		jobID := strings.TrimSpace(r.PathValue("job_id"))
+		if !auditRequestHasCredentials(r) {
+			rec, ok := s.allowAnonymousTrialAudit(jobID)
+			if !ok {
+				if !auditJobIDPattern.MatchString(jobID) {
+					writeError(w, http.StatusNotFound, "job_not_found", "audit job not found")
+					return
+				}
+				writeError(w, http.StatusUnauthorized, "unauthorized", "authentication required (API key, bearer token, or dashboard session)")
+				return
+			}
+			rateStatus, allowed := s.checkAnonAuditReadRate(w, r)
+			if !allowed {
+				return
+			}
+			writeJSON(w, http.StatusOK, s.buildAuditResult(rec, rateStatus))
+			return
+		}
+
 		actor, ok := s.authenticateAuditRequest(w, r)
 		if !ok {
 			return
 		}
-		jobID := strings.TrimSpace(r.PathValue("job_id"))
 		if !auditJobIDPattern.MatchString(jobID) {
 			writeError(w, http.StatusNotFound, "job_not_found", "audit job not found")
 			return

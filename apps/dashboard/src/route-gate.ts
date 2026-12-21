@@ -17,17 +17,15 @@ import {
 } from './auth-client'
 
 // Access model (must match the platform API):
-// - /review is public for exactly one anonymous free scan per IP/device
-//   (server-enforced); after that the API returns 401 anon_trial_used and
-//   the UI redirects to /login?next=/review.
+// - /review is a dedicated public page (review-page.ts), mounted by main.ts
+//   outside the dashboard shell for exactly one anonymous free PR scan per
+//   IP/device (server-enforced); it never passes through this shell gate.
 // - Verify, secure, and workspace require a signed-in account; anonymous
 //   visitors redirect to /login?next=<path>.
 // - Protected shell pages read or mutate per-account data (dashboard,
 //   triage, settings, analytics, automations, missed findings) and
 //   require a signed-in session. Codebase audit, PoC proof, dedupe, and
 //   outcome recording are authenticated API operations.
-export const PUBLIC_SHELL_PAGES: ReadonlySet<ShellRoute['page']> = new Set<ShellRoute['page']>(['review'])
-
 export const PROTECTED_SHELL_PAGES: ReadonlySet<ShellRoute['page']> = new Set<ShellRoute['page']>([
   'verify',
   'secure',
@@ -47,10 +45,6 @@ export const PROTECTED_SHELL_PAGES: ReadonlySet<ShellRoute['page']> = new Set<Sh
   'settings-billing',
   'missed-findings',
 ])
-
-export function isPublicShellRoute(route: ShellRoute): boolean {
-  return PUBLIC_SHELL_PAGES.has(route.page)
-}
 
 export function isProtectedRoute(route: ShellRoute): boolean {
   return PROTECTED_SHELL_PAGES.has(route.page)
@@ -145,27 +139,8 @@ export function mountProtectedShellRoute(
 
   const routeMeta = pageMetaForRoute(route)
 
-  // Only /review is public (one anonymous free scan, server-enforced).
-  // Every other shell route falls through to the protected flow below.
-  if (isPublicShellRoute(route)) {
-    const shellCleanup = mountShell(root, {
-      route,
-      onNavigate,
-      onSignOut,
-      mountContent: (container) => {
-        void routeLoader.loadInto(token, {
-          container,
-          label: routeMeta.title,
-          load: () => loadShellRouteModule(route, container),
-          onMounted,
-        })
-        return undefined
-      },
-    })
-    routeLoader.registerCleanup(token, shellCleanup)
-    return 'shell'
-  }
-
+  // /review is intercepted by main.ts and never reaches this gate; every
+  // shell route here is protected and falls through to the flow below.
   if (!isAuthBootstrapped()) {
     mountSessionCheckingState(root, routeMeta.title)
     return 'checking'

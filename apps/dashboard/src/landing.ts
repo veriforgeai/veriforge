@@ -1162,7 +1162,7 @@ export const LANDING_PRICING_TIERS: readonly LandingPricingTier[] = [
     unit: '· 50 reviews / month',
     summary: 'For open-source maintainers and public pull requests.',
     bullets: [
-      'First scan free at /review, no account — then register free for 50 reviews/month',
+      'One free PR scan at /review, no account — then register free for 50 reviews/month',
       'Free account: 50 reviews / month with Bug Patterns Bank hints, saved history',
       'Citation checks and browser-based dependency scans',
       'Local CLI, MCP server & Open REST API access',
@@ -1221,7 +1221,7 @@ export const LANDING_FAQS: readonly LandingFaqItem[] = [
   {
     question: 'How do I get started with MergeVet?',
     answer:
-      'Paste a public GitHub pull request URL to open the review form. Your first scan is free without an account; after that a free account adds 50 reviews/month, saved history, personal API keys and access to codebase audit + PoC proof for eligible findings.',
+      'Paste a public GitHub pull request URL at /review. Your one free PR scan needs no account and includes the PR review, the codebase audit of that pull request, and sandbox PoC proof for the findings it can run on; after that a free account adds 50 reviews/month, saved history, personal API keys and full codebase audit + PoC proof.',
   },
   {
     question: 'How does MergeVet avoid false alarms?',

@@ -314,25 +314,46 @@ func (s *pocProverService) proveHandler() http.HandlerFunc {
 			return
 		}
 
-		actor, ok := s.audits.authenticateAuditRequest(w, r)
-		if !ok {
-			return
-		}
-
 		jobID := strings.TrimSpace(r.PathValue("job_id"))
-		if !auditJobIDPattern.MatchString(jobID) {
-			writeError(w, http.StatusNotFound, "job_not_found", "audit job not found")
-			return
-		}
-		rec, found := s.audits.loadRecord(jobID)
-		if !found || rec.OwnerKey != actor.ownerKey {
-			writeError(w, http.StatusNotFound, "job_not_found", "audit job not found")
-			return
-		}
-		if actor.actorKind == "tenant" {
-			if actor.principal == nil || !s.audits.authorizer.Authorize(*actor.principal, "audit_read", actor.tenantID, rec.Repository) {
-				writeDenied(w)
+		var actor authenticatedAuditActor
+		var rec *auditStoredRecord
+		anonymousTrial := !auditRequestHasCredentials(r)
+		if anonymousTrial {
+			// The one free PR scan can prove findings of the audit job
+			// derived from its own trial open review; anything else stays
+			// behind normal authentication.
+			trialRec, ok := s.audits.allowAnonymousTrialAudit(jobID)
+			if !ok {
+				if !auditJobIDPattern.MatchString(jobID) {
+					writeError(w, http.StatusNotFound, "job_not_found", "audit job not found")
+					return
+				}
+				writeError(w, http.StatusUnauthorized, "unauthorized", "authentication required (API key, bearer token, or dashboard session)")
 				return
+			}
+			rec = trialRec
+			actor = anonAuditActorForRequest(r)
+		} else {
+			var ok bool
+			actor, ok = s.audits.authenticateAuditRequest(w, r)
+			if !ok {
+				return
+			}
+			if !auditJobIDPattern.MatchString(jobID) {
+				writeError(w, http.StatusNotFound, "job_not_found", "audit job not found")
+				return
+			}
+			found := false
+			rec, found = s.audits.loadRecord(jobID)
+			if !found || rec.OwnerKey != actor.ownerKey {
+				writeError(w, http.StatusNotFound, "job_not_found", "audit job not found")
+				return
+			}
+			if actor.actorKind == "tenant" {
+				if actor.principal == nil || !s.audits.authorizer.Authorize(*actor.principal, "audit_read", actor.tenantID, rec.Repository) {
+					writeDenied(w)
+					return
+				}
 			}
 		}
 

@@ -26,7 +26,6 @@ import {
   mountProtectedShellRoute,
   performSignOut,
   PROTECTED_SHELL_PAGES,
-  PUBLIC_SHELL_PAGES,
   shouldRemountAfterAuthBootstrap,
 } from './route-gate'
 import {
@@ -301,8 +300,10 @@ const PROTECTED_PATHS = [
   '/missed-findings',
 ] as const
 
-// Only /review is public, for the one anonymous free scan.
-const ALL_4_PUBLIC_SHELL_PATHS = ['/review'] as const
+// /review is a dedicated public page (review-page.ts) mounted by main.ts
+// outside the dashboard shell; it is not a protected shell page, and the
+// shell gate fails closed if it ever reaches it.
+const DEDICATED_PUBLIC_REVIEW_PATH = '/review' as const
 
 afterEach(() => {
   resetAuthClientState()
@@ -311,20 +312,20 @@ afterEach(() => {
 })
 
 describe('dashboard auth gate & shell isolation', () => {
-  it('classifies account routes as protected and only /review as public', () => {
+  it('classifies account routes as protected and keeps /review out of the dashboard shell', () => {
     expect(PROTECTED_SHELL_PAGES.size).toBe(PROTECTED_PATHS.length)
-    expect(PUBLIC_SHELL_PAGES.size).toBe(1)
+    const reviewRoute = resolveAppRoute(DEDICATED_PUBLIC_REVIEW_PATH)
+    expect(reviewRoute.page).toBe('review')
+    expect(PROTECTED_SHELL_PAGES.has(reviewRoute.page)).toBe(false)
+    expect(isProtectedPathname(DEDICATED_PUBLIC_REVIEW_PATH)).toBe(false)
+    // The dedicated page updates its header in place on auth changes, so
+    // bootstrap must not remount and drop the pasted URL or in-flight scan.
+    expect(shouldRemountAfterAuthBootstrap(DEDICATED_PUBLIC_REVIEW_PATH, null)).toBe(false)
+    expect(shouldRemountAfterAuthBootstrap(DEDICATED_PUBLIC_REVIEW_PATH, SAMPLE_USER)).toBe(false)
     for (const path of PROTECTED_PATHS) {
       expect(isProtectedPathname(path)).toBe(true)
       expect(shouldRemountAfterAuthBootstrap(path, null)).toBe(true)
       expect(shouldRemountAfterAuthBootstrap(path, SAMPLE_USER)).toBe(true)
-    }
-    for (const path of ALL_4_PUBLIC_SHELL_PATHS) {
-      expect(isProtectedPathname(path)).toBe(false)
-      // Public pages mount immediately; the shell updates its account
-      // area in place, so bootstrap must not remount and drop input.
-      expect(shouldRemountAfterAuthBootstrap(path, null)).toBe(false)
-      expect(shouldRemountAfterAuthBootstrap(path, SAMPLE_USER)).toBe(false)
     }
 
     for (const publicPath of ['/', '/pricing', '/docs', '/eval', '/login', '/signup', '/forgot-password', '/reset-password']) {
@@ -468,66 +469,50 @@ describe('dashboard auth gate & shell isolation', () => {
     })
   })
 
-  it('mounts /review anonymously for the free scan, before and after auth bootstrap', async () => {
+  it('never mounts the dashboard shell for /review: main.ts mounts the dedicated page first and the gate fails closed', async () => {
     await withFakeDom(async ({ root }) => {
       const routeLoader = createAsyncRouteLoader()
-      const targets = [
-        '/review',
-        '/review?pr=https%3A%2F%2Fgithub.com%2Fveriforgeai%2Fveriforge%2Fpull%2F107',
-      ]
+      const target = '/review?pr=https%3A%2F%2Fgithub.com%2Fveriforgeai%2Fveriforge%2Fpull%2F107'
 
-      // Before bootstrap resolves (no cached user yet): still mounts.
-      for (const target of targets) {
-        const pathname = target.split('?')[0]!
+      // After bootstrap with no session: the shell gate sends the visitor to
+      // login instead of rendering dashboard chrome around the review page.
+      for (const bootstrapped of [false, true]) {
+        if (bootstrapped) setCachedAuthUser(null, true)
         const { token } = routeLoader.beginNavigation()
         let shellMounted = false
         let routeLoaded = false
+        const navigated: Array<{ path: string; replace?: boolean }> = []
         const decision = mountProtectedShellRoute({
           root: root as unknown as HTMLElement,
-          route: resolveAppRoute(pathname),
+          route: resolveAppRoute('/review'),
           currentTarget: target,
           token,
           routeLoader,
-          onNavigate: () => {},
+          onNavigate: (path, options) => {
+            navigated.push({ path, ...(options ?? {}) })
+          },
           onSignOut: () => {},
           onAuthenticated: () => {},
           loadShellRouteModule: async () => () => {
             routeLoaded = true
             return undefined
           },
-          mountShell: (_r, opts) => {
+          mountShell: () => {
             shellMounted = true
-            opts.mountContent(root as unknown as HTMLElement)
             return () => {}
           },
         })
-        expect(decision).toBe('shell')
         await flushMicrotasks()
-        expect(shellMounted).toBe(true)
-        expect(routeLoaded).toBe(true)
+        expect(shellMounted).toBe(false)
+        expect(routeLoaded).toBe(false)
+        if (bootstrapped) {
+          expect(decision).toBe('redirect')
+          expect(navigated).toEqual([{ path: `/login?next=${encodeURIComponent(target)}`, replace: true }])
+        } else {
+          expect(decision).toBe('checking')
+          expect(navigated).toEqual([])
+        }
       }
-
-      // After bootstrap with no session: still mounts, never the login page.
-      setCachedAuthUser(null, true)
-      const { token } = routeLoader.beginNavigation()
-      const decision = mountProtectedShellRoute({
-        root: root as unknown as HTMLElement,
-        route: resolveAppRoute('/review'),
-        currentTarget: '/review',
-        token,
-        routeLoader,
-        onNavigate: () => {},
-        onSignOut: () => {},
-        onAuthenticated: () => {},
-        loadShellRouteModule: async () => () => undefined,
-        mountShell: (_r, opts) => {
-          opts.mountContent(root as unknown as HTMLElement)
-          return () => {}
-        },
-      })
-      expect(decision).toBe('shell')
-      await flushMicrotasks()
-      expect(root.findAll((el) => el.className.includes('vf-auth-root'))).toHaveLength(0)
     })
   })
 
@@ -542,8 +527,8 @@ describe('dashboard auth gate & shell isolation', () => {
 
       const decision = mountProtectedShellRoute({
         root: root as unknown as HTMLElement,
-        route: resolveAppRoute('/review'),
-        currentTarget: '/review?pr=https://github.com/veriforgeai/veriforge/pull/107',
+        route: resolveAppRoute('/dashboard'),
+        currentTarget: '/dashboard',
         token,
         routeLoader,
         onNavigate: () => {},
@@ -564,7 +549,7 @@ describe('dashboard auth gate & shell isolation', () => {
 
       expect(decision).toBe('shell')
       await flushMicrotasks()
-      expect(shellMountedRoute).toEqual({ page: 'review' })
+      expect(shellMountedRoute).toEqual(resolveAppRoute('/dashboard'))
       expect(routeLoaded).toBe(true)
 
       routeLoader.beginNavigation()

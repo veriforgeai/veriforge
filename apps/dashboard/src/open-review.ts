@@ -189,7 +189,7 @@ function describeRetryAfter(retryAfter: string | null): string {
 
 export class AnonTrialUsedError extends Error {
   constructor() {
-    super('Your free scan is used. Sign in or register free to keep reviewing.')
+    super('Your one free PR scan is used. Sign in or register free to keep reviewing.')
     this.name = 'AnonTrialUsedError'
   }
 }
@@ -204,7 +204,7 @@ export function openReviewErrorMessage(status: number, payload: unknown, retryAf
   const record = payload !== null && typeof payload === 'object' && !Array.isArray(payload) ? (payload as Record<string, unknown>) : undefined
   const error = record?.error !== null && typeof record?.error === 'object' && !Array.isArray(record.error) ? (record.error as Record<string, unknown>) : undefined
   if (status === 401 && error?.code === 'anon_trial_used') {
-    return 'Your free scan is used. Sign in or register free to keep reviewing.'
+    return 'Your one free PR scan is used. Sign in or register free to keep reviewing.'
   }
   if (status === 429) {
     const retry = describeRetryAfter(retryAfter)
@@ -733,7 +733,7 @@ async function readJson(response: Response): Promise<unknown> {
   }
 }
 
-async function postOpenReview(
+export async function postOpenReview(
   body:
     | Readonly<{ pull_request_url: string; mode: OpenReviewMode; wait: false }>
     | Readonly<{ diff: string; mode: OpenReviewMode; wait: false }>,
@@ -944,7 +944,7 @@ function renderResult(panel: HTMLElement, result: OpenReviewResult, signal: Abor
     notice.setAttribute('role', 'note')
     const noticeText = el(
       'p',
-      'That was your free scan. Register free to keep reviewing — 50 reviews/month, no credit card.',
+      'That was your one free PR scan. Register free to keep reviewing — 50 reviews/month, no credit card.',
     )
     const noticeLink = el('a', 'Register free →', 'open-result-register-link')
     noticeLink.href = '/signup?next=%2Freview'
@@ -1276,7 +1276,7 @@ export function mountOpenReviewPage(root: HTMLElement, options: MountOpenReviewO
   })
   const footnote = el(
     'span',
-    'First scan free, no account · Then register free for 50 reviews/month · Up to 50 files or 2M chars per review',
+    'One free PR scan, no account · Then register free for 50 reviews/month · Up to 50 files or 2M chars per review',
     'open-form-footnote',
   )
   utilityRow.append(samplePrBtn, footnote)

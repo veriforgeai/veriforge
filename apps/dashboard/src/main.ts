@@ -109,10 +109,6 @@ function loadShellRouteModule(
 ): Promise<() => AsyncRouteCleanup> {
   const params = new URLSearchParams(window.location.search)
   switch (route.page) {
-    case 'review':
-      return Promise.all([import('./styles/open-review.css'), import('./open-review')]).then(
-        ([, mod]) => () => mod.mountOpenReviewPage(container, { onNavigate: navigateTo }),
-      )
     case 'verify': {
       const view = verifyView(params)
       if (view !== 'manual') {
@@ -255,6 +251,23 @@ function mountCurrentRoute(): void {
 
   activeLandingUpdater = undefined
   const { token } = routeLoader.beginNavigation()
+
+  // /review is the dedicated public one-free-PR-scan report page. It mounts
+  // on its own (no dashboard shell) for anonymous and signed-in visitors; the
+  // server enforces the one-scan trial and accepts the session cookie when
+  // the visitor is signed in.
+  if (route.page === 'review') {
+    void routeLoader.loadInto(token, {
+      container: root,
+      label: 'Free PR scan',
+      fullPage: true,
+      load: () =>
+        Promise.all([import('./styles/review-page.css'), import('./review-page')]).then(
+          ([, mod]) => () => mod.mountReviewPage(root, { onNavigate: navigateTo }),
+        ),
+    })
+    return
+  }
 
   if (onboarding) {
     if (!isAuthBootstrapped()) {

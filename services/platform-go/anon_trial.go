@@ -246,7 +246,15 @@ func (c *anonTrialClaim) attachJob(jobID string) {
 		return
 	}
 	c.settled = true
-	s := c.store
+	c.store.attachJob(jobID)
+}
+
+// attachJob also records the codebase audit derived from a trial scan so the
+// same visitor can poll it and prove its findings with the trial capability.
+func (s *anonTrialStore) attachJob(jobID string) {
+	if s == nil || !s.ready || jobID == "" {
+		return
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	cutoff := time.Now().UTC().Add(-7 * 24 * time.Hour)
