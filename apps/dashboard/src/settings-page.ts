@@ -43,7 +43,7 @@ const DEFAULT_PREFERENCES: UserPreferences = {
 
 const MAX_DISPLAY_NAME_RUNES = 64
 
-type SettingsTabId = 'identity' | 'preferences' | 'password' | 'danger'
+type SettingsTabId = 'identity' | 'preferences' | 'organization' | 'password' | 'danger'
 
 const SETTINGS_TABS: readonly Readonly<{
   id: SettingsTabId
@@ -52,9 +52,250 @@ const SETTINGS_TABS: readonly Readonly<{
 }>[] = [
   { id: 'identity', label: 'Identity & GitHub', requiresAuth: false },
   { id: 'preferences', label: 'Preferences', requiresAuth: true },
+  { id: 'organization', label: 'Members & audit', requiresAuth: true },
   { id: 'password', label: 'Password', requiresAuth: true },
   { id: 'danger', label: 'Export & Danger Zone', requiresAuth: true },
 ] as const
+
+type OrganizationSettingsWorkspace = Readonly<{
+  slug: string
+  plan: string
+  created_at: string
+}>
+
+type OrganizationSettingsMember = Readonly<{
+  id: string
+  email: string
+  display_name: string
+  github_login?: string
+  avatar_url?: string
+  joined_at: string
+  source: string
+}>
+
+type OrganizationSettingsOrganization = Readonly<{
+  name: string
+  kind: 'github_organization' | 'connected_owner'
+}>
+
+type OrganizationSettingsAuditEvent = Readonly<{
+  type: string
+  at: string
+  summary: string
+}>
+
+type OrganizationSettingsUnavailable = Readonly<{
+  id: string
+  label: string
+  reason: string
+}>
+
+type OrganizationSettingsPayload = Readonly<{
+  workspace: OrganizationSettingsWorkspace
+  members: readonly OrganizationSettingsMember[]
+  members_note: string
+  organizations: readonly OrganizationSettingsOrganization[]
+  organizations_complete: boolean
+  organizations_scope_limited: boolean
+  audit_events: readonly OrganizationSettingsAuditEvent[]
+  audit_note: string
+  unavailable: readonly OrganizationSettingsUnavailable[]
+}>
+
+const ORGANIZATION_AUDIT_LABELS: Readonly<Record<string, string>> = {
+  account_created: 'Account created',
+  session_started: 'Session started',
+  repository_added: 'Repository added',
+  review_recorded: 'Review recorded',
+}
+
+function isSettingsRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function readSettingsString(record: Record<string, unknown>, key: string): string | null {
+  const value = record[key]
+  return typeof value === 'string' ? value : null
+}
+
+function parseOrganizationSettingsPayload(raw: unknown): OrganizationSettingsPayload | null {
+  if (!isSettingsRecord(raw)) return null
+  if (!isSettingsRecord(raw.workspace)) return null
+  const slug = readSettingsString(raw.workspace, 'slug')
+  const plan = readSettingsString(raw.workspace, 'plan')
+  const createdAt = readSettingsString(raw.workspace, 'created_at')
+  const membersNote = readSettingsString(raw, 'members_note')
+  const auditNote = readSettingsString(raw, 'audit_note')
+  if (
+    slug === null ||
+    plan === null ||
+    createdAt === null ||
+    membersNote === null ||
+    auditNote === null ||
+    typeof raw.organizations_complete !== 'boolean' ||
+    typeof raw.organizations_scope_limited !== 'boolean'
+  ) {
+    return null
+  }
+  if (
+    !Array.isArray(raw.members) ||
+    !Array.isArray(raw.organizations) ||
+    !Array.isArray(raw.audit_events) ||
+    !Array.isArray(raw.unavailable)
+  ) {
+    return null
+  }
+  if (
+    raw.members.length > 100 ||
+    raw.organizations.length > 200 ||
+    raw.audit_events.length > 200 ||
+    raw.unavailable.length > 20
+  ) {
+    return null
+  }
+
+  const members: OrganizationSettingsMember[] = []
+  for (const item of raw.members) {
+    if (!isSettingsRecord(item)) return null
+    const id = readSettingsString(item, 'id')
+    const email = readSettingsString(item, 'email')
+    const displayName = readSettingsString(item, 'display_name')
+    const joinedAt = readSettingsString(item, 'joined_at')
+    const source = readSettingsString(item, 'source')
+    if (
+      id === null ||
+      email === null ||
+      displayName === null ||
+      joinedAt === null ||
+      source === null
+    ) {
+      return null
+    }
+    if (
+      (item.github_login !== undefined && typeof item.github_login !== 'string') ||
+      (item.avatar_url !== undefined && typeof item.avatar_url !== 'string')
+    ) {
+      return null
+    }
+    const githubLogin = typeof item.github_login === 'string' ? item.github_login.trim() : ''
+    const avatarUrl = typeof item.avatar_url === 'string' ? item.avatar_url.trim() : ''
+    members.push({
+      id,
+      email,
+      display_name: displayName,
+      joined_at: joinedAt,
+      source,
+      ...(githubLogin ? { github_login: githubLogin } : {}),
+      ...(avatarUrl ? { avatar_url: avatarUrl } : {}),
+    })
+  }
+
+  const organizations: OrganizationSettingsOrganization[] = []
+  for (const item of raw.organizations) {
+    if (!isSettingsRecord(item)) return null
+    const name = readSettingsString(item, 'name')
+    const kind = readSettingsString(item, 'kind')
+    if (
+      name === null ||
+      !name.trim() ||
+      (kind !== 'github_organization' && kind !== 'connected_owner')
+    ) {
+      return null
+    }
+    organizations.push({ name: name.trim(), kind })
+  }
+
+  const auditEvents: OrganizationSettingsAuditEvent[] = []
+  for (const item of raw.audit_events) {
+    if (!isSettingsRecord(item)) return null
+    const type = readSettingsString(item, 'type')
+    const at = readSettingsString(item, 'at')
+    const summary = readSettingsString(item, 'summary')
+    if (type === null || at === null || summary === null) return null
+    auditEvents.push({ type, at, summary })
+  }
+
+  const unavailable: OrganizationSettingsUnavailable[] = []
+  for (const item of raw.unavailable) {
+    if (!isSettingsRecord(item)) return null
+    const id = readSettingsString(item, 'id')
+    const label = readSettingsString(item, 'label')
+    const reason = readSettingsString(item, 'reason')
+    if (id === null || label === null || reason === null) return null
+    unavailable.push({ id, label, reason })
+  }
+
+  return {
+    workspace: { slug, plan, created_at: createdAt },
+    members,
+    members_note: membersNote,
+    organizations,
+    organizations_complete: raw.organizations_complete,
+    organizations_scope_limited: raw.organizations_scope_limited,
+    audit_events: auditEvents,
+    audit_note: auditNote,
+    unavailable,
+  }
+}
+
+async function fetchOrganizationSettings(
+  fetchImpl: typeof fetch,
+  signal: AbortSignal,
+): Promise<OrganizationSettingsPayload> {
+  let response: Response
+  try {
+    response = await fetchImpl('/v1/me/organization', {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+      credentials: 'same-origin',
+      signal,
+    })
+  } catch (error) {
+    if (error && typeof error === 'object' && (error as { name?: unknown }).name === 'AbortError') {
+      throw error
+    }
+    throw new AuthApiError('Could not reach the organization service.', 0, 'network_error')
+  }
+  if (!response.ok) {
+    let message = ''
+    try {
+      const data: unknown = await response.json()
+      if (isSettingsRecord(data) && typeof data.error === 'string' && data.error.trim()) {
+        message = data.error.trim()
+      }
+    } catch {
+      // Ignore malformed error bodies and fall back to a generic message.
+    }
+    throw new AuthApiError(
+      message || 'Could not load organization settings. Please try again.',
+      response.status,
+      'http_error',
+    )
+  }
+  let data: unknown
+  try {
+    data = await response.json()
+  } catch {
+    throw new AuthApiError('Received an invalid organization response.', response.status, 'invalid_json')
+  }
+  const parsed = parseOrganizationSettingsPayload(data)
+  if (!parsed) {
+    throw new AuthApiError(
+      'Received an invalid organization response.',
+      response.status,
+      'invalid_response',
+    )
+  }
+  return parsed
+}
+
+function formatOrganizationDate(raw: string): string {
+  const trimmed = raw.trim()
+  if (!trimmed) return 'Unknown date'
+  const date = new Date(trimmed)
+  if (Number.isNaN(date.getTime())) return trimmed
+  return date.toISOString().replace('T', ' ').replace(/\.\d{3}Z$/, ' UTC')
+}
 
 function normalizeUserPreferences(
   raw: Partial<UserPreferences> | null | undefined,
@@ -245,6 +486,12 @@ export function mountSettingsPage(
     options.initialPreferences && currentUser ? currentUser.id : null
   let prefsHydratingUserId: string | null = null
   let prefsRequestController: AbortController | null = null
+  let organizationData: OrganizationSettingsPayload | null = null
+  let organizationError: string | null = null
+  let organizationLoading = false
+  let organizationLoadedUserId: string | null = null
+  let organizationLoadEpoch = 0
+  let organizationRequestController: AbortController | null = null
   let serverPrefs: UserPreferences = options.initialPreferences
     ? normalizeUserPreferences(options.initialPreferences)
     : DEFAULT_PREFERENCES
@@ -261,6 +508,7 @@ export function mountSettingsPage(
     'abort',
     () => {
       prefsRequestController?.abort()
+      organizationRequestController?.abort()
     },
     { once: true },
   )
@@ -640,10 +888,17 @@ export function mountSettingsPage(
   }
 
   const communication = options.initialTab === 'communication'
-  let activeTab: SettingsTabId = communication || options.initialTab === 'preferences' ? 'preferences' : 'identity'
+  let activeTab: SettingsTabId =
+    options.initialTab === 'organization'
+      ? 'organization'
+      : communication || options.initialTab === 'preferences'
+        ? 'preferences'
+        : 'identity'
   const subnavButtons = new Map<SettingsTabId, HTMLButtonElement>()
   let workspaceRowsRef: HTMLElement | null = null
   let integrationsRowRef: HTMLElement | null = null
+  let organizationSectionRef: HTMLElement | null = null
+  let organizationBodyRef: HTMLElement | null = null
 
   function syncActiveTabUi(): void {
     if (!currentUser && activeTab !== 'identity') {
@@ -666,16 +921,18 @@ export function mountSettingsPage(
 
     const showIdentity = activeTab === 'identity'
     const showPrefs = activeTab === 'preferences'
+    const showOrganization = activeTab === 'organization'
     const showPassword = activeTab === 'password'
     const showDanger = activeTab === 'danger'
 
-    accountSection.hidden = !currentUser
+    accountSection.hidden = !currentUser || showOrganization
     identityRow.hidden = !showIdentity
     prefsRow.hidden = !showPrefs
     passwordRow.hidden = !showPassword
     exportRow.hidden = !showDanger
     if (workspaceRowsRef) workspaceRowsRef.hidden = !showIdentity
     if (integrationsRowRef) integrationsRowRef.hidden = !showIdentity
+    if (organizationSectionRef) organizationSectionRef.hidden = !currentUser || !showOrganization
     dangerSection.hidden = !currentUser || !showDanger
     dangerRow.hidden = !showDanger
     wrapper.dataset.activeSettingsTab = activeTab
@@ -1275,12 +1532,260 @@ export function mountSettingsPage(
 
   workspaceRows.append(integrationsRow)
 
+  // Members & audit (workspace membership on record, organizations, recorded activity)
+  const organizationSection = el(
+    'section',
+    undefined,
+    'vf-ds-card vf-settings-row vf-settings-card vf-settings-org-section',
+  )
+  organizationSection.dataset.settingsSection = 'organization'
+  organizationSection.hidden = true
+  const organizationLabelCol = el('div', undefined, 'vf-settings-row-label')
+  const organizationHead = el('div', undefined, 'vf-settings-card-head')
+  organizationHead.append(el('h2', 'Members & audit'))
+  organizationLabelCol.append(
+    organizationHead,
+    el(
+      'p',
+      'Workspace membership on record, connected GitHub organizations, and activity derived from recorded account events.',
+      'muted',
+    ),
+  )
+  const organizationControlCol = el('div', undefined, 'vf-settings-row-control vf-settings-org-body')
+  organizationSection.append(organizationLabelCol, organizationControlCol)
+  organizationSectionRef = organizationSection
+  organizationBodyRef = organizationControlCol
+
+  function appendOrganizationBlock(body: HTMLElement, titleText: string): HTMLElement {
+    const block = el('div', undefined, 'vf-settings-org-block')
+    block.append(el('h3', titleText, 'vf-settings-org-title'))
+    body.append(block)
+    return block
+  }
+
+  function renderOrganizationSection(): void {
+    const body = organizationBodyRef
+    if (!body) return
+    body.replaceChildren()
+    if (!currentUser) return
+    if (organizationError) {
+      const errorBox = el('div', undefined, 'vf-settings-banner vf-settings-banner-error vf-settings-org-error')
+      errorBox.setAttribute('role', 'alert')
+      errorBox.append(el('p', organizationError, 'vf-settings-org-note'))
+      const retryBtn = el('button', 'Retry', 'secondary-button vf-settings-link-btn') as HTMLButtonElement
+      retryBtn.type = 'button'
+      retryBtn.dataset.action = 'retry-organization'
+      retryBtn.addEventListener(
+        'click',
+        () => {
+          void loadOrganizationSettings(true)
+        },
+        { signal },
+      )
+      errorBox.append(retryBtn)
+      body.append(errorBox)
+      return
+    }
+    if (!organizationData) {
+      body.append(el('p', 'Loading organization settings…', 'vf-settings-meta'))
+      return
+    }
+    const data = organizationData
+
+    const workspaceBlock = appendOrganizationBlock(body, 'Workspace')
+    const workspaceList = el('ul', undefined, 'vf-settings-org-list')
+    const addWorkspaceFact = (label: string, value: string, key: string): void => {
+      const item = el('li', undefined, 'vf-settings-org-item')
+      item.dataset.orgFact = key
+      item.append(
+        el('span', label, 'vf-settings-org-item-sub'),
+        el('span', value.trim() || 'Not set', 'vf-settings-org-item-main'),
+      )
+      workspaceList.append(item)
+    }
+    addWorkspaceFact('Workspace slug', data.workspace.slug, 'slug')
+    addWorkspaceFact('Plan', data.workspace.plan, 'plan')
+    addWorkspaceFact('Created', formatOrganizationDate(data.workspace.created_at), 'created_at')
+    workspaceBlock.append(workspaceList)
+
+    const membersBlock = appendOrganizationBlock(body, 'Members')
+    if (data.members.length === 0) {
+      membersBlock.append(el('p', 'No members on record yet.', 'vf-settings-org-note'))
+    } else {
+      const membersList = el('ul', undefined, 'vf-settings-org-list')
+      for (const member of data.members) {
+        const item = el('li', undefined, 'vf-settings-org-item')
+        item.dataset.orgMember = member.id
+        item.append(el('span', member.display_name.trim() || member.email, 'vf-settings-org-item-main'))
+        const details = [member.email, `joined ${formatOrganizationDate(member.joined_at)}`]
+        if (member.github_login) details.push(`@${member.github_login}`)
+        if (member.source) details.push(member.source)
+        item.append(el('span', details.join(' · '), 'vf-settings-org-item-sub'))
+        membersList.append(item)
+      }
+      membersBlock.append(membersList)
+    }
+    if (data.members_note.trim()) {
+      membersBlock.append(el('p', data.members_note, 'vf-settings-org-note'))
+    }
+
+    const organizationsBlock = appendOrganizationBlock(body, 'Connected organizations')
+    if (data.organizations.length === 0) {
+      organizationsBlock.append(
+        el('p', 'No connected organizations or owners on record yet.', 'vf-settings-org-note'),
+      )
+    } else {
+      const organizationsList = el('ul', undefined, 'vf-settings-org-list')
+      for (const organization of data.organizations) {
+        const item = el('li', undefined, 'vf-settings-org-item')
+        item.dataset.orgName = organization.name
+        item.dataset.orgKind = organization.kind
+        item.append(
+          el('span', organization.name, 'vf-settings-org-item-main'),
+          el(
+            'span',
+            organization.kind === 'github_organization' ? 'GitHub organization' : 'Connected owner',
+            'vf-settings-org-item-sub',
+          ),
+        )
+        organizationsList.append(item)
+      }
+      organizationsBlock.append(organizationsList)
+    }
+    if (data.organizations_scope_limited) {
+      const note = el(
+        'p',
+        'Scope limited: connected GitHub access does not cover every organization.',
+        'vf-settings-org-note',
+      )
+      note.dataset.orgScopeLimited = 'true'
+      organizationsBlock.append(note)
+    }
+    if (!data.organizations_complete) {
+      const note = el(
+        'p',
+        'Organization data for this session is not fully loaded; this list may be incomplete.',
+        'vf-settings-org-note',
+      )
+      note.dataset.orgIncomplete = 'true'
+      organizationsBlock.append(note)
+    }
+
+    const auditBlock = appendOrganizationBlock(body, 'Audit activity')
+    if (data.audit_events.length === 0) {
+      auditBlock.append(el('p', 'No recorded activity yet.', 'vf-settings-org-note'))
+    } else {
+      const auditList = el('ul', undefined, 'vf-settings-org-list')
+      for (const event of data.audit_events) {
+        const item = el('li', undefined, 'vf-settings-org-item')
+        item.dataset.auditType = event.type
+        item.append(el('span', event.summary, 'vf-settings-org-item-main'))
+        const label = Object.prototype.hasOwnProperty.call(ORGANIZATION_AUDIT_LABELS, event.type)
+          ? ORGANIZATION_AUDIT_LABELS[event.type]
+          : event.type
+        item.append(el('span', `${formatOrganizationDate(event.at)} · ${label}`, 'vf-settings-org-item-sub'))
+        auditList.append(item)
+      }
+      auditBlock.append(auditList)
+    }
+    if (data.audit_note.trim()) {
+      auditBlock.append(el('p', data.audit_note, 'vf-settings-org-note'))
+    }
+
+    const unavailableBlock = appendOrganizationBlock(body, 'Not available yet')
+    const unavailableList = el('ul', undefined, 'vf-settings-org-list')
+    for (const unavailableItem of data.unavailable) {
+      const row = el('li', undefined, 'vf-settings-org-item vf-settings-org-unavailable')
+      row.dataset.unavailableId = unavailableItem.id
+      row.setAttribute('aria-disabled', 'true')
+      const rowHead = el('div', undefined, 'vf-settings-org-unavailable-head')
+      rowHead.append(
+        el('span', unavailableItem.label, 'vf-settings-org-item-main'),
+        el('small', 'Not available', 'vf-unavailable'),
+      )
+      row.append(rowHead, el('span', unavailableItem.reason, 'vf-settings-org-note'))
+      unavailableList.append(row)
+    }
+    unavailableBlock.append(unavailableList)
+  }
+
+  function resetOrganizationState(): void {
+    organizationLoadEpoch += 1
+    organizationRequestController?.abort()
+    organizationRequestController = null
+    organizationData = null
+    organizationError = null
+    organizationLoading = false
+    organizationLoadedUserId = null
+    renderOrganizationSection()
+  }
+
+  async function loadOrganizationSettings(force = false): Promise<void> {
+    if (signal.aborted || !fetchFn) return
+    const user = currentUser
+    if (!user) {
+      renderOrganizationSection()
+      return
+    }
+    if (!force && organizationLoadedUserId === user.id && (organizationData || organizationLoading)) {
+      return
+    }
+    organizationRequestController?.abort()
+    const requestController = new AbortController()
+    organizationRequestController = requestController
+    const epoch = ++organizationLoadEpoch
+    const targetUserId = user.id
+    organizationLoading = true
+    organizationError = null
+    organizationLoadedUserId = targetUserId
+    renderOrganizationSection()
+    try {
+      const payload = await fetchOrganizationSettings(
+        abortGuardedFetch(fetchFn, requestController.signal),
+        requestController.signal,
+      )
+      if (
+        signal.aborted ||
+        requestController.signal.aborted ||
+        epoch !== organizationLoadEpoch ||
+        !currentUser ||
+        currentUser.id !== targetUserId
+      ) {
+        return
+      }
+      organizationData = payload
+      organizationError = null
+      organizationLoadedUserId = targetUserId
+    } catch (error) {
+      if (
+        signal.aborted ||
+        requestController.signal.aborted ||
+        epoch !== organizationLoadEpoch ||
+        !currentUser ||
+        currentUser.id !== targetUserId
+      ) {
+        return
+      }
+      organizationData = null
+      organizationError = formatSettingsError(
+        error,
+        'Could not load organization settings. Please try again.',
+      )
+      organizationLoadedUserId = null
+    } finally {
+      if (epoch === organizationLoadEpoch) {
+        organizationLoading = false
+        renderOrganizationSection()
+      }
+    }
+  }
+
   // Left vertical sub-nav + right focused pane (max-width: 720px)
   const split = el('div', undefined, 'vf-ds-split vf-settings-split')
   const subNav = el('nav', undefined, 'vf-ds-subnav vf-settings-subnav')
   subNav.setAttribute('aria-label', 'Settings sections')
   if (!communication) {
-    for (const name of ['Roles', 'Workspace transfers', 'Member settings', 'Audit logs']) {
+    for (const name of ['Roles', 'Workspace transfers']) {
       const unavailable = el('span', name, 'vf-ds-subnav-btn')
       unavailable.setAttribute('aria-disabled', 'true')
       unavailable.append(el('small', 'Not available', 'vf-unavailable'))
@@ -1308,6 +1813,9 @@ export function mountSettingsPage(
         if (activeTab === def.id) return
         activeTab = def.id
         syncActiveTabUi()
+        if (def.id === 'organization') {
+          void loadOrganizationSettings()
+        }
       },
       { signal },
     )
@@ -1316,7 +1824,7 @@ export function mountSettingsPage(
   }
 
   const focusedPane = el('div', undefined, 'vf-settings-pane')
-  focusedPane.append(accountSection, workspaceRows, dangerSection)
+  focusedPane.append(accountSection, workspaceRows, organizationSection, dangerSection)
   split.append(subNav, focusedPane)
 
   wrapper.append(header, split)
@@ -1325,12 +1833,14 @@ export function mountSettingsPage(
 
   const unsubscribeAuth = subscribeAuthState((nextUser) => {
     if (signal.aborted) return
-    const prevUserId = currentUser?.id ?? null
+    const prevUser = currentUser
+    const prevUserId = prevUser?.id ?? null
     const nextUserId = nextUser?.id ?? null
     currentUser = nextUser
     if (!nextUser) {
       hasPassword = undefined
       resetPreferencesStateForAccountChange()
+      resetOrganizationState()
     } else {
       const cachedPw = getCachedHasPassword()
       if (typeof cachedPw === 'boolean') {
@@ -1340,9 +1850,30 @@ export function mountSettingsPage(
       }
       if (prevUserId !== nextUserId) {
         resetPreferencesStateForAccountChange()
+        resetOrganizationState()
         void hydratePreferences()
+        if (activeTab === 'organization') {
+          void loadOrganizationSettings(true)
+        }
       } else if (!prefsHydrated && !prefsSubmitting && prefsHydratingUserId !== nextUserId) {
         void hydratePreferences()
+      }
+      if (
+        prevUser &&
+        nextUser &&
+        prevUserId === nextUserId &&
+        (prevUser.display_name !== nextUser.display_name ||
+          prevUser.email !== nextUser.email ||
+          prevUser.workspace_slug !== nextUser.workspace_slug ||
+          prevUser.plan !== nextUser.plan ||
+          prevUser.github_login !== nextUser.github_login ||
+          prevUser.avatar_url !== nextUser.avatar_url) &&
+        (organizationData || organizationLoadedUserId === nextUserId)
+      ) {
+        resetOrganizationState()
+        if (activeTab === 'organization') {
+          void loadOrganizationSettings(true)
+        }
       }
     }
     syncAccountUi()
@@ -1350,6 +1881,10 @@ export function mountSettingsPage(
 
   if (currentUser && options.initialPreferences === undefined && fetchFn) {
     void hydratePreferences()
+  }
+
+  if (currentUser && activeTab === 'organization' && fetchFn) {
+    void loadOrganizationSettings()
   }
 
   if (hydratingPasswordStatus && fetchFn) {
@@ -1364,6 +1899,9 @@ export function mountSettingsPage(
           }
         }
         syncAccountUi()
+        if (currentUser && activeTab === 'organization') {
+          void loadOrganizationSettings()
+        }
       })
       .catch(() => {
         if (signal.aborted) return

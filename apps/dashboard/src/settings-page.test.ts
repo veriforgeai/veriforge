@@ -303,6 +303,9 @@ describe('settings-page health probe & capability matrix', () => {
       expect(text).not.toContain('GET /healthz')
       expect(text).not.toContain('stateless today')
       expect(text).toContain('RolesNot available')
+      expect(text).toContain('Workspace transfersNot available')
+      expect(text).not.toContain('Member settings')
+      expect(text).not.toContain('Audit logs')
       expect(text).not.toContain('Tenant Isolated')
       expect(text).not.toContain('Edge OK')
       expect(text).not.toContain('Workspace tenant:')
@@ -675,12 +678,14 @@ describe('settings-page account security, export & deletion controls', () => {
       expect(tabs.map((t) => t.dataset.settingsTab)).toEqual([
         'identity',
         'preferences',
+        'organization',
         'password',
         'danger',
       ])
       expect(tabs.map((t) => t.textContent)).toEqual([
         'Identity & GitHub',
         'Preferences',
+        'Members & audit',
         'Password',
         'Export & Danger Zone',
       ])
@@ -692,6 +697,7 @@ describe('settings-page account security, export & deletion controls', () => {
       expect(secHidden('identity')).toBe(false)
       expect(secHidden('integrations')).toBe(false)
       expect(secHidden('preferences')).toBe(true)
+      expect(secHidden('organization')).toBe(true)
       expect(secHidden('password')).toBe(true)
       expect(secHidden('export')).toBe(true)
       expect(secHidden('danger-zone')).toBe(true)
@@ -808,6 +814,7 @@ describe('settings-page account security, export & deletion controls', () => {
         'password',
         'export',
         'integrations',
+        'organization',
         'danger-zone',
       ])
 
@@ -1191,13 +1198,329 @@ describe('settings-page account security, export & deletion controls', () => {
       expect(h1.textContent).toBe('General')
 
       const rows = root.findAll((el) => el.className.split(/\s+/).includes('vf-settings-row'))
-      expect(rows).toHaveLength(6)
+      expect(rows).toHaveLength(7)
       expect(root.findAll((el) => el.className.includes('vf-card-grid'))).toHaveLength(0)
       expect(root.findAll((el) => el.dataset.settingsSection === 'preferences')).toHaveLength(1)
       expect(root.findAll((el) => el.dataset.settingsSection === 'integrations')).toHaveLength(1)
+      expect(root.findAll((el) => el.dataset.settingsSection === 'organization')).toHaveLength(1)
       expect(root.findAll((el) => el.dataset.settingsSection === 'danger-zone')).toHaveLength(1)
       expect(root.findAll((el) => el.dataset.settingsSection === 'health')).toHaveLength(0)
       expect(root.findAll((el) => el.dataset.settingsSection === 'capabilities')).toHaveLength(0)
+
+      cleanup()
+    })
+  })
+
+  it('renders Members & audit from GET /v1/me/organization with members, organizations, audit activity, and disabled unavailable rows', async () => {
+    await withFakeDom(async (root) => {
+      const user: AuthUser = {
+        id: 'usr_ada',
+        email: 'ada@veriforge.dev',
+        display_name: 'Ada Lovelace',
+        workspace_slug: 'veriforge-ws',
+        plan: 'pro',
+        created_at: '2026-12-01T10:00:00Z',
+        auth_provider: 'password',
+      }
+      setCachedAuthUser(user, true, true)
+      const calls: Array<{ url: string; method: string }> = []
+      const fixture = {
+        workspace: { slug: 'veriforge-ws', plan: 'pro', created_at: '2026-12-01T10:00:00Z' },
+        members: [
+          {
+            id: 'usr_ada',
+            email: 'ada@veriforge.dev',
+            display_name: 'Ada Lovelace',
+            github_login: 'ada-gh',
+            avatar_url: 'https://avatars.githubusercontent.com/u/1',
+            joined_at: '2026-12-01T10:00:00Z',
+            source: 'account',
+          },
+        ],
+        members_note:
+          'This workspace has a single member on record — the signed-in account. Member invites are not available yet.',
+        organizations: [
+          { name: 'Acme-Org', kind: 'github_organization' },
+          { name: 'Gamma-Owners', kind: 'connected_owner' },
+        ],
+        organizations_complete: true,
+        organizations_scope_limited: true,
+        audit_events: [
+          {
+            type: 'review_recorded',
+            at: '2026-12-03T12:00:00Z',
+            summary: 'Review recorded for acme/widgets — status: completed',
+          },
+          {
+            type: 'repository_added',
+            at: '2026-12-02T12:00:00Z',
+            summary: 'Repository added: acme/widgets',
+          },
+          {
+            type: 'session_started',
+            at: '2026-12-01T10:00:05Z',
+            summary: 'Current session started',
+          },
+          { type: 'account_created', at: '2026-12-01T10:00:00Z', summary: 'Account created' },
+        ],
+        audit_note:
+          'This activity is derived from recorded account timestamps (account creation, the current session, added repositories and recorded reviews). It is not a complete audit log.',
+        unavailable: [
+          {
+            id: 'roles',
+            label: 'Roles',
+            reason: 'Role-based access is not available yet; this workspace has no role records.',
+          },
+          {
+            id: 'workspace_transfers',
+            label: 'Workspace transfers',
+            reason: 'Workspace ownership transfer is not available yet.',
+          },
+          {
+            id: 'member_invites',
+            label: 'Member invites',
+            reason: 'Inviting additional members is not available yet.',
+          },
+        ],
+      }
+      const mockFetch: typeof fetch = async (input, init) => {
+        const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url
+        calls.push({ url, method: (init?.method ?? 'GET').toUpperCase() })
+        if (url.includes('/v1/me/organization')) {
+          return new Response(JSON.stringify(fixture), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          })
+        }
+        return new Response(JSON.stringify({ error: 'not found' }), {
+          status: 404,
+          headers: { 'Content-Type': 'application/json' },
+        })
+      }
+
+      const cleanup = mountSettingsPage(root as unknown as HTMLElement, {
+        fetchImpl: mockFetch,
+        initialUser: user,
+        initialHasPassword: true,
+        initialPreferences: { severity_threshold: 'medium', auto_review_prs: true, email_digest: false },
+      })
+      await flushMicrotasks()
+
+      expect(calls.some((call) => call.url.includes('/v1/me/organization'))).toBe(false)
+      const tab = root.findAll((el) => el.dataset.settingsTab === 'organization')[0]!
+      expect(tab.textContent).toBe('Members & audit')
+      tab.click()
+      await flushMicrotasks()
+
+      expect(calls.filter((call) => call.url.includes('/v1/me/organization'))).toEqual([
+        { url: '/v1/me/organization', method: 'GET' },
+      ])
+      const section = root.findAll((el) => el.dataset.settingsSection === 'organization')[0]!
+      expect(section.hidden).toBe(false)
+      const sectionText = section.textContent
+      expect(sectionText).toContain('veriforge-ws')
+      expect(sectionText).toContain('pro')
+      expect(sectionText).toContain('Ada Lovelace')
+      expect(sectionText).toContain('ada@veriforge.dev')
+      expect(sectionText).toContain('@ada-gh')
+      expect(sectionText).toContain(fixture.members_note)
+      expect(sectionText).toContain('Acme-Org')
+      expect(sectionText).toContain('GitHub organization')
+      expect(sectionText).toContain('Gamma-Owners')
+      expect(sectionText).toContain('Connected owner')
+      expect(sectionText).toContain('Review recorded for acme/widgets — status: completed')
+      expect(sectionText).toContain('Repository added: acme/widgets')
+      expect(sectionText).toContain(fixture.audit_note)
+      expect(section.findAll((el) => el.dataset.orgScopeLimited === 'true')).toHaveLength(1)
+      expect(section.findAll((el) => el.dataset.orgIncomplete === 'true')).toHaveLength(0)
+      const unavailableRows = section.findAll((el) => Boolean(el.dataset.unavailableId))
+      expect(unavailableRows.map((row) => row.dataset.unavailableId)).toEqual([
+        'roles',
+        'workspace_transfers',
+        'member_invites',
+      ])
+      for (const row of unavailableRows) {
+        expect(row.getAttribute('aria-disabled')).toBe('true')
+        expect(row.textContent).toContain('Not available')
+        expect(row.textContent.length).toBeGreaterThan('Not available'.length)
+      }
+
+      const subNav = root.findAll((el) => el.className.includes('vf-settings-subnav'))[0]!
+      const disabledSubnav = subNav.findAll((el) => el.getAttribute('aria-disabled') === 'true')
+      expect(disabledSubnav.map((el) => el.textContent)).toEqual([
+        'RolesNot available',
+        'Workspace transfersNot available',
+      ])
+      expect(root.textContent).not.toContain('Member settings')
+      expect(root.textContent).not.toContain('Audit logs')
+
+      cleanup()
+    })
+  })
+
+  it('shows an organization error state with retry and renders honest empty states after recovery', async () => {
+    await withFakeDom(async (root) => {
+      const user: AuthUser = {
+        id: 'usr_empty',
+        email: 'empty@veriforge.dev',
+        display_name: 'Empty Console',
+        workspace_slug: 'empty-ws',
+        plan: 'free',
+        created_at: '2026-12-01T00:00:00Z',
+        auth_provider: 'password',
+      }
+      setCachedAuthUser(user, true, true)
+      let organizationAttempts = 0
+      const mockFetch: typeof fetch = async (input) => {
+        const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url
+        if (!url.includes('/v1/me/organization')) {
+          return new Response(JSON.stringify({ error: 'not found' }), {
+            status: 404,
+            headers: { 'Content-Type': 'application/json' },
+          })
+        }
+        organizationAttempts += 1
+        if (organizationAttempts === 1) {
+          return new Response(JSON.stringify({ error: 'Temporary server error' }), {
+            status: 500,
+            headers: { 'Content-Type': 'application/json' },
+          })
+        }
+        return new Response(
+          JSON.stringify({
+            workspace: { slug: 'empty-ws', plan: 'free', created_at: '2026-12-01T00:00:00Z' },
+            members: [
+              {
+                id: 'usr_empty',
+                email: 'empty@veriforge.dev',
+                display_name: '<img src=x onerror=alert(1)>',
+                joined_at: '2026-12-01T00:00:00Z',
+                source: 'account',
+              },
+            ],
+            members_note:
+              'This workspace has a single member on record — the signed-in account. Member invites are not available yet.',
+            organizations: [],
+            organizations_complete: false,
+            organizations_scope_limited: false,
+            audit_events: [],
+            audit_note:
+              'This activity is derived from recorded account timestamps (account creation, the current session, added repositories and recorded reviews). It is not a complete audit log.',
+            unavailable: [
+              {
+                id: 'roles',
+                label: 'Roles',
+                reason: 'Role-based access is not available yet; this workspace has no role records.',
+              },
+            ],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        )
+      }
+
+      const cleanup = mountSettingsPage(root as unknown as HTMLElement, {
+        fetchImpl: mockFetch,
+        initialUser: user,
+        initialHasPassword: true,
+        initialPreferences: { severity_threshold: 'medium', auto_review_prs: true, email_digest: false },
+      })
+      await flushMicrotasks()
+      root.findAll((el) => el.dataset.settingsTab === 'organization')[0]!.click()
+      await flushMicrotasks()
+
+      const section = root.findAll((el) => el.dataset.settingsSection === 'organization')[0]!
+      expect(section.textContent).toContain('Temporary server error')
+      expect(section.findAll((el) => el.getAttribute('role') === 'alert')).toHaveLength(1)
+      const retry = section.findAll((el) => el.dataset.action === 'retry-organization')[0]!
+      expect(retry.textContent).toBe('Retry')
+      retry.click()
+      await flushMicrotasks()
+
+      expect(organizationAttempts).toBe(2)
+      expect(section.textContent).toContain('empty-ws')
+      expect(section.textContent).toContain('No connected organizations or owners on record yet.')
+      expect(section.textContent).toContain('No recorded activity yet.')
+      expect(section.textContent).toContain(
+        'Organization data for this session is not fully loaded; this list may be incomplete.',
+      )
+      expect(section.textContent).toContain('<img src=x onerror=alert(1)>')
+      expect(section.findAll((el) => el.tagName === 'IMG')).toHaveLength(0)
+      expect(section.findAll((el) => el.dataset.orgScopeLimited === 'true')).toHaveLength(0)
+
+      cleanup()
+    })
+  })
+
+  it('shows an organization error state for a malformed response payload', async () => {
+    await withFakeDom(async (root) => {
+      const user: AuthUser = {
+        id: 'usr_bad',
+        email: 'bad@veriforge.dev',
+        display_name: 'Bad Payload',
+        workspace_slug: 'bad-ws',
+        plan: 'free',
+        created_at: '2026-12-01T00:00:00Z',
+        auth_provider: 'password',
+      }
+      setCachedAuthUser(user, true, true)
+      const mockFetch: typeof fetch = async (input) => {
+        const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url
+        if (url.includes('/v1/me/organization')) {
+          return new Response(JSON.stringify({ workspace: null, members: 'nope' }), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          })
+        }
+        return new Response(JSON.stringify({}), {
+          status: 404,
+          headers: { 'Content-Type': 'application/json' },
+        })
+      }
+
+      const cleanup = mountSettingsPage(root as unknown as HTMLElement, {
+        fetchImpl: mockFetch,
+        initialUser: user,
+        initialHasPassword: true,
+        initialPreferences: { severity_threshold: 'medium', auto_review_prs: true, email_digest: false },
+      })
+      await flushMicrotasks()
+      root.findAll((el) => el.dataset.settingsTab === 'organization')[0]!.click()
+      await flushMicrotasks()
+
+      const section = root.findAll((el) => el.dataset.settingsSection === 'organization')[0]!
+      expect(section.textContent).toContain('Received an invalid organization response.')
+      expect(section.findAll((el) => el.dataset.orgFact === 'slug')).toHaveLength(0)
+
+      cleanup()
+    })
+  })
+
+  it('hides Members & audit from signed-out users and never fetches organization data without a user', async () => {
+    await withFakeDom(async (root) => {
+      const calls: string[] = []
+      const mockFetch: typeof fetch = async (input) => {
+        const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url
+        calls.push(url)
+        return new Response(JSON.stringify({ error: 'unauthenticated' }), {
+          status: 401,
+          headers: { 'Content-Type': 'application/json' },
+        })
+      }
+
+      const cleanup = mountSettingsPage(root as unknown as HTMLElement, {
+        fetchImpl: mockFetch,
+        initialUser: null,
+        initialHasPassword: false,
+      })
+      await flushMicrotasks()
+
+      const tab = root.findAll((el) => el.dataset.settingsTab === 'organization')[0]
+      expect(tab).toBeDefined()
+      expect(tab!.hidden).toBe(true)
+      expect(calls.some((url) => url.includes('/v1/me/organization'))).toBe(false)
+      expect(calls).toEqual([])
+      const section = root.findAll((el) => el.dataset.settingsSection === 'organization')[0]!
+      expect(section.hidden).toBe(true)
 
       cleanup()
     })

@@ -1355,6 +1355,7 @@ func (svc *userAccountService) registerRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /v1/auth/logout", svc.withNoStore(svc.handleLogout))
 	mux.HandleFunc("GET /v1/auth/me", svc.withNoStore(svc.handleAuthMe))
 	mux.HandleFunc("GET /v1/me/dashboard", svc.withNoStore(svc.handleGetDashboard))
+	mux.HandleFunc("GET /v1/me/organization", svc.withNoStore(svc.handleGetOrganizationSettings))
 	mux.HandleFunc("POST /v1/me/reviews", svc.withNoStore(svc.handleUpsertReview))
 	mux.HandleFunc("DELETE /v1/me/reviews/{job_id}", svc.withNoStore(svc.handleDeleteReview))
 	mux.HandleFunc("POST /v1/me/repositories", svc.withNoStore(svc.handleAddRepository))

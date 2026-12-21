@@ -601,6 +601,17 @@ routes to the internal platform — `/v1/open/*`, `/v1/auth/*`, `/v1/me/*`,
 webhook endpoints — so those pages work without build-time adapter
 configuration. The authenticated `/v1/reviews` API is not proxied.
 
+**General Settings reflects what the platform actually stores.** A
+signed-in user gets a **Members & audit** tab backed by
+`GET /v1/me/organization`: the workspace slug and plan, the single member on
+record (the signed-in account — member invites are not available yet),
+connected GitHub organizations merged from the current session's recorded
+organizations and GitHub App installation owners, and recent activity derived
+from recorded account timestamps (account creation, the current session, added
+repositories, recorded reviews). That activity list is not a complete audit
+log. Roles, workspace transfers, and member invites have no backing records
+and stay disabled as "Not available".
+
 ## Checks
 
 CI (`.github/workflows/ci.yml`) runs seven jobs: Go, Python, Rust,

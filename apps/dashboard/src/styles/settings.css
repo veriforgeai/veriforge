@@ -389,6 +389,82 @@
   color: var(--status-ok);
 }
 
+/* Members & audit pane */
+.vf-settings-org-body {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+
+.vf-settings-org-block {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.vf-settings-org-title {
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.vf-settings-org-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.vf-settings-org-item {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.vf-settings-org-item-main {
+  min-width: 0;
+  font-size: 0.84rem;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.vf-settings-org-item-sub {
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-tertiary);
+  overflow-wrap: anywhere;
+}
+
+.vf-settings-org-note {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.vf-settings-org-unavailable {
+  opacity: 0.8;
+}
+
+.vf-settings-org-unavailable-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.vf-settings-org-error {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
 .vf-settings-banner-error {
   background: var(--status-danger-bg);
   border-color: var(--status-danger-border);
