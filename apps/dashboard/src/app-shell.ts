@@ -138,7 +138,7 @@ export const QUICK_DOCS_SNIPPETS: readonly QuickDocSnippet[] = [
   {
     id: 'cli-global',
     title: 'Install Global CLI',
-    description: 'Install the `veriforge` binary globally via npm.',
+    description: 'Install the `mergevet` binary globally via npm.',
     command: INSTALL_COMMANDS.cliGlobal,
   },
   {
@@ -323,7 +323,7 @@ export function resolveActiveNavId(route: ShellRoute): ShellNavId | undefined {
   }
 }
 
-// A destination is optional only for features without a Veriforge backend.
+// A destination is optional only for features without a MergeVet backend.
 type SectionLink = readonly [string, string, ShellIconName, string?]
 const AUDIT_VIEWS: readonly SectionLink[] = [
   ['audit', 'Codebase audit', 'audit', '/audit'],

@@ -64,14 +64,14 @@ export function repositoryAccessLink(label = 'Manage automatic reviews on GitHub
   link.href = GITHUB_APP_ACCOUNT_PICKER
   link.target = '_blank'
   link.rel = 'noopener noreferrer'
-  link.title = 'Choose an account and repositories for Veriforge Code Review on GitHub'
+  link.title = 'Choose an account and repositories for MergeVet Code Review on GitHub'
   return link
 }
 
 export function githubAppInstallChecklist() {
   const box = element('div', '', 'vf-install-checklist')
   box.append(
-    element('p', 'GitHub opens the install page with All repositories selected. Before installing, choose Only select repositories and tick the exact repositories Veriforge should review.'),
+    element('p', 'GitHub opens the install page with All repositories selected. Before installing, choose Only select repositories and tick the exact repositories MergeVet should review.'),
   )
   const steps = element('ol')
   steps.append(
@@ -175,7 +175,7 @@ export function mountOwnerPicker(
     if (orgs.scopeLimited) {
       notice.append(
         element('p', 'GitHub sign-in only identifies your account (read:user, user:email). It does not grant access to organizations or private repositories.'),
-        element('p', 'To review organization repositories, install the Veriforge GitHub App on that organization and choose Only select repositories with the exact repositories ticked. Organization and repository access comes only from the GitHub App installations you approve.'),
+        element('p', 'To review organization repositories, install the MergeVet GitHub App on that organization and choose Only select repositories with the exact repositories ticked. Organization and repository access comes only from the GitHub App installations you approve.'),
         githubAppInstallChecklist(),
       )
       const install = repositoryAccessLink('Install GitHub App for an organization')

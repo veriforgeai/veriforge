@@ -318,7 +318,7 @@ describe('billing-page pure helpers and runtime parsers', () => {
 
   it('builds shell-safe API key cURL commands and formats last_used_at labels cleanly', () => {
     const cmd = buildApiKeyCurlCommand('vf_live_abc123XYZ')
-    expect(cmd).toContain('POST https://veriforge.sieralabs.com/v1/open/reviews')
+    expect(cmd).toContain('POST https://mergevet.com/v1/open/reviews')
     expect(cmd).toContain('-H "Authorization: Bearer vf_live_abc123XYZ"')
     expect(cmd).toContain('-H "Content-Type: application/json"')
 
@@ -1249,7 +1249,7 @@ describe('mountBillingPage interactive flows', () => {
     expect(usageDetails.textContent).toContain('vf_live_••••••••')
     expect(usageDetails.textContent).toContain('last_used_at')
     const snippetEl = findFirst(usageDetails, (el) => el.dataset.apiUsageSnippet === 'true')!
-    expect(snippetEl.textContent).toContain('https://veriforge.sieralabs.com/v1/open/reviews')
+    expect(snippetEl.textContent).toContain('https://mergevet.com/v1/open/reviews')
     expect(snippetEl.textContent).toContain('-H "Authorization: Bearer vf_live_••••••••"')
 
     // 3. Create API key -> secret banner shows Copy cURL Command alongside Copy Key
@@ -1269,7 +1269,7 @@ describe('mountBillingPage interactive flows', () => {
     await flushMicrotasks()
 
     expect(copiedTexts).toHaveLength(1)
-    expect(copiedTexts[0]).toContain('POST https://veriforge.sieralabs.com/v1/open/reviews')
+    expect(copiedTexts[0]).toContain('POST https://mergevet.com/v1/open/reviews')
     expect(copiedTexts[0]).toContain('-H "Authorization: Bearer vf_live_rel123_supersecret"')
     expect(
       findFirst(dom.container, (el) => el.dataset.copyCurl === 'true')?.textContent,

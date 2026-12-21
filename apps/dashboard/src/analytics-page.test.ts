@@ -1118,13 +1118,13 @@ describe('mountAnalyticsPage', () => {
       expect(exportCsvBtn?.disabled).toBe(false)
 
       exportCsvBtn?.dispatch('click')
-      expect(dom.container.textContent).toContain('Exported veriforge-analytics-7d.csv.')
+      expect(dom.container.textContent).toContain('Exported mergevet-analytics-7d.csv.')
 
       // Re-query JSON button after re-render
       const exportJsonBtn = findAll(dom.container, (el) => el.dataset.action === 'export-json')[0]
       expect(exportJsonBtn).toBeDefined()
       exportJsonBtn?.dispatch('click')
-      expect(dom.container.textContent).toContain('Exported veriforge-analytics-7d.json.')
+      expect(dom.container.textContent).toContain('Exported mergevet-analytics-7d.json.')
 
       expect(createdBlobs).toHaveLength(2)
       expect(createdBlobs[0]?.type).toContain('text/csv')
@@ -1140,11 +1140,11 @@ describe('mountAnalyticsPage', () => {
         createdElements: StubEl[]
       }
       const downloadAnchors = docWithTracking.createdElements.filter(
-        (el) => el.tagName === 'A' && el.download.startsWith('veriforge-analytics-'),
+        (el) => el.tagName === 'A' && el.download.startsWith('mergevet-analytics-'),
       )
       expect(downloadAnchors.map((a) => a.download)).toEqual([
-        'veriforge-analytics-7d.csv',
-        'veriforge-analytics-7d.json',
+        'mergevet-analytics-7d.csv',
+        'mergevet-analytics-7d.json',
       ])
       expect(downloadAnchors.every((a) => a.clicked && a.removed)).toBe(true)
 

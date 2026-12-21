@@ -729,13 +729,13 @@ describe('GitHub OAuth helpers, provider discovery, and user parsing', () => {
         status: 200,
         headers: {
           'Content-Type': 'application/json; charset=utf-8',
-          'Content-Disposition': 'attachment; filename="veriforge-account-export.json"',
+          'Content-Disposition': 'attachment; filename="mergevet-account-export.json"',
         },
       })
     }
 
     const exported = await exportAccountData({ fetchImpl: goodFetch })
-    expect(exported.filename).toBe('veriforge-account-export.json')
+    expect(exported.filename).toBe('mergevet-account-export.json')
     expect(exported.data).toEqual(snapshot)
     expect(exported.bytes).toBeGreaterThan(20)
 
@@ -749,7 +749,7 @@ describe('GitHub OAuth helpers, provider discovery, and user parsing', () => {
         },
       })
     const safeFallback = await exportAccountData({ fetchImpl: traversalFetch })
-    expect(safeFallback.filename).toBe('veriforge-account-export.json')
+    expect(safeFallback.filename).toBe('mergevet-account-export.json')
 
     // Rethrows AbortError cleanly
     const controller = new AbortController()

@@ -1,4 +1,4 @@
-# Veriforge architecture
+# MergeVet architecture
 
 ```text
 GitHub webhook / GitHub App / open review / SDK / MCP / CLI

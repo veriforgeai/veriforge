@@ -666,7 +666,7 @@ export function mountScopesPage(
     const h1 = buildFocusableHeading('Review Rules', 'scopes-heading')
     const sub = el(
       'p',
-      'Loading your repository review rules and veriforge.yaml preview…',
+      'Loading your repository review rules and mergevet.yaml preview…',
       'vf-scopes-subtitle',
     )
     sub.setAttribute('role', 'status')
@@ -734,7 +734,7 @@ export function mountScopesPage(
       copyingYaml = false
       yamlFeedback = {
         tone: 'ok',
-        message: 'Copied veriforge.yaml to clipboard.',
+        message: 'Copied mergevet.yaml to clipboard.',
       }
       renderPage()
     } catch {
@@ -1548,10 +1548,10 @@ export function mountScopesPage(
     const head = el('div', undefined, 'vf-scopes-yaml-head')
     const copyCol = el('div', undefined, 'vf-scopes-yaml-head-copy')
     copyCol.append(
-      el('h2', 'veriforge.yaml Preview', 'vf-scopes-section-title'),
+      el('h2', 'mergevet.yaml Preview', 'vf-scopes-section-title'),
       el(
         'p',
-        'Visual rules mirror veriforge.yaml 1:1. Every change saved here updates this configuration immediately.',
+        'Visual rules mirror mergevet.yaml 1:1. Every change saved here updates this configuration immediately.',
         'vf-scopes-section-sub',
       ),
     )

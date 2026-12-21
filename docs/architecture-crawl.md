@@ -9,7 +9,7 @@ reconstructs a real miss, a fixed version that must stay clean, and
 clean traps that must stay silent.
 
 The four categories run in two places: as CI tests on this
-repository (below), and inside the Veriforge product itself on
+repository (below), and inside the MergeVet product itself on
 submitted projects (see
 [Product structure findings](#product-structure-findings)). The
 implementations differ — for example the CI example checker targets
@@ -84,7 +84,7 @@ CI runs the same command in the shared-contracts job.
 
 ## Product structure findings
 
-Veriforge runs the first four checkers on submitted projects and
+MergeVet runs the first four checkers on submitted projects and
 reports defects as first-class findings with category `architecture`,
 severity `medium` (docs-vs-code, example-vs-schema, claim-vs-evidence)
 or `low` (anchors and links), the exact claim line as evidence, and

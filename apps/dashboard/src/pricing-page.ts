@@ -160,7 +160,7 @@ export const PRICING_COMPARISON_ROWS: readonly PricingComparisonRow[] = [
   },
   {
     capability: 'CLI, TypeScript SDK & MCP server',
-    openAccess: '@sieralabsveriforge/* v0.1.0',
+    openAccess: '@mergevet/* v0.2.0',
     githubApp: 'Compatible with same backend',
     selfHosted: 'Point VERIFORGE_BASE_URL to your host',
   },
@@ -191,7 +191,7 @@ export const PRICING_FAQS: readonly PricingFaqItem[] = [
   {
     question: 'How can I review private repositories?',
     answer:
-      'You have two real options today: install the veriforge-code-review GitHub App on specific private repositories (private PR comments omit public review links and skip comparator recording), or self-host the MergeVet stack on your own infrastructure with your own model keys.',
+      'You have two real options today: install the MergeVet GitHub App on specific private repositories (private PR comments omit public review links and skip comparator recording), or self-host the MergeVet stack on your own infrastructure with your own model keys.',
   },
   {
     question: 'What happens if a pull request exceeds the single-call character cap?',

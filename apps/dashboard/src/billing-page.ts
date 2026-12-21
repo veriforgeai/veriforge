@@ -714,7 +714,7 @@ export async function createDodoPortalSession(
   return parseDodoPortalSessionResponse(raw)
 }
 
-const OPEN_REVIEWS_API_ENDPOINT = 'https://veriforge.sieralabs.com/v1/open/reviews'
+const OPEN_REVIEWS_API_ENDPOINT = 'https://mergevet.com/v1/open/reviews'
 
 function escapeForDoubleQuotedShell(value: string): string {
   return value

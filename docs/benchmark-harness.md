@@ -253,9 +253,9 @@ the report structure nor its Markdown or JSON render.
   remains available for reproducible runs; real names and the seed
   never appear in the sheet. As a guard rail, a sheet that would name
   a real system in any cell is refused outright; for that check
-  underscore counts as a word boundary, so an id like `x_veriforge`
-  is caught exactly like `x-veriforge` or `x.veriforge`, and the
-  match is case-insensitive: `Veriforge` or `CODERABBIT` names the
+  underscore counts as a word boundary, so an id like `x_mergevet`
+  is caught exactly like `x-mergevet` or `x.mergevet`, and the
+  match is case-insensitive: `MergeVet` or `CODERABBIT` names the
   system just as much as the canonical lowercase form. Sheet cells
   escape Markdown markup, and
   control characters (including CR/LF and the U+2028/U+2029 line
@@ -345,7 +345,7 @@ Published daily results are the evidence for any number quoted from
 this runner: see the /eval page and benchmarks/daily/2026-12-21.json.
 
 `daily-run` drives the frozen 22-case miss-audit sample through the
-local Veriforge analyze path twice on the same date:
+local MergeVet analyze path twice on the same date:
 
 - **off** — analyze without `bug_bank_hints` (the miss-audit path);
 - **on** — the same job plus per-case hints from the production
@@ -396,7 +396,7 @@ verdict or publication is refused.
 | `--hints-cmd` | `BENCH_DAILY_HINTS_CMD` | none (ON mode records errored and publishes nothing) |
 | `--publish-dir` | `BENCH_DAILY_PUBLISH_DIR` | none (droplet results only) |
 | `--metering-log` | `VERIFORGE_AI_METERING_LOG` | none (cost labeled `not_measured`) |
-| `--bank-stats-url` | `BENCH_DAILY_BANK_STATS_URL` | `https://veriforge.sieralabs.com/v1/open/bank-stats` |
+| `--bank-stats-url` | `BENCH_DAILY_BANK_STATS_URL` | `https://veriforge.sieralabs.com/v1/open/bank-stats` (legacy API host; `https://mergevet.com/v1/open/bank-stats` serves the same endpoint) |
 
 Bank ON retrieval requires `VERIFORGE_BUGBANK_ENABLED=true` and
 `VERIFORGE_BUGBANK_PRODUCTION_DIR` set to the production bank directory;

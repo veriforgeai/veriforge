@@ -1,6 +1,6 @@
-# Veriforge Outcome Bank v1
+# MergeVet Outcome Bank v1
 
-The **Outcome Bank** tracks real-world developer dispositions of Veriforge review findings (`accepted`, `fixed`, `rejected`, `false_positive`, `ignored`) using metadata-only records. It powers live public aggregate quality metrics and an opt-in, bounded learning loop for hint ranking.
+The **Outcome Bank** tracks real-world developer dispositions of MergeVet review findings (`accepted`, `fixed`, `rejected`, `false_positive`, `ignored`) using metadata-only records. It powers live public aggregate quality metrics and an opt-in, bounded learning loop for hint ranking.
 
 ## Privacy & Zero-Code Invariant
 
@@ -129,4 +129,4 @@ see [hard-negative-bank.md](hard-negative-bank.md).
 
 ## Dogfood Seed (`seed_dogfood`)
 
-Outcome Bank v1 ships with **45 verifiable dogfood outcomes** (`38 fixed`, `7 false_positive`, 84.44% acceptance rate across Go, TypeScript, and Python) extracted strictly from documented Veriforge self-review runs recorded in `RUNBOOK.md`. No synthetic or invented outcomes are included.
+Outcome Bank v1 ships with **45 verifiable dogfood outcomes** (`38 fixed`, `7 false_positive`, 84.44% acceptance rate across Go, TypeScript, and Python) extracted strictly from documented MergeVet self-review runs recorded in `RUNBOOK.md`. No synthetic or invented outcomes are included.

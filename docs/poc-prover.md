@@ -12,7 +12,7 @@ Untrusted PoC code is **never** executed on the host droplet or inside the
 
 - **E2B-only execution**: Every proof runs in a fresh per-run E2B cloud sandbox
   created with `allow_internet_access=False`, preventing any network access to
-  production Veriforge, the host droplet, or external services. The sandbox is
+  production MergeVet, the host droplet, or external services. The sandbox is
   destroyed in a `finally:` block after each run.
 - **Fail-closed availability**: When `VERIFORGE_CODING_SANDBOX_SOCKET` is unset,
   `E2B_API_KEY` is missing, or the E2B broker returns an error, the endpoint

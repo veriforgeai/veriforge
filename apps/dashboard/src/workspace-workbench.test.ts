@@ -69,7 +69,7 @@ describe('workspace-workbench', () => {
     expect(populated).toContain('[MEDIUM] Missing timeout (line 4)')
   })
 
-  it('starter snippets are valid inputs for real Veriforge engines', () => {
+  it('starter snippets are valid inputs for real MergeVet engines', () => {
     expect(validateCodingPath(STARTER_SNIPPETS.pythonSandbox.path)).toBe('main.py')
 
     const parsedManifest = parsePackageJsonManifest(STARTER_SNIPPETS.dependencyManifest.content)

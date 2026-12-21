@@ -1,6 +1,6 @@
 # API reference
 
-Veriforge exposes three HTTP services. They share the JSON Schemas in
+MergeVet exposes three HTTP services. They share the JSON Schemas in
 `contracts/` and never share implementation code.
 
 | Service | Base URL (local) | Auth |
@@ -245,28 +245,30 @@ static `/review` page uses these same-origin routes directly.
 
 ### SDK, MCP, and CLI access
 
-The `sdk/` workspace contains `@sieralabsveriforge/sdk`, a typed TypeScript
+The `sdk/` workspace contains `@mergevet/sdk`, a typed TypeScript
 client for the open endpoints (`submitPullRequestReview`, `submitDiffReview`,
 `getOpenReview`, `reportBug`, `getOutcomeStats`) and authenticated endpoints
 (`recordOutcome`, `submitAudit`, `getAudit`, `proveFinding`,
 `provePatchLoop`, `dedupeAdvisory`, authenticated via `apiKey` /
 `VERIFORGE_API_KEY`). The
-`mcp/` workspace contains `@sieralabsveriforge/mcp`, a stdio MCP server exposing
-`veriforge_review_pull_request`, `veriforge_review_diff`,
-`veriforge_get_review`, `veriforge_report_bug`, `veriforge_outcome_stats`,
-`veriforge_record_outcome`, `veriforge_submit_audit`, `veriforge_get_audit`,
-`veriforge_prove_finding`, and `veriforge_dedupe_advisory` to MCP-capable
-agents. The `cli/` workspace contains `@sieralabsveriforge/cli`, a terminal CLI
-with `veriforge review` (uncommitted/staged/committed/branch-relative local
-diffs, exit 0/1/2), `veriforge report-bug` (`/v1/open/bug-reports`), plus
-authenticated `veriforge audit submit`, `veriforge audit status`,
-`veriforge prove`, `veriforge dedupe`, and `veriforge feedback` commands
+`mcp/` workspace contains `@mergevet/mcp`, a stdio MCP server exposing
+`mergevet_review_pull_request`, `mergevet_review_diff`,
+`mergevet_get_review`, `mergevet_report_bug`, `mergevet_outcome_stats`,
+`mergevet_record_outcome`, `mergevet_submit_audit`, `mergevet_get_audit`,
+`mergevet_prove_finding`, and `mergevet_dedupe_advisory` to MCP-capable
+agents. The `cli/` workspace contains `@mergevet/cli`, a terminal CLI
+with `mergevet review` (uncommitted/staged/committed/branch-relative local
+diffs, exit 0/1/2), `mergevet report-bug` (`/v1/open/bug-reports`), plus
+authenticated `mergevet audit submit`, `mergevet audit status`,
+`mergevet prove`, `mergevet dedupe`, and `mergevet feedback` commands
 (using `--api-key` or `VERIFORGE_API_KEY`). Open endpoints require no API key
 or account credential. All default to the public service at
-`https://veriforge.sieralabs.com` and accept `VERIFORGE_BASE_URL` to target
+`https://mergevet.com` and accept `VERIFORGE_BASE_URL` to target
 another deployment or reverse proxy (the CLI's `--base-url` flag wins over the
 environment). Remote base URLs must use HTTPS; plaintext HTTP is loopback-only.
-See `sdk/README.md`, `mcp/README.md`, and `cli/README.md` for client
+The legacy API host `https://veriforge.sieralabs.com` remains served for
+`/v1/*` and `/healthz`, so existing clients pinned to it keep working. See
+`sdk/README.md`, `mcp/README.md`, and `cli/README.md` for client
 configuration.
 
 ## Open bug reports
@@ -401,7 +403,7 @@ curl -s -X POST http://127.0.0.1:8080/v1/reviews \
   -H "Authorization: Bearer $VERIFORGE_LOCAL_TOKEN" \
   -H 'X-Veriforge-Tenant: local-tenant' \
   -H 'Idempotency-Key: api-example-1' \
-  -d '{"job_id":"job-002","repository":"sieralabs/veriforge","commit_sha":"abcdef1","mode":"review"}'
+  -d '{"job_id":"job-002","repository":"veriforgeai/veriforge","commit_sha":"abcdef1","mode":"review"}'
 ```
 
 Response (`202 Accepted`):

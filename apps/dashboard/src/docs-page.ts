@@ -159,7 +159,7 @@ export const DOCS_NAV_GROUPS: readonly DocsNavGroup[] = [
         id: 'cli-sdk-mcp',
         num: '05',
         label: 'CLI, SDK & MCP',
-        keywords: 'npm @sieralabsveriforge cli sdk mcp 0.1.0 stdio tools flags exit codes',
+        keywords: 'npm @mergevet cli sdk mcp stdio tools flags exit codes',
       },
       {
         id: 'api-reference',
@@ -171,7 +171,7 @@ export const DOCS_NAV_GROUPS: readonly DocsNavGroup[] = [
         id: 'github-app',
         num: '07',
         label: 'GitHub App',
-        keywords: 'veriforge-code-review webhook pull_request 20 hour private repos idempotent',
+        keywords: 'mergevet github app webhook pull_request 20 hour private repos idempotent',
       },
     ],
   },
@@ -182,7 +182,7 @@ export const DOCS_NAV_GROUPS: readonly DocsNavGroup[] = [
         id: 'configuration',
         num: '08',
         label: 'Configuration & Self-Hosting',
-        keywords: 'env vars docker compose limits no veriforge.yml fail-closed auth',
+        keywords: 'env vars docker compose limits no mergevet.yml fail-closed auth',
       },
       {
         id: 'limitations',
@@ -244,7 +244,7 @@ export const DOCS_SECTION_ANCHORS: Readonly<Record<string, readonly DocsSubAncho
     { id: 'workspace-runtime-rules', label: '9 static runtime rules' },
   ],
   'cli-sdk-mcp': [
-    { id: 'pkg-cli', label: 'CLI (@sieralabsveriforge/cli)' },
+    { id: 'pkg-cli', label: 'CLI (@mergevet/cli)' },
     { id: 'pkg-sdk', label: 'TypeScript SDK' },
     { id: 'pkg-mcp', label: 'Stdio MCP server' },
   ],
@@ -406,7 +406,7 @@ export const DOCS_OVERVIEW_CARDS: readonly DocsOverviewCard[] = [
   {
     title: 'CLI · SDK · MCP',
     description:
-      'Published @sieralabsveriforge/*@0.1.0 packages for local git diff CI gating, programmatic TypeScript calls, and stdio MCP agent tools.',
+      'Published @mergevet/* (v0.2.0) packages for local git diff CI gating, programmatic TypeScript calls, and stdio MCP agent tools.',
     href: '/docs#cli-sdk-mcp',
     routeLabel: '#cli-sdk-mcp',
     badge: 'Live',
@@ -419,14 +419,14 @@ export const DOCS_QUICKSTART_TABS: readonly DocsQuickstartTab[] = [
   {
     id: 'cli',
     label: 'CLI (npx)',
-    codeLabel: 'bash · @sieralabsveriforge/cli@0.1.0',
+    codeLabel: 'bash · @mergevet/cli@0.2.0',
     copyLabel: 'Copy CLI quickstart commands',
     code: [
-      '# Review local uncommitted changes against https://veriforge.sieralabs.com',
-      'npx -y @sieralabsveriforge/cli@0.1.0 review',
+      '# Review local uncommitted changes against https://mergevet.com',
+      'npx -y @mergevet/cli@0.2.0 review',
       '',
       '# Gate CI on staged or branch changes (exit code 1 if findings >= high)',
-      'npx -y @sieralabsveriforge/cli@0.1.0 review --base origin/main --fail-on high',
+      'npx -y @mergevet/cli@0.2.0 review --base origin/main --fail-on high',
     ].join('\n'),
   },
   {
@@ -444,13 +444,13 @@ export const DOCS_QUICKSTART_TABS: readonly DocsQuickstartTab[] = [
   {
     id: 'sdk',
     label: 'TypeScript SDK',
-    codeLabel: 'typescript · @sieralabsveriforge/sdk@0.1.0',
+    codeLabel: 'typescript · @mergevet/sdk@0.2.0',
     copyLabel: 'Copy TypeScript SDK quickstart',
     code: [
-      'npm install @sieralabsveriforge/sdk@0.1.0',
+      'npm install @mergevet/sdk@0.2.0',
       '',
-      'import { VeriforgeClient } from "@sieralabsveriforge/sdk";',
-      'const client = new VeriforgeClient();',
+      'import { MergeVetClient } from "@mergevet/sdk";',
+      'const client = new MergeVetClient();',
       'const job = await client.submitDiffReview(unifiedDiff, { wait: false });',
       'const result = await client.getOpenReview(job.job_id);',
     ].join('\n'),
@@ -458,14 +458,14 @@ export const DOCS_QUICKSTART_TABS: readonly DocsQuickstartTab[] = [
   {
     id: 'mcp',
     label: 'MCP Server',
-    codeLabel: 'json · @sieralabsveriforge/mcp@0.1.0 (stdio)',
+    codeLabel: 'json · @mergevet/mcp@0.2.0 (stdio)',
     copyLabel: 'Copy MCP server JSON configuration',
     code: JSON.stringify(
       {
         mcpServers: {
-          veriforge: {
+          mergevet: {
             command: 'npx',
-            args: ['-y', '@sieralabsveriforge/mcp@0.1.0'],
+            args: ['-y', '@mergevet/mcp@0.2.0'],
           },
         },
       },
@@ -552,13 +552,13 @@ export const DOCS_FEATURE_STATUS_ROWS: readonly DocsFeatureStatusRow[] = [
   },
   {
     feature: 'CLI, TypeScript SDK & Stdio MCP',
-    surface: '@sieralabsveriforge/*@0.1.0',
+    surface: '@mergevet/* (v0.2.0)',
     status: 'Live',
-    notes: 'Published on npm; defaults to https://veriforge.sieralabs.com with HTTPS enforcement.',
+    notes: 'Published on npm; defaults to https://mergevet.com with HTTPS enforcement.',
   },
   {
     feature: 'GitHub App Automated PR Reviews',
-    surface: 'veriforge-code-review',
+    surface: 'MergeVet GitHub App',
     status: 'Live',
     notes: 'Handles pull_request webhooks with bounded PR head SHA repo context (up to 12 files / 384 KiB, secret-masked, fail-open to diff-only), single marker-tracked comment, and private-repo privacy.',
   },
@@ -726,7 +726,7 @@ export function buildDocsPageMarkdown(options: Readonly<{ categoryId?: string; s
     '',
     '## Quickstart',
     '```bash',
-    'npx -y @sieralabsveriforge/cli@0.1.0 review --base origin/main --fail-on high',
+    'npx -y @mergevet/cli@0.2.0 review --base origin/main --fail-on high',
     '```',
     '',
     '## Open HTTP API',
@@ -742,13 +742,13 @@ export function buildDocsPageMarkdown(options: Readonly<{ categoryId?: string; s
     const item = DOCS_ALL_NAV_ITEMS.find((entry) => entry.id === id)
     if (!item) continue
     const badgeText = item.badge ? ` [${item.badge}]` : ''
-    lines.push(`- ${item.num} ${item.label}${badgeText}: https://veriforge.sieralabs.com/docs#${item.id}`)
+    lines.push(`- ${item.num} ${item.label}${badgeText}: https://mergevet.com/docs#${item.id}`)
   }
 
   lines.push(
     '',
     '## Live Production Surfaces & Dashboard Capabilities',
-    '- Core Open Surfaces: /review, /verify, /secure, /workspace, /missed-findings, /eval, @sieralabsveriforge/*@0.1.0, GitHub App',
+    '- Core Open Surfaces: /review, /verify, /secure, /workspace, /missed-findings, /eval, @mergevet/* (v0.2.0), GitHub App',
     '- Live Dashboard Workspace: Triage, Automations, Slack Bot, Analytics, Review Rules, Attack Surface, Supply Chain, Plan & API Keys',
     '',
     `Source: ${GITHUB_REPO_URL}`,
@@ -848,7 +848,7 @@ export const DOCS_API_ENDPOINTS: readonly DocsApiRow[] = [
     method: 'POST',
     path: DOCS_API_PATHS.githubAppWebhook,
     access: 'GitHub HMAC-SHA256 · 1 MiB max',
-    summary: 'Receives pull_request events for veriforge-code-review (20 reviews/hr/installation, 4 workers, queue 32).',
+    summary: 'Receives pull_request events for the MergeVet GitHub App (20 reviews/hr/installation, 4 workers, queue 32).',
   },
   {
     method: 'GET',
@@ -936,9 +936,9 @@ export const DOCS_FAQS: readonly DocsFaqItem[] = [
       'POST /v1/open/coding/run delegates over an internal Unix socket (/run/veriforge-sandbox/runner.sock) to a read-only broker with all Linux capabilities dropped. Each run boots a fresh ephemeral E2B sandbox with allow_internet_access=False, enforces a 10-second command timeout, retains 64 KiB per stdout/stderr stream (1 MiB combined hard abort), and destroys the sandbox immediately in a finally block.',
   },
   {
-    question: 'Is there a .veriforge.yml configuration file?',
+    question: 'Is there a .mergevet.yml configuration file?',
     answer:
-      'No. MergeVet does not read a .veriforge.yml or .veriforge.yaml file from repositories. All service behavior, rate limits, auth modes, Bug Bank directories, and model endpoints are configured fail-closed via environment variables on the host.',
+      'No. MergeVet does not read a .mergevet.yml or .mergevet.yaml file from repositories. All service behavior, rate limits, auth modes, Bug Bank directories, and model endpoints are configured fail-closed via environment variables on the host.',
   },
 ] as const
 
@@ -1980,7 +1980,7 @@ export function mountDocsPage(root: HTMLElement, options: MountDocsOptions = {})
     el('h3', 'Submit a diff or pull request'),
     el(
       'p',
-      'Switch between CLI, raw curl, TypeScript SDK, and stdio MCP below. All clients default to https://veriforge.sieralabs.com.',
+      'Switch between CLI, raw curl, TypeScript SDK, and stdio MCP below. All clients default to https://mergevet.com.',
     ),
   )
 
@@ -2073,7 +2073,7 @@ export function mountDocsPage(root: HTMLElement, options: MountDocsOptions = {})
     el('h3', 'Automate pull requests & audit dependencies'),
     el(
       'p',
-      'Install veriforge-code-review on GitHub for automatic idempotent PR comments (20/hr/installation), or launch /secure and /workspace for zero-quota browser OSV checks. Sandbox-verified finding triage (codebase audit + PoC proof) is an authenticated API operation — use a free account or Personal API Key.',
+      'Install the MergeVet GitHub App on GitHub for automatic idempotent PR comments (20/hr/installation), or launch /secure and /workspace for zero-quota browser OSV checks. Sandbox-verified finding triage (codebase audit + PoC proof) is an authenticated API operation — use a free account or Personal API Key.',
     ),
   )
   st4.append(st4Body)
@@ -2160,7 +2160,7 @@ export function mountDocsPage(root: HTMLElement, options: MountDocsOptions = {})
   const evalCallout = createCallout(
     'tip',
     'Maximize recall with local CLI repository context',
-    'In our dated benchmark audit (/eval), supplying local repository context via @sieralabsveriforge/cli improved PR #92 first-catch recall from 5/6 (raw diff) to 6/6 (100%) with 17 verified citations and 0 dropped citations.',
+    'In our dated benchmark audit (/eval), supplying local repository context via @mergevet/cli improved PR #92 first-catch recall from 5/6 (raw diff) to 6/6 (100%) with 17 verified citations and 0 dropped citations.',
   )
   evalCallout.id = 'how-review-eval'
   const evalLinkRow = el('div', undefined, 'vf-docs-inline-actions')
@@ -2254,8 +2254,8 @@ export function mountDocsPage(root: HTMLElement, options: MountDocsOptions = {})
     'cli-sdk-mcp',
     '05',
     'CLI, SDK & MCP',
-    'Published @sieralabsveriforge/* v0.1.0 packages',
-    'All three packages are published to npm under @sieralabsveriforge/*@0.1.0 and default to https://veriforge.sieralabs.com (override with VERIFORGE_BASE_URL).',
+    'Published @mergevet/* v0.2.0 packages',
+    'All three packages are published to npm under @mergevet/* (v0.2.0) and default to https://mergevet.com (override with VERIFORGE_BASE_URL).',
   )
 
   const pkgSteps = el('div', undefined, 'vf-docs-pkg-stack')
@@ -2264,7 +2264,7 @@ export function mountDocsPage(root: HTMLElement, options: MountDocsOptions = {})
   cliRow.id = 'pkg-cli'
   const cliInfo = el('div', undefined, 'vf-docs-pkg-info')
   cliInfo.append(
-    el('span', 'PACKAGE 01 · CLI (@sieralabsveriforge/cli@0.1.0)', 'vf-card-kicker'),
+    el('span', 'PACKAGE 01 · CLI (@mergevet/cli@0.2.0)', 'vf-card-kicker'),
     el('h3', 'Local git diffs & CI gating'),
     el(
       'p',
@@ -2274,11 +2274,11 @@ export function mountDocsPage(root: HTMLElement, options: MountDocsOptions = {})
   cliRow.append(
     cliInfo,
     createCodeCard(
-      'bash · @sieralabsveriforge/cli',
+      'bash · @mergevet/cli',
       [
-        'npx -y @sieralabsveriforge/cli@0.1.0 review --base origin/main --fail-on high',
-        'npm install -g @sieralabsveriforge/cli@0.1.0',
-        'veriforge review --staged --json',
+        'npx -y @mergevet/cli@0.2.0 review --base origin/main --fail-on high',
+        'npm install -g @mergevet/cli@0.2.0',
+        'mergevet review --staged --json',
       ].join('\n'),
       'Copy CLI install and usage commands',
       signal,
@@ -2289,8 +2289,8 @@ export function mountDocsPage(root: HTMLElement, options: MountDocsOptions = {})
   sdkRow.id = 'pkg-sdk'
   const sdkInfo = el('div', undefined, 'vf-docs-pkg-info')
   sdkInfo.append(
-    el('span', 'PACKAGE 02 · TYPESCRIPT SDK (@sieralabsveriforge/sdk@0.1.0)', 'vf-card-kicker'),
-    el('h3', 'Programmatic VeriforgeClient'),
+    el('span', 'PACKAGE 02 · TYPESCRIPT SDK (@mergevet/sdk@0.2.0)', 'vf-card-kicker'),
+    el('h3', 'Programmatic MergeVetClient'),
     el(
       'p',
       'Exposes submitPullRequestReview(url, opts), submitDiffReview(diff, opts), and getOpenReview(jobId). Enforces HTTPS for all remote hosts (plaintext http: is allowed only for localhost, 127.0.0.1, or ::1 with no embedded credentials).',
@@ -2299,12 +2299,12 @@ export function mountDocsPage(root: HTMLElement, options: MountDocsOptions = {})
   sdkRow.append(
     sdkInfo,
     createCodeCard(
-      'typescript · @sieralabsveriforge/sdk',
+      'typescript · @mergevet/sdk',
       [
-        'npm install @sieralabsveriforge/sdk@0.1.0',
+        'npm install @mergevet/sdk@0.2.0',
         '',
-        'import { VeriforgeClient } from "@sieralabsveriforge/sdk";',
-        'const client = new VeriforgeClient();',
+        'import { MergeVetClient } from "@mergevet/sdk";',
+        'const client = new MergeVetClient();',
         'const job = await client.submitDiffReview(unifiedDiff, { wait: false });',
         'const result = await client.getOpenReview(job.job_id);',
       ].join('\n'),
@@ -2317,11 +2317,11 @@ export function mountDocsPage(root: HTMLElement, options: MountDocsOptions = {})
   mcpRow.id = 'pkg-mcp'
   const mcpInfo = el('div', undefined, 'vf-docs-pkg-info')
   mcpInfo.append(
-    el('span', 'PACKAGE 03 · STDIO MCP SERVER (@sieralabsveriforge/mcp@0.1.0)', 'vf-card-kicker'),
+    el('span', 'PACKAGE 03 · STDIO MCP SERVER (@mergevet/mcp@0.2.0)', 'vf-card-kicker'),
     el('h3', '3 tools for MCP-compatible agents'),
     el(
       'p',
-      'Exposes veriforge_review_pull_request, veriforge_review_diff, and veriforge_get_review over stdio (binary veriforge-mcp). Submit tools default to wait: false (wait_seconds 1..900) and validate open-<24hex> job IDs.',
+      'Exposes mergevet_review_pull_request, mergevet_review_diff, and mergevet_get_review over stdio (binary mergevet-mcp). Submit tools default to wait: false (wait_seconds 1..900) and validate open-<24hex> job IDs.',
     ),
   )
   mcpRow.append(
@@ -2331,9 +2331,9 @@ export function mountDocsPage(root: HTMLElement, options: MountDocsOptions = {})
       JSON.stringify(
         {
           mcpServers: {
-            veriforge: {
+            mergevet: {
               command: 'npx',
-              args: ['-y', '@sieralabsveriforge/mcp@0.1.0'],
+              args: ['-y', '@mergevet/mcp@0.2.0'],
             },
           },
         },
@@ -2356,7 +2356,7 @@ export function mountDocsPage(root: HTMLElement, options: MountDocsOptions = {})
     '06',
     'API Reference',
     'HTTP endpoints, payloads & rate limits',
-    'Public open endpoints are proxied at https://veriforge.sieralabs.com without authentication. Public Cloudflare ingress always returns non-waiting 202 Accepted after preparation so long model runs never hit edge timeouts — poll GET /v1/open/reviews/{job_id} until terminal status.',
+    'Public open endpoints are proxied at https://mergevet.com without authentication. The legacy API host https://veriforge.sieralabs.com stays served for /v1/* (including GitHub and billing webhooks) and /healthz so existing CLI/SDK clients keep working, while page visits there redirect to https://mergevet.com. Public Cloudflare ingress always returns non-waiting 202 Accepted after preparation so long model runs never hit edge timeouts — poll GET /v1/open/reviews/{job_id} until terminal status.',
   )
   const apiWrap = el('div', undefined, 'vf-docs-table-wrap')
   apiWrap.id = 'api-endpoints'
@@ -2426,7 +2426,7 @@ export function mountDocsPage(root: HTMLElement, options: MountDocsOptions = {})
     '07',
     'GitHub App',
     'Automated pull request review comments',
-    'Install veriforge-code-review on GitHub to receive citation-verified PR reviews automatically without configuring CI tokens or secrets.',
+    'Install the MergeVet GitHub App on GitHub to receive citation-verified PR reviews automatically without configuring CI tokens or secrets.',
   )
   const ghCard = el('div', undefined, 'vf-docs-callout-grid')
   ghCard.id = 'github-app-events'
@@ -2447,7 +2447,7 @@ export function mountDocsPage(root: HTMLElement, options: MountDocsOptions = {})
   }
   const ghActionRow = el('div', undefined, 'vf-docs-inline-actions')
   ghActionRow.id = 'github-app-install'
-  const ghInstall = el('a', 'Install veriforge-code-review ↗', 'vf-landing-btn vf-landing-btn-primary')
+  const ghInstall = el('a', 'Install the MergeVet GitHub App ↗', 'vf-landing-btn vf-landing-btn-primary')
   ghInstall.href = GITHUB_APP_INSTALL_URL
   ghInstall.target = '_blank'
   ghInstall.rel = 'noopener noreferrer'
@@ -2466,7 +2466,7 @@ export function mountDocsPage(root: HTMLElement, options: MountDocsOptions = {})
     '08',
     'Configuration',
     'Environment variables & self-hosting',
-    'MergeVet has no .veriforge.yml repository config file. Every runtime knob, auth requirement, and rate limit is configured fail-closed through host environment variables.',
+    'MergeVet has no .mergevet.yml repository config file. Every runtime knob, auth requirement, and rate limit is configured fail-closed through host environment variables.',
   )
   const cfgWrap = el('div', undefined, 'vf-docs-table-wrap')
   cfgWrap.id = 'config-env-vars'
@@ -2488,7 +2488,7 @@ export function mountDocsPage(root: HTMLElement, options: MountDocsOptions = {})
     ['VERIFORGE_BUGBANK_PRODUCTION_DIR', '(optional dir)', 'Directory containing exported production Bug Bank entries alongside the 9,807 curated patterns.'],
     ['VERIFORGE_PLATFORM_AUTH_MODE', 'enforced (staging)', 'Requires Bearer token + X-Veriforge-Tenant on authenticated and operator endpoints.'],
     ['E2B_API_KEY', '(sandbox-runner only)', 'Held exclusively by sandbox-runner over Unix socket for ephemeral E2B execution.'],
-    ['VERIFORGE_BASE_URL', 'https://veriforge.sieralabs.com', 'Target base URL used by @sieralabsveriforge/cli, sdk, and mcp.'],
+    ['VERIFORGE_BASE_URL', 'https://mergevet.com', 'Target base URL used by @mergevet/cli, sdk, and mcp.'],
   ]
   for (const [key, def, desc] of envRows) {
     const tr = el('tr')

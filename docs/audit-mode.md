@@ -2,7 +2,7 @@
 
 Full codebase audit mode scans an entire repository or plugin bundle rather
 than a pull-request diff. It pairs a deterministic attack-surface map with
-Veriforge's existing citation-verified review pipeline, production Bug Patterns
+MergeVet's existing citation-verified review pipeline, production Bug Patterns
 Bank and Security Patterns Bank hints, and exposure-weighted risk ranking.
 
 ## Pipeline
@@ -204,7 +204,7 @@ Returns the current `AuditResult` with `surface_map`, risk-ranked `findings`
   partially reviewed by the AI pipeline even though the deterministic surface
   map covers up to 500 validated files; inspect `truncation.partial` and
   `truncation.dropped_files` before treating a clean result as complete.
-- Public Veriforge does not embed the private Security Patterns Bank contents;
+- Public MergeVet does not embed the private Security Patterns Bank contents;
   `bank_context.security_bank_total` reports the live HMAC-verified aggregate
   count, while pattern hint injection uses the production Bug Patterns Bank
   (including its security category) plus any operator-mounted

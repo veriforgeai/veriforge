@@ -1,6 +1,6 @@
-# Veriforge GitHub App
+# MergeVet GitHub App
 
-`POST /v1/webhooks/github-app` powers an installable GitHub App flow so any external repository (public or private) that installs the app receives automatic Veriforge review comments on pull request heads.
+`POST /v1/webhooks/github-app` powers an installable GitHub App flow so any external repository (public or private) that installs the app receives automatic MergeVet review comments on pull request heads.
 
 Unlike the operator-allowlisted `POST /v1/webhooks/github` endpoint (see [docs/github-webhooks.md](github-webhooks.md)), the GitHub App endpoint requires no repository allowlist and no installation database.
 
@@ -26,7 +26,7 @@ Every accepted `pull_request` event (`opened`, `reopened`, `synchronize`, `ready
 
 ### Private repositories and known limitations
 
-- **Private repository comments:** When `repository.private` is `true`, automated review and PR commenting work via the installation token, and Veriforge omits the `[View full review](...)` public status link from the PR comment, noting that findings are shown only in the comment.
+- **Private repository comments:** When `repository.private` is `true`, automated review and PR commenting work via the installation token, and MergeVet omits the `[View full review](...)` public status link from the PR comment, noting that findings are shown only in the comment.
 - **Recorded job ID reachability:** Because GitHub App reviews currently share the `openReviewService` orchestrator and `openReviewRecorder` pipeline, the underlying recorded job remains reachable by its unlinked `open-<hash>` ID on `GET /v1/open/reviews/{job_id}` (the `job_id` is derived from `pull\x00<owner/repo>\x00<pr>\x00<headSHA>\x00<diffHash>`, so it is not guessable without knowing the diff hash).
 - **Public-only comparator collection:** For private repositories, review and comment posting work, while CodeRabbit comparator collection in `openReviewRecorder` is public-only today because it runs asynchronously on completion and retry without installation-token access (installation tokens are never stored on disk).
 
@@ -46,7 +46,7 @@ Every accepted `pull_request` event (`opened`, `reopened`, `synchronize`, `ready
 | `VERIFORGE_GITHUB_APP_PRIVATE_KEY_PATH` | One of PATH or B64 | *(empty)* | Path to the app's RSA private key PEM file (PKCS#1 or PKCS#8); preferred on host |
 | `VERIFORGE_GITHUB_APP_PRIVATE_KEY_B64` | One of PATH or B64 | *(empty)* | Single-line base64-encoded RSA private key PEM (convenient for Docker Compose) |
 | `VERIFORGE_GITHUB_APP_MAX_REVIEWS_PER_HOUR` | No | `20` | Sliding-window hourly review limit per installation |
-| `VERIFORGE_PUBLIC_BASE_URL` | No | `https://veriforge.sieralabs.com` | Base URL for full-review status links in PR comments |
+| `VERIFORGE_PUBLIC_BASE_URL` | No | `https://mergevet.com` | Base URL for full-review status links in PR comments |
 | `VERIFORGE_GITHUB_APP_API_BASE` | No | `https://api.github.com` | GitHub API base URL (`https` only, or loopback `http` for local tests; no userinfo/query/fragment) |
 
 ## Owner setup steps (`veriforgeai` org)
@@ -58,8 +58,8 @@ You can create the GitHub App under the `veriforgeai` organization either throug
 The canonical manifest is committed at [docs/github-app-manifest.json](github-app-manifest.json) and paired with the local auto-form helper at `scripts/github-app-manifest-form.html` (which submits `POST https://github.com/organizations/veriforgeai/settings/apps/new` with the `manifest` form field).
 
 1. Open `scripts/github-app-manifest-form.html` in a browser while signed in as an owner of the `veriforgeai` organization (or POST the JSON from [docs/github-app-manifest.json](github-app-manifest.json) as the `manifest` form field to `https://github.com/organizations/veriforgeai/settings/apps/new`).
-2. Confirm the app name (`Veriforge`, or adjust if already taken globally) and click **Create GitHub App for veriforgeai**.
-3. Because `redirect_url` is set to `https://veriforge.sieralabs.com/`, GitHub redirects your browser directly to `https://veriforge.sieralabs.com/?code=<code>&state=<state>` (with no SSH tunnel or local callback server required). Copy the temporary `code` query parameter from the browser address bar (it is single-use and expires after **1 hour**).
+2. Confirm the app name (`MergeVet`, or adjust if already taken globally) and click **Create GitHub App for veriforgeai**.
+3. Because `redirect_url` is set to `https://mergevet.com/`, GitHub redirects your browser directly to `https://mergevet.com/?code=<code>&state=<state>` (with no SSH tunnel or local callback server required). Copy the temporary `code` query parameter from the browser address bar (it is single-use and expires after **1 hour**).
 4. On the staging droplet in `/root/veriforge`, run the installer with the copied code:
 
 ```bash
@@ -76,11 +76,11 @@ If you prefer not to use the manifest flow, create the app manually in GitHub:
    - Go to **Organization Settings -> Developer settings -> GitHub Apps -> New GitHub App**
    - Direct URL: `https://github.com/organizations/veriforgeai/settings/apps/new`
 2. Fill in **Basic information**:
-   - **GitHub App name:** `Veriforge` (or `Veriforge Code Review` if taken)
-   - **Homepage URL:** `https://veriforge.sieralabs.com`
+   - **GitHub App name:** `MergeVet` (or `MergeVet Code Review` if taken)
+   - **Homepage URL:** `https://mergevet.com`
 3. Configure **Webhook**:
    - Check **Active**
-   - **Webhook URL:** `https://veriforge.sieralabs.com/v1/webhooks/github-app`
+   - **Webhook URL:** `https://mergevet.com/v1/webhooks/github-app`
    - **Webhook secret:** generate a strong random secret (for example, `openssl rand -hex 32`) and save it to a local file (`chmod 0600`) for step 2
 4. Configure **Repository permissions**:
    - **Pull requests:** `Read and write`
@@ -100,7 +100,7 @@ If you prefer not to use the manifest flow, create the app manually in GitHub:
 ```bash
 scripts/install-github-app.sh \
   --app-id <numeric-app-id> \
-  --pem-file /path/to/veriforge.private-key.pem \
+  --pem-file /path/to/mergevet.private-key.pem \
   --webhook-secret-file /path/to/webhook-secret.txt
 ```
 
@@ -110,11 +110,11 @@ scripts/install-github-app.sh \
 
 ```json
 {
-  "name": "Veriforge",
-  "url": "https://veriforge.sieralabs.com",
-  "redirect_url": "https://veriforge.sieralabs.com/",
+  "name": "MergeVet",
+  "url": "https://mergevet.com",
+  "redirect_url": "https://mergevet.com/",
   "hook_attributes": {
-    "url": "https://veriforge.sieralabs.com/v1/webhooks/github-app",
+    "url": "https://mergevet.com/v1/webhooks/github-app",
     "active": true
   },
   "public": true,
@@ -129,6 +129,12 @@ scripts/install-github-app.sh \
   ]
 }
 ```
+
+> Legacy host note: existing installations whose GitHub App **Webhook URL** still
+> points at `https://veriforge.sieralabs.com/v1/webhooks/github-app` keep working,
+> because the legacy API host stays served for `/v1/*`. New or updated apps should
+> use `https://mergevet.com/v1/webhooks/github-app`. The deployed app's URL slug
+> stays `veriforge-code-review` even after its display name is changed to MergeVet.
 
 ### 2. Install credentials and redeploy (`scripts/install-github-app.sh`)
 
@@ -151,10 +157,10 @@ If configuring `/root/veriforge/.env` (mode `0600`) by hand instead of via `scri
 
 ```bash
 # Linux
-base64 -w 0 /path/to/veriforge.private-key.pem
+base64 -w 0 /path/to/mergevet.private-key.pem
 
 # macOS
-base64 -i /path/to/veriforge.private-key.pem | tr -d '\n'
+base64 -i /path/to/mergevet.private-key.pem | tr -d '\n'
 ```
 
 Set the three required values:
@@ -169,7 +175,7 @@ Optional overrides (defaults shown):
 
 ```dotenv
 VERIFORGE_GITHUB_APP_MAX_REVIEWS_PER_HOUR=20
-VERIFORGE_PUBLIC_BASE_URL=https://veriforge.sieralabs.com
+VERIFORGE_PUBLIC_BASE_URL=https://mergevet.com
 ```
 
 Then run the `docker compose` command above, open **App Settings -> Advanced -> Recent Deliveries**, redeliver the initial `ping` webhook if needed, and confirm it returns `200 {"status":"pong"}`.
@@ -189,10 +195,10 @@ scripts/verify-github-app-pr.sh \
 3. Confirm the delivery in **Recent Deliveries** returned `202 {"status":"accepted",...}`.
 4. Once analysis finishes, expect a single PR comment containing:
    - First line marker: `<!-- veriforge-review:<owner/repo>#<pr>@<headSHA> -->`
-   - Heading `## Veriforge Review`
+   - Heading `## MergeVet Review`
    - Findings (`[SEVERITY]`, `` `file:line` ``, title, truncated evidence; up to 20 listed plus an honest remainder count), an explicit `No issues found in the reviewed diff.` line (only when `model_status` is `reviewed`), or a no-model-verdict / no-reviewable-content notice
    - Truncation/coverage notes if the diff was truncated or partial
-   - For public repositories, a `[View full review](https://veriforge.sieralabs.com/v1/open/reviews/<job_id>)` link (omitted for private repositories)
+   - For public repositories, a `[View full review](https://mergevet.com/v1/open/reviews/<job_id>)` link (omitted for private repositories)
 5. Redeliver the same `pull_request` webhook from **Recent Deliveries** and confirm no duplicate comment is posted.
 6. Check that the review flowed into the missed-findings queue (using a configured bearer token with `review_read` scope on the `open` tenant, plus either `job_id` or canonical lowercase `repository` + `pull_request`):
 
@@ -201,23 +207,23 @@ scripts/verify-github-app-pr.sh \
 curl -fsS \
   -H "Authorization: Bearer <review-read-token>" \
   -H "X-Veriforge-Tenant: open" \
-  "https://veriforge.sieralabs.com/v1/missed-findings/queue?job_id=<open-job-id>"
+  "https://mergevet.com/v1/missed-findings/queue?job_id=<open-job-id>"
 
 # Or by canonical lowercase repository and pull request number:
 curl -fsS \
   -H "Authorization: Bearer <review-read-token>" \
   -H "X-Veriforge-Tenant: open" \
-  "https://veriforge.sieralabs.com/v1/missed-findings/queue?repository=<owner/repo>&pull_request=<pr-number>"
+  "https://mergevet.com/v1/missed-findings/queue?repository=<owner/repo>&pull_request=<pr-number>"
 ```
 
 ### 4. Operator redelivery procedure (`503` busy / `429` rate-limited)
 
-When traffic spikes or an installation hits its hourly cap, Veriforge returns `503 github_app_busy` (pending queue full; quota charge refunded) or `429 rate_limit_exceeded` (with a `Retry-After` header in seconds) so GitHub marks the delivery as failed and keeps it redeliverable:
+When traffic spikes or an installation hits its hourly cap, MergeVet returns `503 github_app_busy` (pending queue full; quota charge refunded) or `429 rate_limit_exceeded` (with a `Retry-After` header in seconds) so GitHub marks the delivery as failed and keeps it redeliverable:
 
 1. Open **GitHub App Settings -> Advanced -> Recent Deliveries** and inspect failed `pull_request` deliveries (`503` or `429`).
 2. For `503 github_app_busy`, wait for active reviews to drain (check `platform` container logs) and click **Redeliver** on the latest `pull_request` delivery for each affected PR.
 3. For `429 rate_limit_exceeded`, wait at least the `Retry-After` seconds reported in the delivery response before clicking **Redeliver** (or raise `VERIFORGE_GITHUB_APP_MAX_REVIEWS_PER_HOUR` and redeploy `platform` if sustained legitimate volume requires a higher cap).
-4. If newer commits were pushed before redelivery, redeliver only the latest `pull_request` delivery per PR; any redelivered stale-SHA webhook is skipped automatically once Veriforge checks current PR metadata. If a review previously failed terminally and posted `<!-- veriforge-review-failed:... -->`, redelivering the same head SHA reruns the review and posts the success comment once completed.
+4. If newer commits were pushed before redelivery, redeliver only the latest `pull_request` delivery per PR; any redelivered stale-SHA webhook is skipped automatically once MergeVet checks current PR metadata. If a review previously failed terminally and posted `<!-- veriforge-review-failed:... -->`, redelivering the same head SHA reruns the review and posts the success comment once completed.
 
 ## User onboarding and least-privilege access
 
@@ -242,13 +248,13 @@ When traffic spikes or an installation hits its hourly cap, Veriforge returns `5
 
 GitHub controls the repository-access choice on the install page. Opening
 the plain install URL (`https://github.com/apps/veriforge-code-review/installations/new`)
-selects **All repositories** by default; Veriforge does not change or
+selects **All repositories** by default; MergeVet does not change or
 override that default.
 
 GitHub's install flow also accepts preselect query parameters on the
 install-permissions URL on github.com: `suggested_target_id` (the numeric
 account ID) and one or more `repository_ids[]` entries (numeric repository
-IDs, up to 100). Veriforge does not pass these parameters: the dashboard
+IDs, up to 100). MergeVet does not pass these parameters: the dashboard
 flow currently has no numeric GitHub account or repository IDs to build
 them from, and preselecting an owner's whole repository list would amount
 to **All repositories** anyway. The behavior is therefore unchanged from

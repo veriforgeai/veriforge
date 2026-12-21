@@ -2,11 +2,11 @@ import { observeReveals } from './motion'
 import { createPublicFooter, createPublicHeader } from './public-chrome'
 import { GITHUB_APP_INSTALL_URL, GITHUB_REPO_URL } from './site-config'
 
-export const SUPPORT_CONTACT_EMAIL = 'sieralabs@gmail.com'
+export const SUPPORT_CONTACT_EMAIL = 'hello@mergevet.com'
 export const SUPPORT_CONTACT_MAILTO = `mailto:${SUPPORT_CONTACT_EMAIL}`
 export const GITHUB_ISSUES_URL = `${GITHUB_REPO_URL}/issues`
 export const REPORT_BUG_COMMAND =
-  'veriforge report-bug --category missed-bug --title "<concise defect title>" --description "<file:line, root cause, and impact>" --review-id "<job_id>" --repo "<owner/repo>"'
+  'mergevet report-bug --category missed-bug --title "<concise defect title>" --description "<file:line, root cause, and impact>" --review-id "<job_id>" --repo "<owner/repo>"'
 
 export type SupportQuickLink = Readonly<{
   id: string
@@ -69,13 +69,13 @@ export const SUPPORT_TROUBLESHOOTING_CARDS: readonly SupportTroubleshootingCard[
   {
     id: 'github-app-troubleshooting',
     kicker: 'GITHUB APP TROUBLESHOOTING',
-    title: 'veriforge-code-review webhook checks',
+    title: 'MergeVet GitHub App webhook checks',
     summary:
       'Most missing PR comments come from draft/bot skipping, missing repository access, or hourly per-installation caps.',
     items: [
       {
         lead: 'Check installation & minimal permissions: ',
-        body: 'Confirm veriforge-code-review is granted access to the target repository with pull_requests: write, contents: read, and checks: write.',
+        body: 'Confirm the MergeVet GitHub App is granted access to the target repository with pull_requests: write, contents: read, and checks: write.',
       },
       {
         lead: 'Draft & bot PRs are skipped: ',
@@ -94,13 +94,13 @@ export const SUPPORT_TROUBLESHOOTING_CARDS: readonly SupportTroubleshootingCard[
   {
     id: 'cli-troubleshooting',
     kicker: 'CLI & API TROUBLESHOOTING',
-    title: '@sieralabsveriforge/cli diagnostics',
+    title: '@mergevet/cli diagnostics',
     summary:
       'Verify base branches, input bounds, authentication headers, and coverage fields when running local or CI reviews.',
     items: [
       {
         lead: 'Confirm base ref & non-empty diff: ',
-        body: 'Run veriforge review --base origin/main (or --staged) inside a clean git worktree. Empty diffs exit without calling the model.',
+        body: 'Run mergevet review --base origin/main (or --staged) inside a clean git worktree. Empty diffs exit without calling the model.',
       },
       {
         lead: 'Check input size & chunk coverage: ',
@@ -192,7 +192,7 @@ export function mountSupportPage(
     el('span', 'DIRECT CHANNELS', 'vf-pricing-status-badge'),
     el(
       'p',
-      `Open a public issue at github.com/veriforgeai/veriforge/issues, submit a missed defect via veriforge report-bug, or email ${SUPPORT_CONTACT_EMAIL} for direct support and security disclosures.`,
+      `Open a public issue at github.com/veriforgeai/veriforge/issues, submit a missed defect via mergevet report-bug, or email ${SUPPORT_CONTACT_EMAIL} for direct support and security disclosures.`,
     ),
   )
 
@@ -200,7 +200,7 @@ export function mountSupportPage(
   const metaPills: readonly (readonly [string, string])[] = [
     ['Support & Security', SUPPORT_CONTACT_EMAIL],
     ['Bug Tracker', 'veriforgeai/veriforge'],
-    ['Bug Bank CLI', 'veriforge report-bug'],
+    ['Bug Bank CLI', 'mergevet report-bug'],
   ]
   for (const [label, value] of metaPills) {
     const pill = el('span', undefined, 'vf-eval-meta-pill')
@@ -315,7 +315,7 @@ export function mountSupportPage(
   reportBugCard.dataset.supportCard = 'missed-finding-report'
   reportBugCard.append(
     el('span', 'MISSED-FINDING REPORTING', 'vf-eval-stat-kicker'),
-    el('h3', 'Submit a missed defect with veriforge report-bug'),
+    el('h3', 'Submit a missed defect with mergevet report-bug'),
     el(
       'p',
       'When MergeVet misses a real bug or logic defect in a review, submit a structured report straight from your terminal so it can be adjudicated and promoted into the Bug Bank:',
@@ -325,7 +325,7 @@ export function mountSupportPage(
   const reportRows: readonly (readonly [string, string])[] = [
     ['CLI command', REPORT_BUG_COMMAND],
     ['Category flag', '--category missed-bug (for verified real defects missed during review)'],
-    ['Review traceability', 'Include --review-id from your veriforge review --json output when available'],
+    ['Review traceability', 'Include --review-id from your mergevet review --json output when available'],
   ]
   for (const [k, v] of reportRows) {
     const li = el('li')

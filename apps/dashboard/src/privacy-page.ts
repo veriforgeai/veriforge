@@ -2,7 +2,7 @@ import { observeReveals } from './motion'
 import { createPublicFooter, createPublicHeader } from './public-chrome'
 import { GITHUB_APP_INSTALL_URL, GITHUB_REPO_URL, SIERA_LABS_URL } from './site-config'
 
-export const PRIVACY_CONTACT_EMAIL = 'sieralabs@gmail.com'
+export const PRIVACY_CONTACT_EMAIL = 'hello@mergevet.com'
 export const PRIVACY_CONTACT_MAILTO = `mailto:${PRIVACY_CONTACT_EMAIL}`
 
 export type PrivacyBullet = Readonly<{
@@ -147,7 +147,7 @@ export const PRIVACY_DELETION_ROWS: readonly PrivacyKvRow[] = [
   },
   {
     key: 'GitHub App revocation',
-    value: 'Uninstall veriforge-code-review at any time in GitHub installation settings to immediately revoke repository access.',
+    value: 'Uninstall the MergeVet GitHub App at any time in GitHub installation settings to immediately revoke repository access.',
   },
   {
     key: 'Data deletion & privacy requests',
@@ -323,7 +323,7 @@ export function mountPrivacyPage(
     el('h2', 'Minimal repository permissions and direct data deletion'),
     el(
       'p',
-      'The veriforge-code-review GitHub App requests only the minimal permissions required to read pull requests and publish citation-verified review feedback.',
+      'The MergeVet GitHub App requests only the minimal permissions required to read pull requests and publish citation-verified review feedback.',
     ),
   )
 

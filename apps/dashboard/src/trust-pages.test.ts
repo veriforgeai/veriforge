@@ -303,9 +303,9 @@ describe('/support trust page rendering and links', () => {
       'github-app-troubleshooting',
       'cli-troubleshooting',
     ])
-    expect(REPORT_BUG_COMMAND).toContain('veriforge report-bug')
+    expect(REPORT_BUG_COMMAND).toContain('mergevet report-bug')
     expect(GITHUB_ISSUES_URL).toBe('https://github.com/veriforgeai/veriforge/issues')
-    expect(SUPPORT_CONTACT_EMAIL).toBe('sieralabs@gmail.com')
+    expect(SUPPORT_CONTACT_EMAIL).toBe('hello@mergevet.com')
 
     withTrustDom((root) => {
       const navigated: string[] = []
@@ -318,7 +318,7 @@ describe('/support trust page rendering and links', () => {
 
       const main = root.findAll((el) => el.tagName === 'MAIN')[0]!
       expect(main).toBeDefined()
-      expect(main.textContent).toContain('veriforge report-bug')
+      expect(main.textContent).toContain('mergevet report-bug')
       expect(main.textContent).toContain(GITHUB_ISSUES_URL)
       expect(main.textContent).toContain(SUPPORT_CONTACT_EMAIL)
       expect(main.textContent).toContain('9,807')

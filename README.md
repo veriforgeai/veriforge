@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/banner.png" alt="Veriforge — verify, fix, ship" width="100%">
+  <img src="docs/banner.png" alt="MergeVet — catch the bug before merge" width="100%">
 </p>
 
-<h1 align="center">Veriforge</h1>
+<h1 align="center">MergeVet</h1>
 
 <p align="center">
   Evidence-based code review, secure validation, and automated remediation.
@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  Use Veriforge <strong>before</strong> creating a PR: review vibe-coded
+  Use MergeVet <strong>before</strong> creating a PR: review vibe-coded
   changes pre-push and pre-PR, and secure them before they reach the PR.
 </p>
 
@@ -37,8 +37,14 @@
 ## Try it now
 
 **Web, no account:** paste a public GitHub pull request URL at
-[veriforge.sieralabs.com/review](https://veriforge.sieralabs.com/review) and
+[mergevet.com/review](https://mergevet.com/review) and
 get an evidence-backed review — no signup, no API key.
+
+> Host note: `https://mergevet.com` is the canonical host. The legacy API host
+> `https://veriforge.sieralabs.com` stays served for `/v1/*` (including the
+> GitHub and billing webhooks) and `/healthz` so existing CLI/SDK clients,
+> OAuth callbacks and webhooks keep working; page visits there redirect to
+> `https://mergevet.com`.
 
 **Access, plainly:**
 
@@ -74,7 +80,7 @@ get an evidence-backed review — no signup, no API key.
 **CLI, one line** — review your local uncommitted changes before you push:
 
 ```bash
-npx @sieralabsveriforge/cli review
+npx @mergevet/cli review
 ```
 
 **MCP, for coding agents** — add the stdio server to your MCP client config:
@@ -82,10 +88,10 @@ npx @sieralabsveriforge/cli review
 ```json
 {
   "mcpServers": {
-    "veriforge": {
+    "mergevet": {
       "command": "npx",
-      "args": ["-y", "@sieralabsveriforge/mcp"],
-      "env": { "VERIFORGE_BASE_URL": "https://veriforge.sieralabs.com" }
+      "args": ["-y", "@mergevet/mcp"],
+      "env": { "VERIFORGE_BASE_URL": "https://mergevet.com" }
     }
   }
 }
@@ -93,7 +99,7 @@ npx @sieralabsveriforge/cli review
 
 Reviews are backed by two curated pattern banks — **9,807 Bug Patterns Bank +
 11,819 Security Patterns Bank = 21,626 patterns** (live count at
-[bank-stats](https://veriforge.sieralabs.com/v1/open/bank-stats), checked
+[bank-stats](https://mergevet.com/v1/open/bank-stats), checked
 2026-12-21; the banks grow in curation waves, so the live number wins).
 Fixture results, TypeScript round 4 (local model, no pattern-bank material):
 **8/8 planted bugs caught, 6/6 clean traps with zero findings**, 18.4 s mean
@@ -113,7 +119,7 @@ Files reviewed: 3
 Coverage: chunks 1/1 reviewed, 0 failed; files 3/3; citations verified 1, dropped 0
 ```
 
-Veriforge turns a pull request or commit into a structured review result: the
+MergeVet turns a pull request or commit into a structured review result: the
 Go platform queues and authorizes the job, the Python AI service analyzes the
 submitted excerpts, and the Rust security gateway validates commands and scans
 source text — all behind versioned JSON contracts.
@@ -135,7 +141,7 @@ PyPI, Maven, Packagist, NuGet, RubyGems). See
 - **Offers one-link open public PR review.** `/review` accepts a pasted public
   GitHub pull request URL without accounts, signup, or API keys. Agents can
   call `POST /v1/open/reviews` with the same URL or a unified diff, MCP-capable
-  agents can use the `@sieralabsveriforge/mcp` stdio server, and the `veriforge` CLI
+  agents can use the `@mergevet/mcp` stdio server, and the `mergevet` CLI
   reviews local uncommitted/committed changes from a terminal. See
   [docs/api.md](docs/api.md#open-public-review) for limits and honest
   limitations.
@@ -155,7 +161,7 @@ PyPI, Maven, Packagist, NuGet, RubyGems). See
   OSV.dev, never source code—either standalone via **Security checks** or in
   parallel with **Run review**.
 - **Installable GitHub App for automatic PR comments.** External repositories
-  can install the Veriforge GitHub App (`POST /v1/webhooks/github-app`) to get
+  can install the MergeVet GitHub App (`POST /v1/webhooks/github-app`) to get
   automated PR head review comments routed through the open-review recording
   pipeline. See [docs/github-app.md](docs/github-app.md).
 - **Sandbox-verified finding triage: codebase audit + PoC proof.** The
@@ -377,10 +383,10 @@ value outside a throwaway local run:
 ```bash
 cd services/platform-go
 export VERIFORGE_LOCAL_TOKEN='replace-with-a-generated-local-secret'
-export VERIFORGE_PLATFORM_AUTH_IDENTITIES="[{\"token\":\"$VERIFORGE_LOCAL_TOKEN\",\"id\":\"local-user\",\"tenant_id\":\"local-tenant\",\"repository\":\"sieralabs/veriforge\",\"role\":\"owner\"}]"
+export VERIFORGE_PLATFORM_AUTH_IDENTITIES="[{\"token\":\"$VERIFORGE_LOCAL_TOKEN\",\"id\":\"local-user\",\"tenant_id\":\"local-tenant\",\"repository\":\"veriforgeai/veriforge\",\"role\":\"owner\"}]"
 export VERIFORGE_AI_ANALYZE_URL='http://127.0.0.1:8090/v1/analyze'
 go run .
-# veriforge platform listening on :8080
+# MergeVet platform listening on :8080
 ```
 
 The platform has no host/bind setting: it listens on all interfaces
@@ -394,7 +400,7 @@ placeholder):
 ```bash
 cd services/security-rust
 VERIFORGE_SECURITY_TOKEN='replace-with-a-generated-local-secret' cargo run
-# veriforge security gateway listening on 127.0.0.1:8091
+# MergeVet security gateway listening on 127.0.0.1:8091
 ```
 
 For the hardened token-file quickstart (mode-`0600` token under
@@ -420,7 +426,7 @@ ingress network.
 
 On the staging droplet, add `docker-compose.public.yml` as a second Compose
 file. The overlay joins the dashboard to the external `coolify` network and
-adds the Traefik labels that serve `https://veriforge.sieralabs.com` with a
+adds the Traefik labels that serve `https://mergevet.com` with a
 Let's Encrypt certificate. Traefik also allows only Cloudflare edge source
 ranges on this route, so direct origin requests cannot bypass the forwarding
 chain assumed by open-review rate limiting; keep those ranges synchronized
@@ -498,7 +504,7 @@ curl -s -X POST http://127.0.0.1:8080/v1/reviews \
   -H "Authorization: Bearer $VERIFORGE_LOCAL_TOKEN" \
   -H 'X-Veriforge-Tenant: local-tenant' \
   -H 'Idempotency-Key: readme-example-1' \
-  -d '{"job_id":"job-001","repository":"sieralabs/veriforge","commit_sha":"abcdef1","mode":"review"}'
+  -d '{"job_id":"job-001","repository":"veriforgeai/veriforge","commit_sha":"abcdef1","mode":"review"}'
 ```
 
 Response (`202 Accepted`):
@@ -586,7 +592,7 @@ not use the operator adapter or any credential state.
 
 By default the operator dashboard uses its built-in demo adapter
 (`demoJobs` in `apps/dashboard/src/adapter.ts`), which returns one completed
-job — `rvw_8f31d2` for `sieralabs/veriforge` pull request 14 — so you can
+job — `rvw_8f31d2` for `veriforgeai/veriforge` pull request 14 — so you can
 explore the queue, finding detail, logs, reproduction, and provenance views
 without any backend.
 
@@ -684,11 +690,11 @@ docker-compose.public.yml  Optional Coolify/Traefik public HTTPS overlay
 
 ## Limitations
 
-- **Early, small community.** Veriforge is a young project with a small
+- **Early, small community.** MergeVet is a young project with a small
   maintainer team and no large contributor community yet; there is no
   `CONTRIBUTING` guide, support SLA, or stability guarantee. Expect rough
   edges, and verify findings before acting on them.
-- **Source-available license.** Veriforge is BUSL-1.1, not open source;
+- **Source-available license.** MergeVet is BUSL-1.1, not open source;
   bug bank and security bank data are excluded. See [License](#license).
 - **Language coverage is bounded.** Curated Bug Patterns Bank patterns cover Go, Rust,
   TypeScript, JavaScript, and Python, plus a handful of Markdown, TOML, and
@@ -730,7 +736,7 @@ docker-compose.public.yml  Optional Coolify/Traefik public HTTPS overlay
   standard library only, no internet, with a 10-second command cap, in a
   fresh E2B cloud sandbox per run. Without `E2B_API_KEY` (or when the broker
   or runtime is unavailable) proof runs return an honest `503` / `unproven`;
-  nothing executes on the Veriforge host itself, and unproven findings are
+  nothing executes on the MergeVet host itself, and unproven findings are
   never presented as proven.
 - **Model reviews are opt-in.** Without `VERIFORGE_AI_MODEL_API_KEY` (or
   without excerpts in the job), the AI service returns `completed` with
@@ -805,11 +811,11 @@ docker-compose.public.yml  Optional Coolify/Traefik public HTTPS overlay
 - [Ops staging hardening](docs/ops-staging-hardening.md)
 - [Security gateway README](services/security-rust/README.md)
 - [Eval CLI README](services/platform-go/eval/README.md)
-- [Evaluation results](https://veriforge.sieralabs.com/eval) — dated snapshot measurements (first-catch recall, held-out replay, round 4 fixture sets), rendered from 
+- [Evaluation results](https://mergevet.com/eval) — dated snapshot measurements (first-catch recall, held-out replay, round 4 fixture sets), rendered from 
 
 ## License
 
-Veriforge is licensed under the [Business Source License 1.1](LICENSE)
+MergeVet is licensed under the [Business Source License 1.1](LICENSE)
 (BUSL-1.1), Licensor SIERA Labs. Non-production and non-commercial use is
 permitted under the Additional Use Grant in the LICENSE file; production or
 commercial use, including running a competing hosted code review service,
@@ -822,13 +828,13 @@ collection of bug patterns accumulated from real code review comments
 a separate curated collection of security-bug patterns accumulated from
 security advisories, CVEs, and security reviews. Both are accumulated data
 assets built over time, not part of the licensed code. They are used to
-serve paying customers, and our own reviews, through the Veriforge service
+serve paying customers, and our own reviews, through the MergeVet service
 and its API, MCP server, SDK, and CLI as a paid offering; the data itself is
 not licensed, sold, or extractable. The bug bank, the security
 bank (sec bank), curated pattern data and retrieval indexes, trap and held-out
 data, and accumulated review/outcome data are not part of the Licensed Work
 and are not licensed under BUSL-1.1, Apache 2.0, or any open source license.
-All rights in that data are reserved by SIERA Labs. Using Veriforge through
+All rights in that data are reserved by SIERA Labs. Using MergeVet through
 its API, MCP server, SDK, CLI, GitHub App, or hosted service does not grant
 any right to extract, copy, or reconstruct the bug bank or the security
 bank. See the Excluded Data section in [LICENSE](LICENSE).
