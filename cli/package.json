@@ -1,10 +1,27 @@
 {
-  "name": "@sieralabsveriforge/cli",
-  "version": "0.1.0",
-  "description": "Terminal CLI for local Veriforge reviews of uncommitted and committed changes",
+  "name": "@mergevet/cli",
+  "version": "0.2.0",
+  "description": "Terminal CLI for local MergeVet reviews of uncommitted and committed changes",
+  "license": "BUSL-1.1",
+  "homepage": "https://mergevet.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/veriforgeai/veriforge.git",
+    "directory": "cli"
+  },
+  "keywords": [
+    "mergevet",
+    "code-review",
+    "ai",
+    "pull-request",
+    "cli",
+    "code-quality",
+    "security"
+  ],
   "type": "module",
   "bin": {
-    "veriforge": "./bin/veriforge.js"
+    "mergevet": "./bin/mergevet.js",
+    "veriforge": "./bin/mergevet.js"
   },
   "files": [
     "bin",

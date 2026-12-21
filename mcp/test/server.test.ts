@@ -4,7 +4,7 @@ import test from "node:test";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import {
-  VeriforgeClient,
+  MergeVetClient,
   type AdvisoryDedupeResult,
   type AuditResult,
   type BugReportInput,
@@ -15,9 +15,9 @@ import {
   type RecordOutcomeInput,
   type RecordOutcomeResult,
   type SubmitReviewOptions,
-} from "@sieralabsveriforge/sdk";
+} from "@mergevet/sdk";
 
-import { createVeriforgeMcpServer, type VeriforgeReviewClient } from "../src/index.js";
+import { createMergeVetMcpServer, type MergeVetReviewClient } from "../src/index.js";
 
 function resultPayload(): OpenReviewResult {
   return {
@@ -72,9 +72,9 @@ function bugReportPayload(): BugReportResult {
   };
 }
 
-async function connectedClient(reviewClient: VeriforgeReviewClient) {
-  const server = createVeriforgeMcpServer({ client: reviewClient });
-  const client = new Client({ name: "veriforge-test", version: "0.1.0" });
+async function connectedClient(reviewClient: MergeVetReviewClient) {
+  const server = createMergeVetMcpServer({ client: reviewClient });
+  const client = new Client({ name: "mergevet-test", version: "0.2.0" });
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
   await Promise.all([
     server.connect(serverTransport),
@@ -84,7 +84,7 @@ async function connectedClient(reviewClient: VeriforgeReviewClient) {
 }
 
 test("MCP server exposes the open review and bug report tools", async () => {
-  const reviewClient: VeriforgeReviewClient = {
+  const reviewClient: MergeVetReviewClient = {
     submitPullRequestReview: async () => resultPayload(),
     submitDiffReview: async () => resultPayload(),
     getOpenReview: async () => resultPayload(),
@@ -94,16 +94,16 @@ test("MCP server exposes the open review and bug report tools", async () => {
   try {
     const { tools } = await client.listTools();
     assert.deepEqual(tools.map((tool) => tool.name).sort(), [
-      "veriforge_dedupe_advisory",
-      "veriforge_get_audit",
-      "veriforge_get_review",
-      "veriforge_outcome_stats",
-      "veriforge_prove_finding",
-      "veriforge_record_outcome",
-      "veriforge_report_bug",
-      "veriforge_review_diff",
-      "veriforge_review_pull_request",
-      "veriforge_submit_audit",
+      "mergevet_dedupe_advisory",
+      "mergevet_get_audit",
+      "mergevet_get_review",
+      "mergevet_outcome_stats",
+      "mergevet_prove_finding",
+      "mergevet_record_outcome",
+      "mergevet_report_bug",
+      "mergevet_review_diff",
+      "mergevet_review_pull_request",
+      "mergevet_submit_audit",
     ]);
   } finally {
     await Promise.all([client.close(), server.close()]);
@@ -112,7 +112,7 @@ test("MCP server exposes the open review and bug report tools", async () => {
 
 test("pull request tool defaults to asynchronous submission and returns JSON", async () => {
   const calls: Array<{ pullRequestUrl: string; options?: SubmitReviewOptions }> = [];
-  const reviewClient: VeriforgeReviewClient = {
+  const reviewClient: MergeVetReviewClient = {
     submitPullRequestReview: async (pullRequestUrl, options) => {
       calls.push({ pullRequestUrl, options });
       return resultPayload();
@@ -124,7 +124,7 @@ test("pull request tool defaults to asynchronous submission and returns JSON", a
   const { server, client } = await connectedClient(reviewClient);
   try {
     const result = await client.callTool({
-      name: "veriforge_review_pull_request",
+      name: "mergevet_review_pull_request",
       arguments: { pull_request_url: "https://github.com/octo/repo/pull/7" },
     });
 
@@ -142,7 +142,7 @@ test("pull request tool defaults to asynchronous submission and returns JSON", a
 
 test("get review tool forwards the open job id", async () => {
   const jobIds: string[] = [];
-  const reviewClient: VeriforgeReviewClient = {
+  const reviewClient: MergeVetReviewClient = {
     submitPullRequestReview: async () => resultPayload(),
     submitDiffReview: async () => resultPayload(),
     getOpenReview: async (jobId) => {
@@ -154,7 +154,7 @@ test("get review tool forwards the open job id", async () => {
   const { server, client } = await connectedClient(reviewClient);
   try {
     await client.callTool({
-      name: "veriforge_get_review",
+      name: "mergevet_get_review",
       arguments: { job_id: "open-0123456789abcdef01234567" },
     });
 
@@ -166,7 +166,7 @@ test("get review tool forwards the open job id", async () => {
 
 test("report bug tool forwards fields and returns JSON", async () => {
   const reports: BugReportInput[] = [];
-  const reviewClient: VeriforgeReviewClient = {
+  const reviewClient: MergeVetReviewClient = {
     submitPullRequestReview: async () => resultPayload(),
     submitDiffReview: async () => resultPayload(),
     getOpenReview: async () => resultPayload(),
@@ -178,7 +178,7 @@ test("report bug tool forwards fields and returns JSON", async () => {
   const { server, client } = await connectedClient(reviewClient);
   try {
     const result = await client.callTool({
-      name: "veriforge_report_bug",
+      name: "mergevet_report_bug",
       arguments: {
         title: "Missed race condition",
         description: "Map mutated without mutex in handler",
@@ -235,7 +235,7 @@ test("record outcome and outcome stats tools delegate cleanly", async () => {
     weights_enabled: false,
     generated_at: "2026-12-19T12:00:00Z",
   };
-  const reviewClient: VeriforgeReviewClient = {
+  const reviewClient: MergeVetReviewClient = {
     submitPullRequestReview: async () => resultPayload(),
     submitDiffReview: async () => resultPayload(),
     getOpenReview: async () => resultPayload(),
@@ -249,7 +249,7 @@ test("record outcome and outcome stats tools delegate cleanly", async () => {
   const { server, client } = await connectedClient(reviewClient);
   try {
     const recResult = await client.callTool({
-      name: "veriforge_record_outcome",
+      name: "mergevet_record_outcome",
       arguments: {
         outcome: "fixed",
         finding_fingerprint: fp,
@@ -271,7 +271,7 @@ test("record outcome and outcome stats tools delegate cleanly", async () => {
     const recContent = recResult.content as Array<{ type: string; text: string }>;
     assert.deepEqual(JSON.parse(recContent[0]?.text ?? ""), outcomeRes);
 
-    const statsResult = await client.callTool({ name: "veriforge_outcome_stats", arguments: {} });
+    const statsResult = await client.callTool({ name: "mergevet_outcome_stats", arguments: {} });
     const statsContent = statsResult.content as Array<{ type: string; text: string }>;
     assert.deepEqual(JSON.parse(statsContent[0]?.text ?? ""), statsRes);
   } finally {
@@ -430,8 +430,8 @@ test("audit, prove, and dedupe MCP tools work via mocked fetch and surface 401/4
     return new Response(JSON.stringify(auditPayload()), { status: 200 });
   };
 
-  const sdkClient = new VeriforgeClient({
-    baseUrl: "https://veriforge.example",
+  const sdkClient = new MergeVetClient({
+    baseUrl: "https://mergevet.example",
     apiKey: "vf_live_testkey",
     fetch: mockFetch,
   });
@@ -439,7 +439,7 @@ test("audit, prove, and dedupe MCP tools work via mocked fetch and surface 401/4
   try {
     // 1. Submit audit (defaults to wait: false)
     const submitRes = await client.callTool({
-      name: "veriforge_submit_audit",
+      name: "mergevet_submit_audit",
       arguments: {
         repository: "wp/sample",
         ecosystem: "wordpress",
@@ -454,7 +454,7 @@ test("audit, prove, and dedupe MCP tools work via mocked fetch and surface 401/4
 
     // 2. Get audit
     const getRes = await client.callTool({
-      name: "veriforge_get_audit",
+      name: "mergevet_get_audit",
       arguments: { job_id: "audit-0123456789abcdef01234567" },
     });
     assert.equal(getRes.isError, undefined);
@@ -463,7 +463,7 @@ test("audit, prove, and dedupe MCP tools work via mocked fetch and surface 401/4
 
     // 3. Prove finding
     const proveRes = await client.callTool({
-      name: "veriforge_prove_finding",
+      name: "mergevet_prove_finding",
       arguments: {
         job_id: "audit-0123456789abcdef01234567",
         finding_id: "audf-0123456789abcdef",
@@ -476,7 +476,7 @@ test("audit, prove, and dedupe MCP tools work via mocked fetch and surface 401/4
 
     // 4. Dedupe advisory
     const dedupeRes = await client.callTool({
-      name: "veriforge_dedupe_advisory",
+      name: "mergevet_dedupe_advisory",
       arguments: {
         ecosystem: "npm",
         package: "lodash",
@@ -492,7 +492,7 @@ test("audit, prove, and dedupe MCP tools work via mocked fetch and surface 401/4
 
     // 5. Validation error: prove with neither finding_id nor finding_index
     const badProve = await client.callTool({
-      name: "veriforge_prove_finding",
+      name: "mergevet_prove_finding",
       arguments: { job_id: "audit-0123456789abcdef01234567" },
     });
     assert.equal(badProve.isError, true);
@@ -501,7 +501,7 @@ test("audit, prove, and dedupe MCP tools work via mocked fetch and surface 401/4
     // 6. 401 unauthorized surfaced as tool error
     mode = "401";
     const unauth = await client.callTool({
-      name: "veriforge_get_audit",
+      name: "mergevet_get_audit",
       arguments: { job_id: "audit-0123456789abcdef01234567" },
     });
     assert.equal(unauth.isError, true);
@@ -510,7 +510,7 @@ test("audit, prove, and dedupe MCP tools work via mocked fetch and surface 401/4
     // 7. 404 not found surfaced as tool error
     mode = "404";
     const notFound = await client.callTool({
-      name: "veriforge_get_audit",
+      name: "mergevet_get_audit",
       arguments: { job_id: "audit-0123456789abcdef01234567" },
     });
     assert.equal(notFound.isError, true);
@@ -519,7 +519,7 @@ test("audit, prove, and dedupe MCP tools work via mocked fetch and surface 401/4
     // 8. 503 prove unavailable surfaced as tool error
     mode = "503";
     const unavailable = await client.callTool({
-      name: "veriforge_prove_finding",
+      name: "mergevet_prove_finding",
       arguments: { job_id: "audit-0123456789abcdef01234567", finding_index: 0 },
     });
     assert.equal(unavailable.isError, true);
