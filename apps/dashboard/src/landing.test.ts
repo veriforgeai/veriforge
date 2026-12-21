@@ -1053,11 +1053,10 @@ describe('true zero-code SaaS product homepage', () => {
       expect(dailyBlock).toHaveLength(1)
       const daily = evaluation.daily_benchmark
       const dailyOn = daily.modes.on
-      const dailyPrecision = dailyOn.adjudicated_precision!
       expect(mainText).toContain('21 Dec 2026 (UTC)')
       expect(mainText).toContain(`${dailyOn.recall.caught} / ${dailyOn.recall.total}`)
       expect(mainText).toContain(`${dailyOn.trap_fp_strict.false_positives} / ${dailyOn.trap_fp_strict.total}`)
-      expect(mainText).toContain(`${(dailyPrecision.precision! * 100).toFixed(1)}%`)
+      expect(mainText).not.toContain('Adjudicated precision')
       expect(mainText).toContain(String(daily.freeze.sample_count))
       expect(mainText).not.toContain('Bug Bank on')
       expect(mainText).not.toContain('Bug Bank off')
