@@ -10,7 +10,6 @@ import {
   type BankAggregate,
   type OutcomeBankAggregate,
 } from './bank-stats'
-import evaluation from './eval-results.json'
 import { resolveDocsSectionSlug } from './docs-page'
 import { mountHeroBackdrop } from './hero-scene-loader'
 import { HERO_HEADLINE_SLIDES, mountLandingLivingUi } from './landing-living-ui'
@@ -1033,37 +1032,6 @@ export function formatBenchmarkDateLabel(isoDate: string): string {
   return `${day} ${month} ${match[1]} (UTC)`
 }
 
-const dailyBenchmark = evaluation.daily_benchmark
-const dailyOn = dailyBenchmark.modes.on
-
-export function formatDailyBankTotal(count: number | null | undefined): string {
-  return count == null ? 'not reported' : formatBankCount(count)
-}
-
-export const LANDING_DAILY_BENCHMARK = {
-  dateLabel: formatBenchmarkDateLabel(dailyBenchmark.date),
-  resultPath: `/benchmarks/daily/${dailyBenchmark.date}.json`,
-  stats: [
-    {
-      label: 'Run date',
-      value: formatBenchmarkDateLabel(dailyBenchmark.date),
-      caption: `One run of the frozen ${dailyBenchmark.freeze.sample_count}-case sample: ${dailyOn.recall.total} known bugs and ${dailyOn.trap_fp_strict.total} clean-code cases.`,
-    },
-    {
-      label: 'Known bugs caught',
-      value: `${dailyOn.recall.caught} / ${dailyOn.recall.total}`,
-      accent: true,
-      caption: 'Known bugs caught by the reviewer on the frozen sample.',
-    },
-    {
-      label: 'Clean-code false alarms',
-      value: `${dailyOn.trap_fp_strict.false_positives} / ${dailyOn.trap_fp_strict.total}`,
-      caption: `Clean-code cases wrongly flagged as bugs, of ${dailyOn.trap_fp_strict.total} in the frozen sample.`,
-    },
-  ] as readonly LandingProofStat[],
-  freezeLine: `Frozen ${formatBenchmarkDateLabel(dailyBenchmark.date)} · commit ${dailyBenchmark.freeze.commit.slice(0, 8)} · Bug Patterns Bank ${formatDailyBankTotal(dailyBenchmark.freeze.bank_totals.bug)} · Security Patterns Bank ${formatDailyBankTotal(dailyBenchmark.freeze.bank_totals.security)} · Outcome Bank ${formatDailyBankTotal(dailyBenchmark.freeze.bank_totals.outcome)} · Hard negatives ${formatDailyBankTotal(dailyBenchmark.freeze.bank_totals.hard_negative)} · manifest sha256 ${dailyBenchmark.freeze.sample_manifest_sha256.slice(0, 12)}… · single run per case`,
-} as const
-
 export const LANDING_CALIBRATION_BENCHMARK = {
   stats: [
     {
@@ -1595,7 +1563,7 @@ function buildBenchmarkStatsGrid(
   return grid
 }
 
-function buildDailyProofBand(signal: AbortSignal, onNavigate?: (path: string) => void): HTMLElement {
+function buildBenchmarkProofBand(signal: AbortSignal, onNavigate?: (path: string) => void): HTMLElement {
   const section = el('section', undefined, 'vf-proof-band')
   section.id = 'benchmarks'
   section.setAttribute('aria-label', 'Latest benchmark results')
@@ -1614,24 +1582,9 @@ function buildDailyProofBand(signal: AbortSignal, onNavigate?: (path: string) =>
     el('p', LANDING_CALIBRATION_BENCHMARK.note, 'vf-daily-freeze'),
   )
 
-  const dailyBlock = el('div', undefined, 'vf-daily-bench')
-  dailyBlock.dataset.reveal = ''
-  const dailyNote = el('p', undefined, 'vf-daily-freeze')
-  const datedResult = el('a', 'Dated result JSON ↗', 'vf-landing-inline-link')
-  bindExternalLink(datedResult, LANDING_DAILY_BENCHMARK.resultPath)
-  dailyNote.append(
-    document.createTextNode(`${LANDING_DAILY_BENCHMARK.freezeLine} · `),
-    datedResult,
-  )
-  dailyBlock.append(
-    el('h3', `Daily benchmark · ${LANDING_DAILY_BENCHMARK.dateLabel}`, 'vf-bench-subhead'),
-    buildBenchmarkStatsGrid(LANDING_DAILY_BENCHMARK.stats),
-    dailyNote,
-  )
-
   container.append(
     el('p', 'Latest results', 'vf-landing-eyebrow'),
-    head, calibrationBlock, dailyBlock,
+    head, calibrationBlock,
   )
   section.append(container)
   return section
@@ -2377,7 +2330,7 @@ export function mountLandingPage(
   main.append(
     notFoundContainer,
     buildHero(mountSignal, options.onNavigate),
-    buildDailyProofBand(mountSignal, options.onNavigate),
+    buildBenchmarkProofBand(mountSignal, options.onNavigate),
     buildProductStories(mountSignal, options.onNavigate),
     buildBankStatsSection(mountSignal),
     buildWorkflowSection(mountSignal, options.onNavigate),
