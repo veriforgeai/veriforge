@@ -909,7 +909,23 @@ export function mountReviewPage(root: HTMLElement, options: MountReviewPageOptio
       const list = el('ol', undefined, 'vf-review-finding-list')
       sorted.forEach((finding, index) => list.append(renderBugFinding(finding, index)))
       bugsSection.append(list)
+    }
 
+    // Pre-existing findings sit on lines this PR did not change. They are
+    // labelled audit and kept out of the PR finding count above.
+    const auditFindings = sortFindingsBySeverity(result.audit_findings ?? [])
+    if (auditFindings.length) {
+      const auditHead = el('h3', `Pre-existing (audit) — not introduced by this pull request (${auditFindings.length})`, 'vf-review-audit-findings-title')
+      bugsSection.append(auditHead)
+      bugsSection.append(
+        el('p', 'These issues are on lines the pull request did not change, so they are not counted as PR review findings.', 'vf-review-muted'),
+      )
+      const auditList = el('ol', undefined, 'vf-review-finding-list vf-review-finding-list-audit')
+      auditFindings.forEach((finding, index) => auditList.append(renderBugFinding(finding, index)))
+      bugsSection.append(auditList)
+    }
+
+    if (sorted.length || auditFindings.length) {
       const actions = el('div', undefined, 'vf-review-actions')
       const exportButton = el('button', 'Export Markdown', 'vf-review-secondary-button') as HTMLButtonElement
       exportButton.type = 'button'

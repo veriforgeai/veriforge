@@ -403,6 +403,10 @@ func (w *reviewWorker) runClaimed(ctx context.Context, claimed claimedJob) {
 		w.failClaimedWithCoverage(claimed, err, outcome.coverage)
 		return
 	}
+	// Scope findings against the diff before anything stores or reports
+	// them: only changed-line findings count as PR review findings;
+	// pre-existing-line findings are labelled audit (finding_scope.go).
+	outcome.findings = classifyFindingScope(claimed.job.changedLines, outcome.findings)
 	citations := outcome.citations
 	if err := w.orchestrator.finishClaimed(claimed, StateCompleted, outcome.findings, outcome.modelStatus, outcome.model, outcome.coverage, &citations, outcome.bugBank); err != nil {
 		log.Printf("veriforge platform: could not complete job %s: %s", sanitizeJobIDForLog(claimed.job.JobID), sanitizeForLog(err.Error()))
@@ -667,6 +671,7 @@ func cloneReviewJob(job ReviewJob) ReviewJob {
 	if job.ContextFiles != nil {
 		out.ContextFiles = append([]ReviewContentItem(nil), job.ContextFiles...)
 	}
+	out.changedLines = cloneChangedLines(job.changedLines)
 	out.BugBankHints = cloneBugBankHints(job.BugBankHints)
 	out.openInput = cloneOpenReviewJobMetadata(job.openInput)
 	return out

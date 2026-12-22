@@ -56,6 +56,9 @@ export type OpenReviewFinding = Readonly<{
   evidence?: string
   validated?: boolean
   citation_verified?: boolean
+  // 'changed' anchors on a line the PR diff added; 'audit' sits on
+  // pre-existing code the PR did not introduce.
+  scope?: 'changed' | 'audit'
 }>
 export type OpenReviewCoverage = Readonly<{
   chunks_total: number
@@ -97,6 +100,9 @@ export type OpenReviewResult = Readonly<{
   job_id: string
   status: OpenReviewStatus
   findings: readonly OpenReviewFinding[]
+  // Pre-existing findings on lines the PR did not change; reported
+  // separately, never counted as PR review findings.
+  audit_findings?: readonly OpenReviewFinding[]
   model_status?: string
   model?: string
   repository: string
@@ -502,9 +508,10 @@ export function buildOpenReviewMarkdown(result: OpenReviewResult): string {
       lines.push(`- ${escapeMarkdownInline(warning)}`)
     }
   }
-  lines.push('', `## Findings (${result.findings.length})${isPartialReview(result) ? ' — partial review' : ''}`, '')
+  lines.push('', `## Findings on changed lines (${result.findings.length})${isPartialReview(result) ? ' — partial review' : ''}`, '')
   if (!result.findings.length) {
     lines.push(emptyFindingsMessage(result.model_status, isPartialReview(result)), '')
+    appendAuditFindingsMarkdown(lines, result)
     return `${lines.join('\n').trimEnd()}\n`
   }
 
@@ -528,7 +535,29 @@ export function buildOpenReviewMarkdown(result: OpenReviewResult): string {
     lines.push('')
   })
 
+  appendAuditFindingsMarkdown(lines, result)
   return `${lines.join('\n').trimEnd()}\n`
+}
+
+// Pre-existing findings are exported under their own heading so they are
+// never mistaken for issues the pull request introduced.
+function appendAuditFindingsMarkdown(lines: string[], result: OpenReviewResult): void {
+  const audit = result.audit_findings ?? []
+  if (!audit.length) return
+  lines.push('', `## Pre-existing (audit) — not introduced by this pull request (${audit.length})`, '')
+  const sorted = [...audit].sort((a, b) => severityRank(a.severity) - severityRank(b.severity))
+  sorted.forEach((finding, index) => {
+    const severity = escapeMarkdownInline(String(finding.severity || 'info')).toUpperCase()
+    const title = escapeMarkdownInline(finding.title || 'Untitled finding')
+    lines.push(`### ${index + 1}. [${severity}] ${title}`)
+    lines.push(`- Location: ${markdownCodeSpan(formatFindingLocation(finding))}`)
+    const evidence = finding.evidence?.trim()
+    if (evidence) {
+      const fence = markdownFenceFor(evidence)
+      lines.push('', fence, evidence, fence)
+    }
+    lines.push('')
+  })
 }
 
 function parseOpenReviewFinding(raw: unknown): OpenReviewFinding | null {
@@ -553,6 +582,7 @@ function parseOpenReviewFinding(raw: unknown): OpenReviewFinding | null {
     ...(evidence !== undefined ? { evidence } : {}),
     ...(typeof entry.validated === 'boolean' ? { validated: entry.validated } : {}),
     ...(typeof entry.citation_verified === 'boolean' ? { citation_verified: entry.citation_verified } : {}),
+    ...(entry.scope === 'changed' || entry.scope === 'audit' ? { scope: entry.scope } : {}),
   }
 }
 
@@ -681,6 +711,9 @@ export function assertOpenReviewPayload(payload: unknown): OpenReviewResult {
   const findings: OpenReviewFinding[] = Array.isArray(record.findings)
     ? record.findings.map(parseOpenReviewFinding).filter((item): item is OpenReviewFinding => item !== null)
     : []
+  const auditFindings: OpenReviewFinding[] = Array.isArray(record.audit_findings)
+    ? record.audit_findings.map(parseOpenReviewFinding).filter((item): item is OpenReviewFinding => item !== null)
+    : []
   const warnings = Array.isArray(record.warnings)
     ? record.warnings.filter((w): w is string => typeof w === 'string' && w.trim().length > 0)
     : undefined
@@ -703,6 +736,7 @@ export function assertOpenReviewPayload(payload: unknown): OpenReviewResult {
     job_id: record.job_id.trim(),
     status: record.status as OpenReviewStatus,
     findings,
+    ...(auditFindings.length ? { audit_findings: auditFindings } : {}),
     ...(typeof record.model_status === 'string' ? { model_status: record.model_status } : {}),
     ...(typeof record.model === 'string' ? { model: record.model } : {}),
     repository: typeof record.repository === 'string' ? record.repository : 'external/diff',
@@ -776,6 +810,7 @@ function badge(text: string, className: string): HTMLSpanElement {
 export function findingBadges(finding: OpenReviewFinding): string[] {
   const badges: string[] = [finding.severity]
   if (finding.citation_verified) badges.push('citation verified')
+  if (finding.scope === 'audit') badges.push('pre-existing (audit)')
   return badges
 }
 
@@ -858,8 +893,8 @@ function findingCard(
   findingBadges(finding).forEach((text) =>
     tags.append(
       badge(
-        text === 'citation verified' ? text : formatSeverityLabel(text),
-        text === 'citation verified' ? 'citation-verified' : `severity-${text}`,
+        text === 'citation verified' || text === 'pre-existing (audit)' ? text : formatSeverityLabel(text),
+        text === 'citation verified' ? 'citation-verified' : text === 'pre-existing (audit)' ? 'audit-scope' : `severity-${text}`,
       ),
     ),
   )
@@ -879,7 +914,10 @@ function findingCard(
 
   if (finding.evidence) article.append(el('p', finding.evidence, 'evidence'))
 
-  if (result.job_id) {
+  // Audit findings have no outcome controls: their list index does not
+  // address the stored PR findings, so an outcome would be recorded
+  // against the wrong finding.
+  if (result.job_id && finding.scope !== 'audit') {
     const outcomeBar = el('div', undefined, 'open-finding-outcomes')
     outcomeBar.setAttribute('role', 'group')
     outcomeBar.setAttribute('aria-label', 'Record finding outcome')
@@ -955,7 +993,7 @@ function renderResult(panel: HTMLElement, result: OpenReviewResult, signal: Abor
   const headerRow = el('div', undefined, 'open-result-header-row')
   const titleRow = el('div', undefined, 'open-result-title-row')
   titleRow.append(
-    el('h2', result.status === 'completed' ? `Findings (${result.findings.length})` : `Review ${result.status}`),
+    el('h2', result.status === 'completed' ? `Findings on changed lines (${result.findings.length})` : `Review ${result.status}`),
     badge(result.status, `status-${result.status}`),
   )
   if (result.bug_bank?.assisted) {
@@ -1054,15 +1092,28 @@ function renderResult(panel: HTMLElement, result: OpenReviewResult, signal: Abor
         isPartialReview(result) ? 'open-no-findings open-no-findings-partial' : 'open-no-findings',
       ),
     )
-    if (hadFocus) panel.focus()
-    return
+  } else {
+    const list = el('div', undefined, 'finding-list vf-ds-table-wrap open-findings-wrap')
+    result.findings
+      .map((finding, findingIndex) => ({ finding, findingIndex }))
+      .sort((a, b) => severityRank(a.finding.severity) - severityRank(b.finding.severity))
+      .forEach(({ finding, findingIndex }) => list.append(findingCard(finding, findingIndex, result, signal)))
+    panel.append(list)
   }
-  const list = el('div', undefined, 'finding-list vf-ds-table-wrap open-findings-wrap')
-  result.findings
-    .map((finding, findingIndex) => ({ finding, findingIndex }))
-    .sort((a, b) => severityRank(a.finding.severity) - severityRank(b.finding.severity))
-    .forEach(({ finding, findingIndex }) => list.append(findingCard(finding, findingIndex, result, signal)))
-  panel.append(list)
+  // Pre-existing findings are labelled audit and kept out of the PR count.
+  const auditFindings = result.audit_findings ?? []
+  if (auditFindings.length) {
+    panel.append(el('h3', `Pre-existing (audit) — not introduced by this pull request (${auditFindings.length})`, 'open-audit-findings-title'))
+    panel.append(
+      el('p', 'These issues are on lines the pull request did not change, so they are not counted as PR review findings.', 'muted'),
+    )
+    const auditList = el('div', undefined, 'finding-list vf-ds-table-wrap open-findings-wrap open-audit-findings-wrap')
+    auditFindings
+      .map((finding, findingIndex) => ({ finding, findingIndex }))
+      .sort((a, b) => severityRank(a.finding.severity) - severityRank(b.finding.severity))
+      .forEach(({ finding, findingIndex }) => auditList.append(findingCard(finding, findingIndex, result, signal)))
+    panel.append(auditList)
+  }
   if (hadFocus) panel.focus()
 }
 

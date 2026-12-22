@@ -820,7 +820,7 @@ describe('mountOpenReviewPage streamlined UI & flows', () => {
     // Verify findings, citation verified badge, copy fix prompt, and export markdown
     const output = shell.querySelector((el) => el.className.includes('open-review-output'))!
     expect(output.hidden).toBe(false)
-    expect(output.textContent).toContain('Findings (1)')
+    expect(output.textContent).toContain('Findings on changed lines (1)')
     expect(output.textContent).toContain('Missing constant-time token comparison')
     expect(output.textContent).toContain('citation verified')
 
@@ -1041,7 +1041,7 @@ describe('truncation hard warning', () => {
     expect(emptyFindingsMessage('reviewed', false)).toBe('No findings returned for this pull request.')
     const markdown = buildOpenReviewMarkdown(partialResult)
     expect(markdown).toContain('Partial review — input truncated')
-    expect(markdown).toContain('Findings (0) — partial review')
+    expect(markdown).toContain('Findings on changed lines (0) — partial review')
     expect(markdown).toContain('not a clean verdict')
   })
 

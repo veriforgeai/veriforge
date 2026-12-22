@@ -156,13 +156,18 @@ type persistedContentEntry struct {
 	// with them empty.
 	ContextFiles []ReviewContentItem `json:"context_files,omitempty"`
 	DiffContext  string              `json:"diff_context,omitempty"`
+	// ChangedLines is the diff's added-line set for finding scope (see
+	// finding_scope.go). ChangedLinesSet distinguishes a deletion-only
+	// diff (empty set) from a job that had no diff.
+	ChangedLines    map[string][]int `json:"changed_lines,omitempty"`
+	ChangedLinesSet bool             `json:"changed_lines_set,omitempty"`
 }
 
 // jobHasPersistedExcerpts reports whether the job carries any excerpt
 // payload that jobWithoutContents strips from the snapshot and that the
 // content entry must therefore preserve for fingerprint reconstruction.
 func jobHasPersistedExcerpts(job ReviewJob) bool {
-	return len(job.Contents) > 0 || len(job.ContextFiles) > 0 || job.DiffContext != ""
+	return len(job.Contents) > 0 || len(job.ContextFiles) > 0 || job.DiffContext != "" || job.changedLines != nil
 }
 
 // contentsPathFor returns the legacy monolithic sidecar path for a snapshot
@@ -200,6 +205,7 @@ func jobWithoutContents(job ReviewJob) ReviewJob {
 	out.Contents = nil
 	out.ContextFiles = nil
 	out.DiffContext = ""
+	out.changedLines = nil
 	return out
 }
 
@@ -351,6 +357,7 @@ func (s *fileLifecycleStore) load(o *Orchestrator) error {
 				stored = entry.Contents
 				job.ContextFiles = cloneContentsValue(entry.ContextFiles)
 				job.DiffContext = entry.DiffContext
+				job.changedLines = restoredChangedLines(entry.ChangedLines, entry.ChangedLinesSet)
 			} else {
 				if !hasLegacyContents || len(legacyContents) == 0 {
 					return fmt.Errorf("lifecycle record %q has_contents but excerpts are missing from the contents sidecar", id)
@@ -629,7 +636,8 @@ func (s *fileLifecycleStore) writeContentEntryLocked(storageID string, admission
 	if admissionID == 0 {
 		return errors.New("contents admission ID is zero")
 	}
-	data, err := json.Marshal(persistedContentEntry{StorageID: storageID, AdmissionID: admissionID, Contents: cloneContentsValue(job.Contents), ContextFiles: cloneContentsValue(job.ContextFiles), DiffContext: job.DiffContext})
+	changedLines, changedLinesSet := persistedChangedLines(job.changedLines)
+	data, err := json.Marshal(persistedContentEntry{StorageID: storageID, AdmissionID: admissionID, Contents: cloneContentsValue(job.Contents), ContextFiles: cloneContentsValue(job.ContextFiles), DiffContext: job.DiffContext, ChangedLines: changedLines, ChangedLinesSet: changedLinesSet})
 	if err != nil {
 		return fmt.Errorf("encode lifecycle contents entry: %w", err)
 	}
@@ -697,7 +705,7 @@ func (s *fileLifecycleStore) readContentEntryLocked(storageID string, admissionI
 	if entry.StorageID != storageID || entry.AdmissionID != admissionID {
 		return nil, errors.New("lifecycle contents entry identity mismatch")
 	}
-	if len(entry.Contents) == 0 && len(entry.ContextFiles) == 0 && entry.DiffContext == "" {
+	if len(entry.Contents) == 0 && len(entry.ContextFiles) == 0 && entry.DiffContext == "" && !entry.ChangedLinesSet {
 		return nil, errors.New("lifecycle contents entry is empty")
 	}
 	return &entry, nil
