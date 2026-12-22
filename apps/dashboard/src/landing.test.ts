@@ -1640,6 +1640,7 @@ describe('landing calibration benchmark', () => {
     ])
     expect(LANDING_CALIBRATION_BENCHMARK.note).toContain('Bug Patterns Bank on in every round')
     expect(LANDING_CALIBRATION_BENCHMARK.note).toContain('counted separately from precision')
+    expect(LANDING_CALIBRATION_BENCHMARK.note).toContain('/eval')
   })
 })
 

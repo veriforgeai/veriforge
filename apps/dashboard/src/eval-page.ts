@@ -725,6 +725,33 @@ export function buildDailyBenchmarkDeltaLine(data: EvalResults): string {
   return 'First published bank-ON daily result: no previous bank-ON dated result to compare yet.'
 }
 
+export type EvalCalibrationRound = Readonly<{
+  round: string
+  sample: string
+  knownBugsCaught: string
+  cleanCasesFlagged: string
+  precision: string
+}>
+
+export const EVAL_CALIBRATION_ROUNDS: readonly EvalCalibrationRound[] = [
+  { round: 'r25', sample: 'Frozen', knownBugsCaught: '12 / 12', cleanCasesFlagged: '1 / 10', precision: '91.3%' },
+  { round: 'r25', sample: 'Bank-needed', knownBugsCaught: '15 / 15', cleanCasesFlagged: '0 / 15', precision: '98.4%' },
+  { round: 'r26', sample: 'Frozen', knownBugsCaught: '12 / 12', cleanCasesFlagged: '0 / 10', precision: '100%' },
+  { round: 'r26', sample: 'Bank-needed', knownBugsCaught: '15 / 15', cleanCasesFlagged: '0 / 15', precision: '98.4%' },
+  { round: 'r27', sample: 'Frozen', knownBugsCaught: '12 / 12', cleanCasesFlagged: '1 / 10', precision: '100%' },
+  { round: 'r27', sample: 'Bank-needed', knownBugsCaught: '15 / 15', cleanCasesFlagged: '0 / 15', precision: '96.7%' },
+] as const
+
+export function buildCalibrationBenchmarkTableRows(): readonly (readonly string[])[] {
+  return EVAL_CALIBRATION_ROUNDS.map((row) => [
+    row.round,
+    row.sample,
+    row.knownBugsCaught,
+    row.cleanCasesFlagged,
+    row.precision,
+  ])
+}
+
 export type MountEvalOptions = Readonly<{
   onNavigate?: (path: string) => void
   fetchImpl?: typeof fetch
@@ -866,6 +893,35 @@ export function mountEvalPage(
     ),
   )
   dailySection.append(dailyContainer)
+
+  // 2b. Section 01B: Clean-twin calibration benchmark (bank ON only)
+  const calibrationSection = el('section', undefined, 'vf-pricing-section vf-pricing-section-border')
+  const calibrationContainer = el('div', undefined, 'vf-landing-container')
+  const calibrationHead = el('div', undefined, 'vf-landing-section-head')
+  calibrationHead.dataset.reveal = ''
+  calibrationHead.append(
+    el('p', '01B / CALIBRATION BENCHMARK · 22 DEC 2026', 'vf-landing-eyebrow'),
+    el('h2', 'Clean-twin calibration — bank ON, three stable rounds'),
+    el(
+      'p',
+      'Clean-twin sample v2.1 pairs known-bug cases with clean twins: the frozen sample has 12 known bugs and 10 clean cases, and the bank-needed sample has 15 known bugs and 15 clean cases. The Bug Patterns Bank was on in every round. Every finding on a clean twin counts as a false alarm, clean-code cases are counted separately from precision, and precision is adjudicated on findings from known-bug cases.',
+      'vf-landing-lead',
+    ),
+  )
+  calibrationContainer.append(
+    calibrationHead,
+    createTable(
+      ['Round', 'Sample', 'Known bugs caught', 'Clean-code cases flagged', 'Precision'],
+      buildCalibrationBenchmarkTableRows(),
+      [2, 3, 4],
+    ),
+    el(
+      'p',
+      'Totals across r25–r27: 81 / 81 known bugs caught, 2 / 75 clean-code cases flagged, and 91.3–100% precision across both samples and all three rounds. No bank-off result is displayed for this calibration.',
+      'vf-eval-note',
+    ),
+  )
+  calibrationSection.append(calibrationContainer)
 
   // 3. Section 02: PR #92 First-Catch Recall
   const pr92Section = el('section', undefined, 'vf-pricing-section vf-pricing-section-border')
@@ -1333,7 +1389,7 @@ export function mountEvalPage(
   ctaContainer.append(ctaBand)
   ctaSection.append(ctaContainer)
 
-  const sections: HTMLElement[] = [hero, dailySection, pr92Section, replaySection, round4Section, datasetSection, methodSection]
+  const sections: HTMLElement[] = [hero, dailySection, calibrationSection, pr92Section, replaySection, round4Section, datasetSection, methodSection]
   if (retrievalSection) {
     sections.push(retrievalSection)
   }

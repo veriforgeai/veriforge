@@ -1088,7 +1088,7 @@ export const LANDING_CALIBRATION_BENCHMARK = {
       caption: 'Precision on known-bug cases across both samples and all three rounds.',
     },
   ] as readonly LandingProofStat[],
-  note: 'Clean-twin sample v2.1 · Bug Patterns Bank on in every round · clean-code cases are counted separately from precision.',
+  note: 'Clean-twin sample v2.1 · Bug Patterns Bank on in every round · clean-code cases are counted separately from precision · method and full results at /eval.',
 } as const
 
 export type LandingStoryBlock = Readonly<{
