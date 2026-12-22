@@ -134,6 +134,7 @@ _SYMLINK_CLAIM = re.compile(
 )
 _OVERFLOW_CLAIM = re.compile(
     r"\b(?:overflow\w*|underflow\w*|wraps?\s+(?:to|into|around|zero|negative|on|at)"
+    r"|wraps?\s+(?:[A-Za-z_][\w.]*\s+){1,3}(?:(?:to|into)\s+(?:zero|negative|max\w*|min\w*|0)\b|around\s+(?:to|into)\s+(?:zero|negative|max\w*|min\w*|0)\b)"
     r"|(?:can|will|may|could|does)\s+wraps?\b|wrap-around"
     r"|advance\w*\s+into\b.*\b(?:high[- ]?bit|derived)\b|high[- ]?bit\s+range)\b",
     re.IGNORECASE,
@@ -279,6 +280,46 @@ _SECRET_HEURISTIC_EDGE = re.compile(
     r"|\bshort\s+first\s+quoted\s+literal\b|\bfirst\s+quoted\s+literal\b",
     re.IGNORECASE,
 )
+_SECRET_LOOKBACK_EDGE = re.compile(
+    r"\blookback\b.{0,60}\b(?:breaks?|stops?|miss(?:es)?|fails?\s+on)\b"
+    r"|\b(?:secr\w*|multiline)\b.{0,50}\blookback\b.{0,40}\b(?:object(?:[- ]literal)?|opener|opening|boundary)\b",
+    re.IGNORECASE,
+)
+_SECRET_LOOKBACK_EXPOSURE = re.compile(
+    r"\b(?:expos\w*|reveal\w*|disclos\w*|print\w*|log(?:s|ged|ging)?|writ\w*|std(?:out|err))\b",
+    re.IGNORECASE,
+)
+_SECRET_LOOKBACK_CONTEXT = re.compile(
+    r"\b(?:secr\w*|credential\w*|token\w*|redact\w*|password\w*|passwd|api[ _-]?key\w*|mask\w*)\b",
+    re.IGNORECASE,
+)
+_SECRET_LOOKBACK_BOUNDARY_EVIDENCE = re.compile(
+    r"\b(?:strings\.)?Has(?:Suffix|Prefix)\s*\(\s*prev[\w.]*\s*,\s*"
+    r"(?:\"[^\"]+\"|'[^']+'|`[^`]+`)\s*\)|"
+    r"\bprev\s*(?:line)?\s*(?:\.\s*(?:strip|trim)\w*\(\))?\s*(?:==|\.\s*endswith)\s*\(?\s*"
+    r"(?:\"[^\"]+\"|'[^']+'|`[^`]+`)",
+    re.IGNORECASE,
+)
+_HARDENING_ADVISORY_CLAIM = re.compile(
+    r"\b(?:defense[- ]in[- ]depth|hardening|best\s+practice|umask|world[- ](?:readable|writable))\b"
+    r"|\b(?:pre-?existing\s+)?(?:state\s+)?(?:directory|dir|file)\b.{0,30}\baccepted\b.{0,60}\bpermissions?\b"
+    r"|\bwithout\s+enforcing\s+(?:0?[0-7]{3,4}\b|(?:strict\s+)?permissions?|mode)\b"
+    r"|\b(?:permissions?|mode)\b.{0,40}\bnot\s+tightened\b"
+    r"|\bwithout\s+(?:cloning|copying)\s*[.;]*$"
+    r"|\baliased?\b.{0,30}\b(?:internal|input|buffer|slice|map)\b(?:\s+\w+){0,2}\s*[.;]*$",
+    re.IGNORECASE,
+)
+_HARDENING_CONCRETE_FAILURE = re.compile(
+    r"\b(?:crash\w*|panic\w*|uncaught|unhandled|exception|bypass\w*|inject\w*|"
+    r"leak\w*|expos\w*|reveal\w*|disclos\w*|read\w*\s+(?:\w+\s+){0,3}(?:credentials?|secrets?|tokens?|api[ _-]?keys?|passwords?|passwd|private\s+keys?|sensitive\s+data)\b|attacker|exploit\w*|"
+    r"travers\w*|escalat\w*|corrupt\w*|overwrit\w*|replac\w*|reus\w*|clobber\w*|races?|deadlock|silently|loss|loses?|"
+    r"incorrect\w*|wrong\w*|stale|mutat\w*|fail\w*|hang\w*|timeout\w*|freeze\w*|"
+    r"throw\w*|rais\w*|duplicat\w*|lost|losing|drop\w*|discard\w*|truncat\w*|chang\w*|alter\w*|modif\w*|empt\w*|clear(?:s|ed|ing)?|"
+    r"becom\w*\s+equal|equal\s+to\s+(?:the\s+)?(?:latest|current|new(?:est)?|previous|original|incoming|last)|identical\s+to)\b"
+    r"|(?:delet\w*|remov\w*|eras\w*|purg\w*|prun\w*|wip\w*)\b[^,;.\n]{0,40}\b(?:jobs?|payloads?|records?|entr(?:y|ies)|state|data|slices?|buffers?|items?|values?|keys?|messages?|tasks?|queue|work)\b"
+    r"|\baccess(?:es|ed|ing)?\s+to\b[^,;.\n]{0,30}\b(?:credentials?|secrets?|tokens?|api[ _-]?keys?|passwords?|passwd|sensitive\s+data|private\s+keys?)\b",
+    re.IGNORECASE,
+)
 _ZERO_CHUNK_CLAIM = re.compile(
     r"\bzero[- ]length\s+chunks?\b.*\b(?:progress|grow\w*)\b",
     re.IGNORECASE,
@@ -298,8 +339,27 @@ _GUARD_WIRING_CLAIM = re.compile(
 _CLEARTEXT_HTTP_CLAIM = re.compile(
     r"\b(?:cleartext|plain\s*http|unencrypted)\b.*\bhttp\b"
     r"|\bhttp\b.*\b(?:cleartext|unencrypted)\b"
+    r"|\bplaintext\s+(?:transport|connection|traffic|scheme|url|endpoint|request)\b"
+    r"|\b(?:over|via|using)\s+plaintext\s+(?:transport|connection|traffic|channel|link|wire|socket|scheme|http|url)\b"
+    r"|\b(?:sent|sends?|transmit\w*|posted|forwarded|delivered)\b[^.]{0,40}\b(?:over|via|using)\s+plaintext\b"
     r"|\ballows?\s+http\b|\baccepts?\s+http\b"
-    r"|\bwithout\s+(?:https|tls)\b|\bno\s+(?:https|tls)\b|\bhttps\s+not\s+enforced\b",
+    r"|\bwithout\s+(?:https|tls)\b|\bno\s+(?:https|tls)\b|\bhttps\s+not\s+enforced\b"
+    r"|\bnon-?https\b|\bplain(?:text)?\s+transport\b",
+    re.IGNORECASE,
+)
+_ACCEPTED_HTTP_SCHEME = re.compile(r"\b(?:accepts?|allows?|permits?|supports?)\s+http://", re.IGNORECASE)
+_CONSTRUCTED_HTTP_LITERAL = re.compile(
+    r"""(["'`])http\1\s*\+|\+\s*(["'`])://|(["'`])://\3\s*\+"""
+    r"""|\{[^{}\n]+\}\s*://|%\w*\s*://"""
+    r"""|(["'`])http\4\s*(["'`])://|(["'`])http:\6\s*\+?\s*(["'`])//""",
+    re.IGNORECASE,
+)
+_CONSTRUCTED_HTTPS_LITERAL = re.compile(
+    r"""(?P<hq1>["'`])https(?P=hq1)\s*\+\s*["'`]://"""
+    r"""|(?P<hq2>["'`])https:(?P=hq2)\s*\+\s*["'`]//"""
+    r"""|(?P<hq3>["'`])https(?P=hq3)\s*["'`]://"""
+    r"""|(?P<hq4>["'`])https:(?P=hq4)\s*["'`]//"""
+    r"""|\{["']https["']\}\s*://""",
     re.IGNORECASE,
 )
 _URL_SUBJECT = re.compile(
@@ -389,8 +449,38 @@ _COVERAGE_VALIDATION_CLAIM = re.compile(
     re.IGNORECASE,
 )
 _COVERAGE_VALIDATION_EVIDENCE = re.compile(
-    r"[Ff]iles(?:Reviewed|Total)", re.IGNORECASE
+    r"[Ff]iles(?:Reviewed|Total)|coverage\.(?:Chunks|Files|Citations)", re.IGNORECASE
 )
+_COVERAGE_COUNTER_METRIC_WORDS = (
+    r"totals?|reviewed|checked|processed|validated|verified|seen|passed|failed|skipped|"
+    r"limits?|bounds?|caps?|max(?:imum)?|min(?:imum)?|sizes?|lengths?|counts?"
+)
+_COVERAGE_COUNTER_STEM = re.compile(
+    rf"\b(?i:(file|chunk|citation)s?)(?=[A-Z_]|\b|(?:{_COVERAGE_COUNTER_METRIC_WORDS}))"
+)
+_COVERAGE_COUNTER_IDENTIFIER = re.compile(
+    rf"\b((?:[A-Za-z_]\w*\.)*)((?i:(?:file|chunk|citation)s?)(?:[A-Z][A-Za-z0-9]*|_[A-Za-z0-9_]+|(?:{_COVERAGE_COUNTER_METRIC_WORDS})))"
+)
+_COVERAGE_COUNTER_METRIC = re.compile(
+    rf"\b(file|chunk|citation)s?\s+({_COVERAGE_COUNTER_METRIC_WORDS})\b",
+    re.IGNORECASE,
+)
+_COVERAGE_NEGATIVE_CHECK_CLAIM = re.compile(r"\bnon[- ]?negative\b|\bnegative\b", re.IGNORECASE)
+_COVERAGE_NEGATIVE_CHECK_EVIDENCE = re.compile(
+    r"<\s*0|>=\s*0|\bnegative\b|\bnon[- ]?negative\b", re.IGNORECASE
+)
+_COVERAGE_NEGATIVE_COMPARISON = re.compile(r"\b([A-Za-z_][\w.]*)\s*(<\s*0|>=\s*0)\b")
+_COVERAGE_NEGATIVE_REJECTION = re.compile(
+    r"\b(?:throw\w*|rais\w*|panic\w*|abort\w*|reject\w*)\b"
+    r"|\breturn\b[^\n;{}]*?(?:\berr\w*\b|\binvalid\w*\b|\bnegative\b|\bfalse\b|-1\b)",
+    re.IGNORECASE,
+)
+_COVERAGE_CONDITION_OR = re.compile(r"\|\||\bor\b", re.IGNORECASE)
+_COVERAGE_CONDITION_AND = re.compile(r"&&|\band\b", re.IGNORECASE)
+_EVIDENCE_STRING = re.compile(
+    r'"(?:[^"\\\n]|\\.)*"|\'(?:[^\'\\\n]|\\.)*\'|`(?:[^`\\]|\\.)*`'
+)
+_EVIDENCE_COMMENT = re.compile(r"#[^\n]*|//[^\n]*|/\*[\s\S]*?\*/")
 _OUT_OF_RANGE_CLAMP_CLAIM = re.compile(
     r"\bout[- ]of[- ]range\b.{0,80}\b(?:clamps?|anchors?)\b.{0,60}\b(?:last|final)\b",
     re.IGNORECASE,
@@ -479,7 +569,12 @@ _SCHEMA1_CONTENTS_EVIDENCE = re.compile(
     r"hasContents|hasLegacyContents", re.IGNORECASE
 )
 _UNCERTAIN_CLAIM_NOPENDING_CLAIM = re.compile(
-    r"\buncertain\s+(?:claim|finish|terminal)\b.{0,90}\b(?:without\s+durabilityPending|durabilityPending\s+or\s+token|leaves?\s+job\s+running)\b",
+    r"\buncertain\s+(?:claim|finish|terminal)\b.{0,90}\b(?:"
+    r"without\s+durabilityPending|durabilityPending\s+or\s+token|leaves?\s+job\s+running|"
+    r"(?:no|without|missing|drops?|loses?|omits?)\s+(?:a\s+|the\s+|any\s+)?pending\s+marker|"
+    r"(?:never|not|fails?\s+to|does\s+not|doesn't)\s+(?:sets?|writes?|records?|marks?|adds?|persists?)\s+(?:a\s+|the\s+|any\s+)?pending\s+marker|"
+    r"pending\s+marker\s+(?:is\s+)?(?:missing|absent|dropped|lost|never\s+(?:set|written|recorded|persisted)|not\s+(?:set|written|recorded|persisted))|"
+    r"no\s+(?:owner|token|pending))\b",
     re.IGNORECASE,
 )
 _UNCERTAIN_CLAIM_NOPENDING_EVIDENCE = re.compile(
@@ -510,7 +605,6 @@ _DOCUMENTED_BEHAVIOR_FAMILIES: list[tuple[re.Pattern[str], re.Pattern[str] | Non
     (_TEMP_FILE_SWEEP_CLAIM, _TEMP_FILE_SWEEP_EVIDENCE),
     (_LEGACY_SIDECAR_CLAIM, None),
     (_NO_SIZE_BOUND_READ_CLAIM, _NO_SIZE_BOUND_READ_EVIDENCE),
-    (_COVERAGE_VALIDATION_CLAIM, _COVERAGE_VALIDATION_EVIDENCE),
     (_OUT_OF_RANGE_CLAMP_CLAIM, _OUT_OF_RANGE_CLAMP_EVIDENCE),
     (_FDOPEN_FD_LEAK_CLAIM, _FDOPEN_FD_LEAK_EVIDENCE),
     (_STDERR_HELP_CLAIM, _STDERR_HELP_EVIDENCE),
@@ -527,6 +621,275 @@ _DOCUMENTED_BEHAVIOR_FAMILIES: list[tuple[re.Pattern[str], re.Pattern[str] | Non
     (_NON_HTTPS_AUTHORIZE_CLAIM, _NON_HTTPS_AUTHORIZE_EVIDENCE),
     (_HOST_REDIRECT_CLAIM, _HOST_REDIRECT_EVIDENCE),
 ]
+
+
+def _coverage_counter_stems(title: str) -> set[str]:
+    return {m.group(1).lower() for m in _COVERAGE_COUNTER_STEM.finditer(title)}
+
+
+def _coverage_counter_references(title: str) -> set[tuple[str, str]]:
+    return {
+        (m.group(1).rstrip(".").lower(), m.group(2).lower())
+        for m in _COVERAGE_COUNTER_IDENTIFIER.finditer(title)
+    }
+
+
+def _coverage_counter_metrics(title: str) -> set[tuple[str, str]]:
+    return {
+        (m.group(1).lower(), re.sub(r"s$", "", m.group(2).lower()))
+        for m in _COVERAGE_COUNTER_METRIC.finditer(title)
+    }
+
+
+def _coverage_counter_aligned(title: str, evidence: str) -> bool:
+    stems = _coverage_counter_stems(title)
+    if not stems:
+        return True
+    low = evidence.lower()
+    return all(re.search(rf"\b{stem}s?", low) for stem in stems)
+
+
+def _coverage_reference_matches(owner: str, ident: str, comp: str) -> bool:
+    comp_owner, _, base = comp.rpartition(".")
+    if base != ident:
+        return False
+    return not owner or comp_owner == owner
+
+
+def _executable_evidence(text: str) -> str:
+    return _EVIDENCE_COMMENT.sub("_", _EVIDENCE_STRING.sub("_", text))
+
+
+def _coverage_brace_end(text: str, open_index: int) -> int:
+    depth = 0
+    for index in range(open_index, len(text)):
+        if text[index] == "{":
+            depth += 1
+        elif text[index] == "}":
+            depth -= 1
+            if depth == 0:
+                return index + 1
+    return len(text)
+
+
+def _coverage_indent(line: str) -> str:
+    return line[: len(line) - len(line.lstrip(" \t"))]
+
+
+def _coverage_python_block(lines: list[str], start: int, base_indent: str) -> tuple[str, int]:
+    collected: list[str] = []
+    index = start
+    while index < len(lines):
+        line = lines[index]
+        if line.strip() and len(_coverage_indent(line)) <= len(base_indent):
+            break
+        collected.append(line)
+        index += 1
+    return "\n".join(collected), index
+
+
+def _coverage_python_block_rejection(text: str, gte: bool, base_indent: str) -> bool:
+    lines = text.split("\n")
+    if len(lines) < 2 or lines[0].strip() != ":":
+        return False
+    body, index = _coverage_python_block(lines, 1, base_indent)
+    if not gte:
+        return _COVERAGE_NEGATIVE_REJECTION.search(body) is not None
+    while index < len(lines) and not lines[index].strip():
+        index += 1
+    if index >= len(lines):
+        return False
+    else_line = lines[index]
+    if _coverage_indent(else_line) != base_indent or not re.match(r"[ \t]*else\b", else_line):
+        return False
+    body, _ = _coverage_python_block(lines, index + 1, base_indent)
+    return _COVERAGE_NEGATIVE_REJECTION.search(body) is not None
+
+
+def _coverage_split_top(text: str, pattern: re.Pattern[str]) -> list[tuple[int, str]]:
+    parts: list[tuple[int, str]] = []
+    depth = 0
+    start = 0
+    index = 0
+    while index < len(text):
+        char = text[index]
+        if char == "(":
+            depth += 1
+        elif char == ")":
+            depth = max(0, depth - 1)
+        elif depth == 0:
+            split = pattern.match(text, index)
+            if split is not None:
+                parts.append((start, text[start:index]))
+                index = split.end()
+                start = index
+                continue
+        index += 1
+    parts.append((start, text[start:]))
+    return parts
+
+
+def _coverage_split_parenthesized_condition(condition: str) -> tuple[str, str] | None:
+    index = 0
+    while index < len(condition) and condition[index].isspace():
+        index += 1
+    if index >= len(condition) or condition[index] != "(":
+        return None
+    depth = 0
+    for cursor in range(index, len(condition)):
+        char = condition[cursor]
+        if char == "(":
+            depth += 1
+        elif char == ")":
+            depth -= 1
+            if depth == 0:
+                statement = condition[cursor + 1:]
+                if statement.strip():
+                    return condition[: cursor + 1], statement
+                return None
+    return None
+
+
+def _coverage_blank_outer_parens(condition: str) -> str:
+    text = condition
+    while True:
+        start = 0
+        while start < len(text) and text[start].isspace():
+            start += 1
+        end = len(text) - 1
+        while end >= 0 and text[end].isspace():
+            end -= 1
+        if start >= end or text[start] != "(" or text[end] != ")":
+            return text
+        depth = 0
+        wraps = True
+        for index in range(start, end + 1):
+            if text[index] == "(":
+                depth += 1
+            elif text[index] == ")":
+                depth -= 1
+                if depth == 0 and index != end:
+                    wraps = False
+                    break
+                if depth < 0:
+                    wraps = False
+                    break
+        if not wraps or depth != 0:
+            return text
+        chars = list(text)
+        chars[start] = " "
+        chars[end] = " "
+        text = "".join(chars)
+
+
+def _coverage_condition_rejects(condition: str, start: int, end: int, comparison: str) -> bool:
+    text = _coverage_blank_outer_parens(condition)
+    for offset, branch in _coverage_split_top(text, _COVERAGE_CONDITION_OR):
+        if start < offset or end > offset + len(branch):
+            continue
+        if len(_coverage_split_top(branch, _COVERAGE_CONDITION_AND)) > 1:
+            return False
+        return re.fullmatch(r"[\s(]*" + re.escape(comparison) + r"[\s)]*", branch.strip()) is not None
+    return False
+
+
+def _coverage_negative_path_rejects(executable: str, match: re.Match[str]) -> bool:
+    head_offset = max(0, match.start() - 200)
+    head = executable[head_offset:match.start()]
+    if_matches = list(re.finditer(r"\bif\b", head))
+    if not if_matches:
+        return False
+    last_if = if_matches[-1]
+    after_if = head[last_if.end():]
+    if "{" in after_if or "}" in after_if:
+        return False
+    if_abs = head_offset + last_if.start()
+    if_line_start = executable.rfind("\n", 0, if_abs) + 1
+    if_indent = _coverage_indent(executable[if_line_start:if_abs])
+    gte = re.sub(r"\s+", "", match.group(2)) == ">=0"
+    comparison = match.group(0)
+    comparison_end = len(after_if) + len(comparison)
+    tail = executable[match.end():]
+    brace = tail.find("{")
+    if brace != -1 and not re.search(r"[;}\n]", tail[:brace]):
+        condition = after_if + comparison + tail[:brace]
+        if not _coverage_condition_rejects(condition, len(after_if), comparison_end, comparison):
+            return False
+        body_end = _coverage_brace_end(tail, brace)
+        if not gte:
+            return _COVERAGE_NEGATIVE_REJECTION.search(tail[brace + 1:body_end]) is not None
+        rest = tail[body_end:]
+        else_match = re.match(r"\s*else\b", rest)
+        if else_match is None:
+            return False
+        after_else = rest[else_match.end():]
+        brace2 = after_else.find("{")
+        if brace2 != -1 and not re.search(r"[;}\n]", after_else[:brace2]):
+            end2 = _coverage_brace_end(after_else, brace2)
+            return _COVERAGE_NEGATIVE_REJECTION.search(after_else[brace2 + 1:end2]) is not None
+        segment = re.split(r"[;\n]", after_else, maxsplit=1)[0]
+        return _COVERAGE_NEGATIVE_REJECTION.search(segment) is not None
+    segment = re.split(r"[;\n]", tail, maxsplit=1)[0]
+    condition = after_if + comparison + segment.split(":", 1)[0]
+    split = _coverage_split_parenthesized_condition(condition)
+    if split is not None:
+        condition, statement = split
+        if not _coverage_condition_rejects(condition, len(after_if), comparison_end, comparison):
+            return False
+        return _COVERAGE_NEGATIVE_REJECTION.search(statement) is not None
+    if not _coverage_condition_rejects(condition, len(after_if), comparison_end, comparison):
+        return False
+    if re.search(r"[ \t)]*:$", segment) is not None:
+        colon = tail.index(":")
+        return _coverage_python_block_rejection(":" + tail[colon + 1:], gte, if_indent)
+    if gte:
+        else_match = re.search(r"\belse\b(.*)$", segment)
+        return bool(else_match and _COVERAGE_NEGATIVE_REJECTION.search(else_match.group(1)))
+    return _COVERAGE_NEGATIVE_REJECTION.search(segment) is not None
+
+
+def _coverage_negative_check_evidenced(title: str, evidence: str) -> bool:
+    if _COVERAGE_NEGATIVE_CHECK_EVIDENCE.search(evidence) is None:
+        return False
+    executable = _executable_evidence(evidence)
+    comparisons = [
+        m.group(1).lower()
+        for m in _COVERAGE_NEGATIVE_COMPARISON.finditer(executable)
+        if _coverage_negative_path_rejects(executable, m)
+    ]
+    if not comparisons:
+        return False
+    stems = _coverage_counter_stems(title)
+    if not stems:
+        return any(
+            _COVERAGE_COUNTER_IDENTIFIER.search(comp) or comp.startswith("coverage.")
+            for comp in comparisons
+        )
+    specific = _coverage_counter_references(title)
+    metrics = _coverage_counter_metrics(title)
+    if specific or metrics:
+        return (
+            all(
+                any(_coverage_reference_matches(owner, ident, comp) for comp in comparisons)
+                for owner, ident in specific
+            )
+            and all(
+                any(
+                    re.search(rf"\b{re.escape(stem)}s?", comp)
+                    and re.search(rf"{re.escape(metric)}\b", comp)
+                    for comp in comparisons
+                )
+                for stem, metric in metrics
+            )
+            and all(
+                any(re.search(rf"\b{stem}s?", comp) for comp in comparisons)
+                for stem in stems
+            )
+        )
+    return all(
+        any(re.search(rf"\b{stem}s?", ident) for ident in comparisons)
+        for stem in stems
+    )
 
 
 def _speculative_fp_class(finding: Mapping[str, Any]) -> bool:
@@ -583,10 +946,12 @@ def _speculative_fp_class(finding: Mapping[str, Any]) -> bool:
         return True
     if _GUARD_WIRING_CLAIM.search(title):
         return True
+    http_text = _CONSTRUCTED_HTTPS_LITERAL.sub("_", text)
     if (
         _CLEARTEXT_HTTP_CLAIM.search(title)
         and _URL_SUBJECT.search(_split_identifiers(title))
-        and "http://" not in text.lower()
+        and "http://" not in _ACCEPTED_HTTP_SCHEME.sub("accepts http", http_text).lower()
+        and _CONSTRUCTED_HTTP_LITERAL.search(http_text) is None
     ):
         return True
     if (
@@ -626,7 +991,31 @@ def _speculative_fp_class(finding: Mapping[str, Any]) -> bool:
         return True
     if _SECRET_HEURISTIC_EDGE.search(title):
         return True
+    if (
+        _SECRET_LOOKBACK_EDGE.search(title)
+        and _SECRET_LOOKBACK_CONTEXT.search(title)
+        and _SECRET_LOOKBACK_BOUNDARY_EVIDENCE.search(evidence)
+        and _HARD_FAILURE.search(text) is None
+        and _SECRET_LOOKBACK_EXPOSURE.search(text) is None
+    ):
+        return True
+    if (
+        str(finding.get("severity") or "").strip().lower() == "low"
+        and _HARDENING_ADVISORY_CLAIM.search(title)
+        and _HARDENING_CONCRETE_FAILURE.search(text) is None
+    ):
+        return True
     if _ZERO_CHUNK_CLAIM.search(title):
+        return True
+    if (
+        _COVERAGE_VALIDATION_CLAIM.search(title)
+        and _COVERAGE_VALIDATION_EVIDENCE.search(evidence)
+        and not (
+            _COVERAGE_NEGATIVE_CHECK_CLAIM.search(title)
+            and not _coverage_negative_check_evidenced(title, evidence)
+        )
+        and _coverage_counter_aligned(title, evidence)
+    ):
         return True
     for title_re, evidence_re in _DOCUMENTED_BEHAVIOR_FAMILIES:
         if title_re.search(title) and (

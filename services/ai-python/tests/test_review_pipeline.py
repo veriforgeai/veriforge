@@ -1661,10 +1661,37 @@ class BankGateTests(unittest.TestCase):
         wraps = gate_finding(title="Admission counter wraps to zero on MaxUint64 snapshot admission ID",
                              evidence=self.OPEN_LINE)
         self.assertEqual(self._gate_with(self.OPEN_LINE, counter, wraps), [])
+        persisted_evidence = "o.nextGeneration = r.generation + 1"
+        persisted = gate_finding(
+            title="Persisted generation MaxUint64 wraps nextGeneration to zero on load",
+            evidence=persisted_evidence,
+        )
+        self.assertEqual(self._gate_with(persisted_evidence, persisted), [])
+        formatter = gate_finding(
+            title="Formatter wraps counter at 80 columns and drops digits",
+            evidence=self.OPEN_LINE,
+        )
+        self.assertEqual(len(self._gate_with(self.OPEN_LINE, formatter)), 1)
+        formatter_around = gate_finding(
+            title="Formatter wraps counter around at 80 columns and drops digits",
+            evidence=self.OPEN_LINE,
+        )
+        self.assertEqual(len(self._gate_with(self.OPEN_LINE, formatter_around)), 1)
+        around_zero = gate_finding(
+            title="Admission counter wraps around to zero on hostile snapshot value",
+            evidence=self.OPEN_LINE,
+        )
+        self.assertEqual(self._gate_with(self.OPEN_LINE, around_zero), [])
 
     def test_overflow_class_keeps_unrelated_failure_title(self):
         other = gate_finding(title="Missing error check on file open", evidence=self.OPEN_LINE)
         result = self._gate_with(self.OPEN_LINE, other)
+        self.assertEqual(len(result), 1)
+        stack = gate_finding(
+            title="Unbounded recursive parseInline on nested emphasis can overflow the call stack",
+            evidence=self.OPEN_LINE,
+        )
+        result = self._gate_with(self.OPEN_LINE, stack)
         self.assertEqual(len(result), 1)
 
     def test_speculative_bom_before_go_json_unmarshal_is_dropped(self):
@@ -1830,6 +1857,17 @@ class BankGateTests(unittest.TestCase):
             evidence='const apiBase = "http://internal.example/v1";',
         )
         kept = self._gate_with('const apiBase = "http://internal.example/v1";', hardcoded)
+        self.assertEqual(len(kept), 1)
+        accepts_http = gate_finding(
+            title="Token URL accepts http:// and sends client_secret cleartext",
+            evidence=token_ev,
+        )
+        self.assertEqual(self._gate_with(token_ev, accepts_http), [])
+        embedded_literal = gate_finding(
+            title="Token URL accepts http:// and sends client_secret cleartext",
+            evidence='endpoint := "http://token.example.com"',
+        )
+        kept = self._gate_with('endpoint := "http://token.example.com"', embedded_literal)
         self.assertEqual(len(kept), 1)
 
     def test_speculative_null_guard_class_is_dropped(self):
@@ -2053,6 +2091,834 @@ class BankGateDocumentedBehaviorFamilyTests(unittest.TestCase):
             "bug_bank_hints": [HINT],
         }
         self.assertEqual(len(apply_bank_gate(unguarded, [finding])), 1)
+
+    def test_non_https_config_claim_gated_but_hardcoded_http_kept(self):
+        ev = "tokenURL := g.cfg.tokenURL()"
+        constructed = 'requests.post("http" + "://token.example.com", data={"client_secret": secret})'
+        fstring = 'url = f"{\'https\' if secure else \'http\'}://token.example.com"'
+        adjacent = 'url = "http" "://token.example.com"'
+        https_concat = 'url = "https" + "://token.example.com"'
+        https_adjacent = 'url = "https" "://token.example.com"'
+        conditional_scheme = 'url = f"{\'https\' if secure else scheme}://token.example.com"'
+        https_fstring = 'url = f"{\'https\'}://token.example.com"'
+        http_colon_concat = 'requests.post("http:" + "//token.example.com", data={"client_secret": secret})'
+        https_slice = 'url = f"{\'https\'[:4]}://token.example.com"'
+        content = (
+            ev + '\nendpoint := "http://token.example.com"\n' + constructed + "\n"
+            + fstring + "\n" + adjacent + "\n" + https_concat + "\n" + https_adjacent + "\n"
+            + conditional_scheme + "\n" + https_fstring + "\n" + http_colon_concat + "\n"
+            + https_slice + "\n"
+        )
+        fp = gate_finding(
+            title="Client secret can be sent to non-HTTPS token URL",
+            evidence=ev,
+            line=1,
+        )
+        self.assertEqual(self._gate(content, fp), [])
+        hardcoded = gate_finding(
+            title="Client secret can be sent to non-HTTPS token URL",
+            evidence='endpoint := "http://token.example.com"',
+            line=2,
+        )
+        self.assertEqual(len(self._gate(content, hardcoded)), 1)
+        unrelated = gate_finding(title="Credential handling is inconsistent", evidence=ev, line=1)
+        self.assertEqual(len(self._gate(content, unrelated)), 1)
+        plaintext_body = gate_finding(
+            title="Token endpoint returns plaintext HTTP error bodies that crash JSON decoding",
+            evidence=ev,
+            line=1,
+        )
+        self.assertEqual(len(self._gate(content, plaintext_body)), 1)
+        plaintext_transport = gate_finding(
+            title="Token endpoint uses plaintext transport for credentials",
+            evidence=ev,
+            line=1,
+        )
+        self.assertEqual(self._gate(content, plaintext_transport), [])
+        constructed_transport = gate_finding(
+            title="Token endpoint uses plaintext transport for credentials",
+            evidence=constructed,
+            line=3,
+        )
+        self.assertEqual(len(self._gate(content, constructed_transport)), 1)
+        fstring_transport = gate_finding(
+            title="Token endpoint uses plaintext transport for credentials",
+            evidence=fstring,
+            line=4,
+        )
+        self.assertEqual(len(self._gate(content, fstring_transport)), 1)
+        adjacent_transport = gate_finding(
+            title="Token endpoint uses plaintext transport for credentials",
+            evidence=adjacent,
+            line=5,
+        )
+        self.assertEqual(len(self._gate(content, adjacent_transport)), 1)
+        https_concat_transport = gate_finding(
+            title="Token endpoint uses plaintext transport for credentials",
+            evidence=https_concat,
+            line=6,
+        )
+        self.assertEqual(self._gate(content, https_concat_transport), [])
+        https_adjacent_transport = gate_finding(
+            title="Token endpoint uses plaintext transport for credentials",
+            evidence=https_adjacent,
+            line=7,
+        )
+        self.assertEqual(self._gate(content, https_adjacent_transport), [])
+        conditional_transport = gate_finding(
+            title="Token endpoint uses plaintext transport for credentials",
+            evidence=conditional_scheme,
+            line=8,
+        )
+        self.assertEqual(len(self._gate(content, conditional_transport)), 1)
+        https_fstring_transport = gate_finding(
+            title="Token endpoint uses plaintext transport for credentials",
+            evidence=https_fstring,
+            line=9,
+        )
+        self.assertEqual(self._gate(content, https_fstring_transport), [])
+        colon_concat_transport = gate_finding(
+            title="Token endpoint uses plaintext transport for credentials",
+            evidence=http_colon_concat,
+            line=10,
+        )
+        self.assertEqual(len(self._gate(content, colon_concat_transport)), 1)
+        slice_transport = gate_finding(
+            title="Token endpoint uses plaintext transport for credentials",
+            evidence=https_slice,
+            line=11,
+        )
+        self.assertEqual(len(self._gate(content, slice_transport)), 1)
+        error_body_claim = gate_finding(
+            title="Token endpoint returns error bodies using plaintext and crashes JSON decoding",
+            evidence=ev,
+            line=1,
+        )
+        self.assertEqual(len(self._gate(content, error_body_claim)), 1)
+        sent_plaintext_claim = gate_finding(
+            title="Token endpoint sends credentials via plaintext",
+            evidence=ev,
+            line=1,
+        )
+        self.assertEqual(self._gate(content, sent_plaintext_claim), [])
+        off_job = {
+            "contents": [{"path": "py-tool/tool.py", "content": content}],
+            "bug_bank_hints": [],
+        }
+        self.assertEqual(apply_bank_gate(off_job, [fp]), [fp])
+
+    def test_uncertain_claim_pending_marker_wording_gated_with_evidence_guard(self):
+        ev = "if isUncertainPersistence(err) {"
+        plain = "r.state = StateRunning"
+        content = ev + "\n" + plain + "\n"
+        fp = gate_finding(
+            severity="low",
+            title="Uncertain claim commits running state with no owner, token, or pending marker",
+            evidence=ev,
+            line=1,
+        )
+        self.assertEqual(self._gate(content, fp), [])
+        no_evidence_anchor = gate_finding(
+            severity="low",
+            title="Uncertain claim commits running state with no owner, token, or pending marker",
+            evidence=plain,
+            line=2,
+        )
+        self.assertEqual(len(self._gate(content, no_evidence_anchor)), 1)
+        recovery_claim = gate_finding(
+            severity="low",
+            title="Uncertain claim never clears the pending marker after recovery",
+            evidence=ev,
+            line=1,
+        )
+        self.assertEqual(len(self._gate(content, recovery_claim)), 1)
+        real_claim = gate_finding(
+            severity="medium",
+            title="Job marked running before persistence is durable",
+            evidence=ev,
+            line=1,
+        )
+        self.assertEqual(len(self._gate(content, real_claim)), 1)
+
+    def test_coverage_validation_claim_gated_with_coverage_evidence(self):
+        ev = "if coverage.ChunksReviewed > coverage.ChunksTotal || coverage.FilesTotal > 0 {"
+        other = 'return errors.New("coverage counts must be non-negative")'
+        partial = "if coverage.ChunksReviewed < 0 { return err }"
+        misbound = "if coverage.CitationsTotal > 0 && coverage.ChunksReviewed < 0 { return err }"
+        wrong_specific = "if coverage.ChunksTotal < 0 { return err }"
+        textual_negative = 'return errors.New("coverage.Chunks counts must be non-negative")'
+        qualified = "if coverage.ChunksReviewed > coverage.ChunksTotal || other.ChunksReviewed < 0 { return err }"
+        files_total = "if coverage.ChunksReviewed > 0 && coverage.FilesTotal < 0 { return err }"
+        cross_metric = "if coverage.ChunksReviewed < 0 || coverage.CitationsTotal < 0 { return err }"
+        cross_generic = "if coverage.ChunksReviewed < 0 || coverage.CitationsTotal > 0 { return err }"
+        files_reviewed_neg = "if coverage.FilesReviewed < 0 { return err }"
+        generic_unrelated = "if coverage.ChunksReviewed > coverage.ChunksTotal && retryCount < 0 { return err }"
+        quoted_guard = "guard_src = 'if coverage.ChunksReviewed < 0'"
+        commented_guard = "flag = True  # guard: if coverage.ChunksReviewed < 0 { return err }"
+        comparison_only = "if coverage.ChunksReviewed < 0 { log.Printf(\"negative: %d\", coverage.ChunksReviewed) }"
+        success_return = "if coverage.ChunksReviewed < 0 { return nil }"
+        threshold_success = "if coverage.ChunksReviewed >= 0 { return err }; return nil"
+        threshold_guard = "if coverage.ChunksReviewed >= 0 { seen++ } else { return err }"
+        unrelated_else = "if coverage.ChunksReviewed >= 0 { seen++ } if ready { proceed() } else { return err }"
+        unrelated_return = "if coverage.ChunksReviewed < 0 { seen++ } if ready { return err }"
+        python_indented = 'if coverage.ChunksReviewed < 0:\n    raise ValueError("negative")'
+        python_indented_log = 'if coverage.ChunksReviewed < 0:\n    log.Printf("negative: %d", coverage.ChunksReviewed)'
+        tab_threshold = "if coverage.ChunksReviewed >=\t0 { return err }; return nil"
+        python_sibling = (
+            '    if coverage.ChunksReviewed < 0:\n        log.warning("negative")\n'
+            '    if ready:\n        raise ValueError("unrelated")'
+        )
+        logged_error = 'if coverage.ChunksReviewed < 0 { log.Print(errors.New("negative")) }'
+        returned_errorf = 'if coverage.ChunksReviewed < 0 { return fmt.Errorf("negative: %d", coverage.ChunksReviewed) }'
+        paren_python = 'if (coverage.ChunksReviewed < 0):\n    raise ValueError("negative")'
+        paren_python_log = 'if (coverage.ChunksReviewed < 0):\n    log.warning("negative")'
+        or_guard = "if coverage.FilesReviewed < 0 || coverage.FilesTotal < 0 { return err }"
+        and_guard = "if coverage.FilesReviewed < 0 && ready { return err }"
+        grouped_or_python = (
+            'if (coverage.ChunksReviewed < 0 or coverage.ChunksTotal < 0):\n'
+            '    raise ValueError("negative")'
+        )
+        grouped_and_python = (
+            'if (coverage.FilesReviewed < 0 and ready):\n'
+            '    raise ValueError("negative")'
+        )
+        apostrophe_comment = (
+            "# Don't accept negative counters\n"
+            "if coverage.ChunksReviewed < 0:\n"
+            "    raise ValueError('negative')"
+        )
+        apostrophe_comment_only = "# Don't accept negative counters"
+        unbraced_paren_throw = 'if (coverage.ChunksReviewed < 0) throw new Error("negative");'
+        unbraced_paren_log = 'if (coverage.ChunksReviewed < 0) log.info("negative");'
+        content = (
+            ev + "\n" + other + "\n" + partial + "\n" + misbound + "\n"
+            + wrong_specific + "\n" + textual_negative + "\n" + qualified + "\n"
+            + files_total + "\n" + cross_metric + "\n" + cross_generic + "\n"
+            + files_reviewed_neg + "\n" + generic_unrelated + "\n"
+            + quoted_guard + "\n" + commented_guard + "\n" + comparison_only + "\n"
+            + success_return + "\n" + threshold_success + "\n" + threshold_guard + "\n"
+            + unrelated_else + "\n" + unrelated_return + "\n"
+            + python_indented + "\n" + python_indented_log + "\n"
+            + tab_threshold + "\n" + python_sibling + "\n" + logged_error + "\n"
+            + returned_errorf + "\n" + paren_python + "\n" + paren_python_log + "\n"
+            + or_guard + "\n" + and_guard + "\n"
+            + grouped_or_python + "\n" + grouped_and_python + "\n"
+            + apostrophe_comment + "\n" + apostrophe_comment_only + "\n"
+            + unbraced_paren_throw + "\n" + unbraced_paren_log + "\n"
+        )
+        fp = gate_finding(
+            severity="low",
+            title="Coverage validation checks chunk totals but not FilesReviewed <= FilesTotal",
+            evidence=ev,
+            line=1,
+        )
+        self.assertEqual(self._gate(content, fp), [])
+        unanchored = gate_finding(
+            severity="low",
+            title="Coverage validation checks chunk totals but not FilesReviewed <= FilesTotal",
+            evidence=other,
+            line=2,
+        )
+        self.assertEqual(len(self._gate(content, unanchored)), 1)
+        negative_claim = gate_finding(
+            title="Coverage validation misses non-negative check for chunk counters",
+            evidence=ev,
+            line=1,
+        )
+        self.assertEqual(len(self._gate(content, negative_claim)), 1)
+        wrong_counter = gate_finding(
+            title="Coverage validation misses non-negative check for file counters",
+            evidence=partial,
+            line=3,
+        )
+        self.assertEqual(len(self._gate(content, wrong_counter)), 1)
+        camel_counter = gate_finding(
+            title="Coverage validation misses non-negative check for FilesReviewed",
+            evidence=partial,
+            line=3,
+        )
+        self.assertEqual(len(self._gate(content, camel_counter)), 1)
+        snake_counter = gate_finding(
+            title="Coverage validation misses non-negative check for files_reviewed",
+            evidence=partial,
+            line=3,
+        )
+        self.assertEqual(len(self._gate(content, snake_counter)), 1)
+        upper_counter = gate_finding(
+            title="Coverage validation misses non-negative check for CITATIONS_REVIEWED",
+            evidence=partial,
+            line=3,
+        )
+        self.assertEqual(len(self._gate(content, upper_counter)), 1)
+        misbound_negative = gate_finding(
+            title="Coverage validation misses non-negative check for citation counters",
+            evidence=misbound,
+            line=4,
+        )
+        self.assertEqual(len(self._gate(content, misbound_negative)), 1)
+        multi_family = gate_finding(
+            title="Coverage validation misses non-negative check for file and chunk counters",
+            evidence=partial,
+            line=3,
+        )
+        self.assertEqual(len(self._gate(content, multi_family)), 1)
+        bound_negative = gate_finding(
+            title="Coverage validation misses non-negative check for chunk counters",
+            evidence=partial,
+            line=3,
+        )
+        self.assertEqual(self._gate(content, bound_negative), [])
+        specific_mismatch = gate_finding(
+            title="Coverage validation misses non-negative check for ChunksReviewed",
+            evidence=wrong_specific,
+            line=5,
+        )
+        self.assertEqual(len(self._gate(content, specific_mismatch)), 1)
+        specific_match = gate_finding(
+            title="Coverage validation misses non-negative check for ChunksReviewed",
+            evidence=partial,
+            line=3,
+        )
+        self.assertEqual(self._gate(content, specific_match), [])
+        textual_only = gate_finding(
+            title="Coverage validation misses non-negative check for chunk counters",
+            evidence=textual_negative,
+            line=6,
+        )
+        self.assertEqual(len(self._gate(content, textual_only)), 1)
+        generic_textual = gate_finding(
+            title="Coverage validation misses non-negative check",
+            evidence=textual_negative,
+            line=6,
+        )
+        self.assertEqual(len(self._gate(content, generic_textual)), 1)
+        generic_compared = gate_finding(
+            title="Coverage validation misses non-negative check",
+            evidence=partial,
+            line=3,
+        )
+        self.assertEqual(self._gate(content, generic_compared), [])
+        generic_unrelated_counter = gate_finding(
+            title="Coverage validation misses non-negative check",
+            evidence=generic_unrelated,
+            line=12,
+        )
+        self.assertEqual(len(self._gate(content, generic_unrelated_counter)), 1)
+        quoted_counter = gate_finding(
+            title="Coverage validation misses non-negative check for chunk counters",
+            evidence=quoted_guard,
+            line=13,
+        )
+        self.assertEqual(len(self._gate(content, quoted_counter)), 1)
+        commented_counter = gate_finding(
+            title="Coverage validation misses non-negative check for chunk counters",
+            evidence=commented_guard,
+            line=14,
+        )
+        self.assertEqual(len(self._gate(content, commented_counter)), 1)
+        comparison_only_claim = gate_finding(
+            title="Coverage validation misses non-negative check for chunk counters",
+            evidence=comparison_only,
+            line=15,
+        )
+        self.assertEqual(len(self._gate(content, comparison_only_claim)), 1)
+        success_return_claim = gate_finding(
+            title="Coverage validation misses non-negative check for chunk counters",
+            evidence=success_return,
+            line=16,
+        )
+        self.assertEqual(len(self._gate(content, success_return_claim)), 1)
+        threshold_success_claim = gate_finding(
+            title="Coverage validation misses non-negative check for chunk counters",
+            evidence=threshold_success,
+            line=17,
+        )
+        self.assertEqual(len(self._gate(content, threshold_success_claim)), 1)
+        threshold_guard_claim = gate_finding(
+            title="Coverage validation misses non-negative check for chunk counters",
+            evidence=threshold_guard,
+            line=18,
+        )
+        self.assertEqual(self._gate(content, threshold_guard_claim), [])
+        unrelated_else_claim = gate_finding(
+            title="Coverage validation misses non-negative check for chunk counters",
+            evidence=unrelated_else,
+            line=19,
+        )
+        self.assertEqual(len(self._gate(content, unrelated_else_claim)), 1)
+        unrelated_return_claim = gate_finding(
+            title="Coverage validation misses non-negative check for chunk counters",
+            evidence=unrelated_return,
+            line=20,
+        )
+        self.assertEqual(len(self._gate(content, unrelated_return_claim)), 1)
+        python_indented_claim = gate_finding(
+            title="Coverage validation misses non-negative check for chunk counters",
+            evidence=python_indented,
+            line=21,
+        )
+        self.assertEqual(self._gate(content, python_indented_claim), [])
+        python_indented_log_claim = gate_finding(
+            title="Coverage validation misses non-negative check for chunk counters",
+            evidence=python_indented_log,
+            line=23,
+        )
+        self.assertEqual(len(self._gate(content, python_indented_log_claim)), 1)
+        tab_threshold_claim = gate_finding(
+            title="Coverage validation misses non-negative check for chunk counters",
+            evidence=tab_threshold,
+            line=25,
+        )
+        self.assertEqual(len(self._gate(content, tab_threshold_claim)), 1)
+        python_sibling_claim = gate_finding(
+            title="Coverage validation misses non-negative check for chunk counters",
+            evidence=python_sibling,
+            line=26,
+        )
+        self.assertEqual(len(self._gate(content, python_sibling_claim)), 1)
+        logged_error_claim = gate_finding(
+            title="Coverage validation misses non-negative check for chunk counters",
+            evidence=logged_error,
+            line=30,
+        )
+        self.assertEqual(len(self._gate(content, logged_error_claim)), 1)
+        returned_errorf_claim = gate_finding(
+            title="Coverage validation misses non-negative check for chunk counters",
+            evidence=returned_errorf,
+            line=31,
+        )
+        self.assertEqual(self._gate(content, returned_errorf_claim), [])
+        misbound_chunk_claim = gate_finding(
+            title="Coverage validation misses non-negative check for chunk counters",
+            evidence=misbound,
+            line=4,
+        )
+        self.assertEqual(len(self._gate(content, misbound_chunk_claim)), 1)
+        paren_python_claim = gate_finding(
+            title="Coverage validation misses non-negative check for chunk counters",
+            evidence=paren_python,
+            line=32,
+        )
+        self.assertEqual(self._gate(content, paren_python_claim), [])
+        paren_python_log_claim = gate_finding(
+            title="Coverage validation misses non-negative check for chunk counters",
+            evidence=paren_python_log,
+            line=34,
+        )
+        self.assertEqual(len(self._gate(content, paren_python_log_claim)), 1)
+        or_guard_claim = gate_finding(
+            title="Coverage validation misses non-negative check for file counters",
+            evidence=or_guard,
+            line=36,
+        )
+        self.assertEqual(self._gate(content, or_guard_claim), [])
+        and_guard_claim = gate_finding(
+            title="Coverage validation misses non-negative check for file counters",
+            evidence=and_guard,
+            line=37,
+        )
+        self.assertEqual(len(self._gate(content, and_guard_claim)), 1)
+        content_lines = content.split("\n")
+        grouped_or_claim = gate_finding(
+            title="Coverage validation misses non-negative check for chunk counters",
+            evidence=grouped_or_python,
+            line=content_lines.index('if (coverage.ChunksReviewed < 0 or coverage.ChunksTotal < 0):') + 1,
+        )
+        self.assertEqual(self._gate(content, grouped_or_claim), [])
+        grouped_and_claim = gate_finding(
+            title="Coverage validation misses non-negative check for file counters",
+            evidence=grouped_and_python,
+            line=content_lines.index('if (coverage.FilesReviewed < 0 and ready):') + 1,
+        )
+        self.assertEqual(len(self._gate(content, grouped_and_claim)), 1)
+        apostrophe_comment_claim = gate_finding(
+            title="Coverage validation misses non-negative check for chunk counters",
+            evidence=apostrophe_comment,
+            line=content_lines.index("# Don't accept negative counters") + 1,
+        )
+        self.assertEqual(self._gate(content, apostrophe_comment_claim), [])
+        apostrophe_comment_only_claim = gate_finding(
+            title="Coverage validation misses non-negative check for chunk counters",
+            evidence=apostrophe_comment_only,
+            line=content_lines.index("# Don't accept negative counters") + 1,
+        )
+        self.assertEqual(len(self._gate(content, apostrophe_comment_only_claim)), 1)
+        unbraced_throw_claim = gate_finding(
+            title="Coverage validation misses non-negative check for chunk counters",
+            evidence=unbraced_paren_throw,
+            line=content_lines.index('if (coverage.ChunksReviewed < 0) throw new Error("negative");') + 1,
+        )
+        self.assertEqual(self._gate(content, unbraced_throw_claim), [])
+        unbraced_log_claim = gate_finding(
+            title="Coverage validation misses non-negative check for chunk counters",
+            evidence=unbraced_paren_log,
+            line=content_lines.index('if (coverage.ChunksReviewed < 0) log.info("negative");') + 1,
+        )
+        self.assertEqual(len(self._gate(content, unbraced_log_claim)), 1)
+        qualified_mismatch = gate_finding(
+            title="Coverage validation misses non-negative check for coverage.ChunksReviewed",
+            evidence=qualified,
+            line=7,
+        )
+        self.assertEqual(len(self._gate(content, qualified_mismatch)), 1)
+        qualified_match = gate_finding(
+            title="Coverage validation misses non-negative check for coverage.ChunksReviewed",
+            evidence=partial,
+            line=3,
+        )
+        self.assertEqual(self._gate(content, qualified_match), [])
+        totals_mismatch = gate_finding(
+            title="Coverage validation misses non-negative check for chunk totals",
+            evidence=partial,
+            line=3,
+        )
+        self.assertEqual(len(self._gate(content, totals_mismatch)), 1)
+        totals_match = gate_finding(
+            title="Coverage validation misses non-negative check for chunk totals",
+            evidence=wrong_specific,
+            line=5,
+        )
+        self.assertEqual(self._gate(content, totals_match), [])
+        totals_family_mismatch = gate_finding(
+            title="Coverage validation misses non-negative check for chunk totals",
+            evidence=files_total,
+            line=8,
+        )
+        self.assertEqual(len(self._gate(content, totals_family_mismatch)), 1)
+        cross_metric_mismatch = gate_finding(
+            title="Coverage validation misses non-negative check for chunk totals and citation reviewed counters",
+            evidence=cross_metric,
+            line=9,
+        )
+        self.assertEqual(len(self._gate(content, cross_metric_mismatch)), 1)
+        cross_generic_mismatch = gate_finding(
+            title="Coverage validation misses non-negative check for ChunksReviewed and citation counters",
+            evidence=cross_generic,
+            line=10,
+        )
+        self.assertEqual(len(self._gate(content, cross_generic_mismatch)), 1)
+        lowercase_counter = gate_finding(
+            title="Coverage validation misses non-negative check for filesreviewed",
+            evidence=partial,
+            line=3,
+        )
+        self.assertEqual(len(self._gate(content, lowercase_counter)), 1)
+        lowercase_match = gate_finding(
+            title="Coverage validation misses non-negative check for filesreviewed",
+            evidence=files_reviewed_neg,
+            line=11,
+        )
+        self.assertEqual(self._gate(content, lowercase_match), [])
+        real_claim = gate_finding(
+            severity="medium",
+            title="Negative coverage counters accepted without rejection",
+            evidence=other,
+            line=2,
+        )
+        self.assertEqual(len(self._gate(content, real_claim)), 1)
+
+    def test_low_hardening_advisory_gated_but_concrete_failures_kept(self):
+        ev = "return nil"
+        queued = "queue.append(buf); buf[:] = next_payload"
+        cleared = "queue.append(buf); buf.clear()"
+        world_readable = "os.chmod(state_path, 0o644)"
+        content = ev + "\n" + queued + "\n" + cleared + "\n" + world_readable + "\n"
+        fp = gate_finding(
+            severity="low",
+            title="Pre-existing state directory accepted without enforcing 0700 permissions",
+            evidence=ev,
+            line=1,
+        )
+        self.assertEqual(self._gate(content, fp), [])
+        medium = gate_finding(
+            severity="medium",
+            title="Pre-existing state directory accepted without enforcing 0700 permissions",
+            evidence=ev,
+            line=1,
+        )
+        self.assertEqual(len(self._gate(content, medium)), 1)
+        exposure = gate_finding(
+            severity="low",
+            title="State directory created world-readable exposing stored credentials",
+            evidence=ev,
+            line=1,
+        )
+        self.assertEqual(len(self._gate(content, exposure)), 1)
+        reveal = gate_finding(
+            severity="low",
+            title="World-readable state file reveals stored credentials",
+            evidence=ev,
+            line=1,
+        )
+        self.assertEqual(len(self._gate(content, reveal)), 1)
+        disclose = gate_finding(
+            severity="low",
+            title="World-readable state file discloses stored credentials",
+            evidence=ev,
+            line=1,
+        )
+        self.assertEqual(len(self._gate(content, disclose)), 1)
+        api_key_read = gate_finding(
+            severity="low",
+            title="World-readable state file lets other users read API keys",
+            evidence=ev,
+            line=1,
+        )
+        self.assertEqual(len(self._gate(content, api_key_read)), 1)
+        password_read = gate_finding(
+            severity="low",
+            title="World-readable state file lets other users read passwords",
+            evidence=ev,
+            line=1,
+        )
+        self.assertEqual(len(self._gate(content, password_read)), 1)
+        buffer_reuse = gate_finding(
+            severity="low",
+            title="Returning an input buffer without copying replaces the first queued payload when the buffer is reused",
+            evidence=ev,
+            line=1,
+        )
+        self.assertEqual(len(self._gate(content, buffer_reuse)), 1)
+        buffer_change = gate_finding(
+            severity="low",
+            title="Returning an input buffer without copying changes an already queued payload",
+            evidence=queued,
+            line=2,
+        )
+        self.assertEqual(len(self._gate(content, buffer_change)), 1)
+        buffer_cleared = gate_finding(
+            severity="low",
+            title="Queuing an input buffer without copying empties the queued payload",
+            evidence=cleared,
+            line=3,
+        )
+        self.assertEqual(len(self._gate(content, buffer_cleared)), 1)
+        buffer_equal = gate_finding(
+            severity="low",
+            title="Queuing an input buffer without copying makes an earlier queued payload equal to the latest payload",
+            evidence=ev,
+            line=1,
+        )
+        self.assertEqual(len(self._gate(content, buffer_equal)), 1)
+        buffer_reach = gate_finding(
+            severity="low",
+            title="Returning an input buffer without copying lets a later write reach previously queued payloads",
+            evidence=ev,
+            line=1,
+        )
+        self.assertEqual(len(self._gate(content, buffer_reach)), 1)
+        buffer_delete = gate_finding(
+            severity="low",
+            title="Hardening the input buffer path deletes stored queued jobs",
+            evidence=ev,
+            line=1,
+        )
+        self.assertEqual(len(self._gate(content, buffer_delete)), 1)
+        credential_access = gate_finding(
+            severity="low",
+            title="World-readable state file gives other users access to stored credentials",
+            evidence=world_readable,
+            line=4,
+        )
+        self.assertEqual(len(self._gate(content, credential_access)), 1)
+        credential_read = gate_finding(
+            severity="low",
+            title="World-readable state file lets other users read stored credentials",
+            evidence=world_readable,
+            line=4,
+        )
+        self.assertEqual(len(self._gate(content, credential_read)), 1)
+        private_key_read = gate_finding(
+            severity="low",
+            title="World-readable state file lets other users read private keys",
+            evidence=world_readable,
+            line=4,
+        )
+        self.assertEqual(len(self._gate(content, private_key_read)), 1)
+        alias_fp = gate_finding(
+            severity="low",
+            title="Claim returns aliased internal job slices without cloning",
+            evidence=ev,
+            line=1,
+        )
+        self.assertEqual(self._gate(content, alias_fp), [])
+        alias_race = gate_finding(
+            severity="low",
+            title="Claim returns aliased internal job slices without cloning, causing a data race",
+            evidence=ev,
+            line=1,
+        )
+        self.assertEqual(len(self._gate(content, alias_race)), 1)
+        alias_races = gate_finding(
+            severity="low",
+            title="Claim returns aliased internal job slices without cloning, causing data races",
+            evidence=ev,
+            line=1,
+        )
+        self.assertEqual(len(self._gate(content, alias_races)), 1)
+        alias_incorrect = gate_finding(
+            severity="low",
+            title="Claim returns aliased internal slices with incorrect values after the next update",
+            evidence=ev,
+            line=1,
+        )
+        self.assertEqual(len(self._gate(content, alias_incorrect)), 1)
+        alias_fail = gate_finding(
+            severity="low",
+            title="Returning an input buffer without copying makes retries fail",
+            evidence=ev,
+            line=1,
+        )
+        self.assertEqual(len(self._gate(content, alias_fail)), 1)
+        alias_throw = gate_finding(
+            severity="low",
+            title="Returning an input buffer without copying throws on retry",
+            evidence=ev,
+            line=1,
+        )
+        self.assertEqual(len(self._gate(content, alias_throw)), 1)
+        alias_dup = gate_finding(
+            severity="low",
+            title="Returning an input buffer without copying duplicates records on retry",
+            evidence=ev,
+            line=1,
+        )
+        self.assertEqual(len(self._gate(content, alias_dup)), 1)
+        alias_lost = gate_finding(
+            severity="low",
+            title="Returning an input buffer without copying causes records to be lost on retry",
+            evidence=ev,
+            line=1,
+        )
+        self.assertEqual(len(self._gate(content, alias_lost)), 1)
+        alias_drop = gate_finding(
+            severity="low",
+            title="Returning an input buffer without copying drops records on retry",
+            evidence=ev,
+            line=1,
+        )
+        self.assertEqual(len(self._gate(content, alias_drop)), 1)
+        tighten_fp = gate_finding(
+            severity="low",
+            title="Pre-existing state directory permissions are not tightened to 0700",
+            evidence=ev,
+            line=1,
+        )
+        self.assertEqual(self._gate(content, tighten_fp), [])
+        tighten_medium = gate_finding(
+            severity="medium",
+            title="Pre-existing state directory permissions are not tightened to 0700",
+            evidence=ev,
+            line=1,
+        )
+        self.assertEqual(len(self._gate(content, tighten_medium)), 1)
+        tighten_exposure = gate_finding(
+            severity="low",
+            title="Pre-existing state directory permissions are not tightened to 0700, letting attackers read credentials",
+            evidence=ev,
+            line=1,
+        )
+        self.assertEqual(len(self._gate(content, tighten_exposure)), 1)
+
+    def test_secret_lookback_heuristic_edge_gated_with_boundary_evidence(self):
+        boundary = 'if strings.HasSuffix(prev, ";") || strings.HasSuffix(prev, "{") {'
+        scan = "if productionSecretTokenPattern.MatchString(line) {"
+        empty_prefix = 'if strings.HasPrefix(prev, "") { break }'
+        leaky_boundary = 'if strings.HasSuffix(prev, "{") { log.Print(secret); break }'
+        next_boundary = 'if strings.HasSuffix(next, "{") { break }'
+        plain_boundary = 'if prev.endswith("{"): break'
+        write_boundary = 'if prev.endswith("{"): sys.stdout.write(secret)'
+        next_stops_boundary = 'if strings.HasSuffix(next, "{") { break }'
+        prev_stops_boundary = 'if strings.HasSuffix(prev, "{") { break }'
+        content = (
+            boundary + "\n" + scan + "\n" + empty_prefix + "\n" + leaky_boundary + "\n"
+            + next_boundary + "\n" + plain_boundary + "\n" + write_boundary + "\n"
+            + next_stops_boundary + "\n" + prev_stops_boundary + "\n"
+        )
+        fp = gate_finding(
+            title="Multiline secret lookback breaks on object-literal opener",
+            evidence=boundary,
+            line=1,
+        )
+        self.assertEqual(self._gate(content, fp), [])
+        other_evidence = gate_finding(
+            title="Multiline secret lookback breaks on object-literal opener",
+            evidence=scan,
+            line=2,
+        )
+        self.assertEqual(len(self._gate(content, other_evidence)), 1)
+        history_claim = gate_finding(
+            title="History lookback stops at system-prefixed IDs and omits older events",
+            evidence=boundary,
+            line=1,
+        )
+        self.assertEqual(len(self._gate(content, history_claim)), 1)
+        multiline_history = gate_finding(
+            title="Multiline history lookback stops at semicolons and omits older events",
+            evidence=boundary,
+            line=1,
+        )
+        self.assertEqual(len(self._gate(content, multiline_history)), 1)
+        leak_claim = gate_finding(
+            title="Secret lookback stops at object opener and leaks credentials",
+            evidence=boundary,
+            line=1,
+        )
+        self.assertEqual(len(self._gate(content, leak_claim)), 1)
+        expose_claim = gate_finding(
+            title="Secret lookback stops at object opener and exposes credentials",
+            evidence=boundary,
+            line=1,
+        )
+        self.assertEqual(len(self._gate(content, expose_claim)), 1)
+        empty_prefix_claim = gate_finding(
+            title="Secret lookback stops on every previous line",
+            evidence=empty_prefix,
+            line=3,
+        )
+        self.assertEqual(len(self._gate(content, empty_prefix_claim)), 1)
+        leaky_boundary_claim = gate_finding(
+            title="Secret lookback stops at object opener",
+            evidence=leaky_boundary,
+            line=4,
+        )
+        self.assertEqual(len(self._gate(content, leaky_boundary_claim)), 1)
+        real_claim = gate_finding(
+            title="Persisted field secret scan only matches token pattern",
+            evidence=scan,
+            line=2,
+        )
+        self.assertEqual(len(self._gate(content, real_claim)), 1)
+        next_line_claim = gate_finding(
+            title="Secret lookback reads the next line instead of the previous line",
+            evidence=next_boundary,
+            line=5,
+        )
+        self.assertEqual(len(self._gate(content, next_line_claim)), 1)
+        plain_boundary_claim = gate_finding(
+            title="Secret lookback stops at object opener",
+            evidence=plain_boundary,
+            line=6,
+        )
+        self.assertEqual(self._gate(content, plain_boundary_claim), [])
+        write_boundary_claim = gate_finding(
+            title="Secret lookback stops at object opener",
+            evidence=write_boundary,
+            line=7,
+        )
+        self.assertEqual(len(self._gate(content, write_boundary_claim)), 1)
+        next_stops_claim = gate_finding(
+            title="Secret lookback stops at next line instead of previous line",
+            evidence=next_stops_boundary,
+            line=8,
+        )
+        self.assertEqual(len(self._gate(content, next_stops_claim)), 1)
+        prev_stops_claim = gate_finding(
+            title="Secret lookback stops at next line instead of previous line",
+            evidence=prev_stops_boundary,
+            line=9,
+        )
+        self.assertEqual(self._gate(content, prev_stops_claim), [])
 
 
 class PostfinderGuardTests(unittest.TestCase):
