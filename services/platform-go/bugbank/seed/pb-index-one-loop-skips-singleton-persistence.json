@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-index-one-loop-skips-singleton-persistence",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "index-one-loop-skips-singleton-persistence",
+  "category": "data-integrity",
+  "trigger": "Loop starting at index one skips inputs with a single element",
+  "guard_missing": "No persistence path outside the loop for skipped inputs",
+  "root_cause": "Skipped lone blocks never save height progress, yet events still fire",
+  "example": "Indexer starts at the second transaction, so lone blocks never save progress",
+  "fix_example": "Persist progress outside the loop so each block commits state before its event fires",
+  "trap": "Skipped inputs need no persistence or another path saves state",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "CypherCommons/shroud-indexer",
+    "pr_number": 108,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by chaitika (MIT); verbatim comment not stored. Source: https://github.com/CypherCommons/shroud-indexer/pull/108#discussion_r3905395277 at src/block-data-providers/esplora/provider.ts:276.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

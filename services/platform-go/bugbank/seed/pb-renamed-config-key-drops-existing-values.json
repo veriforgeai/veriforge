@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-renamed-config-key-drops-existing-values",
+  "bank": "production",
+  "language": "Go",
+  "class": "renamed-config-key-drops-existing-values",
+  "category": "api-contract",
+  "trigger": "Config key renamed without reading old name, silently resetting existing deployments to defaults",
+  "guard_missing": "No fallback read of previous key name before applying default values",
+  "root_cause": "Config loader reads only the new key name, so deployments setting the old name silently get defaults.",
+  "example": "Environment variable renamed; deployments using the old name silently receive default limits",
+  "fix_example": "Fall back to the old key name when the new one is unset, and log a deprecation warning.",
+  "trap": "When a major version bump intentionally signals the breaking rename",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "nullforu/smctf",
+    "pr_number": 49,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/nullforu/smctf/pull/49#discussion_r2928742835 at internal/config/config.go:235.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

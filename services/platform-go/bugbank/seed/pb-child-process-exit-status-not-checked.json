@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-child-process-exit-status-not-checked",
+  "bank": "production",
+  "language": "Rust",
+  "class": "child-process-exit-status-not-checked",
+  "category": "error-handling",
+  "trigger": "Process spawned and waited on, but exit status never inspected for failure",
+  "guard_missing": "No check of exit status success after waiting for child process",
+  "root_cause": "wait() returns the exit status but the code never inspects it, so a failed child command goes unreported.",
+  "example": "pip install spawned, wait returns, exit code ignored, installation failure goes unreported",
+  "fix_example": "Capture the exit status from wait() and check success(), returning or reporting an error when the command failed.",
+  "trap": "Child process exit code is checked or failure is otherwise handled",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "prem-research/app",
+    "pr_number": 440,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by swarnimarun (MIT); verbatim comment not stored. Source: https://github.com/prem-research/app/pull/440#discussion_r1374699858 at src-tauri/src/swarm.rs:106.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

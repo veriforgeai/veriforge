@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-index-read-ignores-extra-elements",
+  "bank": "production",
+  "language": "Python",
+  "class": "index-read-ignores-extra-elements",
+  "category": "api-contract",
+  "trigger": "Fixed-arity parameter read by index silently accepts lists with surplus elements",
+  "guard_missing": "Missing destructuring unpack or explicit length check before reading elements",
+  "root_cause": "Fixed-arity parameter is read by index, so surplus elements are silently ignored instead of rejected.",
+  "example": "Reading two thresholds by index from a user list silently ignores a third value the user included",
+  "fix_example": "Destructure the parameter into exactly the expected names so wrong-length input raises an error immediately.",
+  "trap": "When extra elements are intentionally permitted or length is validated upstream",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "scikit-beam/scikit-beam",
+    "pr_number": 550,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by danielballan (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/scikit-beam/scikit-beam/pull/550#discussion_r315869836 at skbeam/core/roi.py:791.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-shared-package-var-returned-on-error",
+  "bank": "production",
+  "language": "Go",
+  "class": "shared-package-var-returned-on-error",
+  "category": "data-integrity",
+  "trigger": "Package-level variable accumulates results; error path returns stale data from prior call",
+  "guard_missing": "Declare result variable locally inside function scope",
+  "root_cause": "Package-level result variable persists between calls, so a failing call returns the previous call's data.",
+  "example": "Two sequential calls; second fails, returns first call's data from shared package variable",
+  "fix_example": "Declare the result variable inside the function so each call builds and returns only its own data.",
+  "trap": "Variable is function-local; each call gets fresh storage",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "mackerelio/mackerel-client-go",
+    "pr_number": 82,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by astj (Apache-2.0); verbatim comment not stored. Source: https://github.com/mackerelio/mackerel-client-go/pull/82#discussion_r234499743 at alerts.go:63.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

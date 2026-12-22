@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-mmap-misses-unflushed-buffered-writes",
+  "bank": "production",
+  "language": "Python",
+  "class": "mmap-misses-unflushed-buffered-writes",
+  "category": "data-integrity",
+  "trigger": "Mapping a buffered file while userspace writes remain unflushed",
+  "guard_missing": "No flush of pending writes before creating the mapping",
+  "root_cause": "Unflushed writes sit in userspace buffers; the mapping reads file pages from disk, bypassing those buffers and exposing stale bytes.",
+  "example": "Program writes to buffered file, maps without flushing, reads stale bytes",
+  "fix_example": "Call flush() on the buffered file before constructing the mapping so pending userspace writes reach the file and become visible through the mapping.",
+  "trap": "Not a bug when pending writes were flushed before the mapping was created",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "python.readthedocs.io",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (python.readthedocs.io); verbatim page text not stored. Source: https://python.readthedocs.io/en/latest/library/mmap.html. Merged near-duplicate pattern: Generalized pattern from public documentation case study (documentation.help); verbatim page text not stored. Source: https://documentation.help/Python-3.6.8/mmap.html.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

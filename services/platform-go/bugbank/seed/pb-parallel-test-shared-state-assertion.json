@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-parallel-test-shared-state-assertion",
+  "bank": "production",
+  "language": "Go",
+  "class": "parallel-test-shared-state-assertion",
+  "category": "concurrency",
+  "trigger": "Parallel tests mutate one shared key and assert exact counts",
+  "guard_missing": "No per-test isolation or serialization before exact-count assertions",
+  "root_cause": "Parallel subtests mutate one shared key and each asserts an exact count, so concurrent siblings make assertions fail.",
+  "example": "Subtests increment a shared counter, each asserting count equals one",
+  "fix_example": "Give each parallel test isolated state or distinct keys, or serialize access before asserting exact counts on shared state.",
+  "trap": "Parallel tests using distinct keys or isolated per-test state assert counts safely",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "gohacks.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (gohacks.dev); verbatim page text not stored. Source: https://gohacks.dev/library/go-t-parallel.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-separator-uses-loop-index-when-skipping",
+  "bank": "production",
+  "language": "Go",
+  "class": "separator-uses-loop-index-when-skipping",
+  "category": "api-contract",
+  "trigger": "Loop skips nil items but uses original index to decide separator emission",
+  "guard_missing": "No flag tracking whether any content was already written",
+  "root_cause": "Separator emission keys off the loop index, so skipped nil entries still trigger a leading newline.",
+  "example": "Error list with nil first entry and error second emits leading newline before first message",
+  "fix_example": "Track whether any message was already written and emit the separator only after the first write.",
+  "trap": "When no items are ever skipped or separator logic tracks written state",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "xjslang/xjs",
+    "pr_number": 489,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/xjslang/xjs/pull/489#discussion_r3842615076 at token/token.go:36.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

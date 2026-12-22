@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-wrapping-counter-loop-scans-entire-range",
+  "bank": "production",
+  "language": "Rust",
+  "class": "wrapping-counter-loop-scans-entire-range",
+  "category": "api-contract",
+  "trigger": "Loop advances wrapping counter toward pending items without order check",
+  "guard_missing": "No bound check that pending sequences lie ahead of counter",
+  "root_cause": "Counter wraps toward pending sequences without order check, scanning entire space",
+  "example": "Ack loop starts above pending sequences, wraps whole space, accumulating many entries",
+  "fix_example": "Filter pending sequences to those ahead of the start counter before looping",
+  "trap": "Pending items guaranteed ahead of the counter within one wrap",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ethereum/utp",
+    "pr_number": 137,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ogenev (MIT); verbatim comment not stored. Source: https://github.com/ethereum/utp/pull/137#discussion_r1935587758 at src/recv.rs:115.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

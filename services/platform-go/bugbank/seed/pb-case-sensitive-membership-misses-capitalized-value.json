@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-case-sensitive-membership-misses-capitalized-value",
+  "bank": "production",
+  "language": "Python",
+  "class": "case-sensitive-membership-misses-capitalized-value",
+  "category": "api-contract",
+  "trigger": "Membership check against lowercase list misses capitalized runtime values",
+  "guard_missing": "No case normalization before comparing against list entries",
+  "root_cause": "List entries are lowercase but runtime value is capitalized, so match fails",
+  "example": "platform.dist returns capitalized Ubuntu; code checks lowercase list, match fails",
+  "fix_example": "Normalize case on both sides, or match list entry casing exactly",
+  "trap": "Runtime values guaranteed lowercase, so case-sensitive comparison is safe",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "python-diamond/Diamond",
+    "pr_number": 614,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by shortdudey123 (MIT); verbatim comment not stored. Source: https://github.com/python-diamond/Diamond/pull/614#discussion_r104484240 at setup.py:None.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

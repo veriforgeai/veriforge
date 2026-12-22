@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-baseline-single-balance-instead-of-total",
+  "bank": "production",
+  "language": "Rust",
+  "class": "baseline-single-balance-instead-of-total",
+  "category": "data-integrity",
+  "trigger": "Baseline switches from aggregate total-value query to single-asset balance",
+  "guard_missing": "No check baseline query aggregates every asset the invariant requires",
+  "root_cause": "Aggregate total-value baseline replaced by one subject's single-asset balance, breaking comparison invariant",
+  "example": "Profit check compares against one account's single-currency balance while invariant requires total value",
+  "fix_example": "Query aggregate value across every held asset for baseline, not one subject's single-asset balance",
+  "trap": "Safe when baseline deliberately tracks one asset of one subject",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "White-Whale-Defi-Platform/v1-contracts",
+    "pr_number": 77,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by cyberhoward (MIT); verbatim comment not stored. Source: https://github.com/White-Whale-Defi-Platform/v1-contracts/pull/77#discussion_r763010700 at contracts/profit-check/src/contract.rs:65.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

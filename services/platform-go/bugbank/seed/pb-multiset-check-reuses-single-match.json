@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-multiset-check-reuses-single-match",
+  "bank": "production",
+  "language": "Rust",
+  "class": "multiset-check-reuses-single-match",
+  "category": "api-contract",
+  "trigger": "Containment check lets one actual element match every expected item",
+  "guard_missing": "No backtracking assignment giving each expected item a distinct element",
+  "root_cause": "One actual element satisfies every expected item so duplicate expectations pass",
+  "example": "Includes validator lets one reply element satisfy every expected item",
+  "fix_example": "Assign each expected item a distinct actual element via backtracking matching",
+  "trap": "Lengths equal and elements compared one-to-one in order",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kstrat2001/darkmux",
+    "pr_number": 3350,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by kstrat2001 (MIT); verbatim comment not stored. Source: https://github.com/kstrat2001/darkmux/pull/3350#discussion_r4357049988 at crates/darkmux-lab/src/providers/expect.rs:110.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

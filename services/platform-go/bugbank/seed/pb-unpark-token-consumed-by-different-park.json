@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unpark-token-consumed-by-different-park",
+  "bank": "production",
+  "language": "Rust",
+  "class": "unpark-token-consumed-by-different-park",
+  "category": "concurrency",
+  "trigger": "Unpark fires on a thread not yet about to park",
+  "guard_missing": "No shared state proving the thread is about to park",
+  "root_cause": "Unpark fires before the thread commits to parking, so an unrelated later park consumes the token and deadlocks.",
+  "example": "Coordinator unparks worker early; later unrelated park consumes token, deadlocking",
+  "fix_example": "Coordinate through shared state proving the thread is about to park before issuing unpark on its handle.",
+  "trap": "Unpark issued only after shared state confirms the worker is about to park",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "docs.rs",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (docs.rs); verbatim page text not stored. Source: https://docs.rs/loro-internal/1.10.3/aarch64-apple-darwin/loro_internal/sync/thread/fn.park.html. Merged near-duplicate pattern: Generalized pattern from public documentation case study (reth.rs); verbatim page text not stored. Source: https://reth.rs/docs/reth_concurrency/sync/thread/fn.park.html.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-pooled-thread-state-mutation-never-restored",
+  "bank": "production",
+  "language": "Rust",
+  "class": "pooled-thread-state-mutation-never-restored",
+  "category": "concurrency",
+  "trigger": "Async task changes network namespace on a shared worker thread",
+  "guard_missing": "No restore of prior state and no dedicated isolating thread",
+  "root_cause": "Task switches shared thread namespace without restore; other tasks inherit wrong namespace",
+  "example": "Task sets network namespace on shared pool thread, leaking to next task",
+  "fix_example": "Run closure on a dedicated thread that exits, or save and restore original namespace",
+  "trap": "Closure runs on a dedicated thread that exits afterward",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "containers/containrs",
+    "pr_number": 121,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by cyphar (Apache-2.0); verbatim comment not stored. Source: https://github.com/containers/containrs/pull/121#discussion_r500629487 at src/network/cni/namespace.rs:70.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

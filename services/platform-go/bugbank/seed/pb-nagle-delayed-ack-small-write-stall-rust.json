@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-nagle-delayed-ack-small-write-stall-rust",
+  "bank": "production",
+  "language": "Rust",
+  "class": "nagle-delayed-ack-small-write-stall",
+  "category": "concurrency",
+  "trigger": "Two small writes then read; Nagle holds second write pending ACK",
+  "guard_missing": "Request not coalesced into one write; TCP_NODELAY unset",
+  "root_cause": "Nagle holds second write pending ACK; delayed ACK waits to piggyback, stalling both sides until timer expiry.",
+  "example": "Client sends header and body separately, then blocks reading; each request stalls 40ms",
+  "fix_example": "Coalesce header and body into one write (writev/sendmsg) or set TCP_NODELAY; request sends without waiting for ACK timer.",
+  "trap": "Single write per request or TCP_NODELAY already set; large writes fill segments immediately.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "kanthi.in",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (kanthi.in); verbatim page text not stored. Source: https://kanthi.in/books/html/Networking/content/08-transport-and-applications/09b-tcp-nagle-and-delayed-ack.html. Merged near-duplicate pattern: Generalized pattern from public documentation case study (www.kanthi.in); verbatim page text not stored. Source: https://www.kanthi.in/books/html/Networking/content/08-transport-and-applications/09b-tcp-nagle-and-delayed-ack.html.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "rust"
+    ]
+  }
+}

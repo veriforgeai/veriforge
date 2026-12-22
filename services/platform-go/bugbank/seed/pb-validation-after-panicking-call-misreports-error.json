@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-validation-after-panicking-call-misreports-error",
+  "bank": "production",
+  "language": "Go",
+  "class": "validation-after-panicking-call-misreports-error",
+  "category": "error-handling",
+  "trigger": "Existence check runs after type-unsafe call that panics on wrong-type input",
+  "guard_missing": "Validate input type before the type-unsafe reflective call",
+  "root_cause": "Reflective call runs before existence check; wrong-type identifiers panic, misreported as generic error",
+  "example": "Wrong-type identifier reaches reflective lookup, panics, surfaces as generic error instead of not-found",
+  "fix_example": "Check identifier exists in map before invoking reflective population call",
+  "trap": "Safe when reflective call validates types and returns proper mismatch errors",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "openconfig/lemming",
+    "pr_number": 799,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by tejatamboli02 (Apache-2.0); verbatim comment not stored. Source: https://github.com/openconfig/lemming/pull/799#discussion_r4762418794 at dataplane/saiserver/tunnel.go:354.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

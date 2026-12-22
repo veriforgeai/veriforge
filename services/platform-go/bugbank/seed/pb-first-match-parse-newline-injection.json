@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-first-match-parse-newline-injection",
+  "bank": "production",
+  "language": "Rust",
+  "class": "first-match-parse-newline-injection",
+  "category": "security",
+  "trigger": "Parsing command output taking first matching line allows newline injection via paths",
+  "guard_missing": "Validate all output lines before trusting first-match parsed fields",
+  "root_cause": "Parser trusts first matching output line, so a newline in a path injects forged fields accepted as identity.",
+  "example": "Executable path containing newline injects fake authority line accepted as certificate identity",
+  "fix_example": "Validate every output line before trusting parsed fields, rejecting values with embedded newlines and cross-checking against verified identity.",
+  "trap": "When output format guarantees no embedded newlines in values",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kstrat2001/darkmux",
+    "pr_number": 3547,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by kstrat2001 (MIT); verbatim comment not stored. Source: https://github.com/kstrat2001/darkmux/pull/3547#discussion_r4534264285 at crates/darkmux-platform/src/macos.rs:252.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-child-update-clobbers-parent-scoped-state",
+  "bank": "production",
+  "language": "Go",
+  "class": "child-update-clobbers-parent-scoped-state",
+  "category": "data-integrity",
+  "trigger": "Child updates clobber shared parent state; last update wins for siblings",
+  "guard_missing": "Key parent state per child or merge updates instead of replacing",
+  "root_cause": "Child updates rewrite port-wide egress actions; last programmed member determines sibling behavior",
+  "example": "Each VLAN member added rewrites shared port egress config, breaking earlier members",
+  "fix_example": "Program decap actions in table keyed by port and VLAN, not shared port-wide state",
+  "trap": "Safe when each child owns a keyed slice of parent state",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "openconfig/lemming",
+    "pr_number": 767,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by mohankarthik (Apache-2.0); verbatim comment not stored. Source: https://github.com/openconfig/lemming/pull/767#discussion_r4344413757 at dataplane/saiserver/routing.go:1489.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

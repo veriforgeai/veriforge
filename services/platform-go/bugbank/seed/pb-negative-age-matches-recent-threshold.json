@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-negative-age-matches-recent-threshold",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "negative-age-matches-recent-threshold",
+  "category": "api-contract",
+  "trigger": "Future timestamp produces negative age that matches a recent-item threshold",
+  "guard_missing": "Clamp negative age to zero before threshold comparison",
+  "root_cause": "Future publish dates yield negative age, which still satisfies the recent-item threshold and earns the maximum boost.",
+  "example": "Future-dated content gets maximum recency boost because age is negative",
+  "fix_example": "Clamp negative age to zero, or return no boost when the published timestamp is later than now.",
+  "trap": "When timestamps are guaranteed to be in the past",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "efremidze/swift-patterns-mcp",
+    "pr_number": 95,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/efremidze/swift-patterns-mcp/pull/95#discussion_r2885638089 at src/sources/premium/patreon-scoring.ts:87.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

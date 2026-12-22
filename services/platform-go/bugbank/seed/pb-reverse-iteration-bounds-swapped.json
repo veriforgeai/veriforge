@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-reverse-iteration-bounds-swapped",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "reverse-iteration-bounds-swapped",
+  "category": "api-contract",
+  "trigger": "Reverse iteration passes start and end bounds swapped for the storage engine.",
+  "guard_missing": "Swap start and end bounds when reverse flag is set for the underlying store.",
+  "root_cause": "Reverse queries pass start and end bounds in an order the engine treats as empty when iterating backwards.",
+  "example": "LMDB range query sets start to lower bound, end to upper bound, reverse true; returns empty.",
+  "fix_example": "Swap start and end bounds when the reverse flag is set so the engine iterates the intended range.",
+  "trap": "When the storage engine expects bounds in the same order regardless of iteration direction.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "CypherCommons/shroud-indexer",
+    "pr_number": 105,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by notTanveer (MIT); verbatim comment not stored. Source: https://github.com/CypherCommons/shroud-indexer/pull/105#discussion_r3073793350 at src/storage/storage.service.ts:89.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

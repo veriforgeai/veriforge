@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-decode-error-sentinel-conflated-with-eof",
+  "bank": "production",
+  "language": "Go",
+  "class": "decode-error-sentinel-conflated-with-eof",
+  "category": "api-contract",
+  "trigger": "Scanner maps decode errors to EOF; invalid bytes terminate scanning early",
+  "guard_missing": "No distinction between end-of-input and invalid-byte error results",
+  "root_cause": "Error runes rewritten to EOF; invalid bytes terminate scanning, never yield illegal tokens",
+  "example": "Invalid byte decodes to error rune, rewritten to EOF instead of illegal token",
+  "fix_example": "Distinguish zero-width end-of-input from one-byte invalid decodes; map only former to EOF",
+  "trap": "Safe when input is guaranteed valid; error rune only signals EOF",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "xjslang/xjs",
+    "pr_number": 479,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/xjslang/xjs/pull/479#discussion_r3783662852 at scanner/scanner.go:94.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-right-associative-operator-parsed-as-left-associative",
+  "bank": "production",
+  "language": "Go",
+  "class": "right-associative-operator-parsed-as-left-associative",
+  "category": "api-contract",
+  "trigger": "Assignment operators registered as binary parse left-associative though language defines right-associative",
+  "guard_missing": "No dedicated right-associative parser for assignment-like operators",
+  "root_cause": "Compound assignments registered as binary operators inherit left-associative parsing",
+  "example": "Chained compound assignments build left-nested AST, not right-nested",
+  "fix_example": "Parse assignment-like operators with dedicated right-associative parser allowing same-precedence on right side",
+  "trap": "Safe when operator genuinely left-associative in the parsed language",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "xjslang/xjs",
+    "pr_number": 431,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/xjslang/xjs/pull/431#discussion_r3714532297 at jsextended/jsextended.go:63.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

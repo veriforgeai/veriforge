@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-subscription-active-before-handler-registered",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "subscription-active-before-handler-registered",
+  "category": "concurrency",
+  "trigger": "Server sends notifications after confirmation but before client registers handler",
+  "guard_missing": "Register handler before subscribing, or buffer early notifications",
+  "root_cause": "Notifications arrive before handler registration, leaving early ones unhandled",
+  "example": "Client sends subscribe frame; a notification arrives before the handler is registered",
+  "fix_example": "Register the handler before sending the subscribe request, or buffer notifications arriving before registration completes",
+  "trap": "Guaranteed notifications only after the client processes the subscribe response",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "alephium/alephium-web3",
+    "pr_number": 563,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by nop33 (LGPL-3.0); verbatim comment not stored. Source: https://github.com/alephium/alephium-web3/pull/563#discussion_r3578238953 at packages/web3/src/ws/websocket-client.ts:265.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

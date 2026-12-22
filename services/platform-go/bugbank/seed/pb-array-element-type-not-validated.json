@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-array-element-type-not-validated",
+  "bank": "production",
+  "language": "Rust",
+  "class": "array-element-type-not-validated",
+  "category": "api-contract",
+  "trigger": "Input validation checks array type but not element types",
+  "guard_missing": "Per-element type validation for array items",
+  "root_cause": "Validation checks only the container type, so arrays holding non-string elements pass unchecked to downstream consumers.",
+  "example": "API schema declares string array but validation only checks container type, accepting integer elements",
+  "fix_example": "After the array check, iterate elements and reject any item that is not a string.",
+  "trap": "Downstream consumer validates each element, so the container-only check loses nothing.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "open-gsd/gsd-browser",
+    "pr_number": 26,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/open-gsd/gsd-browser/pull/26#discussion_r3358414730 at cli/src/mcp.rs:1944.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust",
+      "protocol-spec"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unary-not-binds-tighter-than-comparison",
+  "bank": "production",
+  "language": "Rust",
+  "class": "unary-not-binds-tighter-than-comparison",
+  "category": "api-contract",
+  "trigger": "Condition negates left operand of comparison instead of negating whole comparison",
+  "guard_missing": "Missing parentheses leave negation applied to operand rather than comparison",
+  "root_cause": "Unary not binds tighter than comparison; negation complements operand instead of comparison",
+  "example": "Bounds check negates left operand; bitwise complement makes valid fail, invalid pass",
+  "fix_example": "Parenthesize comparison before negating, or rewrite check as explicit disjunction of invalid conditions",
+  "trap": "Safe when parentheses wrap comparison or language gives not lower precedence",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Actyx/banyan",
+    "pr_number": 115,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by rkuhn (Apache-2.0); verbatim comment not stored. Source: https://github.com/Actyx/banyan/pull/115#discussion_r1022740405 at banyan/src/forest/mod.rs:255.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

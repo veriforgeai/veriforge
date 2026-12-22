@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-empty-config-block-skips-security-mode",
+  "bank": "production",
+  "language": "Go",
+  "class": "empty-config-block-skips-security-mode",
+  "category": "security",
+  "trigger": "Empty config block installs no options; only filled fields trigger checks",
+  "guard_missing": "Check block presence, not just whether fields have values",
+  "root_cause": "Empty TLS block installs no options, so a plaintext URL connects unencrypted",
+  "example": "Empty TLS block with plaintext URL connects without encryption",
+  "fix_example": "Apply TLS whenever the block is present, using system roots if no CA is set",
+  "trap": "Empty block documented to mean the feature is disabled",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "WirelessCar/nauth",
+    "pr_number": 452,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by choufraise (Apache-2.0); verbatim comment not stored. Source: https://github.com/WirelessCar/nauth/pull/452#discussion_r4667507053 at internal/adapter/outbound/nats/tls.go:50.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}
