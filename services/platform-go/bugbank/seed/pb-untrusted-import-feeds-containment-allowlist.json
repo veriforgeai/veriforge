@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-untrusted-import-feeds-containment-allowlist",
+  "bank": "production",
+  "language": "Go",
+  "class": "untrusted-import-feeds-containment-allowlist",
+  "category": "security",
+  "trigger": "Imported archive work-directory paths stored verbatim later load into containment roots",
+  "guard_missing": "Imported paths skip canonicalization and existence checks that interactive additions get",
+  "root_cause": "Verbatim imported paths become tool-containment roots without canonicalization or validation",
+  "example": "Archive import lists filesystem root as work directory, auto-allowing tool file reads everywhere",
+  "fix_example": "Skip imported rows or re-canonicalize and validate each path before adding to containment roots",
+  "trap": "Not a bug when imported paths are re-canonicalized and validated first",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "v0lka/c0wrk",
+    "pr_number": 286,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by v0lka (MIT); verbatim comment not stored. Source: https://github.com/v0lka/c0wrk/pull/286#discussion_r4802008562 at backend/session/import_dest.go:462.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

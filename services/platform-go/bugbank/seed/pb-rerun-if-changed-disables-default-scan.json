@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-rerun-if-changed-disables-default-scan",
+  "bank": "production",
+  "language": "Rust",
+  "class": "rerun-if-changed-disables-default-scan",
+  "category": "data-integrity",
+  "trigger": "Build script's first rerun-if-changed directive replaces default package-wide scan",
+  "guard_missing": "No check that every input is listed before default scan is disabled",
+  "root_cause": "First rerun-if-changed directive disables default package-wide scan; unlisted edits trigger no rebuild",
+  "example": "Build script lists one input path; other source edits trigger no rebuild, shipping stale artifacts",
+  "fix_example": "List all inputs plus build script in rerun-if-changed directives, or emit none to keep default scanning",
+  "trap": "Directive deliberately lists all inputs; the narrower scan matches real dependencies",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "internals.rust-lang.org",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (internals.rust-lang.org); verbatim page text not stored. Source: https://internals.rust-lang.org/t/cargo-idea-fixing-rerun-if-changed-modularity/20603. Merged near-duplicate pattern: Generalized pattern from public documentation case study (users.rust-lang.org); verbatim page text not stored. Source: https://users.rust-lang.org/t/how-can-i-make-build-rs-rerun-every-time-that-cargo-run-or-cargo-build-is-run/51852.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "rust"
+    ]
+  }
+}

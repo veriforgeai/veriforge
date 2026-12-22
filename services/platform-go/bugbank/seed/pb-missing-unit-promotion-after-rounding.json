@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-missing-unit-promotion-after-rounding",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "missing-unit-promotion-after-rounding",
+  "category": "ui-state",
+  "trigger": "Rounding a scaled value can reach unit base without promoting to the next unit",
+  "guard_missing": "No post-rounding check that rounded value still fits below current unit base",
+  "root_cause": "Rounding can push scaled value to unit base without promotion, displaying 1000 of smaller unit",
+  "example": "Size formatter displays 1000 of a smaller unit after rounding instead of one of next unit",
+  "fix_example": "After rounding, if value reaches unit base and exponent is not pinned, promote to next unit and recompute",
+  "trap": "When the caller pins the exponent explicitly or rounding never reaches the unit base",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "chromaui/addon-visual-tests",
+    "pr_number": 399,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by valentinpalkovic (MIT); verbatim comment not stored. Source: https://github.com/chromaui/addon-visual-tests/pull/399#discussion_r3232207983 at src/utils/formatBytes.ts:25.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

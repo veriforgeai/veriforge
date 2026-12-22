@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-missing-read-lock-concurrent-filesystem-access",
+  "bank": "production",
+  "language": "Go",
+  "class": "missing-read-lock-concurrent-filesystem-access",
+  "category": "concurrency",
+  "trigger": "Function reads shared filesystem state without acquiring the required read lock first",
+  "guard_missing": "No read lock acquisition before accessing shared mutable filesystem data",
+  "root_cause": "The function iterates shared digest files without acquiring the required read lock, racing concurrent writers.",
+  "example": "LastDigests iterates digest files while a concurrent write modifies them, causing race conditions",
+  "fix_example": "Acquire the read lock before touching shared filesystem state and release it after iteration completes.",
+  "trap": "The caller already holds the read lock before invoking this function.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "decred/dcrtime",
+    "pr_number": 84,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by lukebp (ISC); verbatim comment not stored. Source: https://github.com/decred/dcrtime/pull/84#discussion_r1023273570 at dcrtimed/backend/filesystem/filesystem.go:754.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

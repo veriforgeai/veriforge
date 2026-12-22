@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-default-token-decimals-wrong-amounts",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "default-token-decimals-wrong-amounts",
+  "category": "data-integrity",
+  "trigger": "Token amounts converted with hardcoded default decimals instead of actual contract decimals",
+  "guard_missing": "Missing lookup of the token's real decimals before converting amounts",
+  "root_cause": "Amounts converted with a hardcoded default decimal count instead of the provider-reported decimals",
+  "example": "Assuming 18 decimals for a 6-decimal stablecoin misstates balances by twelve orders of magnitude",
+  "fix_example": "Read the token's decimals from the provider response and use them for amount conversion",
+  "trap": "Conversion fetches decimals from the token contract or the token genuinely uses the default",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "bitaccess/coinlib",
+    "pr_number": 278,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by lexy212 (MIT); verbatim comment not stored. Source: https://github.com/bitaccess/coinlib/pull/278#discussion_r860350200 at packages/coinlib-ethereum/src/NetworkDataBlockbook.ts:217.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

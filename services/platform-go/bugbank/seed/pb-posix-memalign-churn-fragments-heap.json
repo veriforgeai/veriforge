@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-posix-memalign-churn-fragments-heap",
+  "bank": "production",
+  "language": "Python",
+  "class": "posix-memalign-churn-fragments-heap",
+  "category": "resource-lifecycle",
+  "trigger": "Page-aligned posix_memalign allocations repeated under load fragment the glibc heap until OOM",
+  "guard_missing": "Large page-aligned buffers lack mmap or a dedicated pool",
+  "root_cause": "Aligned posix_memalign allocations share malloc's heap; alloc-free churn fragments it, growing resident memory until OOM",
+  "example": "Server hands page-aligned posix_memalign buffers per request; freed chunks scatter until restart",
+  "fix_example": "Use mmap for large page-aligned buffers, or pool buffers to avoid alloc-free churn on the shared heap",
+  "trap": "Pooled buffers reused without alloc-free churn never fragment the heap",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "ravendb.net",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (ravendb.net); verbatim page text not stored. Source: https://ravendb.net/blog/production-postmortem-the-memory-leak-that-only-happened-on-linux. Merged near-duplicate pattern: Generalized pattern from public documentation case study (blogs.hibernatingrhinos.com); verbatim page text not stored. Source: https://blogs.hibernatingrhinos.com/Blog/195681-b/production-postmortem-the-memory-leak-that-only-happened-on-linux. Merged near-duplicate pattern: Generalized pattern from public documentation case study (ayende.net); verbatim page text not stored. Source: https://ayende.net/Blog/195681-b/production-postmortem-the-memory-leak-that-only-happened-on-linux. Merged near-duplicate pattern: Generalized pattern from public documentation case study (ayende.org); verbatim page text not stored. Source: https://ayende.org/Blog/195681-b/production-postmortem-the-memory-leak-that-only-happened-on-linux.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

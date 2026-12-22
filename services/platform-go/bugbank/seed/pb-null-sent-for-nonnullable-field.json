@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-null-sent-for-nonnullable-field",
+  "bank": "production",
+  "language": "Go",
+  "class": "null-sent-for-nonnullable-field",
+  "category": "api-contract",
+  "trigger": "Update payload sets null for a server-declared NOT NULL column",
+  "guard_missing": "No validation of payload values against server nullability constraints",
+  "root_cause": "Payload serializes explicit null for a NOT NULL column, causing constraint violation",
+  "example": "Clearing a description field by assigning nil; server rejects with constraint violation",
+  "fix_example": "Send schema default (empty string) instead of null when clearing non-nullable fields",
+  "trap": "Server column is nullable or API treats null as omit",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "PrefectHQ/prefect-operator",
+    "pr_number": 311,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by chrisguidry (Apache-2.0); verbatim comment not stored. Source: https://github.com/PrefectHQ/prefect-operator/pull/311#discussion_r3665415448 at internal/prefect/workqueue.go:208.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

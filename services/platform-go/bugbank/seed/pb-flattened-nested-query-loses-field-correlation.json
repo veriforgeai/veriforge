@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-flattened-nested-query-loses-field-correlation",
+  "bank": "production",
+  "language": "Python",
+  "class": "flattened-nested-query-loses-field-correlation",
+  "category": "data-integrity",
+  "trigger": "Nested objects flattened into independent term queries, losing per-object field correlation.",
+  "guard_missing": "No nested encoding preserving field grouping within each array element object.",
+  "root_cause": "Flattened term queries let values from different array elements combine into false matches.",
+  "example": "Query a=5 AND b=9 falsely matches when values sit in different array elements.",
+  "fix_example": "Use nested encoding preserving per-object field grouping, or reject multi-field filters over array elements.",
+  "trap": "Documents use nested encoding, or queries involve only single-level scalar fields.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "datastax/graph-rag",
+    "pr_number": 148,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by bjchambers (Apache-2.0); verbatim comment not stored. Source: https://github.com/datastax/graph-rag/pull/148#discussion_r1962429716 at packages/langchain-graph-retriever/src/langchain_graph_retriever/adapters/open_search.py:84.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

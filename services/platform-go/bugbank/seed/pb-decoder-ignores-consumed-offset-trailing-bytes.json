@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-decoder-ignores-consumed-offset-trailing-bytes",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "decoder-ignores-consumed-offset-trailing-bytes",
+  "category": "api-contract",
+  "trigger": "Message decoder ignores parse offset allowing trailing bytes to be silently accepted",
+  "guard_missing": "Offset compared against buffer length after parsing",
+  "root_cause": "Decoder discards the parse offset, never verifying that all buffer bytes were consumed",
+  "example": "Decoder parses string from buffer but never checks whether all bytes were consumed",
+  "fix_example": "Capture the parse offset and reject the message when it differs from the buffer length",
+  "trap": "Decoder verifies offset equals buffer length after parsing",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "qumo-dev/gomoqt",
+    "pr_number": 93,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/qumo-dev/gomoqt/pull/93#discussion_r3089408929 at moq-web/src/internal/message/goaway.ts:47.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

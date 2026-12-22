@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-partial-once-guard-allows-double-cleanup",
+  "bank": "production",
+  "language": "Go",
+  "class": "partial-once-guard-allows-double-cleanup",
+  "category": "concurrency",
+  "trigger": "Once wraps only channel close; concurrent callers race into unguarded cleanup",
+  "guard_missing": "Entire stop path including cleanup callbacks wrapped in one Once",
+  "root_cause": "Once guards only channel close; concurrent callers both invoke the cleanup callback twice",
+  "example": "Stop guards channel close via Once; extraStop runs outside, invoked twice",
+  "fix_example": "Wrap the entire stop path including close and cleanup in one once-guard so cleanup runs once",
+  "trap": "Unguarded operations are idempotent and safe for concurrent invocation",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "MikkoParkkola/nowifi",
+    "pr_number": 30,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (NOASSERTION); verbatim comment not stored. Source: https://github.com/MikkoParkkola/nowifi/pull/30#discussion_r3107663264 at go/internal/tunnel/tunnel.go:63.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

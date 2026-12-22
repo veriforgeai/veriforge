@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-early-return-skips-deadline-fallback",
+  "bank": "production",
+  "language": "Go",
+  "class": "early-return-skips-deadline-fallback",
+  "category": "concurrency",
+  "trigger": "Helper returns early on error before registering context-based deadline fallback causing caller hang",
+  "guard_missing": "Context-based fallback registered before fallible operation",
+  "root_cause": "Error path returns before registering the context deadline fallback, leaving shutdown waits unenforced",
+  "example": "Shutdown helper returns on stream open failure without setting up context deadline closing connection",
+  "fix_example": "Send best-effort but always register a context-done fallback that closes the connection before returning",
+  "trap": "Fallback deadline is registered before attempting the fallible operation",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "qumo-dev/gomoqt",
+    "pr_number": 93,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/qumo-dev/gomoqt/pull/93#discussion_r3089409008 at moqt/server.go:529.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}
