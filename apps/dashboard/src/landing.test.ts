@@ -1641,6 +1641,8 @@ describe('landing calibration benchmark', () => {
     expect(LANDING_CALIBRATION_BENCHMARK.note).toContain('Bug Patterns Bank on in every round')
     expect(LANDING_CALIBRATION_BENCHMARK.note).toContain('counted separately from precision')
     expect(LANDING_CALIBRATION_BENCHMARK.note).toContain('/eval')
+    expect(landingCss).toMatch(/\.vf-daily-grid\s*\{[^}]*grid-template-columns:\s*repeat\(3,/s)
+    expect(landingCss).toMatch(/\.vf-calibration-grid\s*\{[^}]*grid-template-columns:\s*repeat\(4,/s)
   })
 })
 
