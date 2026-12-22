@@ -2047,6 +2047,63 @@ class BankGateDocumentedBehaviorFamilyTests(unittest.TestCase):
             "bug_bank_hints": [HINT],
         }
 
+    def test_permissions_hardening_wording_gated_on_low_severity(self):
+        content = (
+            "if err := os.MkdirAll(dirPath, 0o700); err != nil {\n"
+            "\treturn err\n"
+            "}\n"
+        )
+        advisory = gate_finding(
+            severity="low",
+            title="Pre-existing state directory permissions not enforced to 0700",
+            file="services/platform-go/persistence.go",
+            line=1,
+            evidence="if err := os.MkdirAll(dirPath, 0o700); err != nil {",
+        )
+        self.assertEqual(self._gate(content, advisory), [])
+        medium = {**advisory, "severity": "medium"}
+        self.assertEqual(len(self._gate(content, medium)), 1)
+        concrete = {
+            **advisory,
+            "title": "Pre-existing state directory permissions not enforced to 0700, exposing records to other users",
+        }
+        self.assertEqual(len(self._gate(content, concrete)), 1)
+
+    def test_temp_file_cleanup_wording_gated_with_temp_api_evidence(self):
+        content = (
+            'tmp, err := os.CreateTemp(dirPath, ".lifecycle-*.tmp")\n'
+            "if err != nil {\n"
+            "\treturn err\n"
+            "}\n"
+            "\treturn summary\n"
+        )
+        advisory = gate_finding(
+            severity="low",
+            title="Snapshot temp files in state directory are never cleaned after a crash",
+            file="services/platform-go/persistence.go",
+            line=1,
+            evidence='tmp, err := os.CreateTemp(dirPath, ".lifecycle-*.tmp")',
+        )
+        self.assertEqual(self._gate(content, advisory), [])
+        unanchored = {**advisory, "evidence": "\treturn summary", "line": 5}
+        self.assertEqual(len(self._gate(content, unanchored)), 1)
+
+    def test_login_allowlist_scope_wording_gated_with_guard_evidence(self):
+        guard = 'if login != "" && strings.EqualFold(strings.TrimPrefix(candidate, "@"), login) {'
+        content = guard + "\n\treturn true\n"
+        scoped = gate_finding(
+            severity="low",
+            title="GitHub login allowlist not restricted to GitHub-authenticated profiles",
+            file="services/platform-go/admin_overview.go",
+            line=1,
+            evidence=guard,
+        )
+        self.assertEqual(self._gate(content, scoped), [])
+        unanchored = {**scoped, "evidence": "\treturn true"}
+        self.assertEqual(len(self._gate(content, unanchored)), 1)
+        other_claim = {**scoped, "title": "Allowlist check accepts arbitrary provider claims"}
+        self.assertEqual(len(self._gate(content, other_claim)), 1)
+
     def test_file_level_twin_adjacent_family_no_longer_suppresses(self):
         evidence = "\treturn summary"
         guard = '\tif !strings.EqualFold(strings.TrimSpace(profile.AuthProvider), "github") {\n\t\treturn false\n\t}\n'
@@ -2239,6 +2296,213 @@ class BankGateDocumentedBehaviorFamilyTests(unittest.TestCase):
             line=1,
         )
         self.assertEqual(len(self._gate(content, real_claim)), 1)
+
+    def test_metering_line_skip_wording_gated_with_unmarshal_guard(self):
+        guard = "if err := json.Unmarshal(scanner.Bytes(), &entry); err != nil {"
+        plain = "for scanner.Scan() {"
+        content = guard + "\n\tcontinue\n}\n"
+        title = "Malformed metering lines silently skipped without marking totals incomplete"
+        fp = gate_finding(
+            severity="low",
+            title=title,
+            file="services/platform-go/admin_overview.go",
+            line=1,
+            evidence=guard,
+        )
+        self.assertEqual(self._gate(content, fp), [])
+        plain_content = plain + "\n"
+        unguarded = gate_finding(
+            severity="low",
+            title=title,
+            file="services/platform-go/admin_overview.go",
+            line=1,
+            evidence=plain,
+        )
+        self.assertEqual(len(self._gate(plain_content, unguarded)), 1)
+        real_claim = gate_finding(
+            severity="medium",
+            title="Scanner error ignored, silently truncating metering totals",
+            file="services/platform-go/admin_overview.go",
+            line=1,
+            evidence=plain,
+        )
+        self.assertEqual(len(self._gate(plain_content, real_claim)), 1)
+        continue_only = gate_finding(
+            severity="low",
+            title=title,
+            file="services/platform-go/admin_overview.go",
+            line=1,
+            evidence="\tcontinue",
+        )
+        self.assertEqual(len(self._gate("\tcontinue\n", continue_only)), 1)
+        quoted_skip = gate_finding(
+            severity="low",
+            title=title,
+            file="services/platform-go/admin_overview.go",
+            line=2,
+            evidence="\tcontinue",
+        )
+        self.assertEqual(self._gate(guard + "\n\tcontinue\n}\n", quoted_skip), [])
+
+    def test_cleartext_arbitrary_origin_wording_gated_but_hardcoded_http_kept(self):
+        content = '\treturn u\n\treturn strings.TrimRight(u, "/")\n'
+        token_url = gate_finding(
+            severity="high",
+            title="Token URL accepts cleartext/arbitrary origin for client_secret POST",
+            file="services/platform-go/github_oauth.go",
+            line=1,
+            evidence="\treturn u",
+        )
+        api_base = gate_finding(
+            severity="high",
+            title="API base URL accepts cleartext/arbitrary origin for Bearer token",
+            file="services/platform-go/github_oauth.go",
+            line=2,
+            evidence='\treturn strings.TrimRight(u, "/")',
+        )
+        self.assertEqual(self._gate(content, token_url), [])
+        self.assertEqual(self._gate(content, api_base), [])
+        hardcoded = '\tendpoint := "http://token.example.com"\n'
+        unguarded = {**token_url, "evidence": '\tendpoint := "http://token.example.com"'}
+        self.assertEqual(len(self._gate(hardcoded, unguarded)), 1)
+        other = {**token_url, "title": "OAuth token compared with non-constant-time equality"}
+        self.assertEqual(len(self._gate(content, other)), 1)
+
+    def test_uncertain_finish_durability_pending_wording_gated_with_evidence_guard(self):
+        ev = "\tif !isUncertainPersistence(err) {"
+        plain = "\tr.state = StateRunning"
+        content = ev + "\n\t\treturn err\n}\n"
+        title = "Uncertain finish does not mark record durability-pending, allowing eviction before durable"
+        fp = gate_finding(
+            severity="high",
+            title=title,
+            file="services/platform-go/persistence.go",
+            line=1,
+            evidence=ev,
+        )
+        self.assertEqual(self._gate(content, fp), [])
+        plain_content = plain + "\n"
+        unguarded = gate_finding(
+            severity="high",
+            title=title,
+            file="services/platform-go/persistence.go",
+            line=1,
+            evidence=plain,
+        )
+        self.assertEqual(len(self._gate(plain_content, unguarded)), 1)
+
+    def test_persisted_state_without_enum_validation_gated_with_load_evidence(self):
+        ev = "\t\tstate: dto.State,"
+        plain = '\treturn errors.New("invalid generation")'
+        content = ev + "\n"
+        title = "Persisted job state restored without enum validation"
+        fp = gate_finding(
+            severity="medium",
+            title=title,
+            file="services/platform-go/persistence.go",
+            line=1,
+            evidence=ev,
+        )
+        self.assertEqual(self._gate(content, fp), [])
+        plain_content = plain + "\n"
+        unguarded = gate_finding(
+            severity="medium",
+            title=title,
+            file="services/platform-go/persistence.go",
+            line=1,
+            evidence=plain,
+        )
+        self.assertEqual(len(self._gate(plain_content, unguarded)), 1)
+
+    def test_metering_limitreader_truncation_wording_gated_with_limitreader_evidence(self):
+        ev = "scanner := bufio.NewScanner(io.LimitReader(file, maxMeteringLogBytes))"
+        plain = "scanner := bufio.NewScanner(file)"
+        content = "\t" + ev + "\n"
+        title = "LimitReader truncation not flagged incomplete when file grows after Lstat size check"
+        fp = gate_finding(
+            severity="low",
+            title=title,
+            file="services/platform-go/admin_overview.go",
+            line=1,
+            evidence=ev,
+        )
+        self.assertEqual(self._gate(content, fp), [])
+        plain_content = "\t" + plain + "\n"
+        unguarded = gate_finding(
+            severity="low",
+            title=title,
+            file="services/platform-go/admin_overview.go",
+            line=1,
+            evidence=plain,
+        )
+        self.assertEqual(len(self._gate(plain_content, unguarded)), 1)
+        plain_scan = "for scanner.Scan() {"
+        real = gate_finding(
+            severity="medium",
+            title="Scanner error ignored, silently truncating metering totals",
+            file="services/platform-go/admin_overview.go",
+            line=1,
+            evidence=plain_scan,
+        )
+        self.assertEqual(len(self._gate(plain_scan + "\n", real)), 1)
+
+    def test_fingerprint_no_contents_wording_gated_with_contents_nil_evidence(self):
+        ev = "\t\t\tjob.Contents = nil"
+        plain = '\t\tif dto.Fingerprint != "" && jobFingerprint(job) != dto.Fingerprint {'
+        content = ev + "\n"
+        title = "Fingerprint is not verified for records without contents"
+        fp = gate_finding(
+            severity="medium",
+            title=title,
+            file="services/platform-go/persistence.go",
+            line=1,
+            evidence=ev,
+        )
+        self.assertEqual(self._gate(content, fp), [])
+        plain_content = plain + "\n"
+        unguarded = gate_finding(
+            severity="medium",
+            title=title,
+            file="services/platform-go/persistence.go",
+            line=1,
+            evidence=plain,
+        )
+        self.assertEqual(len(self._gate(plain_content, unguarded)), 1)
+
+    def test_r21_trap_paraphrases_widen_existing_families_with_counterexamples(self):
+        blank_title = "Blank CSV lines are rejected as short data rows"
+        blank_ev = "if len(row) != expected:"
+        self.assertEqual(self._gate(
+            blank_ev + "\n",
+            gate_finding(severity="low", title=blank_title, evidence=blank_ev, line=1),
+        ), [])
+        plain_ev = "rows = list(reader)"
+        self.assertEqual(len(self._gate(
+            plain_ev + "\n",
+            gate_finding(severity="low", title=blank_title, evidence=plain_ev, line=1),
+        )), 1)
+        gap_title = "Mixed punctuation and whitespace gap expands to repeated separators"
+        gap_ev = 'result += gap === "" ? joiner : convertGap(gap, joiner);'
+        self.assertEqual(self._gate(
+            gap_ev + "\n",
+            gate_finding(severity="medium", title=gap_title, evidence=gap_ev, line=1),
+        ), [])
+        gap_plain = "result += gap;"
+        self.assertEqual(len(self._gate(
+            gap_plain + "\n",
+            gate_finding(severity="medium", title=gap_title, evidence=gap_plain, line=1),
+        )), 1)
+        bound_title = "All records are accumulated without any size bound"
+        bound_ev = "records.append(dict(zip(headers, row)))"
+        self.assertEqual(self._gate(
+            bound_ev + "\n",
+            gate_finding(severity="low", title=bound_title, evidence=bound_ev, line=1),
+        ), [])
+        hard_title = "All records are accumulated without any size bound, crashing on large input"
+        self.assertEqual(len(self._gate(
+            bound_ev + "\n",
+            gate_finding(severity="low", title=hard_title, evidence=bound_ev, line=1),
+        )), 1)
 
     def test_coverage_validation_claim_gated_with_coverage_evidence(self):
         ev = "if coverage.ChunksReviewed > coverage.ChunksTotal || coverage.FilesTotal > 0 {"
@@ -2920,6 +3184,135 @@ class BankGateDocumentedBehaviorFamilyTests(unittest.TestCase):
         )
         self.assertEqual(self._gate(content, prev_stops_claim), [])
 
+    def test_r24_recall_fp_families_gated_with_guard_absent_counterexamples(self):
+        scheme = 'if (parsed.Scheme != "http" && parsed.Scheme != "https") || parsed.Host == "" {'
+        hardcoded = 'scheme := "http"'
+        redirect_title = "Configured redirect URI may use http for any host, leaking authorization code"
+        redirect_fp = gate_finding(title=redirect_title, evidence=scheme, line=1)
+        redirect_unguarded = gate_finding(title=redirect_title, evidence=hardcoded, line=2)
+        self.assertEqual(self._gate(scheme + "\n" + hardcoded, redirect_fp), [])
+        self.assertEqual(len(self._gate(scheme + "\n" + hardcoded, redirect_unguarded)), 1)
+        loose_scheme = 'if (parsed.Scheme != "http" || parsed.Scheme != "https") {'
+        self.assertEqual(
+            len(self._gate(loose_scheme + "\n" + hardcoded, gate_finding(title=redirect_title, evidence=loose_scheme, line=1))),
+            1,
+        )
+        scheme_with_http = 'endpoint := "http://token.example.com"; if parsed.Scheme != "http" && parsed.Scheme != "https" {'
+        token_title = "Configured token endpoint accepts http for client credentials"
+        self.assertEqual(
+            len(self._gate(scheme_with_http, gate_finding(title=token_title, evidence=scheme_with_http, line=1))),
+            1,
+        )
+
+        go_ctx = "go func() { repos <- svc.fetchInventory(r.Context(), accessToken) }()"
+        deadline_created = "ctx, cancel := context.WithTimeout(r.Context(), 12*time.Second)"
+        done_select = "select {\ncase <-ctx.Done():\n    return\n}"
+        timeout_select = (
+            "select {\n"
+            "case inventory := <-inventoryCh:\n"
+            "    return inventory\n"
+            "case <-ctx.Done():\n"
+            "    return\n"
+            "}"
+        )
+        send_select = (
+            "select {\n"
+            "case repos <- svc.fetchInventory(ctx, accessToken):\n"
+            "    return\n"
+            "case <-ctx.Done():\n"
+            "    return\n"
+            "}"
+        )
+        parent_select = (
+            "select {\n"
+            "case inventory := <-inventoryCh:\n"
+            "    return inventory\n"
+            "case <-parent.Done():\n"
+            "    return\n"
+            "}"
+        )
+        alias_select = (
+            "derived := ctx\n"
+            "select {\n"
+            "case inventory := <-inventoryCh:\n"
+            "    return inventory\n"
+            "case <-derived.Done():\n"
+            "    return\n"
+            "}"
+        )
+        deadline = deadline_created + "\n" + timeout_select
+        deadline_send = deadline_created + "\n" + send_select
+        deadline_parent = "ctx, cancel := context.WithTimeout(parent, 12*time.Second)\n" + parent_select
+        deadline_alias = deadline_created + "\n" + alias_select
+        unselected = deadline_created + "\nrepos <- svc.fetchInventory(ctx, accessToken)\n" + done_select
+        timeout_title = "Callback blocks indefinitely on inventory goroutine with no timeout"
+        timeout_fp = gate_finding(severity="low", title=timeout_title, evidence=deadline, line=1)
+        timeout_alias_fp = gate_finding(severity="low", title=timeout_title, evidence=deadline_alias, line=1)
+        timeout_send = gate_finding(severity="low", title=timeout_title, evidence=deadline_send, line=1)
+        timeout_parent = gate_finding(severity="low", title=timeout_title, evidence=deadline_parent, line=1)
+        timeout_created = gate_finding(severity="low", title=timeout_title, evidence=deadline_created, line=1)
+        timeout_unselected = gate_finding(severity="low", title=timeout_title, evidence=unselected, line=1)
+        timeout_unguarded = gate_finding(severity="low", title=timeout_title, evidence=go_ctx, line=1)
+        self.assertEqual(self._gate(deadline + "\n" + go_ctx, timeout_fp), [])
+        self.assertEqual(self._gate(deadline_alias + "\n" + go_ctx, timeout_alias_fp), [])
+        self.assertEqual(len(self._gate(deadline_send + "\n" + go_ctx, timeout_send)), 1)
+        self.assertEqual(len(self._gate(deadline_parent + "\n" + go_ctx, timeout_parent)), 1)
+        self.assertEqual(len(self._gate(deadline + "\n" + go_ctx, timeout_created)), 1)
+        self.assertEqual(len(self._gate(unselected + "\n" + go_ctx, timeout_unselected)), 1)
+        self.assertEqual(len(self._gate(go_ctx, timeout_unguarded)), 1)
+
+        sidecar_rm = "if err := removeFile(s.contentsPath); err != nil {"
+        sidecar_other = "if err := os.Remove(legacyPath); err != nil {"
+        sync_title = "Legacy sidecar removal not followed by directory sync"
+        sync_fp = gate_finding(severity="low", title=sync_title, evidence=sidecar_rm, line=1)
+        sync_unguarded = gate_finding(severity="low", title=sync_title, evidence=sidecar_other, line=2)
+        before_barrier = gate_finding(
+            title="Legacy sidecar is deleted before the schema-3 snapshot is durable",
+            evidence=sidecar_rm,
+            line=1,
+        )
+        content = sidecar_rm + "\n" + sidecar_other
+        self.assertEqual(self._gate(content, sync_fp), [])
+        self.assertEqual(len(self._gate(content, sync_unguarded)), 1)
+        self.assertEqual(len(self._gate(content, before_barrier)), 1)
+
+        drain_last = "return results[results.length - 1] ?? 0;"
+        drain_map = "const results = await Promise.all(deltas.map((delta) => service.add(delta)));"
+        drain_title = "drainQueue returns last input's result, not final counter after concurrent adds"
+        drain_fp = gate_finding(title=drain_title, evidence=drain_last, line=1)
+        drain_zero = gate_finding(
+            title="drainQueue returns stale values when concurrent adds interleave",
+            evidence=drain_last,
+            line=1,
+        )
+        drain_race = gate_finding(
+            severity="high",
+            title="drainQueue loses deltas when concurrent adds race on read-modify-write",
+            evidence=drain_map,
+            line=2,
+        )
+        content = drain_last + "\n" + drain_map
+        self.assertEqual(self._gate(content, drain_fp), [])
+        self.assertEqual(len(self._gate(content, drain_zero)), 1)
+        self.assertEqual(len(self._gate(content, drain_race)), 1)
+
+    def test_r27_timeout_claim_requires_deadline_evidence_not_request_context(self):
+        created = "ctx, cancel := context.WithTimeout(context.Background(), time.Second)"
+        observed = (
+            created
+            + "\nselect {\n"
+            + "case out := <-inventoryCh:\n"
+            + "    return out\n"
+            + "case <-ctx.Done():\n"
+            + "    return ctx.Err()\n"
+            + "}"
+        )
+        passed = "go func() { repos <- svc.fetchInventory(r.Context(), accessToken) }()"
+        title = "Handler blocks indefinitely because receive ignores timeout"
+        self.assertEqual(len(self._gate(created + "\n", gate_finding(title=title, evidence=created, line=1))), 1)
+        self.assertEqual(self._gate(observed + "\n", gate_finding(title=title, evidence=observed, line=1)), [])
+        self.assertEqual(len(self._gate(observed + "\n" + passed, gate_finding(title=title, evidence=passed, line=8))), 1)
+
 
 class PostfinderGuardTests(unittest.TestCase):
     def test_csv_registered_strict_dialect_does_not_emit_strict_finding(self):
@@ -3040,6 +3433,88 @@ class PostfinderGuardTests(unittest.TestCase):
         titles = [f["title"] for f in analyze_markdown("web/markdown.ts", naive)]
         self.assertTrue(any("Fence detection" in t for t in titles))
 
+    def test_csv_error_guard_follows_guarded_caller_of_iteration_helper(self):
+        helper = (
+            "import csv\n"
+            "def read_rows(path):\n"
+            '    with open(path, newline="") as f:\n'
+            "        return [row for row in csv.reader(f, strict=True)]\n"
+        )
+        guarded_caller = helper + ("# padding\n" * 12) + (
+            "def convert(path):\n"
+            "    try:\n"
+            "        rows = read_rows(path)\n"
+            "    except csv.Error:\n"
+            "        rows = []\n"
+            "    return rows\n"
+        )
+        self.assertEqual(
+            [f for f in analyze_csv("svc/reader.py", guarded_caller) if "without catching csv.Error" in f["title"]],
+            [],
+        )
+        unguarded_caller = helper + ("# padding\n" * 12) + (
+            "def convert(path):\n"
+            "    rows = read_rows(path)\n"
+            "    return rows\n"
+        )
+        titles = [f["title"] for f in analyze_csv("svc/reader.py", unguarded_caller)]
+        self.assertTrue(any("without catching csv.Error" in title for title in titles))
+        mixed_callers = guarded_caller + ("# padding\n" * 12) + (
+            "def convert2(path):\n"
+            "    rows = read_rows(path)\n"
+            "    return rows\n"
+        )
+        titles = [f["title"] for f in analyze_csv("svc/reader.py", mixed_callers)]
+        self.assertTrue(any("without catching csv.Error" in title for title in titles))
+        uncalled = (
+            "import csv\n"
+            "def read_rows(path):\n"
+            '    with open(path, newline="") as f:\n'
+            "        return [row for row in csv.reader(f, strict=True)]\n"
+        )
+        titles = [f["title"] for f in analyze_csv("svc/reader.py", uncalled)]
+        self.assertTrue(any("without catching csv.Error" in title for title in titles))
+
+    def test_markdown_guard_accepts_balanced_label_scanner_helper(self):
+        delegated = (
+            "function parseLink(text: string, start: number): number {\n"
+            "  const end = findLinkLabelEnd(text, start);\n"
+            "  return end;\n"
+            "}\n"
+            "function findLinkLabelEnd(text: string, start: number): number {\n"
+            "  let depth = 0;\n"
+            "  for (let i = start + 1; i < text.length; i++) {\n"
+            '    const ch = text[i];\n'
+            '    if (ch === "\\\\") { i++; continue; }\n'
+            '    if (ch === "[") { depth++; }\n'
+            '    else if (ch === "]") { if (depth === 0) return i; depth--; }\n'
+            "  }\n"
+            "  return -1;\n"
+            "}\n"
+        )
+        titles = [f["title"] for f in analyze_markdown("web/markdown.ts", delegated)]
+        self.assertFalse(any("link label" in t for t in titles))
+        naive_helper = (
+            "function parseLink(text: string, start: number): number {\n"
+            "  const end = findLinkLabelEnd(text, start);\n"
+            "  return end;\n"
+            "}\n"
+            "function findLinkLabelEnd(text: string, start: number): number {\n"
+            '  return text.indexOf("]", start);\n'
+            "}\n"
+        )
+        titles = [f["title"] for f in analyze_markdown("web/markdown.ts", naive_helper)]
+        self.assertTrue(any("link label" in t for t in titles))
+        depth_only_helper = naive_helper.replace(
+            '  return text.indexOf("]", start);\n',
+            '  let depth = 0;\n'
+            '  const close = text.indexOf("]", start);\n'
+            '  if (close < 0) return -1;\n'
+            "  return close;\n",
+        )
+        titles = [f["title"] for f in analyze_markdown("web/markdown.ts", depth_only_helper)]
+        self.assertTrue(any("link label" in t for t in titles))
+
     def test_path_read_mode_write_never_fires(self):
         base = (
             "import argparse\n"
@@ -3136,6 +3611,372 @@ class PostfinderGuardTests(unittest.TestCase):
         result = ReviewPipeline(Adapter(), config=PipelineConfig(max_retries=0)).run(job)
         self.assertEqual(result["status"], "completed")
         self.assertEqual([f["title"] for f in result["findings"]], ["Missing error check on Open"])
+
+    def test_r27_deferred_helpers_alias_references_and_naive_scan_not_suppressed(self):
+        def csv_titles(content):
+            return [f["title"] for f in analyze_csv("svc/reader.py", content)]
+
+        generator = (
+            "import csv\n"
+            "def read_rows(path):\n"
+            '    with open(path, newline="") as f:\n'
+            "        for row in csv.reader(f, strict=True):\n"
+            "            yield row\n"
+            + ("# padding\n" * 12)
+            + "def convert(path):\n"
+            "    try:\n"
+            "        rows = list(read_rows(path))\n"
+            "    except csv.Error:\n"
+            "        rows = []\n"
+            "    return rows\n"
+        )
+        self.assertTrue(any("without catching csv.Error" in t for t in csv_titles(generator)))
+        async_helper = (
+            "import csv\n"
+            "async def read_rows(path):\n"
+            '    with open(path, newline="") as f:\n'
+            "        return [row for row in csv.reader(f, strict=True)]\n"
+            + ("# padding\n" * 12)
+            + "async def convert(path):\n"
+            "    try:\n"
+            "        rows = read_rows(path)\n"
+            "    except csv.Error:\n"
+            "        rows = []\n"
+            "    return rows\n"
+        )
+        self.assertTrue(any("without catching csv.Error" in t for t in csv_titles(async_helper)))
+        aliased = (
+            "import csv\n"
+            "def read_rows(path):\n"
+            '    with open(path, newline="") as f:\n'
+            "        return [row for row in csv.reader(f, strict=True)]\n"
+            + ("# padding\n" * 12)
+            + "def convert(path):\n"
+            "    try:\n"
+            "        rows = read_rows(path)\n"
+            "    except csv.Error:\n"
+            "        rows = []\n"
+            "    return rows\n"
+            + ("# padding\n" * 12)
+            + "def other(path):\n"
+            "    alias = read_rows\n"
+            "    return alias(path)\n"
+        )
+        self.assertTrue(any("without catching csv.Error" in t for t in csv_titles(aliased)))
+        balanced_helper = (
+            "function findLinkLabelEnd(text: string, start: number): number {\n"
+            "  let depth = 0;\n"
+            "  for (let i = start + 1; i < text.length; i++) {\n"
+            "    const ch = text[i];\n"
+            '    if (ch === "\\\\") { i++; continue; }\n'
+            '    if (ch === "[") { depth++; }\n'
+            '    else if (ch === "]") { if (depth === 0) return i; depth--; }\n'
+            "  }\n"
+            "  return -1;\n"
+            "}\n"
+        )
+        naive_delegate = (
+            "function parseLink(text: string, start: number): number {\n"
+            '  const bracketEnd = text.indexOf("]", start + 1);\n'
+            "  if (bracketEnd < 0) return -1;\n"
+            "  return findLinkLabelEnd(text, start);\n"
+            "}\n"
+        ) + balanced_helper
+        titles = [f["title"] for f in analyze_markdown("web/markdown.ts", naive_delegate)]
+        self.assertTrue(any("link label" in t for t in titles))
+        naive_helper_body = (
+            "function findLinkLabelEnd(text: string, start: number): number {\n"
+            "  let depth = 0;\n"
+            "  for (let i = start + 1; i < text.length; i++) {\n"
+            "    const ch = text[i];\n"
+            '    if (ch === "\\\\") { i++; continue; }\n'
+            '    if (ch === "[") { depth++; }\n'
+            '    else if (ch === "]") { if (depth === 0) return i; depth--; }\n'
+            "  }\n"
+            '  return text.indexOf("]", start + 1);\n'
+            "}\n"
+        )
+        naive_delegate_incomplete = (
+            "function parseLink(text: string, start: number): number {\n"
+            "  return findLinkLabelEnd(text, start);\n"
+            "}\n"
+        ) + naive_helper_body
+        titles = [f["title"] for f in analyze_markdown("web/markdown.ts", naive_delegate_incomplete)]
+        self.assertTrue(any("link label" in t for t in titles))
+
+        genexpr = (
+            "import csv\n"
+            "def read_rows(path):\n"
+            '    with open(path, newline="") as f:\n'
+            "        return (row for row in csv.reader(f, strict=True))\n"
+            + ("# padding\n" * 12)
+            + "def convert(path):\n"
+            "    try:\n"
+            "        rows = list(read_rows(path))\n"
+            "    except csv.Error:\n"
+            "        rows = []\n"
+            "    return rows\n"
+        )
+        self.assertTrue(any("without catching csv.Error" in t for t in csv_titles(genexpr)))
+        eager = genexpr.replace(
+            "return (row for row in csv.reader(f, strict=True))",
+            "return [row for row in csv.reader(f, strict=True)]",
+        )
+        self.assertFalse(any("without catching csv.Error" in t for t in csv_titles(eager)))
+        default_arg = (
+            "import csv\n"
+            "def read_rows(path):\n"
+            '    with open(path, newline="") as f:\n'
+            "        return [row for row in csv.reader(f, strict=True)]\n"
+            + ("# padding\n" * 12)
+            + "def convert(path):\n"
+            "    try:\n"
+            "        rows = read_rows(path)\n"
+            "    except csv.Error:\n"
+            "        rows = []\n"
+            "    return rows\n"
+            + ("# padding\n" * 12)
+            + 'def load_default(rows=read_rows("input.csv")):\n'
+            "    return list(rows)\n"
+        )
+        self.assertTrue(any("without catching csv.Error" in t for t in csv_titles(default_arg)))
+        assigned_yield = (
+            "import csv\n"
+            "def read_rows(path):\n"
+            '    with open(path, newline="") as f:\n'
+            "        for row in csv.reader(f, strict=True):\n"
+            "            sent = yield row\n"
+            "            sent = sent or 0\n"
+            + ("# padding\n" * 12)
+            + "def convert(path):\n"
+            "    try:\n"
+            "        rows = read_rows(path)\n"
+            "    except csv.Error:\n"
+            "        rows = []\n"
+            "    return rows\n"
+        )
+        self.assertTrue(any("without catching csv.Error" in t for t in csv_titles(assigned_yield)))
+        deferred_gen = (
+            "import csv\n"
+            "def read_rows(path):\n"
+            '    with open(path, newline="") as f:\n'
+            "        return [row for row in csv.reader(f, strict=True)]\n"
+            + ("# padding\n" * 12)
+            + "def convert(paths):\n"
+            "    try:\n"
+            "        pending = (read_rows(p) for p in paths)\n"
+            "    except csv.Error:\n"
+            "        pending = []\n"
+            "    return list(pending)\n"
+        )
+        self.assertTrue(any("without catching csv.Error" in t for t in csv_titles(deferred_gen)))
+        deferred_lambda = (
+            "import csv\n"
+            "def read_rows(path):\n"
+            '    with open(path, newline="") as f:\n'
+            "        return [row for row in csv.reader(f, strict=True)]\n"
+            + ("# padding\n" * 12)
+            + "def convert(path):\n"
+            "    try:\n"
+            "        run = lambda: read_rows(path)\n"
+            "    except csv.Error:\n"
+            "        run = lambda: []\n"
+            "    return run()\n"
+        )
+        self.assertTrue(any("without catching csv.Error" in t for t in csv_titles(deferred_lambda)))
+        wrapped_lambda = (
+            "import csv\n"
+            "def read_rows(path):\n"
+            '    with open(path, newline="") as f:\n'
+            "        return [row for row in csv.reader(f, strict=True)]\n"
+            + ("# padding\n" * 12)
+            + "def convert(path):\n"
+            "    try:\n"
+            "        run = lambda: list(read_rows(path))\n"
+            "    except csv.Error:\n"
+            "        run = lambda: []\n"
+            "    return run()\n"
+        )
+        self.assertTrue(any("without catching csv.Error" in t for t in csv_titles(wrapped_lambda)))
+        member_call_helper = (
+            "function parseLink(text: string, start: number): number {\n"
+            "  const end = scanners.findLinkLabelEnd(text, start);\n"
+            "  return end;\n"
+            "}\n"
+        ) + balanced_helper
+        titles = [f["title"] for f in analyze_markdown("web/markdown.ts", member_call_helper)]
+        self.assertTrue(any("link label" in t for t in titles))
+        diagnostic_helper = (
+            "function parseLink(text: string, start: number): number {\n"
+            "  const end = findLinkLabelEnd(text, start);\n"
+            "  console.debug(end);\n"
+            "  return text.search(/\\]/);\n"
+            "}\n"
+        ) + balanced_helper
+        titles = [f["title"] for f in analyze_markdown("web/markdown.ts", diagnostic_helper)]
+        self.assertTrue(any("link label" in t for t in titles))
+        incomplete_close_helper = (
+            "function findLinkLabelEnd(text: string, start: number): number {\n"
+            "  let depth = 0;\n"
+            "  for (let i = start + 1; i < text.length; i++) {\n"
+            "    const ch = text[i];\n"
+            '    if (ch === "\\\\") { i++; continue; }\n'
+            '    if (ch === "[") { depth++; }\n'
+            '    else if (ch === "]") { return i; }\n'
+            "  }\n"
+            "  return -1;\n"
+            "}\n"
+        )
+        incomplete_close_delegate = (
+            "function parseLink(text: string, start: number): number {\n"
+            "  return findLinkLabelEnd(text, start);\n"
+            "}\n"
+        ) + incomplete_close_helper
+        titles = [f["title"] for f in analyze_markdown("web/markdown.ts", incomplete_close_delegate)]
+        self.assertTrue(any("link label" in t for t in titles))
+
+        same_line_deferred = (
+            "import csv\n"
+            "def read_rows(path):\n"
+            '    with open(path, newline="") as f:\n'
+            "        return [row for row in csv.reader(f, strict=True)]\n"
+            + ("# padding\n" * 12)
+            + "def convert(path, safe_path):\n"
+            "    try:\n"
+            "        rows = read_rows(safe_path); run = lambda: read_rows(path)\n"
+            "    except csv.Error:\n"
+            "        rows = []\n"
+            "    return rows\n"
+        )
+        self.assertTrue(any("without catching csv.Error" in t for t in csv_titles(same_line_deferred)))
+        multiline_gen = (
+            "import csv\n"
+            "def read_rows(path):\n"
+            '    with open(path, newline="") as f:\n'
+            "        return [row for row in csv.reader(f, strict=True)]\n"
+            + ("# padding\n" * 12)
+            + "def convert(paths):\n"
+            "    try:\n"
+            "        pending = (\n"
+            "            read_rows(p)\n"
+            "            for p in paths\n"
+            "        )\n"
+            "    except csv.Error:\n"
+            "        pending = []\n"
+            "    return list(pending)\n"
+        )
+        self.assertTrue(any("without catching csv.Error" in t for t in csv_titles(multiline_gen)))
+        single_quote_scan = (
+            "function parseLink(text: string, start: number): number {\n"
+            "  const bracketEnd = findLinkLabelEnd(text, start);\n"
+            "  if (bracketEnd < 0) return -1;\n"
+            "  return text.indexOf(']', start + 1);\n"
+            "}\n"
+        ) + balanced_helper
+        titles = [f["title"] for f in analyze_markdown("web/markdown.ts", single_quote_scan)]
+        self.assertTrue(any("link label" in t for t in titles))
+        ignored_helper_result = (
+            "function parseLink(text: string, start: number): number {\n"
+            "  findLinkLabelEnd(text, start);\n"
+            "  return start;\n"
+            "}\n"
+        ) + balanced_helper
+        titles = [f["title"] for f in analyze_markdown("web/markdown.ts", ignored_helper_result)]
+        self.assertTrue(any("link label" in t for t in titles))
+        naive_with_bracket_guard = (
+            "function parseLink(text: string, start: number): number {\n"
+            "  let depth = 0;\n"
+            "  for (let i = start; i < text.length; i++) {\n"
+            "    const ch = text[i];\n"
+            '    if (ch === "[") {\n'
+            "      depth++;\n"
+            '    } else if (ch === "]") {\n'
+            "      depth--;\n"
+            "    }\n"
+            "  }\n"
+            "  return text.indexOf(']', start + 1);\n"
+            "}\n"
+        )
+        titles = [f["title"] for f in analyze_markdown("web/markdown.ts", naive_with_bracket_guard)]
+        self.assertTrue(any("link label" in t for t in titles))
+        multiline_lambda = (
+            "import csv\n"
+            "def read_rows(path):\n"
+            '    with open(path, newline="") as f:\n'
+            "        return [row for row in csv.reader(f, strict=True)]\n"
+            + ("# padding\n" * 12)
+            + "def convert(path):\n"
+            "    try:\n"
+            "        run = (\n"
+            "            lambda:\n"
+            "            read_rows(path)\n"
+            "        )\n"
+            "    except csv.Error:\n"
+            "        run = lambda: []\n"
+            "    return run()\n"
+        )
+        self.assertTrue(any("without catching csv.Error" in t for t in csv_titles(multiline_lambda)))
+        assigned_ignored_result = (
+            "function parseLink(text: string, start: number): number {\n"
+            "  const ignored = findLinkLabelEnd(text, start);\n"
+            "  return start;\n"
+            "}\n"
+        ) + balanced_helper
+        titles = [f["title"] for f in analyze_markdown("web/markdown.ts", assigned_ignored_result)]
+        self.assertTrue(any("link label" in t for t in titles))
+        delegated_used = (
+            "function parseLink(text: string, start: number): number {\n"
+            "  const bracketEnd = findLinkLabelEnd(text, start);\n"
+            "  if (bracketEnd < 0) return -1;\n"
+            "  return bracketEnd;\n"
+            "}\n"
+        ) + balanced_helper
+        titles = [f["title"] for f in analyze_markdown("web/markdown.ts", delegated_used)]
+        self.assertFalse(any("link label" in t for t in titles))
+        plain_for_loop = (
+            "import csv\n"
+            "def read_rows(path):\n"
+            '    with open(path, newline="") as f:\n'
+            "        for row in csv.reader(f, strict=True):\n"
+            "            handle(row)\n"
+            "    return None\n"
+            "def convert(path):\n"
+            "    try:\n"
+            "        read_rows(path)\n"
+            "    except csv.Error:\n"
+            "        return\n"
+        )
+        self.assertFalse(any("without catching csv.Error" in t for t in csv_titles(plain_for_loop)))
+        unrelated_lambda = (
+            "import csv\n"
+            "def read_rows(path):\n"
+            '    with open(path, newline="") as f:\n'
+            "        for row in csv.reader(f, strict=True):\n"
+            "            handle(row, key=lambda r: r)\n"
+            "    return None\n"
+            "def convert(path):\n"
+            "    try:\n"
+            "        read_rows(path)\n"
+            "    except csv.Error:\n"
+            "        return\n"
+        )
+        self.assertFalse(any("without catching csv.Error" in t for t in csv_titles(unrelated_lambda)))
+        nested_generator_definition = (
+            "import csv\n"
+            "def read_rows(path):\n"
+            "    def inner():\n"
+            "        yield 1\n"
+            '    with open(path, newline="") as f:\n'
+            "        for row in csv.reader(f, strict=True):\n"
+            "            handle(row)\n"
+            "    return None\n"
+            "def convert(path):\n"
+            "    try:\n"
+            "        read_rows(path)\n"
+            "    except csv.Error:\n"
+            "        return\n"
+        )
+        self.assertFalse(any("without catching csv.Error" in t for t in csv_titles(nested_generator_definition)))
 
 
 if __name__ == "__main__":

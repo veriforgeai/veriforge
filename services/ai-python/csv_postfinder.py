@@ -14,7 +14,9 @@ The guarded variant of the same file (``strict=True`` in the reader call or
 
 from __future__ import annotations
 
+import ast
 import re
+import textwrap
 from typing import Any, Mapping
 
 _PY_PATH = re.compile(r"\.py$", re.IGNORECASE)
@@ -127,11 +129,213 @@ def _field_limit_protects(lines: list[str], index: int) -> bool:
     return False
 
 
+_DEF_NAME = re.compile(r"^\s*(?:async\s+)?def\s+([A-Za-z_]\w*)\s*\(")
+_YIELD_EXPR = re.compile(r"\byield\b")
+_GEN_FOR = re.compile(r"\bfor\b[^()\[\]{}]*\bin\b")
+
+
+def _strip_nested(text: str) -> str:
+    out: list[str] = []
+    depth = 0
+    for ch in text:
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth = max(0, depth - 1)
+        elif depth == 0:
+            out.append(ch)
+    return "".join(out)
+
+
+def _genexpr_spans(text: str) -> list[tuple[int, int]]:
+    spans: list[tuple[int, int]] = []
+    stack: list[int] = []
+    for i, ch in enumerate(text):
+        if ch in "([{":
+            stack.append(i)
+        elif ch in ")]}" and stack:
+            start = stack.pop()
+            if ch == ")" and text[start] == "(" and _GEN_FOR.search(_strip_nested(text[start + 1 : i])):
+                spans.append((start, i + 1))
+    return spans
+
+
+def _deferred_function(lines: list[str], back: int, end: int) -> bool:
+    source = textwrap.dedent("\n".join(lines[back : end + 1]))
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        body = "\n".join(lines[back + 1 : end + 1])
+        return (
+            lines[back].lstrip().startswith("async ")
+            or bool(_genexpr_spans(body))
+            or bool(_YIELD_EXPR.search(body))
+            or bool(re.search(r"\blambda\b", body))
+        )
+    fn = tree.body[0] if tree.body else None
+    if isinstance(fn, ast.AsyncFunctionDef):
+        return True
+    stack = list(ast.iter_child_nodes(fn)) if isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)) else []
+    while stack:
+        node = stack.pop()
+        if isinstance(node, (ast.Yield, ast.YieldFrom)):
+            return True
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
+            continue
+        stack.extend(ast.iter_child_nodes(node))
+    parents: dict[ast.AST, ast.AST] = {}
+    for node in ast.walk(tree):
+        for child in ast.iter_child_nodes(node):
+            parents[child] = node
+    for node in ast.walk(tree):
+        if (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and node.func.attr in ("reader", "DictReader")
+            and isinstance(node.func.value, ast.Name)
+            and node.func.value.id == "csv"
+        ):
+            cur: ast.AST | None = node
+            while cur in parents:
+                cur = parents[cur]
+                if isinstance(cur, (ast.GeneratorExp, ast.Lambda)):
+                    return True
+    return False
+
+
+def _call_scan_text(line: str) -> str:
+    if line.lstrip().startswith(("def ", "async def ")):
+        match = _DEF_NAME.match(line)
+        if match:
+            return line[match.end():]
+    return line
+
+
+def _inside_lambda(window: str, pos: int) -> bool:
+    start = window.rfind("\n", 0, pos) + 1
+    depth = 0
+    for i in range(pos - 1, -1, -1):
+        ch = window[i]
+        if ch in ")]}":
+            depth += 1
+        elif ch in "([{":
+            if depth == 0:
+                start = min(start, window.rfind("\n", 0, i) + 1)
+            else:
+                depth -= 1
+    head = window[start:pos]
+    depth = 0
+    pending: set[int] = set()
+    active: set[int] = set()
+    i = 0
+    while i < len(head):
+        ch = head[i]
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth = max(0, depth - 1)
+            pending = {d for d in pending if d <= depth}
+            active = {d for d in active if d <= depth}
+        elif ch in ",;":
+            pending.discard(depth)
+            active.discard(depth)
+        elif ch == "\n":
+            if depth == 0:
+                pending.clear()
+                active.clear()
+        elif ch == ":":
+            if depth in pending:
+                pending.discard(depth)
+                active.add(depth)
+        elif ch.isalpha() or ch == "_":
+            j = i + 1
+            while j < len(head) and (head[j].isalnum() or head[j] == "_"):
+                j += 1
+            if head[i:j] == "lambda":
+                pending.add(depth)
+            i = j
+            continue
+        i += 1
+    return bool(active)
+
+
+def _enclosing_function(lines: list[str], index: int) -> tuple[str, int, int] | None:
+    limit = _indent(lines[index])
+    for back in range(index - 1, -1, -1):
+        line = lines[back]
+        if not line.strip() or line.lstrip().startswith(("#", "@")):
+            continue
+        indent = _indent(line)
+        if indent >= limit:
+            continue
+        match = _DEF_NAME.match(line)
+        if match:
+            end = len(lines) - 1
+            for fwd in range(back + 1, len(lines)):
+                nxt = lines[fwd]
+                if not nxt.strip() or nxt.lstrip().startswith("#"):
+                    continue
+                if _indent(nxt) <= indent:
+                    end = fwd - 1
+                    break
+            if _deferred_function(lines, back, end):
+                return None
+            return match.group(1), back, end
+        if line.lstrip().startswith("class "):
+            return None
+        limit = indent
+    return None
+
+
+def _caller_guard_protects(lines: list[str], index: int) -> bool:
+    found = _enclosing_function(lines, index)
+    if found is None:
+        return False
+    name, start, end = found
+    call = re.compile(rf"\b{re.escape(name)}\s*\(")
+    callers: list[int] = []
+    for k, line in enumerate(lines):
+        if start <= k <= end:
+            continue
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        text = _call_scan_text(line)
+        matches = list(call.finditer(text))
+        if not matches:
+            continue
+        prefix = "\n".join(lines[max(0, k - 8) : k])
+        window = (prefix + "\n" if prefix else "") + "\n".join([text] + lines[k + 1 : k + 8])
+        call_base = len(prefix) + (1 if prefix else 0)
+        genexprs = _genexpr_spans(window)
+        for match in matches:
+            pos = call_base + match.start()
+            if _inside_lambda(window, pos):
+                return False
+            if any(lo < pos < hi for lo, hi in genexprs):
+                return False
+        callers.append(k)
+    if not callers:
+        return False
+    bare_ref = re.compile(rf"\b{re.escape(name)}\b(?!\s*\()")
+    for k, line in enumerate(lines):
+        if start <= k <= end:
+            continue
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        if bare_ref.search(_call_scan_text(line)):
+            return False
+    return all(_try_guard_protects(lines, k) for k in callers)
+
+
 def _iteration_protected(lines: list[str], anchor: int) -> bool:
     index = anchor - 1
     if index < 0 or index >= len(lines):
         return False
-    return _try_guard_protects(lines, index) or _field_limit_protects(lines, index)
+    return (
+        _try_guard_protects(lines, index)
+        or _field_limit_protects(lines, index)
+        or _caller_guard_protects(lines, index)
+    )
 
 
 def _duplicate(findings: list[Mapping[str, Any]], path: str, anchor: int, mech: str) -> bool:

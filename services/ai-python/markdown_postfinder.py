@@ -42,7 +42,12 @@ _NESTED_GUARD = re.compile(
     r"|findClosingDelimiter\(\s*text\s*,\s*(?:end|idx)\s*\+\s*\d+"
 )
 _LABEL_BRACKET_GUARD = re.compile(r'===\s*"\["|==\s*"\["')
-_LABEL_SCAN = re.compile(r'indexOf\(\s*"\]"\s*,')
+_LABEL_SCAN = re.compile(r"""indexOf\(\s*["'`]\]\s*["'`]\s*,""")
+_LABEL_DEPTH_GUARD = re.compile(r"\bdepth\s*(?:\+\+|--|\+=|-=)")
+_LABEL_CLOSE_GUARD = re.compile(r'===\s*"\]"|==\s*"\]"')
+_LABEL_CLOSE_DEPTH_GUARD = re.compile(r'\]"[\s\S]{0,80}depth\s*===?\s*0[\s\S]{0,120}depth\s*--')
+_LABEL_ESCAPE_GUARD = re.compile(r'===\s*"\\\\"')
+_CALL_NAME = re.compile(r"\b([A-Za-z_$][\w$]*)\s*\(")
 _SIBLING = {
     "closing": re.compile(r"code[- ]?span|inline code", re.IGNORECASE),
     "fence": re.compile(r"\bfence\w*\b", re.IGNORECASE),
@@ -71,6 +76,54 @@ def _function_span(lines: list[str], pattern: re.Pattern[str]) -> tuple[int, int
                 return (i, j)
         return (i, len(lines) - 1)
     return None
+
+
+def _label_helper_result_used(name: str, link_body: str) -> bool:
+    call = re.escape(name)
+    call_ref = rf"(?<![.\w$]){call}\s*\("
+    for match in re.finditer(
+        rf"(?:\b(?:const|let|var)\s+)?(?<![.\w$])([A-Za-z_$][\w$]*)\s*=\s*[^;\n]*{call_ref}",
+        link_body,
+    ):
+        var = re.escape(match.group(1))
+        for statement in re.split(r"[;\n]", link_body[match.end():]):
+            if not re.search(rf"\b{var}\b", statement):
+                continue
+            if re.search(rf"\breturn\b[^;\n]*\b{var}\b", statement):
+                return True
+            if re.search(rf"\.(?:slice|substring|substr)\s*\([^;\n]*\b{var}\b", statement):
+                return True
+            if re.search(rf"\b{var}\b[^;\n]*\.(?:slice|substring|substr)\s*\(", statement):
+                return True
+    return (
+        re.search(
+            rf"(?:\breturn\b|\bif\b|\bwhile\b|\bswitch\b|\bcase\b|=>|[!?&|<>+\-*/])\s*[^;\n]*{call_ref}",
+            link_body,
+        )
+        is not None
+    )
+
+
+def _balanced_label_helper(lines: list[str], link_body: str) -> bool:
+    if _LABEL_SCAN.search(link_body):
+        return False
+    for name in set(_CALL_NAME.findall(link_body)):
+        if not _label_helper_result_used(name, link_body):
+            continue
+        span = _function_span(lines, re.compile(rf"function\s+{re.escape(name)}\s*\("))
+        if span is None:
+            continue
+        body = "\n".join(lines[span[0] : span[1] + 1])
+        if (
+            not _LABEL_SCAN.search(body)
+            and _LABEL_BRACKET_GUARD.search(body)
+            and _LABEL_DEPTH_GUARD.search(body)
+            and _LABEL_CLOSE_GUARD.search(body)
+            and _LABEL_CLOSE_DEPTH_GUARD.search(body)
+            and _LABEL_ESCAPE_GUARD.search(body)
+        ):
+            return True
+    return False
 
 
 def _strip(line: str) -> str:
@@ -139,7 +192,10 @@ def analyze_file(path: str, content: str) -> list[dict[str, Any]]:
         nested_at is not None
         and bool(_NESTED_GUARD.search("\n".join(lines[nested_at : nested_at + 7])))
     )
-    link_guarded = bool(link) and bool(_LABEL_BRACKET_GUARD.search(link_body))
+    link_guarded = bool(link) and (
+        (bool(_LABEL_BRACKET_GUARD.search(link_body)) and not _LABEL_SCAN.search(link_body))
+        or _balanced_label_helper(lines, link_body)
+    )
     out: list[dict[str, Any]] = []
     if closing and not closing_guarded and _CODE_SPAN_USE.search(content):
         anchor = next(

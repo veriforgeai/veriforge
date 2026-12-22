@@ -203,9 +203,9 @@ _APP_STATE_CLAIM = re.compile(
 )
 _STATE_ASSUMPTION = re.compile(
     r"\b(?:corrupt\w*|hostile|invalid|unbounded|unlimited|unvalidated|"
-    r"without\s+validat\w*|not\s+validated|not\s+bounded|no\s+(?:upper\s+)?bound|"
+    r"without\s+(?:\w+\s+){0,2}validat\w*|not\s+validated|not\s+bounded|no\s+(?:upper\s+)?bound|"
     r"no\s+(?:\w+\s+){0,2}bound|unknown\s+(?:job\s+)?state|"
-    r"missing\s+validation|accepts?\s+(?:unknown|invalid)|trusts?)\b",
+    r"missing\s+(?:\w+\s+)?validation|accepts?\s+(?:unknown|invalid)|trusts?)\b",
     re.IGNORECASE,
 )
 _STATE_LOAD_EVIDENCE = re.compile(
@@ -239,7 +239,7 @@ _UNCERTAIN_PERSIST_CLAIM = re.compile(
 _UNBOUNDED_MEMORY_CLAIM = re.compile(
     r"\bunbounded\b.*\b(?:grow\w*|accumulat\w*|memory|map|list|slice|buffer|records?|distinct|size|read\w*)\b"
     r"|\bgrow\w*\b.*\bwithout\b.*\b(?:cap|bound|limit)\b"
-    r"|\bwithout\s+(?:a\s+)?(?:length|count|size|entry)?\s*(?:cap|bound|limit)\b"
+    r"|\bwithout\s+(?:a\s+|any\s+)?(?:length|count|size|entry)?\s*(?:cap|bound|limit)\b"
     r"|\bno\s+(?:upper\s+)?bound\b",
     re.IGNORECASE,
 )
@@ -305,6 +305,8 @@ _HARDENING_ADVISORY_CLAIM = re.compile(
     r"|\b(?:pre-?existing\s+)?(?:state\s+)?(?:directory|dir|file)\b.{0,30}\baccepted\b.{0,60}\bpermissions?\b"
     r"|\bwithout\s+enforcing\s+(?:0?[0-7]{3,4}\b|(?:strict\s+)?permissions?|mode)\b"
     r"|\b(?:permissions?|mode)\b.{0,40}\bnot\s+tightened\b"
+    r"|\b(?:state\s+)?(?:directory|dir|file)\b.{0,40}\bpermissions?\b.{0,40}"
+    r"\bnot\s+(?:enforced|tightened|checked|restricted)\b"
     r"|\bwithout\s+(?:cloning|copying)\s*[.;]*$"
     r"|\baliased?\b.{0,30}\b(?:internal|input|buffer|slice|map)\b(?:\s+\w+){0,2}\s*[.;]*$",
     re.IGNORECASE,
@@ -343,6 +345,7 @@ _CLEARTEXT_HTTP_CLAIM = re.compile(
     r"|\b(?:over|via|using)\s+plaintext\s+(?:transport|connection|traffic|channel|link|wire|socket|scheme|http|url)\b"
     r"|\b(?:sent|sends?|transmit\w*|posted|forwarded|delivered)\b[^.]{0,40}\b(?:over|via|using)\s+plaintext\b"
     r"|\ballows?\s+http\b|\baccepts?\s+http\b"
+    r"|\baccepts?\s+cleartext(?:/arbitrary)?\s+origins?\b|\bcleartext/arbitrary\s+origins?\b"
     r"|\bwithout\s+(?:https|tls)\b|\bno\s+(?:https|tls)\b|\bhttps\s+not\s+enforced\b"
     r"|\bnon-?https\b|\bplain(?:text)?\s+transport\b",
     re.IGNORECASE,
@@ -386,7 +389,9 @@ _EXTERNAL_INPUT = re.compile(
 _GAP_SEPARATOR_CLAIM = re.compile(
     r"\b(?:leading|trailing)\s+(?:gap|whitespace|underscore\w*)\b"
     r".{0,60}\b(?:separator|joiner|prefix|suffix|hyphen|dangling|kebab|snake)\b"
-    r"|\b(?:leading|trailing)\b.{0,40}\b(?:gap|whitespace)\b.{0,40}\bseparator\b",
+    r"|\b(?:leading|trailing)\b.{0,40}\b(?:gap|whitespace)\b.{0,40}\bseparator\b"
+    r"|\b(?:gap|whitespace|punctuation)\b.{0,60}\b(?:expands?|becomes?|collaps\w*|converts?)\b"
+    r".{0,40}\b(?:repeated\s+)?(?:separator|joiner|hyphen)s?\b",
     re.IGNORECASE,
 )
 _GAP_SEPARATOR_EVIDENCE = re.compile(r"\bconvertGap\s*\(", re.IGNORECASE)
@@ -406,7 +411,7 @@ _INDENT_BOUNDS_CLAIM = re.compile(
     re.IGNORECASE,
 )
 _BLANK_LINE_ROWS_CLAIM = re.compile(
-    r"\bblank\s+lines?\b.{0,70}\b(?:malformed|rejected|wrong\s+field\s+count|data\s+rows?)\b",
+    r"\bblank\s+(?:\w+\s+)?lines?\b.{0,70}\b(?:malformed|rejected|wrong\s+field\s+count|data\s+rows?)\b",
     re.IGNORECASE,
 )
 _BLANK_LINE_ROWS_EVIDENCE = re.compile(
@@ -420,7 +425,8 @@ _DUPLICATE_JSON_KEYS_EVIDENCE = re.compile(
     r"\bjson\.loads?\s*\(|\bJSON\.parse\s*\(", re.IGNORECASE
 )
 _TEMP_FILE_SWEEP_CLAIM = re.compile(
-    r"\btemp(?:orary)?\s+files?\b.{0,80}\b(?:never\s+swept|not\s+swept|swept|left\s*over|leftover|orphan\w*)\b"
+    r"\btemp(?:orary)?\s+files?\b.{0,80}\b(?:never|not)\s+(?:swept|cleaned|removed|deleted|pruned)\b"
+    r"|\btemp(?:orary)?\s+files?\b.{0,80}\b(?:swept|left\s*over|leftover|orphan\w*)\b"
     r"|\bnever\s+swept\s+after\s+a\s+crash\b",
     re.IGNORECASE,
 )
@@ -433,6 +439,46 @@ _LEGACY_SIDECAR_CLAIM = re.compile(
     r"|\bsidecar\b.{0,60}\borphaned\s+forever\b"
     r"|\bsidecar\b.{0,80}\bnever\s+(?:removed|deleted|swept)\b",
     re.IGNORECASE,
+)
+_LEGACY_SIDECAR_SYNC_CLAIM = re.compile(
+    r"\blegacy\s+(?:contents\s+)?sidecar\b.{0,80}\b(?:remov\w*|delet\w*|unlink\w*)\b"
+    r".{0,60}\b(?:not\s+followed\s+by|without|missing|lacks?|no|omits?|skips?)\b"
+    r".{0,30}\b(?:directory\s+|dir\s+)?(?:sync|fsync)\b"
+    r"|\bsidecar\b.{0,80}\b(?:not\s+followed\s+by|without|missing)\s+(?:a\s+)?"
+    r"(?:directory\s+|dir\s+)?(?:sync|fsync)\b",
+    re.IGNORECASE,
+)
+_LEGACY_SIDECAR_SYNC_EVIDENCE = re.compile(
+    r"removeFile\s*\(\s*s\.contentsPath\s*\)|removeLegacyContentsLocked|clearLegacyContentsFileLocked"
+)
+_CONFIGURED_HTTP_SCHEME_CLAIM = re.compile(
+    r"\bconfigured\b.{0,40}\b(?:redirect\s+uri|redirect|uri|url|endpoint|base)\b"
+    r".{0,60}\b(?:may\s+use|can\s+use|uses?|allows?|accepts?|permits?)\s+http\b"
+    r"|\b(?:redirect\s+uri|redirect|uri|url|endpoint|base)\b.{0,40}\bconfigured\b"
+    r".{0,40}\b(?:may\s+use|can\s+use|uses?|allows?|accepts?|permits?)\s+http\b",
+    re.IGNORECASE,
+)
+_CONFIGURED_HTTP_SCHEME_EVIDENCE = re.compile(
+    r"Scheme\s*!=\s*[\"']http[\"']\s*&&[^\n]{0,30}Scheme\s*!=\s*[\"']https[\"']"
+    r"|Scheme\s*!=\s*[\"']https[\"']\s*&&[^\n]{0,30}Scheme\s*!=\s*[\"']http[\"']"
+    r"|Scheme\s*==\s*[\"']http[\"']\s*\|\|[^\n]{0,30}Scheme\s*==\s*[\"']https[\"']"
+    r"|Scheme\s*==\s*[\"']https[\"']\s*\|\|[^\n]{0,30}Scheme\s*==\s*[\"']http[\"']",
+    re.IGNORECASE,
+)
+_NO_TIMEOUT_CONTEXT_CLAIM = re.compile(
+    r"\b(?:blocks?|hangs?|waits?|stalls?)\s+(?:indefinitely|forever)\b"
+    r"|\b(?:no|without|missing)\s+(?:a\s+|any\s+)?timeout\b",
+    re.IGNORECASE,
+)
+_NO_TIMEOUT_CONTEXT_EVIDENCE = re.compile(
+    r"(?=[\s\S]*\bcontext\.With(?:Timeout|Deadline)\s*\()(?=[\s\S]*\.Done\(\))",
+)
+_DRAIN_QUEUE_LAST_RESULT_CLAIM = re.compile(
+    r"\bdrainQueue\b.{0,60}\breturns?\b.{0,50}\b(?:the\s+)?last\s+(?:[\w'’-]+\s+){0,2}(?:result|element|value)\b",
+    re.IGNORECASE,
+)
+_DRAIN_QUEUE_LAST_RESULT_EVIDENCE = re.compile(
+    r"results\s*\[\s*results\.length\s*-\s*1\s*\]", re.IGNORECASE
 )
 _NO_SIZE_BOUND_READ_CLAIM = re.compile(
     r"\b(?:snapshot|contents?\s+entry|lifecycle\s+snapshot|entry|file)\b.{0,50}\b(?:read|loaded)\b.{0,40}\b"
@@ -570,9 +616,10 @@ _SCHEMA1_CONTENTS_EVIDENCE = re.compile(
 )
 _UNCERTAIN_CLAIM_NOPENDING_CLAIM = re.compile(
     r"\buncertain\s+(?:claim|finish|terminal)\b.{0,90}\b(?:"
-    r"without\s+durabilityPending|durabilityPending\s+or\s+token|leaves?\s+job\s+running|"
+    r"without\s+durability[-_ ]?pending|durability[-_ ]?pending\s+or\s+token|leaves?\s+job\s+running|"
     r"(?:no|without|missing|drops?|loses?|omits?)\s+(?:a\s+|the\s+|any\s+)?pending\s+marker|"
     r"(?:never|not|fails?\s+to|does\s+not|doesn't)\s+(?:sets?|writes?|records?|marks?|adds?|persists?)\s+(?:a\s+|the\s+|any\s+)?pending\s+marker|"
+    r"(?:never|not|fails?\s+to|does\s+not|doesn't)\s+(?:marks?|sets?|flags?|records?|writes?)\b[^.;\n]{0,40}\bdurability[-_ ]?pending|"
     r"pending\s+marker\s+(?:is\s+)?(?:missing|absent|dropped|lost|never\s+(?:set|written|recorded|persisted)|not\s+(?:set|written|recorded|persisted))|"
     r"no\s+(?:owner|token|pending))\b",
     re.IGNORECASE,
@@ -582,6 +629,7 @@ _UNCERTAIN_CLAIM_NOPENDING_EVIDENCE = re.compile(
 )
 _GITHUB_LOGIN_ALLOWLIST_CLAIM = re.compile(
     r"\bgithub\s+login\s+allowlist\b.{0,80}\b(?:provider|bypass\w*|unlike\s+email|granted\s+without)\b"
+    r"|\blogin\s+allowlist\b.{0,80}\bnot\s+(?:restricted|limited|scoped)\s+to\b"
     r"|\ballowlist\b.{0,50}\bbypasses?\s+provider\b",
     re.IGNORECASE,
 )
@@ -596,6 +644,38 @@ _NON_HTTPS_AUTHORIZE_CLAIM = re.compile(
 _NON_HTTPS_AUTHORIZE_EVIDENCE = re.compile(
     r"[Aa]uthorizeURL|u\.String|return\s+u\b", re.IGNORECASE
 )
+_METERING_LINE_SKIP_CLAIM = re.compile(
+    r"\b(?:malformed|corrupt\w*|BOM[- ]prefixed|unparseable)\b.{0,50}\b(?:metering\s+)?(?:log\s+)?lines?\b"
+    r".{0,60}\b(?:skipped?|dropped?|ignored?|discarded?|omitted?)\b",
+    re.IGNORECASE,
+)
+_METERING_LINE_SKIP_EVIDENCE = re.compile(r"json\.Unmarshal\s*\(\s*scanner\.Bytes\(\)")
+_METERING_SKIP_QUOTE = re.compile(r"^\s*continue\b", re.MULTILINE)
+_METERING_FILE_GUARD = re.compile(
+    r"if\s+err\s*:=\s*json\.Unmarshal\s*\(\s*scanner\.Bytes\(\)[^\n]*err\s*!=\s*nil"
+)
+_METERING_TRUNCATION_RACE_CLAIM = re.compile(
+    r"\bLimitReader\b.{0,120}\b(?:truncat\w*|partial\w*|incomplete)\b.{0,120}"
+    r"\b(?:not|never|isn'?t|aren'?t|doesn'?t|does\s+not|fails?\s+to)\s+"
+    r"(?:flag\w*|mark\w*|set\w*|report\w*|surface\w*)\b.{0,40}\bincomplete\b"
+    r"|\bLimitReader\b.{0,120}\btruncat\w*\b.{0,80}\b(?:grows?|changed|race\w*|after)\b"
+    r"|\b(?:file|log)\s+grows?\b.{0,60}\bafter\b.{0,60}\b(?:Lstat|stat|size\s+check)\b",
+    re.IGNORECASE,
+)
+_METERING_TRUNCATION_RACE_EVIDENCE = re.compile(
+    r"\bLimitReader\s*\(", re.IGNORECASE
+)
+_FINGERPRINT_NOCONTENTS_CLAIM = re.compile(
+    r"\bfingerprint\b.{0,80}\b(?:not|never|isn'?t|aren'?t|un)\s*"
+    r"(?:verified|checked|validated|compared|recomput\w*)\b.{0,80}"
+    r"\b(?:without\s+(?:contents?|excerpts?)|no[- ]contents?\b|contents?[- ]less\b)"
+    r"|\b(?:records?|jobs?|entries)\s+without\s+(?:contents?|excerpts?)\b.{0,80}"
+    r"\bfingerprint\b.{0,40}\b(?:not|never)\s+(?:verified|checked|validated)\b",
+    re.IGNORECASE,
+)
+_FINGERPRINT_NOCONTENTS_EVIDENCE = re.compile(
+    r"\bjob\.Contents\s*=\s*nil\b", re.IGNORECASE
+)
 _DOCUMENTED_BEHAVIOR_FAMILIES: list[tuple[re.Pattern[str], re.Pattern[str] | None]] = [
     (_GAP_SEPARATOR_CLAIM, _GAP_SEPARATOR_EVIDENCE),
     (_SLUG_COLLISION_CLAIM, _SLUG_COLLISION_EVIDENCE),
@@ -604,6 +684,10 @@ _DOCUMENTED_BEHAVIOR_FAMILIES: list[tuple[re.Pattern[str], re.Pattern[str] | Non
     (_DUPLICATE_JSON_KEYS_CLAIM, _DUPLICATE_JSON_KEYS_EVIDENCE),
     (_TEMP_FILE_SWEEP_CLAIM, _TEMP_FILE_SWEEP_EVIDENCE),
     (_LEGACY_SIDECAR_CLAIM, None),
+    (_LEGACY_SIDECAR_SYNC_CLAIM, _LEGACY_SIDECAR_SYNC_EVIDENCE),
+    (_CONFIGURED_HTTP_SCHEME_CLAIM, _CONFIGURED_HTTP_SCHEME_EVIDENCE),
+    (_NO_TIMEOUT_CONTEXT_CLAIM, _NO_TIMEOUT_CONTEXT_EVIDENCE),
+    (_DRAIN_QUEUE_LAST_RESULT_CLAIM, _DRAIN_QUEUE_LAST_RESULT_EVIDENCE),
     (_NO_SIZE_BOUND_READ_CLAIM, _NO_SIZE_BOUND_READ_EVIDENCE),
     (_OUT_OF_RANGE_CLAMP_CLAIM, _OUT_OF_RANGE_CLAMP_EVIDENCE),
     (_FDOPEN_FD_LEAK_CLAIM, _FDOPEN_FD_LEAK_EVIDENCE),
@@ -620,6 +704,9 @@ _DOCUMENTED_BEHAVIOR_FAMILIES: list[tuple[re.Pattern[str], re.Pattern[str] | Non
     (_GITHUB_LOGIN_ALLOWLIST_CLAIM, _GITHUB_LOGIN_ALLOWLIST_EVIDENCE),
     (_NON_HTTPS_AUTHORIZE_CLAIM, _NON_HTTPS_AUTHORIZE_EVIDENCE),
     (_HOST_REDIRECT_CLAIM, _HOST_REDIRECT_EVIDENCE),
+    (_METERING_LINE_SKIP_CLAIM, _METERING_LINE_SKIP_EVIDENCE),
+    (_METERING_TRUNCATION_RACE_CLAIM, _METERING_TRUNCATION_RACE_EVIDENCE),
+    (_FINGERPRINT_NOCONTENTS_CLAIM, _FINGERPRINT_NOCONTENTS_EVIDENCE),
 ]
 
 
@@ -892,11 +979,77 @@ def _coverage_negative_check_evidenced(title: str, evidence: str) -> bool:
     )
 
 
-def _speculative_fp_class(finding: Mapping[str, Any]) -> bool:
+def _metering_guard_near(content: str, line: int) -> bool:
+    if line <= 0:
+        return False
+    lines = content.split("\n")
+    lo = max(0, line - 20)
+    hi = min(len(lines), line + 2)
+    return _METERING_FILE_GUARD.search("\n".join(lines[lo:hi])) is not None
+
+
+def _timeout_select_protects_receive(evidence: str) -> bool:
+    derived = set(
+        re.findall(
+            r"\b([A-Za-z_]\w*)\s*(?:,\s*[A-Za-z_]\w*\s*)?:=\s*context\.With(?:Timeout|Deadline)\s*\(",
+            evidence,
+        )
+    )
+    if not derived:
+        return False
+    changed = True
+    while changed:
+        changed = False
+        for alias in re.finditer(
+            r"\b([A-Za-z_]\w*)\s*:=\s*([A-Za-z_]\w*)\b(?!\s*[.(])", evidence
+        ):
+            if alias.group(2) in derived and alias.group(1) not in derived:
+                derived.add(alias.group(1))
+                changed = True
+    receive_case = re.compile(
+        r"^(?:<-\s*\S|(?:[A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)*\s*:?=)\s*<-\s*\S)"
+    )
+    done_case = re.compile(
+        r"^(?:<-\s*|(?:[A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)*\s*:?=)\s*<-\s*)"
+        r"([A-Za-z_]\w*)\s*\.\s*Done\s*\(\s*\)$"
+    )
+    for select_match in re.finditer(r"\bselect\s*\{", evidence):
+        depth = 0
+        end = len(evidence)
+        for i in range(select_match.end() - 1, len(evidence)):
+            if evidence[i] == "{":
+                depth += 1
+            elif evidence[i] == "}":
+                depth -= 1
+                if depth == 0:
+                    end = i
+                    break
+        block = evidence[select_match.end() : end]
+        guarded = False
+        protected = False
+        for case_match in re.finditer(r"\bcase\b((?:[^:]|:=)*):", block):
+            head = case_match.group(1).strip()
+            done = done_case.match(head)
+            if done:
+                if done.group(1) in derived:
+                    guarded = True
+                continue
+            if receive_case.match(head):
+                protected = True
+        if guarded and protected:
+            return True
+    return False
+
+
+def _speculative_fp_class(finding: Mapping[str, Any], content: str | None = None) -> bool:
     title = str(finding.get("title") or "").strip()
     evidence = str(finding.get("evidence") or "")
     if not title:
         return False
+    try:
+        line_no = int(finding.get("line") or 0)
+    except (TypeError, ValueError, OverflowError):
+        line_no = 0
     text = title + " " + evidence
     if _SYMLINK_CLAIM.search(title):
         return True
@@ -1017,11 +1170,29 @@ def _speculative_fp_class(finding: Mapping[str, Any]) -> bool:
         and _coverage_counter_aligned(title, evidence)
     ):
         return True
+    hardcoded_http = (
+        _CONSTRUCTED_HTTP_LITERAL.search(http_text) is not None
+        or "http://" in _ACCEPTED_HTTP_SCHEME.sub("accepts http", http_text).lower()
+    )
     for title_re, evidence_re in _DOCUMENTED_BEHAVIOR_FAMILIES:
-        if title_re.search(title) and (
-            evidence_re is None or evidence_re.search(evidence)
+        if not title_re.search(title):
+            continue
+        evidence_ok = evidence_re is None or evidence_re.search(evidence) is not None
+        if (
+            not evidence_ok
+            and title_re is _METERING_LINE_SKIP_CLAIM
+            and _METERING_SKIP_QUOTE.search(evidence)
+            and content is not None
+            and _metering_guard_near(content, line_no)
         ):
-            return True
+            evidence_ok = True
+        if not evidence_ok:
+            continue
+        if title_re is _CONFIGURED_HTTP_SCHEME_CLAIM and hardcoded_http:
+            continue
+        if title_re is _NO_TIMEOUT_CONTEXT_CLAIM and not _timeout_select_protects_receive(evidence):
+            continue
+        return True
     return False
 
 
@@ -1108,7 +1279,7 @@ def apply_bank_gate(
             continue
         if _style_only_fp(finding):
             continue
-        if _speculative_fp_class(finding):
+        if _speculative_fp_class(finding, contents.get(resolved) if resolved else None):
             continue
         if _guard_present_twin(finding):
             continue
