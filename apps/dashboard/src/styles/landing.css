@@ -913,6 +913,10 @@
 
 .vf-daily-grid {
   display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.vf-calibration-grid {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 

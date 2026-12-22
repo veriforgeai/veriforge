@@ -1578,8 +1578,11 @@ function buildHero(signal: AbortSignal, onNavigate?: (path: string) => void): HT
 }
 
 /* ---------- Section 2: Latest benchmark proof ---------- */
-function buildBenchmarkStatsGrid(stats: readonly LandingProofStat[]): HTMLElement {
-  const grid = el('div', undefined, 'vf-daily-grid')
+function buildBenchmarkStatsGrid(
+  stats: readonly LandingProofStat[],
+  gridClass = 'vf-daily-grid',
+): HTMLElement {
+  const grid = el('div', undefined, gridClass)
   for (const item of stats) {
     const col = el('div', undefined, 'vf-daily-item')
     col.append(
@@ -1607,7 +1610,7 @@ function buildDailyProofBand(signal: AbortSignal, onNavigate?: (path: string) =>
   calibrationBlock.dataset.reveal = ''
   calibrationBlock.append(
     el('h3', 'Calibration benchmark · 22 Dec 2026', 'vf-bench-subhead'),
-    buildBenchmarkStatsGrid(LANDING_CALIBRATION_BENCHMARK.stats),
+    buildBenchmarkStatsGrid(LANDING_CALIBRATION_BENCHMARK.stats, 'vf-daily-grid vf-calibration-grid'),
     el('p', LANDING_CALIBRATION_BENCHMARK.note, 'vf-daily-freeze'),
   )
 
