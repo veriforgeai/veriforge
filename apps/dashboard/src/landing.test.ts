@@ -1,7 +1,6 @@
 /// <reference types="node" />
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
-import evaluation from './eval-results.json'
 import { SAMPLE_PR_URL } from './open-review'
 import { CHANGELOG_MILESTONES } from './changelog-page'
 import { describeHealthState, mountStatusPage, statusBankRows } from './status-page'
@@ -29,7 +28,6 @@ import {
   mountLandingPage,
   normalizeDemoReviewPayload,
   ECOSYSTEM_TABS,
-  formatDailyBankTotal,
   PIPELINE_STEPS,
   PRICING_FACTS,
   PRODUCT_PILLARS,
@@ -1051,7 +1049,7 @@ describe('true zero-code SaaS product homepage', () => {
       expect(mainText).not.toContain('Internal benchmark')
       expect(mainText).not.toContain('What the tests caught')
       const dailyBlock = findStubElements(main, (node) => (node.getAttribute('class') ?? node.className ?? '').includes('vf-daily-bench'))
-      expect(dailyBlock).toHaveLength(2)
+      expect(dailyBlock).toHaveLength(1)
       const calibrationBlock = findStubElements(main, (node) => (node.getAttribute('class') ?? node.className ?? '').includes('vf-calibration-bench'))
       expect(calibrationBlock).toHaveLength(1)
       expect(mainText).toContain('Calibration benchmark · 22 Dec 2026')
@@ -1061,19 +1059,13 @@ describe('true zero-code SaaS product homepage', () => {
       expect(mainText).toContain('91.3–100%')
       expect(mainText).toContain('Bug Patterns Bank on in every round')
       expect(mainText).not.toContain('Bank off')
-      const daily = evaluation.daily_benchmark
-      const dailyOn = daily.modes.on
-      expect(mainText).toContain('22 Dec 2026 (UTC)')
-      expect(mainText).toContain(`${dailyOn.recall.caught} / ${dailyOn.recall.total}`)
-      expect(mainText).toContain(`${dailyOn.trap_fp_strict.false_positives} / ${dailyOn.trap_fp_strict.total}`)
+      expect(mainText).not.toContain('Daily benchmark')
+      expect(mainText).not.toContain('Dated result JSON')
       expect(mainText).not.toContain('Adjudicated precision')
-      expect(mainText).toContain(String(daily.freeze.sample_count))
       expect(mainText).not.toContain('Bug Bank on')
       expect(mainText).not.toContain('Bug Bank off')
-      expect(mainText).not.toContain('1 → 4')
-      expect(mainText).not.toContain('2 → 2')
-      const dailyLinks = findStubElements(dailyBlock[1]!, (node) => node.tagName === 'A').map(node => node.href)
-      expect(dailyLinks).toContain('/benchmarks/daily/2026-12-22.json')
+      expect(mainText).not.toContain('1 \u2192 4')
+      expect(mainText).not.toContain('2 \u2192 2')
 
       // Verify rotating headline word sits in a fixed-width inline-grid slot so surrounding text never shifts
       const rotatingSlot = findStubElements(root, (el) => el.className.includes('vf-hero-h1-slot'))[0]
@@ -1643,13 +1635,5 @@ describe('landing calibration benchmark', () => {
     expect(LANDING_CALIBRATION_BENCHMARK.note).toContain('/eval')
     expect(landingCss).toMatch(/\.vf-daily-grid\s*\{[^}]*grid-template-columns:\s*repeat\(3,/s)
     expect(landingCss).toMatch(/\.vf-calibration-grid\s*\{[^}]*grid-template-columns:\s*repeat\(4,/s)
-  })
-})
-
-describe('landing daily benchmark totals', () => {
-  it('renders missing bank totals as not reported instead of throwing', () => {
-    expect(formatDailyBankTotal(null)).toBe('not reported')
-    expect(formatDailyBankTotal(undefined)).toBe('not reported')
-    expect(formatDailyBankTotal(9807)).toBe('9,807')
   })
 })
