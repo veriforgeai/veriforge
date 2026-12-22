@@ -56,8 +56,8 @@ func TestClassifyFindingScope(t *testing.T) {
 			t.Fatalf("finding %d = %q/%q, want %q/%q", i, got[i].Title, got[i].Scope, wantTitles[i], wantScopes[i])
 		}
 	}
-	pr, audit := splitFindingsByScope(got)
-	if len(pr) != 2 || len(audit) != 3 {
+	pr, hardening, audit := splitFindingsByScope(got)
+	if len(pr) != 2 || len(hardening) != 0 || len(audit) != 3 {
 		t.Fatalf("split = %d pr / %d audit, want 2/3", len(pr), len(audit))
 	}
 }
@@ -68,8 +68,8 @@ func TestClassifyFindingScopeWithoutDiff(t *testing.T) {
 	if got[0].Scope != "" {
 		t.Fatalf("direct submission finding must stay unscoped, got %q", got[0].Scope)
 	}
-	pr, audit := splitFindingsByScope(got)
-	if len(pr) != 1 || len(audit) != 0 {
+	pr, hardening, audit := splitFindingsByScope(got)
+	if len(pr) != 1 || len(hardening) != 0 || len(audit) != 0 {
 		t.Fatalf("unscoped finding must stay in PR group: %d/%d", len(pr), len(audit))
 	}
 }
@@ -82,6 +82,7 @@ func TestOpenResponseSplitsAuditFindings(t *testing.T) {
 		Findings: []ReviewFinding{
 			{Severity: "high", File: "app.go", Line: 11, Title: "changed", Scope: findingScopeChanged},
 			{Severity: "high", File: "app.go", Line: 99, Title: "old", Scope: findingScopeAudit},
+			{Severity: "low", File: "app.go", Line: 12, Title: "pin it", Scope: findingScopeHardening},
 		},
 		ModelStatus: "reviewed",
 	}
@@ -91,6 +92,9 @@ func TestOpenResponseSplitsAuditFindings(t *testing.T) {
 	}
 	if len(resp.AuditFindings) != 1 || resp.AuditFindings[0].Title != "old" {
 		t.Fatalf("audit_findings must hold pre-existing findings: %+v", resp.AuditFindings)
+	}
+	if len(resp.HardeningFindings) != 1 || resp.HardeningFindings[0].Title != "pin it" {
+		t.Fatalf("hardening_findings must hold hardening suggestions: %+v", resp.HardeningFindings)
 	}
 }
 
@@ -125,5 +129,30 @@ func TestChangedLinesPersistenceRoundTrip(t *testing.T) {
 	}
 	if restoredChangedLines(nil, false) != nil {
 		t.Fatal("unset must restore as nil")
+	}
+}
+
+func TestLowHardeningDemotedFromPRScope(t *testing.T) {
+	changed := changedLinesFromDiffFiles(parseUnifiedDiff(scopeTestDiff))
+	findings := []ReviewFinding{
+		{Severity: "low", File: "app.go", Line: 11, Title: "Mutable action ref @v4; pin to a SHA"},
+		{Severity: "medium", File: "app.go", Line: 11, Title: "Mutable action ref allows supply-chain attack"},
+		{Severity: "low", File: "app.go", Line: 12, Title: "Ignored error return lets refresh tokens survive reset", Evidence: `labels["hardening"] UseShellExecute`},
+		{Severity: "info", File: "new.go", Line: 1, Title: "Unbounded executor queue hardening"},
+	}
+	got := classifyFindingScope(changed, findings)
+	pr, hardening, audit := splitFindingsByScope(got)
+	if len(pr) != 2 || len(hardening) != 2 || len(audit) != 0 {
+		t.Fatalf("split = %d pr / %d hardening / %d audit, want 2/2/0: %+v", len(pr), len(hardening), len(audit), got)
+	}
+	for _, f := range pr {
+		if f.Scope != findingScopeChanged {
+			t.Fatalf("PR finding %q scope = %q", f.Title, f.Scope)
+		}
+	}
+	for _, f := range hardening {
+		if f.Scope != findingScopeHardening {
+			t.Fatalf("hardening finding %q scope = %q", f.Title, f.Scope)
+		}
 	}
 }

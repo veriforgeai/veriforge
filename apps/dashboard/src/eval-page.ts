@@ -920,6 +920,11 @@ export function mountEvalPage(
       'Totals across r25–r27: 81 / 81 known bugs caught, 2 / 75 clean-code cases flagged, and 91.3–100% precision across both samples and all three rounds. No bank-off result is displayed for this calibration.',
       'vf-eval-note',
     ),
+    el(
+      'p',
+      'External check, 23 Dec 2026: the internal numbers above are not real-world pull-request precision. On 10 random public pull requests from other repositories, review produced 8 findings on changed lines: 1 verified security bug, strict true-bug precision 1 / 8, and 4 / 8 including true low-severity hardening advice. Low-severity hardening suggestions are now labelled separately and never counted as PR review findings.',
+      'vf-eval-note',
+    ),
   )
   calibrationSection.append(calibrationContainer)
 

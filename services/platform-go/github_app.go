@@ -1903,8 +1903,8 @@ func formatGitHubAppComment(
 		}
 	}
 
-	prFindings, auditFindings := splitFindingsByScope(result.Findings)
-	if len(prFindings) == 0 && len(auditFindings) == 0 {
+	prFindings, hardeningFindings, auditFindings := splitFindingsByScope(result.Findings)
+	if len(prFindings) == 0 && len(hardeningFindings) == 0 && len(auditFindings) == 0 {
 		switch result.ModelStatus {
 		case "reviewed":
 			if input.truncated {
@@ -1950,6 +1950,27 @@ func formatGitHubAppComment(
 			} else {
 				fmt.Fprintf(&b, "\n*... and %d more finding(s) not shown; see the full review link below.*\n", remaining)
 			}
+		}
+	}
+
+	if len(hardeningFindings) > 0 {
+		shown := len(hardeningFindings)
+		if shown > githubAppMaxCommentFindings {
+			shown = githubAppMaxCommentFindings
+		}
+		fmt.Fprintf(&b, "\n**Hardening** — %d low-severity suggestion(s) on changed lines; not counted as PR review findings:\n\n", len(hardeningFindings))
+		for i := 0; i < shown; i++ {
+			f := hardeningFindings[i]
+			sev := normalizeGitHubFindingSeverity(f.Severity)
+			loc := formatFindingLocationForComment(f.File, f.Line)
+			title := formatGitHubFindingTitle(f.Title)
+			fmt.Fprintf(&b, "%d. **[%s]** %s — %s\n", i+1, sev, loc, title)
+			if ev := truncateRunes(sanitizeGitHubInlineText(f.Evidence), githubAppMaxCommentEvidenceRunes); ev != "" {
+				fmt.Fprintf(&b, "   - Evidence: `%s`\n", strings.ReplaceAll(ev, "`", "'"))
+			}
+		}
+		if len(hardeningFindings) > shown {
+			fmt.Fprintf(&b, "\n*... and %d more hardening suggestion(s) not shown.*\n", len(hardeningFindings)-shown)
 		}
 	}
 

@@ -12,9 +12,40 @@ import (
 // review findings. Jobs without a diff (direct contents submissions) carry
 // no changed-line set and their findings stay unscoped.
 const (
-	findingScopeChanged = "changed"
-	findingScopeAudit   = "audit"
+	findingScopeChanged   = "changed"
+	findingScopeHardening = "hardening"
+	findingScopeAudit     = "audit"
 )
+
+// lowHardeningPatterns match the low-severity hardening class that diluted
+// diff review in the 23 Dec 2026 external random-PR calibration: factually
+// true but not bugs (mutable action refs, argument-interpolation advice,
+// port-range validation, unbounded executor queues). Only low/info findings
+// are demoted; a medium-or-higher finding with the same wording stays a PR
+// finding, because at that severity the reviewer claims real impact.
+var lowHardeningPatterns = []string{
+	"mutable ref", "mutable action", "pin to a", "pin actions", "pinned to a sha",
+	"unpinned", "argument interpolation", "argumentlist", "useshellexecute",
+	"port range", "validate the port", "port validation",
+	"unbounded queue", "unbounded threadpool", "unbounded executor",
+	"hardening",
+}
+
+func isLowHardeningFinding(finding ReviewFinding) bool {
+	severity := strings.ToLower(strings.TrimSpace(finding.Severity))
+	if severity != "low" && severity != "info" {
+		return false
+	}
+	// Title only: evidence quotes source code, where a pattern word can
+	// be an identifier or key rather than hardening advice.
+	text := strings.ToLower(finding.Title)
+	for _, pattern := range lowHardeningPatterns {
+		if strings.Contains(text, pattern) {
+			return true
+		}
+	}
+	return false
+}
 
 // changedLinesFromDiffFiles returns, per new path, the set of postimage line
 // numbers the diff added. Context and removed lines are not changed lines.
@@ -62,33 +93,45 @@ func classifyFindingScope(changed map[string]map[int]bool, findings []ReviewFind
 		return findings
 	}
 	pr := make([]ReviewFinding, 0, len(findings))
+	hardening := make([]ReviewFinding, 0)
 	audit := make([]ReviewFinding, 0)
 	for _, finding := range findings {
-		if finding.Line > 0 && changed[finding.File][finding.Line] {
+		switch {
+		case finding.Line > 0 && changed[finding.File][finding.Line] && isLowHardeningFinding(finding):
+			// On a changed line but low-severity hardening advice, not a
+			// bug: labelled separately and never counted as a PR finding.
+			finding.Scope = findingScopeHardening
+			hardening = append(hardening, finding)
+		case finding.Line > 0 && changed[finding.File][finding.Line]:
 			finding.Scope = findingScopeChanged
 			pr = append(pr, finding)
-		} else {
+		default:
 			finding.Scope = findingScopeAudit
 			audit = append(audit, finding)
 		}
 	}
-	return append(pr, audit...)
+	return append(append(pr, hardening...), audit...)
 }
 
-// splitFindingsByScope partitions findings into PR review findings and
-// pre-existing audit findings. Unscoped findings (legacy recordings, direct
-// submissions) stay with the PR group so old results render unchanged.
-func splitFindingsByScope(findings []ReviewFinding) (pr, audit []ReviewFinding) {
+// splitFindingsByScope partitions findings into PR review findings,
+// low-severity hardening suggestions on changed lines, and pre-existing
+// audit findings. Unscoped findings (legacy recordings, direct submissions)
+// stay with the PR group so old results render unchanged.
+func splitFindingsByScope(findings []ReviewFinding) (pr, hardening, audit []ReviewFinding) {
 	pr = make([]ReviewFinding, 0, len(findings))
+	hardening = make([]ReviewFinding, 0)
 	audit = make([]ReviewFinding, 0)
 	for _, finding := range findings {
-		if finding.Scope == findingScopeAudit {
+		switch finding.Scope {
+		case findingScopeAudit:
 			audit = append(audit, finding)
-		} else {
+		case findingScopeHardening:
+			hardening = append(hardening, finding)
+		default:
 			pr = append(pr, finding)
 		}
 	}
-	return pr, audit
+	return pr, hardening, audit
 }
 
 // persistedChangedLines encodes the set for the lifecycle contents entry.
