@@ -19,6 +19,7 @@ import {
   GITHUB_REPO_URL,
   HERO_SHOWCASE_TABS,
   INSTALL_COMMANDS,
+  LANDING_CALIBRATION_BENCHMARK,
   LANDING_FAQS,
   LANDING_INTEGRATIONS,
   LANDING_PRICING_TIERS,
@@ -1050,7 +1051,16 @@ describe('true zero-code SaaS product homepage', () => {
       expect(mainText).not.toContain('Internal benchmark')
       expect(mainText).not.toContain('What the tests caught')
       const dailyBlock = findStubElements(main, (node) => (node.getAttribute('class') ?? node.className ?? '').includes('vf-daily-bench'))
-      expect(dailyBlock).toHaveLength(1)
+      expect(dailyBlock).toHaveLength(2)
+      const calibrationBlock = findStubElements(main, (node) => (node.getAttribute('class') ?? node.className ?? '').includes('vf-calibration-bench'))
+      expect(calibrationBlock).toHaveLength(1)
+      expect(mainText).toContain('Calibration benchmark · 22 Dec 2026')
+      expect(mainText).toContain('3 / 3')
+      expect(mainText).toContain('81 / 81')
+      expect(mainText).toContain('2 / 75')
+      expect(mainText).toContain('91.3–100%')
+      expect(mainText).toContain('Bug Patterns Bank on in every round')
+      expect(mainText).not.toContain('Bank off')
       const daily = evaluation.daily_benchmark
       const dailyOn = daily.modes.on
       expect(mainText).toContain('22 Dec 2026 (UTC)')
@@ -1062,7 +1072,7 @@ describe('true zero-code SaaS product homepage', () => {
       expect(mainText).not.toContain('Bug Bank off')
       expect(mainText).not.toContain('1 → 4')
       expect(mainText).not.toContain('2 → 2')
-      const dailyLinks = findStubElements(dailyBlock[0]!, (node) => node.tagName === 'A').map(node => node.href)
+      const dailyLinks = findStubElements(dailyBlock[1]!, (node) => node.tagName === 'A').map(node => node.href)
       expect(dailyLinks).toContain('/benchmarks/daily/2026-12-22.json')
 
       // Verify rotating headline word sits in a fixed-width inline-grid slot so surrounding text never shifts
@@ -1617,6 +1627,19 @@ describe('status page freshness and FAQ fragment navigation', () => {
     } finally {
       restore()
     }
+  })
+})
+
+describe('landing calibration benchmark', () => {
+  it('publishes the stable clean-twin rounds with bank-on definitions', () => {
+    expect(LANDING_CALIBRATION_BENCHMARK.stats.map((stat) => stat.value)).toEqual([
+      '3 / 3',
+      '81 / 81',
+      '2 / 75',
+      '91.3–100%',
+    ])
+    expect(LANDING_CALIBRATION_BENCHMARK.note).toContain('Bug Patterns Bank on in every round')
+    expect(LANDING_CALIBRATION_BENCHMARK.note).toContain('counted separately from precision')
   })
 })
 

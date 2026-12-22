@@ -1064,6 +1064,33 @@ export const LANDING_DAILY_BENCHMARK = {
   freezeLine: `Frozen ${formatBenchmarkDateLabel(dailyBenchmark.date)} · commit ${dailyBenchmark.freeze.commit.slice(0, 8)} · Bug Patterns Bank ${formatDailyBankTotal(dailyBenchmark.freeze.bank_totals.bug)} · Security Patterns Bank ${formatDailyBankTotal(dailyBenchmark.freeze.bank_totals.security)} · Outcome Bank ${formatDailyBankTotal(dailyBenchmark.freeze.bank_totals.outcome)} · Hard negatives ${formatDailyBankTotal(dailyBenchmark.freeze.bank_totals.hard_negative)} · manifest sha256 ${dailyBenchmark.freeze.sample_manifest_sha256.slice(0, 12)}… · single run per case`,
 } as const
 
+export const LANDING_CALIBRATION_BENCHMARK = {
+  stats: [
+    {
+      label: 'Stable rounds',
+      value: '3 / 3',
+      caption: 'Three consecutive stable rounds, r25–r27, on 22 Dec 2026.',
+    },
+    {
+      label: 'Known bugs caught',
+      value: '81 / 81',
+      accent: true,
+      caption: '12 frozen-sample bugs and 15 bank-needed bugs caught in every round.',
+    },
+    {
+      label: 'Clean-code cases flagged',
+      value: '2 / 75',
+      caption: 'Clean twins with at least one finding: frozen 2 / 30, bank-needed 0 / 45.',
+    },
+    {
+      label: 'Precision',
+      value: '91.3–100%',
+      caption: 'Precision on known-bug cases across both samples and all three rounds.',
+    },
+  ] as readonly LandingProofStat[],
+  note: 'Clean-twin sample v2.1 · Bug Patterns Bank on in every round · clean-code cases are counted separately from precision.',
+} as const
+
 export type LandingStoryBlock = Readonly<{
   id: 'zero-noise' | 'security' | 'memory'
   eyebrow: string
@@ -1550,11 +1577,25 @@ function buildHero(signal: AbortSignal, onNavigate?: (path: string) => void): HT
   return section
 }
 
-/* ---------- Section 2: Latest daily benchmark proof ---------- */
+/* ---------- Section 2: Latest benchmark proof ---------- */
+function buildBenchmarkStatsGrid(stats: readonly LandingProofStat[]): HTMLElement {
+  const grid = el('div', undefined, 'vf-daily-grid')
+  for (const item of stats) {
+    const col = el('div', undefined, 'vf-daily-item')
+    col.append(
+      el('p', item.label, 'vf-proof-label'),
+      el('p', item.value, item.accent ? 'vf-proof-number is-accent' : 'vf-proof-number'),
+      el('p', item.caption, 'vf-proof-caption'),
+    )
+    grid.append(col)
+  }
+  return grid
+}
+
 function buildDailyProofBand(signal: AbortSignal, onNavigate?: (path: string) => void): HTMLElement {
   const section = el('section', undefined, 'vf-proof-band')
   section.id = 'benchmarks'
-  section.setAttribute('aria-label', 'Latest benchmark result')
+  section.setAttribute('aria-label', 'Latest benchmark results')
 
   const container = el('div', undefined, 'vf-landing-container')
   const head = el('div', undefined, 'vf-evidence-head')
@@ -1562,18 +1603,16 @@ function buildDailyProofBand(signal: AbortSignal, onNavigate?: (path: string) =>
   bindRouteLink(report, '/eval', onNavigate, signal)
   head.append(el('h2', 'Measured on a frozen sample.'), report)
 
+  const calibrationBlock = el('div', undefined, 'vf-daily-bench vf-calibration-bench')
+  calibrationBlock.dataset.reveal = ''
+  calibrationBlock.append(
+    el('h3', 'Calibration benchmark · 22 Dec 2026', 'vf-bench-subhead'),
+    buildBenchmarkStatsGrid(LANDING_CALIBRATION_BENCHMARK.stats),
+    el('p', LANDING_CALIBRATION_BENCHMARK.note, 'vf-daily-freeze'),
+  )
+
   const dailyBlock = el('div', undefined, 'vf-daily-bench')
   dailyBlock.dataset.reveal = ''
-  const dailyGrid = el('div', undefined, 'vf-daily-grid')
-  for (const item of LANDING_DAILY_BENCHMARK.stats) {
-    const col = el('div', undefined, 'vf-daily-item')
-    col.append(
-      el('p', item.label, 'vf-proof-label'),
-      el('p', item.value, item.accent ? 'vf-proof-number is-accent' : 'vf-proof-number'),
-      el('p', item.caption, 'vf-proof-caption'),
-    )
-    dailyGrid.append(col)
-  }
   const dailyNote = el('p', undefined, 'vf-daily-freeze')
   const datedResult = el('a', 'Dated result JSON ↗', 'vf-landing-inline-link')
   bindExternalLink(datedResult, LANDING_DAILY_BENCHMARK.resultPath)
@@ -1581,11 +1620,15 @@ function buildDailyProofBand(signal: AbortSignal, onNavigate?: (path: string) =>
     document.createTextNode(`${LANDING_DAILY_BENCHMARK.freezeLine} · `),
     datedResult,
   )
-  dailyBlock.append(dailyGrid, dailyNote)
+  dailyBlock.append(
+    el('h3', `Daily benchmark · ${LANDING_DAILY_BENCHMARK.dateLabel}`, 'vf-bench-subhead'),
+    buildBenchmarkStatsGrid(LANDING_DAILY_BENCHMARK.stats),
+    dailyNote,
+  )
 
   container.append(
-    el('p', 'Latest result', 'vf-landing-eyebrow'),
-    head, dailyBlock,
+    el('p', 'Latest results', 'vf-landing-eyebrow'),
+    head, calibrationBlock, dailyBlock,
   )
   section.append(container)
   return section

@@ -903,6 +903,14 @@
   border-bottom: 1px solid var(--border-subtle);
 }
 
+.vf-bench-subhead {
+  margin: 0 0 20px;
+  font-size: 1rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
 .vf-daily-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
