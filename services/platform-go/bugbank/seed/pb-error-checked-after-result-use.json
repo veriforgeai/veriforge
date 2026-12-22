@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-error-checked-after-result-use",
+  "bank": "production",
+  "language": "Go",
+  "class": "error-checked-after-result-use",
+  "category": "error-handling",
+  "trigger": "Error variable checked in else branch after result already used in if condition",
+  "guard_missing": "Error not checked before using the match result for branching",
+  "root_cause": "Regexp error leaves matched false, so the invalid-input branch runs and the real error is reported as a validation failure.",
+  "example": "Regex match returns error; matched is false so invalid-input branch executes instead of error branch",
+  "fix_example": "Check err before testing matched; return the wrapped error first, then branch on the match result.",
+  "trap": "Error is checked first, before the match result is used",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "banzaicloud/pipeline",
+    "pr_number": 3592,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by pregnor (Apache-2.0); verbatim comment not stored. Source: https://github.com/banzaicloud/pipeline/pull/3592#discussion_r749458967 at pkg/common/common.go:120.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

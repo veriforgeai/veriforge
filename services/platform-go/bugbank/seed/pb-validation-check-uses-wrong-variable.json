@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-validation-check-uses-wrong-variable",
+  "bank": "production",
+  "language": "Python",
+  "class": "validation-check-uses-wrong-variable",
+  "category": "api-contract",
+  "trigger": "Validation check compares value against wrong dimension or variable",
+  "guard_missing": "Check references incorrect size variable; should compare against correct dimension count",
+  "root_cause": "Validation compares length against time-step count instead of episode count, accepting mismatched shapes",
+  "example": "Episode arrays validated against time-step count instead of episode count, allowing mismatched shapes",
+  "fix_example": "Validate each array leading dimension against episode count, not time-step batch size",
+  "trap": "Time-step count equals episode count, so wrong variable yields correct bound",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "rlworkgroup/garage",
+    "pr_number": 2031,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ryanjulian (MIT); verbatim comment not stored. Source: https://github.com/rlworkgroup/garage/pull/2031#discussion_r485840782 at src/garage/_dtypes.py:245.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

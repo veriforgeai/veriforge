@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-column-precision-exceeds-database-maximum",
+  "bank": "production",
+  "language": "Rust",
+  "class": "column-precision-exceeds-database-maximum",
+  "category": "api-contract",
+  "trigger": "Type mapping declares numeric column precision above database engine maximum",
+  "guard_missing": "No validation that declared precision fits engine allowed range",
+  "root_cause": "Type mapping declares precision above engine maximum, so table creation fails",
+  "example": "Schema mapping assigns decimal precision larger than database allows, so table creation fails",
+  "fix_example": "Clamp declared precision to engine maximum, or reject mapping with clear validation error",
+  "trap": "Declared precision stays within engine maximum so column definition is accepted",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "getdozer/dozer",
+    "pr_number": 2425,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Jesse-Bakker (AGPL-3.0); verbatim comment not stored. Source: https://github.com/getdozer/dozer/pull/2425#discussion_r1504176813 at dozer-sink-oracle/src/lib.rs:249.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

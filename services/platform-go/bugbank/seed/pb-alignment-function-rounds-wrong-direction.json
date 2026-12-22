@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-alignment-function-rounds-wrong-direction",
+  "bank": "production",
+  "language": "Rust",
+  "class": "alignment-function-rounds-wrong-direction",
+  "category": "data-integrity",
+  "trigger": "Alignment function adds page size instead of subtracting, rounding addresses upward",
+  "guard_missing": "Missing correct subtraction operator for downward page alignment computation",
+  "root_cause": "The downward alignment helper adds the page size after rounding up, returning an address one page too high.",
+  "example": "An align_down function computes align_up(addr, size) + size, returning an address one page too high",
+  "fix_example": "Round down by subtracting the page size from the aligned-up address rather than adding another page.",
+  "trap": "Caller wants next page boundary above address, so rounding up is intended.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ks0n/goOSe",
+    "pr_number": 145,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Skallwar (unknown); verbatim comment not stored. Source: https://github.com/ks0n/goOSe/pull/145#discussion_r1362313226 at hal_core/src/mm.rs:170.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

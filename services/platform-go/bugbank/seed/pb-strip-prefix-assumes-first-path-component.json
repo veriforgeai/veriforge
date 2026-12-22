@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-strip-prefix-assumes-first-path-component",
+  "bank": "production",
+  "language": "Rust",
+  "class": "strip-prefix-assumes-first-path-component",
+  "category": "api-contract",
+  "trigger": "Anchored prefix stripping misses target component appearing later in path",
+  "guard_missing": "No search for source component at any path position before fallback",
+  "root_cause": "strip_prefix only matches anchored leading component, so nested working directories lose path context",
+  "example": "Display name strips source directory prefix; nested working directories lose path context",
+  "fix_example": "Search path components for source directory at any position and take everything after as suffix",
+  "trap": "Source directory always leads path, so anchored prefix stripping succeeds",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "agentoptics/rewind",
+    "pr_number": 120,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by risjai (MIT); verbatim comment not stored. Source: https://github.com/agentoptics/rewind/pull/120#discussion_r3087994676 at crates/rewind-web/src/hooks.rs:329.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

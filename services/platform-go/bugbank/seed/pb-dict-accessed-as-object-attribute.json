@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-dict-accessed-as-object-attribute",
+  "bank": "production",
+  "language": "Python",
+  "class": "dict-accessed-as-object-attribute",
+  "category": "api-contract",
+  "trigger": "Accessing attributes on API response items that are dictionaries",
+  "guard_missing": "Check item type or use dictionary key access",
+  "root_cause": "Code accesses embedding via attribute on response items that some providers return as plain dicts, raising AttributeError.",
+  "example": "Iterating response data and accessing dot-embedding on dict items",
+  "fix_example": "Handle both shapes: use key access for dict items and attribute access for object items.",
+  "trap": "The client library guarantees typed response objects, so attribute access always works.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "citadel-ai/langcheck",
+    "pr_number": 203,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by liwii (MIT); verbatim comment not stored. Source: https://github.com/citadel-ai/langcheck/pull/203#discussion_r2139129286 at src/langcheck/metrics/eval_clients/_litellm.py:500.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

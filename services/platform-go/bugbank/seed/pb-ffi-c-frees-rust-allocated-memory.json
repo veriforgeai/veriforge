@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-ffi-c-frees-rust-allocated-memory",
+  "bank": "production",
+  "language": "Rust",
+  "class": "ffi-c-frees-rust-allocated-memory",
+  "category": "resource-lifecycle",
+  "trigger": "Rust-allocated buffer pointer handed to C code that calls libc free on it",
+  "guard_missing": "No ownership transfer via C-side allocator or copy API before handing over pointer",
+  "root_cause": "Rust-allocated leaked buffer is handed to C code that frees it with libc free, causing allocator-mismatch undefined behavior",
+  "example": "Box-leaked memory passed to a C library that frees it on close causes allocator-mismatch undefined behavior",
+  "fix_example": "Allocate the buffer with libc malloc and copy data into it, or use a C API that copies internally",
+  "trap": "C library copies the data or the allocation comes from libc malloc",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "maxicarlos08/gphoto2-rs",
+    "pr_number": 34,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by RReverser (LGPL-2.1); verbatim comment not stored. Source: https://github.com/maxicarlos08/gphoto2-rs/pull/34#discussion_r980647908 at src/file.rs:176.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-subprocess-exit-code-not-checked",
+  "bank": "production",
+  "language": "Python",
+  "class": "subprocess-exit-code-not-checked",
+  "category": "error-handling",
+  "trigger": "Subprocess result used without checking exit code, causing silent wrong behavior on failure",
+  "guard_missing": "No check of return code or stderr before consuming subprocess output",
+  "root_cause": "Subprocess result is consumed without checking the exit code, so failures yield silent empty output.",
+  "example": "A plotting command fails with non-zero exit; the code reads empty stdout and returns None without logging",
+  "fix_example": "Run with check=True or inspect returncode, log the command and exit code on failure, then handle the error.",
+  "trap": "Exit code is checked downstream, or the command cannot fail given validated inputs.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "skoudmar/Ros2TraceAnalyzer",
+    "pr_number": 22,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by wentasah (Apache-2.0); verbatim comment not stored. Source: https://github.com/skoudmar/Ros2TraceAnalyzer/pull/22#discussion_r3154379869 at py-src/xdotviewer/r2ta_interface.py:34.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

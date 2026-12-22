@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stale-derived-state-after-list-rebuild",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "stale-derived-state-after-list-rebuild",
+  "category": "ui-state",
+  "trigger": "Derived render state holds a stale index after list rebuild with different ordering",
+  "guard_missing": "Recompute or resync derived state when the source list is refreshed",
+  "root_cause": "Outline rebuild refreshes highlight but render state retains old heading index, so highlighting tracks a stale section.",
+  "example": "Outline highlight tracks a stale heading index after sections are added and the outline refreshes",
+  "fix_example": "Recompute or resync the stored heading index whenever the source outline list is rebuilt with different ordering.",
+  "trap": "List rebuilds that preserve the same ordering and indices across refreshes",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Use-Refract/Refract",
+    "pr_number": 213,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Lorena-J (MIT); verbatim comment not stored. Source: https://github.com/Use-Refract/Refract/pull/213#discussion_r4960164607 at web/src/Workspace.tsx:238.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

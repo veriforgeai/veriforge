@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-ignore-last-item-index-panic",
+  "bank": "production",
+  "language": "Go",
+  "class": "ignore-last-item-index-panic",
+  "category": "error-handling",
+  "trigger": "Ignoring the last remaining item in a list during interactive selection",
+  "guard_missing": "Bounds check before accessing slice by index after removal",
+  "root_cause": "Ignoring the final list item leaves the selection index stale, and the next access indexes past the shortened slice.",
+  "example": "When user ignores the final unattributed email, code indexes beyond slice length causing panic",
+  "fix_example": "After removing an item, clamp the current index to the new length and guard accesses with a bounds check.",
+  "trap": "The list always retains at least one item after any ignore, so the index stays valid.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "open-sauced/pizza-cli",
+    "pr_number": 137,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jpmcb (MIT); verbatim comment not stored. Source: https://github.com/open-sauced/pizza-cli/pull/137#discussion_r1752550658 at cmd/generate/config/spec.go:68.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

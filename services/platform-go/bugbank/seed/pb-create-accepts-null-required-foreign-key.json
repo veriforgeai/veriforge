@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-create-accepts-null-required-foreign-key",
+  "bank": "production",
+  "language": "Rust",
+  "class": "create-accepts-null-required-foreign-key",
+  "category": "api-contract",
+  "trigger": "Creation API accepts null for FKs required to use the record",
+  "guard_missing": "No validation rejecting null FKs on non-terminal record creation",
+  "root_cause": "Creation accepts null for foreign keys required to dispatch the record, persisting pending jobs that can never be consumed.",
+  "example": "create_replay_job accepts None runner_id, creating pending jobs that can never dispatch",
+  "fix_example": "Reject null required foreign keys when creating non-terminal records, or route historical imports through a separate path.",
+  "trap": "Null FKs are valid for this record state",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "agentoptics/rewind",
+    "pr_number": 152,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by risjai (MIT); verbatim comment not stored. Source: https://github.com/agentoptics/rewind/pull/152#discussion_r3148020784 at crates/rewind-store/src/runners.rs:411.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

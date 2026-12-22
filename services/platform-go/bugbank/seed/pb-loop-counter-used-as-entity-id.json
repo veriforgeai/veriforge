@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-loop-counter-used-as-entity-id",
+  "bank": "production",
+  "language": "Rust",
+  "class": "loop-counter-used-as-entity-id",
+  "category": "data-integrity",
+  "trigger": "Iterating a count range and using the index as an entity key",
+  "guard_missing": "Map from loop index to actual entity identifier",
+  "root_cause": "Loop iterates a player count and treats the index as a player ID, misrouting updates when IDs are non-contiguous.",
+  "example": "Loop over player count uses index as player ID for map lookup",
+  "fix_example": "Iterate actual connected player IDs from the session map instead of a numeric range derived from the count.",
+  "trap": "Entity IDs are guaranteed contiguous from zero, so index equals ID.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "arthurBricq/crafty",
+    "pr_number": 61,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by arthurBricq (unknown); verbatim comment not stored. Source: https://github.com/arthurBricq/crafty/pull/61#discussion_r1760901212 at src/server/game_server.rs:164.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

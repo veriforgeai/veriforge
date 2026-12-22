@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-registration-request-omits-auth-header",
+  "bank": "production",
+  "language": "Python",
+  "class": "registration-request-omits-auth-header",
+  "category": "security",
+  "trigger": "Client calls bearer-protected endpoint without Authorization header",
+  "guard_missing": "No token read from env for outgoing registration request",
+  "root_cause": "Auto-registration posts to a bearer-protected endpoint without reading a token from env, so auth-enabled deployments reject every retry.",
+  "example": "Auto-registration POSTs to /api/runners without Authorization header, getting 401 on auth-enabled deployments",
+  "fix_example": "Read the operator bearer token from an environment variable and send it as an Authorization header on registration.",
+  "trap": "Endpoint is intentionally unauthenticated in all deployments",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "agentoptics/rewind",
+    "pr_number": 165,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by risjai (MIT); verbatim comment not stored. Source: https://github.com/agentoptics/rewind/pull/165#discussion_r3214662343 at python/rewind_agent/runner.py:202.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

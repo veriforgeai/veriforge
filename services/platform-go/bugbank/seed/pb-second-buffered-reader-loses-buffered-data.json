@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-second-buffered-reader-loses-buffered-data",
+  "bank": "production",
+  "language": "Rust",
+  "class": "second-buffered-reader-loses-buffered-data",
+  "category": "data-integrity",
+  "trigger": "Second buffered reader created on a stream whose prior reader holds unread data",
+  "guard_missing": "No check that the prior reader's buffer was drained before rewrapping the stream",
+  "root_cause": "A second buffered reader wraps a stream whose first reader still holds unread data, later discarded.",
+  "example": "Parser reads ahead via buffered reader, then a second buffered reader wraps the same socket",
+  "fix_example": "Drain or consume the first reader's buffer before wrapping the stream again, or keep a single reader.",
+  "trap": "A single reader owns the stream, or the prior buffer was drained before rewrapping.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "doc.rust-lang.org",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (doc.rust-lang.org); verbatim page text not stored. Source: https://doc.rust-lang.org/1.39.0/std/io/struct.BufReader.html.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "rust"
+    ]
+  }
+}

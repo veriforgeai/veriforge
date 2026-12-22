@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cleanup-joins-queue-after-consumer-killed",
+  "bank": "production",
+  "language": "Python",
+  "class": "cleanup-joins-queue-after-consumer-killed",
+  "category": "concurrency",
+  "trigger": "Exception handler calls stop which joins a queue whose worker was already killed",
+  "guard_missing": "No check that queue consumer is still alive before joining",
+  "root_cause": "Stop joins a queue whose consumer greenlet was already killed, so join blocks forever when items remain",
+  "example": "gevent exception handler calls stop() invoking queue.join(), but killall already terminated the worker greenlet",
+  "fix_example": "Remove the exception-handler stop call, or check the consumer is alive before joining the queue",
+  "trap": "Consumer greenlet is still alive when stop joins the queue, so join returns normally",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "raiden-network/raiden",
+    "pr_number": 7352,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by konradkonrad (NOASSERTION); verbatim comment not stored. Source: https://github.com/raiden-network/raiden/pull/7352#discussion_r710437830 at raiden/network/transport/matrix/transport.py:574.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}
