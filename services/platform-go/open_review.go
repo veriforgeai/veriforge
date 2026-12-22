@@ -88,7 +88,11 @@ type openReviewResponse struct {
 	// did not change. They are reported separately and never counted as
 	// PR review findings (see finding_scope.go).
 	AuditFindings []ReviewFinding `json:"audit_findings,omitempty"`
-	ModelStatus   string          `json:"model_status,omitempty"`
+	// HardeningFindings are low-severity hardening suggestions on changed
+	// lines. They are reported separately and never counted as PR review
+	// findings (see finding_scope.go).
+	HardeningFindings []ReviewFinding `json:"hardening_findings,omitempty"`
+	ModelStatus       string          `json:"model_status,omitempty"`
 	// Model is the model provenance of the review (empty when no model
 	// produced it). A chunked review may report a "+"-joined label when
 	// the primary and fallback models both produced chunk findings.
@@ -2563,12 +2567,15 @@ func truncationForResponse(input openReviewInput) *openReviewTruncation {
 }
 
 func openResponseFor(input openReviewInput, result ReviewResult, rate openRateStatus) openReviewResponse {
-	findings, auditFindings := splitFindingsByScope(cloneFindings(result.Findings))
+	findings, hardeningFindings, auditFindings := splitFindingsByScope(cloneFindings(result.Findings))
 	if findings == nil {
 		findings = []ReviewFinding{}
 	}
 	if len(auditFindings) == 0 {
 		auditFindings = nil
+	}
+	if len(hardeningFindings) == 0 {
+		hardeningFindings = nil
 	}
 	warnings := append([]string(nil), input.warnings...)
 	coverage := openCoverageFor(input, result)
@@ -2588,24 +2595,25 @@ func openResponseFor(input openReviewInput, result ReviewResult, rate openRateSt
 		}
 	}
 	return openReviewResponse{
-		JobID:          result.JobID,
-		Status:         result.Status,
-		Findings:       findings,
-		AuditFindings:  auditFindings,
-		ModelStatus:    result.ModelStatus,
-		Model:          result.Model,
-		Repository:     input.repository,
-		PullRequest:    input.pullRequest,
-		PullRequestURL: input.pullRequestURL,
-		CommitSHA:      input.commitSHA,
-		Mode:           input.mode,
-		FilesReviewed:  len(input.contents),
-		Truncated:      input.truncated,
-		Truncation:     truncationForResponse(input),
-		Warnings:       warnings,
-		RateLimit:      rate,
-		Coverage:       coverage,
-		BugBank:        bugBank,
+		JobID:             result.JobID,
+		Status:            result.Status,
+		Findings:          findings,
+		AuditFindings:     auditFindings,
+		HardeningFindings: hardeningFindings,
+		ModelStatus:       result.ModelStatus,
+		Model:             result.Model,
+		Repository:        input.repository,
+		PullRequest:       input.pullRequest,
+		PullRequestURL:    input.pullRequestURL,
+		CommitSHA:         input.commitSHA,
+		Mode:              input.mode,
+		FilesReviewed:     len(input.contents),
+		Truncated:         input.truncated,
+		Truncation:        truncationForResponse(input),
+		Warnings:          warnings,
+		RateLimit:         rate,
+		Coverage:          coverage,
+		BugBank:           bugBank,
 	}
 }
 

@@ -1054,7 +1054,7 @@ describe('true zero-code SaaS product homepage', () => {
       expect(dailyBlock).toHaveLength(2)
       const calibrationBlock = findStubElements(main, (node) => (node.getAttribute('class') ?? node.className ?? '').includes('vf-calibration-bench'))
       expect(calibrationBlock).toHaveLength(1)
-      expect(mainText).toContain('Calibration benchmark · 22 Dec 2026')
+      expect(mainText).toContain('Internal calibration benchmark · 22 Dec 2026')
       expect(mainText).toContain('3 / 3')
       expect(mainText).toContain('81 / 81')
       expect(mainText).toContain('2 / 75')

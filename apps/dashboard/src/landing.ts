@@ -1088,7 +1088,7 @@ export const LANDING_CALIBRATION_BENCHMARK = {
       caption: 'Precision on known-bug cases across both samples and all three rounds.',
     },
   ] as readonly LandingProofStat[],
-  note: 'Clean-twin sample v2.1 · Bug Patterns Bank on in every round · clean-code cases are counted separately from precision · method and full results at /eval.',
+  note: 'Internal frozen clean-twin sample v2.1 · Bug Patterns Bank on in every round · clean-code cases are counted separately from precision. These are internal-sample numbers, not real-world pull-request precision; external random-PR calibration is reported separately at /eval.',
 } as const
 
 export type LandingStoryBlock = Readonly<{
@@ -1609,7 +1609,7 @@ function buildDailyProofBand(signal: AbortSignal, onNavigate?: (path: string) =>
   const calibrationBlock = el('div', undefined, 'vf-daily-bench vf-calibration-bench')
   calibrationBlock.dataset.reveal = ''
   calibrationBlock.append(
-    el('h3', 'Calibration benchmark · 22 Dec 2026', 'vf-bench-subhead'),
+    el('h3', 'Internal calibration benchmark · 22 Dec 2026', 'vf-bench-subhead'),
     buildBenchmarkStatsGrid(LANDING_CALIBRATION_BENCHMARK.stats, 'vf-daily-grid vf-calibration-grid'),
     el('p', LANDING_CALIBRATION_BENCHMARK.note, 'vf-daily-freeze'),
   )
