@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-numeric-scope-check-conflates-enum-values",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "numeric-scope-check-conflates-enum-values",
+  "category": "api-contract",
+  "trigger": "Type check treats numeric enums with distinct meanings as one case.",
+  "guard_missing": "No distinction between numeric enum values sharing type but differing semantically.",
+  "root_cause": "Typeof check treats all numeric enum values as user tasks, misrouting workspace tasks.",
+  "example": "Provider routes numeric-scoped tasks to user profile file, including workspace-scoped ones.",
+  "fix_example": "Prefer recorded source when present; use scope routing only for positively identified user tasks.",
+  "trap": "Enum has one numeric value, so the type check is unambiguous.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "camalot/vscode-workspace-tasks",
+    "pr_number": 126,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/camalot/vscode-workspace-tasks/pull/126#discussion_r2902365781 at src/providers/vscodeTaskProvider.ts:205.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-current-block-used-for-historical-signer",
+  "bank": "production",
+  "language": "Go",
+  "class": "current-block-used-for-historical-signer",
+  "category": "api-contract",
+  "trigger": "Chain head block used instead of transaction inclusion block for signer instantiation",
+  "guard_missing": "Receipt block number lookup before signer creation for mined transactions",
+  "root_cause": "Signer built with the chain head block instead of the transaction inclusion block breaks legacy sender recovery",
+  "example": "Instantiating EIP-155 signer with latest block instead of the block containing the transaction",
+  "fix_example": "Build the signer from the receipt block number for mined transactions and use chain head only for pending ones",
+  "trap": "When transaction is still pending and no inclusion block exists",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "renproject/multichain",
+    "pr_number": 102,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by roynalnaruto (GPL-3.0); verbatim comment not stored. Source: https://github.com/renproject/multichain/pull/102#discussion_r650372104 at chain/ethereum/client.go:81.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

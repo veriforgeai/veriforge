@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stale-baseline-skips-required-update",
+  "bank": "production",
+  "language": "Go",
+  "class": "stale-baseline-skips-required-update",
+  "category": "data-integrity",
+  "trigger": "Change-detection baseline from stale object before fresh fetch causes missed updates",
+  "guard_missing": "Capture the baseline from the freshly fetched object within the callback",
+  "root_cause": "Baseline copied from the stale input object instead of the freshly fetched object inside the callback",
+  "example": "Pre-update snapshot from a stale object makes change detection skip a needed server patch",
+  "fix_example": "Deep-copy the freshly fetched object's status in the callback before mutation and compare against that baseline",
+  "trap": "No concurrent modification can occur between the snapshot and the comparison",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "linode/provider-ceph",
+    "pr_number": 415,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/linode/provider-ceph/pull/415#discussion_r4123698960 at internal/controller/bucket/update.go:98.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

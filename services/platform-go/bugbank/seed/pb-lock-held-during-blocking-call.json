@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-lock-held-during-blocking-call",
+  "bank": "production",
+  "language": "Go",
+  "class": "lock-held-during-blocking-call",
+  "category": "concurrency",
+  "trigger": "Acquiring a lock before calling a function that performs blocking I/O or can hang",
+  "guard_missing": "Unlock before invoking the blocking operation",
+  "root_cause": "Global lock held across a blocking unmount call that can hang, stalling all other lock holders",
+  "example": "Global mutex locked before calling a disk unmount function that performs slow storage operations while holding the lock",
+  "fix_example": "Update in-memory state under the lock, release it, then perform the blocking operation",
+  "trap": "When the locked section only updates in-memory state without any blocking calls",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "openebs-archive/cstor-csi",
+    "pr_number": 168,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by payes (Apache-2.0); verbatim comment not stored. Source: https://github.com/openebs-archive/cstor-csi/pull/168#discussion_r760807731 at pkg/driver/node.go:285.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

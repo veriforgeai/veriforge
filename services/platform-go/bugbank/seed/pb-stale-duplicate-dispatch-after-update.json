@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stale-duplicate-dispatch-after-update",
+  "bank": "production",
+  "language": "Python",
+  "class": "stale-duplicate-dispatch-after-update",
+  "category": "api-contract",
+  "trigger": "Mode dispatch extended in one file; duplicate copy keeps old arguments",
+  "guard_missing": "No shared dispatch helper; second copy never received new modes",
+  "root_cause": "Dispatch extended at one site; duplicated copy builds arguments from old case list",
+  "example": "New enum cases added to one dispatch; second module uses old case list",
+  "fix_example": "Extract mode-to-arguments dispatch into one shared helper used by both sites",
+  "trap": "Both dispatch sites share one helper or update together",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "FRBs/zdm",
+    "pr_number": 92,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by profxj (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/FRBs/zdm/pull/92#discussion_r4348553343 at zdm/grid.py:469.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

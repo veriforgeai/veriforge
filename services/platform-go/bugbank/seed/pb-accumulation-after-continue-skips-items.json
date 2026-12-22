@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-accumulation-after-continue-skips-items",
+  "bank": "production",
+  "language": "Python",
+  "class": "accumulation-after-continue-skips-items",
+  "category": "data-integrity",
+  "trigger": "Accumulation after a continue guard never runs for skipped iterations.",
+  "guard_missing": "No accumulation before the continue guard or in a separate loop.",
+  "root_cause": "Accumulation sits after the continue guard, so skipped iterations never contribute data.",
+  "example": "Plotting loop appends bin data after continue for bin zero; first bin missing.",
+  "fix_example": "Move accumulation above the continue guard or into a separate loop so every iteration contributes.",
+  "trap": "Continue belongs to a different loop, so no iterations are skipped.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "FRBs/zdm",
+    "pr_number": 91,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by profxj (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/FRBs/zdm/pull/91#discussion_r4207896567 at papers/MeerTRAP/plot_z_comparison.py:137.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

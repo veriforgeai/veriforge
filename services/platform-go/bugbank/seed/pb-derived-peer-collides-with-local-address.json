@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-derived-peer-collides-with-local-address",
+  "bank": "production",
+  "language": "Go",
+  "class": "derived-peer-collides-with-local-address",
+  "category": "api-contract",
+  "trigger": "Derived peer collides with local IP when input already ends in the forced octet",
+  "guard_missing": "No check that the derived peer differs from the local address before use",
+  "root_cause": "Derived peer forces the last octet, colliding with local address when input already ends in that octet",
+  "example": "A tunnel endpoint configured as 192.168.7.1 derives peer 192.168.7.1, yielding identical local and peer addresses",
+  "fix_example": "After deriving the peer, compare it with the local address and choose a different octet on collision",
+  "trap": "Not a bug when local addresses never end in the forced octet",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "MikkoParkkola/nowifi",
+    "pr_number": 28,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (NOASSERTION); verbatim comment not stored. Source: https://github.com/MikkoParkkola/nowifi/pull/28#discussion_r3097735275 at go/internal/tunnel/tun_addr_darwin.go:24.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

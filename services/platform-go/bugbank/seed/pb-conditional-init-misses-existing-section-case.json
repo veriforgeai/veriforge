@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-conditional-init-misses-existing-section-case",
+  "bank": "production",
+  "language": "Rust",
+  "class": "conditional-init-misses-existing-section-case",
+  "category": "data-integrity",
+  "trigger": "Required field injected only on section creation, not for existing sections.",
+  "guard_missing": "Ensure required field exists after obtaining section, on every path.",
+  "root_cause": "Injected only inside the creation closure, so existing sections missing it stay invalid.",
+  "example": "Config writer adds machine name only on relay section creation, skipping existing ones.",
+  "fix_example": "After obtaining or creating the section, ensure the required field exists on every path.",
+  "trap": "Section always created fresh, or field already has a valid default.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "endara-ai/endara-desktop",
+    "pr_number": 155,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/endara-ai/endara-desktop/pull/155#discussion_r3853528527 at src-tauri/src/lib.rs:1999.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

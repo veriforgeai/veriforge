@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-mutation-before-error-return-inconsistent-state",
+  "bank": "production",
+  "language": "Rust",
+  "class": "mutation-before-error-return-inconsistent-state",
+  "category": "data-integrity",
+  "trigger": "State mutated before fallible operation errors, leaving inconsistency if ignored",
+  "guard_missing": "No validation before mutation; error returns after state changed",
+  "root_cause": "Removal mutates the list before returning error; ignored error leaves wrong entry deleted",
+  "example": "Remove deletes an entry then returns error; ignoring it leaves wrong entry removed",
+  "fix_example": "Validate membership and preconditions before mutating; return error without touching the list",
+  "trap": "Error always propagated; execution never continues after failure",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ChorusOne/solido",
+    "pr_number": 573,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ruuda (GPL-3.0); verbatim comment not stored. Source: https://github.com/ChorusOne/solido/pull/573#discussion_r917884328 at program/src/state.rs:288. Merged near-duplicate pattern: Generalized pattern from public PR review comment by ruuda (GPL-3.0); verbatim comment not stored. Source: https://github.com/ChorusOne/solido/pull/573#discussion_r917828193 at program/src/big_vec.rs:157.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

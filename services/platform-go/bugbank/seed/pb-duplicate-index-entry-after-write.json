@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-duplicate-index-entry-after-write",
+  "bank": "production",
+  "language": "Rust",
+  "class": "duplicate-index-entry-after-write",
+  "category": "data-integrity",
+  "trigger": "Write method already registers entry, then explicit registration adds duplicate",
+  "guard_missing": "Check whether write already registered entry before pushing again",
+  "root_cause": "Write path already indexes the header; the explicit push registers the same header a second time",
+  "example": "Deletion record written via write_mut which indexes it, then push_deletion indexes same header again",
+  "fix_example": "Remove the redundant push and rely on the write path's own index registration",
+  "trap": "When write method does not self-register, explicit push is required",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "qoollo/pearl",
+    "pr_number": 288,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ikopylov (MIT); verbatim comment not stored. Source: https://github.com/qoollo/pearl/pull/288#discussion_r1222135673 at src/blob/core.rs:365.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

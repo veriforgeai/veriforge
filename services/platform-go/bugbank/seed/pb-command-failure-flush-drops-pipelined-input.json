@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-command-failure-flush-drops-pipelined-input",
+  "bank": "production",
+  "language": "Python",
+  "class": "command-failure-flush-drops-pipelined-input",
+  "category": "api-contract",
+  "trigger": "One command in a pipelined batch fails and the handler flushes its read buffer",
+  "guard_missing": "Keep unread pipelined input intact when a single command fails",
+  "root_cause": "A failing command triggers a read-buffer flush that discards still-unprocessed pipelined commands",
+  "example": "A server discards buffered pipelined commands after one command fails, leaving clients waiting for replies that never arrive",
+  "fix_example": "On command failure, reply with an error but keep unread pipelined input buffered for processing",
+  "trap": "Not a bug when the connection closes on failure so discarded input is unreachable",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "rfc.eu",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (rfc.eu); verbatim page text not stored. Source: http://rfc.eu/rfc/rfc1854.htm.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

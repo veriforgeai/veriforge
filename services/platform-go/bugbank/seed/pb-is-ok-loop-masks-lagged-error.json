@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-is-ok-loop-masks-lagged-error",
+  "bank": "production",
+  "language": "Rust",
+  "class": "is-ok-loop-masks-lagged-error",
+  "category": "error-handling",
+  "trigger": "Receiver falls behind bounded channel capacity and oldest messages are overwritten",
+  "guard_missing": "No match on lagged error variant distinct from empty",
+  "root_cause": "Success-only loop condition treats lagged errors like empty, silently skipping overwritten messages",
+  "example": "A drain loop gated on a success-only check exits on data-loss errors, silently skipping overwritten messages",
+  "fix_example": "Match the error variant explicitly, handling lagged separately from empty rather than a success-only loop",
+  "trap": "Lag error variant matched and handled, or message drops are acceptable",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "users.rust-lang.org",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (users.rust-lang.org); verbatim page text not stored. Source: https://users.rust-lang.org/t/tokio-channel-not-working/104783.md.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "rust"
+    ]
+  }
+}

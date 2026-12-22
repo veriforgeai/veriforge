@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-double-pop-discards-caller-value",
+  "bank": "production",
+  "language": "Python",
+  "class": "double-pop-discards-caller-value",
+  "category": "api-contract",
+  "trigger": "Same key popped twice; second pop returns the default, discarding the caller's value",
+  "guard_missing": "Capture the popped value once and reuse it for warning and assignment",
+  "root_cause": "Same key popped twice from options mapping; second pop returns the default, discarding the caller's value",
+  "example": "Constructor pops a deprecated option twice; explicit false from caller replaced by default true",
+  "fix_example": "Pop the key once into a variable, then reuse it for the warning and the assignment",
+  "trap": "Not a bug when the pops target different mappings or the key is reinserted",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "RWTH-EBC/ebcpy",
+    "pr_number": 177,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/RWTH-EBC/ebcpy/pull/177#discussion_r3166314802 at ebcpy/simulationapi/dymola_api.py:212.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

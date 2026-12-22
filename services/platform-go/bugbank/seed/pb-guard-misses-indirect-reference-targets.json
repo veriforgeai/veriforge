@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-guard-misses-indirect-reference-targets",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "guard-misses-indirect-reference-targets",
+  "category": "api-contract",
+  "trigger": "Integrity guard checks files and commands but not referenced definitions",
+  "guard_missing": "No check that definitions referenced by guarded commands stay unchanged",
+  "root_cause": "Guard checks file paths and command strings but never resolves referenced script definitions",
+  "example": "Weakening a script definition a protected command invokes bypasses detection",
+  "fix_example": "Resolve commands to referenced script definitions; flag removals or weakenings alongside protected files",
+  "trap": "Guarded commands are self-contained, invoking no external script definitions",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "effinrich/forgekit-ui",
+    "pr_number": 16,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/effinrich/forgekit-ui/pull/16#discussion_r4927020588 at scripts/gate-loosening/harness.mjs:42.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

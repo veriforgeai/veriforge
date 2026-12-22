@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-arn-regex-rejects-valid-partitions",
+  "bank": "production",
+  "language": "Go",
+  "class": "arn-regex-rejects-valid-partitions",
+  "category": "api-contract",
+  "trigger": "Hardcoded regex validates ARNs against single partition and restricted character set",
+  "guard_missing": "Missing support for alternate partitions and extended role name characters",
+  "root_cause": "Regex hardcodes one partition and a narrow charset, rejecting valid ARNs with other partitions or role paths",
+  "example": "Regex matching only arn:aws:iam::123:role/\\w+ rejects valid aws-cn and aws-us-gov ARNs and roles with path separators",
+  "fix_example": "Parse the ARN structurally and validate required components instead of matching a single rigid regex",
+  "trap": "When input space is fully enumerated and regex covers all valid cases",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "miquella/vaulted",
+    "pr_number": 101,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by miquella (MIT); verbatim comment not stored. Source: https://github.com/miquella/vaulted/pull/101#discussion_r153039760 at lib/session.go:18.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

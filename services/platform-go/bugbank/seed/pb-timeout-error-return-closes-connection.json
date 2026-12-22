@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-timeout-error-return-closes-connection",
+  "bank": "production",
+  "language": "Rust",
+  "class": "timeout-error-return-closes-connection",
+  "category": "concurrency",
+  "trigger": "Substream timeout returns error from poll, terminating the parent connection",
+  "guard_missing": "No differentiation between substream timeout and connection-level fatal errors",
+  "root_cause": "Substream open timeout errors the connection poll, closing the entire connection",
+  "example": "Multiplexer returns Poll::Ready(Err) on open timeout, closing the whole connection",
+  "fix_example": "Reset only the timed-out substream and keep polling; reserve connection errors for fatal failures",
+  "trap": "Timeout genuinely invalidates the entire connection, so error return is correct",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ChainSafe/rust-libp2p-nym",
+    "pr_number": 22,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by noot (Apache-2.0); verbatim comment not stored. Source: https://github.com/ChainSafe/rust-libp2p-nym/pull/22#discussion_r1160787098 at src/connection.rs:347.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}
