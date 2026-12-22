@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-animation-loop-continues-after-stop",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "animation-loop-continues-after-stop",
+  "category": "resource-lifecycle",
+  "trigger": "Stopping a session without canceling the registered animation loop callback",
+  "guard_missing": "Call to setAnimationLoop(null) or equivalent cancel on stop",
+  "root_cause": "Stopping the session never cancels the registered animation loop, so the renderer keeps rendering frames indefinitely.",
+  "example": "WebXR session ends but renderer keeps rendering frames because animation loop was never cleared",
+  "fix_example": "Cancel the registered animation loop callback when the session ends so rendering stops with teardown.",
+  "trap": "The renderer is disposed on stop or another owner cancels the loop, so no frames continue.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "widgetti/ipyvolume",
+    "pr_number": 397,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by maartenbreddels (MIT); verbatim comment not stored. Source: https://github.com/widgetti/ipyvolume/pull/397#discussion_r742756842 at js/src/ar.js:81.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

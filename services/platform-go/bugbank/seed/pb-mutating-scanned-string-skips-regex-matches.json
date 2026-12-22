@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-mutating-scanned-string-skips-regex-matches",
+  "bank": "production",
+  "language": "Go",
+  "class": "mutating-scanned-string-skips-regex-matches",
+  "category": "api-contract",
+  "trigger": "Mutating the scanned string inside a global regex exec loop shifts content past lastIndex",
+  "guard_missing": "No rewinding of lastIndex after the scanned string is modified",
+  "root_cause": "Shortening the scanned string mid-loop shifts content past lastIndex, so later matches are silently skipped.",
+  "example": "A sanitizer shortens secrets during a global regex scan, so matches after each edit are skipped",
+  "fix_example": "Rewind lastIndex after each mutation, adjusting by the length delta of the replaced segment.",
+  "trap": "String is never mutated mid-loop, or lastIndex is rewound after each edit.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "cs.unb.ca",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (cs.unb.ca); verbatim page text not stored. Source: https://cs.unb.ca/~bremner/teaching/cs2613/books/mdn/Reference/Global_Objects/RegExp/lastIndex/.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go",
+      "js-runtime-spec"
+    ]
+  }
+}

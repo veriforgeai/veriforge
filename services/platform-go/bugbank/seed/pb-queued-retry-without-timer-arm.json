@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-queued-retry-without-timer-arm",
+  "bank": "production",
+  "language": "Rust",
+  "class": "queued-retry-without-timer-arm",
+  "category": "concurrency",
+  "trigger": "Enqueueing a delayed retry without scheduling the wakeup timer",
+  "guard_missing": "Call set_timeout after pushing to the retry queue",
+  "root_cause": "Retry entry is pushed to the backoff queue without arming the wakeup timer, so the retry never fires.",
+  "example": "Push backoff entry to queue without arming the tick timer",
+  "fix_example": "Arm the wakeup timer with the retry time after pushing the entry, so the tick handler processes the queue.",
+  "trap": "Another path already scheduled a timeout covering this retry time, so the queue gets processed.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cloudhead/nakamoto",
+    "pr_number": 66,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by cloudhead (MIT); verbatim comment not stored. Source: https://github.com/cloudhead/nakamoto/pull/66#discussion_r736913199 at p2p/src/protocol/peermgr.rs:295.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

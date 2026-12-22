@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-builtin-referenced-instead-of-instance-attribute",
+  "bank": "production",
+  "language": "Python",
+  "class": "builtin-referenced-instead-of-instance-attribute",
+  "category": "data-integrity",
+  "trigger": "Referencing a Python builtin name where an instance attribute was intended",
+  "guard_missing": "Prefix attribute access with self to avoid builtin shadowing",
+  "root_cause": "Bare name references the Python builtin instead of the instance attribute, placing a wrong value in the patch payload.",
+  "example": "Using bare type in a method body references the builtin instead of self.type",
+  "fix_example": "Prefix the attribute access with self so the instance attribute is used instead of the shadowing builtin.",
+  "trap": "When the builtin is intentionally used and no instance attribute exists",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "powerfulseal/powerfulseal",
+    "pr_number": 354,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by seeker89 (Apache-2.0); verbatim comment not stored. Source: https://github.com/powerfulseal/powerfulseal/pull/354#discussion_r733564643 at powerfulseal/policy/action_clone.py:40.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

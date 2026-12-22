@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-logical-chain-returns-nonboolean-operand",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "logical-chain-returns-nonboolean-operand",
+  "category": "ui-state",
+  "trigger": "Logical AND/OR chain returns operand value instead of boolean when passed to boolean context",
+  "guard_missing": "boolean coercion of final operand in logical expression chain",
+  "root_cause": "Logical AND/OR chain returns operand values instead of booleans, passing a string to a boolean-only prop.",
+  "example": "Disabled prop receives string value from AND chain when operand is truthy string",
+  "fix_example": "Wrap operands in boolean coercion so the logical chain always evaluates to a boolean value.",
+  "trap": "When all operands are booleans or receiving context accepts truthy values",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "openkfw/TruBudget",
+    "pr_number": 1897,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by SamuelPull (GPL-3.0); verbatim comment not stored. Source: https://github.com/openkfw/TruBudget/pull/1897#discussion_r1670102591 at frontend/src/pages/Common/Budget.js:328.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

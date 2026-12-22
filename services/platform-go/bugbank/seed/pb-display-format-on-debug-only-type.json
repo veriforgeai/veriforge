@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-display-format-on-debug-only-type",
+  "bank": "production",
+  "language": "Rust",
+  "class": "display-format-on-debug-only-type",
+  "category": "api-contract",
+  "trigger": "Using Display format specifier on a Rust type that only implements Debug",
+  "guard_missing": "Use Debug format specifier when Display trait is not implemented",
+  "root_cause": "Format string uses the Display specifier on a type that only implements Debug, so compilation fails.",
+  "example": "Formatting an error with empty braces when the type only derives Debug causes compile error",
+  "fix_example": "Use the Debug format specifier for types that only derive Debug, or implement Display on the type.",
+  "trap": "When the type implements both Display and Debug traits",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pyrsia/pyrsia",
+    "pr_number": 1553,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ihcomega56 (Apache-2.0); verbatim comment not stored. Source: https://github.com/pyrsia/pyrsia/pull/1553#discussion_r1098312559 at src/artifact_service/service.rs:877.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-missing-early-return-fall-through",
+  "bank": "production",
+  "language": "Rust",
+  "class": "missing-early-return-fall-through",
+  "category": "data-integrity",
+  "trigger": "Guard condition lacks return statement, allowing fall-through with invalid state",
+  "guard_missing": "Missing return after boundary check; code continues allocating with inverted ordering",
+  "root_cause": "Guard checks ordering but lacks return; allocation continues with Q less than P",
+  "example": "Allocation checks position ordering; without return, continues with Q less than P",
+  "fix_example": "Add missing return in guard branch, delegating to recursive allocation call",
+  "trap": "Fall-through intentional; subsequent code handles both orderings before allocating",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "rust-crdt/rust-crdt",
+    "pr_number": 74,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by davidrusu (Apache-2.0); verbatim comment not stored. Source: https://github.com/rust-crdt/rust-crdt/pull/74#discussion_r414797181 at src/lseq/ident.rs:97.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

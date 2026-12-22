@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-partial-renumber-collides-unshifted-records",
+  "bank": "production",
+  "language": "Python",
+  "class": "partial-renumber-collides-unshifted-records",
+  "category": "data-integrity",
+  "trigger": "Migration shifts subset of records, colliding with unshifted ones sharing target IDs",
+  "guard_missing": "No UNIQUE constraint or full-set shift prevents collisions",
+  "root_cause": "Migration shifts only a subset of records, colliding with unshifted records already occupying the target numbers and creating duplicates.",
+  "example": "Repair script shifts steps 1..N by +K; steps N+1..M already occupy target numbers",
+  "fix_example": "Shift all owned records in descending order so renumbered rows never collide with unshifted ones sharing target identifiers.",
+  "trap": "All records are shifted or target range is empty",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "agentoptics/rewind",
+    "pr_number": 164,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by risjai (MIT); verbatim comment not stored. Source: https://github.com/agentoptics/rewind/pull/164#discussion_r3178136125 at scripts/repair-fork-step-numbering.py:85.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

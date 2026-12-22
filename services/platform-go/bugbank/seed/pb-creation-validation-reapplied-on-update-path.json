@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-creation-validation-reapplied-on-update-path",
+  "bank": "production",
+  "language": "Go",
+  "class": "creation-validation-reapplied-on-update-path",
+  "category": "data-integrity",
+  "trigger": "Creation-time validation runs again on subsequent state updates",
+  "guard_missing": "Skip creation-time validation when updating already-verified records",
+  "root_cause": "Creation-time validation reruns on every update, so dependency changes permanently block legitimate updates",
+  "example": "Verifying slash contract on every slash info update blocks vetoes after contract upgrade",
+  "fix_example": "Verify external contract only during initial creation; skip revalidation on update paths",
+  "trap": "When the validated external dependency can legitimately change between operations",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "imua-xyz/imuachain",
+    "pr_number": 406,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by bwhour (unknown); verbatim comment not stored. Source: https://github.com/imua-xyz/imuachain/pull/406#discussion_r3044837651 at x/operator/keeper/operator_slash_state.go:35.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

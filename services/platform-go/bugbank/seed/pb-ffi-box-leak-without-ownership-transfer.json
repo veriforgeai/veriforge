@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-ffi-box-leak-without-ownership-transfer",
+  "bank": "production",
+  "language": "Rust",
+  "class": "ffi-box-leak-without-ownership-transfer",
+  "category": "resource-lifecycle",
+  "trigger": "Box leaked via Box::leak when FFI function does not take ownership of pointer",
+  "guard_missing": "Missing ownership transfer check before leaking box pointer to FFI",
+  "root_cause": "Box::leak transfers no ownership back; the FFI function borrows the pointer, so the allocation is never freed.",
+  "example": "Rust code calls Box::leak on data passed to C function that borrows but never frees pointer",
+  "fix_example": "Pass a borrowed slice or raw pointer without leaking, and drop the box after the FFI call returns.",
+  "trap": "The FFI function takes ownership and frees the pointer, so leaking is the correct transfer.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "maxicarlos08/gphoto2-rs",
+    "pr_number": 34,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by RReverser (LGPL-2.1); verbatim comment not stored. Source: https://github.com/maxicarlos08/gphoto2-rs/pull/34#discussion_r981528468 at src/filesys.rs:284.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

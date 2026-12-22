@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-body-references-undefined-variable",
+  "bank": "production",
+  "language": "Python",
+  "class": "body-references-undefined-variable",
+  "category": "api-contract",
+  "trigger": "A function body references a name not present in its signature or scope",
+  "guard_missing": "No parameter definition matching the name used in the body",
+  "root_cause": "Function body references kwargs but the signature declares no such parameter, so calling it raises NameError at runtime.",
+  "example": "After renaming a parameter, the body still references the old name, causing a NameError at runtime",
+  "fix_example": "Add a **kwargs parameter to the signature, or rename the body's references to the declared parameter name.",
+  "trap": "When the name is defined in an enclosing scope",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "chainer/chainer",
+    "pr_number": 8516,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by himkt (MIT); verbatim comment not stored. Source: https://github.com/chainer/chainer/pull/8516#discussion_r358404643 at chainer/datasets/sub_dataset.py:237.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

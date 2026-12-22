@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-missing-usage-field-zeroes-cost",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "missing-usage-field-zeroes-cost",
+  "category": "api-contract",
+  "trigger": "Response schema omits billing usage field so cost defaults to zero",
+  "guard_missing": "No required usage field in the response validation schema",
+  "root_cause": "Response schema omits the usage field, so cost data is lost and the nullish default prices jobs at zero.",
+  "example": "Job polling schema lacks usage tokens, so every completed job bills as free",
+  "fix_example": "Add the usage field to the response schema as required and compute cost from it, failing loudly when absent.",
+  "trap": "When the provider API genuinely returns no usage data",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "openslop/openslop",
+    "pr_number": 1718,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by umairnadeem (Apache-2.0); verbatim comment not stored. Source: https://github.com/openslop/openslop/pull/1718#discussion_r4869288965 at lib/providers/video/byteplus.ts:128.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

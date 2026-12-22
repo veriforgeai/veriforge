@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-bounded-pool-circular-wait-deadlock",
+  "bank": "production",
+  "language": "Python",
+  "class": "bounded-pool-circular-wait-deadlock",
+  "category": "concurrency",
+  "trigger": "Tasks in a bounded worker pool block waiting on sibling task results",
+  "guard_missing": "No detection of circular wait dependencies among pooled tasks",
+  "root_cause": "Bounded pool workers block waiting on sibling task results, starving all threads so no task can finish.",
+  "example": "Two workers each call result on the other future, starving all pool threads",
+  "fix_example": "Never block on sibling futures inside bounded pool tasks; restructure so tasks do not wait on each other.",
+  "trap": "Pool is unbounded or tasks never wait on sibling futures, so no circular wait forms.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "docs.python.org",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (docs.python.org); verbatim page text not stored. Source: https://docs.python.org/zh-cn/3.10/library/concurrent.futures.html. Merged near-duplicate pattern: Generalized pattern from public documentation case study (docs.python.org); verbatim page text not stored. Source: https://docs.python.org/3.2/library/concurrent.futures.html. Merged near-duplicate pattern: Generalized pattern from public documentation case study (python.readthedocs.io); verbatim page text not stored. Source: https://python.readthedocs.io/fr/latest/library/concurrent.futures.html. Merged near-duplicate pattern: Generalized pattern from public documentation case study (docs.python.org); verbatim page text not stored. Source: https://docs.python.org/zh-cn/3.7/library/concurrent.futures.html. Merged near-duplicate pattern: Generalized pattern from public documentation case study (docs.python.org); verbatim page text not stored. Source: https://docs.python.org/zh-cn/3.8/library/concurrent.futures.html. Merged near-duplicate pattern: Generalized pattern from public documentation case study (docs.python.org); verbatim page text not stored. Source: https://docs.python.org/ko/3.7/library/concurrent.futures.html.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

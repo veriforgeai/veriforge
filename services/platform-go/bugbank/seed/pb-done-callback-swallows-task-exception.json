@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-done-callback-swallows-task-exception",
+  "bank": "production",
+  "language": "Python",
+  "class": "done-callback-swallows-task-exception",
+  "category": "error-handling",
+  "trigger": "Task fails and its registered completion callback catches the exception",
+  "guard_missing": "Caught exception is only logged, never re-raised or delivered to callback",
+  "root_cause": "Done callback catches exceptions and only logs them, so callback never receives failure",
+  "example": "Asyncio done-callback wraps future.result() in try/except, only logs failures so callback never runs",
+  "fix_example": "Propagate caught exception to registered callback or re-raise rather than only logging",
+  "trap": "Suppression is intentional because callers consume failures through separate error channel",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "raiden-network/raiden",
+    "pr_number": 7330,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ulope (NOASSERTION); verbatim comment not stored. Source: https://github.com/raiden-network/raiden/pull/7330#discussion_r703474942 at raiden/network/transport/matrix/rtc/web_rtc.py:86.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

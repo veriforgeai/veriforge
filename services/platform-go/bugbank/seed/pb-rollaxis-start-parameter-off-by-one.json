@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-rollaxis-start-parameter-off-by-one",
+  "bank": "production",
+  "language": "Python",
+  "class": "rollaxis-start-parameter-off-by-one",
+  "category": "api-contract",
+  "trigger": "Using numpy rollaxis with incorrect start position for axis placement",
+  "guard_missing": "Verify rollaxis start parameter places axis at intended index",
+  "root_cause": "Rollaxis places the rolled axis before the start index, so start 2 lands the color axis at position 1.",
+  "example": "Changing rollaxis start from 3 to 2 misplaces color axis at wrong position",
+  "fix_example": "Use start 3, one past target position 2, so rollaxis places the color axis correctly.",
+  "trap": "Target position is 1, so start 2 places the axis correctly per before-position semantics.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "soft-matter/pims",
+    "pr_number": 283,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by caspervdw (NOASSERTION); verbatim comment not stored. Source: https://github.com/soft-matter/pims/pull/283#discussion_r154653151 at pims/display.py:486.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

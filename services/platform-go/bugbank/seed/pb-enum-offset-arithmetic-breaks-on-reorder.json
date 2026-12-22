@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-enum-offset-arithmetic-breaks-on-reorder",
+  "bank": "production",
+  "language": "Go",
+  "class": "enum-offset-arithmetic-breaks-on-reorder",
+  "category": "api-contract",
+  "trigger": "Enum conversion uses offset arithmetic assuming declaration order matches another enum",
+  "guard_missing": "No explicit mapping between the two enum types",
+  "root_cause": "Enum conversion uses offset arithmetic assuming identical declaration order across two enums, breaking on independent reorder.",
+  "example": "Database option restored as wrong table option after enum reorder changes offsets",
+  "fix_example": "Replace offset arithmetic with an explicit mapping between the two enum types so reordering cannot silently corrupt output.",
+  "trap": "When both enums are defined together and never reordered independently",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pingcap/parser",
+    "pr_number": 1305,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by kennytm (Apache-2.0); verbatim comment not stored. Source: https://github.com/pingcap/parser/pull/1305#discussion_r686931839 at ast/ddl.go:114.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

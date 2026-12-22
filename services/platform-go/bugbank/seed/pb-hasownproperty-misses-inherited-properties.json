@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-hasownproperty-misses-inherited-properties",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "hasownproperty-misses-inherited-properties",
+  "category": "api-contract",
+  "trigger": "Config lookup uses hasOwnProperty, missing prototype-chain inherited properties",
+  "guard_missing": "No `in` operator check for prototype chain properties",
+  "root_cause": "hasOwnProperty ignores prototype-chain properties, so configs built via Object.create or constructors lose inherited thresholds.",
+  "example": "Checking config thresholds with hasOwnProperty misses keys inherited via Object.create or constructor prototypes",
+  "fix_example": "Replace hasOwnProperty with the in operator so prototype-inherited config keys are found.",
+  "trap": "Only own properties should count, so inherited keys must be ignored by design.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "theintern/intern",
+    "pr_number": 553,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by csnover (NOASSERTION); verbatim comment not stored. Source: https://github.com/theintern/intern/pull/553#discussion_r48108931 at lib/reporters/GruntCoverage.js:None.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

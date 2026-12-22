@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-json-parse-without-error-handling",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "json-parse-without-error-handling",
+  "category": "error-handling",
+  "trigger": "Parsing persisted JSON data without catching parse failures",
+  "guard_missing": "Try-catch around JSON.parse with fallback to empty object",
+  "root_cause": "JSON.parse runs on persisted localStorage data without a try-catch, so corrupted data throws and breaks the cache read.",
+  "example": "Reading localStorage and parsing JSON without handling corrupted data",
+  "fix_example": "Wrap JSON.parse in try-catch and fall back to an empty object when parsing fails.",
+  "trap": "An external guarantee ensures the stored string is always valid JSON before parsing.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ava/use-http",
+    "pr_number": 199,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by mogelbrod (MIT); verbatim comment not stored. Source: https://github.com/ava/use-http/pull/199#discussion_r391553106 at src/persistentStorage.ts:4.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

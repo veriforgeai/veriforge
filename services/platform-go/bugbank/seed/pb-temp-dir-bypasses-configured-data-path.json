@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-temp-dir-bypasses-configured-data-path",
+  "bank": "production",
+  "language": "Go",
+  "class": "temp-dir-bypasses-configured-data-path",
+  "category": "resource-lifecycle",
+  "trigger": "Code creates temp files in system default directory instead of configured data directory",
+  "guard_missing": "No check that temp directory is writable or matches configured data path",
+  "root_cause": "Export staging uses system temp directory instead of configured data path, failing on read-only filesystems",
+  "example": "Server stages export archives via os.CreateTemp with empty dir, failing on read-only containers",
+  "fix_example": "Create temp files under the configured data directory's tmp subfolder; sweep leftover exports at startup",
+  "trap": "System temp directory is always writable and cleanup handled elsewhere",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Use-Refract/Refract",
+    "pr_number": 149,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ponytojas (MIT); verbatim comment not stored. Source: https://github.com/Use-Refract/Refract/pull/149#discussion_r4712481897 at cmd/refract/account_export.go:65.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

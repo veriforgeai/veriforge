@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-branch-diverts-items-from-main-list",
+  "bank": "production",
+  "language": "Go",
+  "class": "branch-diverts-items-from-main-list",
+  "category": "api-contract",
+  "trigger": "Special-case branch routes fields to a side list instead of the main key accumulation",
+  "guard_missing": "No in-loop append of special-case fields to the primary key list alongside other entries",
+  "root_cause": "Special-case branch diverts fields to a side list instead of appending to the main key list",
+  "example": "Index builder diverts text fields to a weights collection instead of appending within the key document",
+  "fix_example": "Append every field to the primary key list in encounter order, tracking text status with a separate flag",
+  "trap": "Side collection is merged back into the primary list in correct position before use",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "go-mgo/mgo",
+    "pr_number": 16,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by niemeyer (NOASSERTION); verbatim comment not stored. Source: https://github.com/go-mgo/mgo/pull/16#discussion_r17252500 at session.go:None.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}
