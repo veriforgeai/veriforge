@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import evalResultsRaw from './eval-results.json?raw'
 import {
+  buildCalibrationBenchmarkTableRows,
   buildDailyBenchmarkDeltaLine,
   buildDailyBenchmarkTableRows,
   buildEvalHeadlineStats,
@@ -369,5 +370,19 @@ describe('daily benchmark aggregate (22 Dec 2026)', () => {
     withMismatch.daily_benchmark.delta.comparison = 'incompatible_sample'
     withMismatch.daily_benchmark.delta.previous_date = '2026-12-20'
     expect(buildDailyBenchmarkDeltaLine(withMismatch)).toContain('different frozen sample')
+  })
+})
+
+
+describe('clean-twin calibration benchmark (22 Dec 2026)', () => {
+  it('publishes every stable bank-on round shown on the landing page', () => {
+    expect(buildCalibrationBenchmarkTableRows()).toEqual([
+      ['r25', 'Frozen', '12 / 12', '1 / 10', '91.3%'],
+      ['r25', 'Bank-needed', '15 / 15', '0 / 15', '98.4%'],
+      ['r26', 'Frozen', '12 / 12', '0 / 10', '100%'],
+      ['r26', 'Bank-needed', '15 / 15', '0 / 15', '98.4%'],
+      ['r27', 'Frozen', '12 / 12', '1 / 10', '100%'],
+      ['r27', 'Bank-needed', '15 / 15', '0 / 15', '96.7%'],
+    ])
   })
 })
