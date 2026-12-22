@@ -100,6 +100,11 @@ type ReviewJob struct {
 	openInput            *openReviewJobMetadata
 	submittedAt          time.Time
 	completedAt          time.Time
+	// changedLines is the diff's added-line set for pull-request jobs,
+	// used to scope findings (see finding_scope.go). Never serialized
+	// to the AI service; persisted with the lifecycle contents entry so
+	// a restarted queued job keeps its scope.
+	changedLines map[string]map[int]bool
 }
 
 // ReviewContents carries source excerpts with a review job. Its decoder
@@ -148,11 +153,16 @@ func (item *ReviewContentItem) UnmarshalJSON(data []byte) error {
 }
 
 type ReviewFinding struct {
-	Severity  string `json:"severity"`
-	File      string `json:"file,omitempty"`
-	Line      int    `json:"line,omitempty"`
-	Title     string `json:"title"`
-	Evidence  string `json:"evidence,omitempty"`
+	Severity string `json:"severity"`
+	File     string `json:"file,omitempty"`
+	Line     int    `json:"line,omitempty"`
+	Title    string `json:"title"`
+	Evidence string `json:"evidence,omitempty"`
+	// Scope is "changed" when the finding anchors on a line the pull
+	// request diff added, and "audit" when it sits on pre-existing code
+	// the PR did not introduce (see finding_scope.go). Empty for jobs
+	// submitted without a diff and for legacy recordings.
+	Scope     string `json:"scope,omitempty"`
 	Validated bool   `json:"validated"`
 	// CitationVerified reports that the platform machine-checked the
 	// finding's quoted evidence against the reviewed content lines (see

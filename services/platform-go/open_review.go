@@ -81,10 +81,14 @@ type openReviewRequest struct {
 }
 
 type openReviewResponse struct {
-	JobID       string          `json:"job_id"`
-	Status      JobState        `json:"status"`
-	Findings    []ReviewFinding `json:"findings"`
-	ModelStatus string          `json:"model_status,omitempty"`
+	JobID    string          `json:"job_id"`
+	Status   JobState        `json:"status"`
+	Findings []ReviewFinding `json:"findings"`
+	// AuditFindings are findings on pre-existing lines the pull request
+	// did not change. They are reported separately and never counted as
+	// PR review findings (see finding_scope.go).
+	AuditFindings []ReviewFinding `json:"audit_findings,omitempty"`
+	ModelStatus   string          `json:"model_status,omitempty"`
 	// Model is the model provenance of the review (empty when no model
 	// produced it). A chunked review may report a "+"-joined label when
 	// the primary and fallback models both produced chunk findings.
@@ -192,14 +196,17 @@ type openReviewInput struct {
 	commitSHA      string
 	mode           string
 	contents       []ReviewContentItem
-	contextFiles   []ReviewContentItem
-	diffContext    string
-	files          []string
-	private        bool
-	truncated      bool
-	truncation     *openReviewTruncation
-	warnings       []string
-	identity       string
+	// changedLines is the diff's added-line set (see finding_scope.go);
+	// nil for inputs that did not come from a diff.
+	changedLines map[string]map[int]bool
+	contextFiles []ReviewContentItem
+	diffContext  string
+	files        []string
+	private      bool
+	truncated    bool
+	truncation   *openReviewTruncation
+	warnings     []string
+	identity     string
 	// coverage is the stored chunk coverage from the job metadata (or the
 	// recording fallback); nil when no worker coverage has been stored.
 	coverage *openReviewCoverage
@@ -1405,6 +1412,7 @@ func inputFromDiffWithContext(diff, mode string, fullFiles, contextFiles []Revie
 		commitSHA:    commit,
 		mode:         mode,
 		contents:     contents,
+		changedLines: changedLinesFromDiffFiles(files),
 		contextFiles: filteredContext,
 		diffContext:  diffCtx,
 		files:        paths,
@@ -1638,6 +1646,7 @@ func (c *githubOpenClient) inputFromPullRequestAtStableHead(ctx context.Context,
 		commitSHA:      headSHA,
 		mode:           mode,
 		contents:       contents,
+		changedLines:   changedLinesFromDiffFiles(diffFiles),
 		diffContext:    buildDiffContext(diffFiles),
 		files:          paths,
 		truncated:      truncated,
@@ -2277,6 +2286,7 @@ func openJobFor(input openReviewInput) (ReviewJob, string) {
 		Contents:     append([]ReviewContentItem(nil), input.contents...),
 		ContextFiles: append([]ReviewContentItem(nil), input.contextFiles...),
 		DiffContext:  input.diffContext,
+		changedLines: cloneChangedLines(input.changedLines),
 		contentKind:  bugbank.ContentKindSource,
 	}
 	return job, "open:" + hex.EncodeToString(sum[:])
@@ -2553,9 +2563,12 @@ func truncationForResponse(input openReviewInput) *openReviewTruncation {
 }
 
 func openResponseFor(input openReviewInput, result ReviewResult, rate openRateStatus) openReviewResponse {
-	findings := cloneFindings(result.Findings)
+	findings, auditFindings := splitFindingsByScope(cloneFindings(result.Findings))
 	if findings == nil {
 		findings = []ReviewFinding{}
+	}
+	if len(auditFindings) == 0 {
+		auditFindings = nil
 	}
 	warnings := append([]string(nil), input.warnings...)
 	coverage := openCoverageFor(input, result)
@@ -2578,6 +2591,7 @@ func openResponseFor(input openReviewInput, result ReviewResult, rate openRateSt
 		JobID:          result.JobID,
 		Status:         result.Status,
 		Findings:       findings,
+		AuditFindings:  auditFindings,
 		ModelStatus:    result.ModelStatus,
 		Model:          result.Model,
 		Repository:     input.repository,

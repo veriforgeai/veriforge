@@ -19,7 +19,8 @@
           "title": { "type": "string" },
           "evidence": { "type": "string" },
           "validated": { "type": "boolean" },
-          "citation_verified": { "type": "boolean", "description": "True when the platform machine-verified the finding's quoted evidence against the reviewed code lines; findings whose citation did not verify are not reported." }
+          "citation_verified": { "type": "boolean", "description": "True when the platform machine-verified the finding's quoted evidence against the reviewed code lines; findings whose citation did not verify are not reported." },
+          "scope": { "type": "string", "enum": ["changed", "audit"], "description": "changed anchors on a line the pull request diff added; audit sits on pre-existing code the PR did not introduce and is not counted as a PR review finding." }
         },
         "additionalProperties": false
       }

@@ -1903,7 +1903,8 @@ func formatGitHubAppComment(
 		}
 	}
 
-	if len(result.Findings) == 0 {
+	prFindings, auditFindings := splitFindingsByScope(result.Findings)
+	if len(prFindings) == 0 && len(auditFindings) == 0 {
 		switch result.ModelStatus {
 		case "reviewed":
 			if input.truncated {
@@ -1918,19 +1919,21 @@ func formatGitHubAppComment(
 		default:
 			b.WriteString("\nNo model verdict was produced (model status unavailable); cannot report this diff as clean.\n")
 		}
+	} else if len(prFindings) == 0 {
+		b.WriteString("\nNo issues found on the lines this pull request changed.\n")
 	} else {
-		shown := len(result.Findings)
+		shown := len(prFindings)
 		if shown > githubAppMaxCommentFindings {
 			shown = githubAppMaxCommentFindings
 		}
-		fmt.Fprintf(&b, "\nFound **%d** issue(s)", len(result.Findings))
-		if len(result.Findings) > shown {
+		fmt.Fprintf(&b, "\nFound **%d** issue(s) on changed lines", len(prFindings))
+		if len(prFindings) > shown {
 			fmt.Fprintf(&b, " (showing first %d)", shown)
 		}
 		b.WriteString(":\n\n")
 
 		for i := 0; i < shown; i++ {
-			f := result.Findings[i]
+			f := prFindings[i]
 			sev := normalizeGitHubFindingSeverity(f.Severity)
 			loc := formatFindingLocationForComment(f.File, f.Line)
 			title := formatGitHubFindingTitle(f.Title)
@@ -1940,13 +1943,34 @@ func formatGitHubAppComment(
 			}
 		}
 
-		if len(result.Findings) > shown {
-			remaining := len(result.Findings) - shown
+		if len(prFindings) > shown {
+			remaining := len(prFindings) - shown
 			if req.Private {
 				fmt.Fprintf(&b, "\n*... and %d more finding(s) not shown (comment display is capped at %d findings; public status link is omitted for private repositories).*\n", remaining, githubAppMaxCommentFindings)
 			} else {
 				fmt.Fprintf(&b, "\n*... and %d more finding(s) not shown; see the full review link below.*\n", remaining)
 			}
+		}
+	}
+
+	if len(auditFindings) > 0 {
+		shown := len(auditFindings)
+		if shown > githubAppMaxCommentFindings {
+			shown = githubAppMaxCommentFindings
+		}
+		fmt.Fprintf(&b, "\n**Pre-existing (audit)** — %d issue(s) on lines this pull request did not change; not counted as PR review findings:\n\n", len(auditFindings))
+		for i := 0; i < shown; i++ {
+			f := auditFindings[i]
+			sev := normalizeGitHubFindingSeverity(f.Severity)
+			loc := formatFindingLocationForComment(f.File, f.Line)
+			title := formatGitHubFindingTitle(f.Title)
+			fmt.Fprintf(&b, "%d. **[%s]** %s — %s\n", i+1, sev, loc, title)
+			if ev := truncateRunes(sanitizeGitHubInlineText(f.Evidence), githubAppMaxCommentEvidenceRunes); ev != "" {
+				fmt.Fprintf(&b, "   - Evidence: `%s`\n", strings.ReplaceAll(ev, "`", "'"))
+			}
+		}
+		if len(auditFindings) > shown {
+			fmt.Fprintf(&b, "\n*... and %d more pre-existing finding(s) not shown.*\n", len(auditFindings)-shown)
 		}
 	}
 
