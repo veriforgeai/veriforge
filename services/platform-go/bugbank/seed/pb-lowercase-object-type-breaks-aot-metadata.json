@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-lowercase-object-type-breaks-aot-metadata",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "lowercase-object-type-breaks-aot-metadata",
+  "category": "api-contract",
+  "trigger": "Decorated constructor parameter uses lowercase keyword type, not value reference",
+  "guard_missing": "No check annotation resolves to value expression metadata collector accepts",
+  "root_cause": "Lowercase object keyword as injected parameter type yields metadata expression AOT collector rejects",
+  "example": "Directive injects platform token typed lowercase object; AOT build fails on expression",
+  "fix_example": "Annotate parameter with capitalized Object value type so metadata collection succeeds",
+  "trap": "Safe when JIT skips metadata collection; keyword annotations never reach collector",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "tjoskar/ng-lazyload-image",
+    "pr_number": 415,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by tjoskar (MIT); verbatim comment not stored. Source: https://github.com/tjoskar/ng-lazyload-image/pull/415#discussion_r337344436 at src/lazyload-image.directive.ts:30.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

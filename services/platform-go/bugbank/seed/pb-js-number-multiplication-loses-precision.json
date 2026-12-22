@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-js-number-multiplication-loses-precision",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "js-number-multiplication-loses-precision",
+  "category": "data-integrity",
+  "trigger": "JS number multiplication exceeds float64 precision, dropping low bits",
+  "guard_missing": "No 32-bit truncation or Math.imul after integer multiplication",
+  "root_cause": "Multiplying large constants exceeds float64 precision, dropping low hash bits",
+  "example": "Hash multiplies large constants with regular operator, losing bits beyond 2^53",
+  "fix_example": "Use Math.imul or 32-bit truncation, keeping results within exact integer range",
+  "trap": "Results stay within 2^53 safe integer range",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "tunnelvisionlabs/antlr4ts",
+    "pr_number": 213,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sharwell (NOASSERTION); verbatim comment not stored. Source: https://github.com/tunnelvisionlabs/antlr4ts/pull/213#discussion_r86182954 at src/misc/MurmurHash.ts:53.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

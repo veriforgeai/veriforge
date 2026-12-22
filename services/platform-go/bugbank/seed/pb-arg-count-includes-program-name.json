@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-arg-count-includes-program-name",
+  "bank": "production",
+  "language": "Rust",
+  "class": "arg-count-includes-program-name",
+  "category": "error-handling",
+  "trigger": "Argument count includes program name, so counts run one too high",
+  "guard_missing": "Subtract one to exclude the program name before validating",
+  "root_cause": "argv includes the program name, so reported count exceeds user count by one",
+  "example": "Error message reports raw argv length as the user argument count",
+  "fix_example": "Subtract one from the count before reporting or validating user arguments",
+  "trap": "Count intentionally includes all argv entries including the program name",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "CodeChain-io/foundry",
+    "pr_number": 552,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by majecty (GPL-3.0); verbatim comment not stored. Source: https://github.com/CodeChain-io/foundry/pull/552#discussion_r507330804 at keystore/src/bin/sign.rs:6.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

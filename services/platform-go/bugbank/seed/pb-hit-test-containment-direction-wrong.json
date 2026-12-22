@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-hit-test-containment-direction-wrong",
+  "bank": "production",
+  "language": "Rust",
+  "class": "hit-test-containment-direction-wrong",
+  "category": "ui-state",
+  "trigger": "Hit test treats ancestor containment as hit, marking unreachable elements actionable",
+  "guard_missing": "Check pointer-events and containment direction when resolving hit targets",
+  "root_cause": "Hit test accepts ancestor hits, marking pointer-events-none elements actionable on containers",
+  "example": "pointer-events:none element marked clickable because ancestor was returned by elementFromPoint",
+  "fix_example": "Count only target itself, descendants, or hosted shadow-root hits; drop ancestor containment",
+  "trap": "Not a bug when hit is target itself or a descendant",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "open-gsd/gsd-browser",
+    "pr_number": 27,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/open-gsd/gsd-browser/pull/27#discussion_r3358462120 at cli/src/daemon/inspection.rs:364.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

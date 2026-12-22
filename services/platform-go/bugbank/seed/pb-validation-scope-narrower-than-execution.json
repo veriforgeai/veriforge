@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-validation-scope-narrower-than-execution",
+  "bank": "production",
+  "language": "Rust",
+  "class": "validation-scope-narrower-than-execution",
+  "category": "api-contract",
+  "trigger": "Validation excludes directories that execution includes, allowing unvalidated code to run",
+  "guard_missing": "Align exclusion sets between validation and execution paths",
+  "root_cause": "Scope hashing excludes node_modules while the suite copy keeps it, so edits there evade validation yet execute.",
+  "example": "Scope check skips node_modules but test runner executes files from it",
+  "fix_example": "Prune node_modules from the suite copy as well, or include it in the scope diff so hidden edits fail validation.",
+  "trap": "When validation and execution use identical exclusion sets",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kstrat2001/darkmux",
+    "pr_number": 3354,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by kstrat2001 (MIT); verbatim comment not stored. Source: https://github.com/kstrat2001/darkmux/pull/3354#discussion_r4361078169 at crates/darkmux-lab/src/lab/grade/files.rs:91.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

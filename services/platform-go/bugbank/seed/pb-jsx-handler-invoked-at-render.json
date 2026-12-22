@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-jsx-handler-invoked-at-render",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "jsx-handler-invoked-at-render",
+  "category": "ui-state",
+  "trigger": "Passing a function call result instead of a function reference to an event handler prop",
+  "guard_missing": "Wrapper arrow function deferring invocation until the event fires",
+  "root_cause": "The call executes at render time and assigns its undefined result to onClick, so clicking never triggers the handler.",
+  "example": "Component passes a called function to onClick instead of an arrow wrapper, so the handler runs at render",
+  "fix_example": "Pass an arrow function wrapper that defers invocation until the click event fires.",
+  "trap": "When the prop expects an immediate value rather than a callback",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Trinkle23897/tuixue.online-visa",
+    "pr_number": 41,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by BenjiTheC (unknown); verbatim comment not stored. Source: https://github.com/Trinkle23897/tuixue.online-visa/pull/41#discussion_r548913446 at frontend/src/components/EmbassySelector.js:66.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

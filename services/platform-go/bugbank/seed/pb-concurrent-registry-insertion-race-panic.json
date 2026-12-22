@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-concurrent-registry-insertion-race-panic",
+  "bank": "production",
+  "language": "Go",
+  "class": "concurrent-registry-insertion-race-panic",
+  "category": "concurrency",
+  "trigger": "Goroutines register the same named metric without any lock",
+  "guard_missing": "No lock around metric registry insertion",
+  "root_cause": "Concurrent registration with identical names races; registry panics on duplicates",
+  "example": "Two goroutines register the same gauge name at once; registry panics",
+  "fix_example": "Serialize insertion with a lock so duplicate names return the existing metric",
+  "trap": "Registry handles duplicates or registration runs on one thread",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "orbs-network/orbs-network-go",
+    "pr_number": 1641,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ronnno (MIT); verbatim comment not stored. Source: https://github.com/orbs-network/orbs-network-go/pull/1641#discussion_r518023396 at services/gossip/adapter/tcp/outgoing_connection.go:81.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

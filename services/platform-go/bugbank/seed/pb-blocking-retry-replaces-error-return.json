@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-blocking-retry-replaces-error-return",
+  "bank": "production",
+  "language": "Go",
+  "class": "blocking-retry-replaces-error-return",
+  "category": "error-handling",
+  "trigger": "Function blocks retrying connection forever instead of returning initial connection error",
+  "guard_missing": "No error return or timeout bounds the connection retry loop",
+  "root_cause": "Constructor retries forever instead of returning initial connection error; callers never see failures",
+  "example": "Dial function retries forever instead of returning error; callers never log connection failures",
+  "fix_example": "Attempt one dial upfront, return its error; retry in background loop after construction",
+  "trap": "Safe when retry loop caps attempts or logs errors inside loop",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "papertrail/remote_syslog2",
+    "pr_number": 99,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by eric (MIT); verbatim comment not stored. Source: https://github.com/papertrail/remote_syslog2/pull/99#discussion_r43179145 at syslog/syslog.go:103.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

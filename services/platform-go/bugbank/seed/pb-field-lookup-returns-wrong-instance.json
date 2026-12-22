@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-field-lookup-returns-wrong-instance",
+  "bank": "production",
+  "language": "Go",
+  "class": "field-lookup-returns-wrong-instance",
+  "category": "api-contract",
+  "trigger": "When a packet field lookup falls back to a different protocol instance than requested",
+  "guard_missing": "No error when the requested field instance does not exist",
+  "root_cause": "Lookup returns the outer header when the requested inner instance is absent, so guard tables match the wrong header.",
+  "example": "An inner IP version lookup returns the outer header, bypassing decap guard tables",
+  "fix_example": "Return the last header only when the requested instance equals the last field index; otherwise return an error for out-of-range instances.",
+  "trap": "When fallback to a default instance is the documented behavior",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "openconfig/lemming",
+    "pr_number": 802,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by tejatamboli02 (Apache-2.0); verbatim comment not stored. Source: https://github.com/openconfig/lemming/pull/802#discussion_r4837132344 at dataplane/saiserver/switch.go:1167.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-serialization-byte-order-mismatch-breaks-consumer",
+  "bank": "production",
+  "language": "Rust",
+  "class": "serialization-byte-order-mismatch-breaks-consumer",
+  "category": "api-contract",
+  "trigger": "Producer byte order differs from what consumer parser expects",
+  "guard_missing": "No check that emitted byte order matches consumer endianness",
+  "root_cause": "Exporter writes little-endian while consumer parses big-endian, so values decode wrong",
+  "example": "Binary exporter writes integers little-endian but parser reads big-endian",
+  "fix_example": "Encode values in the byte order the consumer expects, matching both sides",
+  "trap": "Producer and consumer agree on little-endian byte order",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "input-output-hk/plutus-halo2-verifier-gen",
+    "pr_number": 54,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by dkaidalov (Apache-2.0); verbatim comment not stored. Source: https://github.com/input-output-hk/plutus-halo2-verifier-gen/pull/54#discussion_r3132472675 at src/plutus_gen/proof_serialization.rs:60.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

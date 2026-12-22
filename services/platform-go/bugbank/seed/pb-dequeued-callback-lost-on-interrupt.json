@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-dequeued-callback-lost-on-interrupt",
+  "bank": "production",
+  "language": "Python",
+  "class": "dequeued-callback-lost-on-interrupt",
+  "category": "concurrency",
+  "trigger": "Interrupt strikes after callback dequeue but before invocation",
+  "guard_missing": "No requeue of dequeued item on pre-invocation exception",
+  "root_cause": "Exception raised after a callback is dequeued but before invocation drops it silently, leaving the awaiting task blocked forever.",
+  "example": "Event loop pops callback, interrupt fires before invocation, task hangs",
+  "fix_example": "Wrap invocation in try/except and requeue the dequeued callback on exception, or shield the dequeue-to-run section so interrupts cannot strike between them.",
+  "trap": "When dequeued item is requeued on exception or invocation is shielded",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "bugs.python.org",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (bugs.python.org); verbatim page text not stored. Source: https://bugs.python.org/msg362542.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

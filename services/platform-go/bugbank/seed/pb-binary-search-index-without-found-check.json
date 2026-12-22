@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-binary-search-index-without-found-check",
+  "bank": "production",
+  "language": "Go",
+  "class": "binary-search-index-without-found-check",
+  "category": "api-contract",
+  "trigger": "Caller indexes at a search result despite no match found",
+  "guard_missing": "Found flag never checked before using the returned index",
+  "root_cause": "On a miss BinarySearch returns an insertion index with found=false; indexing unchecked reads wrong elements or panics out of range.",
+  "example": "Lookup returns element at search index without testing found flag",
+  "fix_example": "Always test the found flag before indexing; when false, treat the index solely as an insertion position, never as an element address.",
+  "trap": "Not a bug when found is checked first or the index is used only for insertion.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "nalar.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (nalar.dev); verbatim page text not stored. Source: https://nalar.dev/search-sorted-slices-with-slices-binarysearch-in-go.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

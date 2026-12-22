@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-public-route-classification-disables-auth",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "public-route-classification-disables-auth",
+  "category": "security",
+  "trigger": "Path classifier marks authenticated routes as public, bypassing auth check",
+  "guard_missing": "Restrict public classification to health probes only",
+  "root_cause": "Path classifier marks the login route as public, so the auth branch disables authentication and the loader redirects away.",
+  "example": "Login route classified as public, auth disabled, users cannot reach login form",
+  "fix_example": "Restrict the public bypass to health and readiness probes, keeping database-backed auth state for every other route.",
+  "trap": "When the route is genuinely public and needs no authentication",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "diegopeixoto/posterpilot",
+    "pr_number": 108,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by diegopeixoto (MIT); verbatim comment not stored. Source: https://github.com/diegopeixoto/posterpilot/pull/108#discussion_r3768837222 at src/hooks.server.ts:91.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

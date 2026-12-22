@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-exception-handler-omits-return-value",
+  "bank": "production",
+  "language": "Python",
+  "class": "exception-handler-omits-return-value",
+  "category": "error-handling",
+  "trigger": "Exception path logs error without returning fallback value",
+  "guard_missing": "No return statement in exception handler block",
+  "root_cause": "The exception handler logs the error but returns nothing, so callers receive None instead of the default hostname.",
+  "example": "Function tries network operation, catches exception, logs it, but returns None instead of default hostname",
+  "fix_example": "Return the platform default hostname after the try block so the function always yields a value.",
+  "trap": "When function explicitly returns None as valid error sentinel",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "catchpoint/WebPageTest.agent",
+    "pr_number": 539,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by pmeenan (NOASSERTION); verbatim comment not stored. Source: https://github.com/catchpoint/WebPageTest.agent/pull/539#discussion_r914982160 at internal/os_util.py:140.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

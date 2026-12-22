@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-nested-park-consumes-shared-wakeup-token-go",
+  "bank": "production",
+  "language": "Go",
+  "class": "nested-park-consumes-shared-wakeup-token",
+  "category": "concurrency",
+  "trigger": "Callee park consumes wakeup token intended for the parking caller",
+  "guard_missing": "Wakeup token shared thread-wide with no per-caller ownership",
+  "root_cause": "The park token is shared thread-wide, so a callee's park() can consume a wakeup intended for its caller, deadlocking both.",
+  "example": "Waiter parks while its helper also parks, swallowing the notify",
+  "fix_example": "Use a dedicated parker object owning private state per waiter instead of the thread-shared park token, so unrelated callees cannot consume wakeups.",
+  "trap": "Not a bug when each parker owns a private token unshared with unrelated callers",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "docs.rs",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (docs.rs); verbatim page text not stored. Source: https://docs.rs/parking/latest/parking/. Merged near-duplicate pattern: Generalized pattern from public documentation case study (dev.materialize.com); verbatim page text not stored. Source: https://dev.materialize.com/api/rust/parking. Merged near-duplicate pattern: Generalized pattern from public documentation case study (docs.rs); verbatim page text not stored. Source: https://docs.rs/parking/latest/src/parking/lib.rs.html. Merged near-duplicate pattern: Generalized pattern from public documentation case study (docs.rs); verbatim page text not stored. Source: https://docs.rs/parking/latest.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

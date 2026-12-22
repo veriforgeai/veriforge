@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-capped-archive-list-eviction-resurfaces-items",
+  "bank": "production",
+  "language": "Rust",
+  "class": "capped-archive-list-eviction-resurfaces-items",
+  "category": "data-integrity",
+  "trigger": "Capped archive list evicts oldest entries; a refetch re-lists evicted items as new",
+  "guard_missing": "Missing confirmation via full fetch that an item is gone before forgetting that item",
+  "root_cause": "Capped list evicts entries the remote can re-send, so a later fetch resurfaces evicted items as unhandled",
+  "example": "A capped archive list forgets the oldest entry so a later sync resurfaces that item as unhandled",
+  "fix_example": "Only forget an entry once a full fetch for that host returns without it; a partial fetch cannot prove absence.",
+  "trap": "When evicted items are never re-sent by the remote source",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "chmouel/gh-news",
+    "pr_number": 42,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by chmouel (Apache-2.0); verbatim comment not stored. Source: https://github.com/chmouel/gh-news/pull/42#discussion_r4361082731 at src/state_file.rs:124.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

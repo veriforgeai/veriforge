@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-deferred-cancel-kills-background-work",
+  "bank": "production",
+  "language": "Go",
+  "class": "deferred-cancel-kills-background-work",
+  "category": "concurrency",
+  "trigger": "Deferred context cancellation propagates to background tasks outliving function return",
+  "guard_missing": "Use independent context for work exceeding function scope",
+  "root_cause": "The deferred cancel fires on function return and propagates to background machine management that must outlive the call.",
+  "example": "Deferred cancel in run method stops machine management across session invocations",
+  "fix_example": "Use an independent context for background work that must outlive the function, cancelling it only at session shutdown.",
+  "trap": "When background work should be tied to function lifecycle",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "grailbio/bigslice",
+    "pr_number": 90,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-22T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jcharum (Apache-2.0); verbatim comment not stored. Source: https://github.com/grailbio/bigslice/pull/90#discussion_r452938841 at exec/session.go:276.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}
