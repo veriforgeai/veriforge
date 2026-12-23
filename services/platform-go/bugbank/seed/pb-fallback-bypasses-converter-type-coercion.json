@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-fallback-bypasses-converter-type-coercion",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "fallback-bypasses-converter-type-coercion",
+  "category": "api-contract",
+  "trigger": "On conversion failure raw fallback returns without coercion applied to converted values",
+  "guard_missing": "Failure path skips running fallback through converter, breaking declared return type",
+  "root_cause": "Conversion failure returns raw fallback directly, bypassing converter coercion required by declared type",
+  "example": "Duration converter returns raw string '5m' instead of seconds after parse failure",
+  "fix_example": "Run fallback through converter or coerce fallback before returning on failure",
+  "trap": "Fallback already correctly typed or converter-passed breaks no contract",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "materwelonDhruv/envapt",
+    "pr_number": 140,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/materwelonDhruv/envapt/pull/140#discussion_r3523669544 at packages/envapt/src/converters/ValueConverter.ts:102.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

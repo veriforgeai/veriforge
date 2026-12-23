@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-insufficient-jitter-synchronizes-retry-waves",
+  "bank": "production",
+  "language": "Go",
+  "class": "insufficient-jitter-synchronizes-retry-waves",
+  "category": "concurrency",
+  "trigger": "Many clients retry simultaneously while backoff jitter stays too small to decorrelate waves",
+  "guard_missing": "Jitter magnitude is not scaled to the size of the retrying cohort",
+  "root_cause": "Large retry cohort shares tiny jitter window so backoff waves remain synchronized and saturate service",
+  "example": "Thousands of clients share one backoff formula whose fixed jitter leaves every retry wave synchronized",
+  "fix_example": "Scale jitter proportionally to cohort size using full jitter across backoff interval",
+  "trap": "A handful of clients retry against ample capacity, so synchronized waves cause no saturation",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "novaaiops.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (novaaiops.com); verbatim page text not stored. Source: https://novaaiops.com/blog/real-outage-slack-thundering-herd.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

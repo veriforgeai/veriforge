@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-error-handler-registered-at-app-scope",
+  "bank": "production",
+  "language": "Python",
+  "class": "error-handler-registered-at-app-scope",
+  "category": "api-contract",
+  "trigger": "Blueprint error handler registered via app-level decorator applies app-wide",
+  "guard_missing": "Blueprint-scoped decorator not used instead of app-scoped decorator",
+  "root_cause": "App-scoped registration applies blueprint handler globally beyond blueprint routes",
+  "example": "app_errorhandler registration yields JSON errors app-wide, not blueprint-only",
+  "fix_example": "Use blueprint-scoped errorhandler decorator so only blueprint errors convert",
+  "trap": "Handler intentionally application-wide, making app-level registration correct",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "jfinkels/flask-restless",
+    "pr_number": 366,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jfinkels (AGPL-3.0); verbatim comment not stored. Source: https://github.com/jfinkels/flask-restless/pull/366#discussion_r19155674 at flask_restless/manager.py:492.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

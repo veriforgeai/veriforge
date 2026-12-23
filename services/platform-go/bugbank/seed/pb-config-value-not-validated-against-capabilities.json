@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-config-value-not-validated-against-capabilities",
+  "bank": "production",
+  "language": "Rust",
+  "class": "config-value-not-validated-against-capabilities",
+  "category": "api-contract",
+  "trigger": "Runtime config change applied without verifying target system support",
+  "guard_missing": "No capability query confirming requested mode supported before applying",
+  "root_cause": "Present mode applied without checking surface capabilities, triggering validation failure",
+  "example": "Unsupported vsync present mode switch triggers runtime validation panic",
+  "fix_example": "Query supported present modes first; fall back to guaranteed mode if unsupported",
+  "trap": "Config value constrained to known-supported compile-time options",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Julieisbaka/Dungeon-crawler-world",
+    "pr_number": 289,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (NOASSERTION); verbatim comment not stored. Source: https://github.com/Julieisbaka/Dungeon-crawler-world/pull/289#discussion_r3081829329 at src/main.rs:702.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

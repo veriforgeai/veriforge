@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-ast-arg-type-assumed-without-check",
+  "bank": "production",
+  "language": "Python",
+  "class": "ast-arg-type-assumed-without-check",
+  "category": "api-contract",
+  "trigger": "Processing AST call arguments without verifying the expected node type before accessing its value",
+  "guard_missing": "Missing isinstance check on argument node before reading its literal value",
+  "root_cause": "Code reads literal value assuming string node without checking variable or call expressions",
+  "example": "A linter plugin reads keyword argument values assuming StrExpr but crashes when passed a variable reference instead",
+  "fix_example": "Check argument node is string literal before reading value otherwise skip safely",
+  "trap": "When the argument node type is explicitly validated before access",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "dropbox/sqlalchemy-stubs",
+    "pr_number": 74,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ilevkivskyi (Apache-2.0); verbatim comment not stored. Source: https://github.com/dropbox/sqlalchemy-stubs/pull/74#discussion_r302098635 at sqlmypy.py:130.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

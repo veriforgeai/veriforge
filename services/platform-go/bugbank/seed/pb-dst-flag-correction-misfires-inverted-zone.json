@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-dst-flag-correction-misfires-inverted-zone",
+  "bank": "production",
+  "language": "Python",
+  "class": "dst-flag-correction-misfires-inverted-zone",
+  "category": "data-integrity",
+  "trigger": "Duration correction keyed on dst? flag differences fires wrongly when flags disagree with real offsets",
+  "guard_missing": "Compare actual utc_offset values between endpoints instead of trusting dst? flags",
+  "root_cause": "Correction trusts daylight flags that invert in some zones causing false hour adjustment",
+  "example": "Duration library subtracts an hour when dst? differs between endpoints, silently erasing a real one-minute gap",
+  "fix_example": "Compare actual UTC offsets between endpoints instead of trusting daylight flags",
+  "trap": "Both endpoints share one offset and no transition occurred between them",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "code.dblock.org",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (code.dblock.org); verbatim page text not stored. Source: https://code.dblock.org/2026/08/28/adventures-in-daylight-saving-norfolk-island-and-time-zone-math-in-ruby.html.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

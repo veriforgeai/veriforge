@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-finalize-accepts-out-of-bounds-cursor",
+  "bank": "production",
+  "language": "Rust",
+  "class": "finalize-accepts-out-of-bounds-cursor",
+  "category": "api-contract",
+  "trigger": "Decoder finalize succeeds after skipping unread parts without validating cursor against buffer",
+  "guard_missing": "No bounds check confirms cursor lies within buffer before returning length",
+  "root_cause": "Finalize skips unread parts without validating cursor, returning length beyond buffer end",
+  "example": "Binary decoder skips unread trailing groups; skip no-ops, finish returns length past buffer end",
+  "fix_example": "Validate cursor against buffer bounds or propagate skip errors before returning length",
+  "trap": "Skip paths validating cursor or checking buffer length make finalize safe",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "joaquinbejar/IronSBE",
+    "pr_number": 76,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by joaquinbejar (MIT); verbatim comment not stored. Source: https://github.com/joaquinbejar/IronSBE/pull/76#discussion_r4369764161 at ironsbe-codegen/src/rust/readers.rs:191.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-config-get-reads-nonexistent-key",
+  "bank": "production",
+  "language": "Python",
+  "class": "config-get-reads-nonexistent-key",
+  "category": "api-contract",
+  "trigger": "Code reads configuration option by name configuration file never defines",
+  "guard_missing": "Cross-check every looked-up option name against keys actually defined in configuration",
+  "root_cause": "Code queries configuration key never defined in shipped defaults causing lookup failure at runtime",
+  "example": "Downloader reads database URL through config key shipped default config never defines, crashing lookup",
+  "fix_example": "Use configuration key name defined in shipped defaults instead of nonexistent queried name",
+  "trap": "Key exists in user-supplied config overlay, lookup succeeds and nothing breaks",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "KwanLab/Autometa",
+    "pr_number": 284,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by evanroyrees (NOASSERTION); verbatim comment not stored. Source: https://github.com/KwanLab/Autometa/pull/284#discussion_r991395104 at autometa/config/databases.py:412.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

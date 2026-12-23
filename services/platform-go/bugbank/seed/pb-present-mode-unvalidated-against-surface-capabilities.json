@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-present-mode-unvalidated-against-surface-capabilities",
+  "bank": "production",
+  "language": "Rust",
+  "class": "present-mode-unvalidated-against-surface-capabilities",
+  "category": "api-contract",
+  "trigger": "Startup applies user-chosen present mode without checking supported surface modes",
+  "guard_missing": "No intersection with supported modes or fallback to supported mode",
+  "root_cause": "Requested mode applied without intersecting supported modes, causing configure failures",
+  "example": "Application maps vsync setting directly to present mode unsupported by surface",
+  "fix_example": "Intersect requested mode with supported modes, falling back to guaranteed mode",
+  "trap": "Universally guaranteed supported mode needs no capability check",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Julieisbaka/Dungeon-crawler-world",
+    "pr_number": 289,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (NOASSERTION); verbatim comment not stored. Source: https://github.com/Julieisbaka/Dungeon-crawler-world/pull/289#discussion_r3081829371 at src/main.rs:568.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unbounded-simultaneous-reconnect-overwhelms-recovery",
+  "bank": "production",
+  "language": "Go",
+  "class": "unbounded-simultaneous-reconnect-overwhelms-recovery",
+  "category": "concurrency",
+  "trigger": "Dependency disconnect triggers simultaneous reconnect attempts from many clients without bound",
+  "guard_missing": "Hard limit on concurrent reconnect attempts with fast failure",
+  "root_cause": "Dependency failure triggers unbounded simultaneous reconnects from many clients overwhelming recovering service",
+  "example": "Many workers reconnect instantly when shared session service disconnects briefly",
+  "fix_example": "Bound concurrent reconnect attempts and fail fast when recovery capacity is exceeded",
+  "trap": "Few clients reconnecting to service with spare recovery capacity",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "postmortems.app",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (postmortems.app); verbatim page text not stored. Source: https://postmortems.app/postmortem/36450ae5-3427-4ebb-ae57-16409643a473.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

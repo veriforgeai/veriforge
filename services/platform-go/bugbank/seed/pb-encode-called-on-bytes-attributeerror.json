@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-encode-called-on-bytes-attributeerror",
+  "bank": "production",
+  "language": "Python",
+  "class": "encode-called-on-bytes-attributeerror",
+  "category": "api-contract",
+  "trigger": "String encode method called on value that may already be bytes",
+  "guard_missing": "Missing type check before calling string-only encode method",
+  "root_cause": "Code encodes value unconditionally although callers may already supply bytes lacking encode method",
+  "example": "Message variable encoded unconditionally, raising AttributeError when already bytes",
+  "fix_example": "Encode only when value is str otherwise pass bytes through unchanged",
+  "trap": "When input is guaranteed to always be a string",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "webpy/webpy",
+    "pr_number": 762,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by cclauss (NOASSERTION); verbatim comment not stored. Source: https://github.com/webpy/webpy/pull/762#discussion_r1125460744 at web/debugerror.py:358.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

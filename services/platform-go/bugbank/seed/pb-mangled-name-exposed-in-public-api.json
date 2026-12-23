@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-mangled-name-exposed-in-public-api",
+  "bank": "production",
+  "language": "Rust",
+  "class": "mangled-name-exposed-in-public-api",
+  "category": "api-contract",
+  "trigger": "Internal mangled identifier is returned through a public API without translation to the canonical name",
+  "guard_missing": "Demangle or map internal names to canonical form before returning API results",
+  "root_cause": "Public graph query returns internal mangled type name instead of canonical external type name format",
+  "example": "Service graph API returns dds_::AddTwoInts_ instead of the ROS-facing example_interfaces/srv/AddTwoInts",
+  "fix_example": "Keep mangled name for wire use and demangle name before returning graph query results externally",
+  "trap": "The mangled name is the intended public identifier for that API surface",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ZettaScaleLabs/hiroz",
+    "pr_number": 324,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/ZettaScaleLabs/hiroz/pull/324#discussion_r3846386521 at crates/rmw-zenoh-rs/src/type_support.rs:245.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-decoder-skip-advances-without-bounds-check",
+  "bank": "production",
+  "language": "Rust",
+  "class": "decoder-skip-advances-without-bounds-check",
+  "category": "api-contract",
+  "trigger": "Sequential decoder skips payload without validating extent against buffer",
+  "guard_missing": "Skipped extent not validated against buffer length before advancing",
+  "root_cause": "Skipping unread payload advances cursor without bounds check, accepting truncated frames",
+  "example": "Truncated frame missing final payload still reports successful decode",
+  "fix_example": "Validate skipped extent with checked arithmetic against buffer length before advancing",
+  "trap": "Every field read explicitly with bounds checks; skip unused",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "joaquinbejar/IronSBE",
+    "pr_number": 65,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by joaquinbejar (MIT); verbatim comment not stored. Source: https://github.com/joaquinbejar/IronSBE/pull/65#discussion_r4026245464 at ironsbe-codegen/src/rust/var_parts.rs:241.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

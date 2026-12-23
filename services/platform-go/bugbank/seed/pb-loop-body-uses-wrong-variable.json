@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-loop-body-uses-wrong-variable",
+  "bank": "production",
+  "language": "Python",
+  "class": "loop-body-uses-wrong-variable",
+  "category": "api-contract",
+  "trigger": "Loop appends a fixed element instead of the current iteration variable.",
+  "guard_missing": "No reference to the loop variable when appending to the result list.",
+  "root_cause": "Discovery loop appends first target on every iteration instead of current target duplicating one file repeatedly",
+  "example": "File discovery loop appends targets[0] for every target, returning the first file N times.",
+  "fix_example": "Append current iteration variable when target passes exclusion check and is not directory",
+  "trap": "Intentional duplication of a single constant value across all iterations.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "python-security/pyt",
+    "pr_number": 129,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by KevinHock (GPL-2.0); verbatim comment not stored. Source: https://github.com/python-security/pyt/pull/129#discussion_r196625667 at pyt/__main__.py:47.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

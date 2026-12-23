@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-unmatched-capture-indices-slot-undefined",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "unmatched-capture-indices-slot-undefined",
+  "category": "api-contract",
+  "trigger": "Optional capture group skips participation, leaving indices entry undefined",
+  "guard_missing": "No undefined check before dereferencing indices pair for slicing highlighting",
+  "root_cause": "Non-participating optional group leaves indices slot undefined without start end offsets",
+  "example": "Highlighter slices using undefined indices for absent optional suffix group",
+  "fix_example": "Check each indices entry undefined before dereferencing offsets for slicing highlighting",
+  "trap": "Every indexed group always participates or callers test each entry before use",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "ts-almanac.github.io",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (ts-almanac.github.io); verbatim page text not stored. Source: https://ts-almanac.github.io/features/regexp-match-indices.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "typescript",
+      "js-runtime-spec"
+    ]
+  }
+}

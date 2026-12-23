@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-reused-index-overwrites-dict-entries",
+  "bank": "production",
+  "language": "Python",
+  "class": "reused-index-overwrites-dict-entries",
+  "category": "data-integrity",
+  "trigger": "Same index passed for multiple items causing silent overwrite in map",
+  "guard_missing": "Unique index per item or aggregate before updating map",
+  "root_cause": "Every text block reuses the parent index, so dictionary updates overwrite earlier blocks and annotations silently",
+  "example": "Loop passes parent index for each text block, last block overwrites earlier ones",
+  "fix_example": "Aggregate blocks in order and assign unique indices with consistent offsets across the message",
+  "trap": "When the map intentionally stores only the latest value per key",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "AgentOps-AI/agentops",
+    "pr_number": 1437,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by RichardoMrMu (MIT); verbatim comment not stored. Source: https://github.com/AgentOps-AI/agentops/pull/1437#discussion_r3886599589 at agentops/instrumentation/providers/openai/attributes/response.py:467.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

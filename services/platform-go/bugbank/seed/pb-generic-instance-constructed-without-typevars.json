@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-generic-instance-constructed-without-typevars",
+  "bank": "production",
+  "language": "Python",
+  "class": "generic-instance-constructed-without-typevars",
+  "category": "api-contract",
+  "trigger": "Generic instances manually constructed with empty type argument lists",
+  "guard_missing": "Type variables not filled with Any for manual Instance construction",
+  "root_cause": "Empty type arguments leave generic bases lacking required type variables",
+  "example": "Plugin builds Instance nodes with empty args, crashing generic bases",
+  "fix_example": "Fill type variables with Any when manually constructing generic instances",
+  "trap": "Constructed type non-generic, requiring no type arguments",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "dropbox/sqlalchemy-stubs",
+    "pr_number": 57,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ilevkivskyi (Apache-2.0); verbatim comment not stored. Source: https://github.com/dropbox/sqlalchemy-stubs/pull/57#discussion_r252088937 at sqlmypy.py:152.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-select-early-return-drops-buffered-result",
+  "bank": "production",
+  "language": "Go",
+  "class": "select-early-return-drops-buffered-result",
+  "category": "concurrency",
+  "trigger": "Select returns early, abandoning results buffered on peer channels",
+  "guard_missing": "No drain of peer channels holding completed results before return",
+  "root_cause": "Random single-channel selection plus early return discards buffered peer results",
+  "example": "Runner handles build notification while test failure buffered unreported",
+  "fix_example": "Drain and report completed peer results before returning or advancing",
+  "trap": "All ready branches handled, or peers hold no completed results",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "hermeticbuild/rules_itest",
+    "pr_number": 101,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by dzbarsky (MIT); verbatim comment not stored. Source: https://github.com/hermeticbuild/rules_itest/pull/101#discussion_r4363975208 at cmd/svcinit/main.go:385.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

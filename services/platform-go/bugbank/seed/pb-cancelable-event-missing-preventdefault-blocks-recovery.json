@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cancelable-event-missing-preventdefault-blocks-recovery",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "cancelable-event-missing-preventdefault-blocks-recovery",
+  "category": "ui-state",
+  "trigger": "Cancelable browser event handler omits preventDefault, disabling recovery path",
+  "guard_missing": "Missing preventDefault call on cancelable event before callbacks",
+  "root_cause": "Handler notifies caller without preventing default, so browser discards restorable graphics context permanently",
+  "example": "webglcontextlost handler without preventDefault leaves canvas blank after recoverable loss",
+  "fix_example": "Accept event argument, call preventDefault before loss callback enabling restoration",
+  "trap": "Non-cancelable event or recovery independent of default prevention",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "TheCardGoat/tcg-engines",
+    "pr_number": 233,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/TheCardGoat/tcg-engines/pull/233#discussion_r4243933926 at submodules/agnostic-simulator/packages/simulator-presentation/src/TabletopCanvas.tsx:20.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

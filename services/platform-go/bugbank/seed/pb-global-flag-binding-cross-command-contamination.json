@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-global-flag-binding-cross-command-contamination",
+  "bank": "production",
+  "language": "Go",
+  "class": "global-flag-binding-cross-command-contamination",
+  "category": "api-contract",
+  "trigger": "CLI subcommands bind flags to shared global registry, last binding overwrites previous values",
+  "guard_missing": "Scope flag bindings per subcommand or read flags directly from command context",
+  "root_cause": "Subcommands bind same keys to shared global registry, last binding overwrites earlier command flag values",
+  "example": "Two subcommands bind --email to same global variable; first command reads second command empty value",
+  "fix_example": "Read each flag from owning command context or namespace shared keys per subcommand",
+  "trap": "Subcommands reading flags from own context share no global state",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "brave-intl/bat-go",
+    "pr_number": 3121,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by clD11 (MPL-2.0); verbatim comment not stored. Source: https://github.com/brave-intl/bat-go/pull/3121#discussion_r3356307694 at tools/skus/cmd/skus.go:131.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

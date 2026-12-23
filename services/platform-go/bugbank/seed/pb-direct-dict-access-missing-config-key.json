@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-direct-dict-access-missing-config-key",
+  "bank": "production",
+  "language": "Python",
+  "class": "direct-dict-access-missing-config-key",
+  "category": "api-contract",
+  "trigger": "Indexing optional configuration dict with bracket syntax when key may be absent",
+  "guard_missing": "Missing .get() with default or key presence check before access",
+  "root_cause": "Enabled scorer indexes checkpoint keys that optional configuration may omit",
+  "example": "Reading scorer_config['bert_checkpoint'] when the config dict lacks that key, crashing with KeyError at runtime",
+  "fix_example": "Read checkpoints with .get(), log clearly, and fall back to LLM scorer",
+  "trap": "When the key is guaranteed present by schema validation upstream",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "nlweb-ai/NLWeb",
+    "pr_number": 413,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/nlweb-ai/NLWeb/pull/413#discussion_r2928292674 at AskAgent/python/core/ranking.py:47.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

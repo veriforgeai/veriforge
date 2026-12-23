@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-right-shift-omits-negative-amount-check",
+  "bank": "production",
+  "language": "Go",
+  "class": "right-shift-omits-negative-amount-check",
+  "category": "error-handling",
+  "trigger": "Right shift skips negative amount validation left shift performs",
+  "guard_missing": "No non-negative shift count check before unsigned cast",
+  "root_cause": "Negative amount casts to huge unsigned, silently yielding zero",
+  "example": "Five right-shifted by negative one yields zero via wrapped count",
+  "fix_example": "Validate non-negative amount for both shifts; return error if negative",
+  "trap": "Runtime rejects negative counts, or both operators validate identically",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "grol-io/grol",
+    "pr_number": 489,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/grol-io/grol/pull/489#discussion_r2801759634 at eval/eval.go:1552.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

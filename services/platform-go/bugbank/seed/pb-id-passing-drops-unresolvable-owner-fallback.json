@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-id-passing-drops-unresolvable-owner-fallback",
+  "bank": "production",
+  "language": "Python",
+  "class": "id-passing-drops-unresolvable-owner-fallback",
+  "category": "data-integrity",
+  "trigger": "Numeric IDs replace names, dropping fallback for unresolvable identities",
+  "guard_missing": "No fallback omitting identity fields when service cannot resolve them",
+  "root_cause": "Numeric IDs bypass name fallback; unresolvable owner causes permission failure",
+  "example": "File write for unresolvable owner fails permission error, preserving prior content",
+  "fix_example": "Retry without ownership fields using resolvable names after permission denial",
+  "trap": "Service resolves every accepted numeric ID without ownership rejection",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "canonical/charmlibs",
+    "pr_number": 895,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by tonyandrewmeyer (Apache-2.0); verbatim comment not stored. Source: https://github.com/canonical/charmlibs/pull/895#discussion_r4938729641 at pathops/src/charmlibs/pathops/_container_path.py:679.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

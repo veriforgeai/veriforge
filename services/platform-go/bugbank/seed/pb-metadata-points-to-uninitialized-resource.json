@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-metadata-points-to-uninitialized-resource",
+  "bank": "production",
+  "language": "Rust",
+  "class": "metadata-points-to-uninitialized-resource",
+  "category": "data-integrity",
+  "trigger": "State updated to reference resource before resource fully initialized",
+  "guard_missing": "Initialization completes before references update",
+  "root_cause": "Metadata updated and flushed before new page header initializes, leaving metadata referencing uninitialized content",
+  "example": "Metadata pointer updated to newly allocated page, flush fails, pointer references uninitialized page",
+  "fix_example": "Initialize page header before updating metadata, or revert metadata when flushing fails",
+  "trap": "Resource fully initialized before any reference stored",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "co-DB/coDB",
+    "pr_number": 188,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/co-DB/coDB/pull/188#discussion_r2682812225 at engine/src/heap_file/mod.rs:916. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/co-DB/coDB/pull/188#discussion_r2683016356 at engine/src/heap_file/mod.rs:929.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

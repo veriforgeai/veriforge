@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-regex-missing-anchor-wrong-quantifier",
+  "bank": "production",
+  "language": "Rust",
+  "class": "regex-missing-anchor-wrong-quantifier",
+  "category": "api-contract",
+  "trigger": "Regex lacks start anchor and uses plus quantifier on fixed-width group",
+  "guard_missing": "Anchor regex at start and use exact repetition counts",
+  "root_cause": "Unanchored pattern matches substrings while plus repeats fixed two-digit group indefinitely",
+  "example": "Phone validation regex matches substrings and variable-length area codes",
+  "fix_example": "Anchor pattern at both ends and use exact two-digit repetition count",
+  "trap": "When substring matching and variable repetition are intentional",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "rustland-fa/persian-tools-rs",
+    "pr_number": 20,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by omid (MIT); verbatim comment not stored. Source: https://github.com/rustland-fa/persian-tools-rs/pull/20#discussion_r584593615 at src/phone_number/landline.rs:8. Merged near-duplicate pattern: Generalized pattern from public PR review comment by omid (MIT); verbatim comment not stored. Source: https://github.com/rustland-fa/persian-tools-rs/pull/20#discussion_r584583884 at src/phone_number/mobile.rs:6.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

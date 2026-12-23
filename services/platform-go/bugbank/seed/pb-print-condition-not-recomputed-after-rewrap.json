@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-print-condition-not-recomputed-after-rewrap",
+  "bank": "production",
+  "language": "Rust",
+  "class": "print-condition-not-recomputed-after-rewrap",
+  "category": "ui-state",
+  "trigger": "Printer resolves layout condition before wrapping info exists, never recomputes",
+  "guard_missing": "Condition lacks dependency on late wrapping info",
+  "root_cause": "Early condition resolution survives rewrapping without dependency-triggered recomputation",
+  "example": "Formatter wraps call arguments across lines but omits needed parentheses",
+  "fix_example": "Declare condition dependent on late wrapping info so rewrapping recomputes decision",
+  "trap": "Condition depends only on pre-rewrap info, staying correct",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "dprint/dprint-plugin-typescript",
+    "pr_number": 304,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by declanvong (MIT); verbatim comment not stored. Source: https://github.com/dprint/dprint-plugin-typescript/pull/304#discussion_r720657893 at src/parsing/parser.rs:3061.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

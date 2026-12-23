@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-removal-leaves-dangling-reference",
+  "bank": "production",
+  "language": "Go",
+  "class": "removal-leaves-dangling-reference",
+  "category": "resource-lifecycle",
+  "trigger": "An item is removed from one collection but references to it remain in another",
+  "guard_missing": "Cleanup of dependent references during removal",
+  "root_cause": "Removal deletes the service but skips its group instance, leaving a dependency pointing to a nil instance",
+  "example": "Remove a group from registry, delete its service, leftover dependency points to nil and panics on access",
+  "fix_example": "Delete the group instance on removal while skipping only its stop step",
+  "trap": "When removal also deletes every dependent instance, no dangling reference remains",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "hermeticbuild/rules_itest",
+    "pr_number": 102,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by dzbarsky (MIT); verbatim comment not stored. Source: https://github.com/hermeticbuild/rules_itest/pull/102#discussion_r4363975776 at cmd/svcinit/main.go:282.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

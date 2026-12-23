@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-loop-condition-misses-empty-case",
+  "bank": "production",
+  "language": "Go",
+  "class": "loop-condition-misses-empty-case",
+  "category": "concurrency",
+  "trigger": "A loop continuation condition evaluates true when a collection is nil or empty",
+  "guard_missing": "Nil or empty check within the loop condition",
+  "root_cause": "Persistent run has a nil builds collection, so the completion condition fires early and the outer loop restarts indefinitely",
+  "example": "Persistent mode with a nil builds slice returns complete after one run, the outer loop restarts the same test indefinitely",
+  "fix_example": "Base completion on the one-shot flag and clear pending tests for persistent runs",
+  "trap": "When a one-shot run legitimately completes after one report, returning complete is correct",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "hermeticbuild/rules_itest",
+    "pr_number": 101,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by dzbarsky (MIT); verbatim comment not stored. Source: https://github.com/hermeticbuild/rules_itest/pull/101#discussion_r4363975198 at cmd/svcinit/main.go:403.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}
