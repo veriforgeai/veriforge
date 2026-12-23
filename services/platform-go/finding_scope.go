@@ -28,6 +28,8 @@ var lowHardeningPatterns = []string{
 	"unpinned", "argument interpolation", "argumentlist", "useshellexecute",
 	"port range", "validate the port", "port validation",
 	"unbounded queue", "unbounded threadpool", "unbounded executor",
+	"atomic rename", "atomic write", "truncated in place",
+	"instead of valueerror", "instead of a valueerror",
 	"hardening",
 }
 

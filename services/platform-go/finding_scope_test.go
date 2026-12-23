@@ -156,3 +156,18 @@ func TestLowHardeningDemotedFromPRScope(t *testing.T) {
 		}
 	}
 }
+
+func TestDefensiveValidationNoiseDemotedAtLowOnly(t *testing.T) {
+	changed := changedLinesFromDiffFiles(parseUnifiedDiff(scopeTestDiff))
+	findings := []ReviewFinding{
+		{Severity: "low", File: "app.go", Line: 11, Title: "State file truncated in place without atomic rename"},
+		{Severity: "low", File: "app.go", Line: 12, Title: "Forged review crashes with KeyError instead of ValueError"},
+		{Severity: "medium", File: "app.go", Line: 11, Title: "Unguarded division by zero on user input"},
+		{Severity: "low", File: "app.go", Line: 12, Title: "UTF-8 BOM in CSV header breaks column lookup"},
+	}
+	got := classifyFindingScope(changed, findings)
+	pr, hardening, audit := splitFindingsByScope(got)
+	if len(pr) != 2 || len(hardening) != 2 || len(audit) != 0 {
+		t.Fatalf("split = %d pr / %d hardening / %d audit, want 2/2/0: %+v", len(pr), len(hardening), len(audit), got)
+	}
+}

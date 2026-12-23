@@ -1408,3 +1408,13 @@ class UsageMeteringLogTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SeverityCalibrationPromptTests(unittest.TestCase):
+    def test_prompt_calibrates_defensive_validation_severity(self):
+        from model_adapter import _SYSTEM_PROMPT
+
+        self.assertIn("Severity calibration", _SYSTEM_PROMPT)
+        self.assertIn("malformed internal data", _SYSTEM_PROMPT)
+        self.assertIn("One root cause is one finding", _SYSTEM_PROMPT)
+        self.assertIn("attacker", _SYSTEM_PROMPT)
