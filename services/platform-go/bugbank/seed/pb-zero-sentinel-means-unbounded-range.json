@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-zero-sentinel-means-unbounded-range",
+  "bank": "production",
+  "language": "Go",
+  "class": "zero-sentinel-means-unbounded-range",
+  "category": "data-integrity",
+  "trigger": "Empty range end zero passed as unbounded verification bound",
+  "guard_missing": "Empty range short-circuits before invoking unbounded verification logic",
+  "root_cause": "Empty period stores LastSequence zero, which VerifyChain reads as verify-to-head, checking wrong entries.",
+  "example": "Quiet first period request verifies later entries beyond period",
+  "fix_example": "When last sequence precedes first sequence, short-circuit with explicit empty-range response instead of verifying to head.",
+  "trap": "Zero upper bound explicitly requests verification through the current head.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "formancehq/reconciliation",
+    "pr_number": 94,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by NumaryBot (NOASSERTION); verbatim comment not stored. Source: https://github.com/formancehq/reconciliation/pull/94#discussion_r3677358989 at internal/api/audit.go:250. Merged near-duplicate pattern: Generalized pattern from public PR review comment by NumaryBot (NOASSERTION); verbatim comment not stored. Source: https://github.com/formancehq/reconciliation/pull/94#discussion_r3676277078 at internal/api/audit.go:210.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

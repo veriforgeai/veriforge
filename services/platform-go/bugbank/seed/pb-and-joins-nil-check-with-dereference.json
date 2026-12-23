@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-and-joins-nil-check-with-dereference",
+  "bank": "production",
+  "language": "Go",
+  "class": "and-joins-nil-check-with-dereference",
+  "category": "api-contract",
+  "trigger": "Nil check combined with dereference using conjunction requiring both conditions",
+  "guard_missing": "Use disjunction so nil case short-circuits before nested dereference",
+  "root_cause": "Conjunction evaluates nil challenge pointer's nested field and requires both markers empty instead of either.",
+  "example": "Missing wrapper object panics instead of triggering missing-credentials validation",
+  "fix_example": "Use disjunction so the nil check short-circuits before dereferencing, matching when either challenge or nonce is empty.",
+  "trap": "Pointer is guaranteed non-nil before compound check executes",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "hashicorp/nodeenrollment",
+    "pr_number": 98,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by mkeeler (MPL-2.0); verbatim comment not stored. Source: https://github.com/hashicorp/nodeenrollment/pull/98#discussion_r3778917580 at registration/register_node_led.go:159.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

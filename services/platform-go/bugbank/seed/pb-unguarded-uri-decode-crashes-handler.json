@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unguarded-uri-decode-crashes-handler",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "unguarded-uri-decode-crashes-handler",
+  "category": "error-handling",
+  "trigger": "User controlled link href reaches strict percent decoder directly",
+  "guard_missing": "Catch decode errors and treat malformed links as external",
+  "root_cause": "decodeURIComponent throws URIError on malformed percent-encoding; click handling and decorations call it without catching, crashing editor",
+  "example": "Malformed percent sequence in link throws during click handling",
+  "fix_example": "Wrap decodeURIComponent in try/catch; on URIError return null so malformed vault links count as non-internal",
+  "trap": "Upstream validation guarantees every percent escape is well-formed before decoding",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "eweser/eweser-db",
+    "pr_number": 107,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/eweser/eweser-db/pull/107#discussion_r4711633810 at packages/ewe-note/src/extensions/wiki-link.ts:108.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

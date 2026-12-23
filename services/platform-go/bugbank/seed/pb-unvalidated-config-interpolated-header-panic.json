@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unvalidated-config-interpolated-header-panic",
+  "bank": "production",
+  "language": "Rust",
+  "class": "unvalidated-config-interpolated-header-panic",
+  "category": "api-contract",
+  "trigger": "Config text interpolated into header without character validation",
+  "guard_missing": "Validate all header-bound fields during startup configuration resolution",
+  "root_cause": "Cookie domain and path are not validated at startup, so non-ASCII config panics in header parsing.",
+  "example": "Non-ASCII cookie path passes startup then panics per request",
+  "fix_example": "Validate cookie domain and path characters during config resolution; reject invalid values or return a header error instead of unwrapping.",
+  "trap": "Values already sanitized by trusted upstream validation layer",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kmworks/kmrs",
+    "pr_number": 421,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by everpcpc (MIT); verbatim comment not stored. Source: https://github.com/kmworks/kmrs/pull/421#discussion_r4725260670 at crates/komga-server/src/config/mod.rs:447.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-transport-scheme-misclassifies-deployment-type",
+  "bank": "production",
+  "language": "Go",
+  "class": "transport-scheme-misclassifies-deployment-type",
+  "category": "api-contract",
+  "trigger": "Deployment type inferred solely from transport scheme value alone",
+  "guard_missing": "Additional environment evidence beyond scheme before selecting legacy path",
+  "root_cause": "Inferring VM-backed Docker Toolbox solely from tcp scheme misclassifies native Docker daemons using TCP transport.",
+  "example": "Native daemon configured for network transport receives virtual machine handling",
+  "fix_example": "Detect Docker Toolbox from environment markers instead of assuming tcp scheme implies a virtual machine.",
+  "trap": "Deployment guarantees VM handling whenever the tcp transport scheme appears.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "src-d/engine-deprecated",
+    "pr_number": 428,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by smacker (Apache-2.0); verbatim comment not stored. Source: https://github.com/src-d/engine-deprecated/pull/428#discussion_r273985948 at docker/docker.go:55.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-context-exit-commits-despite-exception",
+  "bank": "production",
+  "language": "Python",
+  "class": "context-exit-commits-despite-exception",
+  "category": "error-handling",
+  "trigger": "Context manager exit applies queued changes regardless of exception occurrence",
+  "guard_missing": "Check exception info before applying queued hierarchy changes",
+  "root_cause": "Context manager exit applies queued hierarchy changes unconditionally, including when exception interrupted the block.",
+  "example": "Failed block still sends device hierarchy changes to server",
+  "fix_example": "Check exc_info in __exit__; apply queued changes only when no exception was raised.",
+  "trap": "Exit without exception correctly applies all queued changes as intended.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "python-xlib/python-xlib",
+    "pr_number": 57,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by benoit-pierre (LGPL-2.1); verbatim comment not stored. Source: https://github.com/python-xlib/python-xlib/pull/57#discussion_r74766325 at Xlib/ext/xinput.py:None.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

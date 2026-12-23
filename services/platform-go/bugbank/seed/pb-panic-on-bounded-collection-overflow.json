@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-panic-on-bounded-collection-overflow",
+  "bank": "production",
+  "language": "Rust",
+  "class": "panic-on-bounded-collection-overflow",
+  "category": "error-handling",
+  "trigger": "Bounded collection reaches capacity during push operation",
+  "guard_missing": "Error propagation replacing panic on failed push",
+  "root_cause": "Bounded project list push uses expect, panicking the runtime when the account reaches capacity.",
+  "example": "Runtime handler appends identifier to capped list using expect instead of returning typed error",
+  "fix_example": "Replace expect with try_push and map the capacity error to a dispatch error returned with the question mark.",
+  "trap": "Push cannot exceed capacity proven by earlier length check",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ImbueNetwork/imbue",
+    "pr_number": 172,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by f-gate (Apache-2.0); verbatim comment not stored. Source: https://github.com/ImbueNetwork/imbue/pull/172#discussion_r1257961825 at pallets/proposals/src/impls.rs:178.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

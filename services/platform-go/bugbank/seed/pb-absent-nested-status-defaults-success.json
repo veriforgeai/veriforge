@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-absent-nested-status-defaults-success",
+  "bank": "production",
+  "language": "Go",
+  "class": "absent-nested-status-defaults-success",
+  "category": "api-contract",
+  "trigger": "Nested status object absent while parent phase indicates failure state",
+  "guard_missing": "Check nested field presence before deriving completion from defaults",
+  "root_cause": "Missing migrationState nested status returns default false flags, so failed migrations are misreported as successful.",
+  "example": "Migration reports completed successfully though scheduling failed before status creation",
+  "fix_example": "Check nested field presence first; when migrationState is absent, derive both flags from phase explicitly, never defaults.",
+  "trap": "Absent nested status with non-failure phase legitimately means pending work.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "portworx/sched-ops",
+    "pr_number": 380,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by pp511 (Apache-2.0); verbatim comment not stored. Source: https://github.com/portworx/sched-ops/pull/380#discussion_r1586981488 at k8s/kubevirt-dynamic/virtualmachineinstancemigration.go:233.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

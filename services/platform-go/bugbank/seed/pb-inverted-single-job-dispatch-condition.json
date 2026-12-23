@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-inverted-single-job-dispatch-condition",
+  "bank": "production",
+  "language": "Python",
+  "class": "inverted-single-job-dispatch-condition",
+  "category": "concurrency",
+  "trigger": "Single-job configuration selects parallel path instead of batch path",
+  "guard_missing": "Route single-job case to batch implementation without worker pool",
+  "root_cause": "Condition routes single-job and pooled cases into Parallel inference instead of the batch path, breaking single-job operation.",
+  "example": "Learner with one job spawns parallel machinery and inference fails",
+  "fix_example": "Use parallel inference only when multiple jobs and a worker pool exist; otherwise call batch inference.",
+  "trap": "Multiple jobs with available pool correctly take parallel branch regardless of condition.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pystruct/pystruct",
+    "pr_number": 129,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by amueller (BSD-2-Clause); verbatim comment not stored. Source: https://github.com/pystruct/pystruct/pull/129#discussion_r22488376 at pystruct/learners/one_slack_ssvm.py:347.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-overlapping-impl-breaks-type-inference",
+  "bank": "production",
+  "language": "Rust",
+  "class": "overlapping-impl-breaks-type-inference",
+  "category": "api-contract",
+  "trigger": "Adding second trait implementation makes existing generic calls ambiguous",
+  "guard_missing": "Single unambiguous implementation or explicit disambiguation for callers",
+  "root_cause": "Second conversion implementation for byte slices overlaps existing one, making generic context-type inference ambiguous.",
+  "example": "Slice reader gains sized-context implementation alongside default-context implementation",
+  "fix_example": "Remove overlapping implementation or wrap slices in newtype with explicit context at call sites.",
+  "trap": "Call sites always annotate context type explicitly, so inference never becomes ambiguous.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "m4b/scroll",
+    "pr_number": 102,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by m4b (MIT); verbatim comment not stored. Source: https://github.com/m4b/scroll/pull/102#discussion_r1730780037 at src/ctx.rs:749.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

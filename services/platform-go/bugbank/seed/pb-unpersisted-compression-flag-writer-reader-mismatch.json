@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unpersisted-compression-flag-writer-reader-mismatch",
+  "bank": "production",
+  "language": "Rust",
+  "class": "unpersisted-compression-flag-writer-reader-mismatch",
+  "category": "data-integrity",
+  "trigger": "Writer and reader receive different compression flags for same stream",
+  "guard_missing": "Missing persisted format flag read by every stream consumer",
+  "root_cause": "Compression flag lives only in caller code, so reader opens compressed blocks with plaintext framing.",
+  "example": "Compressed file opened as plain stream fails authentication on first block",
+  "fix_example": "Persist compression mode in data-dir metadata or pass one shared configuration to writer and reader.",
+  "trap": "Writer and reader derive the compression flag from one shared persisted source.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "xoriors/rencfs",
+    "pr_number": 326,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by radumarias (Apache-2.0); verbatim comment not stored. Source: https://github.com/xoriors/rencfs/pull/326#discussion_r3561839202 at examples/crypto_speed.rs:89.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

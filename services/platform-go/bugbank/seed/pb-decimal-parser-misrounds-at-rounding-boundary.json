@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-decimal-parser-misrounds-at-rounding-boundary",
+  "bank": "production",
+  "language": "Python",
+  "class": "decimal-parser-misrounds-at-rounding-boundary",
+  "category": "api-contract",
+  "trigger": "Decimal exactly representable or midway between values, parsed at limited precision",
+  "guard_missing": "Exact remainder comparison against the halfway point before rounding",
+  "root_cause": "Parser compares remainder against halfway using limited precision, misrounding decimals exactly on the boundary.",
+  "example": "Exactly representable decimal at 53-bit precision parses to neighbor with wrong accuracy",
+  "fix_example": "Compare the exact remainder to the halfway point before rounding to preserve accuracy.",
+  "trap": "Inexact decimals far from any halfway boundary round correctly within stated precision.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "go.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (go.dev); verbatim page text not stored. Source: https://go.dev/issue/82232.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

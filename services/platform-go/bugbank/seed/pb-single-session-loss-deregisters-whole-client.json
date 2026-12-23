@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-single-session-loss-deregisters-whole-client",
+  "bank": "production",
+  "language": "Go",
+  "class": "single-session-loss-deregisters-whole-client",
+  "category": "data-integrity",
+  "trigger": "One session ending triggers removal of entire multi session registration",
+  "guard_missing": "Remaining session count check before deregistering shared client entry",
+  "root_cause": "Deleting one session removes the entire client registration instead of updating the entry for remaining sessions.",
+  "example": "Client holds three sessions and loses registration after first disconnect",
+  "fix_example": "On session deletion, update the client entry when sessions remain; deregister only when the count reaches zero.",
+  "trap": "Client owns exactly one session whenever the callback executes.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "skycoin/dmsg",
+    "pr_number": 110,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jdknives (unknown); verbatim comment not stored. Source: https://github.com/skycoin/dmsg/pull/110#discussion_r707367500 at client.go:121.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

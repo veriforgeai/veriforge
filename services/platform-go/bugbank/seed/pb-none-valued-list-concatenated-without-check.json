@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-none-valued-list-concatenated-without-check",
+  "bank": "production",
+  "language": "Python",
+  "class": "none-valued-list-concatenated-without-check",
+  "category": "error-handling",
+  "trigger": "Optional column list stays None when feature set is empty",
+  "guard_missing": "Missing None check before concatenating optional list with required items",
+  "root_cause": "Optional regressor column list is None without regressors, then concatenated with required params unchecked.",
+  "example": "Plotting routine crashes when model was fitted without any regressors",
+  "fix_example": "Default the optional list to empty before concatenation, or guard for None before building params.",
+  "trap": "Property always returns an empty list when the model has no regressors.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "uber/orbit",
+    "pr_number": 332,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by wangzhishi (NOASSERTION); verbatim comment not stored. Source: https://github.com/uber/orbit/pull/332#discussion_r560468010 at orbit/diagnostics/plot.py:300.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

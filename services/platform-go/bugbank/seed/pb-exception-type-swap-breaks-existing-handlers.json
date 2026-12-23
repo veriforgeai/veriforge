@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-exception-type-swap-breaks-existing-handlers",
+  "bank": "production",
+  "language": "Python",
+  "class": "exception-type-swap-breaks-existing-handlers",
+  "category": "api-contract",
+  "trigger": "Code raises different exception type for previously catchable error condition",
+  "guard_missing": "Compatibility alias or subclass relationship preserving existing handler matching",
+  "root_cause": "Unsupported-operation path now raises a different exception type, breaking callers catching the previous one.",
+  "example": "Library raises builtin exception where callers only catch library exception type",
+  "fix_example": "Raise a subclass of the previous exception type, or keep the original type for compatibility.",
+  "trap": "Documented migration updates every caller and test to the new exception type.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pyusb/pyusb",
+    "pr_number": 289,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Querela (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/pyusb/pyusb/pull/289#discussion_r363725737 at usb/backend/openusb.py:495.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

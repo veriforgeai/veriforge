@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-blocking-io-on-main-thread",
+  "bank": "production",
+  "language": "Rust",
+  "class": "blocking-io-on-main-thread",
+  "category": "ui-state",
+  "trigger": "Blocking file read is executed on main thread handling user interface",
+  "guard_missing": "File bytes are loaded beforehand or read asynchronously off main thread",
+  "root_cause": "File handle read moved into playback on browser main thread; blocking read freezes main thread and crashes.",
+  "example": "Audio playback reads file handle synchronously and freezes browser main thread completely",
+  "fix_example": "Read the entire file before playback on a worker thread, then pass the loaded bytes instead of the handle.",
+  "trap": "Blocking read is acceptable on dedicated worker thread with no responsiveness requirement",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Astrabit-ST/Luminol",
+    "pr_number": 45,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by white-axe (GPL-3.0); verbatim comment not stored. Source: https://github.com/Astrabit-ST/Luminol/pull/45#discussion_r1399575273 at crates/luminol-audio/src/wrapper.rs:92.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

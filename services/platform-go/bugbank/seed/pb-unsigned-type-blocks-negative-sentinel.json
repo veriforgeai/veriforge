@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-unsigned-type-blocks-negative-sentinel",
+  "bank": "production",
+  "language": "Rust",
+  "class": "unsigned-type-blocks-negative-sentinel",
+  "category": "api-contract",
+  "trigger": "Unsigned duration cannot represent negative session-only sentinel value",
+  "guard_missing": "Signed seconds or explicit session cookie variant",
+  "root_cause": "Unsigned duration cannot express negative sentinel, so session-only cookies are no longer configurable.",
+  "example": "Admin sets negative lifetime expecting browser session cookie lifetime",
+  "fix_example": "Model max_age as signed seconds or a session variant; emit epoch Expires when zero, omit both attributes when negative.",
+  "trap": "Negative lifetime never offered as supported configuration",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kmworks/kmrs",
+    "pr_number": 421,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by everpcpc (MIT); verbatim comment not stored. Source: https://github.com/kmworks/kmrs/pull/421#discussion_r4725260677 at crates/komga-server/src/config/mod.rs:144.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust",
+      "protocol-spec"
+    ]
+  }
+}

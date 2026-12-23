@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-zero-padding-before-sign",
+  "bank": "production",
+  "language": "Rust",
+  "class": "zero-padding-before-sign",
+  "category": "api-contract",
+  "trigger": "Zero padding applied to formatted negative number before its sign character",
+  "guard_missing": "Formatter inserts padding without first separating sign from digit characters",
+  "root_cause": "Zero padding is applied to the magnitude text before sign handling, placing padding zeros ahead of the minus sign.",
+  "example": "Negative value formatted with zero width renders zeros before minus sign",
+  "fix_example": "Separate sign from digits, pad the digits, then prepend the sign before zero padding.",
+  "trap": "Nonnegative values or formats without zero padding render correctly either way.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "rust-num/num-rational",
+    "pr_number": 56,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by cuviper (Apache-2.0); verbatim comment not stored. Source: https://github.com/rust-num/num-rational/pull/56#discussion_r392520725 at src/lib.rs:1057.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

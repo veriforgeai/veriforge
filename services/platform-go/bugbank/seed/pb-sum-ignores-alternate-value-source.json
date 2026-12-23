@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-sum-ignores-alternate-value-source",
+  "bank": "production",
+  "language": "Rust",
+  "class": "sum-ignores-alternate-value-source",
+  "category": "api-contract",
+  "trigger": "Total sums one optional field while ignoring equivalent fallback field",
+  "guard_missing": "Fallback extraction covering every representation before fee calculation",
+  "root_cause": "Input total sums only witness UTXO values and ignores the non-witness previous transaction fallback.",
+  "example": "Fee check counts witness amounts but misses legacy transaction amounts",
+  "fix_example": "When witness UTXO is absent, read the previous output value at the input's vout index.",
+  "trap": "Every PSBT input is guaranteed to include a witness UTXO field.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "rooch-network/rooch",
+    "pr_number": 3936,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/rooch-network/rooch/pull/3936#discussion_r2720757558 at crates/rooch/src/commands/bitcoin/verify_psbt.rs:179.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

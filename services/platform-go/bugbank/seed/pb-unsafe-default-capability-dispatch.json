@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unsafe-default-capability-dispatch",
+  "bank": "production",
+  "language": "Python",
+  "class": "unsafe-default-capability-dispatch",
+  "category": "api-contract",
+  "trigger": "Capability flag defaults true; dispatcher sends specialized parameters to all sources",
+  "guard_missing": "Explicit opt-in check skipping sources lacking date numbering support before dispatch",
+  "root_cause": "Date-numbering capability defaults true, dispatching date-specific episode parameters to unsupported sources",
+  "example": "Daily episode query reaches text-only source, which receives unsupported date arguments and fails",
+  "fix_example": "Default support flag false, enable only for capable sources, skip incapable ones before dispatch",
+  "trap": "All sources safely ignore extra date parameters without failing",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "rix1337/Quasarr",
+    "pr_number": 400,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by rix1337 (MIT); verbatim comment not stored. Source: https://github.com/rix1337/Quasarr/pull/400#discussion_r3468408831 at quasarr/search/__init__.py:157.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

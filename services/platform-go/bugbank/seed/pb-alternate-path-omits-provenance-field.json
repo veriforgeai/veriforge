@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-alternate-path-omits-provenance-field",
+  "bank": "production",
+  "language": "Go",
+  "class": "alternate-path-omits-provenance-field",
+  "category": "data-integrity",
+  "trigger": "Manual execution path creates record without revision provenance field",
+  "guard_missing": "Shared assignment setting provenance before every execution path persists",
+  "root_cause": "Manual evaluation path omits rule revision assignment, so stored audit record loses definition provenance.",
+  "example": "Scheduled runs store rule revision while manual runs leave revision empty",
+  "fix_example": "Set evaluation revision from the loaded rule before persisting on every execution path, manual included.",
+  "trap": "Provenance intentionally absent and consumers never rely on revision",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "formancehq/reconciliation",
+    "pr_number": 94,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by NumaryBot (NOASSERTION); verbatim comment not stored. Source: https://github.com/formancehq/reconciliation/pull/94#discussion_r3677358997 at internal/reconciliation/runner.go:221. Merged near-duplicate pattern: Generalized pattern from public PR review comment by NumaryBot (NOASSERTION); verbatim comment not stored. Source: https://github.com/formancehq/reconciliation/pull/94#discussion_r3676277082 at internal/reconciliation/runner.go:221.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

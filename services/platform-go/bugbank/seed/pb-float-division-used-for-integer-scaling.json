@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-float-division-used-for-integer-scaling",
+  "bank": "production",
+  "language": "Python",
+  "class": "float-division-used-for-integer-scaling",
+  "category": "error-handling",
+  "trigger": "Integer scaling uses true division and produces oversized float result",
+  "guard_missing": "Missing floor division or explicit integer conversion before bounded call",
+  "root_cause": "True division produces oversized float color component that curses init_color rejects as out of range.",
+  "example": "Color component scaled with true division exceeds allowed maximum and crashes",
+  "fix_example": "Use integer floor division or explicit int conversion when scaling color components for curses.",
+  "trap": "Downstream API accepts float arguments within range and truncates them safely.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ulfalizer/Kconfiglib",
+    "pr_number": 55,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ulfalizer (ISC); verbatim comment not stored. Source: https://github.com/ulfalizer/Kconfiglib/pull/55#discussion_r217273670 at menuconfig.py:421.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-optional-hint-error-fails-whole-request",
+  "bank": "production",
+  "language": "Go",
+  "class": "optional-hint-error-fails-whole-request",
+  "category": "error-handling",
+  "trigger": "optional annotation hint PVC lookup fails downstream after initial guard",
+  "guard_missing": "missing propagation of hint origin to downgrade downstream errors",
+  "root_cause": "Hint PVC origin is lost after collection, so downstream lookup errors fail all nodes",
+  "example": "foreign provisioner PVC hint makes unrelated pod permanently unschedulable",
+  "fix_example": "Propagate annotation origin per PVC and downgrade errors for hint PVCs to skip instead of failing",
+  "trap": "Required mounted volumes whose sizing errors must block scheduling",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "deckhouse/sds-node-configurator",
+    "pr_number": 330,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by fastrapier (Apache-2.0); verbatim comment not stored. Source: https://github.com/deckhouse/sds-node-configurator/pull/330#discussion_r3713397923 at images/sds-common-scheduler-extender/pkg/scheduler/func.go:514.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

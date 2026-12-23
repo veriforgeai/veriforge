@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-default-context-value-masks-missing-provider",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "default-context-value-masks-missing-provider",
+  "category": "ui-state",
+  "trigger": "Context created with plausible default value instead of null",
+  "guard_missing": "Null default plus explicit provider presence check throwing error",
+  "root_cause": "Context default object hides a missing provider, silently returning wrong state instead of failing.",
+  "example": "Component outside provider silently renders with default collapsed state",
+  "fix_example": "Default context to null and throw in the hook when used outside its provider.",
+  "trap": "Safe when default behavior intentionally supports usage without provider",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "micromedio/herz-ui",
+    "pr_number": 121,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by giubatt (unknown); verbatim comment not stored. Source: https://github.com/micromedio/herz-ui/pull/121#discussion_r652695705 at src/components/SubNavigationMenu/Context.ts:10.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

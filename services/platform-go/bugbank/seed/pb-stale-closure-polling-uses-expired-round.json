@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stale-closure-polling-uses-expired-round",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "stale-closure-polling-uses-expired-round",
+  "category": "data-integrity",
+  "trigger": "Polling callback reuses round identifier captured when interval was first created",
+  "guard_missing": "Missing fresh authoritative round lookup on every tick before transaction submission",
+  "root_cause": "Polling callback captures the initial round ID and never re-reads on-chain state, using an expired round.",
+  "example": "Worker keeps acting for prior cycle after nightly rollover creates new cycle identifier",
+  "fix_example": "Re-derive the current round from the blockchain each tick and validate it before submitting.",
+  "trap": "Round value re-read each tick or period that cannot expire while the timer runs.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "dialectica.xyz",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (dialectica.xyz); verbatim page text not stored. Source: https://dialectica.xyz/wiki/stale-round-polling-bug.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "typescript"
+    ]
+  }
+}

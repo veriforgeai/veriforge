@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-ignored-scroll-offset-in-cursor-position",
+  "bank": "production",
+  "language": "Rust",
+  "class": "ignored-scroll-offset-in-cursor-position",
+  "category": "ui-state",
+  "trigger": "cursor position computed from grid coordinates without adding current scroll display offset",
+  "guard_missing": "adding display offset before rendering or hit testing cursor position",
+  "root_cause": "Cursor position computed from raw grid coordinates, omitting the terminal scroll display offset",
+  "example": "scrolled terminal draws caret several rows away from logical insertion point",
+  "fix_example": "Add the grid display offset to cursor row when computing rendered position or hit testing",
+  "trap": "Display offset is zero because viewport shows the buffer start",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Astrabit-ST/Luminol",
+    "pr_number": 116,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by white-axe (GPL-3.0); verbatim comment not stored. Source: https://github.com/Astrabit-ST/Luminol/pull/116#discussion_r1535729761 at crates/term/src/widget/mod.rs:409.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

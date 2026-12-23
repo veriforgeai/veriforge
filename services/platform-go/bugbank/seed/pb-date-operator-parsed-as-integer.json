@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-date-operator-parsed-as-integer",
+  "bank": "production",
+  "language": "Python",
+  "class": "date-operator-parsed-as-integer",
+  "category": "api-contract",
+  "trigger": "Search operator values always converted with integer parsing despite date formats",
+  "guard_missing": "type dispatch routing date operators to date fields unchanged",
+  "root_cause": "All search operator values are converted with int(), so date-valued since/until operands fail parsing and are dropped.",
+  "example": "Date bound like calendar day text fails numeric conversion and vanishes",
+  "fix_example": "Dispatch on operator name: parse numeric operators as integers, assign since/until operands to date fields unchanged.",
+  "trap": "Operator grammar guarantees numeric values only for every supported operator",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Desearch-ai/subnet-22",
+    "pr_number": 292,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by okradze (MIT); verbatim comment not stored. Source: https://github.com/Desearch-ai/subnet-22/pull/292#discussion_r2205067888 at neurons/validators/reward/twitter_basic_search_content_relevance.py:363.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

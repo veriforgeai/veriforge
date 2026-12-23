@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-ffi-out-parameter-passed-null-pointer",
+  "bank": "production",
+  "language": "Rust",
+  "class": "ffi-out-parameter-passed-null-pointer",
+  "category": "api-contract",
+  "trigger": "FFI call needs callee to write result through pointer-to-pointer out parameter",
+  "guard_missing": "Pass address of local pointer variable instead of null value",
+  "root_cause": "Null out-pointer passed to getpwuid_r; callee cannot write result and check always sees null",
+  "example": "Wrapper passes null as out parameter then checks unchanged local for null result",
+  "fix_example": "Declare local pointer, pass its address to the call, then inspect written value and nullity",
+  "trap": "API explicitly accepts null out parameter and returns status only",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ardaku/whoami",
+    "pr_number": 104,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by AldaronLau (Apache-2.0); verbatim comment not stored. Source: https://github.com/ardaku/whoami/pull/104#discussion_r1518675715 at src/os/unix.rs:265.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

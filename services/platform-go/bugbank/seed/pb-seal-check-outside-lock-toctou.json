@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-seal-check-outside-lock-toctou",
+  "bank": "production",
+  "language": "Go",
+  "class": "seal-check-outside-lock-toctou",
+  "category": "concurrency",
+  "trigger": "Sealed check completes before lock acquisition enabling concurrent sealing",
+  "guard_missing": "Sealed status rechecked inside lock before appending entry",
+  "root_cause": "Seal check runs before acquiring chain lock, so a concurrent seal commits between check and append.",
+  "example": "Writer passes check then appends after concurrent seal commits",
+  "fix_example": "Acquire chain lock, then re-check sealed status immediately before appending the audit entry.",
+  "trap": "Lock is acquired before the sealed check and held until append commits.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "formancehq/reconciliation",
+    "pr_number": 94,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by NumaryBot (NOASSERTION); verbatim comment not stored. Source: https://github.com/formancehq/reconciliation/pull/94#discussion_r3676277073 at internal/storage/alert.go:654.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

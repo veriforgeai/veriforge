@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unwrap-panics-when-optional-absent",
+  "bank": "production",
+  "language": "Rust",
+  "class": "unwrap-panics-when-optional-absent",
+  "category": "error-handling",
+  "trigger": "Interaction handler unwraps lookup result that is empty outside valid areas",
+  "guard_missing": "Conditional handling that skips interaction when lookup returns nothing",
+  "root_cause": "Interaction handler unwraps lookup result that is empty whenever player stands outside every interactable area.",
+  "example": "Player presses interact key outside every zone and game crashes immediately",
+  "fix_example": "Match the lookup result and skip interaction when empty, for example `if let Ok(target) = lookup`.",
+  "trap": "Lookup invariant guarantees an interactable exists whenever this handler executes.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "red-life-project/red-life",
+    "pr_number": 132,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Nereuxofficial (GPL-3.0); verbatim comment not stored. Source: https://github.com/red-life-project/red-life/pull/132#discussion_r1032444339 at game/src/backend/movement.rs:69.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

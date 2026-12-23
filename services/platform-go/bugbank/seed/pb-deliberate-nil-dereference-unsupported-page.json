@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-deliberate-nil-dereference-unsupported-page",
+  "bank": "production",
+  "language": "Go",
+  "class": "deliberate-nil-dereference-unsupported-page",
+  "category": "error-handling",
+  "trigger": "unsupported page branch intentionally dereferences nil pointer causing panic",
+  "guard_missing": "missing nil return or explicit ok result for unsupported pages",
+  "root_cause": "Unsupported page branch deliberately dereferences nil pointer instead of returning nil or an ok flag",
+  "example": "shortcut execution on sdiag page crashes entire application instantly today",
+  "fix_example": "Return nil or an ok flag for unsupported pages; callers handle the missing provider safely",
+  "trap": "Callers provably never request a provider for unsupported page values",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Antvirf/stui",
+    "pr_number": 73,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (GPL-3.0); verbatim comment not stored. Source: https://github.com/Antvirf/stui/pull/73#discussion_r2969305111 at internal/view/app_helpers.go:57.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

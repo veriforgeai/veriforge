@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-valid-zero-treated-as-absent",
+  "bank": "production",
+  "language": "Go",
+  "class": "valid-zero-treated-as-absent",
+  "category": "api-contract",
+  "trigger": "Valid zero duration is conflated with absent header using positive check",
+  "guard_missing": "Parser reports header presence separately so zero duration overrides backoff",
+  "root_cause": "Retry-After parser result checked with positive comparison, so a valid zero delay falls back to exponential backoff.",
+  "example": "Server requests immediate retry but client waits for jittered exponential backoff instead",
+  "fix_example": "Have the parser return presence separately and accept zero as immediate retry instead of falling back.",
+  "trap": "Ignoring zero is correct when protocol defines zero as invalid value",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "BoxBoxJason/sonarqube-client-go",
+    "pr_number": 224,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/BoxBoxJason/sonarqube-client-go/pull/224#discussion_r3330580713 at sonar/retry.go:103.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go",
+      "protocol-spec"
+    ]
+  }
+}

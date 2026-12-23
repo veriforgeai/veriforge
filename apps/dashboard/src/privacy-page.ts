@@ -119,7 +119,7 @@ export const PRIVACY_MEMORY_CARDS: readonly PrivacyCard[] = [
       },
       {
         lead: 'Curated-only Bug Patterns Bank retrieval: ',
-        body: 'Retrieval indexes contain strictly MergeVet’s offline-curated Bug Patterns Bank pattern definitions (10,330 curated patterns) — never customer repositories, diffs, file paths, or literals.',
+        body: 'Retrieval indexes contain strictly MergeVet’s offline-curated Bug Patterns Bank pattern definitions (10,437 curated patterns) — never customer repositories, diffs, file paths, or literals.',
       },
       {
         lead: 'Cross-session memory OFF by default: ',

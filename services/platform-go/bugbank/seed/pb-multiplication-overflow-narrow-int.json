@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-multiplication-overflow-narrow-int",
+  "bank": "production",
+  "language": "Go",
+  "class": "multiplication-overflow-narrow-int",
+  "category": "api-contract",
+  "trigger": "Interval multiplied by day length using platform-sized integer arithmetic",
+  "guard_missing": "Widened sixty-four-bit arithmetic or explicit overflow bounds checking",
+  "root_cause": "Interval multiplied by day milliseconds in platform-sized int overflows on 32-bit platforms.",
+  "example": "Daily recurrence computes interval times milliseconds using narrow ints",
+  "fix_example": "Compute with sixty-four-bit integers or time.Duration, and validate the interval against overflow bounds.",
+  "trap": "Interval is validated small enough to fit safely in 32-bit integer arithmetic.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "microsoft/FeatureManagement-Go",
+    "pr_number": 38,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by zhiyuanliang-ms (MIT); verbatim comment not stored. Source: https://github.com/microsoft/FeatureManagement-Go/pull/38#discussion_r4775256888 at featuremanagement/recurrence_evaluator.go:62.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

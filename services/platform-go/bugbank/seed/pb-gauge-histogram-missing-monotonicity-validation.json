@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-gauge-histogram-missing-monotonicity-validation",
+  "bank": "production",
+  "language": "Go",
+  "class": "gauge-histogram-missing-monotonicity-validation",
+  "category": "api-contract",
+  "trigger": "Cumulative histogram buckets accepted without checking non-decreasing count order",
+  "guard_missing": "Validate bucket monotonicity and total count consistency for gauge histograms",
+  "root_cause": "Parsing skips bucket monotonicity and total-count validation, accepting malformed distributions",
+  "example": "Parser accepts decreasing cumulative buckets whose sum mismatches total observations",
+  "fix_example": "Reject decreasing gauge buckets and bucket totals exceeding gcount unless gsum is NaN",
+  "trap": "Non-cumulative distribution histograms validly contain decreasing bucket values",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "prometheus/common",
+    "pr_number": 1016,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by dashpole (Apache-2.0); verbatim comment not stored. Source: https://github.com/prometheus/common/pull/1016#discussion_r4405740992 at expfmt/openmetrics_2_0_parse.go:1126.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

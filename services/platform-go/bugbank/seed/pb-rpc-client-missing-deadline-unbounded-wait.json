@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-rpc-client-missing-deadline-unbounded-wait",
+  "bank": "production",
+  "language": "Go",
+  "class": "rpc-client-missing-deadline-unbounded-wait",
+  "category": "concurrency",
+  "trigger": "Client issues an RPC without setting any deadline",
+  "guard_missing": "Every outgoing RPC carries an explicit realistic deadline",
+  "root_cause": "Client sets no deadline by default, so an RPC can wait for a hung server forever.",
+  "example": "A frontend calls a stalled backend and blocks a worker thread indefinitely",
+  "fix_example": "Set a realistic deadline on every outgoing RPC and propagate the remaining timeout downstream.",
+  "trap": "Long-lived stream intentionally kept open with explicit lifecycle cancellation control.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "grpc.website.cncfstack.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (grpc.website.cncfstack.com); verbatim page text not stored. Source: https://grpc.website.cncfstack.com/docs/guides/deadlines.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}
