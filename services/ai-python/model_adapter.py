@@ -337,7 +337,7 @@ _SYSTEM_PROMPT = (
     "asymmetry, non-atomic state write with corruption-tolerant reader, "
     "BOM nit in a fixture, CLI traceback on malformed operator input, "
     "narrow crash-window atomicity gaps, rare input combinations without data-loss/security impact, "
-    "placeholder config with no current consumer, csv strict mode, "
+    "placeholder config, no consumer, csv strict mode, "
     "non-atomic checkpoint costing only a manual rerun. A CI permission the named tool requires in its own job (CodeQL security-events: write) is not a finding. Count parametrized cases before claiming a test-count mismatch. "
     "Unguarded access on attacker data stays full severity. One root "
     "cause is one finding. "
