@@ -17,37 +17,18 @@ const (
 	findingScopeAudit     = "audit"
 )
 
-// lowHardeningPatterns match the low-severity hardening class that diluted
-// diff review in the 23 Dec 2026 external random-PR calibration: factually
-// true but not bugs (mutable action refs, argument-interpolation advice,
-// port-range validation, unbounded executor queues). Only low/info findings
-// are demoted; a medium-or-higher finding with the same wording stays a PR
-// finding, because at that severity the reviewer claims real impact.
-var lowHardeningPatterns = []string{
-	"mutable ref", "mutable action", "pin to a", "pin actions", "pinned to a sha",
-	"unpinned", "argument interpolation", "argumentlist", "useshellexecute",
-	"port range", "validate the port", "port validation",
-	"unbounded queue", "unbounded threadpool", "unbounded executor",
-	"atomic rename", "atomic write", "truncated in place",
-	"instead of valueerror", "instead of a valueerror",
-	"uncaught valueerror", "malformed --",
-	"hardening",
-}
-
+// isLowHardeningFinding reports whether a changed-line finding belongs in
+// the hardening bucket instead of counting as a PR finding. External
+// random-PR calibration (23 Dec 2026, four rounds) showed low/info findings
+// are overwhelmingly fail-closed crashes on malformed internal data,
+// validation asymmetry, and other true-but-not-blocking defects: 14 of 15
+// low findings across rounds 2-4 were not true bugs. A PR finding is a bug
+// worth blocking on (medium or higher); low/info stays visible in the
+// separate hardening section, never hidden, but does not count against
+// the PR.
 func isLowHardeningFinding(finding ReviewFinding) bool {
 	severity := strings.ToLower(strings.TrimSpace(finding.Severity))
-	if severity != "low" && severity != "info" {
-		return false
-	}
-	// Title only: evidence quotes source code, where a pattern word can
-	// be an identifier or key rather than hardening advice.
-	text := strings.ToLower(finding.Title)
-	for _, pattern := range lowHardeningPatterns {
-		if strings.Contains(text, pattern) {
-			return true
-		}
-	}
-	return false
+	return severity == "low" || severity == "info"
 }
 
 // changedLinesFromDiffFiles returns, per new path, the set of postimage line
