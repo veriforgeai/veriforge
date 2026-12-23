@@ -1420,3 +1420,5 @@ class SeverityCalibrationPromptTests(unittest.TestCase):
         self.assertIn("attacker", _SYSTEM_PROMPT)
         self.assertIn("same-line guard", _SYSTEM_PROMPT)
         self.assertIn("max_length", _SYSTEM_PROMPT)
+        self.assertIn("pre-existing, not a PR finding", _SYSTEM_PROMPT)
+        self.assertIn("documents as", _SYSTEM_PROMPT)
