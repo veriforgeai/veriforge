@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-path-match-invokes-handler-with-nil-ws",
+  "bank": "production",
+  "language": "Go",
+  "class": "path-match-invokes-handler-with-nil-ws",
+  "category": "error-handling",
+  "trigger": "Shared URL path branch calls websocket handlers when ws nil",
+  "guard_missing": "Guard websocket response handlers behind nil websocket check",
+  "root_cause": "Shared URL path branch invokes websocket response handlers even when no websocket was dialed.",
+  "example": "Inbound request with shim path and no websocket panics in handler",
+  "fix_example": "Guard websocket handlers behind ws non-nil check and verify response status is 200.",
+  "trap": "Not a bug when websocket handlers safely tolerate a nil websocket argument.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "google/inverting-proxy",
+    "pr_number": 151,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ojarjur (Apache-2.0); verbatim comment not stored. Source: https://github.com/google/inverting-proxy/pull/151#discussion_r2450064610 at server/server.go:316.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

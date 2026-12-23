@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-payload-field-case-mismatch-drops-values",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "payload-field-case-mismatch-drops-values",
+  "category": "api-contract",
+  "trigger": "Message object built with lowercase keys expected in CamelCase",
+  "guard_missing": "Match serialized field casing to API schema",
+  "root_cause": "Replace message built with lowercase keys while the serializer expects CamelCase field names.",
+  "example": "Replace message uses gasPremium and signature check reports mismatch",
+  "fix_example": "Build replacement message with CamelCase fields: GasPremium, GasFeeCap, GasLimit, Value, Method, Params.",
+  "trap": "Not a bug when serializer normalizes key casing before signing.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "glifio/wallet",
+    "pr_number": 1012,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Schwartz10 (unknown); verbatim comment not stored. Source: https://github.com/glifio/wallet/pull/1012#discussion_r854807024 at components/Wallet/Replace.tsx:78.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

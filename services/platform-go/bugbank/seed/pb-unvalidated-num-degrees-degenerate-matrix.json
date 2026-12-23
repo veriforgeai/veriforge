@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unvalidated-num-degrees-degenerate-matrix",
+  "bank": "production",
+  "language": "Python",
+  "class": "unvalidated-num-degrees-degenerate-matrix",
+  "category": "api-contract",
+  "trigger": "num_degrees zero or negative produces empty matrix or crash",
+  "guard_missing": "validate num_degrees is at least one before allocation",
+  "root_cause": "Non-positive num_degrees passed to Wishart sampling yields empty or crashing matrix with no input validation",
+  "example": "random psd operator called with num_degrees zero yields zero-column matrix",
+  "fix_example": "Validate num_degrees is an integer at least one and raise ValueError before allocating matrix",
+  "trap": "Caller contract already guarantees positive integer degrees of freedom",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "vprusso/toqito",
+    "pr_number": 1390,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by vprusso (MIT); verbatim comment not stored. Source: https://github.com/vprusso/toqito/pull/1390#discussion_r2873813518 at toqito/rand/random_psd_operator.py:132.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

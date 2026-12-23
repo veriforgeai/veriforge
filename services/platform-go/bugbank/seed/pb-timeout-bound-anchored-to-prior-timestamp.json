@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-timeout-bound-anchored-to-prior-timestamp",
+  "bank": "production",
+  "language": "Rust",
+  "class": "timeout-bound-anchored-to-prior-timestamp",
+  "category": "data-integrity",
+  "trigger": "Block timestamp validated against previous block timestamp plus timeout limit",
+  "guard_missing": "Compare against current wall time so stalled chains recover",
+  "root_cause": "upper bound compares new timestamp to previous block time; a chain stalled longer than the limit rejects all blocks.",
+  "example": "A chain idle longer than the limit rejects every new block timestamp forever",
+  "fix_example": "validate the timestamp bound against current wall time, not previous block time, so stalled chains recover.",
+  "trap": "Not a bug when block timestamps stay monotonic and advance below the limit",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "citahub/cita-bft",
+    "pr_number": 135,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by rink1969 (Apache-2.0); verbatim comment not stored. Source: https://github.com/citahub/cita-bft/pull/135#discussion_r392859889 at src/core/cita_bft.rs:1024.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

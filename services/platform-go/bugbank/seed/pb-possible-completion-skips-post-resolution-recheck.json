@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-possible-completion-skips-post-resolution-recheck",
+  "bank": "production",
+  "language": "Go",
+  "class": "possible-completion-skips-post-resolution-recheck",
+  "category": "ui-state",
+  "trigger": "Nested picker resolves after outer picker accepted on a merely possible completion",
+  "guard_missing": "Re-check the outer qualifier after nested dialogs resolve before committing the pick",
+  "root_cause": "Outer qualifier is checked only against the possible range, never re-checked after nested pickers resolve.",
+  "example": "Exactly twenty points parent accepts child picking thirty, applied with no warning",
+  "fix_example": "Resolve nested pickers first, then verify the final total satisfies the outer qualifier before accepting.",
+  "trap": "Not a bug when nested choices are resolved before the outer constraint is evaluated.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "richardwilkes/gcs",
+    "pr_number": 1136,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by richardwilkes (MPL-2.0); verbatim comment not stored. Source: https://github.com/richardwilkes/gcs/pull/1136#discussion_r4066058430 at ux/template_picker.go:130.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

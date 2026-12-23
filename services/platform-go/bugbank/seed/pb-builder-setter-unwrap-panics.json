@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-builder-setter-unwrap-panics",
+  "bank": "production",
+  "language": "Rust",
+  "class": "builder-setter-unwrap-panics",
+  "category": "error-handling",
+  "trigger": "Builder setter unwraps fallible connection info conversion, panicking on malformed input",
+  "guard_missing": "Propagate conversion error into builder state instead of unwrapping",
+  "root_cause": "Setter unwraps fallible connection-info conversion, panicking on malformed input rather than recording error.",
+  "example": "Redis connection info setter panics on bad URL instead of returning error",
+  "fix_example": "Store conversion error in builder state and return it from build, like pool field.",
+  "trap": "Not a bug when setter input is infallible or panic documented",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "spaceapi-community/spaceapi-server-rs",
+    "pr_number": 90,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by dbrgn (Apache-2.0); verbatim comment not stored. Source: https://github.com/spaceapi-community/spaceapi-server-rs/pull/90#discussion_r302863827 at src/server/mod.rs:53.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

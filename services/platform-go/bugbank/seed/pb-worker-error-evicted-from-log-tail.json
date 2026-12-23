@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-worker-error-evicted-from-log-tail",
+  "bank": "production",
+  "language": "Go",
+  "class": "worker-error-evicted-from-log-tail",
+  "category": "error-handling",
+  "trigger": "Concurrent workers log progress after one fails, pushing its error out of bounded tail",
+  "guard_missing": "Reprint failed worker's error after join or stop workers on first failure",
+  "root_cause": "Other workers keep logging after one fails, pushing its error out of the bounded termination-log tail.",
+  "example": "A 404 failure is overwritten by long-running progress messages before termination classification reads logs",
+  "fix_example": "Record each failing worker's error and reprint it after join, or stop workers on first failure.",
+  "trap": "Logs are collected without truncation or failure classification reads the full stream",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "defilantech/LLMKube",
+    "pr_number": 2371,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by christiannuss-ybor (Apache-2.0); verbatim comment not stored. Source: https://github.com/defilantech/LLMKube/pull/2371#discussion_r4448423895 at internal/controller/model_storage.go:474.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

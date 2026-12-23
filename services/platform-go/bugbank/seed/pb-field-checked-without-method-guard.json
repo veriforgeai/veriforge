@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-field-checked-without-method-guard",
+  "bank": "production",
+  "language": "Go",
+  "class": "field-checked-without-method-guard",
+  "category": "api-contract",
+  "trigger": "Config field stays set after addressability method switches to Gateway",
+  "guard_missing": "gate TLS termination checks on the Ingress method",
+  "root_cause": "The TLS termination check reads IngressTLSTermination without the HasIngressTLSTermination method guard, so a stale field disables external addresses.",
+  "example": "Stale ingress TLS block silently disables external addresses on Gateway cloud",
+  "fix_example": "Gate the TLS termination check on HasIngressTLSTermination so only the Ingress method applies it.",
+  "trap": "Not a bug when the method is Ingress or stale blocks are cleared on switch.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "apache/solr-operator",
+    "pr_number": 843,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by janhoy (Apache-2.0); verbatim comment not stored. Source: https://github.com/apache/solr-operator/pull/843#discussion_r4468575661 at api/v1beta1/solrcloud_types.go:595.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

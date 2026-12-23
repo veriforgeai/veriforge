@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-zero-pivot-recheck-disabled-on-retries",
+  "bank": "production",
+  "language": "Rust",
+  "class": "zero-pivot-recheck-disabled-on-retries",
+  "category": "error-handling",
+  "trigger": "Zero-pivot recheck disabled before inertia ladder refactors same pattern",
+  "guard_missing": "Keep recheck enabled for every factorization of the stable pattern",
+  "root_cause": "Zero-pivot recheck disabled before inertia ladder refactors the same stable pattern with cached scaling.",
+  "example": "Ladder rungs refactor same stable pattern with recheck off, reporting spurious Singular",
+  "fix_example": "Keep zero-pivot recheck enabled for every factorization of the stable pattern, including ladder rungs.",
+  "trap": "Fine when retry factorizations use fresh patterns needing no recheck.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "jkitchin/pounce",
+    "pr_number": 1348,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jkitchin (EPL-2.0); verbatim comment not stored. Source: https://github.com/jkitchin/pounce/pull/1348#discussion_r4899764922 at crates/pounce-qp/src/schur.rs:987.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

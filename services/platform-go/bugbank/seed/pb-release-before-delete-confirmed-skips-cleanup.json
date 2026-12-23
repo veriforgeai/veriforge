@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-release-before-delete-confirmed-skips-cleanup",
+  "bank": "production",
+  "language": "Go",
+  "class": "release-before-delete-confirmed-skips-cleanup",
+  "category": "resource-lifecycle",
+  "trigger": "Sandbox untracked before Delete succeeds; failed or canceled delete escapes cleanup",
+  "guard_missing": "Keep resource tracked until delete succeeds; retry with uncancellable context",
+  "root_cause": "ParkDelete drops sandbox before Delete succeeds; canceled delete leaves it untracked, uncleaned",
+  "example": "Deletion canceled mid-step drops parked sandbox, leaving VM awake after run ends",
+  "fix_example": "Keep sandbox tracked until deletion succeeds; retry with context.WithoutCancel when run context cancels",
+  "trap": "Not a bug when deletion is idempotent and retried elsewhere",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "gke-labs/env-rl",
+    "pr_number": 339,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sunnylovestiramisu (Apache-2.0); verbatim comment not stored. Source: https://github.com/gke-labs/env-rl/pull/339#discussion_r5029017930 at internal/benchmarking/swebench/run.go:1666.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

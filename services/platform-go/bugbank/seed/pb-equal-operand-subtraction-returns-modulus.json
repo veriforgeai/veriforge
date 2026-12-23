@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-equal-operand-subtraction-returns-modulus",
+  "bank": "production",
+  "language": "Rust",
+  "class": "equal-operand-subtraction-returns-modulus",
+  "category": "data-integrity",
+  "trigger": "Conditional field subtraction handles the equal-operand case in the negative branch without reducing to zero",
+  "guard_missing": "Use >= so equal operands take the subtraction branch and produce zero",
+  "root_cause": "Equal constants take else branch, computing modulus minus zero and returning modulus instead of zero.",
+  "example": "For a_int == b_int, else branch computes modulus minus zero, yielding P::modulus() instead of zero",
+  "fix_example": "Use >= in the branch condition so equal operands subtract to zero.",
+  "trap": "Not a bug when callers reduce the result canonically before conversion",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "lurk-lab/bellpepper-gadgets",
+    "pr_number": 32,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by avras (Apache-2.0); verbatim comment not stored. Source: https://github.com/lurk-lab/bellpepper-gadgets/pull/32#discussion_r1493333675 at crates/emulated/src/field_ops.rs:442.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

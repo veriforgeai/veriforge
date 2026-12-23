@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-coalesced-caller-gets-stale-policy",
+  "bank": "production",
+  "language": "Go",
+  "class": "coalesced-caller-gets-stale-policy",
+  "category": "concurrency",
+  "trigger": "A fork joining an in-flight coalesced prep reuses the snapshot read before its own call.",
+  "guard_missing": "Read source and egress policy per caller before joining the coalesced prep",
+  "root_cause": "Coalesced prep reads source and egress policy once; later callers reuse snapshot stale.",
+  "example": "Policy narrowed to block a host, then a second fork of the same source still copies the old rule.",
+  "fix_example": "Read Get and GetEgressPolicy per caller before joining prep; coalesce only suspend and tag creation.",
+  "trap": "Not a bug when coalesced work reads only immutable, policy-free data.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "gke-labs/env-rl",
+    "pr_number": 312,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sunnylovestiramisu (Apache-2.0); verbatim comment not stored. Source: https://github.com/gke-labs/env-rl/pull/312#discussion_r5012380132 at internal/apiservice/fork.go:178.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

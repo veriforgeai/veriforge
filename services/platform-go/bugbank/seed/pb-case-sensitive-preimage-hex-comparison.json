@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-case-sensitive-preimage-hex-comparison",
+  "bank": "production",
+  "language": "Go",
+  "class": "case-sensitive-preimage-hex-comparison",
+  "category": "api-contract",
+  "trigger": "Two L402 credentials carry the same preimage hex encoded in different letter cases",
+  "guard_missing": "Lowercase preimage hex before comparing credentials for equality",
+  "root_cause": "Preimage hex compared case-sensitively, so the same preimage encoded uppercase and lowercase does not match",
+  "example": "LSAT M:abcdef and L402 M:ABCDEF represent the same payment but fail matching",
+  "fix_example": "Lowercase the extracted preimage hex before comparing credentials for equality",
+  "trap": "Not a bug when preimages are always normalized to lowercase before comparison",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "lightninglabs/aperture",
+    "pr_number": 245,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by starius (MIT); verbatim comment not stored. Source: https://github.com/lightninglabs/aperture/pull/245#discussion_r3921219169 at l402/header.go:107.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

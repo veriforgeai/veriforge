@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-shared-cause-logged-as-local-error",
+  "bank": "production",
+  "language": "Go",
+  "class": "shared-cause-logged-as-local-error",
+  "category": "error-handling",
+  "trigger": "errgroup cancels with first worker error and retry returns it to siblings",
+  "guard_missing": "skip per-worker retry error logging once context is cancelled",
+  "root_cause": "Shared cancellation cause returned to every sibling worker, which logs another worker's error as its own",
+  "example": "thirty workers log the same failed bundle error after one worker fails",
+  "fix_example": "Log retry errors only when context is not done, and stop starting work after cancellation",
+  "trap": "Each worker owns its own error; context never carries another worker's cause",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "transparency-dev/tessera",
+    "pr_number": 1287,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by roger2hk (Apache-2.0); verbatim comment not stored. Source: https://github.com/transparency-dev/tessera/pull/1287#discussion_r4660701987 at migrate.go:84.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-broadcast-event-echoes-back-to-originator",
+  "bank": "production",
+  "language": "Rust",
+  "class": "broadcast-event-echoes-back-to-originator",
+  "category": "concurrency",
+  "trigger": "server broadcasts entity-moved event to every client including player who caused it",
+  "guard_missing": "exclude originating connection id from broadcast recipients",
+  "root_cause": "The server broadcasts entity-moved to every client including the mover, whose client moves again and emits another event forever.",
+  "example": "Movement returns to the mover whose client moves again and emits another packet forever",
+  "fix_example": "Pass the source connection id to broadcast and exclude it from recipients.",
+  "trap": "Not a bug when clients ignore own-origin events or the sender is excluded.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "DuncanUszkay1/Patchwork",
+    "pr_number": 46,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by DuncanUszkay1 (unknown); verbatim comment not stored. Source: https://github.com/DuncanUszkay1/Patchwork/pull/46#discussion_r352301834 at src/game_state/player.rs:156.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

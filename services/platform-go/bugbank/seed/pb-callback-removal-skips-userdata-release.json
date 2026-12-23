@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-callback-removal-skips-userdata-release",
+  "bank": "production",
+  "language": "Go",
+  "class": "callback-removal-skips-userdata-release",
+  "category": "resource-lifecycle",
+  "trigger": "Removing a registered native log callback never releases its userdata registration",
+  "guard_missing": "Remove path lacks unregister call for userdata retained by add function",
+  "root_cause": "Remove function detaches native callback but never unregisters its userdata, retaining callback reference forever.",
+  "example": "Go binding adds C callback with registered userdata; remove function frees nothing from registry",
+  "fix_example": "Unregister userdata entry inside remove path before returning the handle removal result.",
+  "trap": "Removal also unregisters the userdata reference, and repeated removal is harmless.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "go-gst/go-gst",
+    "pr_number": 219,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by RSWilli (MIT); verbatim comment not stored. Source: https://github.com/go-gst/go-gst/pull/219#discussion_r3666203185 at pkg/gst/log_manual.go:37.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

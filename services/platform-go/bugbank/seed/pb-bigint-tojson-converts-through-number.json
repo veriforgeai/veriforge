@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-bigint-tojson-converts-through-number",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "bigint-tojson-converts-through-number",
+  "category": "data-integrity",
+  "trigger": "BigInt.prototype.toJSON override uses Number(this), truncating integers above MAX_SAFE_INTEGER",
+  "guard_missing": "Serialize bigints as decimal strings or range-check before Number conversion",
+  "root_cause": "toJSON converts BigInt via Number, silently rounding values beyond MAX_SAFE_INTEGER, corrupting IDs, amounts.",
+  "example": "Balance or record id beyond 2^53 loses low digits when JSON.stringify calls toJSON",
+  "fix_example": "Serialize BigInt as decimal string in toJSON, or throw above Number.MAX_SAFE_INTEGER.",
+  "trap": "All BigInts stay within MAX_SAFE_INTEGER, so Number conversion is exact",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ft-t/go-money",
+    "pr_number": 116,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (AGPL-3.0); verbatim comment not stored. Source: https://github.com/ft-t/go-money/pull/116#discussion_r3107175496 at frontend/src/main.ts:14.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

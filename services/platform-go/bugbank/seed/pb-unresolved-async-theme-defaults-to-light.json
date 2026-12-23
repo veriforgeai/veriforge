@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unresolved-async-theme-defaults-to-light",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "unresolved-async-theme-defaults-to-light",
+  "category": "ui-state",
+  "trigger": "Theme hook returns false while resolved theme is undefined before hydration",
+  "guard_missing": "Treat unresolved theme as unknown; suppress rendering until mounted theme resolves",
+  "root_cause": "Hook returns false while resolvedTheme is undefined, so dark-mode consumers render light.",
+  "example": "Toaster renders light, then flips dark after next-themes resolves, flashing at load",
+  "fix_example": "Return undefined until mounted or resolvedTheme exists; consumers render only after theme resolves.",
+  "trap": "Consumers render only after mount, when resolvedTheme is already defined",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "fritzprix/libr-agent",
+    "pr_number": 1389,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/fritzprix/libr-agent/pull/1389#discussion_r3359956060 at src/hooks/use-is-dark-mode.ts:10.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

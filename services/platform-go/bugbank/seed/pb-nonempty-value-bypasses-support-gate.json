@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-nonempty-value-bypasses-support-gate",
+  "bank": "production",
+  "language": "Go",
+  "class": "nonempty-value-bypasses-support-gate",
+  "category": "api-contract",
+  "trigger": "Nonempty copied option bypasses the server capability check that guards emission.",
+  "guard_missing": "Apply support check to both copied values and reset values.",
+  "root_cause": "Nonempty copied TLS version emits option without server support check, breaking older servers.",
+  "example": "A copied TLS version option is emitted to an older server that cannot accept it.",
+  "fix_example": "Gate both copied nonempty values and reset values on the server support check.",
+  "trap": "Both branches test server support before emitting the option.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "percona/orchestrator",
+    "pr_number": 106,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/percona/orchestrator/pull/106#discussion_r4722127531 at go/inst/instance_topology_dao.go:918.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-asymmetric-cert-key-validation",
+  "bank": "production",
+  "language": "Python",
+  "class": "asymmetric-cert-key-validation",
+  "category": "api-contract",
+  "trigger": "Client socket config loads keyfile only inside certfile-present branch",
+  "guard_missing": "Reject keyfile without certfile before SSL configuration proceeds",
+  "root_cause": "Keyfile-only configuration skips the certfile branch, so SSL setup proceeds with unexpected defaults",
+  "example": "Only keyfile specified skips chain loading and SSL stack picks unexpected defaults",
+  "fix_example": "Raise ValueError when keyfile is set without certfile before configuring the SSL context",
+  "trap": "Keyfile always accompanies certfile in validated configuration",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "OpenKMIP/PyKMIP",
+    "pr_number": 707,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by petere (Apache-2.0); verbatim comment not stored. Source: https://github.com/OpenKMIP/PyKMIP/pull/707#discussion_r1692827506 at kmip/services/kmip_client.py:294.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

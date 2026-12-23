@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-json-parse-coerces-numeric-strings",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "json-parse-coerces-numeric-strings",
+  "category": "api-contract",
+  "trigger": "safeParse wraps JSON.parse so numeric-looking string fields become numbers and violate declared types",
+  "guard_missing": "Validate parsed types after JSON parsing instead of trusting input shape",
+  "root_cause": "safeParse JSON-parses numeric-looking string ids into numbers, so id loses its declared string type and empty fallback.",
+  "example": "Eval record id '0' becomes number 0, then passes where a string dataset identifier is expected",
+  "fix_example": "Convert ids with id?.toString() instead of parsing them, preserving the declared string type.",
+  "trap": "Not a bug when ids are non-numeric strings or already typed numbers.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "luml-ai/luml",
+    "pr_number": 604,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/luml-ai/luml/pull/604#discussion_r3521289786 at extras/js/packages/experiments/src/providers/ExperimentSnapshotDatabaseProvider.ts:970.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

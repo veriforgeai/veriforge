@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-client-accepts-zero-server-rejects",
+  "bank": "production",
+  "language": "Python",
+  "class": "client-accepts-zero-server-rejects",
+  "category": "api-contract",
+  "trigger": "Client validation accepts a zero timeout that downstream server validation rejects as non-positive.",
+  "guard_missing": "Reject zero in the shared validator or translate zero to omitted default before sending.",
+  "root_cause": "Validator accepts zero timeout when server defaults allowed, but wire sends zero and server rejects non-positive.",
+  "example": "Caller enables server defaults with zero probe timeout, sending 0s and failing every warm request.",
+  "fix_example": "Reject zero in shared validator, or convert zero to omitted default before sending wire value.",
+  "trap": "Zero is documented and the server accepts it as the default.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "gke-labs/env-rl",
+    "pr_number": 298,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sunnylovestiramisu (Apache-2.0); verbatim comment not stored. Source: https://github.com/gke-labs/env-rl/pull/298#discussion_r4998530839 at clients/python/src/ate_env_rl/config.py:78.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

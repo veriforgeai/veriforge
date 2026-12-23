@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-get-handler-performs-database-write",
+  "bank": "production",
+  "language": "Go",
+  "class": "get-handler-performs-database-write",
+  "category": "api-contract",
+  "trigger": "Read handler lazily creates missing database row while serving GET request.",
+  "guard_missing": "Keep database mutations out of read endpoints or use idempotent separate command.",
+  "root_cause": "GET account info lazily creates the reset-code row, making a read request mutate the database",
+  "example": "GET account info lazily generates and stores reset code, breaking read-only contract.",
+  "fix_example": "Move reset-code creation to an explicit write endpoint and keep the GET handler read-only",
+  "trap": "Endpoint is explicitly a command that may initialize state on request",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pagefaultgames/rogueserver",
+    "pr_number": 84,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by emdeann (AGPL-3.0); verbatim comment not stored. Source: https://github.com/pagefaultgames/rogueserver/pull/84#discussion_r4034903180 at api/endpoints.go:72.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

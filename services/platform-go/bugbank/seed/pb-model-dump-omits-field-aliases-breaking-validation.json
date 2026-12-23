@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-model-dump-omits-field-aliases-breaking-validation",
+  "bank": "production",
+  "language": "Python",
+  "class": "model-dump-omits-field-aliases-breaking-validation",
+  "category": "api-contract",
+  "trigger": "Model dumped with field names while schema validation expects aliases",
+  "guard_missing": "Serialization omits alias mode so dumped keys mismatch the schema",
+  "root_cause": "Model serialized without alias mode emits field names, so validation expecting aliases rejects the roundtripped payload",
+  "example": "Field alias external_value dumped as value fails roundtrip validation",
+  "fix_example": "Dump models with by_alias enabled so keys match the generated schema aliases",
+  "trap": "Not a bug when the model defines no field aliases",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Future-House/aviary",
+    "pr_number": 395,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/Future-House/aviary/pull/395#discussion_r4653882247 at src/aviary/tools/base.py:65.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

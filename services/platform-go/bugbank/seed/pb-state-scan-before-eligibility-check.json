@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-state-scan-before-eligibility-check",
+  "bank": "production",
+  "language": "Go",
+  "class": "state-scan-before-eligibility-check",
+  "category": "data-integrity",
+  "trigger": "Session-end handler scans persisted events before checking credentials or transport",
+  "guard_missing": "Eligibility check must precede scan and state persistence",
+  "root_cause": "Session-end scans persisted events before credential and transport eligibility checks, then discards result.",
+  "example": "Hook scans rollout for two seconds, then discards result when credentials are absent",
+  "fix_example": "Check transport and credentials before planning compaction, scanning events or persisting scan state.",
+  "trap": "Not a bug when the scan is cheap or its result is used regardless.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "grafana/agento11y",
+    "pr_number": 1292,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ivanahuckova (Apache-2.0); verbatim comment not stored. Source: https://github.com/grafana/agento11y/pull/1292#discussion_r4948719703 at plugins/agento11y/internal/agents/copilot/hook/compaction.go:439.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

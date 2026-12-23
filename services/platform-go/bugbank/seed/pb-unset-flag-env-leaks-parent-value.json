@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unset-flag-env-leaks-parent-value",
+  "bank": "production",
+  "language": "Go",
+  "class": "unset-flag-env-leaks-parent-value",
+  "category": "data-integrity",
+  "trigger": "environment variable marked unset is still exported with inherited parent value",
+  "guard_missing": "unset entries not stripped from inherited process environment before child export",
+  "root_cause": "unset entries are removed from envstore output but not from the inherited parent environment passed to the child.",
+  "example": "envman run passes ambient HOME value to child despite envstore entry marked unset",
+  "fix_example": "strip keys marked unset from the inherited process environment before exporting to the child.",
+  "trap": "Not a bug when the key exists only in envstore, never in parent process",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "bitrise-io/envman",
+    "pr_number": 162,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by trapacska (MIT); verbatim comment not stored. Source: https://github.com/bitrise-io/envman/pull/162#discussion_r255061948 at cli/run_test.go:265.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

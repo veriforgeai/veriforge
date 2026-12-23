@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-json-remarshal-drops-explicit-null-value",
+  "bank": "production",
+  "language": "Go",
+  "class": "json-remarshal-drops-explicit-null-value",
+  "category": "api-contract",
+  "trigger": "Unmarshal with RawMessage nil for null, re-marshal with omitempty drops field",
+  "guard_missing": "Filter raw operation bytes instead of typed remarshal with omitempty",
+  "root_cause": "Typed operation remarshal drops explicit null because raw pointer becomes nil",
+  "example": "Null-value patch add loses value key after filter round-trip, producing invalid operation",
+  "fix_example": "Filter patch operations preserving raw JSON fields, or unmarshal null-preserving types before remarshal",
+  "trap": "Not a bug when patch never contains explicit null add values",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "rancher/wrangler",
+    "pr_number": 741,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/rancher/wrangler/pull/741#discussion_r4006287107 at pkg/apply/desiredset_compare.go:258.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

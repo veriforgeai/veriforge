@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-non-draining-shutdown-blocks-empty-wait",
+  "bank": "production",
+  "language": "Go",
+  "class": "non-draining-shutdown-blocks-empty-wait",
+  "category": "concurrency",
+  "trigger": "shutdown stops workers while leaving ready items queued, waiter polls length until empty",
+  "guard_missing": "shutdown does not drain pending items before waiter loops on length",
+  "root_cause": "Queue shutdown leaves ready items queued, so RunContext waits forever for length zero",
+  "example": "RunContext waits for queue length zero after shutdown that keeps queued items",
+  "fix_example": "Drain queued items during shutdown, or make RunContext stop waiting once shutdown is observed",
+  "trap": "Not a bug when shutdown drains the queue before workers exit",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "knative/pkg",
+    "pr_number": 3390,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by dprotaso (Apache-2.0); verbatim comment not stored. Source: https://github.com/knative/pkg/pull/3390#discussion_r4650302182 at controller/two_lane_queue.go:39.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

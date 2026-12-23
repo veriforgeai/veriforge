@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-watchfile-enoent-zeroed-stats-change-event",
+  "bank": "production",
+  "language": "Go",
+  "class": "watchfile-enoent-zeroed-stats-change-event",
+  "category": "error-handling",
+  "trigger": "watchFile listener runs on access or deletion with zeroed stats, handler assumes modification",
+  "guard_missing": "Compare curr.mtimeMs to prev.mtimeMs and reject zeroed stats",
+  "root_cause": "watchFile invokes the listener on access and on ENOENT with zeroed stats, but the handler assumes every call means modification.",
+  "example": "fs.watchFile(config, () => reload()) reloads on reads and on deletion with zeroed mtime",
+  "fix_example": "handle ENOENT and unmodified accesses; reload only when both mtimes are nonzero and curr.mtimeMs differs.",
+  "trap": "Handler explicitly compares mtimeMs and ignores zeroed ENOENT stats",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "bun.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (bun.com); verbatim page text not stored. Source: https://bun.com/reference/node/fs/watchFile.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-internal-probe-ignores-check-false",
+  "bank": "production",
+  "language": "Python",
+  "class": "internal-probe-ignores-check-false",
+  "category": "error-handling",
+  "trigger": "Readiness probes ignore check=False and raise timeout faults instead of timed-out result.",
+  "guard_missing": "Pass check into both readiness probes and return timed-out result when false",
+  "root_cause": "Readiness probes ignore check flag, raising CommandTimeoutError and recording faults despite check=False.",
+  "example": "exec with check=False in trace mode still raises when readiness probe times out.",
+  "fix_example": "Pass check into both readiness probes; when false, return timed_out ExecResult with no fault recorded.",
+  "trap": "Not a bug when callers always expect exceptions and never pass check=False",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "gke-labs/env-rl",
+    "pr_number": 313,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sunnylovestiramisu (Apache-2.0); verbatim comment not stored. Source: https://github.com/gke-labs/env-rl/pull/313#discussion_r5024973888 at clients/python/src/ate_env_rl/handle.py:257.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

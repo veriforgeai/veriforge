@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-retry-storm-saturates-connection-pool",
+  "bank": "production",
+  "language": "Go",
+  "class": "retry-storm-saturates-connection-pool",
+  "category": "resource-lifecycle",
+  "trigger": "Dependency slows past client timeout; retries hold pool connections through each timeout",
+  "guard_missing": "No circuit breaker, global retry budget, jitter, or pool isolation",
+  "root_cause": "Slow dependency makes retries hold pool connections through each timeout, saturating the pool.",
+  "example": "One request fans out three downstream attempts, tripling connection-pool occupancy while dependency recovers",
+  "fix_example": "Add circuit breaker, global retry budget, jittered backoff, and per-dependency connection pools.",
+  "trap": "Not a bug when the dependency fails fast and a retry budget bounds attempts.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "www.sageideas.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (www.sageideas.dev); verbatim page text not stored. Source: https://www.sageideas.dev/field-notes/postmortem-the-retry-storm-that-took-the-pool-down.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

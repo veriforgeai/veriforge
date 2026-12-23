@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-uri-database-path-rejected-by-stat",
+  "bank": "production",
+  "language": "Go",
+  "class": "uri-database-path-rejected-by-stat",
+  "category": "api-contract",
+  "trigger": "SQLite path guard runs os.Stat on :memory: or file: URI values that are not files",
+  "guard_missing": "Skip existence check for memory databases and resolve file URIs to filesystem paths",
+  "root_cause": "Existence check stats :memory: and file: URI values as plain paths, rejecting valid database names",
+  "example": "--sqlite.dbfile=file:/data/aperture.db is refused once a default database file exists",
+  "fix_example": "Skip the existence check for :memory: and resolve file: URIs to their filesystem path first",
+  "trap": "Not a bug when only plain filesystem paths are supported and documented for the setting",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "lightninglabs/aperture",
+    "pr_number": 299,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by starius (MIT); verbatim comment not stored. Source: https://github.com/lightninglabs/aperture/pull/299#discussion_r4489076469 at config.go:449.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

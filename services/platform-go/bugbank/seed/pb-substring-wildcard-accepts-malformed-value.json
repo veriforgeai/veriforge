@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-substring-wildcard-accepts-malformed-value",
+  "bank": "production",
+  "language": "Go",
+  "class": "substring-wildcard-accepts-malformed-value",
+  "category": "api-contract",
+  "trigger": "Wildcard membership tested with substring containment, accepting malformed values containing asterisk.",
+  "guard_missing": "Require exact equality against the literal wildcard value.",
+  "root_cause": "Substring check accepts any version containing an asterisk, not only the standalone wildcard",
+  "example": "Version v1.0* passes the limit asterisk check meant only for standalone star.",
+  "fix_example": "Compare version exactly equal to the standalone asterisk literal instead of substring containment",
+  "trap": "Field legitimately allows arbitrary patterns containing asterisks anywhere",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ossf/osv-schema",
+    "pr_number": 673,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jess-lowe (Apache-2.0); verbatim comment not stored. Source: https://github.com/ossf/osv-schema/pull/673#discussion_r4922992671 at tools/osv-linter/internal/checks/ranges.go:265.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

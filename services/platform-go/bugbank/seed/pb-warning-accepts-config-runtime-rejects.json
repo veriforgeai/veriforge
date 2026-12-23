@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-warning-accepts-config-runtime-rejects",
+  "bank": "production",
+  "language": "Python",
+  "class": "warning-accepts-config-runtime-rejects",
+  "category": "error-handling",
+  "trigger": "Onboarding warns on missing quarantine table but stamps strict row that runtime rejects.",
+  "guard_missing": "Onboarding must reject or runtime must skip rows consistently.",
+  "root_cause": "Onboarding only warns about a missing quarantine table while runtime strictly rejects rows stamped v2",
+  "example": "Ingest validation logs warning while pipeline load raises ValueError on same config.",
+  "fix_example": "Reject a missing quarantine table at onboarding, or make runtime skip such rows consistently",
+  "trap": "Both layers accept or both reject the same configuration",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "databrickslabs/sdp-meta",
+    "pr_number": 534,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by alexott (NOASSERTION); verbatim comment not stored. Source: https://github.com/databrickslabs/sdp-meta/pull/534#discussion_r4781935066 at src/databricks/labs/sdp_meta/onboard_dataflowspec.py:1972.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

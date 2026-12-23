@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-state-advanced-before-output-delivery-fails",
+  "bank": "production",
+  "language": "Rust",
+  "class": "state-advanced-before-output-delivery-fails",
+  "category": "data-integrity",
+  "trigger": "Handshake advances live context before output copy can fail",
+  "guard_missing": "preserve prior context state when output buffer too small",
+  "root_cause": "The handshake advances the live context before copying output to the caller buffer, so a buffer-too-small failure leaves advanced state.",
+  "example": "Retry on same handle after buffer-too-small starts from advanced state",
+  "fix_example": "Commit the advanced context only after copy_to_c_sec_buffer succeeds, preserving prior state on failure.",
+  "trap": "Not a bug when the output buffer is always large enough or the context is discarded.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Devolutions/sspi-rs",
+    "pr_number": 805,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by CBenoit (Apache-2.0); verbatim comment not stored. Source: https://github.com/Devolutions/sspi-rs/pull/805#discussion_r4887783038 at ffi/src/sspi/sec_handle/mod.rs:915.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

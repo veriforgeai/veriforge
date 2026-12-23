@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cond-wait-without-recheck-loop",
+  "bank": "production",
+  "language": "Go",
+  "class": "cond-wait-without-recheck-loop",
+  "category": "concurrency",
+  "trigger": "Condition variable Wait called once and predicate assumed true on return",
+  "guard_missing": "Re-test the predicate in a loop after every Wait returns",
+  "root_cause": "Wait can wake spuriously or another waiter may consume the item before this waiter reacquires the lock.",
+  "example": "Waiter wakes from Wait, reads shared queue without rechecking, and another waiter already consumed the item.",
+  "fix_example": "loop while predicate is false calling Wait; recheck the condition after every wake.",
+  "trap": "Not a bug when predicate rechecked inside a loop or no concurrent waiter",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "documentation.help",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (documentation.help); verbatim page text not stored. Source: https://documentation.help/Golang/sync.htm.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-descriptor-rebuild-drops-constructor-options",
+  "bank": "production",
+  "language": "Python",
+  "class": "descriptor-rebuild-drops-constructor-options",
+  "category": "api-contract",
+  "trigger": "Descriptor __get__ reconstructs throttled callable without original timeout and timer type",
+  "guard_missing": "forward all optional constructor arguments when caching descriptor rewrite",
+  "root_cause": "Descriptor rebuild reconstructs the cached callable with default timeout and timer type, dropping options",
+  "example": "cached descriptor rebuild omits custom timeout so throttled call uses defaults",
+  "fix_example": "Forward the original timeout and timer type when reconstructing the cached callable in __get__",
+  "trap": "When the rebuilt object intentionally resets defaults or nothing was customized",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pyapp-kit/superqt",
+    "pr_number": 188,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by tlambert03 (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/pyapp-kit/superqt/pull/188#discussion_r1298553020 at src/superqt/utils/_throttler.py:257.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

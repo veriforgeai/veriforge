@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-delimiter-in-name-breaks-caveat-parse",
+  "bank": "production",
+  "language": "Go",
+  "class": "delimiter-in-name-breaks-caveat-parse",
+  "category": "api-contract",
+  "trigger": "A caveat condition is built from a name that may contain its '=' delimiter",
+  "guard_missing": "Reject delimiter in names, or escape and parse only fixed prefix",
+  "root_cause": "Name containing '=' mints caveat split at wrong delimiter, so backend cannot read capabilities back.",
+  "example": "Backend name with '=' splits capability caveat at wrong place so backends cannot read it back",
+  "fix_example": "Reject '=' in names when name-keyed caveats configured, or escape names and parse fixed prefix.",
+  "trap": "Name validation elsewhere already rejects '=' before building any caveat.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "lightninglabs/aperture",
+    "pr_number": 294,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Roasbeef (MIT); verbatim comment not stored. Source: https://github.com/lightninglabs/aperture/pull/294#discussion_r4199991081 at services.go:173.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-wait-predicate-ignores-inflight-cache-build",
+  "bank": "production",
+  "language": "Go",
+  "class": "wait-predicate-ignores-inflight-cache-build",
+  "category": "concurrency",
+  "trigger": "Wait loop ignores a search-cache rebuild started by a pending reload.",
+  "guard_missing": "Include in-flight cache build state in the pending-work predicate.",
+  "root_cause": "Smoke settle predicate ignores in-flight cache build, so test proceeds before rebuild completes.",
+  "example": "Smoke test settle returns before navigator goroutine finishes reading fixtures.",
+  "fix_example": "Add in-flight cache build state (lastBuild != nil) to the pending-work wait predicate.",
+  "trap": "Not a bug when wait only covers reload timers and never cache builds",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "richardwilkes/gcs",
+    "pr_number": 1151,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by richardwilkes (MPL-2.0); verbatim comment not stored. Source: https://github.com/richardwilkes/gcs/pull/1151#discussion_r4124272835 at ux/smoke_harness_test.go:282.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

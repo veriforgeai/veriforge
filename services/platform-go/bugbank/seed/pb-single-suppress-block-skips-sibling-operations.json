@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-single-suppress-block-skips-sibling-operations",
+  "bank": "production",
+  "language": "Python",
+  "class": "single-suppress-block-skips-sibling-operations",
+  "category": "error-handling",
+  "trigger": "Multiple independent operations share one suppress block; first exception skips remaining statements",
+  "guard_missing": "Each operation needs its own suppress block or per-iteration suppression",
+  "root_cause": "One suppress block wraps independent operations, so the first ignored exception skips the rest.",
+  "example": "Two file removals under one suppress block; missing first file cancels second removal",
+  "fix_example": "Give each operation its own suppress block, or suppress per item inside the loop.",
+  "trap": "Not a bug when later operations genuinely depend on earlier ones succeeding.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "pythoncoding.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (pythoncoding.dev); verbatim page text not stored. Source: https://pythoncoding.dev/library/suppressing-exceptions-with-contextlib-suppress. Merged near-duplicate pattern: Generalized pattern from public documentation case study (pyconuk.net); verbatim page text not stored. Source: https://pyconuk.net/learn/contextlib-module. Merged near-duplicate pattern: Generalized pattern from public documentation case study (datadriven.io); verbatim page text not stored. Source: https://datadriven.io/learn/py_pattern_error_handling_beginner/section/4.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

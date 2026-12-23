@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stale-chain-snapshot-rewind-race",
+  "bank": "production",
+  "language": "Rust",
+  "class": "stale-chain-snapshot-rewind-race",
+  "category": "concurrency",
+  "trigger": "chain snapshot lags wallet height when birthday computed from minimum",
+  "guard_missing": "atomically recheck scanned height inside account creation transaction",
+  "root_cause": "Birthday computed from lagging snapshot allows account creation to rewind past block sync already scanned",
+  "example": "wallet scans block H plus one, account creation rewinds to H and truncates block",
+  "fix_example": "Atomically recheck wallet scanned height inside account-creation transaction; abort and retry with fresh snapshot",
+  "trap": "Snapshot and wallet height read atomically, or wallet cannot scan during account creation",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "zcash/zallet",
+    "pr_number": 944,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by nullcopy (Apache-2.0); verbatim comment not stored. Source: https://github.com/zcash/zallet/pull/944#discussion_r4541543196 at zallet-core/src/components/json_rpc/methods/get_new_account.rs:55.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

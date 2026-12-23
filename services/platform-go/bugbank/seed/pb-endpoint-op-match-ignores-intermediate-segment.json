@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-endpoint-op-match-ignores-intermediate-segment",
+  "bank": "production",
+  "language": "Python",
+  "class": "endpoint-op-match-ignores-intermediate-segment",
+  "category": "api-contract",
+  "trigger": "Variant start and last base sit in separate I-segments with matches between them",
+  "guard_missing": "Require start and end offsets inside one contiguous I-segment",
+  "root_cause": "Both endpoints lying in insertion segments is enough to exempt a variant spanning matched bases between them",
+  "example": "CIGAR with two insertion segments and matched bases between is misread as one insertion",
+  "fix_example": "Require start and end offsets within one contiguous insertion segment before exempting",
+  "trap": "No other CIGAR operation lies between the two endpoints",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "biocommons/hgvs",
+    "pr_number": 974,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/biocommons/hgvs/pull/974#discussion_r4862838894 at src/hgvs/variantmapper.py:762.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-read-deadline-set-concurrent-with-read",
+  "bank": "production",
+  "language": "Go",
+  "class": "read-deadline-set-concurrent-with-read",
+  "category": "concurrency",
+  "trigger": "Send goroutine sets read deadline and ping handlers while receive reads",
+  "guard_missing": "Configure deadline and ping handlers before starting writer and reader goroutines",
+  "root_cause": "sendHandler sets deadline and handlers while recvHandler reads, violating gorilla websocket concurrency rules.",
+  "example": "Keepalive setup races gorilla ReadMessage and crashes connection caching deadlines with mutex",
+  "fix_example": "Set read deadline and ping/pong handlers in NewWebsocketPeer before goroutines start.",
+  "trap": "Deadline and handler setup runs before goroutines, or connection guards internally",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "gammazero/nexus",
+    "pr_number": 357,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by gammazero (MIT); verbatim comment not stored. Source: https://github.com/gammazero/nexus/pull/357#discussion_r4347081943 at transport/websocketpeer.go:341.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

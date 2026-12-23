@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-halted-call-returns-placeholder-results",
+  "bank": "production",
+  "language": "Rust",
+  "class": "halted-call-returns-placeholder-results",
+  "category": "error-handling",
+  "trigger": "Controlled halt converts to success, but engine never writes results leaving zero placeholders",
+  "guard_missing": "Initialize result placeholders from declared result types or zero them by type",
+  "root_cause": "A controlled halt converts to success, but results keep zero placeholders Wasmtime never wrote.",
+  "example": "Export declared returning funcref yields Value::I32(0) on halt, while other strategy returns null funcref.",
+  "fix_example": "Initialize placeholders from declared result types, or zero caller results by type before converting.",
+  "trap": "Halted call returns no values, or halt is an error",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "fluentlabs-xyz/rwasm",
+    "pr_number": 220,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by hedwig0x (Apache-2.0); verbatim comment not stored. Source: https://github.com/fluentlabs-xyz/rwasm/pull/220#discussion_r4102840320 at src/wasmtime/instance.rs:604.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

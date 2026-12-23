@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-handshake-error-skips-cleanup",
+  "bank": "production",
+  "language": "Python",
+  "class": "handshake-error-skips-cleanup",
+  "category": "resource-lifecycle",
+  "trigger": "TLS handshake call made outside the error handling that cleans the session",
+  "guard_missing": "wrap handshake in try/except and close session on error",
+  "root_cause": "Handshake call sits outside the error handler, so handshake failure skips logging and session cleanup",
+  "example": "A protocol connect runs a TLS handshake before its error handler that shuts the session down",
+  "fix_example": "Wrap handshake in try/except/else; on failure log it and close the connection and session",
+  "trap": "Not a bug when an outer caller catches the error and always closes the session",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "OpenKMIP/PyKMIP",
+    "pr_number": 498,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by PeterHamilton (Apache-2.0); verbatim comment not stored. Source: https://github.com/OpenKMIP/PyKMIP/pull/498#discussion_r261648273 at kmip/services/server/session.py:100.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

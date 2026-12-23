@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-reflect-set-panics-on-type-mismatch",
+  "bank": "production",
+  "language": "Go",
+  "class": "reflect-set-panics-on-type-mismatch",
+  "category": "error-handling",
+  "trigger": "Generic config setter assigns a value into a reflected field of unrelated type",
+  "guard_missing": "Check the reflected field kind and assignability before calling Set",
+  "root_cause": "Reflected field kind and type are not checked before Set, so mismatched values panic",
+  "example": "Setting a numeric key onto the AppStore pointer field panics instead of returning an error",
+  "fix_example": "Check the field kind and assignability, returning the invalid-type error instead of calling Set",
+  "trap": "Not a bug when every key maps statically to a field of the expected type",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "loomnetwork/go-loom",
+    "pr_number": 377,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by enlight (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/loomnetwork/go-loom/pull/377#discussion_r311951290 at config/config.go:86.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

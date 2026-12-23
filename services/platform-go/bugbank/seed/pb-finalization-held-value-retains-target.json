@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-finalization-held-value-retains-target",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "finalization-held-value-retains-target",
+  "category": "resource-lifecycle",
+  "trigger": "FinalizationRegistry.register target paired with held value referencing that same target object",
+  "guard_missing": "Held value must not reference target; use WeakRef instead",
+  "root_cause": "held value holds a strong reference back to the registered target, so it is never collected.",
+  "example": "registry.register(cache, cache) keeps cache alive forever because the held value references target",
+  "fix_example": "store only a primitive key or unrelated object as held value, never the target itself.",
+  "trap": "Held value is a primitive or unrelated object with no path back to target",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "salivity.github.io",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (salivity.github.io); verbatim page text not stored. Source: https://salivity.github.io/javascript/article/java-script-finalization-registry-explained.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "typescript"
+    ]
+  }
+}

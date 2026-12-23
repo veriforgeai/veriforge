@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-existing-registration-blocks-restart",
+  "bank": "production",
+  "language": "Go",
+  "class": "existing-registration-blocks-restart",
+  "category": "error-handling",
+  "trigger": "Agent restart re-registers an already-present service and treats it as fatal",
+  "guard_missing": "Treat already-existing own registration as success on startup",
+  "root_cause": "Startup treats finding its own existing service registration as fatal, blocking restart after a crash.",
+  "example": "Service registered before crash makes restarted agent exit at startup forever",
+  "fix_example": "Treat an already-existing own registration as success on startup, or deregister before retrying.",
+  "trap": "Not a bug when registration error triggers deregistration or retry logic.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "hashicorp/consul-esm",
+    "pr_number": 355,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by krutibaraiya (MPL-2.0); verbatim comment not stored. Source: https://github.com/hashicorp/consul-esm/pull/355#discussion_r2909421735 at agent.go:394.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

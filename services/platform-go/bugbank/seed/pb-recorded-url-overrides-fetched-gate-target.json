@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-recorded-url-overrides-fetched-gate-target",
+  "bank": "production",
+  "language": "Python",
+  "class": "recorded-url-overrides-fetched-gate-target",
+  "category": "ui-state",
+  "trigger": "Gate link prefers stored PR URL over fetched URL when repositories differ",
+  "guard_missing": "Prefer fetched URL for head-bound gate links or suppress gate on identity conflict",
+  "root_cause": "Gate link prefers recorded PR URL over fetched URL, so conflicting repositories direct approval elsewhere.",
+  "example": "Owner gate tells reviewer to approve commit in one repository while status row and check refer elsewhere",
+  "fix_example": "Prefer fetched URL for head-bound gate links, or suppress gate when repository identity conflicts.",
+  "trap": "Not a bug when recorded and fetched URLs always identify the same pull request.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "uber/submitqueue",
+    "pr_number": 1291,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sbalabanov (Apache-2.0); verbatim comment not stored. Source: https://github.com/uber/submitqueue/pull/1291#discussion_r4955697351 at .agents/skills/orchestrate-sdlc/scripts/pew.py:308.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

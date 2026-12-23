@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-pending-intent-cleared-before-job-completion",
+  "bank": "production",
+  "language": "Python",
+  "class": "pending-intent-cleared-before-job-completion",
+  "category": "data-integrity",
+  "trigger": "Deploy reads stale spec row while onboarding job runs and clears intent",
+  "guard_missing": "Clear migration intent only after confirming migrated rows or job completion",
+  "root_cause": "Deploy reads stale spec rows while the onboarding job runs, then clears pending migration intent.",
+  "example": "Deploy during onboarding clears intent, later starts fail with pending-migration error",
+  "fix_example": "Clear intent only for layers whose migrated rows are confirmed, or wait for onboarding completion first.",
+  "trap": "Onboarding job completes synchronously before any deploy can run",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "databrickslabs/sdp-meta",
+    "pr_number": 534,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by mwojtyczka (NOASSERTION); verbatim comment not stored. Source: https://github.com/databrickslabs/sdp-meta/pull/534#discussion_r4784918910 at src/databricks/labs/sdp_meta/cli.py:780.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-class-list-string-order-sensitive",
+  "bank": "production",
+  "language": "Python",
+  "class": "class-list-string-order-sensitive",
+  "category": "api-contract",
+  "trigger": "Comparing space-separated class-name strings for equality without normalizing token order",
+  "guard_missing": "Normalize tokens to a set or sort before comparing class strings",
+  "root_cause": "Comparing classes strings for equality treats token order as significant, so reordered class lists compare unequal.",
+  "example": "Element classes a b and b a compare unequal although they denote same classes",
+  "fix_example": "Compare set(classes.split()) for both objects, or normalize class tokens to a sorted set.",
+  "trap": "Class attribute order is semantically significant in target format",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cytoscape/ipycytoscape",
+    "pr_number": 327,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by timkpaine (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/cytoscape/ipycytoscape/pull/327#discussion_r866893043 at ipycytoscape/cytoscape.py:254.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

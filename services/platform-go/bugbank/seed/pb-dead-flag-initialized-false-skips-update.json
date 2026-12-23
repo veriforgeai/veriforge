@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-dead-flag-initialized-false-skips-update",
+  "bank": "production",
+  "language": "Go",
+  "class": "dead-flag-initialized-false-skips-update",
+  "category": "data-integrity",
+  "trigger": "boolean guard starts false and only ever assigned false",
+  "guard_missing": "initialize flag true so early-exit path persists the update",
+  "root_cause": "updateObservedGeneration initializes false and is only ever assigned false, so the deferred status patch is unreachable.",
+  "example": "deferred status patch never runs on early reconciliation error",
+  "fix_example": "Derive whether to patch from reconcileGeneration versus instance.Status.ObservedGeneration, or initialize updateObservedGeneration true.",
+  "trap": "Not a bug if some path sets the flag true before the defer runs.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "apache/solr-operator",
+    "pr_number": 722,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/apache/solr-operator/pull/722#discussion_r4487967455 at controllers/solrcloud_controller.go:119.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

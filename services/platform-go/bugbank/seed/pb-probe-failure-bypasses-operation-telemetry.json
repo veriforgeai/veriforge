@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-probe-failure-bypasses-operation-telemetry",
+  "bank": "production",
+  "language": "Python",
+  "class": "probe-failure-bypasses-operation-telemetry",
+  "category": "error-handling",
+  "trigger": "Readiness probe fails outside operation metrics and error span",
+  "guard_missing": "Record probe failures through same telemetry path as command",
+  "root_cause": "Readiness probe runs outside exec metrics, fault tracking and span, so boot failures are unrecorded.",
+  "example": "Sandbox boot failure in measure mode leaves exec fault counters empty",
+  "fix_example": "Record probe failures through the exec error span, fault tracker and exec error histogram.",
+  "trap": "Not a bug when bench-mode probe is intentionally excluded from operation accounting.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "gke-labs/env-rl",
+    "pr_number": 313,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sunnylovestiramisu (Apache-2.0); verbatim comment not stored. Source: https://github.com/gke-labs/env-rl/pull/313#discussion_r5012381211 at clients/python/src/ate_env_rl/handle.py:178.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-retry-storm-without-backoff-or-queue",
+  "bank": "production",
+  "language": "Go",
+  "class": "retry-storm-without-backoff-or-queue",
+  "category": "error-handling",
+  "trigger": "Failed webhook retried without backoff while receiver has no rate limit.",
+  "guard_missing": "Exponential backoff, inbound rate limiting, and a queue before processing.",
+  "root_cause": "failed webhooks are retried immediately with no backoff while the receiver has no rate limit or queue.",
+  "example": "Downstream 503 spurt triggers unbounded retries that keep endpoint timing out after recovery.",
+  "fix_example": "retry with capped exponential backoff and jitter; buffer inbound webhooks through a rate-limited queue.",
+  "trap": "Not a bug when retries are capped with backoff and buffered",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "www.sadullah.online",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (www.sadullah.online); verbatim page text not stored. Source: https://www.sadullah.online/blog/webhook-retry-storm-postmortem.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

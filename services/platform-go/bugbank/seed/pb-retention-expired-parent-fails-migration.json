@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-retention-expired-parent-fails-migration",
+  "bank": "production",
+  "language": "Go",
+  "class": "retention-expired-parent-fails-migration",
+  "category": "data-integrity",
+  "trigger": "Audit rejects retained records whose source request rows retention pruned",
+  "guard_missing": "Validate parent existence only where storage contract requires live parent",
+  "root_cause": "Audit requires provenance request rows, though retained records outlive pruned request rows.",
+  "example": "Audit over surviving historical orders fails because referenced request records expired long ago",
+  "fix_example": "Validate parent existence only for columns whose storage contract requires a live parent.",
+  "trap": "Not a bug when schema guarantees parents outlive every referencing record.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "uber/submitqueue",
+    "pr_number": 1284,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sbalabanov (Apache-2.0); verbatim comment not stored. Source: https://github.com/uber/submitqueue/pull/1284#discussion_r4941329472 at tool/stovepiperequestids/migrate.go:290.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-wrapper-rereads-handle-in-later-session",
+  "bank": "production",
+  "language": "Go",
+  "class": "wrapper-rereads-handle-in-later-session",
+  "category": "resource-lifecycle",
+  "trigger": "Wrapper method opens a new pooled session to read its own handle attribute",
+  "guard_missing": "Capture algorithm at creation and lease object until wrapper release",
+  "root_cause": "wrapper reopens a pooled session to read its own handle, leaving a window where the token object can be retired.",
+  "example": "Object created in one session; AsSecretKey reopens another and object may be retired",
+  "fix_example": "store the created object handle at construction and lease it until the wrapper is released.",
+  "trap": "Not a bug when token never deletes object or handle lifetime is guaranteed",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "eclipse-keypont/crypto11",
+    "pr_number": 183,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Nicolas-Peiffer (MIT); verbatim comment not stored. Source: https://github.com/eclipse-keypont/crypto11/pull/183#discussion_r4790014943 at mlkem.go:96.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

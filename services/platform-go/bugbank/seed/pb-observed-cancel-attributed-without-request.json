@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-observed-cancel-attributed-without-request",
+  "bank": "production",
+  "language": "Go",
+  "class": "observed-cancel-attributed-without-request",
+  "category": "data-integrity",
+  "trigger": "Build cancelled externally at runner, then reported with cancelled_by naming scheduler",
+  "guard_missing": "Record canceller only when scheduler actually issued a cancel request",
+  "root_cause": "Observer attributes external runner cancellation to scheduler though it never issued a cancel request.",
+  "example": "User cancels job at runner; orchestrator never called cancel, yet audit attributes cancellation to orchestrator",
+  "fix_example": "Record canceller only when scheduler actually sent a cancel request; otherwise omit it.",
+  "trap": "Not a bug when scheduler always issues cancel itself and knows the actor.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "uber/submitqueue",
+    "pr_number": 1288,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by mnoah1 (Apache-2.0); verbatim comment not stored. Source: https://github.com/uber/submitqueue/pull/1288#discussion_r5008525002 at submitqueue/orchestrator/controller/buildsignal/buildsignal.go:401.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

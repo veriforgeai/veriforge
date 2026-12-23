@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-duplicate-check-ignores-outgoing-viewing-key",
+  "bank": "production",
+  "language": "Rust",
+  "class": "duplicate-check-ignores-outgoing-viewing-key",
+  "category": "data-integrity",
+  "trigger": "Duplicate detection compares only incoming viewing keys, dropping outgoing and unknown items",
+  "guard_missing": "Compare complete viewing keys including outgoing keys and unknown items",
+  "root_cause": "Duplicate check compares incoming capability only, ignoring outgoing viewing keys and unknown components, so distinct key rejected",
+  "example": "Re-imported key with different ovk reported already imported while nothing stored",
+  "fix_example": "Compare full unified viewing keys including outgoing keys and unknown items in duplicate detection",
+  "trap": "Not a bug when incoming capability is the intended key identity",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "zcash/zallet",
+    "pr_number": 1012,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by pacu (Apache-2.0); verbatim comment not stored. Source: https://github.com/zcash/zallet/pull/1012#discussion_r4905740069 at zallet-core/src/components/json_rpc/methods/import_viewing_key.rs:154.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

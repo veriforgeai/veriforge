@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-aborted-prepared-target-excluded-from-retry",
+  "bank": "production",
+  "language": "Go",
+  "class": "aborted-prepared-target-excluded-from-retry",
+  "category": "data-integrity",
+  "trigger": "Batch prepare fails after one target succeeds while rollback retains its run ID",
+  "guard_missing": "Clear dedup state for aborted targets or make prepare idempotent",
+  "root_cause": "Partial prepare failure aborts the already-prepared target but keeps its run ID, so retry dedup excludes it forever.",
+  "example": "One of two targets prepares, its sibling fails, and retry skips the prepared target forever",
+  "fix_example": "Release the dedup run ID and abort the target atomically on batch rollback, or make prepare idempotent for retry.",
+  "trap": "Not a bug when rollback clears run IDs before the event is retried.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "chaitin/agent-compose",
+    "pr_number": 921,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by winterfx (AGPL-3.0); verbatim comment not stored. Source: https://github.com/chaitin/agent-compose/pull/921#discussion_r4884846896 at pkg/schedulers/event_dispatcher.go:101.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

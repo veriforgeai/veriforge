@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-session-scoped-id-collides-global-map",
+  "bank": "production",
+  "language": "Go",
+  "class": "session-scoped-id-collides-global-map",
+  "category": "concurrency",
+  "trigger": "Session-scoped invocation IDs are used as dealer-wide map keys, so concurrent callees collide and overwrite entries.",
+  "guard_missing": "Key the invocation map by callee session ID plus invocation ID.",
+  "root_cause": "Session-scoped invocation IDs key a dealer-wide map, so concurrent callees overwrite each other's entries",
+  "example": "Two callees each start their ID generator at one, overwriting each other's invocation entries in the shared map.",
+  "fix_example": "Key the invocation map by callee session ID plus invocation ID",
+  "trap": "The map is per-callee, or IDs come from one dealer-wide generator",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "gammazero/nexus",
+    "pr_number": 321,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by gammazero (MIT); verbatim comment not stored. Source: https://github.com/gammazero/nexus/pull/321#discussion_r2876135713 at router/dealer.go:816.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

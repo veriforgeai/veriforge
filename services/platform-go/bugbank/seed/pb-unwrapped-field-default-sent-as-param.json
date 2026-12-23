@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unwrapped-field-default-sent-as-param",
+  "bank": "production",
+  "language": "Python",
+  "class": "unwrapped-field-default-sent-as-param",
+  "category": "api-contract",
+  "trigger": "optional parameter default is pydantic FieldInfo left unwrapped in direct calls",
+  "guard_missing": "unwrap FieldInfo defaults before serializing request parameters",
+  "root_cause": "The limit parameter keeps its pydantic FieldInfo default, so direct Python calls serialize the FieldInfo as a query parameter.",
+  "example": "Calling search function from Python without limit sends FieldInfo as query parameter",
+  "fix_example": "Unwrap FieldInfo defaults for every optional parameter, including limit, before serializing request parameters.",
+  "trap": "Not a bug when the framework resolves pydantic defaults before invocation.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "CrowdStrike/falcon-mcp",
+    "pr_number": 535,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by carlosmmatos-cs (MIT); verbatim comment not stored. Source: https://github.com/CrowdStrike/falcon-mcp/pull/535#discussion_r3816841182 at falcon_mcp/modules/cloud/cloud_insights.py:183.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

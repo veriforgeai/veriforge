@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-fill-probe-repeats-when-nnz-unavailable",
+  "bank": "production",
+  "language": "Rust",
+  "class": "fill-probe-repeats-when-nnz-unavailable",
+  "category": "data-integrity",
+  "trigger": "Fill check needs backend nnz; when unavailable flag never advances",
+  "guard_missing": "Advance checked flag or skip probe when no fill comparison possible",
+  "root_cause": "Fill-checked flag advances only when factor nnz is reported, so probe repeats each reset.",
+  "example": "Backend omits factor nnz, so every reset factors compact and stable again",
+  "fix_example": "Advance checked flag whenever comparison is impossible, or skip probe when backend omits nnz.",
+  "trap": "Not a bug when backend always reports nnz or probe is cheap",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "jkitchin/pounce",
+    "pr_number": 1348,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jkitchin (EPL-2.0); verbatim comment not stored. Source: https://github.com/jkitchin/pounce/pull/1348#discussion_r4899527108 at crates/pounce-qp/src/schur.rs:852.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-batch-snapshot-checked-once-before-write",
+  "bank": "production",
+  "language": "Go",
+  "class": "batch-snapshot-checked-once-before-write",
+  "category": "concurrency",
+  "trigger": "Replay loop checks addressability once then writes every row from prefetched snapshot",
+  "guard_missing": "no live verdict check between snapshot fetch and each subsequent write",
+  "root_cause": "Addressability checked once before snapshot fetch; queued rows are then written without rechecking verdict",
+  "example": "queued notifications fetched after one permission check then all delivered after demotion",
+  "fix_example": "Recheck the live addressability verdict before each replay write and discard remaining snapshot on denial",
+  "trap": "When snapshot is revalidated per item or the batch is consumed atomically",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "prassanna-ravishankar/repowire",
+    "pr_number": 401,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by prassanna-ravishankar (MIT); verbatim comment not stored. Source: https://github.com/prassanna-ravishankar/repowire/pull/401#discussion_r4125895839 at daemon-go/hub/ws.go:339.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

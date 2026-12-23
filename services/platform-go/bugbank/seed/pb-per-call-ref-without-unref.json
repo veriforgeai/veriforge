@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-per-call-ref-without-unref",
+  "bank": "production",
+  "language": "Go",
+  "class": "per-call-ref-without-unref",
+  "category": "resource-lifecycle",
+  "trigger": "Callback refs the native object on every invocation without unref",
+  "guard_missing": "No matching unref after the per-call Ref returns",
+  "root_cause": "Callback adds native reference every invocation and never unrefs, leaking one object each message.",
+  "example": "Log callback calls Ref on each logged object, leaking one reference per message",
+  "fix_example": "Use borrowed reference without Ref, or pair every per-call Ref with an Unref after use.",
+  "trap": "Added reference is stored and explicitly released later.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "go-gst/go-gst",
+    "pr_number": 95,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by RSWilli (MIT); verbatim comment not stored. Source: https://github.com/go-gst/go-gst/pull/95#discussion_r1644445501 at gst/cgo_exports.go:264.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

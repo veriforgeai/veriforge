@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-alternate-solve-path-skips-demotion",
+  "bank": "production",
+  "language": "Rust",
+  "class": "alternate-solve-path-skips-demotion",
+  "category": "error-handling",
+  "trigger": "Re-solve result returns before optimality demotion checks have run",
+  "guard_missing": "Run demotion and finiteness pipeline on every returned solver result",
+  "root_cause": "Direct re-solve result returned before optimality demotion, finiteness and tolerance checks run.",
+  "example": "Direct re-solve reports Optimal though its KKT error exceeds tolerance",
+  "fix_example": "Run demotion and finiteness pipeline on the alternate result before returning it.",
+  "trap": "Fine when the alternate path already applies the same demotion checks.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "jkitchin/pounce",
+    "pr_number": 1363,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jkitchin (EPL-2.0); verbatim comment not stored. Source: https://github.com/jkitchin/pounce/pull/1363#discussion_r4922473532 at crates/pounce-convex/src/ipm.rs:542.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

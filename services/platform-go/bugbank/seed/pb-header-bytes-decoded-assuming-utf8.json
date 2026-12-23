@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-header-bytes-decoded-assuming-utf8",
+  "bank": "production",
+  "language": "Python",
+  "class": "header-bytes-decoded-assuming-utf8",
+  "category": "api-contract",
+  "trigger": "Decoding raw HTTP header byte values with default UTF-8 inside a request wrapper",
+  "guard_missing": "Decode headers with latin-1 or handle UnicodeDecodeError instead of crashing the request",
+  "root_cause": "ASGI headers may hold non-UTF8 latin-1 bytes; default UTF-8 decode raises and fails the request.",
+  "example": "ASGI scope headers contain latin-1 bytes; bytes.decode with utf-8 raises UnicodeDecodeError and returns a 500",
+  "fix_example": "Decode ASGI header names and values as latin-1, or catch decode errors and return 400.",
+  "trap": "Not a bug when header values are already str or guaranteed valid UTF-8",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "luml-ai/luml",
+    "pr_number": 601,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/luml-ai/luml/pull/601#discussion_r3522999997 at satellite/model_server/services/base_service.py:105.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python",
+      "protocol-spec"
+    ]
+  }
+}

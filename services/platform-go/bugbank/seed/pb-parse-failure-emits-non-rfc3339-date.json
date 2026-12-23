@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-parse-failure-emits-non-rfc3339-date",
+  "bank": "production",
+  "language": "Go",
+  "class": "parse-failure-emits-non-rfc3339-date",
+  "category": "api-contract",
+  "trigger": "Failed or missing date parse falls back to empty or raw string output.",
+  "guard_missing": "Reject or normalize unparseable dates to valid RFC3339 before emitting.",
+  "root_cause": "Date parse failure falls back to empty or raw string, violating the RFC3339 schema requirement",
+  "example": "Missing datePublished is emitted as empty string instead of valid RFC3339 timestamp.",
+  "fix_example": "Reject or omit the field when date parsing fails instead of emitting the raw fallback",
+  "trap": "Output schema permits empty or free-form date strings by design",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ossf/osv-schema",
+    "pr_number": 600,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jess-lowe (Apache-2.0); verbatim comment not stored. Source: https://github.com/ossf/osv-schema/pull/600#discussion_r4438055828 at tools/euvd/convert.go:144.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

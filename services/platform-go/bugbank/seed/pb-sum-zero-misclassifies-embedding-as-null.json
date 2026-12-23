@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-sum-zero-misclassifies-embedding-as-null",
+  "bank": "production",
+  "language": "Python",
+  "class": "sum-zero-misclassifies-embedding-as-null",
+  "category": "data-integrity",
+  "trigger": "Embedding vector has nonzero elements that sum to zero",
+  "guard_missing": "test whether every embedding element is zero",
+  "root_cause": "Null-embedding check sums vector elements, so nonzero vectors summing to zero are misclassified",
+  "example": "Nonzero embedding with zero sum treated as null padding embedding",
+  "fix_example": "Check that every embedding element is zero rather than testing the sum",
+  "trap": "Embeddings are guaranteed nonnegative, so only zero vectors sum to zero",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "HazyResearch/metal",
+    "pr_number": 98,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jdunnmon (Apache-2.0); verbatim comment not stored. Source: https://github.com/HazyResearch/metal/pull/98#discussion_r235269832 at metal/modules/lstm_module.py:169.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}
