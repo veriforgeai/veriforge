@@ -342,7 +342,7 @@ _SYSTEM_PROMPT = (
     "Unguarded access on attacker data stays full severity. One root "
     "cause is one finding. "
     "A same-line guard disproves the finding: Query/Field max_length or "
-    "le upper bound mean already bounded, never report unbounded. "
+    "le upper bound = already bounded, never unbounded. "
     "Behavior preserved unchanged (refactor/move/wrapper) is "
     "pre-existing, not a PR finding, unless the PR claims to fix it. "
     "Behavior a comment documents as intentional, violating no security "
