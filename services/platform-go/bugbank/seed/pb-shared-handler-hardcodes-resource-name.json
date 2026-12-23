@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-shared-handler-hardcodes-resource-name",
+  "bank": "production",
+  "language": "Go",
+  "class": "shared-handler-hardcodes-resource-name",
+  "category": "error-handling",
+  "trigger": "Shared guard names one resource regardless of triggering resource",
+  "guard_missing": "Guard derives resource identity from current invocation context",
+  "root_cause": "Shared trigger raises a hardcoded table name instead of the table that actually fired.",
+  "example": "Guard on revision table reports audit table incorrectly",
+  "fix_example": "Format the error with TG_TABLE_SCHEMA and TG_TABLE_NAME so each triggering table is named.",
+  "trap": "Trigger is attached to exactly one table, so the hardcoded name is correct.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "formancehq/reconciliation",
+    "pr_number": 94,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by NumaryBot (NOASSERTION); verbatim comment not stored. Source: https://github.com/formancehq/reconciliation/pull/94#discussion_r3677687501 at internal/storage/migrations/migrations.go:655.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-json-zero-value-conflates-absence",
+  "bank": "production",
+  "language": "Go",
+  "class": "json-zero-value-conflates-absence",
+  "category": "api-contract",
+  "trigger": "Explicit empty or null JSON field decodes as absent",
+  "guard_missing": "Presence tracking distinguishes absent fields from empty values",
+  "root_cause": "Plain string fields decode null and empty alike, so validation skips them as if absent.",
+  "example": "Request supplies conflicting empty alias yet validation accepts defaults silently",
+  "fix_example": "Decode into optional presence-tracking types and reject explicit null or empty values before defaults.",
+  "trap": "Specification explicitly defines empty string as meaning field absent.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "formancehq/reconciliation",
+    "pr_number": 104,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by flemzord (NOASSERTION); verbatim comment not stored. Source: https://github.com/formancehq/reconciliation/pull/104#discussion_r3906615294 at internal/api/service/rule.go:125.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-nil-pointer-dereference-missing-guard",
+  "bank": "production",
+  "language": "Go",
+  "class": "nil-pointer-dereference-missing-guard",
+  "category": "error-handling",
+  "trigger": "Pointer field dereferenced when only unrelated field passed nil check",
+  "guard_missing": "Nil check for dereferenced pointer before comparison",
+  "root_cause": "Handler checks title pointer non-nil, then dereferences the optional sharing setting pointer without any nil check.",
+  "example": "Handler checks title exists then dereferences optional sharing setting without confirming presence",
+  "fix_example": "Add an explicit nil check for the sharing-setting pointer before dereferencing it in the condition.",
+  "trap": "Data layer guarantees the sharing pointer is always populated before this handler runs.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "GeneralTask/task-manager",
+    "pr_number": 3395,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by nolan1299 (MIT); verbatim comment not stored. Source: https://github.com/GeneralTask/task-manager/pull/3395#discussion_r1142504421 at backend/api/note_preview.go:49.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

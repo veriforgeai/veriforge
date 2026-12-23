@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-ignored-reapply-error-false-success",
+  "bank": "production",
+  "language": "Go",
+  "class": "ignored-reapply-error-false-success",
+  "category": "error-handling",
+  "trigger": "Restore operation resets setting that code reapplies afterwards",
+  "guard_missing": "Reapply propagates decode diagnostics and update failure outward",
+  "root_cause": "Reapply discards update error and decode diagnostics, so failed analytics restore reports success.",
+  "example": "Failed reapply leaves remote state diverged while operation reports success",
+  "fix_example": "Check decode diagnostics and reapply error, returning a diagnostic error instead of discarding them.",
+  "trap": "Reapply failure is safe when a later refresh reconciles remote state anyway.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "NetApp/terraform-provider-netapp-ontap",
+    "pr_number": 681,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MPL-2.0); verbatim comment not stored. Source: https://github.com/NetApp/terraform-provider-netapp-ontap/pull/681#discussion_r3508505555 at internal/provider/storage/storage_volume_resource.go:1677.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

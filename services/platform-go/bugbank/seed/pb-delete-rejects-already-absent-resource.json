@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-delete-rejects-already-absent-resource",
+  "bank": "production",
+  "language": "Go",
+  "class": "delete-rejects-already-absent-resource",
+  "category": "error-handling",
+  "trigger": "Delete operation returns error when target policy is already absent",
+  "guard_missing": "Return success for ignorable not found errors during deletion",
+  "root_cause": "Ignorable not-found errors from removing an already absent retention policy return an error, so updates fail instead of succeeding.",
+  "example": "Policy removed outside tool, delete returns not found, and update fails unnecessarily",
+  "fix_example": "Return nil when the removal error is ignorable (already absent), failing only for non-ignorable errors.",
+  "trap": "Absence indicates unauthorized access rather than previously completed deletion",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "streamnative/terraform-provider-pulsar",
+    "pr_number": 191,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/streamnative/terraform-provider-pulsar/pull/191#discussion_r2881686554 at pulsar/resource_pulsar_topic.go:1043. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/streamnative/terraform-provider-pulsar/pull/192#discussion_r2887032565 at pulsar/resource_pulsar_topic.go:1049. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/streamnative/terraform-provider-pulsar/pull/185#discussion_r2881692859 at pulsar/resource_pulsar_topic.go:1717.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stale-selection-after-entity-deletion",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "stale-selection-after-entity-deletion",
+  "category": "ui-state",
+  "trigger": "Currently selected entity gets deleted before cache revalidation",
+  "guard_missing": "Clearing selection when deleted identifier matches selected identifier",
+  "root_cause": "Deleting the currently selected goal leaves its stale identifier, so cache revalidation requests the deleted objective URL and fails.",
+  "example": "Deleting active goal leaves its identifier driving next fetch so request targets missing resource",
+  "fix_example": "When the deleted identifier matches the current selection, clear the selection before the delete and revalidation request runs.",
+  "trap": "Selection cleared elsewhere before any dependent request runs",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "MOONSHOT-Team/MOONSHOT-CLIENT",
+    "pr_number": 290,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Yeonseo-Jo (unknown); verbatim comment not stored. Source: https://github.com/MOONSHOT-Team/MOONSHOT-CLIENT/pull/290#discussion_r1608538435 at src/MainDashBoard/index.tsx:113.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

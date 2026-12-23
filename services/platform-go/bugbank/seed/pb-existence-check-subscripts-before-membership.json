@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-existence-check-subscripts-before-membership",
+  "bank": "production",
+  "language": "Python",
+  "class": "existence-check-subscripts-before-membership",
+  "category": "error-handling",
+  "trigger": "Existence check indexes map with unchecked key before testing membership",
+  "guard_missing": "Direct membership test against map without prior subscript access",
+  "root_cause": "Membership test subscripts configuration map before checking membership, raising KeyError for absent keys.",
+  "example": "Lookup helper raises missing-key error instead of returning false for absent entries",
+  "fix_example": "Test membership directly against the map, for example `path in config`, without indexing first.",
+  "trap": "Callers only query keys already validated as present in the configuration.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "MasoniteFramework/masonite",
+    "pr_number": 506,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by josephmancuso (MIT); verbatim comment not stored. Source: https://github.com/MasoniteFramework/masonite/pull/506#discussion_r790306489 at src/masonite/configuration/Configuration.py:67.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

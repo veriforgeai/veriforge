@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-none-indexes-used-without-expansion",
+  "bank": "production",
+  "language": "Python",
+  "class": "none-indexes-used-without-expansion",
+  "category": "api-contract",
+  "trigger": "Optional indexes parameter defaults to None and flows into subscripting",
+  "guard_missing": "default branch replacing None with full positional index range",
+  "root_cause": "get_raw_samples leaves indexes as None when omitted, then uses it for subscripting later in the method.",
+  "example": "Omitting indexes crashes sample retrieval instead of returning every stored sample",
+  "fix_example": "Replace a None indexes argument with np.arange(len(self)) before subscripts use it.",
+  "trap": "None handled downstream as select-all sentinel before any indexing",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Continvvm/continuum",
+    "pr_number": 238,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by arthurdouillard (MIT); verbatim comment not stored. Source: https://github.com/Continvvm/continuum/pull/238#discussion_r739055500 at continuum/tasks/h5_task_set.py:81.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

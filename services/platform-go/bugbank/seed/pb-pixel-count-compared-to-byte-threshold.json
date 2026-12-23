@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-pixel-count-compared-to-byte-threshold",
+  "bank": "production",
+  "language": "Python",
+  "class": "pixel-count-compared-to-byte-threshold",
+  "category": "api-contract",
+  "trigger": "Image pixel count is compared against file-size byte threshold",
+  "guard_missing": "Missing conversion from pixel dimensions to encoded file size",
+  "root_cause": "Pixel area is compared against a byte-size threshold, so encoding choice is based on wrong units.",
+  "example": "Code treats ten thousand pixels as ten kilobytes when choosing encoding",
+  "fix_example": "Compare pixel count against an explicit pixel threshold, or estimate encoded bytes before choosing baseline.",
+  "trap": "Threshold intentionally caps total pixel area rather than encoded file size.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "SmileyChris/easy-thumbnails",
+    "pr_number": 274,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by SmileyChris (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/SmileyChris/easy-thumbnails/pull/274#discussion_r7391986 at easy_thumbnails/engine.py:58.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

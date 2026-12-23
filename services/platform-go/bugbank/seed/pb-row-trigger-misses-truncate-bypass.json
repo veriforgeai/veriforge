@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-row-trigger-misses-truncate-bypass",
+  "bank": "production",
+  "language": "Go",
+  "class": "row-trigger-misses-truncate-bypass",
+  "category": "data-integrity",
+  "trigger": "Row-level immutability trigger never fires during truncate operations",
+  "guard_missing": "Statement-level truncate trigger blocks journal emptying",
+  "root_cause": "FOR EACH ROW trigger never fires on TRUNCATE, and owners keep implicit privilege to empty journal tables.",
+  "example": "Owner truncates audit table without triggering rewrite protections",
+  "fix_example": "Add BEFORE TRUNCATE FOR EACH STATEMENT trigger on each journal table raising restrict_violation.",
+  "trap": "Truncate privilege is revoked from every role including table owner.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "formancehq/reconciliation",
+    "pr_number": 94,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by NumaryBot (NOASSERTION); verbatim comment not stored. Source: https://github.com/formancehq/reconciliation/pull/94#discussion_r3677687492 at internal/storage/migrations/migrations.go:629.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

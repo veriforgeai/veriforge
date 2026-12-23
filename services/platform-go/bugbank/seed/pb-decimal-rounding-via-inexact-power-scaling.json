@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-decimal-rounding-via-inexact-power-scaling",
+  "bank": "production",
+  "language": "Python",
+  "class": "decimal-rounding-via-inexact-power-scaling",
+  "category": "api-contract",
+  "trigger": "High-precision rounding scales value by inexact binary power of ten",
+  "guard_missing": "Missing exact decimal scaling or string-based rounding for large precisions",
+  "root_cause": "Rounding scales by an inexact floating power of ten; above 22 digits the multiplier loses precision.",
+  "example": "Value rounded to thirty-one places returns neighbor with extra digits instead",
+  "fix_example": "For high precision, round via exact decimal or bignum arithmetic, similar to float-to-string conversion.",
+  "trap": "Precision below 22 where the power of ten stays exact in the double mantissa.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "bugs.ruby-lang.org",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (bugs.ruby-lang.org); verbatim page text not stored. Source: https://bugs.ruby-lang.org/issues/5273.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

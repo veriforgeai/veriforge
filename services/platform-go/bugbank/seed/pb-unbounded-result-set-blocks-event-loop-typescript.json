@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unbounded-result-set-blocks-event-loop-typescript",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "unbounded-result-set-blocks-event-loop",
+  "category": "concurrency",
+  "trigger": "Endpoint returns unbounded query results without any result limit",
+  "guard_missing": "Missing pagination or maximum result limit on endpoint response",
+  "root_cause": "Unbounded result set is serialized synchronously per request, blocking the single Node event loop thread.",
+  "example": "Search endpoint serializes entire table into single response while other requests wait",
+  "fix_example": "Cap or paginate queries and stream or chunk result processing so the event loop stays free.",
+  "trap": "Result set bounded by query limits or processed in a worker pool thread.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "ashbyhq.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (ashbyhq.com); verbatim page text not stored. Source: https://ashbyhq.com/blog/engineering/detecting-event-loop-blockers.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-bare-except-pass-hides-cleanup-failures",
+  "bank": "production",
+  "language": "Python",
+  "class": "bare-except-pass-hides-cleanup-failures",
+  "category": "error-handling",
+  "trigger": "Cleanup call wrapped in bare except with empty pass handler",
+  "guard_missing": "Missing logging or propagation for exceptions raised during cleanup",
+  "root_cause": "Bare except with pass swallows every exception from cleanup call, hiding failure with no diagnostic trace.",
+  "example": "Failed deregistration leaves stale active state with no diagnostic trace",
+  "fix_example": "Catch specific cleanup exception and log it, or re-raise after cleanup completes.",
+  "trap": "Cleanup handler catches exceptions but logs them before continuing shutdown.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "whittlem/pycryptobot",
+    "pr_number": 569,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by lazydroid (Apache-2.0); verbatim comment not stored. Source: https://github.com/whittlem/pycryptobot/pull/569#discussion_r748678789 at pycryptobot.py:1831.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

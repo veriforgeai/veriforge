@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-ignored-error-before-using-result-go",
+  "bank": "production",
+  "language": "Go",
+  "class": "ignored-error-before-using-result",
+  "category": "error-handling",
+  "trigger": "caller continues after helper returns error without checking it first",
+  "guard_missing": "explicit error check before reading populated result fields",
+  "root_cause": "Failed command leaves ordinary empty result fields that stay indistinguishable from an executed command.",
+  "example": "image build fails but pipeline reads empty result and proceeds onward",
+  "fix_example": "On command error, populate result with explicit not-executed marker and empty output, stderr, status.",
+  "trap": "Zero-value result fields already unambiguously encode that the command never executed.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "dadosjusbr/executor",
+    "pr_number": 8,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by danielfireman (MIT); verbatim comment not stored. Source: https://github.com/dadosjusbr/executor/pull/8#discussion_r454303565 at pipeline.go:174. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (GPL-3.0); verbatim comment not stored. Source: https://github.com/Antvirf/stui/pull/86#discussion_r3143806998 at internal/view/keybinds.go:285. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Spejbl (GPL-3.0); verbatim comment not stored. Source: https://github.com/SuperblocksHQ/ethereum-studio/pull/194#discussion_r380003505 at packages/editor/src/epics/contractConfiguration/updateContractConfig.epic.ts:16.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

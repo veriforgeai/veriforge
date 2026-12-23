@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-processed-batch-retained-for-refailure",
+  "bank": "production",
+  "language": "Python",
+  "class": "processed-batch-retained-for-refailure",
+  "category": "error-handling",
+  "trigger": "Failure handler iterates all retained batches, including already acknowledged batches",
+  "guard_missing": "Remove each batch from pending map when processing succeeds",
+  "root_cause": "Acknowledged batches stay in pending map, so failure handler fails already-processed tuples again",
+  "example": "Failed batch replays while previously acknowledged batches remain pending and get failed again",
+  "fix_example": "Pop each batch from the pending map as it is processed so failures skip completed ones",
+  "trap": "Batches remain unacknowledged until failure handling finishes",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pystorm/streamparse",
+    "pr_number": 137,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by kbourgoin (Apache-2.0); verbatim comment not stored. Source: https://github.com/pystorm/streamparse/pull/137#discussion_r32370500 at streamparse/storm/bolt.py:399.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-sync-work-blocks-event-loop",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "sync-work-blocks-event-loop",
+  "category": "concurrency",
+  "trigger": "Request handler performs prolonged synchronous computation before yielding control",
+  "guard_missing": "Missing periodic yielding chunking or worker offloading for lengthy computation",
+  "root_cause": "Synchronous CPU work before the first await occupies the single JS thread, stalling all callbacks.",
+  "example": "Reporting handler transforms many records into one response while other requests wait",
+  "fix_example": "Yield with await or offload CPU-heavy work to worker threads or chunked async processing.",
+  "trap": "Async function that yields before heavy work, or offloads computation to a worker.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "aialvi.me",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (aialvi.me); verbatim page text not stored. Source: https://aialvi.me/articles/javascript-event-loop-explained-through-real-production-bugs. Merged near-duplicate pattern: Generalized pattern from public documentation case study (livekit.com); verbatim page text not stored. Source: https://livekit.com/blog/diagnosing-blocked-event-loops.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "typescript"
+    ]
+  }
+}

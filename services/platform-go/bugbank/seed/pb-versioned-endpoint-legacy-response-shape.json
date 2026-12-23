@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-versioned-endpoint-legacy-response-shape",
+  "bank": "production",
+  "language": "Rust",
+  "class": "versioned-endpoint-legacy-response-shape",
+  "category": "api-contract",
+  "trigger": "Newer endpoint returns older pagination envelope mismatching published schema",
+  "guard_missing": "Dedicated response type matching versioned contract field names",
+  "root_cause": "Version three handler serializes legacy page envelope whose field names contradict the published flat response schema.",
+  "example": "Version three handler serializes legacy page object despite schema declaring flat page fields",
+  "fix_example": "Use a dedicated flat page-response type with page, size, totalElements, totalPages, first, and last fields.",
+  "trap": "Published schema intentionally permits either pagination envelope shape for clients.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kmworks/kmrs",
+    "pr_number": 212,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by everpcpc (MIT); verbatim comment not stored. Source: https://github.com/kmworks/kmrs/pull/212#discussion_r4253625638 at crates/komga-server/src/api/referential.rs:531.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

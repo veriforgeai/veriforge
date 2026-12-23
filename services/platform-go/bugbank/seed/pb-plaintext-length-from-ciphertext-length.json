@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-plaintext-length-from-ciphertext-length",
+  "bank": "production",
+  "language": "Rust",
+  "class": "plaintext-length-from-ciphertext-length",
+  "category": "data-integrity",
+  "trigger": "Compressed blocks padded uniformly while plaintext length inferred from ciphertext",
+  "guard_missing": "Stored plaintext size or decoded last-block length used",
+  "root_cause": "Plaintext length derived from ciphertext length, invalid because compressed blocks pad to full ciphertext block size.",
+  "example": "End-relative seek on padded compressed stream lands inside data",
+  "fix_example": "Use stored plaintext size or decoded last-block length instead of the ciphertext-length formula.",
+  "trap": "Uncompressed stream where the final ciphertext block shrinks with its content.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "xoriors/rencfs",
+    "pr_number": 326,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by radumarias (Apache-2.0); verbatim comment not stored. Source: https://github.com/xoriors/rencfs/pull/326#discussion_r3561843379 at src/crypto/read.rs:210.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

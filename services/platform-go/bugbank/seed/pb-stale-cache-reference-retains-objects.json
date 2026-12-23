@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stale-cache-reference-retains-objects",
+  "bank": "production",
+  "language": "Python",
+  "class": "stale-cache-reference-retains-objects",
+  "category": "resource-lifecycle",
+  "trigger": "Cache cleanup count missed on some execution paths retains referenced objects",
+  "guard_missing": "Missing decrement and removal on every cache release path",
+  "root_cause": "Cache retains an object reference that is never invalidated when the owner discards it, preventing collection.",
+  "example": "History cache keeps heavy document objects after windows close because release step is skipped",
+  "fix_example": "Invalidate or evict the cache entry when the owning object is disposed or becomes stale.",
+  "trap": "Bounded cache with eviction and weak references whose entries are reclaimed normally.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "dl.acm.org",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (dl.acm.org); verbatim page text not stored. Source: https://dl.acm.org/citation.cfm?doid=2345156.1993530.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-hardcoded-index-identity-assumption",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "hardcoded-index-identity-assumption",
+  "category": "ui-state",
+  "trigger": "Code treats fixed list position as semantic category identity",
+  "guard_missing": "Code lacks lookup by stable category name",
+  "root_cause": "Deletion guard treats first remote list entry as the heads category instead of matching its name.",
+  "example": "Deletion guard checks first remote entry before allowing branch removal",
+  "fix_example": "Identify the selected entry's category by name before allowing branch deletion.",
+  "trap": "Heads entry is guaranteed to be the first item in every remote list.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "jwu910/check-it-out",
+    "pr_number": 541,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by rahulk94 (MIT); verbatim comment not stored. Source: https://github.com/jwu910/check-it-out/pull/541#discussion_r1301409140 at src/app.ts:316.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-derived-state-reads-stale-closure-value",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "derived-state-reads-stale-closure-value",
+  "category": "ui-state",
+  "trigger": "Handler queues source update then derives dependent value from pre-update closure variable",
+  "guard_missing": "Missing derivation inside updater using freshly updated source values",
+  "root_cause": "Callback reads the state variable from a stale render closure after the functional update already scheduled new value.",
+  "example": "Score summary recomputed from old strength list immediately after strengths update queued",
+  "fix_example": "Derive new strengths first from fresh state, then compute mastered count from that result.",
+  "trap": "Functional updater reading previous state, or effect reading values after state commits.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "dev.to",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (dev.to); verbatim page text not stored. Source: https://dev.to/bindukeshav_de5dd33486afe/why-hindsight-made-us-rethink-our-global-study-context-37me.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "typescript"
+    ]
+  }
+}

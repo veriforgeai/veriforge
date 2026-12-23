@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-list-response-bypasses-item-presenter",
+  "bank": "production",
+  "language": "Go",
+  "class": "list-response-bypasses-item-presenter",
+  "category": "api-contract",
+  "trigger": "List handler serializes models directly instead of item presenter",
+  "guard_missing": "Shared presenter mapping for list and detail responses",
+  "root_cause": "List handler serializes model directly, bypassing shared presenter that still emits required cadence field",
+  "example": "List returns renamed field only while detail returns both names",
+  "fix_example": "Map every list entry through the same item presenter used by detail responses and assert both fields",
+  "trap": "Schema intentionally requires only renamed field in list responses",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "formancehq/reconciliation",
+    "pr_number": 104,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by flemzord (NOASSERTION); verbatim comment not stored. Source: https://github.com/formancehq/reconciliation/pull/104#discussion_r3906615286 at internal/models/rule.go:237.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

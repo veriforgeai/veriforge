@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-missing-type-decorator-skips-nested-transformation",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "missing-type-decorator-skips-nested-transformation",
+  "category": "api-contract",
+  "trigger": "Nested object field lacks transformation metadata during deserialization",
+  "guard_missing": "Type metadata mapping nested field to class constructor",
+  "root_cause": "Nested field lost its type decorator, so deserialization keeps plain JSON and skips nested class migration logic.",
+  "example": "Embedded key object stays plain JSON and migration methods never execute",
+  "fix_example": "Restore the type metadata decorator on the nested field so class-transformer instantiates the nested class.",
+  "trap": "Nested values need no class methods or migrations",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "jolocom/jolocom-lib",
+    "pr_number": 310,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Exulansis (MIT); verbatim comment not stored. Source: https://github.com/jolocom/jolocom-lib/pull/310#discussion_r311602507 at ts/identity/didDocument/didDocument.ts:88.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

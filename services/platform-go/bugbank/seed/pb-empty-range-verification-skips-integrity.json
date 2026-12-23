@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-empty-range-verification-skips-integrity",
+  "bank": "production",
+  "language": "Go",
+  "class": "empty-range-verification-skips-integrity",
+  "category": "data-integrity",
+  "trigger": "Verification short-circuits when sealed range contains no entries",
+  "guard_missing": "Explicit empty-range validation re-deriving stored seal hash and signature",
+  "root_cause": "Empty-range verification short-circuits before validating stored seal, and zero end sequence means verify-to-head.",
+  "example": "Empty sealed period returns verified without checking stored seal fields",
+  "fix_example": "On empty range, explicitly validate the stored seal hash and signature; never pass zero end sequence to chain verification.",
+  "trap": "Empty range uses separate verified path validating stored seal",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "formancehq/reconciliation",
+    "pr_number": 94,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by NumaryBot (NOASSERTION); verbatim comment not stored. Source: https://github.com/formancehq/reconciliation/pull/94#discussion_r3677724264 at internal/api/audit.go:231.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

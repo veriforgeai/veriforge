@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-hardcoded-default-branch-name",
+  "bank": "production",
+  "language": "Go",
+  "class": "hardcoded-default-branch-name",
+  "category": "api-contract",
+  "trigger": "Repository default branch differs from assumed main branch",
+  "guard_missing": "Dynamic default branch lookup before repository requests",
+  "root_cause": "Repository file lookups hardcode the main branch, so repositories whose default branch differs fail to return files",
+  "example": "Service fetches file tree pinned to main for repository using master default",
+  "fix_example": "Resolve default branch via repository metadata once or config, falling back to configured default, before fetching trees",
+  "trap": "Integration contract guarantees every repository uses main",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "MorrisMorrison/schist",
+    "pr_number": 20,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/MorrisMorrison/schist/pull/20#discussion_r2271738617 at backend/internal/services/github_service.go:762.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

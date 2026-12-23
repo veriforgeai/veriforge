@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-empty-state-shortcut-ignores-range",
+  "bank": "production",
+  "language": "Go",
+  "class": "empty-state-shortcut-ignores-range",
+  "category": "data-integrity",
+  "trigger": "Verifier returns success for empty store despite requested range",
+  "guard_missing": "Empty shortcut applies only without explicit upper bound",
+  "root_cause": "Empty-journal shortcut returns OK before checking explicit upper bound, masking missing entries.",
+  "example": "Caller verifies sequences one through ten against empty journal successfully",
+  "fix_example": "Return OK for empty journal only when no upper bound given; otherwise report missing range.",
+  "trap": "Caller supplies no upper bound, so verifying an empty journal legitimately succeeds.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "formancehq/reconciliation",
+    "pr_number": 94,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by NumaryBot (NOASSERTION); verbatim comment not stored. Source: https://github.com/formancehq/reconciliation/pull/94#discussion_r3677359020 at internal/storage/audit.go:383.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

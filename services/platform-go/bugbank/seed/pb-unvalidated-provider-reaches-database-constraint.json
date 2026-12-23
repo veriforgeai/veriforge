@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unvalidated-provider-reaches-database-constraint",
+  "bank": "production",
+  "language": "Rust",
+  "class": "unvalidated-provider-reaches-database-constraint",
+  "category": "api-contract",
+  "trigger": "Unknown provider value passes format check into constrained insert",
+  "guard_missing": "Allowlist validation against supported providers before persistence",
+  "root_cause": "Provider validation only checks lowercase ASCII, so unknown providers hit database constraint and surface as server error.",
+  "example": "Client sends unknown tracker name and receives server error",
+  "fix_example": "Validate provider against the supported allowlist before persistence and return a client error for unknown values.",
+  "trap": "Provider set open and database accepts new values",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kmworks/kmrs",
+    "pr_number": 199,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by everpcpc (MIT); verbatim comment not stored. Source: https://github.com/kmworks/kmrs/pull/199#discussion_r4231422387 at crates/komga-server/src/api/komf.rs:624.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

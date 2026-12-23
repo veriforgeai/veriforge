@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-pyo3-vec-returns-list-not-bytes",
+  "bank": "production",
+  "language": "Rust",
+  "class": "pyo3-vec-returns-list-not-bytes",
+  "category": "api-contract",
+  "trigger": "FFI binding returns byte vector type mapping to integer list",
+  "guard_missing": "No conversion to native bytes type before returning data",
+  "root_cause": "Byte vector return converts to a Python list of ints in pyo3, breaking the bytes API.",
+  "example": "Python caller receives integer list and byte comparisons or file writes fail unexpectedly",
+  "fix_example": "Return a byte slice, Cow bytes, or explicit PyBytes so Python receives bytes.",
+  "trap": "Caller explicitly expects an integer list and converts it to bytes itself.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "xoriors/rencfs",
+    "pr_number": 325,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by radumarias (Apache-2.0); verbatim comment not stored. Source: https://github.com/xoriors/rencfs/pull/325#discussion_r3561641914 at rencfs-python/src/fs.rs:148.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

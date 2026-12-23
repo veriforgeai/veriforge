@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-missing-checksum-validation-on-parsed-structure",
+  "bank": "production",
+  "language": "Rust",
+  "class": "missing-checksum-validation-on-parsed-structure",
+  "category": "api-contract",
+  "trigger": "Parser trusts firmware table fields without validating stored checksum",
+  "guard_missing": "Checksum verification before accepting parsed table contents",
+  "root_cause": "Parsed firmware ACPI table accepted without verifying stored checksum, trusting corrupt or forged table data.",
+  "example": "Corrupted boot table accepted because checksum field never verified",
+  "fix_example": "Verify the table's stored checksum before using parsed contents and reject data that fails validation.",
+  "trap": "Safe when upstream loader already validated checksum beforehand",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "mythril-hypervisor/mythril",
+    "pr_number": 82,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by dlrobertson (MIT); verbatim comment not stored. Source: https://github.com/mythril-hypervisor/mythril/pull/82#discussion_r490633578 at mythril/src/multiboot2.rs:109.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

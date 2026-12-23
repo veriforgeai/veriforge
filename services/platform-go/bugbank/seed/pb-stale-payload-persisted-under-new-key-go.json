@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stale-payload-persisted-under-new-key-go",
+  "bank": "production",
+  "language": "Go",
+  "class": "stale-payload-persisted-under-new-key",
+  "category": "data-integrity",
+  "trigger": "Selection identifier changes while previously loaded payload remains paired in state",
+  "guard_missing": "Missing ownership check matching payload owner against current selection identifier",
+  "root_cause": "Save effect closes over the previous tree, so switching keys persists old payload under the new key.",
+  "example": "Workspace switch saves prior document tree under newly selected workspace storage key",
+  "fix_example": "Tag payload with its owning key and persist only when owner matches the active key.",
+  "trap": "Effect clears state on key switch before saving, preventing stale writes.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "www.daeseon.ai",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (www.daeseon.ai); verbatim page text not stored. Source: https://www.daeseon.ai/projects/talkak/log/2026-06-09-two-startups-one-terminal.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

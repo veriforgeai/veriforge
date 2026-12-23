@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unordered-async-read-modify-write-regression",
+  "bank": "production",
+  "language": "Rust",
+  "class": "unordered-async-read-modify-write-regression",
+  "category": "concurrency",
+  "trigger": "Concurrent handlers independently read then write shared remote progress",
+  "guard_missing": "Serialized coalesced updates per shared remote entry",
+  "root_cause": "Spawned task per event runs read-decide-write concurrently, allowing later progress to write before earlier and regress remote state.",
+  "example": "Two chapter completions race and later write regresses progress",
+  "fix_example": "Serialize or coalesce progress updates per series-user binding so each read-modify-write completes before the next starts.",
+  "trap": "Remote service enforces monotonic progress on every write",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kmworks/kmrs",
+    "pr_number": 199,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by everpcpc (MIT); verbatim comment not stored. Source: https://github.com/kmworks/kmrs/pull/199#discussion_r4231422363 at crates/komga-server/src/service/tracker_sync.rs:125.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

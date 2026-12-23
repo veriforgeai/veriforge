@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unresolved-config-reference-falls-back-default",
+  "bank": "production",
+  "language": "Rust",
+  "class": "unresolved-config-reference-falls-back-default",
+  "category": "api-contract",
+  "trigger": "Config value references sibling key that parser never resolves",
+  "guard_missing": "Resolve referenced key before applying default fallback value",
+  "root_cause": "Placeholder referencing sibling timeout is treated as unset, so dependent cookie age silently resets default.",
+  "example": "User shortens referenced timeout but dependent cookie age keeps default duration",
+  "fix_example": "Deserialize referenced timeout key and resolve ${...} placeholders against it before applying defaults.",
+  "trap": "Placeholder references a key explicitly intended to fall back to built-in default.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kmworks/kmrs",
+    "pr_number": 421,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by everpcpc (MIT); verbatim comment not stored. Source: https://github.com/kmworks/kmrs/pull/421#discussion_r4725260683 at crates/komga-server/src/config/java.rs:218.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

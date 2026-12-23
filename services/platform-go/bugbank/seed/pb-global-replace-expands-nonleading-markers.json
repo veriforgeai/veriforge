@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-global-replace-expands-nonleading-markers",
+  "bank": "production",
+  "language": "Rust",
+  "class": "global-replace-expands-nonleading-markers",
+  "category": "api-contract",
+  "trigger": "code expands leading marker by replacing every marker occurrence",
+  "guard_missing": "anchoring check restricting replacement to word start",
+  "root_cause": "Tilde expansion replaces every marker in the word instead of only the leading occurrence.",
+  "example": "home shortcut appearing mid-path gets expanded like leading shortcut",
+  "fix_example": "Expand only a leading marker at word start, leaving later marker characters unchanged in the remainder.",
+  "trap": "Every tilde anywhere in the word is intentionally expanded as a shortcut.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "denoland/deno_task_shell",
+    "pr_number": 128,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by dsherret (MIT); verbatim comment not stored. Source: https://github.com/denoland/deno_task_shell/pull/128#discussion_r1861202034 at src/parser.rs:778.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}
