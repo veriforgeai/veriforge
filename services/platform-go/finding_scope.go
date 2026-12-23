@@ -30,6 +30,7 @@ var lowHardeningPatterns = []string{
 	"unbounded queue", "unbounded threadpool", "unbounded executor",
 	"atomic rename", "atomic write", "truncated in place",
 	"instead of valueerror", "instead of a valueerror",
+	"uncaught valueerror", "malformed --",
 	"hardening",
 }
 
