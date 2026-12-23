@@ -142,8 +142,10 @@ func TestLowHardeningDemotedFromPRScope(t *testing.T) {
 	}
 	got := classifyFindingScope(changed, findings)
 	pr, hardening, audit := splitFindingsByScope(got)
-	if len(pr) != 2 || len(hardening) != 2 || len(audit) != 0 {
-		t.Fatalf("split = %d pr / %d hardening / %d audit, want 2/2/0: %+v", len(pr), len(hardening), len(audit), got)
+	// Every low/info changed-line finding is hardening-scope; only the
+	// medium finding counts against the PR.
+	if len(pr) != 1 || len(hardening) != 3 || len(audit) != 0 {
+		t.Fatalf("split = %d pr / %d hardening / %d audit, want 1/3/0: %+v", len(pr), len(hardening), len(audit), got)
 	}
 	for _, f := range pr {
 		if f.Scope != findingScopeChanged {
@@ -167,7 +169,9 @@ func TestDefensiveValidationNoiseDemotedAtLowOnly(t *testing.T) {
 	}
 	got := classifyFindingScope(changed, findings)
 	pr, hardening, audit := splitFindingsByScope(got)
-	if len(pr) != 2 || len(hardening) != 2 || len(audit) != 0 {
-		t.Fatalf("split = %d pr / %d hardening / %d audit, want 2/2/0: %+v", len(pr), len(hardening), len(audit), got)
+	// Every low/info changed-line finding is hardening-scope; only the
+	// medium finding counts against the PR.
+	if len(pr) != 1 || len(hardening) != 3 || len(audit) != 0 {
+		t.Fatalf("split = %d pr / %d hardening / %d audit, want 1/3/0: %+v", len(pr), len(hardening), len(audit), got)
 	}
 }
