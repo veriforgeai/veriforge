@@ -1418,3 +1418,5 @@ class SeverityCalibrationPromptTests(unittest.TestCase):
         self.assertIn("malformed internal data", _SYSTEM_PROMPT)
         self.assertIn("One root cause is one finding", _SYSTEM_PROMPT)
         self.assertIn("attacker", _SYSTEM_PROMPT)
+        self.assertIn("same-line guard", _SYSTEM_PROMPT)
+        self.assertIn("max_length", _SYSTEM_PROMPT)
