@@ -925,6 +925,11 @@ export function mountEvalPage(
       'External check, 23 Dec 2026: the internal numbers above are not real-world pull-request precision. On 10 random public pull requests from other repositories, review produced 8 findings on changed lines: 1 verified security bug, strict true-bug precision 1 / 8, and 4 / 8 including true low-severity hardening advice. Low-severity hardening suggestions are now labelled separately and never counted as PR review findings.',
       'vf-eval-note',
     ),
+    el(
+      'p',
+      'Python calibration loop, 23 Dec 2026: eight rounds of fresh random public Python pull requests (15, 15, 20, 30, 40, 60, 80 and 98 PRs; no PR reused), every changed-line finding adjudicated manually against head source. Strict true-bug precision per round: 0 / 9, 2 / 6, 0 / 6, 2 / 18, 3 / 7, 6 / 12, 5 / 19 and 12 / 34 (35.3% on the largest round). From round 5, low/info findings sit in a separate visible hardening bucket and are not counted as PR findings, so later denominators are medium-or-higher findings only; round 5 also contained a deliberate demo-regression PR supplying 2 of its 3 true bugs. The 90% external-precision target is not met yet; calibration continues.',
+      'vf-eval-note',
+    ),
   )
   calibrationSection.append(calibrationContainer)
 
