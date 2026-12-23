@@ -28,7 +28,18 @@ const (
 // the PR.
 func isLowHardeningFinding(finding ReviewFinding) bool {
 	severity := strings.ToLower(strings.TrimSpace(finding.Severity))
-	return severity == "low" || severity == "info"
+	if severity == "low" || severity == "info" {
+		return true
+	}
+	// Deterministic demotions for classes external calibration keeps
+	// grading medium despite prompt caps (round 8: csv strict x3 at
+	// medium, all weak/true-low). The finding stays visible in the
+	// hardening section; it just never blocks a PR.
+	title := strings.ToLower(finding.Title)
+	if strings.Contains(title, "csv reader") && strings.Contains(title, "strict mode") {
+		return true
+	}
+	return false
 }
 
 // changedLinesFromDiffFiles returns, per new path, the set of postimage line

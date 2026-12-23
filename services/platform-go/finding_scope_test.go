@@ -1,6 +1,9 @@
 package main
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 const scopeTestDiff = `diff --git a/app.go b/app.go
 --- a/app.go
@@ -173,5 +176,24 @@ func TestDefensiveValidationNoiseDemotedAtLowOnly(t *testing.T) {
 	// medium finding counts against the PR.
 	if len(pr) != 1 || len(hardening) != 3 || len(audit) != 0 {
 		t.Fatalf("split = %d pr / %d hardening / %d audit, want 1/3/0: %+v", len(pr), len(hardening), len(audit), got)
+	}
+}
+
+func TestCsvStrictDemotedAtAnySeverity(t *testing.T) {
+	changed := changedLinesFromDiffFiles(parseUnifiedDiff(scopeTestDiff))
+	findings := []ReviewFinding{
+		{Severity: "medium", File: "app.go", Line: 11, Title: "csv reader is opened without strict mode, so unclosed-quote rows are silently swallowed"},
+		{Severity: "medium", File: "app.go", Line: 11, Title: "Unguarded division by zero on user input"},
+	}
+	got := classifyFindingScope(changed, findings)
+	pr, hardening, audit := splitFindingsByScope(got)
+	if len(pr) != 1 || len(hardening) != 1 || len(audit) != 0 {
+		t.Fatalf("split = %d pr / %d hardening / %d audit, want 1/1/0: %+v", len(pr), len(hardening), len(audit), got)
+	}
+	if !strings.Contains(hardening[0].Title, "csv reader") {
+		t.Fatalf("hardening = %q, want the csv strict finding", hardening[0].Title)
+	}
+	if !strings.Contains(pr[0].Title, "division by zero") {
+		t.Fatalf("pr = %q, want the division finding", pr[0].Title)
 	}
 }
