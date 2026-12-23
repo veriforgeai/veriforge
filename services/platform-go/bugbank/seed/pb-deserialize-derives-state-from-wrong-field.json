@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-deserialize-derives-state-from-wrong-field",
+  "bank": "production",
+  "language": "Rust",
+  "class": "deserialize-derives-state-from-wrong-field",
+  "category": "api-contract",
+  "trigger": "Deserializing leftmost automaton builds root table from empty states field",
+  "guard_missing": "No match_kind branch selecting leftmost_states for root table",
+  "root_cause": "Root table derived from empty regular states, ignoring leftmost states",
+  "example": "Leftmost automaton roundtrip clears states; rebuilt root_table breaks Eq",
+  "fix_example": "Build table from leftmost states when leftmost, otherwise regular states",
+  "trap": "Derived field always built from correct source regardless mode",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "daac-tools/daachorse",
+    "pr_number": 147,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/daac-tools/daachorse/pull/147#discussion_r3615216905 at src/bytewise.rs:883.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

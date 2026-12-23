@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-type-erasure-field-offset-undefined-behavior",
+  "bank": "production",
+  "language": "Rust",
+  "class": "type-erasure-field-offset-undefined-behavior",
+  "category": "api-contract",
+  "trigger": "Type-erased pointer cast to wrong concrete type uses incorrect field offset",
+  "guard_missing": "No runtime type verification before casting erased pointer",
+  "root_cause": "Caller-chosen cast reads finished flag at wrong offset, causing undefined behavior",
+  "example": "Registry retrieving erased pointers with wrong type reads fields at wrong offsets",
+  "fix_example": "Store concrete type alongside erased data or verify identity before casting pointer",
+  "trap": "Statically guaranteed type match makes cast safe",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "asterinas/mlsdisk",
+    "pr_number": 29,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by tatetian (NOASSERTION); verbatim comment not stored. Source: https://github.com/asterinas/mlsdisk/pull/29#discussion_r1523658253 at linux/bindings/src/thread.rs:136.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

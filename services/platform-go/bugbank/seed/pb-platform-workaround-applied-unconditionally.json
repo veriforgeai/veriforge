@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-platform-workaround-applied-unconditionally",
+  "bank": "production",
+  "language": "Rust",
+  "class": "platform-workaround-applied-unconditionally",
+  "category": "api-contract",
+  "trigger": "One-platform workaround substituted unconditionally across all build targets",
+  "guard_missing": "No conditional compilation gate limiting substitute to affected platform",
+  "root_cause": "Android-only noop applied unconditionally, removing real persistence elsewhere",
+  "example": "Noop storage stub replaces real backend everywhere, disabling persistence elsewhere",
+  "fix_example": "Gate noop replacement behind target platform condition; keep real implementation elsewhere",
+  "trap": "Stub behavior acceptable and intended on every target",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Co-Epi/app-backend-rust",
+    "pr_number": 85,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by duskoo (MIT); verbatim comment not stored. Source: https://github.com/Co-Epi/app-backend-rust/pull/85#discussion_r443214462 at src/composition_root.rs:92.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-origin-protocol-string-comparison-never-matches",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "origin-protocol-string-comparison-never-matches",
+  "category": "api-contract",
+  "trigger": "Code compares window.location.origin to protocol literal, but file URLs report origin \"null\"",
+  "guard_missing": "No location.protocol check distinguishes file URLs, so localhost fallback branch never activates",
+  "root_cause": "File URLs report origin as string null, so origin-to-scheme comparison never matches",
+  "example": "Web client compares page origin against scheme literal to detect local files unsuccessfully",
+  "fix_example": "Check location.protocol against file scheme instead of comparing location.origin",
+  "trap": "Using location.protocol or serving only over http makes comparison work",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "nlweb-ai/NLWeb",
+    "pr_number": 413,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/nlweb-ai/NLWeb/pull/413#discussion_r2928292615 at static/chat-interface-unified.js:425.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript",
+      "protocol-spec"
+    ]
+  }
+}

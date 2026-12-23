@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-empty-string-style-value-prevents-removal",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "empty-string-style-value-prevents-removal",
+  "category": "ui-state",
+  "trigger": "Passing empty string instead of undefined for conditional React style properties prevents proper style removal",
+  "guard_missing": "Missing undefined fallback for conditional style values in React inline style objects",
+  "root_cause": "Conditional style uses empty string instead of undefined so stale background persists after change",
+  "example": "A React component sets backgroundColor to empty string when condition is false, leaving stale styles applied",
+  "fix_example": "Use undefined for inactive conditional style value so framework removes property",
+  "trap": "When the style property is always provided with a concrete value",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ebs-integrator/ebs-design",
+    "pr_number": 142,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by marcellefter (MIT); verbatim comment not stored. Source: https://github.com/ebs-integrator/ebs-design/pull/142#discussion_r635205210 at src/components/atoms/Avatar/Avatar.tsx:39.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

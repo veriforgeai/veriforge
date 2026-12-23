@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-string-payload-crashes-error-constructor",
+  "bank": "production",
+  "language": "Python",
+  "class": "string-payload-crashes-error-constructor",
+  "category": "error-handling",
+  "trigger": "non-JSON response text passed as structured data to an error class that indexes it",
+  "guard_missing": "no type check before passing raw text where a mapping is expected",
+  "root_cause": "Error constructor indexes payload expecting mapping so plain text response crashes message formatting",
+  "example": "a plain-text error response is handed to the exception constructor which crashes while formatting the message",
+  "fix_example": "Convert non mapping payload to safe text representation before constructing status error",
+  "trap": "when the error class accepts arbitrary payload types without indexing them",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cernanalysispreservation/cap-client",
+    "pr_number": 135,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by annatrz (GPL-2.0); verbatim comment not stored. Source: https://github.com/cernanalysispreservation/cap-client/pull/135#discussion_r395486412 at cap_client/cap_api.py:83.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

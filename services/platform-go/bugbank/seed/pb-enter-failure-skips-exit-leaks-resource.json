@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-enter-failure-skips-exit-leaks-resource",
+  "bank": "production",
+  "language": "Python",
+  "class": "enter-failure-skips-exit-leaks-resource",
+  "category": "resource-lifecycle",
+  "trigger": "Exception inside __aenter__ after acquiring resource prevents __aexit__ execution",
+  "guard_missing": "__aenter__ lacks cleanup for acquired resources when later steps fail",
+  "root_cause": "Enter acquires resource then fails later step so exit cleanup never runs and resource leaks",
+  "example": "Async enter opens pool, then callback registration fails, leaking pool",
+  "fix_example": "Clean up already acquired resources when later enter steps fail before returning",
+  "trap": "No fallible step follows acquisition inside enter or enter cleans up on its own failure",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "anyio.readthedocs.io",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (anyio.readthedocs.io); verbatim page text not stored. Source: https://anyio.readthedocs.io/en/stable/contextmanagers.html.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

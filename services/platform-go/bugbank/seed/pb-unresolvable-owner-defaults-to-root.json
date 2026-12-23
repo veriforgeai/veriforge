@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unresolvable-owner-defaults-to-root",
+  "bank": "production",
+  "language": "Python",
+  "class": "unresolvable-owner-defaults-to-root",
+  "category": "resource-lifecycle",
+  "trigger": "file push leaves ownership unset when the owner name cannot be resolved",
+  "guard_missing": "no numeric id fallback when name resolution fails",
+  "root_cause": "Push passes owner names requiring resolution so unresolvable numeric owners leave ownership unset becoming root-owned",
+  "example": "copying a file owned by an unlisted uid leaves ownership unset and the copy becomes root-owned",
+  "fix_example": "Pass numeric user and group identifiers directly when names cannot resolve ownership reliably",
+  "trap": "when the destination intentionally runs as root and ownership reset is desired",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "canonical/charmlibs",
+    "pr_number": 869,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by tonyandrewmeyer (Apache-2.0); verbatim comment not stored. Source: https://github.com/canonical/charmlibs/pull/869#discussion_r4818995815 at pathops/src/charmlibs/pathops/_container_path.py:650.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

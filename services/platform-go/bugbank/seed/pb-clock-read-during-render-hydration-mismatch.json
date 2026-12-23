@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-clock-read-during-render-hydration-mismatch",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "clock-read-during-render-hydration-mismatch",
+  "category": "ui-state",
+  "trigger": "Render reads current time via Date.now, producing different server and client output.",
+  "guard_missing": "No deterministic time value passed from server or client-only deferral guard.",
+  "root_cause": "Render reads current time directly so server and client generate different markup",
+  "example": "Component formats current time during render; server and client in different timezones produce mismatched HTML strings.",
+  "fix_example": "Pass deterministic time from server or defer time rendering until after hydration",
+  "trap": "Time value passed as server prop and formatted identically on both sides.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "glitchreplay.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (glitchreplay.com); verbatim page text not stored. Source: https://glitchreplay.com/blog/react-hydration-error-postmortem.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "typescript"
+    ]
+  }
+}

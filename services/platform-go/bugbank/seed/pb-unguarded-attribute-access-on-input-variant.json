@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unguarded-attribute-access-on-input-variant",
+  "bank": "production",
+  "language": "Python",
+  "class": "unguarded-attribute-access-on-input-variant",
+  "category": "api-contract",
+  "trigger": "Handler reads deep attributes assuming every input variant carries them",
+  "guard_missing": "No presence check that event variant carries accessed attribute chain",
+  "root_cause": "Deep event attributes dereferenced without verifying lightweight variant provides them",
+  "example": "Handler reads deep chain on lightweight forwarded event lacking it, crashing",
+  "fix_example": "Guard deep access with presence check; skip annotation when absent",
+  "trap": "Every input variant guaranteed to carry accessed attributes",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "hangoutsbot/hangoutsbot",
+    "pr_number": 839,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by endofline (AGPL-3.0); verbatim comment not stored. Source: https://github.com/hangoutsbot/hangoutsbot/pull/839#discussion_r111658916 at hangupsbot/plugins/_chatbridge/chatbridge_syncrooms.py:67.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

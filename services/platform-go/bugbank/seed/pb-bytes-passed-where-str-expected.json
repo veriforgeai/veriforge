@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-bytes-passed-where-str-expected",
+  "bank": "production",
+  "language": "Python",
+  "class": "bytes-passed-where-str-expected",
+  "category": "api-contract",
+  "trigger": "Python 3 code passes bytes to a C extension API expecting str",
+  "guard_missing": "No decode or type conversion before crossing the FFI boundary",
+  "root_cause": "Python 3 bytes value reaches SWIG interface whose contract requires text string",
+  "example": "A SWIG-wrapped library receives a bytes object where its interface contract requires a str",
+  "fix_example": "Convert bytes to str via decode before passing to FFI API",
+  "trap": "Running on Python 2 where bytes and str are interchangeable",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kpreid/shinysdr",
+    "pr_number": 119,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by kpreid (GPL-3.0); verbatim comment not stored. Source: https://github.com/kpreid/shinysdr/pull/119#discussion_r237145860 at shinysdr/plugins/limesdr.py:188.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

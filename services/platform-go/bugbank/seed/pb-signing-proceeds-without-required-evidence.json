@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-signing-proceeds-without-required-evidence",
+  "bank": "production",
+  "language": "Go",
+  "class": "signing-proceeds-without-required-evidence",
+  "category": "security",
+  "trigger": "Missing TLS state logs warning then signs proof with empty fingerprint",
+  "guard_missing": "Return error when required security evidence is absent before signing",
+  "root_cause": "Missing TLS state only warns then signs proof carrying empty fingerprint without evidence",
+  "example": "TEE signing function proceeds with empty TLS fingerprint when connection state is nil",
+  "fix_example": "Return error without signing when required TLS fingerprint is missing",
+  "trap": "TLS state is optional in the deployment architecture and empty fingerprint is acceptable",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "0gfoundation/0g-serving-broker",
+    "pr_number": 439,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Ravenyjh (unknown); verbatim comment not stored. Source: https://github.com/0gfoundation/0g-serving-broker/pull/439#discussion_r3062465155 at api/inference/internal/ctrl/chatbot.go:386.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

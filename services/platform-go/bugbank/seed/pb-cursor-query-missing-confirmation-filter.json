@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cursor-query-missing-confirmation-filter",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "cursor-query-missing-confirmation-filter",
+  "category": "data-integrity",
+  "trigger": "Aggregate cursor query scans unconfirmed rows without height filter",
+  "guard_missing": "Missing block height filter on max aggregate query",
+  "root_cause": "Max sort-key query includes future unconfirmed rows lacking confirmed block height",
+  "example": "Sync cursor computes MAX over interactions without filtering by confirmed block height",
+  "fix_example": "Filter interactions by block_height at or below finished confirmed height",
+  "trap": "When all rows are confirmed, extra filter is redundant",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "warp-contracts/gateway",
+    "pr_number": 169,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by janekolszak (unknown); verbatim comment not stored. Source: https://github.com/warp-contracts/gateway/pull/169#discussion_r1273485724 at src/gateway/LastTxSyncer.ts:45.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-init-error-returns-partial-struct",
+  "bank": "production",
+  "language": "Go",
+  "class": "init-error-returns-partial-struct",
+  "category": "error-handling",
+  "trigger": "Constructor returns non-nil struct with nil fields when initialization fails instead of returning error",
+  "guard_missing": "Missing nil return or error propagation on initialization failure path",
+  "root_cause": "Initialization failure returns non-nil struct with nil clients instead of signalling failure",
+  "example": "AWS S3 client constructor returns empty struct with nil session on credential failure",
+  "fix_example": "Return nil on session creation failure instead of partially initialized struct",
+  "trap": "When caller explicitly checks all fields before use, partial struct is acceptable",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "skroutz/downloader",
+    "pr_number": 25,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by fragoulis (GPL-3.0); verbatim comment not stored. Source: https://github.com/skroutz/downloader/pull/25#discussion_r868953755 at processor/filestorage/s3.go:22.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

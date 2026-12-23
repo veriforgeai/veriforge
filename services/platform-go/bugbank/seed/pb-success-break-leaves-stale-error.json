@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-success-break-leaves-stale-error",
+  "bank": "production",
+  "language": "Go",
+  "class": "success-break-leaves-stale-error",
+  "category": "error-handling",
+  "trigger": "Retry loop breaks on success but returns error variable set by a prior failed iteration.",
+  "guard_missing": "Success path does not clear the error variable before breaking.",
+  "root_cause": "Verification loop breaks on success without clearing error stored from earlier failed key attempt",
+  "example": "Certificate verification tries multiple keys, breaks on first success, returns error from earlier failure.",
+  "fix_example": "Return success immediately inside loop or clear stored error before breaking on successful verification",
+  "trap": "Loop returns immediately on success rather than breaking after the loop.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "spacemeshos/poet",
+    "pr_number": 514,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by fasmat (MIT); verbatim comment not stored. Source: https://github.com/spacemeshos/poet/pull/514#discussion_r1781222750 at registration/registration.go:408.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

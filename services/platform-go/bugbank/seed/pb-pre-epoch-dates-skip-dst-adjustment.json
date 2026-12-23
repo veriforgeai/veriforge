@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-pre-epoch-dates-skip-dst-adjustment",
+  "bank": "production",
+  "language": "Go",
+  "class": "pre-epoch-dates-skip-dst-adjustment",
+  "category": "api-contract",
+  "trigger": "Timezone offset requested for a date before 1970; host DST data starts at the epoch",
+  "guard_missing": "No mapping of pre-epoch years to equivalent post-epoch years before DST lookup",
+  "root_cause": "Host timezone data starting at epoch makes pre-epoch daylight saving lookup return standard offset",
+  "example": "A date library returns winter offset for a 1968 summer date because host timezone data begins at 1970",
+  "fix_example": "Map pre-epoch year to equivalent post-epoch year before querying daylight saving adjustment",
+  "trap": "Dates after the epoch, or libraries documented to follow historical timezone rules",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "bugzilla.mozilla.org",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (bugzilla.mozilla.org); verbatim page text not stored. Source: https://bugzilla.mozilla.org/show_bug.cgi?id=58116.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go",
+      "js-runtime-spec"
+    ]
+  }
+}

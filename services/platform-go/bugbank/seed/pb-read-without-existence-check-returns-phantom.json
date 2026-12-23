@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-read-without-existence-check-returns-phantom",
+  "bank": "production",
+  "language": "Go",
+  "class": "read-without-existence-check-returns-phantom",
+  "category": "api-contract",
+  "trigger": "Read handler returns a resource object without verifying the resource exists at the remote location",
+  "guard_missing": "Existence check that returns a not-found error for missing resources",
+  "root_cause": "Read returns fabricated object without checking addressed working directory actually exists",
+  "example": "A config Read returns an object for a nonexistent working directory instead of a not-found error",
+  "fix_example": "Resolve external ID to working directory, return NotFound when directory missing",
+  "trap": "When the read handler intentionally returns a default object for missing resources",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "lyraproj/lyra",
+    "pr_number": 300,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by thallgren (Apache-2.0); verbatim comment not stored. Source: https://github.com/lyraproj/lyra/pull/300#discussion_r291494456 at cmd/goplugin-terraform/resource/configuration.go:38.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

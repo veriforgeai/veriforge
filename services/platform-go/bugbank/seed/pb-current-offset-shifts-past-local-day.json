@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-current-offset-shifts-past-local-day",
+  "bank": "production",
+  "language": "Go",
+  "class": "current-offset-shifts-past-local-day",
+  "category": "data-integrity",
+  "trigger": "Past UTC timestamp converted to local day with today's offset after offset changes between logins",
+  "guard_missing": "Offset in force at record time not stored with the timestamp",
+  "root_cause": "Past timestamp converted using current offset after seasonal change shifts derived local day",
+  "example": "Streak logic rebuilds a past login's calendar day from its stored UTC instant using the present offset",
+  "fix_example": "Store local day or record-time offset alongside timestamp at event time",
+  "trap": "Fixed-offset region where current and record-time offsets always agree",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "hamzaghouri.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (hamzaghouri.com); verbatim page text not stored. Source: https://hamzaghouri.com/blog/daylight-saving-time-bug-login-streaks/.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

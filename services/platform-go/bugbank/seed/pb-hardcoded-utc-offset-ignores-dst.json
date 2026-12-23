@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-hardcoded-utc-offset-ignores-dst",
+  "bank": "production",
+  "language": "Python",
+  "class": "hardcoded-utc-offset-ignores-dst",
+  "category": "data-integrity",
+  "trigger": "Job computes local time windows using a hardcoded fixed UTC offset constant",
+  "guard_missing": "No timezone-aware conversion tracking daylight saving offset changes",
+  "root_cause": "Fixed UTC offset ignores daylight saving shift, so local window drifts one hour after clock change",
+  "example": "Job adds a constant offset to UTC for local windows; after a clock change, reports cover wrong hours",
+  "fix_example": "Replace fixed offset with timezone-aware conversion using IANA zone and verify computed local window bounds",
+  "trap": "Fixed offset is correct when the region never observes daylight saving time",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "dev.to",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (dev.to); verbatim page text not stored. Source: https://dev.to/kushagrabhalla/the-outage-that-wasnt-in-the-runbook-a-timezone-bug-postmortem-ebe.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

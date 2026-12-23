@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-wrong-threshold-admits-invalid-value",
+  "bank": "production",
+  "language": "Go",
+  "class": "wrong-threshold-admits-invalid-value",
+  "category": "error-handling",
+  "trigger": "Validation check uses an incorrect threshold that admits values it should reject",
+  "guard_missing": "Exact equality check replaced by a looser comparison with the wrong bound",
+  "root_cause": "Loosened session threshold admits two sessions without gating downstream duration checks",
+  "example": "Changing a session count check from requiring exactly one to allowing up to two lets invalid states pass",
+  "fix_example": "Return success on two sessions or skip dependent checks via explicit flag",
+  "trap": "Multiple sessions are valid and downstream checks tolerate split recordings",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "livepeer/stream-tester",
+    "pr_number": 281,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by victorges (unknown); verbatim comment not stored. Source: https://github.com/livepeer/stream-tester/pull/281#discussion_r1151059132 at internal/app/recordtester/recordtester_app.go:262.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

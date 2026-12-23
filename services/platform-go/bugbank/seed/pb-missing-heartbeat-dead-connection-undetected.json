@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-missing-heartbeat-dead-connection-undetected",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "missing-heartbeat-dead-connection-undetected",
+  "category": "resource-lifecycle",
+  "trigger": "Long-lived connection breaks silently without heartbeat traffic detecting peer loss",
+  "guard_missing": "No application ping-pong heartbeat detecting break and firing close",
+  "root_cause": "Long-lived connection sends no periodic heartbeat so silent peer loss never triggers close handling",
+  "example": "Chat socket without ping interval misses server disappearance, skipping reconnect",
+  "fix_example": "Send periodic ping frames and close connection when pong misses timeout",
+  "trap": "Short-lived connections or ones with read timeouts that surface peer loss without any heartbeat",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "websockets.readthedocs.io",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (websockets.readthedocs.io); verbatim page text not stored. Source: https://websockets.readthedocs.io/en/10.4/topics/timeouts.html.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "typescript"
+    ]
+  }
+}

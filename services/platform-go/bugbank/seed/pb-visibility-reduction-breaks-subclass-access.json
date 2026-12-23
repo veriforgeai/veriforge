@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-visibility-reduction-breaks-subclass-access",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "visibility-reduction-breaks-subclass-access",
+  "category": "api-contract",
+  "trigger": "Changing public members to protected breaks subclasses accessing them directly",
+  "guard_missing": "Checking all subclasses before reducing member visibility",
+  "root_cause": "Reducing public fields to protected breaks external watcher and custom subclasses accessing them directly",
+  "example": "Making fields protected breaks external subclasses that reference them",
+  "fix_example": "Keep fields public or add accessors updating all external consumers before restricting visibility",
+  "trap": "When no subclass or external code accesses the affected members",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "EOSIO/demux-js",
+    "pr_number": 169,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by olivierbeaulieu (MIT); verbatim comment not stored. Source: https://github.com/EOSIO/demux-js/pull/169#discussion_r301664104 at src/AbstractActionReader.ts:34.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

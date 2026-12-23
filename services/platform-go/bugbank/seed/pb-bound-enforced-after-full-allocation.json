@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-bound-enforced-after-full-allocation",
+  "bank": "production",
+  "language": "Rust",
+  "class": "bound-enforced-after-full-allocation",
+  "category": "api-contract",
+  "trigger": "Deserializing size-bounded collection allocates all elements before checking count limit",
+  "guard_missing": "Bounded visitor rejects excessive declared counts before allocating elements",
+  "root_cause": "Maximum checked only after fully decoding sequence, so oversized input allocates all elements",
+  "example": "deserialize_with function decodes entire Vec then checks length, allowing memory exhaustion from oversized input",
+  "fix_example": "Use bounded visitor rejecting declared counts above maximum before decoding remaining elements",
+  "trap": "Deserializer already enforces bounds during decoding via bounded visitor",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ZettaScaleLabs/hiroz",
+    "pr_number": 382,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/ZettaScaleLabs/hiroz/pull/382#discussion_r4573632636 at crates/hiroz-cdr/src/lib.rs:39.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

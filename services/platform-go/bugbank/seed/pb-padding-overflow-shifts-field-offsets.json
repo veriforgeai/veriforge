@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-padding-overflow-shifts-field-offsets",
+  "bank": "production",
+  "language": "Go",
+  "class": "padding-overflow-shifts-field-offsets",
+  "category": "data-integrity",
+  "trigger": "Overlong input overflows fixed-width padding, shifting subsequent field offsets",
+  "guard_missing": "No length validation against fixed-width field capacity before padding",
+  "root_cause": "Writer pads identifiers to fixed width without checking longer values shifting offsets",
+  "example": "Writer pads identifiers to 64 bytes, longer identifier shifts record offsets",
+  "fix_example": "Validate identifier length against capacity before padding; reject or truncate safely",
+  "trap": "Guaranteed maximum input length makes padding assumption safe",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "application-research/autoretrieve",
+    "pr_number": 175,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by rvagg (unknown); verbatim comment not stored. Source: https://github.com/application-research/autoretrieve/pull/175#discussion_r1095319966 at blocks/randompruner.go:272.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

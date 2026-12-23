@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-alphabetical-sort-breaks-dependency-order",
+  "bank": "production",
+  "language": "Go",
+  "class": "alphabetical-sort-breaks-dependency-order",
+  "category": "api-contract",
+  "trigger": "Items with dependency ordering sorted alphabetically before sequential generation",
+  "guard_missing": "Topological sort respecting dependencies before generating ordered operations",
+  "root_cause": "Alphabetical sorting reorders column additions before columns referenced by AFTER clauses exist",
+  "example": "Sorting columns alphabetically before generating ADD COLUMN statements with AFTER clauses referencing columns not yet added",
+  "fix_example": "Emit additions in target schema order respecting AFTER dependency chain",
+  "trap": "When items have no inter-dependencies and any order produces valid output",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "schemalex/schemalex",
+    "pr_number": 54,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by kumatch (MIT); verbatim comment not stored. Source: https://github.com/schemalex/schemalex/pull/54#discussion_r168711061 at diff/diff.go:311.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

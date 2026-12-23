@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-dynamic-allocation-precedes-fixed-reservation",
+  "bank": "production",
+  "language": "Go",
+  "class": "dynamic-allocation-precedes-fixed-reservation",
+  "category": "resource-lifecycle",
+  "trigger": "Dynamic port requests fulfilled before fixed reservations are placed",
+  "guard_missing": "Reserve all fixed ports before allocating any dynamic ones",
+  "root_cause": "Dynamic port allocation runs before fixed reservations so kernel assigns requested fixed port dynamically first",
+  "example": "Kernel assigns ephemeral port to dynamic request, then fixed request for same port fails despite port being free",
+  "fix_example": "Reserve every fixed port first holding reservations while allocating control and dynamic ports",
+  "trap": "When all requests are dynamic or all fixed, ordering does not matter",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "hermeticbuild/rules_itest",
+    "pr_number": 99,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by dzbarsky (MIT); verbatim comment not stored. Source: https://github.com/hermeticbuild/rules_itest/pull/99#discussion_r4363973115 at cmd/svcinit/main.go:407.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-hex-prefix-not-stripped-before-decode",
+  "bank": "production",
+  "language": "Go",
+  "class": "hex-prefix-not-stripped-before-decode",
+  "category": "api-contract",
+  "trigger": "Strict hex decoder rejects standard 0x-prefixed keys because prefix never stripped beforehand",
+  "guard_missing": "No prefix normalization runs before decoding, and resulting error only logs warning",
+  "root_cause": "Strict decoder receives standard prefixed key without stripping, fails parsing, only logs warning",
+  "example": "Key push fails silently because prefixed hex private key decoded without stripping, error only logs",
+  "fix_example": "Strip optional hex prefix before decoding and surface decoding failures as errors",
+  "trap": "Keys stored unprefixed or prefix trimmed before decoding makes parse succeed",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "0gfoundation/0g-serving-broker",
+    "pr_number": 379,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Ravenyjh (unknown); verbatim comment not stored. Source: https://github.com/0gfoundation/0g-serving-broker/pull/379#discussion_r3028718531 at api/fine-tuning/internal/services/finalizer.go:228.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}
