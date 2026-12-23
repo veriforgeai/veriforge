@@ -175,3 +175,16 @@ func TestDefensiveValidationNoiseDemotedAtLowOnly(t *testing.T) {
 		t.Fatalf("split = %d pr / %d hardening / %d audit, want 1/3/0: %+v", len(pr), len(hardening), len(audit), got)
 	}
 }
+
+func TestCsvStrictDemotedAtAnySeverity(t *testing.T) {
+	changed := changedLinesFromDiffFiles(parseUnifiedDiff(scopeTestDiff))
+	findings := []ReviewFinding{
+		{Severity: "medium", File: "app.go", Line: 11, Title: "csv reader is opened without strict mode, so unclosed-quote rows are silently swallowed"},
+		{Severity: "medium", File: "app.go", Line: 11, Title: "Unguarded division by zero on user input"},
+	}
+	got := classifyFindingScope(changed, findings)
+	pr, hardening, audit := splitFindingsByScope(got)
+	if len(pr) != 1 || len(hardening) != 1 || len(audit) != 0 {
+		t.Fatalf("split = %d pr / %d hardening / %d audit, want 1/1/0: %+v", len(pr), len(hardening), len(audit), got)
+	}
+}
