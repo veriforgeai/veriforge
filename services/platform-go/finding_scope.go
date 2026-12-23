@@ -36,7 +36,7 @@ func isLowHardeningFinding(finding ReviewFinding) bool {
 	// medium, all weak/true-low). The finding stays visible in the
 	// hardening section; it just never blocks a PR.
 	title := strings.ToLower(finding.Title)
-	if strings.Contains(title, "csv") && strings.Contains(title, "strict") {
+	if strings.Contains(title, "csv reader") && strings.Contains(title, "strict mode") {
 		return true
 	}
 	return false
