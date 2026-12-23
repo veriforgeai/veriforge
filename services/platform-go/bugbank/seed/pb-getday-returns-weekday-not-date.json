@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-getday-returns-weekday-not-date",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "getday-returns-weekday-not-date",
+  "category": "ui-state",
+  "trigger": "JavaScript Date getDay used where day-of-month getDate is intended",
+  "guard_missing": "Use getDate for day of month, keep getDay for weekday",
+  "root_cause": "getDay returns weekday index, not month day; card displays wrong date number.",
+  "example": "Session card renders weekday index instead of calendar day number for each date",
+  "fix_example": "Replace getDay() with getDate() for day-of-month, keeping getDay only for weekday.",
+  "trap": "Not a bug when weekday number is the intended display value",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "uwblueprint/focus-on-nature",
+    "pr_number": 257,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by twilkhoo (unknown); verbatim comment not stored. Source: https://github.com/uwblueprint/focus-on-nature/pull/257#discussion_r1083714803 at frontend/src/components/pages/RegistrantExperience/SessionSelection/SessionCard.tsx:34.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript",
+      "js-runtime-spec"
+    ]
+  }
+}

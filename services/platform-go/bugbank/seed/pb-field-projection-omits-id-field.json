@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-field-projection-omits-id-field",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "field-projection-omits-id-field",
+  "category": "api-contract",
+  "trigger": "Response mapping explicitly lists fields and omits identifier consumers need",
+  "guard_missing": "Spread serialized model or exhaustively assert projected keys",
+  "root_cause": "Hand-built response lists name and description only, dropping _id required for UI links",
+  "example": "Response lists name and description but drops _id, breaking client links",
+  "fix_example": "Spread serialized document into response instead of enumerating fields, keeping isMember override",
+  "trap": "Not a bug when contract deliberately exposes only listed fields",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "bluehalo/node-rest-starter",
+    "pr_number": 148,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jrassa (unknown); verbatim comment not stored. Source: https://github.com/bluehalo/node-rest-starter/pull/148#discussion_r736820236 at src/app/core/teams/teams.service.js:410.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

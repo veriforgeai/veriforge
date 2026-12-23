@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-missing-format-prefix-leaves-placeholder",
+  "bank": "production",
+  "language": "Python",
+  "class": "missing-format-prefix-leaves-placeholder",
+  "category": "api-contract",
+  "trigger": "Format prefix removed from string containing placeholders, leaving braces literal.",
+  "guard_missing": "Keep f-string prefix or interpolate placeholder explicitly before use.",
+  "root_cause": "Removed f-string prefix leaves brace placeholder literal in the generated repository URL",
+  "example": "Repository URL contains literal {release} segment because the f prefix was dropped.",
+  "fix_example": "Restore the f-string prefix so release variable interpolates into the repository URL",
+  "trap": "Braces are deliberate template syntax consumed later by format call",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "openSUSE/opi",
+    "pr_number": 121,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by aylen384 (GPL-3.0); verbatim comment not stored. Source: https://github.com/openSUSE/opi/pull/121#discussion_r1114205414 at opi/plugins/yandex-browser.py:26.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-empty-rawmessage-marshal-fails",
+  "bank": "production",
+  "language": "Go",
+  "class": "empty-rawmessage-marshal-fails",
+  "category": "api-contract",
+  "trigger": "non-nil zero-length json.RawMessage field marshaled as absent payload",
+  "guard_missing": "empty non-nil slice not normalized to nil before marshaling",
+  "root_cause": "json.RawMessage treats a non-nil empty slice as invalid JSON, so marshaling fails instead of encoding absence.",
+  "example": "initialize RawMessage as []byte{} instead of nil, then marshal payload and fail",
+  "fix_example": "Normalize empty non-nil raw JSON to nil, or use a wrapper type that maps nil to null.",
+  "trap": "Not a bug when the field always holds validated non-empty JSON or nil marks absence.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "pkg.go.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (pkg.go.dev); verbatim page text not stored. Source: https://pkg.go.dev/goa.design/goa-ai@v0.85.0/runtime/agent/rawjson.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

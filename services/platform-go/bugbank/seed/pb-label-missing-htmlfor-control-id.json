@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-label-missing-htmlfor-control-id",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "label-missing-htmlfor-control-id",
+  "category": "ui-state",
+  "trigger": "controlId prop moved off the label so label no longer references input id",
+  "guard_missing": "keep label htmlFor bound to the input control id",
+  "root_cause": "controlId moved off the label, so its htmlFor no longer matches the input's id and the label is unassociated.",
+  "example": "Refactored field wrapper drops label for attribute, leaving screen readers without field name",
+  "fix_example": "keep htmlFor on the label bound to the same control id used by the input.",
+  "trap": "Not a bug when label directly wraps the input or aria-labelledby is set",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "CodeGrade/hourglass",
+    "pr_number": 117,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by blerner (unknown); verbatim comment not stored. Source: https://github.com/CodeGrade/hourglass/pull/117#discussion_r442859251 at app/javascript/components/workflows/professor/exams/new/editor/components/questions/Code.tsx:338.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

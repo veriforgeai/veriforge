@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-regex-admits-overflowing-quantity-values",
+  "bank": "production",
+  "language": "Go",
+  "class": "regex-admits-overflowing-quantity-values",
+  "category": "api-contract",
+  "trigger": "Regex accepts quantities whose Resource.Quantity.Value overflows or saturates int64",
+  "guard_missing": "Check bounds after parsing or reject values exceeding int64",
+  "root_cause": "Regex admits 10E and huge byte values that ParseQuantity overflows or saturates, disabling the memory cap.",
+  "example": "Pattern admits 99999999999999999999 bytes, which silently wraps or saturates, disabling the memory cap",
+  "fix_example": "Reject parsed quantities outside positive int64 range, or set maxLength and a CEL bound.",
+  "trap": "Not a bug when upstream limits bound quantity values.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "defilantech/LLMKube",
+    "pr_number": 2371,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by christiannuss-ybor (Apache-2.0); verbatim comment not stored. Source: https://github.com/defilantech/LLMKube/pull/2371#discussion_r4448423919 at api/v1alpha1/model_types.go:281.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

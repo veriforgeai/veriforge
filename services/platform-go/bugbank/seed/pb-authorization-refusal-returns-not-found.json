@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-authorization-refusal-returns-not-found",
+  "bank": "production",
+  "language": "Python",
+  "class": "authorization-refusal-returns-not-found",
+  "category": "error-handling",
+  "trigger": "Unknown provenance check refuses platform admin with same not-found detail as missing resource",
+  "guard_missing": "Distinguish refusal from nonexistent resource or allow admin through check",
+  "root_cause": "Provenance refusal raises the same 404 detail as a missing resource, even for admins.",
+  "example": "Admin troubleshooting gets 404 indistinguishable from a truly missing record",
+  "fix_example": "Give the provenance refusal its own detail, or let platform admins read unknown provenance.",
+  "trap": "Refusal intentionally shares the missing-resource 404 to avoid disclosing existence",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "mattrobinsonsre/terrapod",
+    "pr_number": 2326,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by mattrobinsonsre (MPL-2.0); verbatim comment not stored. Source: https://github.com/mattrobinsonsre/terrapod/pull/2326#discussion_r4442151905 at services/terrapod/api/routers/config_versions.py:176.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

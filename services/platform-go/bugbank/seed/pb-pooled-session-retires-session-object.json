@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-pooled-session-retires-session-object",
+  "bank": "production",
+  "language": "Go",
+  "class": "pooled-session-retires-session-object",
+  "category": "resource-lifecycle",
+  "trigger": "A shared secret is created as a session object on a pooled PKCS#11 session",
+  "guard_missing": "Create session-scoped objects on persistent session or treat missing CKA_TOKEN as session-scoped",
+  "root_cause": "Shared secret is session object on pooled session, so retiring that session destroys its handle.",
+  "example": "Retiring pooled session after another error destroys the ML-KEM secret handle",
+  "fix_example": "Create session-scoped secret objects on persistent session, treating missing CKA_TOKEN as session-scoped.",
+  "trap": "Object is token-resident, or session is never shared or retired concurrently",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "eclipse-keypont/crypto11",
+    "pr_number": 183,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Nicolas-Peiffer (MIT); verbatim comment not stored. Source: https://github.com/eclipse-keypont/crypto11/pull/183#discussion_r4790014915 at mlkem.go:86.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

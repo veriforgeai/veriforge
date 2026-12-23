@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-job-result-ignores-failure-state",
+  "bank": "production",
+  "language": "Python",
+  "class": "job-result-ignores-failure-state",
+  "category": "error-handling",
+  "trigger": "Waiting on job handle returns on terminal state regardless of result state",
+  "guard_missing": "Check result state equals success and raise on failed or skipped runs",
+  "root_cause": "Job handle result returns on terminal lifecycle state without checking result_state, so failed runs read as success.",
+  "example": "Failed migration job returns normally and deploy clears persisted migration intent",
+  "fix_example": "After waiting, assert run.result_state == SUCCESS and raise on FAILED, CANCELED or SKIPPED before completing.",
+  "trap": "Client API throws itself when run fails",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "databrickslabs/sdp-meta",
+    "pr_number": 534,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by mwojtyczka (NOASSERTION); verbatim comment not stored. Source: https://github.com/databrickslabs/sdp-meta/pull/534#discussion_r4784918902 at src/databricks/labs/sdp_meta/cli.py:1113.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

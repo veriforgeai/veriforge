@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-init-assigned-method-shadows-subclass-override",
+  "bank": "production",
+  "language": "Python",
+  "class": "init-assigned-method-shadows-subclass-override",
+  "category": "api-contract",
+  "trigger": "Constructor assigns a callable as instance attribute that subclasses override",
+  "guard_missing": "Use a real method dispatching on instance state, not instance attribute",
+  "root_cause": "Constructor assigns assemble_samples as an instance attribute, shadowing subclass overrides and hiding missing-method errors from other samplers",
+  "example": "Subclass overrides assemble_samples but instance attribute set in init wins",
+  "fix_example": "Define assemble_samples as a real method branching on instance state, and fall back when absent",
+  "trap": "Not a bug when no subclass overrides the assigned callable",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "NVIDIA/nvalchemi-toolkit",
+    "pr_number": 236,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by laserkelvin (Apache-2.0); verbatim comment not stored. Source: https://github.com/NVIDIA/nvalchemi-toolkit/pull/236#discussion_r4532845713 at nvalchemi/dynamics/sampler.py:220.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

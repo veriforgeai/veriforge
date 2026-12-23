@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-validates-recorded-version-not-runtime",
+  "bank": "production",
+  "language": "Python",
+  "class": "validates-recorded-version-not-runtime",
+  "category": "api-contract",
+  "trigger": "Compatibility check reads onboarding snapshot version, not installed plugin version",
+  "guard_missing": "Validate imported plugin runtime version against supported range",
+  "root_cause": "Check validates onboarding-recorded version, not plugin version loaded at runtime.",
+  "example": "Pinned onboarding version; unpinned cluster silently installs incompatible newer plugin",
+  "fix_example": "Also check plugin.engine_version against supported range at runtime; range-check at onboarding.",
+  "trap": "Onboarding and runtime plugin versions are always identical",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "databrickslabs/sdp-meta",
+    "pr_number": 534,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by alexott (NOASSERTION); verbatim comment not stored. Source: https://github.com/databrickslabs/sdp-meta/pull/534#discussion_r4684952934 at src/databricks/labs/sdp_meta/quality/registry.py:125.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

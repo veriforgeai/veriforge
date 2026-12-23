@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-promote-scan-bypasses-event-filter",
+  "bank": "production",
+  "language": "Go",
+  "class": "promote-scan-bypasses-event-filter",
+  "category": "resource-lifecycle",
+  "trigger": "Leader promotion enqueues objects that the event filter would skip",
+  "guard_missing": "Apply same filter predicate on promotion scan",
+  "root_cause": "Leader promotion enqueues every object, bypassing the informer filter that excludes managed objects.",
+  "example": "Finalizer added to filtered object that never receives cleanup event",
+  "fix_example": "Set the promote filter to the same informer predicate so promoted objects are filtered before enqueueing.",
+  "trap": "Not a bug when the filter excludes only objects needing no finalizer.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "tektoncd/chains",
+    "pr_number": 1882,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by infernus01 (Apache-2.0); verbatim comment not stored. Source: https://github.com/tektoncd/chains/pull/1882#discussion_r3784079639 at pkg/reconciler/taskrun/controller.go:83.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

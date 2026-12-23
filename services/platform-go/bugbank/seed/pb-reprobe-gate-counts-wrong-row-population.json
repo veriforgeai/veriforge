@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-reprobe-gate-counts-wrong-row-population",
+  "bank": "production",
+  "language": "Rust",
+  "class": "reprobe-gate-counts-wrong-row-population",
+  "category": "data-integrity",
+  "trigger": "Reprobe trigger counts all held rows instead of inactive held rows",
+  "guard_missing": "Key reprobe trigger and fill_checked on held-but-inactive counts",
+  "root_cause": "Re-probe trigger counts all held rows, not only held rows that are inactive.",
+  "example": "Most held rows active at check, later inactive, dense zero rows still factored",
+  "fix_example": "Key reprobe trigger and fill_checked on held-but-inactive row counts.",
+  "trap": "Fine when held row activity never drops after the fill check passes.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "jkitchin/pounce",
+    "pr_number": 1348,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jkitchin (EPL-2.0); verbatim comment not stored. Source: https://github.com/jkitchin/pounce/pull/1348#discussion_r4899904373 at crates/pounce-qp/src/schur.rs:907. Merged near-duplicate pattern: Generalized pattern from public PR review comment by jkitchin (EPL-2.0); verbatim comment not stored. Source: https://github.com/jkitchin/pounce/pull/1348#discussion_r4899856307 at crates/pounce-qp/src/schur.rs:907.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

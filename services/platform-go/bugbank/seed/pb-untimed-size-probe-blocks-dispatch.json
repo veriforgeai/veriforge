@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-untimed-size-probe-blocks-dispatch",
+  "bank": "production",
+  "language": "Go",
+  "class": "untimed-size-probe-blocks-dispatch",
+  "category": "concurrency",
+  "trigger": "A sequential dispatcher sends a blocking HEAD request for each missing file without timeout",
+  "guard_missing": "Add a probe timeout or reuse the worker's existing size probe",
+  "root_cause": "Dispatcher sends a blocking, timeout-free HEAD per file sequentially, so one stalled origin connection blocks all later dispatch.",
+  "example": "One stalled origin connection during a dispatcher probe prevents all later downloads from starting",
+  "fix_example": "Bound the size probe with a timeout, or let the worker's own probe supply the size.",
+  "trap": "The probe is bounded by a deadline or performed concurrently with workers",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "defilantech/LLMKube",
+    "pr_number": 2371,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by christiannuss-ybor (Apache-2.0); verbatim comment not stored. Source: https://github.com/defilantech/LLMKube/pull/2371#discussion_r4448423935 at internal/controller/model_storage.go:1416.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

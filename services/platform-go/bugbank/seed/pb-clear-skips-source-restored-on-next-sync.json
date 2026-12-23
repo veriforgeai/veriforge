@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-clear-skips-source-restored-on-next-sync",
+  "bank": "production",
+  "language": "Go",
+  "class": "clear-skips-source-restored-on-next-sync",
+  "category": "data-integrity",
+  "trigger": "Clearing picker data zeroes only the sync copy while the node source stays populated",
+  "guard_missing": "Clear the authoritative source field so later sync cannot restore cleared pickers",
+  "root_cause": "Clear zeroes the sync copy only, while the source keeps picker data restored on next sync.",
+  "example": "Next library sync copies the untouched source back and cleared template picker reappears",
+  "fix_example": "Reset both the sync data and the authoritative source field when clearing template picker data.",
+  "trap": "Not a bug when the source field is also cleared or refilled with current state.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "richardwilkes/gcs",
+    "pr_number": 1144,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by richardwilkes (MPL-2.0); verbatim comment not stored. Source: https://github.com/richardwilkes/gcs/pull/1144#discussion_r4065136823 at model/gurps/template_picker.go:93.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

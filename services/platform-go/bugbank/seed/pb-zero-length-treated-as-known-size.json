@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-zero-length-treated-as-known-size",
+  "bank": "production",
+  "language": "Go",
+  "class": "zero-length-treated-as-known-size",
+  "category": "api-contract",
+  "trigger": "HEAD response Content-Length zero is treated as a real remote size.",
+  "guard_missing": "Treat zero or absent remote size as unknown and keep cached file.",
+  "root_cause": "A HEAD Content-Length of zero is treated as the real size, rejecting valid nonempty cached files",
+  "example": "Origin returns Content-Length zero for nonempty file, causing endless cache mismatch.",
+  "fix_example": "Treat zero or absent remote size as unknown and keep the cached file",
+  "trap": "A genuinely zero-length file where size zero is trustworthy",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "defilantech/LLMKube",
+    "pr_number": 2185,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Defilan (Apache-2.0); verbatim comment not stored. Source: https://github.com/defilantech/LLMKube/pull/2185#discussion_r4372055053 at internal/controller/model_storage.go:1220.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go",
+      "http-header-trust"
+    ]
+  }
+}

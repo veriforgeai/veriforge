@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-lock-unlink-error-swallowed-leaves-stale",
+  "bank": "production",
+  "language": "Python",
+  "class": "lock-unlink-error-swallowed-leaves-stale",
+  "category": "error-handling",
+  "trigger": "Lock file deletion raises a transient Windows sharing violation that is suppressed",
+  "guard_missing": "Retry transient unlink errors and report unrecoverable cleanup failure",
+  "root_cause": "Swallowed unlink OSError leaves live lock file behind after success, making later cache access time out.",
+  "example": "Stale lock keeps live owner PID so later cache accesses time out despite ready marker",
+  "fix_example": "Retry transient unlink errors with ownership checks and surface unrecoverable cleanup failure.",
+  "trap": "Stale locks are reclaimed by expiry or stale-owner detection.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "luml-ai/luml",
+    "pr_number": 955,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/luml-ai/luml/pull/955#discussion_r4505622589 at sdk/python/sdk/luml/artifacts/_cache.py:79.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

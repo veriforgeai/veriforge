@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-grouped-transfer-state-row-mismatch",
+  "bank": "production",
+  "language": "Python",
+  "class": "grouped-transfer-state-row-mismatch",
+  "category": "data-integrity",
+  "trigger": "Grouped receive sizes state by unit count while per-graph kernels index one row per graph.",
+  "guard_missing": "Allocate state rows per update unit matching each integrator's indexing scheme.",
+  "root_cause": "grouped receive sizes state rows by group count, but per-graph integrators index one row per graph.",
+  "example": "Grouped NVE receive leaves fewer state rows than graphs, so kernels read another system's row.",
+  "fix_example": "size state rows per integrator's own count: per group for group-aware dynamics, per graph otherwise.",
+  "trap": "Not a bug when every downstream integrator stores one state row per group",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "NVIDIA/nvalchemi-toolkit",
+    "pr_number": 245,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by laserkelvin (Apache-2.0); verbatim comment not stored. Source: https://github.com/NVIDIA/nvalchemi-toolkit/pull/245#discussion_r4533361750 at nvalchemi/dynamics/base.py:1264.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

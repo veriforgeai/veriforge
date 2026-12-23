@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-seq-number-fetch-after-expunge",
+  "bank": "production",
+  "language": "Python",
+  "class": "seq-number-fetch-after-expunge",
+  "category": "data-integrity",
+  "trigger": "An EXPUNGE response arrives while client fetches messages by sequence number.",
+  "guard_missing": "Use UID and UIDVALIDITY, never sequence numbers, for message fetches.",
+  "root_cause": "EXPUNGE renumbers mailbox sequence numbers, so a fetch by cached sequence number silently returns a different message.",
+  "example": "Client fetches message 5 after an earlier message is expunged and reads wrong mail.",
+  "fix_example": "fetch by stable UID using recorded UIDVALIDITY and UIDNEXT instead of message sequence numbers.",
+  "trap": "Not a bug when no expunge can occur between listing and fetch",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "pinlyx.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (pinlyx.com); verbatim page text not stored. Source: https://pinlyx.com/glossary/imap-idle.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python",
+      "protocol-spec"
+    ]
+  }
+}

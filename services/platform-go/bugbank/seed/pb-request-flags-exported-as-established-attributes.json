@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-request-flags-exported-as-established-attributes",
+  "bank": "production",
+  "language": "Rust",
+  "class": "request-flags-exported-as-established-attributes",
+  "category": "api-contract",
+  "trigger": "Security context accept writes requested context flags into output attributes field",
+  "guard_missing": "Return response attributes from package result, not echoed request flags",
+  "root_cause": "FFI copies requested context flags into output attributes instead of flags package established",
+  "example": "Caller requests delegation; accept echoes fContextReq in pfContextAttr, so capability looks confirmed",
+  "fix_example": "Populate pfContextAttr from package response flags; report allocated memory only when actually allocated",
+  "trap": "Not a bug when request and response flags are identical",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Devolutions/sspi-rs",
+    "pr_number": 805,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by CBenoit (Apache-2.0); verbatim comment not stored. Source: https://github.com/Devolutions/sspi-rs/pull/805#discussion_r4887783022 at ffi/src/sspi/common/mod.rs:194.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

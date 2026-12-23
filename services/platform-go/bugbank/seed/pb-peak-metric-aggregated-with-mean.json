@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-peak-metric-aggregated-with-mean",
+  "bank": "production",
+  "language": "Python",
+  "class": "peak-metric-aggregated-with-mean",
+  "category": "data-integrity",
+  "trigger": "Peak memory metric accumulated across iterations with mean or last-value instead of max",
+  "guard_missing": "Reduce max-named metrics with max across iterations",
+  "root_cause": "Multi-iteration aggregation reduces peak memory metrics with mean instead of maximum.",
+  "example": "Training log reports max_ma as an average, hiding the true peak memory spike",
+  "fix_example": "Aggregate peak-named metrics such as max_ma and mem_ma using max across iterations.",
+  "trap": "Not a bug when the metric is a per-iteration average, not a peak value.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "snowflakedb/ArcticTraining",
+    "pr_number": 362,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sfc-gh-sbekman (Apache-2.0); verbatim comment not stored. Source: https://github.com/snowflakedb/ArcticTraining/pull/362#discussion_r2928905713 at arctic_training/metrics.py:183.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

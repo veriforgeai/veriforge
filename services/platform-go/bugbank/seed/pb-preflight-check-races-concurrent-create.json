@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-preflight-check-races-concurrent-create",
+  "bank": "production",
+  "language": "Go",
+  "class": "preflight-check-races-concurrent-create",
+  "category": "concurrency",
+  "trigger": "Preflight availability check runs before create; concurrent provisioning claims resource first",
+  "guard_missing": "Handle create-time conflict atomically instead of trusting preflight check",
+  "root_cause": "Separate preflight availability check races concurrent provisioning; create later conflicts",
+  "example": "Subnet availability verified, then another cluster creates service attachment first",
+  "fix_example": "Handle create-time resource-conflict error directly, or make reservation atomic with creation",
+  "trap": "Provider guarantees atomic reservation during preflight operation itself",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "openshift/hive",
+    "pr_number": 2996,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by 2uasimojo (Apache-2.0); verbatim comment not stored. Source: https://github.com/openshift/hive/pull/2996#discussion_r4487250885 at pkg/controller/privatelink/actuator/gcpactuator/gcplinkactuator.go:461.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

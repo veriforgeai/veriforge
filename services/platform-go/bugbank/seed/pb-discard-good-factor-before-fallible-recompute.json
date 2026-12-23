@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-discard-good-factor-before-fallible-recompute",
+  "bank": "production",
+  "language": "Rust",
+  "class": "discard-good-factor-before-fallible-recompute",
+  "category": "error-handling",
+  "trigger": "Successful stable factorization discarded, then compact refactor is retried",
+  "guard_missing": "Keep successful stable factor when compact refactor under fill fails",
+  "root_cause": "Fill reject discards successful stable factor, then reset depends on a fallible second compact refactor.",
+  "example": "Fill reject throws away good factor, second compact factorization fails whole reset",
+  "fix_example": "When compact refactor fails under fill, refactor and keep the stable factor for this reset.",
+  "trap": "Fine when discarded stable factor was invalid or already known stale.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "jkitchin/pounce",
+    "pr_number": 1348,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jkitchin (EPL-2.0); verbatim comment not stored. Source: https://github.com/jkitchin/pounce/pull/1348#discussion_r4899764926 at crates/pounce-qp/src/schur.rs:953.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

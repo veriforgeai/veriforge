@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-failed-size-lookup-zero-corrupts-accounting",
+  "bank": "production",
+  "language": "Rust",
+  "class": "failed-size-lookup-zero-corrupts-accounting",
+  "category": "data-integrity",
+  "trigger": "Size lookup error returns zero which is applied as real memory delta",
+  "guard_missing": "Propagate size lookup failure and skip shared memory counter update",
+  "root_cause": "Size lookup failure returns zero, which is still applied as real memory delta",
+  "example": "Cache set on missing key subtracts previous cached size and corrupts usage counter",
+  "fix_example": "Propagate size lookup failure and skip the shared memory counter update",
+  "trap": "Missing key genuinely has zero previous size and lookup confirms absence",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "3scale-labs/gsoc-wasm-filters",
+    "pr_number": 43,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by unleashed (Apache-2.0); verbatim comment not stored. Source: https://github.com/3scale-labs/gsoc-wasm-filters/pull/43#discussion_r680868383 at threescale/src/proxy.rs:120.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

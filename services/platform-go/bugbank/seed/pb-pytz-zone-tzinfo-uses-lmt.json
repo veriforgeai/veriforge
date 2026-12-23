@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-pytz-zone-tzinfo-uses-lmt",
+  "bank": "production",
+  "language": "Go",
+  "class": "pytz-zone-tzinfo-uses-lmt",
+  "category": "data-integrity",
+  "trigger": "pytz timezone passed directly as tzinfo instead of calling localize",
+  "guard_missing": "localize the datetime with the zone or use zoneinfo before attaching tzinfo",
+  "root_cause": "pytz zone attached directly as tzinfo resolves to the zone's historical LMT offset instead of the date's offset.",
+  "example": "datetime(2026,1,1, tzinfo=pytz.timezone(\"US/Eastern\")) yields -04:56 LMT offset instead of -05:00",
+  "fix_example": "call zone.localize(datetime) or use zoneinfo.ZoneInfo; never pass a pytz zone directly as tzinfo.",
+  "trap": "Not a bug with zoneinfo, which resolves the offset for the given date",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "www.timeandtool.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (www.timeandtool.com); verbatim page text not stored. Source: https://www.timeandtool.com/blog/python-datetime-timezone-guide.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

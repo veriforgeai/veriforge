@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unbounded-status-message-breaks-update",
+  "bank": "production",
+  "language": "Go",
+  "class": "unbounded-status-message-breaks-update",
+  "category": "api-contract",
+  "trigger": "Unbounded error strings appended to condition message exceed CRD field size limit",
+  "guard_missing": "Cap message length with a suffix and truncate echoed invalid names",
+  "root_cause": "Unbounded echoed names and problem lists exceed the CRD condition message limit, failing status updates.",
+  "example": "One long catalog name makes status apply fail and freezes all cluster status",
+  "fix_example": "Truncate echoed names and cap the message with an and-N-more suffix.",
+  "trap": "Status API or CRD imposes no condition message length limit",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "multigres/multigres-operator",
+    "pr_number": 793,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by graveland (Apache-2.0); verbatim comment not stored. Source: https://github.com/multigres/multigres-operator/pull/793#discussion_r4476508750 at pkg/cluster-handler/controller/multigrescluster/dynamic_tablegroups.go:366.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

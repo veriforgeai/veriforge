@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-reorg-handler-drops-replacement-tip",
+  "bank": "production",
+  "language": "Rust",
+  "class": "reorg-handler-drops-replacement-tip",
+  "category": "data-integrity",
+  "trigger": "Reorg handler ignores the incoming replacement block hash and keeps the removed branch tip",
+  "guard_missing": "update stored tip from the replacement block delivered with the reorg",
+  "root_cause": "Reorg handler ignores the replacement tip and keeps the validator pointed at the removed branch",
+  "example": "A chain reorg callback receives the new canonical head but the validator keeps the old block hash",
+  "fix_example": "Pass replacement tip through the order-pool transition, repoint and reconcile validation before revalidating orders",
+  "trap": "Not a bug when a separate delivery path updates the tip before validation",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "SorellaLabs/angstrom",
+    "pr_number": 680,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by 0xvanbeethoven (NOASSERTION); verbatim comment not stored. Source: https://github.com/SorellaLabs/angstrom/pull/680#discussion_r4030354662 at crates/angstrom-net/src/pool_manager.rs:295.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

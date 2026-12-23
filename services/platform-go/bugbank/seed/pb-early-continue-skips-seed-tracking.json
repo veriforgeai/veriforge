@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-early-continue-skips-seed-tracking",
+  "bank": "production",
+  "language": "Rust",
+  "class": "early-continue-skips-seed-tracking",
+  "category": "api-contract",
+  "trigger": "Continue before recording seed fingerprint leaves distinct-seeds set empty",
+  "guard_missing": "Record seed in set before skipping legacy child accounts",
+  "root_cause": "Continue for legacy Sapling children executes before seed fingerprint insertion, leaving distinct_seeds empty so single-seed check fails",
+  "example": "Single-seed wallet with only legacy Sapling children wrongly rejected as multi-seed",
+  "fix_example": "Record seed fingerprint before skipping legacy children, or treat distinct_seeds.len() <= 1 as single-seed",
+  "trap": "Skipping imported-key accounts with no key derivation is correct; only skip after seed tracking",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "zcash/zallet",
+    "pr_number": 1021,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by pacu (Apache-2.0); verbatim comment not stored. Source: https://github.com/zcash/zallet/pull/1021#discussion_r4933252042 at zallet-core/src/components/json_rpc/utils.rs:355.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

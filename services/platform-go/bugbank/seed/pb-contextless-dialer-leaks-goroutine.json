@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-contextless-dialer-leaks-goroutine",
+  "bank": "production",
+  "language": "Go",
+  "class": "contextless-dialer-leaks-goroutine",
+  "category": "resource-lifecycle",
+  "trigger": "context-cancelled Dial through custom proxy dialer lacking ContextDialer implementation",
+  "guard_missing": "no context-aware dial fallback, so cancellation cannot interrupt blocked dial",
+  "root_cause": "Legacy dialer lacking ContextDialer is called in a goroutine that survives context cancellation until timeout.",
+  "example": "wrapper calls legacy Dial in goroutine after ctx cancel and waits until timeout",
+  "fix_example": "Implement ContextDialer, or ensure the legacy dial goroutine is bounded and aborted when context ends.",
+  "trap": "Not a bug when the custom dialer implements ContextDialer so cancellation interrupts it.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "pkg.go.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (pkg.go.dev); verbatim page text not stored. Source: https://pkg.go.dev/golang.org/x/net@v0.62.1-0.20261111195053-e44ac12c0d40/proxy.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

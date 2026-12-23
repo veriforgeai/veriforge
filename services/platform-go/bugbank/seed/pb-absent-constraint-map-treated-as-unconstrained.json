@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-absent-constraint-map-treated-as-unconstrained",
+  "bank": "production",
+  "language": "Python",
+  "class": "absent-constraint-map-treated-as-unconstrained",
+  "category": "security",
+  "trigger": "Optional constraint map absent is interpreted as permitting any engine or backend",
+  "guard_missing": "Reject settings when the item declares no constraints",
+  "root_cause": "Absent constraint map treated as unconstrained, letting low-privilege consumer override engine and backend.",
+  "example": "Low-privilege user overrides engine version on item lacking constraint map",
+  "fix_example": "Reject execution-backend or engine-version with 422 when the item declares no constraints.",
+  "trap": "Not a bug when the caller already holds admin rights over that setting",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "mattrobinsonsre/terrapod",
+    "pr_number": 2326,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by mattrobinsonsre (MPL-2.0); verbatim comment not stored. Source: https://github.com/mattrobinsonsre/terrapod/pull/2326#discussion_r4442151926 at services/terrapod/api/routers/catalog.py:1062.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

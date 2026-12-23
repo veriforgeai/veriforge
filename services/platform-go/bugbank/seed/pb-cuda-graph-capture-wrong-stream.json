@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cuda-graph-capture-wrong-stream",
+  "bank": "production",
+  "language": "Python",
+  "class": "cuda-graph-capture-wrong-stream",
+  "category": "concurrency",
+  "trigger": "Custom kernel launches on its own stream during CUDA graph capture",
+  "guard_missing": "Bind custom-op launches to PyTorch current CUDA stream",
+  "root_cause": "Custom kernel launches on its own stream, so CUDA graph capture on PyTorch current stream omits the update",
+  "example": "Warp half-step runs outside captured stream so replayed graph omits update",
+  "fix_example": "Bind custom-op launches to torch.cuda.current_stream() so captured graphs include the kernel",
+  "trap": "Kernel runs eagerly outside graph capture where stream choice is harmless",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "NVIDIA/nvalchemi-toolkit",
+    "pr_number": 264,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by zubatyuk (Apache-2.0); verbatim comment not stored. Source: https://github.com/NVIDIA/nvalchemi-toolkit/pull/264#discussion_r4805636945 at test/dynamics/test_langevin_device_seed.py:463.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

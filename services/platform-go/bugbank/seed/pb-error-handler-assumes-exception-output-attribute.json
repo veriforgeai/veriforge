@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-error-handler-assumes-exception-output-attribute",
+  "bank": "production",
+  "language": "Python",
+  "class": "error-handler-assumes-exception-output-attribute",
+  "category": "error-handling",
+  "trigger": "Broad exception handler logs err.output on an exception without that attribute",
+  "guard_missing": "Use getattr fallback or str(err) when logging caught exception",
+  "root_cause": "Broad except catches errors without output attribute, then logging err.output raises AttributeError masking the original failure",
+  "example": "Reload command raises OSError and logging err.output throws AttributeError",
+  "fix_example": "Log getattr(err, 'output', str(err)), or narrow the handler to CalledProcessError only",
+  "trap": "Only CalledProcessError with guaranteed output attribute can be caught",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "OISF/suricata-update",
+    "pr_number": 351,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (GPL-2.0); verbatim comment not stored. Source: https://github.com/OISF/suricata-update/pull/351#discussion_r2019515879 at suricata/update/main.py:1413.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

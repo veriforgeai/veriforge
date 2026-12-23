@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-serialization-fallback-rejects-json-safe-converted-values",
+  "bank": "production",
+  "language": "Python",
+  "class": "serialization-fallback-rejects-json-safe-converted-values",
+  "category": "api-contract",
+  "trigger": "Deserialized non-model value like UUID is rejected during JSON serialization",
+  "guard_missing": "Fallback serializer handles only model instances, not other converted types",
+  "root_cause": "Serializer default handles only BaseModel, rejecting other converted JSON-safe values such as UUID with TypeError",
+  "example": "Union parameter parsed to UUID fails adapter dump with TypeError",
+  "fix_example": "Extend the JSON default to serialize UUID, datetime, enum and similar converted values to JSON-safe forms",
+  "trap": "Not a bug when parameter values remain plain JSON types",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Future-House/aviary",
+    "pr_number": 395,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/Future-House/aviary/pull/395#discussion_r4653882308 at src/aviary/tools/base.py:66.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

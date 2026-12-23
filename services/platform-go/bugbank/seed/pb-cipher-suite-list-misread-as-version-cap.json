@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cipher-suite-list-misread-as-version-cap",
+  "bank": "production",
+  "language": "Go",
+  "class": "cipher-suite-list-misread-as-version-cap",
+  "category": "api-contract",
+  "trigger": "Advertising only PKCS#1 cipher suites does not stop dual-version server negotiating TLS 1.3",
+  "guard_missing": "Set maximum TLS version explicitly or document required transport configuration",
+  "root_cause": "Restricting cipher suites to PKCS#1 does not cap TLS version, so dual-version server negotiates TLS 1.3 and fails",
+  "example": "Client offers only pre-TLS1.3 algorithms; server negotiates TLS 1.3 and handshake fails",
+  "fix_example": "Set explicit maximum TLS version or documented transport configuration instead of relying on cipher suite selection",
+  "trap": "Remote server is pinned to one TLS version",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "AzureAD/microsoft-authentication-library-for-go",
+    "pr_number": 686,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by gladjohn (MIT); verbatim comment not stored. Source: https://github.com/AzureAD/microsoft-authentication-library-for-go/pull/686#discussion_r4433980409 at apps/confidential/confidential.go:424.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

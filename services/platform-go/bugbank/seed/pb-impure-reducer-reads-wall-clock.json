@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-impure-reducer-reads-wall-clock",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "impure-reducer-reads-wall-clock",
+  "category": "ui-state",
+  "trigger": "A reducer constructs or updates state with new Date or another clock read",
+  "guard_missing": "Reducer must stay pure; thread timestamp through the action payload",
+  "root_cause": "Reducer calls new Date directly, making state updates impure and non-reproducible across action replays",
+  "example": "Store reducer sets lastUpdated from new Date so replayed actions yield different state",
+  "fix_example": "Pass the timestamp in the action payload and let the reducer read only action-provided values",
+  "trap": "Reducer intentionally records current time and replayability is not required",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "MLVETDevelopers/mlvet",
+    "pr_number": 352,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by chloebrett (Apache-2.0); verbatim comment not stored. Source: https://github.com/MLVETDevelopers/mlvet/pull/352#discussion_r987580854 at src/renderer/store/downloadModel/reducer.ts:31.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

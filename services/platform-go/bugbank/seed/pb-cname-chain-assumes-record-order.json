@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-cname-chain-assumes-record-order",
+  "bank": "production",
+  "language": "Rust",
+  "class": "cname-chain-assumes-record-order",
+  "category": "api-contract",
+  "trigger": "Response reorders CNAME and address records within a DNS answer section.",
+  "guard_missing": "Resolve the CNAME chain by matching owner names, not relying on order.",
+  "root_cause": "resolver iterates answer records assuming CNAME precedes its target, but response order is not guaranteed.",
+  "example": "Resolver fails when a cached response returns the address record before its CNAME.",
+  "fix_example": "build a name-to-record map and chase CNAME chains by owner name, ignoring record order.",
+  "trap": "Not a bug when consumers match records by owner name regardless of order",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "blog.cloudflare.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (blog.cloudflare.com); verbatim page text not stored. Source: https://blog.cloudflare.com/cname-a-record-order-dns-standards.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "rust",
+      "protocol-spec"
+    ]
+  }
+}

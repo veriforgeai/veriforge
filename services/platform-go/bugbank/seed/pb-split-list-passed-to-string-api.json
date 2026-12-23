@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-split-list-passed-to-string-api",
+  "bank": "production",
+  "language": "Python",
+  "class": "split-list-passed-to-string-api",
+  "category": "api-contract",
+  "trigger": "Splitting a delimited string into a list, then passing the list where a string is expected.",
+  "guard_missing": "Pass the original unsplit string value to the API.",
+  "root_cause": "code passes a split list of cipher names where the TLS API expects one delimited string.",
+  "example": "TLS setup calls set_ciphers with a split list instead of the configured string and crashes.",
+  "fix_example": "pass the original unsplit cipher string to set_ciphers; only split when iterating for logging.",
+  "trap": "Not a bug when the API accepts a sequence of cipher names",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "OpenKMIP/PyKMIP",
+    "pr_number": 707,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by petere (Apache-2.0); verbatim comment not stored. Source: https://github.com/OpenKMIP/PyKMIP/pull/707#discussion_r1692833980 at kmip/services/server/server.py:293.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

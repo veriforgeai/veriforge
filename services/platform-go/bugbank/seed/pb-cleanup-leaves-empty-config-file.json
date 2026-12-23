@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cleanup-leaves-empty-config-file",
+  "bank": "production",
+  "language": "Python",
+  "class": "cleanup-leaves-empty-config-file",
+  "category": "data-integrity",
+  "trigger": "Removing all replay keys writes zero-byte properties file",
+  "guard_missing": "Delete file or write valid default instead of empty content",
+  "root_cause": "Cleanup drops all replay keys and writes an empty file, which Cassandra rejects at startup.",
+  "example": "Cassandra refuses to start with empty replay properties file present",
+  "fix_example": "Delete the file when no lines remain, or write valid cleared key lines instead of empty content.",
+  "trap": "Not a bug when the downstream loader tolerates an empty properties file.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "thelastpickle/cassandra-medusa",
+    "pr_number": 1087,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by rzvoncek (Apache-2.0); verbatim comment not stored. Source: https://github.com/thelastpickle/cassandra-medusa/pull/1087#discussion_r4740196503 at medusa/service/grpc/pitr_restore.py:107.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

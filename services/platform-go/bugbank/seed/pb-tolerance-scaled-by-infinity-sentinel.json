@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-tolerance-scaled-by-infinity-sentinel",
+  "bank": "production",
+  "language": "Rust",
+  "class": "tolerance-scaled-by-infinity-sentinel",
+  "category": "error-handling",
+  "trigger": "Tolerance scales by max over both sides including infinity sentinel",
+  "guard_missing": "Scale tolerance from finite bounds only, ignoring infinity sentinels",
+  "root_cause": "Tolerance scaled over both bounds including infinity sentinel, so one-sided rows never fail the check.",
+  "example": "One-sided row with sentinel bound accepts violation of a thousand units",
+  "fix_example": "Scale tolerance using only finite bound values and a floor of one.",
+  "trap": "Fine when all rows and bounds are finite and two-sided.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "jkitchin/pounce",
+    "pr_number": 1346,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jkitchin (EPL-2.0); verbatim comment not stored. Source: https://github.com/jkitchin/pounce/pull/1346#discussion_r4899446859 at crates/pounce-algorithm/src/sqp/qp_presolve.rs:213.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

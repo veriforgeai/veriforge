@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-dropped-coalesce-negation-drops-null-rows",
+  "bank": "production",
+  "language": "Go",
+  "class": "dropped-coalesce-negation-drops-null-rows",
+  "category": "data-integrity",
+  "trigger": "Removing COALESCE makes negated predicates yield NULL and hide referenced rows",
+  "guard_missing": "Keep COALESCE defaults or use IS DISTINCT FROM on nullable columns",
+  "root_cause": "Removing COALESCE makes equality on nullable scheduler_run_id yield NULL, so NOT drops legacy rows from reference checks.",
+  "example": "A delete check counts only rows with non-null IDs and removes a still-referenced bucket",
+  "fix_example": "Add SchedulerRunIDNotNil() before the equality inside the negation, or keep the COALESCE default comparison.",
+  "trap": "Not a bug when compared columns are NOT NULL and always populated.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "chaitin/agent-compose",
+    "pr_number": 873,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by winterfx (AGPL-3.0); verbatim comment not stored. Source: https://github.com/chaitin/agent-compose/pull/873#discussion_r4690976279 at pkg/storage/configstore/run_history_references.go:99.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-presolve-failure-omits-full-solve-fallback",
+  "bank": "production",
+  "language": "Rust",
+  "class": "presolve-failure-omits-full-solve-fallback",
+  "category": "error-handling",
+  "trigger": "reduced or presolved solve errors or stalls while unreduced problem is still solvable",
+  "guard_missing": "reduced solve error propagated without retrying original problem",
+  "root_cause": "Reduced QP solve error returns early without retrying the unreduced problem",
+  "example": "presolved KKT factorization fails and solve aborts instead of solving full QP",
+  "fix_example": "When reduced solve errors or ends non-Optimal, retry solving the unreduced qp from warm start",
+  "trap": "Not a bug when caller explicitly requests fail-closed reduction",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "jkitchin/pounce",
+    "pr_number": 1346,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jkitchin (EPL-2.0); verbatim comment not stored. Source: https://github.com/jkitchin/pounce/pull/1346#discussion_r4898871816 at crates/pounce-algorithm/src/sqp/sqp_alg.rs:3131.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

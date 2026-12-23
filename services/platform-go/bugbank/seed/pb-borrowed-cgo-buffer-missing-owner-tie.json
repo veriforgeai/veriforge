@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-borrowed-cgo-buffer-missing-owner-tie",
+  "bank": "production",
+  "language": "Go",
+  "class": "borrowed-cgo-buffer-missing-owner-tie",
+  "category": "resource-lifecycle",
+  "trigger": "Borrowed wrapper is returned without tying its lifetime to the owner, risking early unref.",
+  "guard_missing": "Tie the borrowed wrapper's GC lifetime to the owner, e.g. via runtime.AddCleanup.",
+  "root_cause": "Borrowed wrapper lacks runtime.AddCleanup tie to owner, so GC can collect owner early.",
+  "example": "A pad probe buffer wrapper escapes the callback while garbage collection unrefs its owning GstBuffer.",
+  "fix_example": "After wrapping a borrowed pointer, attach runtime.AddCleanup to keep owner reachable while wrapper lives.",
+  "trap": "Not a bug when the borrowed pointer is only used inside the callback.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "go-gst/go-gst",
+    "pr_number": 232,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by RSWilli (MIT); verbatim comment not stored. Source: https://github.com/go-gst/go-gst/pull/232#discussion_r4491413304 at pkg/gst/pad_probe_info.go:23.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-empty-sqlite-path-not-defaulted",
+  "bank": "production",
+  "language": "Go",
+  "class": "empty-sqlite-path-not-defaulted",
+  "category": "api-contract",
+  "trigger": "Config omits or comments out the SQLite path, leaving the filename empty at startup",
+  "guard_missing": "Fallback to the default database path when the configured filename is empty",
+  "root_cause": "Empty SQLite filename is never defaulted, producing a blank-path error or bogus database file",
+  "example": "An operator comments out sqlite.dbfile and startup errors forever with a blank path",
+  "fix_example": "In config loading, set the SQLite database path to the default when it is empty",
+  "trap": "Not a bug when the database filename is required and empty values are rejected explicitly",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "lightninglabs/aperture",
+    "pr_number": 299,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by starius (MIT); verbatim comment not stored. Source: https://github.com/lightninglabs/aperture/pull/299#discussion_r4489082294 at config.go:457.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

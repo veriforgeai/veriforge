@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-api-null-field-typed-optional-only",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "api-null-field-typed-optional-only",
+  "category": "api-contract",
+  "trigger": "Backend serializes unavailable metadata as null while interface models field as optional",
+  "guard_missing": "Include null in declared field types or normalize null at parse time",
+  "root_cause": "Backend emits null for metadata keys while optional interface omits null, allowing null to pass type narrowing.",
+  "example": "Property existence check narrows manifest to Manifest though runtime value is null",
+  "fix_example": "Declare both fields as nullable or normalize null to undefined while parsing responses.",
+  "trap": "Backend omits the keys entirely instead of emitting null.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "luml-ai/luml",
+    "pr_number": 747,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/luml-ai/luml/pull/747#discussion_r4199098858 at frontend/src/lib/api/prisma/prisma.interfaces.ts:112.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

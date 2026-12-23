@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-continuous-pipeline-waits-for-completed-state",
+  "bank": "production",
+  "language": "Python",
+  "class": "continuous-pipeline-waits-for-completed-state",
+  "category": "concurrency",
+  "trigger": "Migration waits for full-graph update completed state impossible for continuous pipeline",
+  "guard_missing": "Detect continuous pipeline and wait for running state instead of completion",
+  "root_cause": "Migration waits for a COMPLETED update state that continuous pipelines never reach, so every run times out.",
+  "example": "Continuous pipeline migration sits running until timeout then reports failure",
+  "fix_example": "Detect continuous pipelines and wait for RUNNING instead of COMPLETED before finishing the migration.",
+  "trap": "Pipeline is batch or triggered mode, which does reach COMPLETED.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "databrickslabs/sdp-meta",
+    "pr_number": 534,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by alexott (NOASSERTION); verbatim comment not stored. Source: https://github.com/databrickslabs/sdp-meta/pull/534#discussion_r4643883789 at src/databricks/labs/sdp_meta/quality/migration.py:310.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

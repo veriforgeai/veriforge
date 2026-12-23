@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-rng-step-counter-lost-on-reinit",
+  "bank": "production",
+  "language": "Python",
+  "class": "rng-step-counter-lost-on-reinit",
+  "category": "data-integrity",
+  "trigger": "Reinitializing integrator state rebuilds RNG counter from host step, dropping offsets",
+  "guard_missing": "Persist RNG step counter across reinitialization and checkpoint round trips.",
+  "root_cause": "State reinitialization rebuilds RNG counter from host step, discarding pending offset; noise repeats.",
+  "example": "Langevin stage clears sampler state, restarts noise counter from host step, repeating noise.",
+  "fix_example": "Persist RNG counter for integrator lifetime and preserve pending offset across reinitialization.",
+  "trap": "Not a bug when integrator state persists without reinitialization.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "NVIDIA/nvalchemi-toolkit",
+    "pr_number": 264,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by zubatyuk (Apache-2.0); verbatim comment not stored. Source: https://github.com/NVIDIA/nvalchemi-toolkit/pull/264#discussion_r4805636951 at nvalchemi/dynamics/integrators/nvt_langevin.py:152.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

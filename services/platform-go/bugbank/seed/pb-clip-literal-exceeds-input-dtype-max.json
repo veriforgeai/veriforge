@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-clip-literal-exceeds-input-dtype-max",
+  "bank": "production",
+  "language": "Python",
+  "class": "clip-literal-exceeds-input-dtype-max",
+  "category": "api-contract",
+  "trigger": "Clipping an int8 array to 255 raises under NumPy 2.0 rules",
+  "guard_missing": "Clamp to the input dtype maximum before casting",
+  "root_cause": "Hard-coded clip bound 255 exceeds int8 max, so NumPy 2.0 raises OverflowError before casting.",
+  "example": "Flattened int8 vector bytes hit a fixed 255 clip that aborts on NumPy 2.0",
+  "fix_example": "Clamp the upper bound to np.iinfo(array.dtype).max before clipping and casting to uint8.",
+  "trap": "Not a bug when inputs are always unsigned or NumPy is 2.1 or later.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "charmplusplus/charm4py",
+    "pr_number": 310,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ritvikrao (Apache-2.0); verbatim comment not stored. Source: https://github.com/charmplusplus/charm4py/pull/310#discussion_r4474163897 at charm4py/liveviz.py:283.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

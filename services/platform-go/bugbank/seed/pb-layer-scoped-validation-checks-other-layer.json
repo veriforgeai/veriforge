@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-layer-scoped-validation-checks-other-layer",
+  "bank": "production",
+  "language": "Python",
+  "class": "layer-scoped-validation-checks-other-layer",
+  "category": "api-contract",
+  "trigger": "Per-layer onboarding validates whole row and fails on other layer misconfiguration",
+  "guard_missing": "Pass onboarding layer into validator and check only that layer fields",
+  "root_cause": "Per-layer onboarding runs whole-row validation, rejecting bronze-only runs for misconfigured silver fields.",
+  "example": "Bronze-only onboarding fails because silver rules path is not yet configured",
+  "fix_example": "Pass the onboarding layer into the validator and validate only fields belonging to that layer.",
+  "trap": "Both layers are always configured together upfront",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "databrickslabs/sdp-meta",
+    "pr_number": 534,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by alexott (NOASSERTION); verbatim comment not stored. Source: https://github.com/databrickslabs/sdp-meta/pull/534#discussion_r4643884469 at src/databricks/labs/sdp_meta/onboard_dataflowspec.py:2094.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

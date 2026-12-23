@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-itertools-groupby-unsorted-input-splits-groups",
+  "bank": "production",
+  "language": "Go",
+  "class": "itertools-groupby-unsorted-input-splits-groups",
+  "category": "data-integrity",
+  "trigger": "groupby runs on unsorted data; recurring key starts new group",
+  "guard_missing": "Sort input by key function before groupby, or accumulate in dict",
+  "root_cause": "groupby only merges consecutive equal keys, so unsorted input splits one key across several groups.",
+  "example": "groupby over Apple, Banana, Apple yields three groups instead of two",
+  "fix_example": "Sort input by the same key function before grouping, or aggregate by key in a dictionary.",
+  "trap": "Not a bug when callers only need consecutive runs and handle repeated keys separately.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "bst-docs.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (bst-docs.com); verbatim page text not stored. Source: https://bst-docs.com/slides/slide/python-itertools-groupby-31298.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

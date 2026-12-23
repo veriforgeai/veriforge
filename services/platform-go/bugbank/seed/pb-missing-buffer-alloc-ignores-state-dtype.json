@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-missing-buffer-alloc-ignores-state-dtype",
+  "bank": "production",
+  "language": "Python",
+  "class": "missing-buffer-alloc-ignores-state-dtype",
+  "category": "data-integrity",
+  "trigger": "Lazily allocated model output buffer copies model dtype instead of state dtype",
+  "guard_missing": "Allocate missing state buffers with positions dtype on every path",
+  "root_cause": "Distributed compute allocates missing state buffers from model output dtype, ignoring positions dtype",
+  "example": "FP32 model forces with FP64 positions allocate FP32 forces then NVE update fails",
+  "fix_example": "Allocate state outputs with positions dtype, sharing buffer preparation in the common publish path",
+  "trap": "Model output dtype already matches the state dtype",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "NVIDIA/nvalchemi-toolkit",
+    "pr_number": 265,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by zubatyuk (Apache-2.0); verbatim comment not stored. Source: https://github.com/NVIDIA/nvalchemi-toolkit/pull/265#discussion_r4805610057 at nvalchemi/dynamics/base.py:3056.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

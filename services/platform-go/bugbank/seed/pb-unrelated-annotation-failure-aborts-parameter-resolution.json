@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unrelated-annotation-failure-aborts-parameter-resolution",
+  "bank": "production",
+  "language": "Python",
+  "class": "unrelated-annotation-failure-aborts-parameter-resolution",
+  "category": "api-contract",
+  "trigger": "Whole-function type-hint resolution fails from an unrelated return annotation",
+  "guard_missing": "Fallback does not resolve each parameter annotation independently",
+  "root_cause": "get_type_hints fails on unrelated unresolvable annotation, so fallback skips resolvable string parameter annotation",
+  "example": "TYPE_CHECKING-only return type leaves model argument as raw dict",
+  "fix_example": "Resolve each parameter annotation independently, or fall back to current parameter after whole-function failure",
+  "trap": "Not a bug when every function annotation resolves cleanly",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Future-House/aviary",
+    "pr_number": 395,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/Future-House/aviary/pull/395#discussion_r4653882354 at src/aviary/tools/base.py:594.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

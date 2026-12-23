@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-fallback-lookup-assumes-none-on-missing",
+  "bank": "production",
+  "language": "Python",
+  "class": "fallback-lookup-assumes-none-on-missing",
+  "category": "error-handling",
+  "trigger": "Fallback lookup assumes primary finder returns None when the executable is missing",
+  "guard_missing": "Catch the finder's not-found exception before attempting the legacy lookup",
+  "root_cause": "Fallback assumes a missing executable returns None, but finder raises, so fallback never runs.",
+  "example": "Tool directory holds only the old binary; lookup for new name raises and aborts before fallback",
+  "fix_example": "Wrap the primary finder in try/except and fall back only on its not-found exception.",
+  "trap": "Not a bug when the lookup helper returns None instead of raising.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "sosy-lab/benchexec",
+    "pr_number": 1369,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by PhilippWendler (Apache-2.0); verbatim comment not stored. Source: https://github.com/sosy-lab/benchexec/pull/1369#discussion_r4526505176 at benchexec/tools/frama-c.py:30.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

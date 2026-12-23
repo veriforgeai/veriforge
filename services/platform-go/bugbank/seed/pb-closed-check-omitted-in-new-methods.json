@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-closed-check-omitted-in-new-methods",
+  "bank": "production",
+  "language": "Go",
+  "class": "closed-check-omitted-in-new-methods",
+  "category": "error-handling",
+  "trigger": "New context methods added beside guarded methods skip the closed-context check",
+  "guard_missing": "Check closed flag first and return errClosed like sibling methods",
+  "root_cause": "new context methods omit the closed-context check their siblings perform, so calls proceed on a closed token.",
+  "example": "Context closed, then GenerateDSAKeyPairWithAttributes uses token session instead of failing",
+  "fix_example": "check the closed flag first in every new method and return errClosed, matching sibling methods.",
+  "trap": "Not a bug when closed contexts never call these or session layer rejects",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "eclipse-keypont/crypto11",
+    "pr_number": 45,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by dmjones (MIT); verbatim comment not stored. Source: https://github.com/eclipse-keypont/crypto11/pull/45#discussion_r294283974 at dsa.go:107.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

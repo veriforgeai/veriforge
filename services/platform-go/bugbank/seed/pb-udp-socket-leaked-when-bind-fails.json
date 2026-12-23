@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-udp-socket-leaked-when-bind-fails",
+  "bank": "production",
+  "language": "Go",
+  "class": "udp-socket-leaked-when-bind-fails",
+  "category": "resource-lifecycle",
+  "trigger": "UDP socket created, then bind fails under ephemeral-port pressure and socket is never closed",
+  "guard_missing": "No close of the newly created socket on the bind error path",
+  "root_cause": "bind failure returns early without closing the newly created UDP socket, leaking it on every attempt.",
+  "example": "A server allocates a UDP socket, bind returns EADDRINUSE, and the error path returns without closing it",
+  "fix_example": "close the socket on the bind error path, or defer close until bind succeeds.",
+  "trap": "Not a bug when socket ownership is transferred before bind or caller always closes it",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "blog.janestreet.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (blog.janestreet.com); verbatim page text not stored. Source: https://blog.janestreet.com/how-recurring-network-maintenance-exposed-6-bugs/.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

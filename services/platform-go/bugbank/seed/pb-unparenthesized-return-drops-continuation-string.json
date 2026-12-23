@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unparenthesized-return-drops-continuation-string",
+  "bank": "production",
+  "language": "Python",
+  "class": "unparenthesized-return-drops-continuation-string",
+  "category": "api-contract",
+  "trigger": "Return split across lines without parentheses returns only the first string",
+  "guard_missing": "Wrap concatenated string literals in parentheses",
+  "root_cause": "Return statement split without parentheses returns only the first string literal; the following literal is a no-op expression.",
+  "example": "A Python return broken at a line gap silently returns half the message",
+  "fix_example": "Wrap the implicit-concatenation string literals in parentheses inside the return so all fragments combine into one message.",
+  "trap": "Not a bug when continuation literals sit inside parentheses or use backslash continuation.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cenobites/flask-jsonrpc",
+    "pr_number": 697,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/cenobites/flask-jsonrpc/pull/697#discussion_r2577920211 at examples/rpcdescribe/src/petstore/app.py:56.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

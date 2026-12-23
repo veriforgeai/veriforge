@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cleanup-after-delay-skips-recheck",
+  "bank": "production",
+  "language": "Python",
+  "class": "cleanup-after-delay-skips-recheck",
+  "category": "concurrency",
+  "trigger": "Cleanup sleeps for delay then deletes room without checking new client",
+  "guard_missing": "Recheck under room lock that room stayed idle, then cancel cleanup",
+  "root_cause": "Delayed cleanup runs after sleep without rechecking under room lock whether a client reconnected.",
+  "example": "New client connects during cleanup delay; timer deletes its document and room",
+  "fix_example": "After delay, reacquire room lock, recheck room is empty, cancel cleanup if a client joined.",
+  "trap": "Not a bug if cleanup rechecks membership atomically after the delay",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "jupyter-server/jupyverse",
+    "pr_number": 515,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by apeng-stripe (NOASSERTION); verbatim comment not stored. Source: https://github.com/jupyter-server/jupyverse/pull/515#discussion_r2219374204 at plugins/yjs/fps_yjs/routes.py:416.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

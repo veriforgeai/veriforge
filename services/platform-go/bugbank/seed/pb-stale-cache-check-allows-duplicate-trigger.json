@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stale-cache-check-allows-duplicate-trigger",
+  "bank": "production",
+  "language": "Go",
+  "class": "stale-cache-check-allows-duplicate-trigger",
+  "category": "concurrency",
+  "trigger": "Two attempts for one shard check against a briefly stale cached list",
+  "guard_missing": "Use an uncached read or per-shard lease before claiming the shard",
+  "root_cause": "Briefly stale cached attempt list lets two attempts for one shard both see no predecessor.",
+  "example": "Both attempts see no predecessor and both call Backup for the same shard",
+  "fix_example": "Read attempts through an uncached APIReader or take a per-shard lease before saving Triggering.",
+  "trap": "Mutual exclusion for the shard is enforced outside this controller",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "multigres/multigres-operator",
+    "pr_number": 895,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ggillies (Apache-2.0); verbatim comment not stored. Source: https://github.com/multigres/multigres-operator/pull/895#discussion_r4907123336 at pkg/backup-handler/controller/multigresbackup/multigresbackup_controller.go:185.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

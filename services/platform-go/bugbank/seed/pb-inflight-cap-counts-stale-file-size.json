@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-inflight-cap-counts-stale-file-size",
+  "bank": "production",
+  "language": "Go",
+  "class": "inflight-cap-counts-stale-file-size",
+  "category": "concurrency",
+  "trigger": "In-flight byte accounting uses the cached file's on-disk size instead of incoming size",
+  "guard_missing": "Count bytes using the origin size or update the cap when the file is replaced",
+  "root_cause": "In-flight byte cap counts cached on-disk size, though the worker may replace it with a larger origin copy.",
+  "example": "Cached small shard is replaced by a much larger download that the cap undercounts",
+  "fix_example": "Account each transfer using the origin's Content-Length size, or update the cap when replacing a file.",
+  "trap": "Cached and incoming files always have identical sizes or caps use expected size",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "defilantech/LLMKube",
+    "pr_number": 2371,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by christiannuss-ybor (Apache-2.0); verbatim comment not stored. Source: https://github.com/defilantech/LLMKube/pull/2371#discussion_r4448423907 at internal/controller/model_storage.go:1415.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

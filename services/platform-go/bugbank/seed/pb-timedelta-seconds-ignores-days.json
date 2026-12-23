@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-timedelta-seconds-ignores-days",
+  "bank": "production",
+  "language": "Python",
+  "class": "timedelta-seconds-ignores-days",
+  "category": "security",
+  "trigger": "Computing elapsed time via timedelta.seconds instead of total_seconds",
+  "guard_missing": "Use total_seconds or add days component to seconds",
+  "root_cause": "timedelta.seconds omits days, so codes expired for days still pass the expiry check",
+  "example": "Verification code created two days ago compares seconds=0 and passes expiry",
+  "fix_example": "Compare time_difference.total_seconds() against the configured expiration instead",
+  "trap": "Durations under one day where .seconds equals total_seconds",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "CuriousLearner/django-phone-verify",
+    "pr_number": 121,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (GPL-3.0); verbatim comment not stored. Source: https://github.com/CuriousLearner/django-phone-verify/pull/121#discussion_r2547251601 at phone_verify/backends/base.py:76.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

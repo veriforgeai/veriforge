@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-deadline-status-lost-when-result-replaced",
+  "bank": "production",
+  "language": "Rust",
+  "class": "deadline-status-lost-when-result-replaced",
+  "category": "error-handling",
+  "trigger": "deadline expires inside recovery solve whose result overwrites prior timed-out record",
+  "guard_missing": "status overwritten without rechecking deadline cut-off after replacement solve",
+  "root_cause": "Recovery solve replaces the result without rechecking deadline, so TimeLimit becomes Infeasible or MaxIter.",
+  "example": "re-pinned solve hits time limit but caller reports infeasible instead",
+  "fix_example": "After the re-pin solve, check deadline cut-off on its status and return cut-off solution.",
+  "trap": "Not a bug when replacement result is merged rather than replacing status.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "jkitchin/pounce",
+    "pr_number": 1346,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jkitchin (EPL-2.0); verbatim comment not stored. Source: https://github.com/jkitchin/pounce/pull/1346#discussion_r4898871819 at crates/pounce-qp/src/solver.rs:3182.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

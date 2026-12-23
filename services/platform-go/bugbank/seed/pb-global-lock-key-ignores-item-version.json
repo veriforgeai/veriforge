@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-global-lock-key-ignores-item-version",
+  "bank": "production",
+  "language": "Python",
+  "class": "global-lock-key-ignores-item-version",
+  "category": "concurrency",
+  "trigger": "Single global lock key serializes uncached large archive parses across all items",
+  "guard_missing": "Per-item-version lock key and short-lived parsed interface cache",
+  "root_cause": "Single global lock key serializes every uncached archive parse across all items and versions",
+  "example": "One tenant holds shared lock with many versions while others receive 503",
+  "fix_example": "Key the lock per item and version, cache parsed interfaces briefly, and stop shielding disconnects",
+  "trap": "Tiny archives or per-item-version locks with caching, so contention stays negligible",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "mattrobinsonsre/terrapod",
+    "pr_number": 2326,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by mattrobinsonsre (MPL-2.0); verbatim comment not stored. Source: https://github.com/mattrobinsonsre/terrapod/pull/2326#discussion_r4442151940 at services/terrapod/api/routers/catalog.py:744.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

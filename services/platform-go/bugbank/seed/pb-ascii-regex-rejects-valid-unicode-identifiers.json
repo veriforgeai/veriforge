@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-ascii-regex-rejects-valid-unicode-identifiers",
+  "bank": "production",
+  "language": "Python",
+  "class": "ascii-regex-rejects-valid-unicode-identifiers",
+  "category": "api-contract",
+  "trigger": "Identifier regex restricts catalog names to ASCII although unicode identifiers are valid",
+  "guard_missing": "Validate identifiers by quoting or allow documented unicode characters",
+  "root_cause": "Validation regex limits catalog names to ASCII, rejecting valid Unicode identifiers the target system permits.",
+  "example": "Valid unicode catalog name rejected by ASCII-only validation regex",
+  "fix_example": "Validate identifiers per the documented Unicode rules, or quote properly instead of an ASCII-only regex.",
+  "trap": "Target system explicitly allows only ASCII identifiers",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "databrickslabs/sdp-meta",
+    "pr_number": 260,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by alexott (NOASSERTION); verbatim comment not stored. Source: https://github.com/databrickslabs/sdp-meta/pull/260#discussion_r2862100050 at integration_tests/run_integration_tests.py:187.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

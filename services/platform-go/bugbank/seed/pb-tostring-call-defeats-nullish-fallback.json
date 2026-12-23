@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-tostring-call-defeats-nullish-fallback",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "tostring-call-defeats-nullish-fallback",
+  "category": "data-integrity",
+  "trigger": "Nullish fallback placed after toString call is unreachable and wrong value used.",
+  "guard_missing": "Check the optional value for null before stringifying it.",
+  "root_cause": "toString() always returns string, so ?? fallback to spending-condition fee is never taken.",
+  "example": "Transaction fee defaults to spending condition fee but toString always wins.",
+  "fix_example": "Null-check fee before stringifying: fee != null ? fee.toString() : fallback.toString().",
+  "trap": "Not a bug when the field is guaranteed non-null with intended value",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "secretkeylabs/xverse-web-extension",
+    "pr_number": 767,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by victorkirov (NOASSERTION); verbatim comment not stored. Source: https://github.com/secretkeylabs/xverse-web-extension/pull/767#discussion_r1480984871 at src/app/screens/confirmStxTransaction/index.tsx:137.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript",
+      "js-runtime-spec"
+    ]
+  }
+}

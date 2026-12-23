@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-url-format-omits-hostname",
+  "bank": "production",
+  "language": "Go",
+  "class": "url-format-omits-hostname",
+  "category": "api-contract",
+  "trigger": "URL format string contains an empty host placeholder, producing http://:port/path that cannot be dialed.",
+  "guard_missing": "Include the upstream host in the formatted URL, not only port and path.",
+  "root_cause": "Format string omits host in upstream shim URL, producing undialable http://:port/path.",
+  "example": "Formatting http://:%v%v/open yields http://:8080/open, so the proxy request fails with a missing host.",
+  "fix_example": "Include the upstream host in the formatted URL, e.g. http://host:port/path.",
+  "trap": "Not a bug when the empty host is an intentional authority-less proxy request target.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "google/inverting-proxy",
+    "pr_number": 151,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ojarjur (Apache-2.0); verbatim comment not stored. Source: https://github.com/google/inverting-proxy/pull/151#discussion_r2771951669 at server/server.go:372.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

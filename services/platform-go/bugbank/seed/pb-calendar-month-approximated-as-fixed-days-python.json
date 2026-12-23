@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-calendar-month-approximated-as-fixed-days-python",
+  "bank": "production",
+  "language": "Python",
+  "class": "calendar-month-approximated-as-fixed-days",
+  "category": "data-integrity",
+  "trigger": "monthly schedule advances date by fixed 30-day timedelta instead of calendar month",
+  "guard_missing": "use month-aware date arithmetic clamping to last day of target month",
+  "root_cause": "adding timedelta(days=30) approximates a calendar month, so billing dates drift across month lengths.",
+  "example": "billing date computed by adding thirty days drifts from month end onto next month",
+  "fix_example": "increment the month field and clamp day to the last day of the target month.",
+  "trap": "Not a bug when fixed 30-day periods are intended by the contract",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "kindatechnical.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (kindatechnical.com); verbatim page text not stored. Source: https://kindatechnical.com/reviewing-ai-generated-code/dates-times-and-time-zones.html. Merged near-duplicate pattern: Generalized pattern from public documentation case study (kindatechnical.com); verbatim page text not stored. Source: https://kindatechnical.com/reviewing-ai-generated-code/dates-times-and-time-zones.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

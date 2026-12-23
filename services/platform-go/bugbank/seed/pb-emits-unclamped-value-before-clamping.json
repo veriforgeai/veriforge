@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-emits-unclamped-value-before-clamping",
+  "bank": "production",
+  "language": "Python",
+  "class": "emits-unclamped-value-before-clamping",
+  "category": "ui-state",
+  "trigger": "Signal emits raw parsed input before widget clamps it to range",
+  "guard_missing": "emit clamped value after setValue, or keep old behavior",
+  "root_cause": "Signal emits the raw parsed value before setValue clamps it, mismatching the displayed value",
+  "example": "typing 500 into 0-100 slider emits 500 while display shows 100",
+  "fix_example": "Read the clamped value after setValue and emit that value instead of raw input",
+  "trap": "When the signal intentionally carries raw user input and consumers clamp",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pyapp-kit/superqt",
+    "pr_number": 353,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by tlambert03 (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/pyapp-kit/superqt/pull/353#discussion_r4211555715 at src/superqt/sliders/_labeled.py:725.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

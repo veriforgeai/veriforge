@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-anchored-event-broadcast-to-all-peers",
+  "bank": "production",
+  "language": "Rust",
+  "class": "anchored-event-broadcast-to-all-peers",
+  "category": "data-integrity",
+  "trigger": "Anchored player event is forwarded to every peer instead of staying local",
+  "guard_missing": "Scope flag not checked before broadcasting message to all peers",
+  "root_cause": "Anchored-player events are broadcast to every peer because the local-scope flag is set true",
+  "example": "Relayed event uses global fan-out instead of peer-scoped delivery",
+  "fix_example": "Set the scope flag false and deliver anchored events only to peers excluding anchored entity connections",
+  "trap": "Correct when an event must reach every peer regardless of origin",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "DuncanUszkay1/Patchwork",
+    "pr_number": 117,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by DuncanUszkay1 (unknown); verbatim comment not stored. Source: https://github.com/DuncanUszkay1/Patchwork/pull/117#discussion_r362950559 at src/services/player.rs:114.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-nic-lookup-wrong-group-masks-notfound",
+  "bank": "production",
+  "language": "Go",
+  "class": "nic-lookup-wrong-group-masks-notfound",
+  "category": "error-handling",
+  "trigger": "NIC lives outside configured resource group referenced by backend configuration",
+  "guard_missing": "lookup uses default group then treats 404 as NIC missing",
+  "root_cause": "NIC lookup uses the configured resource group, so 404 from another group looks like a missing NIC",
+  "example": "cross-group NIC lookup returns 404 and cleanup silently skips attached NIC",
+  "fix_example": "Carry each NIC's own resource group into the lookup and update instead of assuming the configured group",
+  "trap": "Not a bug when all NICs are guaranteed to be in the configured group",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kubernetes-sigs/cloud-provider-azure",
+    "pr_number": 11425,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/kubernetes-sigs/cloud-provider-azure/pull/11425#discussion_r4747384265 at pkg/provider/azure_vmssflex.go:989.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

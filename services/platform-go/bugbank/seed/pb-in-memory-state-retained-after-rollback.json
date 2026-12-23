@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-in-memory-state-retained-after-rollback",
+  "bank": "production",
+  "language": "Python",
+  "class": "in-memory-state-retained-after-rollback",
+  "category": "data-integrity",
+  "trigger": "object field mutated before atomic block, exception rolls back database only",
+  "guard_missing": "restore previous in-memory field value on exception before re-raising",
+  "root_cause": "Field is assigned new lifecycle state before transaction.atomic(); exception rolls back database only, leaving object stale in memory.",
+  "example": "lifecycle state stays new in memory after failed save, later save persists it",
+  "fix_example": "In the except block after rollback, restore the field to the previous lifecycle state before re-raising.",
+  "trap": "Not a bug when the failed object is discarded and never reused or saved again.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "archesproject/arches",
+    "pr_number": 13223,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by robgaston (AGPL-3.0); verbatim comment not stored. Source: https://github.com/archesproject/arches/pull/13223#discussion_r4895236824 at arches/app/models/resource.py:1241.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

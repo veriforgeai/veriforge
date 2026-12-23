@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-macos-only-binary-invoked-unconditionally",
+  "bank": "production",
+  "language": "Rust",
+  "class": "macos-only-binary-invoked-unconditionally",
+  "category": "api-contract",
+  "trigger": "Cross-platform code invokes macOS-only notifier binaries on every host.",
+  "guard_missing": "Platform gate on target_os macos or availability check.",
+  "root_cause": "Notify action invokes macOS-only osascript and afplay unconditionally, failing on Linux hosts.",
+  "example": "Notification action runs osascript and afplay on Linux hosts.",
+  "fix_example": "Gate notifier behind target_os macOS check, or use platform-appropriate notify-send and paplay elsewhere.",
+  "trap": "Not a bug when the notifier binary exists on every supported platform.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pcomans/zelligent",
+    "pr_number": 64,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (unknown); verbatim comment not stored. Source: https://github.com/pcomans/zelligent/pull/64#discussion_r2887366196 at plugin/src/lib.rs:296.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

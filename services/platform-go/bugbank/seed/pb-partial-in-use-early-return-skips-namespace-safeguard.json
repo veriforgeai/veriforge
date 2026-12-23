@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-partial-in-use-early-return-skips-namespace-safeguard",
+  "bank": "production",
+  "language": "Go",
+  "class": "partial-in-use-early-return-skips-namespace-safeguard",
+  "category": "data-integrity",
+  "trigger": "Any dropped namespace remains in use during explicit managed namespace update",
+  "guard_missing": "only skip dropping the in-use namespaces and update declared state for the rest",
+  "root_cause": "Returning early when any previous namespace is in use skips the delete-all-namespaces safeguard",
+  "example": "Mixed namespaces delete unprotected ones and reset declared set to zero",
+  "fix_example": "Exempt only when every previous namespace prevents deletion; otherwise skip just the in-use namespaces",
+  "trap": "When any in-use namespace must abort the entire update atomically",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "GoogleContainerTools/config-sync",
+    "pr_number": 2349,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Camila-B (Apache-2.0); verbatim comment not stored. Source: https://github.com/GoogleContainerTools/config-sync/pull/2349#discussion_r4759026479 at pkg/declared/namespace_safeguard.go:64.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

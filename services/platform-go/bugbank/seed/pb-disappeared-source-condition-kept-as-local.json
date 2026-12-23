@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-disappeared-source-condition-kept-as-local",
+  "bank": "production",
+  "language": "Go",
+  "class": "disappeared-source-condition-kept-as-local",
+  "category": "data-integrity",
+  "trigger": "node stops reporting a condition still present on machine status",
+  "guard_missing": "track condition ownership by source instead of current node presence",
+  "root_cause": "Conditions absent from the node are treated as machine-only, so a deleted node condition persists forever as stale state.",
+  "example": "removed node condition gets preserved as machine-only and stays stale forever",
+  "fix_example": "Track condition ownership from the source, or prune machine-only conditions the node no longer reports.",
+  "trap": "Machine-only conditions are intentionally never removed, or absence always signals ownership transfer.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "gardener/machine-controller-manager",
+    "pr_number": 1202,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by thiyyakat (Apache-2.0); verbatim comment not stored. Source: https://github.com/gardener/machine-controller-manager/pull/1202#discussion_r4884760332 at pkg/util/provider/machinecontroller/machine_util.go:2200.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-filter-value-case-mismatches-exact-enum",
+  "bank": "production",
+  "language": "Python",
+  "class": "filter-value-case-mismatches-exact-enum",
+  "category": "api-contract",
+  "trigger": "Filter example uses lowercase value while API matches case-sensitively",
+  "guard_missing": "Normalize documented filter values to exact case or validate early",
+  "root_cause": "Filter examples use lowercase cloud_provider while the API enum matches values case-sensitively",
+  "example": "llm calls cloud_provider:gcp and gets empty 200 instead of GCP assets",
+  "fix_example": "Use exact uppercase enum values in examples, or normalize and validate values early",
+  "trap": "API accepts case-insensitive values or rejects unknown filter values loudly",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "CrowdStrike/falcon-mcp",
+    "pr_number": 535,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by carlosmmatos-cs (MIT); verbatim comment not stored. Source: https://github.com/CrowdStrike/falcon-mcp/pull/535#discussion_r3816841124 at falcon_mcp/resources/cloud_insights.py:110.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

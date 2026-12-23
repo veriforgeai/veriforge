@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unconditional-token-read-breaks-tokenless-flows",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "unconditional-token-read-breaks-tokenless-flows",
+  "category": "api-contract",
+  "trigger": "shared request helper parses token field unconditionally for flows that return no token",
+  "guard_missing": "response parsed without checking flow type or token presence",
+  "root_cause": "Shared send helper parses response token unconditionally, so tokenless flows now throw",
+  "example": "credential share response lacks token and helper throws on absent field",
+  "fix_example": "Parse token only for flows that return it; send returns the raw response otherwise",
+  "trap": "Not a bug when every flow through the helper returns a token",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "jolocom/smartwallet-app",
+    "pr_number": 1569,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by clauxx (NOASSERTION); verbatim comment not stored. Source: https://github.com/jolocom/smartwallet-app/pull/1569#discussion_r399154203 at src/lib/interactionManager/interaction.ts:209.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

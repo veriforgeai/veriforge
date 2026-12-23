@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-pause-synchronizes-only-current-device",
+  "bank": "production",
+  "language": "Python",
+  "class": "pause-synchronizes-only-current-device",
+  "category": "concurrency",
+  "trigger": "Pause syncs only current device; native pause unmaps on every device",
+  "guard_missing": "Synchronize all affected devices, or scope pause to one device",
+  "root_cause": "xpu_pause syncs current device only, unmaps allocations on every device, racing other GPUs.",
+  "example": "Multi-GPU training pauses with kernels queued on non-current GPU; hits DEVICE_LOST",
+  "fix_example": "Synchronize every affected device before unmapping, or scope pause and metadata to current device.",
+  "trap": "Single device only, or callers already synchronize all devices before pause",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "fzyzcjy/torch_memory_saver",
+    "pr_number": 78,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by fzyzcjy (MIT); verbatim comment not stored. Source: https://github.com/fzyzcjy/torch_memory_saver/pull/78#discussion_r3650156441 at torch_memory_saver/entrypoint.py:206.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

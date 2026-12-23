@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-capability-advertised-without-installed-dependency",
+  "bank": "production",
+  "language": "Python",
+  "class": "capability-advertised-without-installed-dependency",
+  "category": "api-contract",
+  "trigger": "Deployable engine list includes plugin even when install dependency setting is unset",
+  "guard_missing": "Exclude engines whose install dependency is missing before advertising them",
+  "root_cause": "Deployable engine list includes dqx even when no install dependency is configured, so onboarding fails later.",
+  "example": "App accepts dqx engine with dependency unset, remote job fails importing it",
+  "fix_example": "Return dqx only when the quality-engine dependency setting is configured; otherwise advertise lakeflow alone.",
+  "trap": "Dependency installed by another channel unconditionally",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "databrickslabs/sdp-meta",
+    "pr_number": 534,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by alexott (NOASSERTION); verbatim comment not stored. Source: https://github.com/databrickslabs/sdp-meta/pull/534#discussion_r4643884284 at src/databricks/labs/sdp_meta/quality/registry.py:358.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

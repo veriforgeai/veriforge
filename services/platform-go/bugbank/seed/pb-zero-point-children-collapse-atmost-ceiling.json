@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-zero-point-children-collapse-atmost-ceiling",
+  "bank": "production",
+  "language": "Go",
+  "class": "zero-point-children-collapse-atmost-ceiling",
+  "category": "data-integrity",
+  "trigger": "AtMost range ceiling clamps to costliest child, which is zero for zero-point children",
+  "guard_missing": "Keep the qualifier's stated bound when children leave the ceiling unconstrained",
+  "root_cause": "AtMost ceiling clamps to costliest child, which is zero for zero-cost children",
+  "example": "Pick at most ten points over three zero-cost skills displays zero and disables OK",
+  "fix_example": "Keep the qualifier's stated upper bound when child costs are zero, matching the AtLeast branch",
+  "trap": "Not a bug when at least one child has a nonzero point cost",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "richardwilkes/gcs",
+    "pr_number": 1136,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by richardwilkes (MPL-2.0); verbatim comment not stored. Source: https://github.com/richardwilkes/gcs/pull/1136#discussion_r4066088952 at model/gurps/points_range.go:286.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

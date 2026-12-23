@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-missing-status-column-skips-freeze",
+  "bank": "production",
+  "language": "Python",
+  "class": "missing-status-column-skips-freeze",
+  "category": "data-integrity",
+  "trigger": "Plain pipeline stage receives hand-built batch lacking bookkeeping status column",
+  "guard_missing": "Ensure status field exists before freezing unsent graduates",
+  "root_cause": "Plain stage skips freezing graduates when the hand-built batch lacks a status column",
+  "example": "Batch without status lets converged graphs relax and grow until they fit",
+  "fix_example": "Initialize missing bookkeeping status field before stepping, or raise an explicit error",
+  "trap": "Stage has no next rank so migration and freezing are unnecessary",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "NVIDIA/nvalchemi-toolkit",
+    "pr_number": 237,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by laserkelvin (Apache-2.0); verbatim comment not stored. Source: https://github.com/NVIDIA/nvalchemi-toolkit/pull/237#discussion_r4533076373 at nvalchemi/dynamics/base.py:3367.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

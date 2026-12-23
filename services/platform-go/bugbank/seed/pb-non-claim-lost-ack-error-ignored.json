@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-non-claim-lost-ack-error-ignored",
+  "bank": "production",
+  "language": "Go",
+  "class": "non-claim-lost-ack-error-ignored",
+  "category": "concurrency",
+  "trigger": "Ack error other than claim-lost is logged while canceled event still runs",
+  "guard_missing": "Stop execution on any ack error unless proven benign",
+  "root_cause": "Only claim-lost ack errors abort; a transient ack failure lets a canceled, claim-revoked event's prepared run still execute.",
+  "example": "A worker loses its claim, ack fails transiently, and the canceled task still runs",
+  "fix_example": "Abort the prepared run on any ack error unless success is confirmed, preserving a safe recovery path instead of executing.",
+  "trap": "Not a bug when claim-lost is the only possible ack error.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "chaitin/agent-compose",
+    "pr_number": 902,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by winterfx (AGPL-3.0); verbatim comment not stored. Source: https://github.com/chaitin/agent-compose/pull/902#discussion_r4835166476 at pkg/schedulers/event_dispatcher.go:171.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-backoff-steps-count-attempts-not-intervals",
+  "bank": "production",
+  "language": "Go",
+  "class": "backoff-steps-count-attempts-not-intervals",
+  "category": "error-handling",
+  "trigger": "Wait backoff Steps counts attempts, yielding one fewer sleep interval than intended",
+  "guard_missing": "Add one attempt when deriving step count from desired retry sleep intervals",
+  "root_cause": "Backoff Steps counts attempts, so six steps yield five waits totaling 15.5 seconds.",
+  "example": "Six backoff attempts produce five waits totaling 15.5 seconds instead of documented 31.5 seconds",
+  "fix_example": "Set Steps to seven so six sleep intervals reach the intended 31.5-second budget.",
+  "trap": "Call site loops explicitly, making Steps count sleep intervals directly",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "nmstate/kubernetes-nmstate",
+    "pr_number": 1571,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-23T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/nmstate/kubernetes-nmstate/pull/1571#discussion_r3774564349 at controllers/handler/nodenetworkconfigurationpolicy_controller.go:674.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}
