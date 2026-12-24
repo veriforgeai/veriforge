@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stale-config-copy-after-early-sync",
+  "bank": "production",
+  "language": "Python",
+  "class": "stale-config-copy-after-early-sync",
+  "category": "data-integrity",
+  "trigger": "A config snapshot is synced before a later step mutates source state.",
+  "guard_missing": "Apply late configuration change before copying fields into derived config object.",
+  "root_cause": "Backend configuration runs after provider fields copied into engine config, leaving synced copy on default backend.",
+  "example": "Engine config copied before attention backend setup, leaving synced copy on default backend.",
+  "fix_example": "Apply attention backend setting before copying provider fields into engine config, then assert synced value.",
+  "trap": "Not a bug when mutated field is read from source object, never copy.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "areal-project/AReaL",
+    "pr_number": 1891,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sitabulaixizawaluduo (Apache-2.0); verbatim comment not stored. Source: https://github.com/areal-project/AReaL/pull/1891#discussion_r5032265657 at areal/models/mcore/registry.py:647.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

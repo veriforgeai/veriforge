@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-duplicate-name-unbound-control-skipped-in-reset",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "duplicate-name-unbound-control-skipped-in-reset",
+  "category": "ui-state",
+  "trigger": "Unbound input sharing name with bound field is skipped during reset",
+  "guard_missing": "Identify bound controls by ownership, not by matching name string",
+  "root_cause": "Reset skips every control whose name matches a bound field, ignoring that a same-name DOM control is unowned.",
+  "example": "Bare duplicate-name input left changed after form reset in React form",
+  "fix_example": "Track bound DOM elements explicitly and reset unbound controls even when names collide.",
+  "trap": "Not a bug when every control with a registered name is owned by the form controller",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cube-js/cube-ui-kit",
+    "pr_number": 1438,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by tenphi (MIT); verbatim comment not stored. Source: https://github.com/cube-js/cube-ui-kit/pull/1438#discussion_r4123074939 at src/components/form/Form/reset-unbound-controls.ts:17.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

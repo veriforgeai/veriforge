@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-keyerror-fallback-resets-parent-object",
+  "bank": "production",
+  "language": "Python",
+  "class": "keyerror-fallback-resets-parent-object",
+  "category": "data-integrity",
+  "trigger": "missing nested key handler replaces whole parent dict with default",
+  "guard_missing": "must preserve sibling fields using setdefault on nested objects",
+  "root_cause": "KeyError fallback replaces the whole routing object, discarding existing sibling settings like domainStrategy.",
+  "example": "keyerror when rules absent discards existing routing domain strategy",
+  "fix_example": "Use setdefault to create only missing routing or rules keys, preserving existing routing fields.",
+  "trap": "Not a bug when the parent object only holds the missing key.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "rebeccapanel/Rebecca",
+    "pr_number": 26,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (AGPL-3.0); verbatim comment not stored. Source: https://github.com/rebeccapanel/Rebecca/pull/26#discussion_r2740736357 at app/xray/config.py:72.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

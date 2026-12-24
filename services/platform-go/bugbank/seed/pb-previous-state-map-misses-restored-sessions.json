@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-previous-state-map-misses-restored-sessions",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "previous-state-map-misses-restored-sessions",
+  "category": "ui-state",
+  "trigger": "Change handler diffs in-memory map missing displaced or console-started sessions",
+  "guard_missing": "Compare against persisted placement snapshot; union placement keys into session set",
+  "root_cause": "Change diff compares in-memory placements missing displaced-before-restart and console-started sessions",
+  "example": "Session displaced before restart, then moved, keeps old room skills",
+  "fix_example": "Build previous placements from persisted snapshot; include all placement keys in session set",
+  "trap": "Not a bug if fresh session's first placement should not redefine",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "sandbox-quantum/switch",
+    "pr_number": 2916,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by petr-sandbox (NOASSERTION); verbatim comment not stored. Source: https://github.com/sandbox-quantum/switch/pull/2916#discussion_r5033032489 at console/packages/agent-providers/src/host/agent-host.ts:3340.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

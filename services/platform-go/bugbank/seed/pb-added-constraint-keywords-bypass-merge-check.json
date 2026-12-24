@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-added-constraint-keywords-bypass-merge-check",
+  "bank": "production",
+  "language": "Go",
+  "class": "added-constraint-keywords-bypass-merge-check",
+  "category": "api-contract",
+  "trigger": "constraint keyword like enum or pattern added to an existing property",
+  "guard_missing": "reject newly introduced constraint keywords on properties present in both schemas",
+  "root_cause": "Schema merge rejects changed keywords but ignores constraints newly added to shared properties.",
+  "example": "Adding enum to an existing property still passes comparison, breaking old valid profiles",
+  "fix_example": "Reject any constraint keyword absent from the old property, allowing annotations and recursing into nested items.",
+  "trap": "Newly added keywords are annotations like title, description or default.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "mindersec/minder",
+    "pr_number": 7635,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by intelligent-ears (Apache-2.0); verbatim comment not stored. Source: https://github.com/mindersec/minder/pull/7635#discussion_r5012928148 at internal/util/schemaupdate/schemaupdate.go:152.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

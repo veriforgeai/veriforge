@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-reconnect-snapshot-replays-consumed-turn-text",
+  "bank": "production",
+  "language": "Python",
+  "class": "reconnect-snapshot-replays-consumed-turn-text",
+  "category": "ui-state",
+  "trigger": "Reconnect snapshot repeats consumed tool-turn content, overwriting per-turn reply text.",
+  "guard_missing": "Skip snapshot with no new content; keep existing per-turn suffix.",
+  "root_cause": "Reconnect snapshot repeating consumed artifact text overwrites per-turn reply instead of keeping suffix.",
+  "example": "Agent appends text after tool call; reconnect snapshot repeats full artifact, reverting reply.",
+  "fix_example": "When snapshot equals already-received artifact text, keep existing per-turn reply suffix.",
+  "trap": "Not a bug when snapshot replaces content or adds new text.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ag2ai/ag2",
+    "pr_number": 3494,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Lancetnik (Apache-2.0); verbatim comment not stored. Source: https://github.com/ag2ai/ag2/pull/3494#discussion_r4405213005 at ag2/a2a/client.py:198.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python",
+      "protocol-spec"
+    ]
+  }
+}

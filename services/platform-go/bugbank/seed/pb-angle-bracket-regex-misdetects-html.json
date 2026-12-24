@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-angle-bracket-regex-misdetects-html",
+  "bank": "production",
+  "language": "Python",
+  "class": "angle-bracket-regex-misdetects-html",
+  "category": "api-contract",
+  "trigger": "HTML detection regex matches any angle-bracket span, including email addresses in text",
+  "guard_missing": "Require an HTML tag-shaped pattern instead of any angle-bracket span",
+  "root_cause": "Naive angle-bracket regex treats email addresses as HTML tags, triggering document-wide HTML conversion",
+  "example": "A signed-off-by email address triggers whole-document HTML conversion and drops text",
+  "fix_example": "Require tag-shaped matches beginning with letter or slash when detecting source HTML",
+  "trap": "Text that genuinely contains HTML tags outside code spans",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "sooperset/mcp-atlassian",
+    "pr_number": 1615,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by AmirF194 (MIT); verbatim comment not stored. Source: https://github.com/sooperset/mcp-atlassian/pull/1615#discussion_r3928330324 at src/mcp_atlassian/preprocessing/jira.py:38.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-fallback-path-drops-declared-layer-restriction",
+  "bank": "production",
+  "language": "Rust",
+  "class": "fallback-path-drops-declared-layer-restriction",
+  "category": "api-contract",
+  "trigger": "Fallback routing branch distributes rails over every free inner layer",
+  "guard_missing": "Fallback selection must intersect candidates with class allowed layers",
+  "root_cause": "Fallback routing distributes rails across every free inner layer without intersecting class declared allowed layers.",
+  "example": "Pin missing preferred spot falls back, placing rail on excluded layers",
+  "fix_example": "Intersect fallback layer candidates with class named inner layers, or warn when pin dropped.",
+  "trap": "Not a bug when fallback intersects allowed layers or warns.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "absmach/synth",
+    "pr_number": 707,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by rodneyosodo (Apache-2.0); verbatim comment not stored. Source: https://github.com/absmach/synth/pull/707#discussion_r4948802967 at crates/synth-kicad/src/pcb.rs:888.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

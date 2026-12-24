@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-non-ascii-fallback-overmatches-keys",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "non-ascii-fallback-overmatches-keys",
+  "category": "api-contract",
+  "trigger": "Fallback comparison treats any two non-ASCII texts as matching",
+  "guard_missing": "Compare non-ASCII keys with base-sensitivity collation, not broad yes",
+  "root_cause": "mayMatch wrongly treats any two non-ASCII texts as matching, emptying shared keys",
+  "example": "Unrelated Cyrillic keys match; shared key is redacted and served empty",
+  "fix_example": "Use Intl.Collator base sensitivity; fall back to non-ASCII matching only when it matches",
+  "trap": "Not a bug when only identical non-ASCII keys occur across relations",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ForestAdmin/agent-nodejs",
+    "pr_number": 2175,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by hercemer42 (Apache-2.0); verbatim comment not stored. Source: https://github.com/ForestAdmin/agent-nodejs/pull/2175#discussion_r5035393738 at packages/agent/src/utils/relation-scopes.ts:379.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

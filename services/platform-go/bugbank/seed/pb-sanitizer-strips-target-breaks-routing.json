@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-sanitizer-strips-target-breaks-routing",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "sanitizer-strips-target-breaks-routing",
+  "category": "security",
+  "trigger": "Default HTML sanitizer strips target attribute from sanitized anchors",
+  "guard_missing": "Allow target attribute or preserve external link handling",
+  "root_cause": "Default DOMPurify config strips anchor target, so external links navigate the webview instead of system browser.",
+  "example": "Community link opens in the app webview instead of system browser",
+  "fix_example": "Pass ADD_ATTR: ['target'] to sanitize, adding rel noopener, so external links keep target.",
+  "trap": "Not a bug when the app never relies on anchor target for external-browser handling.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "tari-project/universe",
+    "pr_number": 3483,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by brianp (NOASSERTION); verbatim comment not stored. Source: https://github.com/tari-project/universe/pull/3483#discussion_r4457096493 at src/containers/main/Airdrop/sidebar/components/CommunityMessages/CommunityMessages.tsx:49.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stale-active-binding-ignores-routing-key",
+  "bank": "production",
+  "language": "Python",
+  "class": "stale-active-binding-ignores-routing-key",
+  "category": "data-integrity",
+  "trigger": "Active client lease reuses bound shard after routing key changes on reset",
+  "guard_missing": "Recompute pinned shard for new routing key, release old lease if different",
+  "root_cause": "Active lease returns bound shard before hash routing recomputes the shard for a new group key.",
+  "example": "Client reset with group_id one while leased on group_id zero stays on shard zero",
+  "fix_example": "For pinned clients, compute the new pinned shard and release the old lease when it differs.",
+  "trap": "Routing key cannot change while a lease remains active.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "RLinf/RLinf",
+    "pr_number": 2161,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by andylin-hao (Apache-2.0); verbatim comment not stored. Source: https://github.com/RLinf/RLinf/pull/2161#discussion_r5041735783 at rlinf/envs/serving/client.py:1110.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

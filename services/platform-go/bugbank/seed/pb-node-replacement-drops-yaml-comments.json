@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-node-replacement-drops-yaml-comments",
+  "bank": "production",
+  "language": "Go",
+  "class": "node-replacement-drops-yaml-comments",
+  "category": "data-integrity",
+  "trigger": "Replacing a shorthand YAML scalar node with a mapping discards head and line comments",
+  "guard_missing": "Copy HeadComment to mapping and LineComment to platform value",
+  "root_cause": "Replacing shorthand scalar node with new mapping discards HeadComment and LineComment attached to it",
+  "example": "Save expands qemu/x86_64 target and deletes the comment above and beside it",
+  "fix_example": "Copy head comment to the mapping node and line comment to the platform value",
+  "trap": "Not a bug when comments are not preserved by the surrounding serializer anyway",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "unikraft/kraftkit",
+    "pr_number": 2961,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by craciunoiuc (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/unikraft/kraftkit/pull/2961#discussion_r5001103075 at unikraft/app/save_kconfig.go:79.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

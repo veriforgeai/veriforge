@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-early-validation-error-leaks-unredacted-url",
+  "bank": "production",
+  "language": "Go",
+  "class": "early-validation-error-leaks-unredacted-url",
+  "category": "security",
+  "trigger": "Init validation error echoes raw URL before redaction flag assigned",
+  "guard_missing": "Assign redaction config before validation and redact error messages",
+  "root_cause": "Validation error echoes raw URL before the redaction flag is assigned, leaking query secrets at startup.",
+  "example": "relative_url with password query appears intact in startup error",
+  "fix_example": "Assign redaction settings before validation and redact query values in the error message.",
+  "trap": "Not a bug when URL carries no query or segment secrets.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cloudprober/cloudprober",
+    "pr_number": 1410,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by manugarg (Apache-2.0); verbatim comment not stored. Source: https://github.com/cloudprober/cloudprober/pull/1410#discussion_r3888187820 at probes/http/http.go:203.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

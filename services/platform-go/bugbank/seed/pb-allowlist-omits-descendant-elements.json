@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-allowlist-omits-descendant-elements",
+  "bank": "production",
+  "language": "Python",
+  "class": "allowlist-omits-descendant-elements",
+  "category": "api-contract",
+  "trigger": "Element allowlist includes svg and math roots but not their children",
+  "guard_missing": "Treat descendants of allowed roots as allowed markup",
+  "root_cause": "Element allowlist contains svg and math roots but not their children, so descendant tags get escaped as literal text.",
+  "example": "Math child tags become escaped literal text instead of markup",
+  "fix_example": "Track open svg or math root and leave descendant elements unescaped until the root closes.",
+  "trap": "Not a bug when allowed elements are all void or attribute-only with no child tags.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "sooperset/mcp-atlassian",
+    "pr_number": 1814,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/sooperset/mcp-atlassian/pull/1814#discussion_r5018537873 at src/mcp_atlassian/preprocessing/base.py:467.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

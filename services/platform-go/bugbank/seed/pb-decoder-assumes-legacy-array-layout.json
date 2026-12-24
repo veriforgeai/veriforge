@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-decoder-assumes-legacy-array-layout",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "decoder-assumes-legacy-array-layout",
+  "category": "api-contract",
+  "trigger": "Decode assumes one serialization layout for a reply that has two",
+  "guard_missing": "Discriminate on returned arity before decoding",
+  "root_cause": "Decoder assumes legacy length-prefixed felt array, ignoring Cairo-1 ByteArray pending-word length field.",
+  "example": "Cairo-1 ByteArray reply keeps pending word length and corrupts URL",
+  "fix_example": "Detect ByteArray layout by array length; decode full words and the pending word.",
+  "trap": "Not a bug when the contract only returns legacy length-prefixed arrays.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "snapshot-labs/stamp",
+    "pr_number": 604,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by wa0x6e (MIT); verbatim comment not stored. Source: https://github.com/snapshot-labs/stamp/pull/604#discussion_r3844662497 at src/resolvers/image/starknet.ts:63.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

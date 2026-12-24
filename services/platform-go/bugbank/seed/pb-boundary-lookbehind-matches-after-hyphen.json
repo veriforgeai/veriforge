@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-boundary-lookbehind-matches-after-hyphen",
+  "bank": "production",
+  "language": "Python",
+  "class": "boundary-lookbehind-matches-after-hyphen",
+  "category": "api-contract",
+  "trigger": "case-insensitive word-boundary lookbehind matches label suffix after hyphenated id",
+  "guard_missing": "exclude id characters and hyphens immediately before compact label, numeric suffix only",
+  "root_cause": "Case-insensitive word-boundary lookbehind treats a hyphen as a boundary, matching a hyphenated unknown identifier's suffix",
+  "example": "id eval-no.2 matches known case 2 because hyphen counts as word boundary",
+  "fix_example": "Exclude dot, hyphen and word characters before the compact label and require a numeric suffix",
+  "trap": "Matched id is followed by a sentence-ending period, not a dotted continuation.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "NVIDIA/SkillEvaluator",
+    "pr_number": 1140,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by chrisknvidia (Apache-2.0); verbatim comment not stored. Source: https://github.com/NVIDIA/SkillEvaluator/pull/1140#discussion_r4968619696 at src/skillevaluator/evaluation/insights_judge.py:481.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-envelope-presence-check-assumes-object-payload",
+  "bank": "production",
+  "language": "Python",
+  "class": "envelope-presence-check-assumes-object-payload",
+  "category": "api-contract",
+  "trigger": "Present envelope key holds null or non-object payload",
+  "guard_missing": "Validate payload is object with string fields before recording",
+  "root_cause": "Parser checks key presence only; null payload reaches dict access, raising AttributeError",
+  "example": "callRendererFunction payload null reaches content.get and raises AttributeError, failing streamed turn",
+  "fix_example": "Validate payload is object with string id and name; skip unusable payloads",
+  "trap": "Schema validation rejects malformed payloads before bookkeeping runs",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ag2ai/ag2",
+    "pr_number": 3469,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Lancetnik (Apache-2.0); verbatim comment not stored. Source: https://github.com/ag2ai/ag2/pull/3469#discussion_r4341324674 at ag2/a2ui/calls.py:33.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

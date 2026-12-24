@@ -341,7 +341,7 @@
       ]
     },
     "production_bug_bank": {
-      "curated_patterns": 10915,
+      "curated_patterns": 11316,
       "languages": [
         "TypeScript",
         "JavaScript",

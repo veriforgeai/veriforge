@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-tee-pipeline-pollutes-captured-stdout",
+  "bank": "production",
+  "language": "Go",
+  "class": "tee-pipeline-pollutes-captured-stdout",
+  "category": "error-handling",
+  "trigger": "Command output piped through tee writes data to captured stdout as well",
+  "guard_missing": "No redirect of raw pipeline output away from captured stdout channel",
+  "root_cause": "Piping to tee copies profile output into captured stdout and hides asprof's exit status.",
+  "example": "Profiler stop output piped to tee leaks stacks into captured script stdout",
+  "fix_example": "Write asprof output directly to the target file and check its exit status explicitly.",
+  "trap": "Not a bug when stdout is discarded or tee output is intentionally consumed",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "intel/PerfSpect",
+    "pr_number": 716,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/intel/PerfSpect/pull/716#discussion_r3847176826 at internal/script/scripts.go:1882.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

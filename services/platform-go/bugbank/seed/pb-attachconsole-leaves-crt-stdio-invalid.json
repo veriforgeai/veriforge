@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-attachconsole-leaves-crt-stdio-invalid",
+  "bank": "production",
+  "language": "Rust",
+  "class": "attachconsole-leaves-crt-stdio-invalid",
+  "category": "api-contract",
+  "trigger": "GUI attaches to parent console without reopening CRT handles; redirection fails.",
+  "guard_missing": "Reopen standard handles with freopen or set them before redirection.",
+  "root_cause": "AttachConsole leaves CRT stderr invalid, so later dup2 redirection fails in release builds.",
+  "example": "Check-runtime mode calls dup2 on stale stderr, failing with invalid handle error.",
+  "fix_example": "After attach, reopen or bind CRT standard handles while preserving already redirected handles.",
+  "trap": "Safe when standard handles reopen after AttachConsole before any redirection.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "duartebarbosadev/PhotoSort",
+    "pr_number": 181,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/duartebarbosadev/PhotoSort/pull/181#discussion_r4450275066 at src/main.rs:175.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

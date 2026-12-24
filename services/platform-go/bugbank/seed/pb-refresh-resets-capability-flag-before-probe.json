@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-refresh-resets-capability-flag-before-probe",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "refresh-resets-capability-flag-before-probe",
+  "category": "ui-state",
+  "trigger": "refresh unconditionally clears unsupported flag and sets loading before async probe answers",
+  "guard_missing": "wait for probe result or recognize already-known unsupported state before flipping flags",
+  "root_cause": "Refresh clears the unsupported flag and sets loading before the async probe answers, so tabs flash.",
+  "example": "attaching a skill on an old server flashes a From rooms tab before the 404 hides it",
+  "fix_example": "Skip refresh when already known unsupported, and show the spinner only while room skills are null.",
+  "trap": "Not a bug when the probe is cached synchronously or loading preserves prior content.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "sandbox-quantum/switch",
+    "pr_number": 2916,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by petr-sandbox (NOASSERTION); verbatim comment not stored. Source: https://github.com/sandbox-quantum/switch/pull/2916#discussion_r5030613506 at gateway/src/pages/agents/AgentSkillsSection.tsx:125.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

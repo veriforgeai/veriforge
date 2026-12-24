@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-wrapped-error-widens-swallow-to-none",
+  "bank": "production",
+  "language": "Python",
+  "class": "wrapped-error-widens-swallow-to-none",
+  "category": "error-handling",
+  "trigger": "new wrapped exceptions caught and converted to missing result",
+  "guard_missing": "re-raise retrieval outages instead of returning None when lookup fails",
+  "root_cause": "Wrapped retrieval errors become None, hiding outages so closed testcases skip closing bugs.",
+  "example": "transient API outage returns no issue; closed testcases skip closing open bugs",
+  "fix_example": "Re-raise retrieval outages from get_issue instead of None so callers retry, not treat the issue absent.",
+  "trap": "Fine when callers expect None as absent and retry independently.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "google/clusterfuzz",
+    "pr_number": 5713,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by decoNR (Apache-2.0); verbatim comment not stored. Source: https://github.com/google/clusterfuzz/pull/5713#discussion_r4922143582 at src/clusterfuzz/_internal/issue_management/google_issue_tracker/issue_tracker.py:1163.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

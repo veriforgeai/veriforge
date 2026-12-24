@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cache-key-omits-ref-after-targeted-fetch",
+  "bank": "production",
+  "language": "Go",
+  "class": "cache-key-omits-ref-after-targeted-fetch",
+  "category": "data-integrity",
+  "trigger": "Sync fetches only one ref's objects, but bundle cache key still contains only the URL.",
+  "guard_missing": "Cache key does not include the ref, so distinct refs overwrite shared cached bundle.",
+  "root_cause": "Cache key uses only the git URL, so targeted fetches for different refs overwrite each other's cached bundle.",
+  "example": "Two vendir.yml entries on same git URL with different refs clobber each other's cached objects.",
+  "fix_example": "Include the ref in the bundle cache key so entries sharing a URL keep separate bundles.",
+  "trap": "Not a bug when every sync still fetches a full mirror covering all refs.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "carvel-dev/vendir",
+    "pr_number": 453,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by joaopapereira (Apache-2.0); verbatim comment not stored. Source: https://github.com/carvel-dev/vendir/pull/453#discussion_r3877307454 at pkg/vendir/fetch/git/git.go:84.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-fetch-command-nested-under-repo-url-guard",
+  "bank": "production",
+  "language": "Go",
+  "class": "fetch-command-nested-under-repo-url-guard",
+  "category": "error-handling",
+  "trigger": "Helm fetch invocation moved inside the optional repository URL branch",
+  "guard_missing": "Always execute helm fetch regardless of whether a repository URL was supplied",
+  "root_cause": "helm fetch invocation moved inside the repository-URL guard, so charts without repository URL are never fetched.",
+  "example": "Chart fetched without a repository URL silently does nothing and fails later in lookup",
+  "fix_example": "Move helm fetch invocation back outside the repository URL conditional so it always runs.",
+  "trap": "Not a bug when fetching is only valid after adding a configured repository.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "carvel-dev/vendir",
+    "pr_number": 469,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by joaopapereira (Apache-2.0); verbatim comment not stored. Source: https://github.com/carvel-dev/vendir/pull/469#discussion_r4207361282 at pkg/vendir/fetch/helmchart/http_source.go:141.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

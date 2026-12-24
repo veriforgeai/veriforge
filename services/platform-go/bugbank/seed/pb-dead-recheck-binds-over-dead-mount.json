@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-dead-recheck-binds-over-dead-mount",
+  "bank": "production",
+  "language": "Go",
+  "class": "dead-recheck-binds-over-dead-mount",
+  "category": "resource-lifecycle",
+  "trigger": "Health re-check finds target dead, but code binds over dead mount.",
+  "guard_missing": "Return dead-target error before touching mount or credentials, like Mount.",
+  "root_cause": "Re-check thinks dead target unmounted, so code binds a second mount over it.",
+  "example": "Retry finds target dead after first bind, mounts second; unpublish leaves dead bind.",
+  "fix_example": "Return dead-target error on dead re-check, before binding or touching credential state.",
+  "trap": "When cleanup already unmounted target or rebinding is idempotent replacement.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "awslabs/mountpoint-s3-csi-driver",
+    "pr_number": 1194,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by rajdchak (Apache-2.0); verbatim comment not stored. Source: https://github.com/awslabs/mountpoint-s3-csi-driver/pull/1194#discussion_r5032867244 at pkg/driver/node/mounter/daemonset_mounter.go:446.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

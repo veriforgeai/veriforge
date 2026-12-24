@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-queued-answer-spliced-before-send-succeeds",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "queued-answer-spliced-before-send-succeeds",
+  "category": "data-integrity",
+  "trigger": "Queued answer is spliced out before report send succeeds",
+  "guard_missing": "Peek the matching entry and splice only after send succeeds",
+  "root_cause": "Matched queued answer is removed before send succeeds, so a retry replays the event without its payload.",
+  "example": "Transient send failure replays the event without the already removed answer payload",
+  "fix_example": "Peek the matching queued entry before sending and remove it only after the send succeeds.",
+  "trap": "Not a bug if failed sends cannot be retried.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "sandbox-quantum/switch",
+    "pr_number": 2900,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by petr-sandbox (NOASSERTION); verbatim comment not stored. Source: https://github.com/sandbox-quantum/switch/pull/2900#discussion_r5015043849 at console/packages/agent-providers/src/host/shared-host.ts:656.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

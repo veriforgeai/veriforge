@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-timeout-log-names-source-workflow",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "timeout-log-names-source-workflow",
+  "category": "error-handling",
+  "trigger": "Timed wait on another workflow's event expires in cross-workflow wait",
+  "guard_missing": "Log waiting workflow from step owner, not event source",
+  "root_cause": "Timeout log derives workflowId and missing workflowName from source event, not waiting step's workflow.",
+  "example": "Timeout event log names workflow A while finished step belongs to B",
+  "fix_example": "Resolve workflow name and ID from the waiting step's owner when logging event timeout.",
+  "trap": "Not a bug when event and waiting step share one workflow",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "convex/workflow",
+    "pr_number": 353,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sethconvex (Apache-2.0); verbatim comment not stored. Source: https://github.com/convex/workflow/pull/353#discussion_r4722317702 at src/component/event.ts:349.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

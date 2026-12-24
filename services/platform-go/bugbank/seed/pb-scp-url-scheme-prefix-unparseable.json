@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-scp-url-scheme-prefix-unparseable",
+  "bank": "production",
+  "language": "Go",
+  "class": "scp-url-scheme-prefix-unparseable",
+  "category": "api-contract",
+  "trigger": "SCP-style git@host:path URL is prefixed with ssh:// without rewriting colon",
+  "guard_missing": "convert colon to slash before prefixing scheme onto SCP-style URL",
+  "root_cause": "SCP-style git@host:path URL is prefixed with ssh:// without rewriting the colon, producing an unparseable URL.",
+  "example": "prefixing ssh:// onto git@host:org/repo.git fails with unsupported host error",
+  "fix_example": "Replace the first colon after the host with a slash before prefixing ssh:// onto SCP-style arguments.",
+  "trap": "Not a bug when the argument already uses ssh://user@host/path form.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "unikraft/kraftkit",
+    "pr_number": 2960,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by craciunoiuc (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/unikraft/kraftkit/pull/2960#discussion_r5001172047 at manifest/provider_git.go:47.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

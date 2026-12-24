@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-malformed-token-proceeds-as-anonymous-user",
+  "bank": "production",
+  "language": "Go",
+  "class": "malformed-token-proceeds-as-anonymous-user",
+  "category": "security",
+  "trigger": "Bearer token extraction fails silently leaving username empty while the handler continues",
+  "guard_missing": "Abort unauthorized when claims or the username is missing",
+  "root_cause": "Token extraction failure leaves username empty and the handler continues, so malformed bearer tokens act as anonymous.",
+  "example": "Malformed Authorization header reaches the device lookup with empty user identity",
+  "fix_example": "Reuse the shared claims extractor and return 401 when claims or username are missing.",
+  "trap": "Not a bug if anonymous access to that device lookup is allowed.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "shamanec/GADS",
+    "pr_number": 272,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by gifflet (AGPL-3.0); verbatim comment not stored. Source: https://github.com/shamanec/GADS/pull/272#discussion_r3005288344 at hub/router/routes.go:483.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go",
+      "http-header-trust"
+    ]
+  }
+}

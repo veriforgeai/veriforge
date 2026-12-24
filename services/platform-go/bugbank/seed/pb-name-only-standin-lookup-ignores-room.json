@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-name-only-standin-lookup-ignores-room",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "name-only-standin-lookup-ignores-room",
+  "category": "security",
+  "trigger": "A fallback lookup picks any skill with a matching name without checking its room scope",
+  "guard_missing": "Resolve stand-in skills within the owning room scope or by exact digest",
+  "root_cause": "Stand-in lookup matches skill by name across all rooms, substituting another room's skill on fetch failure.",
+  "example": "Room B's failed deploy skill is replaced by Room A's different skill sharing that name",
+  "fix_example": "Resolve stand-in skills only within the owning room's scope or by exact digest.",
+  "trap": "Skill names are globally unique per agent and cannot repeat across rooms",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "sandbox-quantum/switch",
+    "pr_number": 2916,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by petr-sandbox (NOASSERTION); verbatim comment not stored. Source: https://github.com/sandbox-quantum/switch/pull/2916#discussion_r5030613355 at console/packages/agent-controller/src/schemas.ts:30.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

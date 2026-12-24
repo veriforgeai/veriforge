@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-underscore-emphasis-mangles-dunder-names",
+  "bank": "production",
+  "language": "Python",
+  "class": "underscore-emphasis-mangles-dunder-names",
+  "category": "api-contract",
+  "trigger": "Underscore lookbehind treats the second underscore of a dunder name as a valid opener",
+  "guard_missing": "Exclude underscores adjacent to another underscore from emphasis delimiters",
+  "root_cause": "Lookbehind treats second underscore of a double underscore as opener, producing mismatched emphasis markers",
+  "example": "Text containing __init__ or __del__ becomes unbalanced bold markers after conversion",
+  "fix_example": "Require emphasis underscores not adjacent to another underscore; split asterisk and underscore alternatives",
+  "trap": "Single-word-internal underscores intended as literal text already handled",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "sooperset/mcp-atlassian",
+    "pr_number": 1706,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by AmirF194 (MIT); verbatim comment not stored. Source: https://github.com/sooperset/mcp-atlassian/pull/1706#discussion_r4084345187 at src/mcp_atlassian/preprocessing/jira.py:286.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

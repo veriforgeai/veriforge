@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-hasattr-guard-skips-optimized-instruction-sync",
+  "bank": "production",
+  "language": "Python",
+  "class": "hasattr-guard-skips-optimized-instruction-sync",
+  "category": "api-contract",
+  "trigger": "Optimized instruction sync guarded by signature attribute absent in current DSPy",
+  "guard_missing": "Read instructions from nested predictor signature or validate attribute exists first",
+  "root_cause": "Guard checks attribute absent on current DSPy ChainOfThought, so optimized instructions never sync into skill_text",
+  "example": "Evolved module still emits original skill text because sync guard stays false",
+  "fix_example": "Read instructions from predictor.predict.signature.instructions via helper supporting installed DSPy version",
+  "trap": "Not a bug when attribute path verified against installed library version",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "NousResearch/hermes-agent-self-evolution",
+    "pr_number": 14,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by xiaoxuesheng123467 (MIT); verbatim comment not stored. Source: https://github.com/NousResearch/hermes-agent-self-evolution/pull/14#discussion_r3755545893 at evolution/skills/skill_module.py:122.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

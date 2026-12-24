@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-oversized-id-misclassified-as-unsupported",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "oversized-id-misclassified-as-unsupported",
+  "category": "error-handling",
+  "trigger": "Value-too-long validation error on target_room_id matched as unsupported-field rejection",
+  "guard_missing": "distinguish extra-field errors from length errors before disabling target room support",
+  "root_cause": "Too-long error naming target_room_id matches unsupported-field, permanently disabling cross-room rows.",
+  "example": "One over-200-character room id permanently disables cross-room rows for the session.",
+  "fix_example": "Truncate room IDs before queuing, and only disable target-room support for unknown-field errors.",
+  "trap": "Fine when IDs are pre-validated or the flag resets per request.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "sandbox-quantum/switch",
+    "pr_number": 2900,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by petr-sandbox (NOASSERTION); verbatim comment not stored. Source: https://github.com/sandbox-quantum/switch/pull/2900#discussion_r5015043859 at console/packages/agent-providers/src/host/shared-host.ts:662.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

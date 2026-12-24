@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-location-header-skips-task-origin-check",
+  "bank": "production",
+  "language": "Rust",
+  "class": "location-header-skips-task-origin-check",
+  "category": "security",
+  "trigger": "Location header task URL keeps raw path, bypassing same-origin validation.",
+  "guard_missing": "Normalize header-derived URL through same-origin check used for body reference.",
+  "root_cause": "Location header skips same_origin_reference, so absolute external URL becomes poll target.",
+  "example": "External absolute Location value becomes poll target without origin validation.",
+  "fix_example": "Run Location URL through same_origin_reference and set task to None on failure.",
+  "trap": "Not a bug when Location header is trusted and same-origin constrained.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "dsx-ai-factory/nv-redfish",
+    "pr_number": 281,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by krish-nvidia (Apache-2.0); verbatim comment not stored. Source: https://github.com/dsx-ai-factory/nv-redfish/pull/281#discussion_r4338928681 at bmc-http/src/response.rs:413.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-row-filter-reads-different-column",
+  "bank": "production",
+  "language": "Python",
+  "class": "row-filter-reads-different-column",
+  "category": "data-integrity",
+  "trigger": "Rows selected by non-null pit-time mask but split times read from lap Time column",
+  "guard_missing": "Select split timestamps from the same PitInTime column used by the mask",
+  "root_cause": "Mask selects rows with non-null PitInTime, but split times are read from the lap Time column.",
+  "example": "Stint boundaries derived from end-of-lap timestamps shift and assign tyre messages to wrong stints",
+  "fix_example": "Read the split timestamps from the same PitInTime column used by the non-null mask.",
+  "trap": "Not a bug if lap Time and PitInTime coincide for every pit lap",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "theOehrly/Fast-F1",
+    "pr_number": 893,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/theOehrly/Fast-F1/pull/893#discussion_r3075090333 at fastf1/core.py:1503.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-global-active-repo-breaks-multi-instance",
+  "bank": "production",
+  "language": "Python",
+  "class": "global-active-repo-breaks-multi-instance",
+  "category": "data-integrity",
+  "trigger": "Method resolves owning object through global active instance instead of collection context.",
+  "guard_missing": "Use the repo reference stored in collection context, not global active_repo lookup.",
+  "root_cause": "Delete resolves repository via global active_repo instead of the repository stored in collection context.",
+  "example": "Deleting container calls active_repo while two repositories are open, failing or targeting wrong repository.",
+  "fix_example": "Resolve repository from collection query_context instead of calling the global active_repo lookup.",
+  "trap": "Not a bug when only one repository is ever open per process.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "aimhubio/aim",
+    "pr_number": 2946,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by alberttorosyan (Apache-2.0); verbatim comment not stored. Source: https://github.com/aimhubio/aim/pull/2946#discussion_r1277191465 at src/python/aim/_sdk/collections.py:148.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

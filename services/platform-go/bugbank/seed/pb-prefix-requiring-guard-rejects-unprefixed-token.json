@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-prefix-requiring-guard-rejects-unprefixed-token",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "prefix-requiring-guard-rejects-unprefixed-token",
+  "category": "api-contract",
+  "trigger": "New validator requires a prefix that the downstream checksum helper did not need",
+  "guard_missing": "Normalize or accept unprefixed hex addresses before rejecting them",
+  "root_cause": "New validator rejects unprefixed hex addresses that the checksum helper previously accepted by adding the prefix.",
+  "example": "A bare forty-hex token id that resolved to a real icon now falls back to the blockie identicon",
+  "fix_example": "Normalize or accept unprefixed forty-hex addresses before validating, or add the required prefix first.",
+  "trap": "No caller passes unprefixed addresses and upstream rejects them earlier",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "snapshot-labs/stamp",
+    "pr_number": 660,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by tony8713 (MIT); verbatim comment not stored. Source: https://github.com/snapshot-labs/stamp/pull/660#discussion_r4017331364 at src/resolvers/image/trustwallet.ts:12.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-pending-dial-removed-before-caller-handoff",
+  "bank": "production",
+  "language": "Go",
+  "class": "pending-dial-removed-before-caller-handoff",
+  "category": "resource-lifecycle",
+  "trigger": "Pending dial entry removed before established connection is handed to caller",
+  "guard_missing": "Atomic handoff so canceled dial cannot leave registered connection unreferenced",
+  "root_cause": "Pending dial entry removed before registration; cancellation in between leaves open connection with no owner.",
+  "example": "DialContext times out between removal and registration; connection stays open with no owner",
+  "fix_example": "Keep pending entry until registration completes, or close registered connection when caller already canceled.",
+  "trap": "Not a bug when cancellation cleanup also closes the registered connection",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kubernetes-sigs/apiserver-network-proxy",
+    "pr_number": 932,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ipochi (Apache-2.0); verbatim comment not stored. Source: https://github.com/kubernetes-sigs/apiserver-network-proxy/pull/932#discussion_r4252037650 at pkg/server/server.go:330.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

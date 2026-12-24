@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-placement-change-skips-skill-reload",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "placement-change-skips-skill-reload",
+  "category": "data-integrity",
+  "trigger": "live session moves to another room without triggering the skill definitions reload",
+  "guard_missing": "reload skill definitions when session placement changes",
+  "root_cause": "Moving a live session to another room never triggers redefine, leaving the previous room's skills on disk.",
+  "example": "moved session keeps prior room skill on disk and reports new room same-slug skill installed",
+  "fix_example": "Call redefine when session placement changes so installedSkill definitions reload for the new room.",
+  "trap": "Not a bug when placement changes always reload definitions or skills are room-independent.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "sandbox-quantum/switch",
+    "pr_number": 2916,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by petr-sandbox (NOASSERTION); verbatim comment not stored. Source: https://github.com/sandbox-quantum/switch/pull/2916#discussion_r5030613368 at console/packages/agent-providers/src/host/shared-host.ts:1072.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-connect-error-leaves-request-unsettled",
+  "bank": "production",
+  "language": "Python",
+  "class": "connect-error-leaves-request-unsettled",
+  "category": "error-handling",
+  "trigger": "Connect refused or DNS failure before headers is left unsettled",
+  "guard_missing": "settle any never-sent forwarding failure after confirming no headers were sent",
+  "root_cause": "Connection-refused errors skip not-started settlement; request gate stays occupied, blocking later sessions",
+  "example": "Forwarder settles only timeouts; refused connection keeps request pending, blocking later sessions",
+  "fix_example": "Catch connect errors, and when no headers were sent, settle the request as not-started without retrying",
+  "trap": "Not a bug once headers were sent or backend status unknown",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "InternLM/xtuner",
+    "pr_number": 2354,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by qescccczmr (Apache-2.0); verbatim comment not stored. Source: https://github.com/InternLM/xtuner/pull/2354#discussion_r4780700862 at xtuner/v1/rl/rollout/session_server.py:1150.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cancelled-fetch-marks-cache-initialized-empty",
+  "bank": "production",
+  "language": "Go",
+  "class": "cancelled-fetch-marks-cache-initialized-empty",
+  "category": "concurrency",
+  "trigger": "Static memory fetch is cancelled by caller; failure path marks cache initialized empty.",
+  "guard_missing": "Propagate caller cancellation without updating session state.",
+  "root_cause": "Caller cancellation enters the failure path and caches an initialized empty profile for later turns.",
+  "example": "Cancelled turn caches empty profile; later fresh context never fetches static memories.",
+  "fix_example": "Detect caller cancellation, propagate the error, and leave session cache untouched; cache empty only on service failures.",
+  "trap": "Service failure outside caller cancellation legitimately caches an empty result once.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "microsoft/agent-framework-go",
+    "pr_number": 1125,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by qmuntal (MIT); verbatim comment not stored. Source: https://github.com/microsoft/agent-framework-go/pull/1125#discussion_r4857104296 at provider/foundryprovider/memory.go:296.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

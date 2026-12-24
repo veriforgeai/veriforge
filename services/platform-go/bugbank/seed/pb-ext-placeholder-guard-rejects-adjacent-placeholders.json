@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-ext-placeholder-guard-rejects-adjacent-placeholders",
+  "bank": "production",
+  "language": "Python",
+  "class": "ext-placeholder-guard-rejects-adjacent-placeholders",
+  "category": "api-contract",
+  "trigger": "Layout places {ext} directly after another placeholder with non-empty ext",
+  "guard_missing": "Restrict rejection to {table_name}{ext} and dotted callable ext, not any }{ext} substring",
+  "root_cause": "New guard rejects any layout where {ext} follows another placeholder, breaking valid filename layouts.",
+  "example": "Valid abc123.dat layout rejected; only {table_name}{ext} breaks replace/truncate/drop",
+  "fix_example": "Reject only {table_name}{ext} with non-empty ext or callable ext returning a dotted value.",
+  "trap": "Not a bug when {table_name}{ext} files cannot match on replace",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "dlt-hub/dlt",
+    "pr_number": 4639,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by schrodervictor (Apache-2.0); verbatim comment not stored. Source: https://github.com/dlt-hub/dlt/pull/4639#discussion_r4526946250 at dlt/destinations/path_utils.py:184.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

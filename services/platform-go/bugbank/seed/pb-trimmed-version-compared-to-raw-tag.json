@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-trimmed-version-compared-to-raw-tag",
+  "bank": "production",
+  "language": "Go",
+  "class": "trimmed-version-compared-to-raw-tag",
+  "category": "data-integrity",
+  "trigger": "One version value is tag-prefix trimmed while the compared value keeps its raw tag prefix.",
+  "guard_missing": "Both sides of the comparison are not normalized with the same trim function.",
+  "root_cause": "Trimmed version compared against raw tag string, so prefixed error records never match and stay.",
+  "example": "A trimmed version like 1.2.3 never matches the raw tag v1.2.3, so error records never clear.",
+  "fix_example": "Compare both values through the same tag-prefix trim helper, or use the parsed version.",
+  "trap": "Not a bug when tags never carry a prefix, so raw and trimmed values coincide.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "opentofu/registry",
+    "pr_number": 3807,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by diofeher (Apache-2.0); verbatim comment not stored. Source: https://github.com/opentofu/registry/pull/3807#discussion_r2931057397 at src/internal/provider/build.go:165.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

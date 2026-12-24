@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-pre-submit-rollback-discards-claimable-payload",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "pre-submit-rollback-discards-claimable-payload",
+  "category": "data-integrity",
+  "trigger": "Keyset rejection rolls back a prepared receive before submission.",
+  "guard_missing": "Distinguish pre-submission keyset rejection from submitted-operation rollback.",
+  "root_cause": "Caller treats pre-submission keyset rejection as submitted rollback, marking attempt rejected and wiping claimable payload.",
+  "example": "Rejected keyset marks untouched receive rejected and wipes its claimable payload.",
+  "fix_example": "Catch OutputKeysetInactiveError before submission; delete or retry the attempt instead of rejecting and wiping payload.",
+  "trap": "Receive was already submitted to the mint before the keyset rejection.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cashubtc/coco",
+    "pr_number": 658,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Kelbie (MIT); verbatim comment not stored. Source: https://github.com/cashubtc/coco/pull/658#discussion_r4815148932 at packages/core/operations/receive/ReceiveOperationService.ts:235.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

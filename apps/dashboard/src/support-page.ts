@@ -304,7 +304,7 @@ export function mountSupportPage(
     el('h2', 'Report a missed finding or contact engineering support'),
     el(
       'p',
-      'Confirmed misses help grow MergeVet’s 10,915-pattern curated Bug Patterns Bank once adjudicated by operators.',
+      'Confirmed misses help grow MergeVet’s 11,316-pattern curated Bug Patterns Bank once adjudicated by operators.',
     ),
   )
 

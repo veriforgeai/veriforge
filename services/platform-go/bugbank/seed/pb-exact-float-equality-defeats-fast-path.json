@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-exact-float-equality-defeats-fast-path",
+  "bank": "production",
+  "language": "Python",
+  "class": "exact-float-equality-defeats-fast-path",
+  "category": "api-contract",
+  "trigger": "Exact float equality on differently computed distributions rarely matches.",
+  "guard_missing": "Compare with tolerance or warn when fast path is bypassed.",
+  "root_cause": "Exact float comparison rarely matches solver output, silently bypassing cpp fast path.",
+  "example": "Product check uses array_equal on solver output, silently bypassing C++ backend.",
+  "fix_example": "Compare with tolerance (np.allclose, tight atol) or warn once fast path bypassed.",
+  "trap": "Not a bug for exact integers or bitwise-identical values by construction.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "google-deepmind/open_spiel",
+    "pr_number": 1669,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by mangeshraut712 (Apache-2.0); verbatim comment not stored. Source: https://github.com/google-deepmind/open_spiel/pull/1669#discussion_r4524581616 at open_spiel/python/algorithms/psro_v2/best_response_oracle.py:51.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

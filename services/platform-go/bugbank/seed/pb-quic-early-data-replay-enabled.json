@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-quic-early-data-replay-enabled",
+  "bank": "production",
+  "language": "Rust",
+  "class": "quic-early-data-replay-enabled",
+  "category": "security",
+  "trigger": "TLS config enables unlimited QUIC 0-RTT early data for a forward proxy",
+  "guard_missing": "Keep early data disabled or gate it behind explicit config",
+  "root_cause": "Server enables unlimited 0-RTT early data, so replayed client requests can be forwarded twice to non-idempotent upstreams.",
+  "example": "Replayed 0-RTT early data duplicates a non-idempotent upstream request",
+  "fix_example": "Leave max_early_data_size at zero, or enable 0-RTT only behind explicit opt-in and replay-safe request handling.",
+  "trap": "Not a bug when early data is disabled or upstream requests are strictly idempotent.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "alganet/lint-http",
+    "pr_number": 267,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (ISC); verbatim comment not stored. Source: https://github.com/alganet/lint-http/pull/267#discussion_r2904757086 at src/proxy.rs:1135.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

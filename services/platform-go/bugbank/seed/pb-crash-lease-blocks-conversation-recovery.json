@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-crash-lease-blocks-conversation-recovery",
+  "bank": "production",
+  "language": "Python",
+  "class": "crash-lease-blocks-conversation-recovery",
+  "category": "concurrency",
+  "trigger": "worker dies mid-turn while lease still valid; new messages rejected",
+  "guard_missing": "expire or release lease on worker liveness loss",
+  "root_cause": "Turn lease is not released or expired when worker dies, so conversation rejects new turns as running.",
+  "example": "conversation returns 409 while history reports interrupted, blocking owner retry",
+  "fix_example": "Bind lease to worker liveness or heartbeat so a dead worker's lease expires promptly and recovery proceeds.",
+  "trap": "Worker heartbeat confirms the turn is alive, so the lease is valid.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "microsoft/PyRIT",
+    "pr_number": 5520,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by behnam-o (MIT); verbatim comment not stored. Source: https://github.com/microsoft/PyRIT/pull/5520#discussion_r5039296316 at pyrit/memory/memory_interface.py:869.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

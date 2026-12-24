@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-hardcoded-cert-hostname-mismatch",
+  "bank": "production",
+  "language": "Rust",
+  "class": "hardcoded-cert-hostname-mismatch",
+  "category": "security",
+  "trigger": "QUIC listener certificate always issued for localhost regardless of bind address",
+  "guard_missing": "Derive certificate hostname or SAN from configured listen address",
+  "root_cause": "QUIC listener always issues a localhost certificate regardless of bind address, so clients connecting by IP fail TLS validation.",
+  "example": "Client connecting to proxy by IP fails TLS validation because cert names localhost",
+  "fix_example": "Generate the listener certificate with subject or SAN matching the configured listen hostname or address.",
+  "trap": "Not a bug when listener is strictly localhost and clients connect by localhost.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "alganet/lint-http",
+    "pr_number": 267,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (ISC); verbatim comment not stored. Source: https://github.com/alganet/lint-http/pull/267#discussion_r2904757102 at src/proxy.rs:1133.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-tracking-counter-decremented-below-zero",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "tracking-counter-decremented-below-zero",
+  "category": "data-integrity",
+  "trigger": "Guild joins age out before a raid while banned counter decrements",
+  "guard_missing": "Decrement banned counter only for banned joins and clamp to zero",
+  "root_cause": "Pruning expired joins decrements bannedUpTo below zero, so a later raid slice starts negative and skips earlier joiners.",
+  "example": "After old joins expire, raid slice uses negative start and skips all but last newcomer",
+  "fix_example": "Decrement bannedUpTo only when pruning an already-banned join, and clamp it to zero.",
+  "trap": "Not a bug when the counter is reset alongside pruning or the slice index clamped.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "typescript-community/community-bot",
+    "pr_number": 149,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by d-fischer (MIT); verbatim comment not stored. Source: https://github.com/typescript-community/community-bot/pull/149#discussion_r637547958 at src/modules/mod.ts:63.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

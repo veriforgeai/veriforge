@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-grpc-error-with-nil-status-succeeds",
+  "bank": "production",
+  "language": "Go",
+  "class": "grpc-error-with-nil-status-succeeds",
+  "category": "error-handling",
+  "trigger": "Converting an error via gRPC status treats nil or OK status as no error",
+  "guard_missing": "Check the status pointer and code explicitly, returning error on nil or OK",
+  "root_cause": "Error conversion returns nil whenever GRPCStatus is nil or OK, silently turning failure into empty success.",
+  "example": "A wrapped REST client error whose GRPCStatus returns nil becomes a nil error and an empty allowlist",
+  "fix_example": "Treat nil or OK gRPC status as failure and return the logged Unavailable error instead.",
+  "trap": "Source returns a real non-OK gRPC status or a plain non-gRPC error.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "octo-sts/app",
+    "pr_number": 1918,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jmeridth (Apache-2.0); verbatim comment not stored. Source: https://github.com/octo-sts/app/pull/1918#discussion_r4713748045 at pkg/octosts/policy_source.go:132.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

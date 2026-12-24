@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-env-parser-drops-export-prefixed-keys",
+  "bank": "production",
+  "language": "Python",
+  "class": "env-parser-drops-export-prefixed-keys",
+  "category": "api-contract",
+  "trigger": "dotenv line starts with export so split key retains prefix and fails match",
+  "guard_missing": "strip optional export prefix from key before pattern matching",
+  "root_cause": "Dotenv key retains the export prefix before matching, so exported variables are silently dropped",
+  "example": "dotenv parser silently ignores every exported api key entry in pool file",
+  "fix_example": "Strip the optional export prefix from the key before regex matching",
+  "trap": "File format explicitly forbids shell export prefixes by specification.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "NousResearch/hermes-agent-self-evolution",
+    "pr_number": 17,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jarrettj (MIT); verbatim comment not stored. Source: https://github.com/NousResearch/hermes-agent-self-evolution/pull/17#discussion_r3253326561 at scripts/google_key_pool.py:31.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-historical-samples-use-current-transform",
+  "bank": "production",
+  "language": "Python",
+  "class": "historical-samples-use-current-transform",
+  "category": "data-integrity",
+  "trigger": "past image samples are projected through current frame homography",
+  "guard_missing": "must store each sample pitch position with its own transform",
+  "root_cause": "Samples from different frames are all projected through the current frame's homography.",
+  "example": "camera pan gives stationary ball false speed and rejects freeze moment",
+  "fix_example": "Store each sample's pitch position using its own frame transform, then compute speed between pitch positions.",
+  "trap": "Not a bug when the camera and homography remain static across the lookback window.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "roboflow/sports",
+    "pr_number": 67,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/roboflow/sports/pull/67#discussion_r4692056335 at sports/common/possession.py:97.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

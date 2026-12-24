@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-optional-key-match-drops-map-write",
+  "bank": "production",
+  "language": "Rust",
+  "class": "optional-key-match-drops-map-write",
+  "category": "data-integrity",
+  "trigger": "Fallible key constructor match returns none, keeping the old map unchanged",
+  "guard_missing": "Require known wrapped key before trusting dyn-key writeback, else fail loudly",
+  "root_cause": "Writeback accepts any mutation child; a key not wrapped ofDyn makes toDyn return none and silently drop the update.",
+  "example": "Lemma helper key placeholder makes toDyn return none; writeback becomes no-op",
+  "fix_example": "Take this arm only when the borrow is provably ofDyn-wrapped; otherwise keep the fail-loud drop instead of a no-op.",
+  "trap": "Not a bug when every reachable key is guaranteed wrapped in ofDyn",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "asymptotic-code/sui-prover",
+    "pr_number": 643,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by andrii-a8c (unknown); verbatim comment not stored. Source: https://github.com/asymptotic-code/sui-prover/pull/643#discussion_r4999545364 at crates/lean-pipeline/src/render/expr/writeback.rs:1714.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

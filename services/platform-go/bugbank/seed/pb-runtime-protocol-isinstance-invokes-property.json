@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-runtime-protocol-isinstance-invokes-property",
+  "bank": "production",
+  "language": "Python",
+  "class": "runtime-protocol-isinstance-invokes-property",
+  "category": "api-contract",
+  "trigger": "Protocol isinstance reads property members, triggering getter side effects before setup",
+  "guard_missing": "Avoid protocol isinstance on objects whose property getters require initialization",
+  "root_cause": "Protocol isinstance calls workdir property before upload initializes workspace, raising on Python 3.11.",
+  "example": "Sandbox check calls isinstance on protocol whose workdir getter fails before workspace exists",
+  "fix_example": "Check for the write operation without isinstance, keeping the first workdir read after upload.",
+  "trap": "Not a bug if getters are safe or members plain attributes.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ag2ai/ag2",
+    "pr_number": 3866,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by vvlrff (Apache-2.0); verbatim comment not stored. Source: https://github.com/ag2ai/ag2/pull/3866#discussion_r4951139027 at ag2/tools/sandbox/adapter/code.py:137.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

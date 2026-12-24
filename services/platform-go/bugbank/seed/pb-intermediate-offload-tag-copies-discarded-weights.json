@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-intermediate-offload-tag-copies-discarded-weights",
+  "bank": "production",
+  "language": "Python",
+  "class": "intermediate-offload-tag-copies-discarded-weights",
+  "category": "resource-lifecycle",
+  "trigger": "Early single-tag offload copies weights a later weights call discards.",
+  "guard_missing": "Offload weights only if final tag set includes them; suspend once.",
+  "root_cause": "Single-tag offload suspends runner, so kv_cache copies FP8 weights next weights call discards.",
+  "example": "kv_cache, weights, cuda_graph teardown copies FP8 experts to host RAM, then frees.",
+  "fix_example": "Offload weights only when final tag set includes weights; suspend runner once.",
+  "trap": "When offload is always invoked as one call with all tags.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "areal-project/AReaL",
+    "pr_number": 1891,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sitabulaixizawaluduo (Apache-2.0); verbatim comment not stored. Source: https://github.com/areal-project/AReaL/pull/1891#discussion_r5032265615 at areal/engine/awex/plugins/sglang_plugin.py:406.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

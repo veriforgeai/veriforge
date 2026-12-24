@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-negated-predicate-drops-null-column-rows",
+  "bank": "production",
+  "language": "Python",
+  "class": "negated-predicate-drops-null-column-rows",
+  "category": "data-integrity",
+  "trigger": "A negated OR predicate on a nullable owner column evaluates NULL and filters ownerless rows.",
+  "guard_missing": "Guard nullable disjunct with is-not-null before negating predicate.",
+  "root_cause": "Negated OR predicate over a nullable owner column evaluates NULL, silently skipping ownerless rows during pruning",
+  "example": "Orphaned private skills are never pruned from rooms whose owner_id is NULL.",
+  "fix_example": "Guard the nullable disjunct with is-not-null before negating, or handle NULL owners explicitly",
+  "trap": "Not a bug when the column is declared NOT NULL.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "sandbox-quantum/switch",
+    "pr_number": 2916,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by petr-sandbox (NOASSERTION); verbatim comment not stored. Source: https://github.com/sandbox-quantum/switch/pull/2916#discussion_r5033032441 at core/switch_core/db/stores/room_store.py:924.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

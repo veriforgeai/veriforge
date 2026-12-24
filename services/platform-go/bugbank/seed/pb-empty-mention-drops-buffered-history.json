@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-empty-mention-drops-buffered-history",
+  "bank": "production",
+  "language": "Python",
+  "class": "empty-mention-drops-buffered-history",
+  "category": "data-integrity",
+  "trigger": "Group bot mention with no text after stripping arrives while history is buffered",
+  "guard_missing": "Check buffered history before dropping empty-text mention message",
+  "root_cause": "Stripped text is empty so conversion returns None, dropping the mention before buffered group history attaches.",
+  "example": "A user sends just @bot after group chatter; message is dropped instead of replying with history",
+  "fix_example": "Keep the message when buffered history exists, attaching it without answering pending prompts or consuming history twice.",
+  "trap": "Not a bug when mention text is non-empty or no history is buffered.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "EvoScientist/EvoScientist",
+    "pr_number": 1028,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by din0s (Apache-2.0); verbatim comment not stored. Source: https://github.com/EvoScientist/EvoScientist/pull/1028#discussion_r5034501254 at EvoScientist/channels/base.py:1054.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

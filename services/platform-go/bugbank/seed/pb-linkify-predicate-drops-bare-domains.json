@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-linkify-predicate-drops-bare-domains",
+  "bank": "production",
+  "language": "Python",
+  "class": "linkify-predicate-drops-bare-domains",
+  "category": "api-contract",
+  "trigger": "Narrowed URL-recognition predicate rejects bare domains, www links and tel addresses",
+  "guard_missing": "Accept the link shapes previously supported before narrowing the check",
+  "root_cause": "Narrowed URL predicate accepts only explicit schemes or paths, rejecting bare domains, www and tel links",
+  "example": "A markdown link with a bare-domain or tel target renders as literal text instead of a link",
+  "fix_example": "Also accept bare-domain and tel: targets while keeping explicit-scheme and relative path handling",
+  "trap": "Targets that are clearly relative or unrelated parentheticals never meant as links",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "sooperset/mcp-atlassian",
+    "pr_number": 1711,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by AmirF194 (MIT); verbatim comment not stored. Source: https://github.com/sooperset/mcp-atlassian/pull/1711#discussion_r4126784456 at src/mcp_atlassian/models/jira/adf.py:69.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

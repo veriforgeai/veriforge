@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-config-key-check-misses-toml-variants",
+  "bank": "production",
+  "language": "Go",
+  "class": "config-key-check-misses-toml-variants",
+  "category": "security",
+  "trigger": "Handwritten config parser compares raw key text, missing quoted, dotted forms.",
+  "guard_missing": "No TOML-aware normalization; provider security gate fails open, defaults apply.",
+  "root_cause": "Raw key comparison misses quoted and dotted TOML keys, so gate fails open.",
+  "example": "Line-by-line provider check allows quoted keys and profiles.dev paths to reach default endpoint.",
+  "fix_example": "Trim quotes, take last dotted segment, then compare the key.",
+  "trap": "When parser canonicalizes keys or rejects unrecognized config syntax.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "duckbugio/flock",
+    "pr_number": 84,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by DuckBugAgent (MIT); verbatim comment not stored. Source: https://github.com/duckbugio/flock/pull/84#discussion_r4139003286 at cmd/flock-telegram/secretary.go:104.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

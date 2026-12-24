@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-delete-route-omits-skill-read-permission",
+  "bank": "production",
+  "language": "Python",
+  "class": "delete-route-omits-skill-read-permission",
+  "category": "security",
+  "trigger": "Room delete-skill route detaches private skills without the read permission filter",
+  "guard_missing": "Apply the can_read_skill check before detaching and posting a notice",
+  "root_cause": "Delete-skill route detaches attachments without the read-permission check, letting admins remove hidden private skills and infer membership.",
+  "example": "Room admin removes another member private skill and learns it was attached",
+  "fix_example": "Apply the can_read_skill check before detaching; return a 204 no-op without notice when unreadable.",
+  "trap": "Not a bug if the eviction policy intentionally ignores skill visibility.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "sandbox-quantum/switch",
+    "pr_number": 2916,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by petr-sandbox (NOASSERTION); verbatim comment not stored. Source: https://github.com/sandbox-quantum/switch/pull/2916#discussion_r5030613379 at core/switch_core/gateway/room_skills.py:392.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

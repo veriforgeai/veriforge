@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-empty-array-defeats-undefined-absent-check",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "empty-array-defeats-undefined-absent-check",
+  "category": "ui-state",
+  "trigger": "backend always sends empty array for unavailable data while UI checks for undefined",
+  "guard_missing": "treat empty array as absent when deciding whether the tab applies",
+  "root_cause": "Backend sends an empty array for unavailable skills, so the undefined-based tab check always passes.",
+  "example": "locked skill shows a Rooms (0) tab that can never list or attach any room",
+  "fix_example": "Treat an empty rooms list as absent when disabled, or omit rooms from callers.",
+  "trap": "Not a bug when an empty list genuinely means the feature is available but unused.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "sandbox-quantum/switch",
+    "pr_number": 2916,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by petr-sandbox (NOASSERTION); verbatim comment not stored. Source: https://github.com/sandbox-quantum/switch/pull/2916#discussion_r5030613494 at console/packages/chat-ui/src/components/skill-rooms-tab.tsx:111.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

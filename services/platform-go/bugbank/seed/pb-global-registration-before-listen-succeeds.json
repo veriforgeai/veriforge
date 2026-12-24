@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-global-registration-before-listen-succeeds",
+  "bank": "production",
+  "language": "Go",
+  "class": "global-registration-before-listen-succeeds",
+  "category": "resource-lifecycle",
+  "trigger": "Server registered in global state before net.Listen succeeds",
+  "guard_missing": "Bind listener first, or unregister server when listen fails",
+  "root_cause": "Server is globally registered before net.Listen, so a failed listen leaves stale state and retry fatally duplicates registration.",
+  "example": "Port busy makes Init fail but global server stays, so retry hits duplicate registration",
+  "fix_example": "Call net.Listen before creating and registering the server, or unregister it on listen failure.",
+  "trap": "Not a bug when initialization is never retried within the same process.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cloudprober/cloudprober",
+    "pr_number": 1358,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by manugarg (Apache-2.0); verbatim comment not stored. Source: https://github.com/cloudprober/cloudprober/pull/1358#discussion_r3961157759 at cloudprober.go:191.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-claimable-gate-admits-issued-quote",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "claimable-gate-admits-issued-quote",
+  "category": "data-integrity",
+  "trigger": "Recovery replacement predicate accepts already-issued quotes as claimable",
+  "guard_missing": "Restrict replacement to never-issued quotes, preserving output data for issued proofs",
+  "root_cause": "Replacement gate accepts already-issued complete quotes, overwriting output data and losing signed proofs.",
+  "example": "Wallet crashes after proofs issue; recovery replaces output plan, losing spent proofs",
+  "fix_example": "Return quote status and allow replacement only when status is claimable, preserving already-issued outputs.",
+  "trap": "Not a bug when replacement runs only for quotes already claimable.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cashubtc/coco",
+    "pr_number": 658,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Kelbie (MIT); verbatim comment not stored. Source: https://github.com/cashubtc/coco/pull/658#discussion_r4815148913 at packages/core/operations/mint/MintTransitions.ts:148.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

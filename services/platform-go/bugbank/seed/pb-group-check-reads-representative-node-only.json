@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-group-check-reads-representative-node-only",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "group-check-reads-representative-node-only",
+  "category": "api-contract",
+  "trigger": "Conflict check reads only representative node, ignoring sibling's explicit review request.",
+  "guard_missing": "Check review parameter on every grouped node; block on any conflict.",
+  "root_cause": "Conflict check inspects only representative node, ignoring explicit humanReview on sibling nodes.",
+  "example": "Second merged node requests unsupported human review, yet group proceeds.",
+  "fix_example": "Evaluate final humanReview for every node in params.nodeIds and block on conflict.",
+  "trap": "Not a bug when all grouped nodes share identical review parameters.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "dramaclaw/dramaclaw",
+    "pr_number": 892,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Handanhhhy (NOASSERTION); verbatim comment not stored. Source: https://github.com/dramaclaw/dramaclaw/pull/892#discussion_r4410519261 at frontend/src/features/superchat/superchat-panel.tsx:3673.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

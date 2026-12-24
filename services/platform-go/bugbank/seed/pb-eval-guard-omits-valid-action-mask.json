@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-eval-guard-omits-valid-action-mask",
+  "bank": "production",
+  "language": "Python",
+  "class": "eval-guard-omits-valid-action-mask",
+  "category": "data-integrity",
+  "trigger": "Eval environment suppresses valid_action_mask while data collection still consumes it with mid-chunk dones",
+  "guard_missing": "Emit the mask unconditionally or strip it at the eval consumer",
+  "root_cause": "Eval suppresses valid_action_mask while data collection still consumes it, leaking tail actions across episodes",
+  "example": "CollectEpisode on an eval simulator receives mask None and leaks discarded tail actions into the next episode",
+  "fix_example": "Emit valid_action_mask unconditionally or strip it at the eval collector",
+  "trap": "Not a bug when eval never collects episodes or the mask is not consumed.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "RLinf/RLinf",
+    "pr_number": 2123,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by F9rozen (Apache-2.0); verbatim comment not stored. Source: https://github.com/RLinf/RLinf/pull/2123#discussion_r5042983528 at rlinf/envs/sim/libero/libero_env.py:1219.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

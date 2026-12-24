@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-coverage-check-after-mesh-construction",
+  "bank": "production",
+  "language": "Python",
+  "class": "coverage-check-after-mesh-construction",
+  "category": "concurrency",
+  "trigger": "rank coverage validated only after building the device mesh and submesh groups",
+  "guard_missing": "validate target rank coverage before creating the mesh or process group",
+  "root_cause": "Target coverage is validated only after DeviceMesh and submesh lookup, so ranks fail differently",
+  "example": "a two-rank job validates its target list only after submesh lookup, so one rank throws instead",
+  "fix_example": "Validate that update target ranks cover every world rank before constructing the DeviceMesh or shared Store",
+  "trap": "Not a bug when every rank fails the same way before any collective",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "InternLM/xtuner",
+    "pr_number": 2290,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jayhenry (Apache-2.0); verbatim comment not stored. Source: https://github.com/InternLM/xtuner/pull/2290#discussion_r4797524586 at xtuner/v1/rl/weight_update/transport.py:539.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

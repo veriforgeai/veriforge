@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-rate-limit-pacer-stalls-at-limit-one",
+  "bank": "production",
+  "language": "Python",
+  "class": "rate-limit-pacer-stalls-at-limit-one",
+  "category": "concurrency",
+  "trigger": "Pacing wait condition requires headroom above a fraction computed from remaining quota",
+  "guard_missing": "Allow the first call when no quota is known and nothing is in flight",
+  "root_cause": "Pacing condition requires headroom above quota fraction; limit one with unknown quota sleeps forever",
+  "example": "With a limit of one request and zero remaining, the pacer sleeps forever and never sends",
+  "fix_example": "Allow a call when quota is unknown and nothing is in flight before checking headroom",
+  "trap": "Not a bug when the server limit always exceeds one",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "sandbox-quantum/switch",
+    "pr_number": 2926,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by petr-sandbox (NOASSERTION); verbatim comment not stored. Source: https://github.com/sandbox-quantum/switch/pull/2926#discussion_r5021651770 at core/switch_core/bridges/collaboration/zulip/client.py:288.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

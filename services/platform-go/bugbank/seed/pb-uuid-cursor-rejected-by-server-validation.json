@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-uuid-cursor-rejected-by-server-validation",
+  "bank": "production",
+  "language": "Go",
+  "class": "uuid-cursor-rejected-by-server-validation",
+  "category": "api-contract",
+  "trigger": "List command echoes server UUID cursor with hyphens back on next page",
+  "guard_missing": "Encode or validate cursor format the server accepts",
+  "root_cause": "List command echoes the server's hyphenated UUID cursor unchanged, which the server's own request validation rejects on the next page.",
+  "example": "Second page request returns InvalidArgument because cursor contains hyphens",
+  "fix_example": "Encode the cursor in the format the server accepts, or strip hyphens before sending it back.",
+  "trap": "Not a bug when the server accepts hyphenated UUID cursors.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "mindersec/minder",
+    "pr_number": 7649,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by intelligent-ears (Apache-2.0); verbatim comment not stored. Source: https://github.com/mindersec/minder/pull/7649#discussion_r5013441152 at cmd/cli/app/entity/entity_list.go:79.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

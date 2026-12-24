@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-query-escaping-omits-control-characters",
+  "bank": "production",
+  "language": "Rust",
+  "class": "query-escaping-omits-control-characters",
+  "category": "api-contract",
+  "trigger": "Manual query escaping omits tab, newline and carriage return that URL parser strips.",
+  "guard_missing": "Use serializer percent-encoding control characters or preserve them explicitly.",
+  "root_cause": "Manual query escaping misses tab, newline and carriage return, which URL parser silently strips.",
+  "example": "String literal containing newline loses it in outgoing query because set_query removes control characters.",
+  "fix_example": "Use the URL query-pair serializer for whole filter value while still doubling apostrophes.",
+  "trap": "Not a bug when input validation excludes control characters before escaping.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "dsx-ai-factory/nv-redfish",
+    "pr_number": 320,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by poroh (Apache-2.0); verbatim comment not stored. Source: https://github.com/dsx-ai-factory/nv-redfish/pull/320#discussion_r4565560936 at core/src/query.rs:387.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

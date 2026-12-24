@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-explicit-none-overrides-library-default",
+  "bank": "production",
+  "language": "Python",
+  "class": "explicit-none-overrides-library-default",
+  "category": "api-contract",
+  "trigger": "Normalization stores None for unset keys where the library checks attribute presence",
+  "guard_missing": "Delete the key when the normalized value is None so defaults apply",
+  "root_cause": "Normalization assigns None for unset keys, but the library checks attribute presence and treats None as explicit",
+  "example": "Setting optimizer dtypes to auto assigns None and triggers an assertion against the default float32",
+  "fix_example": "Delete the attribute when the normalized value is None so the library default applies",
+  "trap": "Not a bug when the library treats None and an absent attribute identically.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "RLinf/RLinf",
+    "pr_number": 2146,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sherlockcooper (Apache-2.0); verbatim comment not stored. Source: https://github.com/RLinf/RLinf/pull/2146#discussion_r5028595358 at rlinf/utils/initialize.py:173.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

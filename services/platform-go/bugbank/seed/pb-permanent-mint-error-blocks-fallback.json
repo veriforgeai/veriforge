@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-permanent-mint-error-blocks-fallback",
+  "bank": "production",
+  "language": "Go",
+  "class": "permanent-mint-error-blocks-fallback",
+  "category": "error-handling",
+  "trigger": "Non-retryable per-installation error treated as stop aborts entire installation walk",
+  "guard_missing": "Continue past permanent per-installation errors; stop only on transient retryable failures",
+  "root_cause": "Non-refused mint errors, including permanent 4xx, stop walk instead of skipping installation",
+  "example": "Permanent 403 from suspended installation pins token lookups until sticky TTL expires",
+  "fix_example": "Classify mint errors transient versus permanent; stop only on transient, else try next installation",
+  "trap": "Not a bug when every installation failure is truly retryable",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "octo-sts/app",
+    "pr_number": 1908,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by spencebl (Apache-2.0); verbatim comment not stored. Source: https://github.com/octo-sts/app/pull/1908#discussion_r4617451530 at pkg/octosts/octosts.go:635.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

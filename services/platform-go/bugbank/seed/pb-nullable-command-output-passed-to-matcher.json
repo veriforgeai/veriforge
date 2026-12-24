@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-nullable-command-output-passed-to-matcher",
+  "bank": "production",
+  "language": "Python",
+  "class": "nullable-command-output-passed-to-matcher",
+  "category": "error-handling",
+  "trigger": "command helper returns null on timeout and caller matches output without null check",
+  "guard_missing": "check for null output before applying regular expression match",
+  "root_cause": "Timeout makes execute_command return None, and get_package_name passes it to re.match, raising TypeError before cleanup.",
+  "example": "device dump tool times out returning null, matching it raises type error before cleanup runs",
+  "fix_example": "Return None early when the command output is falsy, before applying re.match in get_package_name.",
+  "trap": "Not a bug when the command helper always returns a string or raises.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "google/clusterfuzz",
+    "pr_number": 5731,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by decoNR (Apache-2.0); verbatim comment not stored. Source: https://github.com/google/clusterfuzz/pull/5731#discussion_r5004066787 at src/clusterfuzz/_internal/platforms/android/symbols_downloader.py:492.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

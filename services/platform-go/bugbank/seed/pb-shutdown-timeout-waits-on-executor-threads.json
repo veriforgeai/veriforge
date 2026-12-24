@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-shutdown-timeout-waits-on-executor-threads",
+  "bank": "production",
+  "language": "Python",
+  "class": "shutdown-timeout-waits-on-executor-threads",
+  "category": "concurrency",
+  "trigger": "signal handler arms forced-exit timer only after asyncio.run returns",
+  "guard_missing": "start bounded forced-exit deadline when shutdown signal is received",
+  "root_cause": "Forced exit runs only after asyncio.run drains executor threads, so blocking worker calls delay shutdown.",
+  "example": "in-flight to_thread Jira call keeps asyncio.run draining worker threads beyond container stop timeout",
+  "fix_example": "Install the bounded forced-exit deadline in the signal handler before asyncio.run begins executor teardown.",
+  "trap": "not a bug when no default-executor task can outlive the event loop",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "sooperset/mcp-atlassian",
+    "pr_number": 1793,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/sooperset/mcp-atlassian/pull/1793#discussion_r4381972999 at src/mcp_atlassian/__init__.py:493.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

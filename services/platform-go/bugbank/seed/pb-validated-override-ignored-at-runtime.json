@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-validated-override-ignored-at-runtime",
+  "bank": "production",
+  "language": "Python",
+  "class": "validated-override-ignored-at-runtime",
+  "category": "api-contract",
+  "trigger": "Per-env config override validated against per-env map but runtime reads parent config",
+  "guard_missing": "Runtime resolves the same per-env config scope that validation checked",
+  "root_cause": "Runtime resolves bootstrap_type from parent algorithm config while validation checks per-env override map.",
+  "example": "Multi-env config validates per-env bootstrap_type override then computes from top-level algorithm config",
+  "fix_example": "Resolve runtime config from the same per-env scope that validation checks.",
+  "trap": "Single-env config only, where parent and per-env values are identical.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "RLinf/RLinf",
+    "pr_number": 1717,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by guozhen1997 (Apache-2.0); verbatim comment not stored. Source: https://github.com/RLinf/RLinf/pull/1717#discussion_r5043823688 at rlinf/data/schema/embodied_trajectory.py:494.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

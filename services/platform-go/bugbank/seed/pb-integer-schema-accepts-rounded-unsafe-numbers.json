@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-integer-schema-accepts-rounded-unsafe-numbers",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "integer-schema-accepts-rounded-unsafe-numbers",
+  "category": "api-contract",
+  "trigger": "Schema validates JSON numbers above safe integer range that already rounded",
+  "guard_missing": "Check value against MAX_SAFE_INTEGER before trusting integer validation",
+  "root_cause": "Integer refinement accepts unsafe numbers already rounded by JSON.parse, so distinct large IDs silently collapse",
+  "example": "zod integer field accepts 9007199254740993 from JSON.parse, stored as rounded 9007199254740992",
+  "fix_example": "Use z.number().int().nonnegative() so zod enforces Number.isSafeInteger; drop custom refinement and 2^53 test",
+  "trap": "Input is constructed in code as exact bigint, never through JSON parsing",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "base/task-signing-tool",
+    "pr_number": 221,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by xenoliss (unknown); verbatim comment not stored. Source: https://github.com/base/task-signing-tool/pull/221#discussion_r4427116375 at src/lib/config-schemas.ts:65.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

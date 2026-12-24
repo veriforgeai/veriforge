@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-props-spread-overrides-variant-attribute",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "props-spread-overrides-variant-attribute",
+  "category": "api-contract",
+  "trigger": "Passthrough props spread after internal data-color attribute lets callers override variant",
+  "guard_missing": "Spread passthrough props before variant-owned attribute or omit it",
+  "root_cause": "Passthrough props spread after variant data-color attribute let callers override fixed variant, desynchronizing component identity and styling.",
+  "example": "Caller passes data-color error to info tag and changes styling",
+  "fix_example": "Spread rest props before variant-owned data-color attribute, or omit that attribute from accepted props.",
+  "trap": "Not a bug when component intentionally lets callers choose its color variant.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "fremtind/jokul",
+    "pr_number": 6604,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/fremtind/jokul/pull/6604#discussion_r4196311486 at packages/jokul/src/components/tag/Tag.tsx:26.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

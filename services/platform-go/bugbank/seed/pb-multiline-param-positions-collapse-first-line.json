@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-multiline-param-positions-collapse-first-line",
+  "bank": "production",
+  "language": "Go",
+  "class": "multiline-param-positions-collapse-first-line",
+  "category": "api-contract",
+  "trigger": "Go function parameter lists spanning several lines are indexed onto the declaration line",
+  "guard_missing": "Parser position line is ignored so every parameter shares one start column",
+  "root_cause": "Parser parameter line offset is ignored, collapsing every multiline parameter position onto the declaration line.",
+  "example": "Go-to-definition on a later multiline parameter jumps to the first parameter on the func line",
+  "fix_example": "Add param.Position.Line minus one to line; for later lines use Position.Column directly.",
+  "trap": "Single-line parameter lists where the parser line offset is always zero.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "grindlemire/go-tui",
+    "pr_number": 139,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by grindlemire (MIT); verbatim comment not stored. Source: https://github.com/grindlemire/go-tui/pull/139#discussion_r3998180305 at internal/lsp/index.go:327.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

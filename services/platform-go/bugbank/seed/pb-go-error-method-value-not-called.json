@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-go-error-method-value-not-called",
+  "bank": "production",
+  "language": "Go",
+  "class": "go-error-method-value-not-called",
+  "category": "error-handling",
+  "trigger": "Go error string formatted with err.Error method value instead of err.Error() call",
+  "guard_missing": "Must invoke error method with parentheses before formatting into message",
+  "root_cause": "err.Error is passed as a method value, so the message renders a function address.",
+  "example": "fmt.Sprintf with err.Error prints function memory address instead of error message text",
+  "fix_example": "Invoke err.Error() with parentheses before formatting the error text into the response.",
+  "trap": "Not a bug when passing err itself or a string field holding the message.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "shamanec/GADS",
+    "pr_number": 270,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by gifflet (AGPL-3.0); verbatim comment not stored. Source: https://github.com/shamanec/GADS/pull/270#discussion_r2969192487 at provider/router/routes.go:698.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

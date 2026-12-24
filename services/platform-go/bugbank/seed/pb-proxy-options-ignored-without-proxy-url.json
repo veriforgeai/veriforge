@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-proxy-options-ignored-without-proxy-url",
+  "bank": "production",
+  "language": "Go",
+  "class": "proxy-options-ignored-without-proxy-url",
+  "category": "error-handling",
+  "trigger": "Proxy sub-options are set while proxy URL is empty and silently ignored",
+  "guard_missing": "Reject dependent proxy options unless proxy_url is configured",
+  "root_cause": "no_proxy and proxy_connect_header apply only inside the proxy_url branch, so setting them alone silently does nothing.",
+  "example": "no_proxy set with HTTPS_PROXY intended yields no effect and no startup error",
+  "fix_example": "Return an Init error when no_proxy or proxy_connect_header is set without proxy_url.",
+  "trap": "Not a bug when each option also acts on environment-configured proxies.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cloudprober/cloudprober",
+    "pr_number": 1513,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by manugarg (Apache-2.0); verbatim comment not stored. Source: https://github.com/cloudprober/cloudprober/pull/1513#discussion_r4276364294 at probes/starlark/starlark.go:142.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

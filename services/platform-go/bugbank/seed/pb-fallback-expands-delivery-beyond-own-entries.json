@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-fallback-expands-delivery-beyond-own-entries",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "fallback-expands-delivery-beyond-own-entries",
+  "category": "security",
+  "trigger": "Inline fallback without store iterates the whole pool instead of own entries, delivering other rooms' skills.",
+  "guard_missing": "Restrict the no-store fallback to own skill refs only.",
+  "root_cause": "Inline no-store fallback iterates the whole skill pool, injecting other rooms' skills into session config",
+  "example": "Outdated host bundle receives every room's skills inline into its session config.",
+  "fix_example": "Restrict the no-store inline fallback to the session's own skill references only",
+  "trap": "Not a bug when only own skills are placed in the pool.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "sandbox-quantum/switch",
+    "pr_number": 2916,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by petr-sandbox (NOASSERTION); verbatim comment not stored. Source: https://github.com/sandbox-quantum/switch/pull/2916#discussion_r5030613272 at console/packages/agent-controller/src/schemas.ts:39.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-clipboard-write-failure-silently-ignored",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "clipboard-write-failure-silently-ignored",
+  "category": "error-handling",
+  "trigger": "OS clipboard write resolves false, likely when another app locks it",
+  "guard_missing": "Failure only logged, with no user-facing error notification",
+  "root_cause": "Clipboard write resolving false only logs to console, so user receives no error and pastes stale content.",
+  "example": "Copy action reports success while clipboard keeps stale contents",
+  "fix_example": "On false result show toast.error alongside console.error, using existing notification and locale conventions.",
+  "trap": "Failures surfaced through a different user-facing channel are not silent.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "lazylabz/gomander-app",
+    "pr_number": 230,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by moisesrj97 (GPL-3.0); verbatim comment not stored. Source: https://github.com/lazylabz/gomander-app/pull/230#discussion_r3849901069 at cmd/gomander/frontend/src/screens/LogsScreen/components/CommandTerminal.tsx:51.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

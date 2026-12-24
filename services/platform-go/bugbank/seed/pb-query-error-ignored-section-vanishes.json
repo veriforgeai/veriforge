@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-query-error-ignored-section-vanishes",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "query-error-ignored-section-vanishes",
+  "category": "error-handling",
+  "trigger": "Section ignores query error fields and parent renders nothing when detail fetch fails",
+  "guard_missing": "Render the error detail for failed queries instead of hiding the section",
+  "root_cause": "Section ignores query error fields and parent renders nothing when room detail fails, so errors vanish silently.",
+  "example": "A 401 from the skills query leaves the section blank with no message while sibling sections show it",
+  "fix_example": "Render the query error detail for failed skills and room-detail queries instead of hiding the section.",
+  "trap": "Not a bug when a missing section is an intentional permission-based hide.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "sandbox-quantum/switch",
+    "pr_number": 2916,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by petr-sandbox (NOASSERTION); verbatim comment not stored. Source: https://github.com/sandbox-quantum/switch/pull/2916#discussion_r5030613518 at console/packages/chat-ui/src/components/room-skills-section.tsx:147.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

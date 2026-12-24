@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-untrusted-chat-bypass-permissions",
+  "bank": "production",
+  "language": "Go",
+  "class": "untrusted-chat-bypass-permissions",
+  "category": "security",
+  "trigger": "External chat reaches agent without AnswerOnly, enabling bypassPermissions with all tools.",
+  "guard_missing": "Keep safe mode or frame untrusted text without tools.",
+  "root_cause": "No AnswerOnly enables bypassPermissions, all tools, for untrusted text, allowing arbitrary commands.",
+  "example": "Stranger's Telegram message runs with bypassPermissions and can read files or shell out.",
+  "fix_example": "Default tools off; wrap untrusted text as data; restrict tools to explicit allowlist.",
+  "trap": "Not a bug when speaker is authenticated and privilege is intentional.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "duckbugio/flock",
+    "pr_number": 85,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by DuckBugAgent (MIT); verbatim comment not stored. Source: https://github.com/duckbugio/flock/pull/85#discussion_r4141954328 at cmd/flock-telegram/secretary.go:179.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

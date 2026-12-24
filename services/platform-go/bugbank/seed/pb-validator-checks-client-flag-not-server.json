@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-validator-checks-client-flag-not-server",
+  "bank": "production",
+  "language": "Go",
+  "class": "validator-checks-client-flag-not-server",
+  "category": "security",
+  "trigger": "inbound validator counts client-only encryption flag as server encryption",
+  "guard_missing": "must validate server-effective decryption field and flow enum",
+  "root_cause": "Validator counts client-only encryption field, letting a flow bypass the server-enforced TLS requirement.",
+  "example": "vless flow bypasses TLS requirement via settings.encryption ignored by parser",
+  "fix_example": "Check only the server-honored decryption field, and validate the flow against supported enum values.",
+  "trap": "Not a bug when the validator reads only the server-honored decryption field.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "rebeccapanel/Rebecca",
+    "pr_number": 159,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ppouria (AGPL-3.0); verbatim comment not stored. Source: https://github.com/rebeccapanel/Rebecca/pull/159#discussion_r3744556026 at internal/app/xrayconfig/config.go:1173.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

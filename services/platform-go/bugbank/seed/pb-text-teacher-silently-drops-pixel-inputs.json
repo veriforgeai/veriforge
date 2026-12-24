@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-text-teacher-silently-drops-pixel-inputs",
+  "bank": "production",
+  "language": "Python",
+  "class": "text-teacher-silently-drops-pixel-inputs",
+  "category": "api-contract",
+  "trigger": "A non-vision teacher receives samples with non-empty multimodal pixel fields",
+  "guard_missing": "Fail fast when pixel fields are present before construct_teacher_seq_ctx runs",
+  "root_cause": "Plain-text teacher path silently nulls pixel fields instead of rejecting samples carrying them",
+  "example": "Plain-text teacher sets visual fields to None; misconfigured multimodal data trains without error",
+  "fix_example": "Before building teacher context, raise when a non-composed teacher receives non-empty pixel fields",
+  "trap": "When teacher is a composed VLM configured to consume pixel fields",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "InternLM/xtuner",
+    "pr_number": 2425,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by PengchengShi00 (Apache-2.0); verbatim comment not stored. Source: https://github.com/InternLM/xtuner/pull/2425#discussion_r4902581875 at xtuner/v1/rl/distillation/train_teacher_manager.py:471.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

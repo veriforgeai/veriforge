@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-enum-variant-mapped-wrong-resource-type",
+  "bank": "production",
+  "language": "Rust",
+  "class": "enum-variant-mapped-wrong-resource-type",
+  "category": "security",
+  "trigger": "Transfer specifier mapped to user update instead of account transfer resource",
+  "guard_missing": "Map each variant to resources matching its operation resource type",
+  "root_cause": "Transfer specifier maps to User Update resource instead of Account Transfer, so transfer policies no longer match.",
+  "example": "Account transfer policies stop matching after resource mapping change",
+  "fix_example": "Map Transfer(Ids) variants to Account Transfer(Id) resources matching RequestOperation::Transfer output.",
+  "trap": "Not a bug when another layer normalizes resource types before policy matching",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "dfinity/orbit",
+    "pr_number": 649,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/dfinity/orbit/pull/649#discussion_r4931745926 at core/station/impl/src/mappers/request_policy.rs:457.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

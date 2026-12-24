@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-estimate-path-leaves-params-resolved-true",
+  "bank": "production",
+  "language": "Python",
+  "class": "estimate-path-leaves-params-resolved-true",
+  "category": "data-integrity",
+  "trigger": "Estimate path calls the helper setting params_resolved true and never resets it",
+  "guard_missing": "Flag restored in finally only by listing, not by the estimate caller",
+  "root_cause": "_use_default_params sets _params_resolved true; estimate caller never restores it, so initialize skips required-parameter validation.",
+  "example": "After a size estimate, initialize skips reporting the unset required purpose parameter",
+  "fix_example": "Make the helper restore _params_resolved in finally or a context manager used by every caller.",
+  "trap": "When each caller uses a fresh scenario instance, so the flag is never reused.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "microsoft/PyRIT",
+    "pr_number": 5573,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jbolor21 (MIT); verbatim comment not stored. Source: https://github.com/microsoft/PyRIT/pull/5573#discussion_r5039013340 at pyrit/scenario/core/scenario.py:977.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

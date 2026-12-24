@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-shuffled-client-addresses-override-validated-master",
+  "bank": "production",
+  "language": "Go",
+  "class": "shuffled-client-addresses-override-validated-master",
+  "category": "concurrency",
+  "trigger": "client shuffles sentinel addresses so validated writable master is not preferred",
+  "guard_missing": "pinning validated master address or disabling client address shuffling",
+  "root_cause": "Failover client shuffles sentinel addresses and accepts the first reply, ignoring the validated writable master.",
+  "example": "Stale sentinel answers first with old replica address, writes fail READONLY after discovery",
+  "fix_example": "Pin the validated master address or disable sentinel address shuffling so discovery keeps the chosen order.",
+  "trap": "Not a bug when the client preserves address order or only one sentinel exists",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "langgenius/dify-plugin-daemon",
+    "pr_number": 829,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by fatelei (Apache-2.0); verbatim comment not stored. Source: https://github.com/langgenius/dify-plugin-daemon/pull/829#discussion_r4132366645 at pkg/utils/cache/redis_sentinel.go:480.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-wide-fanout-end-exceeds-transaction-limits",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "wide-fanout-end-exceeds-transaction-limits",
+  "category": "data-integrity",
+  "trigger": "Workflow ends with many open steps or large step arguments",
+  "guard_missing": "Close steps in bounded batches with budget check and continuation",
+  "root_cause": "Ending workflow closes every open step and cancels children in one transaction, exceeding limits and leaving workflow running.",
+  "example": "Failing wide Promise.all makes complete mutation throw and workflow stay running",
+  "fix_example": "Close open steps in bounded batches with budget checks and scheduled continuations instead of one transaction.",
+  "trap": "Not a bug if transaction limits are checked before step creation",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "convex/workflow",
+    "pr_number": 353,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sethconvex (Apache-2.0); verbatim comment not stored. Source: https://github.com/convex/workflow/pull/353#discussion_r4722317674 at src/component/workflow.ts:427.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

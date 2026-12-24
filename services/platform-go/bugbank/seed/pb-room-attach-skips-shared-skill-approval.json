@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-room-attach-skips-shared-skill-approval",
+  "bank": "production",
+  "language": "Python",
+  "class": "room-attach-skips-shared-skill-approval",
+  "category": "security",
+  "trigger": "A second entry point attaches shared skills to a room without the approval hold",
+  "guard_missing": "Enforce the shared-skill script approval hold on the room attachment path",
+  "root_cause": "Room attachment path omits the shared-skill approval hold, so agent-installed scripts deliver without owner confirmation.",
+  "example": "An agent attaches another member's shared skill with scripts to a room and delivers them unapproved",
+  "fix_example": "Apply the same owner approval hold when attaching another member's shared skill with companion files.",
+  "trap": "not a bug when the skill belongs to the attaching user without scripts",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "sandbox-quantum/switch",
+    "pr_number": 2916,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by petr-sandbox (NOASSERTION); verbatim comment not stored. Source: https://github.com/sandbox-quantum/switch/pull/2916#discussion_r5030613252 at core/switch_core/bridges/agent/operations/room_skills.py:167.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-wrong-version-parser-misclassifies-floating-tag",
+  "bank": "production",
+  "language": "Go",
+  "class": "wrong-version-parser-misclassifies-floating-tag",
+  "category": "api-contract",
+  "trigger": "Major-only version classification uses parser that fails on prefixed tags",
+  "guard_missing": "Use same version parser for classification and matching",
+  "root_cause": "Major-only classification still uses the old parser that fails on prefixed tags, so prefixed floating tags outrank exact releases.",
+  "example": "Prefixed floating major tag outranks exact release on same commit",
+  "fix_example": "Use the same version parser for major-only classification and tag matching, and add regression coverage for prefixed floating tags.",
+  "trap": "Not a bug when all tag names are unprefixed plain semantic versions.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "github/gh-actions-lock",
+    "pr_number": 316,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/github/gh-actions-lock/pull/316#discussion_r4673373266 at internal/tag/tagging.go:142.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

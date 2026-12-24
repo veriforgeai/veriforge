@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-hardcoded-native-symbol-ignores-chain",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "hardcoded-native-symbol-ignores-chain",
+  "category": "ui-state",
+  "trigger": "Native bond collateral symbol is hardcoded ETH, ignoring chain-specific native assets like xDAI.",
+  "guard_missing": "Derive the native symbol from the existing nativeAsset value instead of a literal.",
+  "root_cause": "Bond collateral symbol hardcoded to ETH or DAI, ignoring the chain's configured native asset symbol.",
+  "example": "On an xDai market the table renders ETH for bond collateral where the native token is xDAI.",
+  "fix_example": "Derive the symbol from the existing nativeAsset variable instead of a hardcoded literal.",
+  "trap": "Not a bug on Ethereum mainnet where the native asset is truly ETH.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "protofire/omen-exchange",
+    "pr_number": 2216,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Mi-Lan (AGPL-3.0); verbatim comment not stored. Source: https://github.com/protofire/omen-exchange/pull/2216#discussion_r691358638 at app/src/components/market/common_sections/tables/outcome_table/index.tsx:127.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

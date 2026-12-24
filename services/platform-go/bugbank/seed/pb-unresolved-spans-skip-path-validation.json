@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unresolved-spans-skip-path-validation",
+  "bank": "production",
+  "language": "Python",
+  "class": "unresolved-spans-skip-path-validation",
+  "category": "security",
+  "trigger": "Frames whose APK lookup fails or lacks offset skip path validation",
+  "guard_missing": "Unvalidated frame paths pass directly to symbolizer input stream",
+  "root_cause": "Unresolved .apk paths skip binary_path_filter, interpolated into quoted symbolizer stdin lines",
+  "example": "Crafted path with quotes or spaces injects symbolizer lines, probing host files",
+  "fix_example": "Route every path through binary path filter; return empty for unresolved .apk frames",
+  "trap": "Safe when canonicalized paths are rejected outside allowed roots before symbolizer",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "google/clusterfuzz",
+    "pr_number": 5731,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by smolkaj (Apache-2.0); verbatim comment not stored. Source: https://github.com/google/clusterfuzz/pull/5731#discussion_r4971388439 at src/clusterfuzz/_internal/crash_analysis/stack_parsing/stack_symbolizer.py:748.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stale-alias-masks-missing-canonical-prompt",
+  "bank": "production",
+  "language": "Python",
+  "class": "stale-alias-masks-missing-canonical-prompt",
+  "category": "api-contract",
+  "trigger": "Style check concatenates canonical prompt with stale alias, masking lost style.",
+  "guard_missing": "Validate only canonical runtime field consumed per node type.",
+  "root_cause": "Style check merges legacy aliases, so stale text masks lost canonical style.",
+  "example": "Edited prompt loses style; stale content alias still has it and preflight passes.",
+  "fix_example": "Validate only the canonical execution field each node type consumes at runtime.",
+  "trap": "Safe when legacy aliases are cleared whenever canonical prompt changes.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "dramaclaw/dramaclaw",
+    "pr_number": 759,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by vkiki (NOASSERTION); verbatim comment not stored. Source: https://github.com/dramaclaw/dramaclaw/pull/759#discussion_r4225957739 at src/novelvideo/freezone/agent_workflows/catalog.py:3914.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

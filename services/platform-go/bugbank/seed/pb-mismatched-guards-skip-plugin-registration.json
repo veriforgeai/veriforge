@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-mismatched-guards-skip-plugin-registration",
+  "bank": "production",
+  "language": "Python",
+  "class": "mismatched-guards-skip-plugin-registration",
+  "category": "error-handling",
+  "trigger": "Two coupled setup checks use different predicates, so one half runs alone",
+  "guard_missing": "Derive installer and scheduler guards from one shared predicate",
+  "root_cause": "Two setup guards use different predicates, so colocate mode without meta address installs WeftMoE but skips plugin registration.",
+  "example": "Colocate mode without meta address installs WeftMoE but skips memory-transition plugin hooks",
+  "fix_example": "Require both colocate mode and meta address in one shared predicate used by installer and scheduler.",
+  "trap": "Not a bug when the two guards intentionally protect unrelated subsystems.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "areal-project/AReaL",
+    "pr_number": 1891,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sitabulaixizawaluduo (Apache-2.0); verbatim comment not stored. Source: https://github.com/areal-project/AReaL/pull/1891#discussion_r5032265634 at areal/engine/sglang_remote.py:607.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-unconditional-trailer-read-blocks-forever",
+  "bank": "production",
+  "language": "Rust",
+  "class": "unconditional-trailer-read-blocks-forever",
+  "category": "concurrency",
+  "trigger": "draining trailing protocol line after single-line error reply",
+  "guard_missing": "drain only on multiline reply or wrap read in timeout",
+  "root_cause": "Trailing-line drain runs unconditionally, but single-line error replies send no extra line, so the read hangs.",
+  "example": "single-line Tor error reply triggers await for 250 OK line that never arrives",
+  "fix_example": "Drain the trailing line only after a multiline reply prefix, or bound the read with a timeout.",
+  "trap": "not a bug when protocol guarantees a trailing terminator line",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "tari-project/universe",
+    "pr_number": 3483,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by brianp (NOASSERTION); verbatim comment not stored. Source: https://github.com/tari-project/universe/pull/3483#discussion_r4457096449 at src-tauri/src/tor_control_client.rs:122.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust",
+      "protocol-spec"
+    ]
+  }
+}

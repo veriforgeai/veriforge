@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-source-type-guessed-before-schema",
+  "bank": "production",
+  "language": "Go",
+  "class": "source-type-guessed-before-schema",
+  "category": "api-contract",
+  "trigger": "Variable source unmarshals raw JSON value before knowing declared variable schema",
+  "guard_missing": "No schema-aware decoding; plain string values decoded as JSON objects",
+  "root_cause": "Source decodes raw values as JSON before the declared variable schema is known.",
+  "example": "Consul KV stores a JSON-encoded string but pack variable expects string type",
+  "fix_example": "Decode values against the declared variable type; keep raw strings when schema expects a string.",
+  "trap": "Not a bug when source values are guaranteed JSON and schema expects decoded types",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "hashicorp/nomad-pack",
+    "pr_number": 898,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by tgross (MPL-2.0); verbatim comment not stored. Source: https://github.com/hashicorp/nomad-pack/pull/898#discussion_r3406093940 at internal/pkg/variable/source/consul_source.go:134.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

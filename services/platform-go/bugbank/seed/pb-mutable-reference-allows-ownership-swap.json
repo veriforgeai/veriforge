@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-mutable-reference-allows-ownership-swap",
+  "bank": "production",
+  "language": "Rust",
+  "class": "mutable-reference-allows-ownership-swap",
+  "category": "resource-lifecycle",
+  "trigger": "borrowed mutable value can be swapped out with mem replace",
+  "guard_missing": "pass shared reference or non-owning wrapper preventing ownership extraction",
+  "root_cause": "Passing &mut TcpStream lets safe code swap out and drop Varnish's owned stream, closing its descriptor.",
+  "example": "safe code replaces borrowed TcpStream clone, closing fd Varnish still owns",
+  "fix_example": "Pass &TcpStream or a non-owning wrapper so callers cannot replace or drop the owned descriptor.",
+  "trap": "Not a bug when the borrowed type implements neither Clone nor Drop, preventing ownership extraction.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "varnish-rs/varnish-rs",
+    "pr_number": 332,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/varnish-rs/varnish-rs/pull/332#discussion_r4288773479 at varnish-sys/src/vcl/backend/backend_main.rs:176.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

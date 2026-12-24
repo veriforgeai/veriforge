@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-relation-redefinition-drops-fk-reference",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "relation-redefinition-drops-fk-reference",
+  "category": "data-integrity",
+  "trigger": "A relation is redefined under the same name and foreign key",
+  "guard_missing": "Declare the replaced relation on the column as done for a removed one",
+  "root_cause": "declareHiddenRelations reads relations after addRelation replaced the first one, losing the foreign key's original reference.",
+  "example": "addManyToOneRelation reuses name and foreign key; the first collection disappears from the foreign key's references",
+  "fix_example": "Declare the replaced relation on its column inside addRelation, as done for removed relations.",
+  "trap": "Not a bug when relations are never redefined under an existing name.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ForestAdmin/agent-nodejs",
+    "pr_number": 2175,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by hercemer42 (Apache-2.0); verbatim comment not stored. Source: https://github.com/ForestAdmin/agent-nodejs/pull/2175#discussion_r5035072926 at packages/datasource-customizer/src/decorators/publication/collection.ts:107.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

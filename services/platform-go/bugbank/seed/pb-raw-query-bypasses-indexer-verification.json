@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-raw-query-bypasses-indexer-verification",
+  "bank": "production",
+  "language": "Rust",
+  "class": "raw-query-bypasses-indexer-verification",
+  "category": "security",
+  "trigger": "Proof claim trusts raw indexer query without verifying the tombstone",
+  "guard_missing": "Require independently verified tombstone before moving the proof",
+  "root_cause": "Raw substate query skips the SDK's IndexerTrust verification, so a lying indexer's tombstone moves the proof.",
+  "example": "Compromised indexer reports fake tombstone and automatic claiming stops",
+  "fix_example": "Query the tombstone through the verified indexer path and check its proof before moving the file.",
+  "trap": "Not a bug when the indexer is explicitly trusted or the answer is verified elsewhere.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "tari-project/universe",
+    "pr_number": 3454,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by brianp (NOASSERTION); verbatim comment not stored. Source: https://github.com/tari-project/universe/pull/3454#discussion_r4442921144 at src-tauri/src/ootle/claim.rs:510.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

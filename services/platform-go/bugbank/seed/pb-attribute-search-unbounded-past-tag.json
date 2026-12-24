@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-attribute-search-unbounded-past-tag",
+  "bank": "production",
+  "language": "Python",
+  "class": "attribute-search-unbounded-past-tag",
+  "category": "api-contract",
+  "trigger": "Event-handler regex search runs past the tag into following text",
+  "guard_missing": "Bound search to the same tag's attribute region",
+  "root_cause": "Event-handler regex searches to end of text instead of the tag's attribute region, flagging unrelated text.",
+  "example": "Generic text with online= after closing bracket looks like event handler",
+  "fix_example": "Search for on-event attributes only inside the matched tag span, using the regex match end.",
+  "trap": "Not a bug when the attribute regex spans only the opening tag text.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "sooperset/mcp-atlassian",
+    "pr_number": 1814,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/sooperset/mcp-atlassian/pull/1814#discussion_r5021046745 at src/mcp_atlassian/preprocessing/base.py:482.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

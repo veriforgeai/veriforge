@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-falsey-env-falls-through-to-config",
+  "bank": "production",
+  "language": "Go",
+  "class": "falsey-env-falls-through-to-config",
+  "category": "api-contract",
+  "trigger": "Env var set to a falsey value is treated as unset and config value wins",
+  "guard_missing": "Check whether env var is actually set before falling back to config",
+  "root_cause": "os.Getenv cannot distinguish unset from explicitly falsey, so GH_BEARER_AUTH=0 falls through to config.",
+  "example": "GH_BEARER_AUTH=0 returns bearer auth enabled because config fallback says true",
+  "fix_example": "Use os.LookupEnv; when present, parse truthiness and return, treating falsey as explicit false.",
+  "trap": "Not a bug when the setting has no config fallback source.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cli/go-gh",
+    "pr_number": 222,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/cli/go-gh/pull/222#discussion_r3234908273 at pkg/api/client_options.go:115.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

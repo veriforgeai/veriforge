@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-error-envelope-misclassified-as-decode-error",
+  "bank": "production",
+  "language": "Rust",
+  "class": "error-envelope-misclassified-as-decode-error",
+  "category": "error-handling",
+  "trigger": "HTTP 200 error-message envelope decodes as success and reports decode error.",
+  "guard_missing": "Detect message-envelope bodies on success status; return server message as error.",
+  "root_cause": "200 response with error message envelope decodes as success, hiding BMC message.",
+  "example": "PATCH rejected with 200 and Critical message becomes missing-field error, hiding BMC reason.",
+  "fix_example": "Detect message-envelope bodies on success status and return InvalidResponse with status and body text.",
+  "trap": "When 200 body decodes as requested success type, not error envelope.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "dsx-ai-factory/nv-redfish",
+    "pr_number": 281,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by krish-nvidia (Apache-2.0); verbatim comment not stored. Source: https://github.com/dsx-ai-factory/nv-redfish/pull/281#discussion_r4338859103 at bmc-http/src/response.rs:473.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

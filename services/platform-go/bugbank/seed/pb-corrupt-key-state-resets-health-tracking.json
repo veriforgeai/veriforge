@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-corrupt-key-state-resets-health-tracking",
+  "bank": "production",
+  "language": "Python",
+  "class": "corrupt-key-state-resets-health-tracking",
+  "category": "error-handling",
+  "trigger": "Persisted key-pool state fails to load and broad catch resets tracking",
+  "guard_missing": "Log the load failure and preserve previously bad-key marks",
+  "root_cause": "Broad exception handler silently returns default empty state, discarding persisted cooldown records when the state file is corrupted.",
+  "example": "Corrupt state file silently forgets rate-limited keys and reuses them",
+  "fix_example": "Log the load failure and preserve existing bad-key marks before returning fallback state.",
+  "trap": "Not a bug when state absence is expected and defaults are intentionally returned.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "NousResearch/hermes-agent-self-evolution",
+    "pr_number": 17,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jarrettj (MIT); verbatim comment not stored. Source: https://github.com/NousResearch/hermes-agent-self-evolution/pull/17#discussion_r3253321778 at scripts/google_key_pool.py:52.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

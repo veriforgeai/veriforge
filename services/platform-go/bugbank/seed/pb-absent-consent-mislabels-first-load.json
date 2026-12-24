@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-absent-consent-mislabels-first-load",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "absent-consent-mislabels-first-load",
+  "category": "ui-state",
+  "trigger": "CIPA state with missing stored consent returns false from first-load check",
+  "guard_missing": "treat absent stored consent as first load instead of prior consent",
+  "root_cause": "isCipaStateAndFirstLoad returns false when stored consent is absent, bypassing the CIPA not-ready gate for new visitors.",
+  "example": "new visitor receives ready data before consent and callbacks run early",
+  "fix_example": "Return true when the CIPA banner is enabled and stored consent is missing, resolving notReady before consent.",
+  "trap": "Not a bug when missing stored consent legitimately records a prior opt-out elsewhere.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "guardian/csnx",
+    "pr_number": 2579,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/guardian/csnx/pull/2579#discussion_r4644158373 at libs/@guardian/consent-manager/src/usnat/api.ts:35.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

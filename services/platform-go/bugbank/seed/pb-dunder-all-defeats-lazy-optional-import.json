@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-dunder-all-defeats-lazy-optional-import",
+  "bank": "production",
+  "language": "Python",
+  "class": "dunder-all-defeats-lazy-optional-import",
+  "category": "api-contract",
+  "trigger": "Lazy attribute listed in __all__ makes wildcard import load optional dependency.",
+  "guard_missing": "Exclude lazy optional name from __all__ or guard import when missing",
+  "root_cause": "Lazy optional name in __all__ makes wildcard import eagerly import missing package.",
+  "example": "Wildcard-importing environments triggers instavm, failing for users without optional extra.",
+  "fix_example": "Remove lazy optional name from __all__, or raise clear ImportError only on explicit access.",
+  "trap": "Safe when optional package always installed or name absent from __all__.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "alexzhang13/rlm",
+    "pr_number": 156,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/alexzhang13/rlm/pull/156#discussion_r3176295447 at rlm/environments/__init__.py:35.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

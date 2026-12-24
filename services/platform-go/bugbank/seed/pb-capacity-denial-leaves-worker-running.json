@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-capacity-denial-leaves-worker-running",
+  "bank": "production",
+  "language": "Python",
+  "class": "capacity-denial-leaves-worker-running",
+  "category": "concurrency",
+  "trigger": "Denied capacity approval returns false but leaves session running",
+  "guard_missing": "set stop flag and wake condition on denial",
+  "root_cause": "Denying capacity approval returns false without setting stop flag, so session keeps scheduling remaining folder items.",
+  "example": "Canceled folder load keeps decoding queued tasks after capacity rejection",
+  "fix_example": "On denial, set stop flag and wake condition so run_session stops scheduling further tasks.",
+  "trap": "Not a bug when worker checks approval before each item",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "duartebarbosadev/PhotoSort",
+    "pr_number": 100,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/duartebarbosadev/PhotoSort/pull/100#discussion_r3893650590 at src/workers/thumbnail_preload_worker.py:99.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

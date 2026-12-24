@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-blank-identifier-param-aborts-list-parse",
+  "bank": "production",
+  "language": "Go",
+  "class": "blank-identifier-param-aborts-list-parse",
+  "category": "api-contract",
+  "trigger": "Parser meets standalone underscore parameter and stops reading remaining parameters",
+  "guard_missing": "Blank identifier token is rejected instead of consuming name and continuing",
+  "root_cause": "Standalone underscore returns nil without advancing; parseParams stops, dropping later parameters",
+  "example": "Underscore then b string returns only earlier parameters, dropping later ones",
+  "fix_example": "Treat blank-identifier token as valid parameter name so parsing continues",
+  "trap": "Rejecting malformed tokens like numeric literals is correct, unlike TokenUnderscore",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "grindlemire/go-tui",
+    "pr_number": 139,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by grindlemire (MIT); verbatim comment not stored. Source: https://github.com/grindlemire/go-tui/pull/139#discussion_r3998179879 at internal/tuigen/parser_component.go:395.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

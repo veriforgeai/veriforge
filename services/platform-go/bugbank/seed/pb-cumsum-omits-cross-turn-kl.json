@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cumsum-omits-cross-turn-kl",
+  "bank": "production",
+  "language": "Python",
+  "class": "cumsum-omits-cross-turn-kl",
+  "category": "data-integrity",
+  "trigger": "Per-turn reverse cumsum drops later turns' KL penalties.",
+  "guard_missing": "Stitch turns into one episode timeline before reverse cumsum, or reject.",
+  "root_cause": "Reverse cumsum runs per turn, omitting later turns' KL penalties for earlier rows.",
+  "example": "Each turn row sums KL alone, so earlier turns miss later turns' penalties.",
+  "fix_example": "Stitch each trajectory's turns into one episode timeline before cumsum, or reject multi-turn reinpp with kl_beta.",
+  "trap": "Not a bug when each turn has its own KL objective.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "RLinf/RLinf",
+    "pr_number": 2125,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by guozhen1997 (Apache-2.0); verbatim comment not stored. Source: https://github.com/RLinf/RLinf/pull/2125#discussion_r5030035039 at rlinf/algorithms/advantages.py:592.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

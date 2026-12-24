@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-regex-shape-classifies-text-as-binary",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "regex-shape-classifies-text-as-binary",
+  "category": "api-contract",
+  "trigger": "Related text key has a validation pattern that refuses 00, such as /[a-z]/",
+  "guard_missing": "Recognise only the exact data-URI pattern set by the binary decorator",
+  "root_cause": "isDataUri treats any regex pattern refusing 00 as the binary data-URI pattern, misclassifying patterned text keys.",
+  "example": "Text key with pattern /[a-z]/ is treated as binary by isDataUri, so keys in scope are served empty",
+  "fix_example": "Recognize only the binary decorator pattern /^data:.*;base64,.*/ when detecting binary columns.",
+  "trap": "Not a bug when validation patterns actually are the data-URI pattern.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ForestAdmin/agent-nodejs",
+    "pr_number": 2175,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by hercemer42 (Apache-2.0); verbatim comment not stored. Source: https://github.com/ForestAdmin/agent-nodejs/pull/2175#discussion_r5035393714 at packages/agent/src/utils/relation-scopes.ts:341.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

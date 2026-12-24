@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-newline-anchored-substring-breaks-on-crlf",
+  "bank": "production",
+  "language": "Go",
+  "class": "newline-anchored-substring-breaks-on-crlf",
+  "category": "api-contract",
+  "trigger": "Substring check includes a literal newline in OS-dependent command output",
+  "guard_missing": "Trim output whitespace or match token without trailing newline",
+  "root_cause": "Substring check requires a trailing newline, so Windows carriage-return output fails and PQC support is never detected.",
+  "example": "Windows ssh output with carriage return skips PQC support detection",
+  "fix_example": "Trim whitespace from command output or match the token without a trailing newline.",
+  "trap": "When command output newline handling is normalized before the check.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "gittuf/gittuf",
+    "pr_number": 1824,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by pjbgf (Apache-2.0); verbatim comment not stored. Source: https://github.com/gittuf/gittuf/pull/1824#discussion_r4921568554 at internal/common/test_helpers.go:244.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-non-ascii-key-blanks-whole-page",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "non-ascii-key-blanks-whole-page",
+  "category": "api-contract",
+  "trigger": "One matched key contains a non-ASCII letter while a foreign key serves several relations",
+  "guard_missing": "Redact only keys the database could match, not the whole page on one mismatch",
+  "root_cause": "isKnown turns false for the whole page when one matched key is non-ASCII, blanking every key.",
+  "example": "Page with straße, red, blue; only straße out of scope: isKnown fails and all keys serve empty",
+  "fix_example": "In redactHeldKeys, clear only keys a database could match with the non-ASCII key.",
+  "trap": "Not a bug when all page keys are ASCII and exact matching is documented.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ForestAdmin/agent-nodejs",
+    "pr_number": 2175,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by hercemer42 (Apache-2.0); verbatim comment not stored. Source: https://github.com/ForestAdmin/agent-nodejs/pull/2175#discussion_r5035072710 at packages/agent/src/utils/relation-scopes.ts:258.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

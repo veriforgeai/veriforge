@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-autofix-assumes-nonnull-after-type-assertion",
+  "bank": "production",
+  "language": "Go",
+  "class": "autofix-assumes-nonnull-after-type-assertion",
+  "category": "api-contract",
+  "trigger": "Linter autofix rewrites a condition whose value can be nullish despite a non-null assertion.",
+  "guard_missing": "Autofix does not guard the nullish result before applying length or inequality checks.",
+  "root_cause": "Autofix replaces condition with length or inequality check without guarding nullish ternary branch results.",
+  "example": "Suggested fix wraps a ternary whose branch yields undefined without a nullish fallback.",
+  "fix_example": "Guard the result with a nullish check before using length or comparing to an empty string.",
+  "trap": "Not a bug when the expression type guarantees a non-nullish value at runtime.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "web-infra-dev/rslint",
+    "pr_number": 2614,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by fansenze (MIT); verbatim comment not stored. Source: https://github.com/web-infra-dev/rslint/pull/2614#discussion_r4638055317 at internal/plugins/typescript/rules/strict_boolean_expressions/strict_boolean_expressions.go:863.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go",
+      "js-runtime-spec"
+    ]
+  }
+}

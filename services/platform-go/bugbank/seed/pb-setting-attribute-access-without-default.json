@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-setting-attribute-access-without-default",
+  "bank": "production",
+  "language": "Python",
+  "class": "setting-attribute-access-without-default",
+  "category": "error-handling",
+  "trigger": "Context processor reads new settings attribute directly while deployment settings may not define it",
+  "guard_missing": "Use getattr with default or define the setting with a fallback value",
+  "root_cause": "Context processor reads a new Django setting directly, raising AttributeError when deployment settings omit it.",
+  "example": "Template context crashes with AttributeError when production Django settings omit a newly referenced flag",
+  "fix_example": "Read the setting with getattr and a default, or define the default in base settings.",
+  "trap": "Not a bug when the setting is guaranteed defined by the project settings module",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "mediacms-io/mediacms",
+    "pr_number": 763,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by mgogoulos (AGPL-3.0); verbatim comment not stored. Source: https://github.com/mediacms-io/mediacms/pull/763#discussion_r1241709209 at files/context_processors.py:34.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

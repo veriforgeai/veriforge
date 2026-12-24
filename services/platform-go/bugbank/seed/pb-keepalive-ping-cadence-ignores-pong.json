@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-keepalive-ping-cadence-ignores-pong",
+  "bank": "production",
+  "language": "Rust",
+  "class": "keepalive-ping-cadence-ignores-pong",
+  "category": "concurrency",
+  "trigger": "Keepalive sleeps until timeout after each ping regardless of pong",
+  "guard_missing": "reset ping timer when pong frame received",
+  "root_cause": "Keepalive sleeps until timeout after each ping regardless of pong, so ping cadence is timeout when timeout exceeds interval.",
+  "example": "Ping interval 1s with timeout 3s sends pings every 3s",
+  "fix_example": "Reset the ping timer when a pong arrives, waking the keepalive task from the frame loop on each pong.",
+  "trap": "Not a bug when ping interval meets or exceeds timeout, so cadence equals interval.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "emmett-framework/granian",
+    "pr_number": 942,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by JaeHyuckSa (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/emmett-framework/granian/pull/942#discussion_r4560010020 at src/ws.rs:204.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-admin-flag-overstates-reset-permission",
+  "bank": "production",
+  "language": "Python",
+  "class": "admin-flag-overstates-reset-permission",
+  "category": "security",
+  "trigger": "Privilege check returns true for operator roles that cannot reset the account password",
+  "guard_missing": "Gate the reset path on the specific permission, not a broad admin flag",
+  "root_cause": "Broad admin_privs check also matches Backup and Server Operators, routing their self-change to a reset they cannot perform",
+  "example": "Backup Operator self-service password change takes the admin reset path and fails",
+  "fix_example": "Reset only when no current password is supplied; otherwise use the self-change path",
+  "trap": "Operator roles genuinely hold password-reset rights in this environment",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Pennyw0rth/NetExec",
+    "pr_number": 1226,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by mpgn (BSD-2-Clause); verbatim comment not stored. Source: https://github.com/Pennyw0rth/NetExec/pull/1226#discussion_r4897876573 at nxc/modules/change-password.py:183.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-max-index-sizing-assumes-contiguous-ids",
+  "bank": "production",
+  "language": "Python",
+  "class": "max-index-sizing-assumes-contiguous-ids",
+  "category": "data-integrity",
+  "trigger": "Array sized max(index)+1, assuming trajectory IDs are contiguous, zero-based.",
+  "guard_missing": "Reject negative indices; remap unique IDs to contiguous slots before allocating.",
+  "root_cause": "Array sized max index plus one; gapped or non-zero-based IDs add phantom rewards.",
+  "example": "Max-index sizing creates phantom zero-reward entries for gapped IDs and wraps negatives.",
+  "fix_example": "Reject negative indices and remap unique trajectory IDs to contiguous slots before allocating.",
+  "trap": "Not a bug when indices are validated contiguous and zero-based.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "RLinf/RLinf",
+    "pr_number": 2125,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by guozhen1997 (Apache-2.0); verbatim comment not stored. Source: https://github.com/RLinf/RLinf/pull/2125#discussion_r5030035025 at rlinf/algorithms/advantages.py:558.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

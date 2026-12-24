@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-branch-name-containing-slash-not-split",
+  "bank": "production",
+  "language": "Go",
+  "class": "branch-name-containing-slash-not-split",
+  "category": "api-contract",
+  "trigger": "repository URL pins branch such as @feature/foo with slash after last path segment",
+  "guard_missing": "split branch suffix at first slash after URL scheme",
+  "root_cause": "Branch split only looks for @ after last slash, so @feature/foo fails URL parse.",
+  "example": "SplitURLBranch recognizes only an @ after the last slash, rejecting @release/1.0 as malformed",
+  "fix_example": "Split at @ after the first slash following the scheme, preserving userinfo and SCP paths.",
+  "trap": "Not a bug when branch names cannot contain slashes by contract.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "unikraft/kraftkit",
+    "pr_number": 2960,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by craciunoiuc (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/unikraft/kraftkit/pull/2960#discussion_r5001113796 at internal/ghrepo/repo.go:58.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

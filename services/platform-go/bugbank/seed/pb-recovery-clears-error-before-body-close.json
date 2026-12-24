@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-recovery-clears-error-before-body-close",
+  "bank": "production",
+  "language": "Go",
+  "class": "recovery-clears-error-before-body-close",
+  "category": "resource-lifecycle",
+  "trigger": "A retry or recovery path succeeds and overwrites the error carrying an unclosed response body",
+  "guard_missing": "Close the error's response body before clearing the error on the success path",
+  "root_cause": "Successful recovery sets err nil, dropping the failed mint's HTTP response body without closing it.",
+  "example": "A failed request's HTTP error holds an open body, then a fallback succeeds and sets the error to nil",
+  "fix_example": "Close the failed mint's HTTPError response body before overwriting err with nil on recovery.",
+  "trap": "Failure path always reads and closes the response body before returning.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "octo-sts/app",
+    "pr_number": 1908,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by spencebl (Apache-2.0); verbatim comment not stored. Source: https://github.com/octo-sts/app/pull/1908#discussion_r4616171109 at pkg/octosts/octosts.go:416.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}
