@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-validation-order-masks-specific-error-code",
+  "bank": "production",
+  "language": "Go",
+  "class": "validation-order-masks-specific-error-code",
+  "category": "error-handling",
+  "trigger": "Dedicated error check bypassed because stricter validation returns generic error first",
+  "guard_missing": "Scan for specific error condition before strict validation rejects request",
+  "root_cause": "additional_tools found inside mapInput after strict decoding; generic errors mask dedicated code",
+  "example": "Custom tool request gets invalid_request instead of dedicated unsupported_client_mode code",
+  "fix_example": "After JSON parsing, loosely scan input item types for additional_tools before strict validation",
+  "trap": "Not a bug when generic validation errors are the intended response",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "grafana/ai-sdk",
+    "pr_number": 1241,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by nrbrd (Apache-2.0); verbatim comment not stored. Source: https://github.com/grafana/ai-sdk/pull/1241#discussion_r4948718394 at ai-gateway/openai/responses/request.go:373.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

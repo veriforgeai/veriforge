@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-message-event-omits-sender-allowlist-check",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "message-event-omits-sender-allowlist-check",
+  "category": "security",
+  "trigger": "Receipt scan accepts any MessageSent with matching token, ignoring sender",
+  "guard_missing": "Require ERC-20 indexed sender to equal gateway, preserving ETH handling",
+  "root_cause": "Deposit scan accepts any MessageSent with matching token, never checking sender gateway.",
+  "example": "Malicious token calls permissionless portal during transferFrom, injecting a message accepted as deposit",
+  "fix_example": "Verify each ERC-20 MessageSent indexed sender equals configured gateway before accepting deposit.",
+  "trap": "Not a bug when MessageSent sender is already verified gateway.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "FuelLabs/fuel-explorer",
+    "pr_number": 765,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by pixelcircuits (Apache-2.0); verbatim comment not stored. Source: https://github.com/FuelLabs/fuel-explorer/pull/765#discussion_r4469518967 at packages/app-portal/src/systems/Chains/eth/services/txEthToFuel.ts:408.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-shared-rand-unsafe-concurrent-use",
+  "bank": "production",
+  "language": "Go",
+  "class": "shared-rand-unsafe-concurrent-use",
+  "category": "concurrency",
+  "trigger": "Shared rand.Rand used from multiple goroutines running retry workers concurrently.",
+  "guard_missing": "No mutex or per-worker generator protects unsafe math/rand.Rand.",
+  "root_cause": "Package-level rand.Rand shared across concurrent retry workers; math/rand.Rand is not concurrency safe.",
+  "example": "Shared rand.New source races across parallel workers, corrupting jitter values.",
+  "fix_example": "Use global rand.Float64, or guard shared generator with mutex or per-worker source.",
+  "trap": "Safe for single goroutine or top-level rand functions that lock.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "oracle/oci-cloud-controller-manager",
+    "pr_number": 535,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by HadrienPatte (Apache-2.0); verbatim comment not stored. Source: https://github.com/oracle/oci-cloud-controller-manager/pull/535#discussion_r3101526307 at pkg/flexcidr/flexcidr.go:28.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

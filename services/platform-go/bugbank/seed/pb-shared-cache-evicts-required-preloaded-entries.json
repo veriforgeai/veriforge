@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-shared-cache-evicts-required-preloaded-entries",
+  "bank": "production",
+  "language": "Rust",
+  "class": "shared-cache-evicts-required-preloaded-entries",
+  "category": "data-integrity",
+  "trigger": "Required known packages are loaded into a shared LRU whose capacity can be smaller",
+  "guard_missing": "DAP lookup should not depend on entries surviving LRU eviction",
+  "root_cause": "Preloaded known packages share an LRU cache whose capacity can evict required entries before the DAP lookup.",
+  "example": "With capacity four, the fifth known package is evicted before lookup, falls back to the store, and panics",
+  "fix_example": "Keep required known packages outside the bounded LRU, or size it so they cannot be evicted.",
+  "trap": "Not a bug when cache capacity always exceeds the required preloaded entries.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "0xMiden/rust-sdk",
+    "pr_number": 2831,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by juan518munoz (MIT); verbatim comment not stored. Source: https://github.com/0xMiden/rust-sdk/pull/2831#discussion_r4684157602 at crates/rust-client/src/transaction/mod.rs:1310.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

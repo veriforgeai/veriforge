@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-escape-in-raw-string-literal",
+  "bank": "production",
+  "language": "Go",
+  "class": "escape-in-raw-string-literal",
+  "category": "api-contract",
+  "trigger": "Backslash escape inside raw string literal emitted verbatim instead of tab",
+  "guard_missing": "Use interpreted string or real tab character in raw literal",
+  "root_cause": "Raw backtick string writes backslash-t literally, so generated template contains escape text instead of a tab.",
+  "example": "Go backtick string containing \\t writes literal backslash-t into generated template",
+  "fix_example": "Use a real tab character in the raw literal or an interpreted string with escaped tab.",
+  "trap": "The literal backslash-t sequence is the intended generated output.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Southclaws/sampctl",
+    "pr_number": 570,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (GPL-3.0); verbatim comment not stored. Source: https://github.com/Southclaws/sampctl/pull/570#discussion_r2646108485 at src/pkg/package/rook/initialise.go:266.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

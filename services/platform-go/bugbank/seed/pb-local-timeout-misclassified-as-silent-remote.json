@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-local-timeout-misclassified-as-silent-remote",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "local-timeout-misclassified-as-silent-remote",
+  "category": "error-handling",
+  "trigger": "Retry backoff outlasts deadline so connect timeout throws remote-silence error",
+  "guard_missing": "Report silence only when a request actually went out",
+  "root_cause": "Connect timeout fires while retry backoff still sleeps, misreporting a local delay as remote silence.",
+  "example": "Client retries with sleep past its timeout, then blames the peer for silence",
+  "fix_example": "Throw RtcSilentError only when a request was actually sent; otherwise throw a generic error.",
+  "trap": "When timeout occurs after a request was sent and the peer is truly silent.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "mega-yfue/eufy-sdk",
+    "pr_number": 873,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by lenoxys (Apache-2.0); verbatim comment not stored. Source: https://github.com/mega-yfue/eufy-sdk/pull/873#discussion_r5015543586 at src/transport/rtc/command-router.ts:571.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

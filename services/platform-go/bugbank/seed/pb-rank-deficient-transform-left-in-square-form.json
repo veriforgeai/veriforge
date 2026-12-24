@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-rank-deficient-transform-left-in-square-form",
+  "bank": "production",
+  "language": "Python",
+  "class": "rank-deficient-transform-left-in-square-form",
+  "category": "data-integrity",
+  "trigger": "Dropped eigenvalues keep inverse-square-root transform at full square size",
+  "guard_missing": "No rectangular basis; orthonormality failure only logged",
+  "root_cause": "Zero-padded dropped eigenvectors keep square inverse-square-root transform, giving projector metric and non-orthonormal orbitals",
+  "example": "Zero-padded inverse square root yields projector metric, non-orthonormal orbitals",
+  "fix_example": "Return rectangular basis of kept eigenvectors divided by sqrt eigenvalues; update label handling too",
+  "trap": "Not a bug when no eigenvalues fall below discard tolerance",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "BoothGroup/Vayesta",
+    "pr_number": 199,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by maxnus (Apache-2.0); verbatim comment not stored. Source: https://github.com/BoothGroup/Vayesta/pull/199#discussion_r4110728229 at vayesta/core/fragmentation/fragmentation.py:372.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

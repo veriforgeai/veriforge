@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-counter-instrument-replaces-histogram",
+  "bank": "production",
+  "language": "Go",
+  "class": "counter-instrument-replaces-histogram",
+  "category": "api-contract",
+  "trigger": "Metric migration replaces a value recorder with a counter instrument",
+  "guard_missing": "use histogram instrument for distribution-valued measurements",
+  "root_cause": "Reporter replaces Float64ValueRecorder histogram with Float64Counter, changing metric semantics and losing distribution data.",
+  "example": "Request latency recorder replaced by Float64Counter changes aggregation to sum",
+  "fix_example": "Use a Float64Histogram recorder for the request duration metric instead of a Float64Counter.",
+  "trap": "Not a bug when the metric only counts events and never recorded durations or distributions.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Azure/kubernetes-kms",
+    "pr_number": 210,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by aramase (MIT); verbatim comment not stored. Source: https://github.com/Azure/kubernetes-kms/pull/210#discussion_r1192717043 at pkg/metrics/stats_reporter.go:30.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

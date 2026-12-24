@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-status-derived-from-timestamp-ignores-flag",
+  "bank": "production",
+  "language": "Go",
+  "class": "status-derived-from-timestamp-ignores-flag",
+  "category": "data-integrity",
+  "trigger": "output derives live status from timestamp while boolean flag is set independently",
+  "guard_missing": "parser does not fall back to boolean flag when timestamp is stale",
+  "root_cause": "Parser derives live status from timestamp expiry instead of stored boolean flag, reporting flagged-live streams as offline.",
+  "example": "stream marked live with past timestamp is reported not live to clients",
+  "fix_example": "Derive the API live field from the stored boolean live flag, not timestamp comparison.",
+  "trap": "Flag and timestamp are always updated together, so both derivations agree.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "TUM-Dev/gocast",
+    "pr_number": 2188,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by joschahenningsen (MIT); verbatim comment not stored. Source: https://github.com/TUM-Dev/gocast/pull/2188#discussion_r4951242484 at dao/streams.go:675.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

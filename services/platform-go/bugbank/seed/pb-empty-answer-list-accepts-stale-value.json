@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-empty-answer-list-accepts-stale-value",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "empty-answer-list-accepts-stale-value",
+  "category": "api-contract",
+  "trigger": "Validation skips membership when answer list is empty without a load error",
+  "guard_missing": "Check membership whenever answers loaded, regardless of list emptiness",
+  "root_cause": "Membership check skipped whenever answers list is empty, so stale saved answers validate after all answers retire.",
+  "example": "All concept answers retired so list empty; saved answer no longer present still validates",
+  "fix_example": "Bypass membership only on load error or loading, not empty list; validate loaded answers strictly.",
+  "trap": "Not a bug when empty answers with load error intentionally allows free text.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "openmrs/openmrs-esm-patient-management",
+    "pr_number": 2953,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by denniskigen (NOASSERTION); verbatim comment not stored. Source: https://github.com/openmrs/openmrs-esm-patient-management/pull/2953#discussion_r4930431901 at packages/esm-patient-registration-app/src/patient-registration/field/obs/obs-field.component.tsx:283.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

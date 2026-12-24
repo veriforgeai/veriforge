@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-retained-custom-overrides-leak-into-smart-plan",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "retained-custom-overrides-leak-into-smart-plan",
+  "category": "data-integrity",
+  "trigger": "Preset switch keeps custom percentages that affect another preset calculation",
+  "guard_missing": "No filtering of custom-only resource ids for non-custom runs",
+  "root_cause": "Preset switch retains custom percentages, so smart allocation evaluates inactive custom resource ids and skews weights.",
+  "example": "Switching realm from custom to Smart keeps inactive custom resource in evaluation",
+  "fix_example": "Merge custom-only resource ids only for custom presets; compute smart allocations from active production ids.",
+  "trap": "Not a bug when custom settings are cleared on every preset change",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "BibliothecaDAO/eternum",
+    "pr_number": 4641,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ponderingdemocritus (MIT); verbatim comment not stored. Source: https://github.com/BibliothecaDAO/eternum/pull/4641#discussion_r3088996310 at client/apps/game/src/ui/features/infrastructure/automation/model/automation-processor.ts:353.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

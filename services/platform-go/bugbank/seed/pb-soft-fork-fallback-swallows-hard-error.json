@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-soft-fork-fallback-swallows-hard-error",
+  "bank": "production",
+  "language": "Rust",
+  "class": "soft-fork-fallback-swallows-hard-error",
+  "category": "error-handling",
+  "trigger": "A malformed value overflows and the parser wraps it in a degradable generic error.",
+  "guard_missing": "No mapping to the non-degradable error class that reaches the hard rejection path.",
+  "root_cause": "Out-of-range ValDef id returns generic Misc error, which the sized-tree fallback degrades to Unparsed instead of rejecting.",
+  "example": "A ValDef id above signed-int range returns a generic error and the flagged tree becomes unparsed.",
+  "fix_example": "Return a VLQ encoding error for an out-of-range ValDef id so sized trees reject.",
+  "trap": "Format legitimately treats that overflow as a soft-fork recoverable condition.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ergoplatform/sigma-rust",
+    "pr_number": 907,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by cafebedouin (CC0-1.0); verbatim comment not stored. Source: https://github.com/ergoplatform/sigma-rust/pull/907#discussion_r4730031820 at ergotree-ir/src/mir/val_def.rs:53.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

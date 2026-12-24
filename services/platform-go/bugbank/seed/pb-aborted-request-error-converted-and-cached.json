@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-aborted-request-error-converted-and-cached",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "aborted-request-error-converted-and-cached",
+  "category": "concurrency",
+  "trigger": "Aborted request error is caught and converted to null or empty fallback, then cached",
+  "guard_missing": "Rethrow abort error or skip caching when request is already aborted",
+  "root_cause": "Aborted request error is caught and turned into null fallback, then cached as real result.",
+  "example": "User abandons eth_getCode, null becomes EMPTY_HEX and cache stores wrong code for contract",
+  "fix_example": "Rethrow abort errors before fallback, and skip cache writes when request is already aborted.",
+  "trap": "Not a bug when aborts throw before cache write or cache decorator skips aborted requests.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "hiero-ledger/hiero-json-rpc-relay",
+    "pr_number": 5781,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ValentinVPK (Apache-2.0); verbatim comment not stored. Source: https://github.com/hiero-ledger/hiero-json-rpc-relay/pull/5781#discussion_r4132000329 at src/relay/lib/clients/mirrorNodeClient.ts:2205.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

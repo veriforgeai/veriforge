@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-inplace-retype-blocked-by-dependent-view",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "inplace-retype-blocked-by-dependent-view",
+  "category": "data-integrity",
+  "trigger": "Column is retyped in place while an unchanged view depends on that column",
+  "guard_missing": "Drop and recreate dependent views around the retype, or replace the column",
+  "root_cause": "In-place retype runs while an unchanged dependent view remains, so ALTER COLUMN TYPE fails.",
+  "example": "Enum generated column becomes plain column whose type shrinks; view selects it; ALTER COLUMN TYPE fails",
+  "fix_example": "Drop and recreate dependent views around the retype, or keep the replace path.",
+  "trap": "Retype rebuilds column via drop and recreate, since dependent view is recreated too",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "supabase/pg-toolbelt",
+    "pr_number": 750,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jgoux (PostgreSQL); verbatim comment not stored. Source: https://github.com/supabase/pg-toolbelt/pull/750#discussion_r4945843630 at packages/pg-delta/src/plan/rules/types.ts:436.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

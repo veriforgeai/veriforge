@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-try-except-bypassed-by-pipelining",
+  "bank": "production",
+  "language": "Python",
+  "class": "try-except-bypassed-by-pipelining",
+  "category": "error-handling",
+  "trigger": "Command helper catches errors eagerly but pipeline surfaces them at execute",
+  "guard_missing": "Translate errors in response parsing or execute stage",
+  "root_cause": "Command helper catches NOQUORUM eagerly; pipelines surface the error later during execute, after handler exits.",
+  "example": "sentinel_ckquorum try/except misses NOQUORUM raised later by pipeline.execute()",
+  "fix_example": "Translate NOQUORUM in response parsing or pipeline execute rather than only in the command call.",
+  "trap": "Command only ever called directly, never queued in a pipeline.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "valkey-io/valkey-py",
+    "pr_number": 373,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by mkmkme (MIT); verbatim comment not stored. Source: https://github.com/valkey-io/valkey-py/pull/373#discussion_r4371162902 at valkey/commands/sentinel.py:92.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

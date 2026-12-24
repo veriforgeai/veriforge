@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-empty-object-reset-fails-falsy-active-check",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "empty-object-reset-fails-falsy-active-check",
+  "category": "ui-state",
+  "trigger": "Reset sets empty object where callers test active state for null",
+  "guard_missing": "No null reset or updated type allowing null sentinel",
+  "root_cause": "Close handler stores empty object while callers test activeExample for falsiness, leaving preview open.",
+  "example": "Close handler sets empty object so preview stays open with nothing shown",
+  "fix_example": "Reset active example to null and allow null in the context type.",
+  "trap": "Not a bug when callers check emptiness explicitly or the type disallows empty",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "BabylonJS/Documentation",
+    "pr_number": 1551,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/BabylonJS/Documentation/pull/1551#discussion_r3161595427 at components/contentComponents/inlineExample.component.tsx:17.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

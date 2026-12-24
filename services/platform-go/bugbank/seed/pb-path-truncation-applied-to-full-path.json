@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-path-truncation-applied-to-full-path",
+  "bank": "production",
+  "language": "Python",
+  "class": "path-truncation-applied-to-full-path",
+  "category": "api-contract",
+  "trigger": "Full joined path truncated to filename length limit, clipping directory prefix or cutting path",
+  "guard_missing": "Truncate only the final path component, keeping directory prefix intact",
+  "root_cause": "Joined full path is sliced to 255 characters, clipping the directory prefix instead of the filename.",
+  "example": "Long results directory prefix sliced to 255 characters, logs written into wrong directory",
+  "fix_example": "Truncate only the basename to the 255-character filename limit while preserving the directory prefix intact.",
+  "trap": "Not a bug when only the basename is shortened within its own limit",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "HumanCompatibleAI/adversarial-policies",
+    "pr_number": 23,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by AdamGleave (MIT); verbatim comment not stored. Source: https://github.com/HumanCompatibleAI/adversarial-policies/pull/23#discussion_r344521445 at src/modelfree/training/logger.py:82.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

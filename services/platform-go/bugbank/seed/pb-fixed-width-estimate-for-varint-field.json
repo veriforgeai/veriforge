@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-fixed-width-estimate-for-varint-field",
+  "bank": "production",
+  "language": "Rust",
+  "class": "fixed-width-estimate-for-varint-field",
+  "category": "api-contract",
+  "trigger": "Size check counts a VLQ-encoded field at a fixed two-byte width.",
+  "guard_missing": "No exact VLQ byte calculation or conservative margin across value ranges.",
+  "root_cause": "Output box index counted at fixed two bytes though VLQ uses one byte for indices 0-127, over-rejecting valid boxes.",
+  "example": "A box size guard adds two bytes for output index 0, which serializes to one.",
+  "fix_example": "Compute exact VLQ byte length for the output index, or use a stated conservative margin.",
+  "trap": "Field is fixed width or the estimate is a safe upper bound.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ergoplatform/sigma-rust",
+    "pr_number": 930,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by cafebedouin (CC0-1.0); verbatim comment not stored. Source: https://github.com/ergoplatform/sigma-rust/pull/930#discussion_r4750217308 at ergo-lib/src/chain/ergo_box/box_builder.rs:276.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

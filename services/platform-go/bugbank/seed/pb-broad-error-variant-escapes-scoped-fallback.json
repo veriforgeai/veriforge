@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-broad-error-variant-escapes-scoped-fallback",
+  "bank": "production",
+  "language": "Rust",
+  "class": "broad-error-variant-escapes-scoped-fallback",
+  "category": "error-handling",
+  "trigger": "Adding error variant to shared escape list also affects unrelated parsers raising it.",
+  "guard_missing": "No dedicated error variant or scoped check limiting escape to new sites.",
+  "root_cause": "Adding InvalidArgument to shared escape list makes untouched constructors reject sized trees that should degrade.",
+  "example": "New invalid-argument error lets twenty unrelated sized-tree constructors reject trees that should degrade.",
+  "fix_example": "Use dedicated error variant for new checks and escape only that variant from degradation.",
+  "trap": "All paths raising that variant are meant to escape fallback.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ergoplatform/sigma-rust",
+    "pr_number": 1052,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by cafebedouin (CC0-1.0); verbatim comment not stored. Source: https://github.com/ergoplatform/sigma-rust/pull/1052#discussion_r4759058119 at ergotree-ir/src/serialization/serializable.rs:201.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

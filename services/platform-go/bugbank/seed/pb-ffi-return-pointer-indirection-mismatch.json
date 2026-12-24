@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-ffi-return-pointer-indirection-mismatch",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "ffi-return-pointer-indirection-mismatch",
+  "category": "api-contract",
+  "trigger": "Binding declares char* return as pointer-to-pointer, reading garbage or crashing.",
+  "guard_missing": "FFI return type matches C header char pointer and free function.",
+  "root_cause": "Binding declares char* return as pointer-to-pointer, reading through extra indirection and crashing.",
+  "example": "Native version function returns char*; wrapper declares pointer-to-string and dereferences wrongly.",
+  "fix_example": "Declare return type as plain C string pointer (FFI_STRING), free result with library string free.",
+  "trap": "Not a bug when C function truly returns pointer-to-pointer, as declared.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "hyperledger-indy/indy-vdr",
+    "pr_number": 374,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/hyperledger-indy/indy-vdr/pull/374#discussion_r3041780430 at wrappers/javascript/indy-vdr-nodejs/src/library/bindings.ts:23.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

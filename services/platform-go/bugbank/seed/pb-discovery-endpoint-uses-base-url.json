@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-discovery-endpoint-uses-base-url",
+  "bank": "production",
+  "language": "Python",
+  "class": "discovery-endpoint-uses-base-url",
+  "category": "api-contract",
+  "trigger": "OIDC discovery URL built from global base_url instead of per-frontend URL",
+  "guard_missing": "build discovery path from endpoint_baseurl or configurable per-frontend URL",
+  "root_cause": "Discovery endpoint is built from base_url instead of endpoint_baseurl, so multiple OIDC frontends share one discovery URL.",
+  "example": "Multiple OIDC frontends share one issuer discovery document and autodiscovery breaks",
+  "fix_example": "Build discovery URL from endpoint_baseurl or configurable per-frontend discovery URL, preserving issuer path.",
+  "trap": "Not a bug when only one OIDC frontend exists and issuer has no path component.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "IdentityPython/SATOSA",
+    "pr_number": 405,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by c00kiemon5ter (Apache-2.0); verbatim comment not stored. Source: https://github.com/IdentityPython/SATOSA/pull/405#discussion_r1135424010 at src/satosa/frontends/openid_connect.py:179.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python",
+      "protocol-spec"
+    ]
+  }
+}

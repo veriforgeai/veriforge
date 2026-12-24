@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-manifest-equality-ignores-paramtype",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "manifest-equality-ignores-paramtype",
+  "category": "data-integrity",
+  "trigger": "Manifest signature omits paramType; battery switch 1101 to 6001 looks unchanged.",
+  "guard_missing": "No paramType field in comparison signature tracking which param carries value.",
+  "root_cause": "Signature omits paramType, so switching battery's parameter counts unchanged; stale values win.",
+  "example": "Device uses 1101; later 6001 alias added, sameManifest true, stale 1101 overwrites 6001.",
+  "fix_example": "Include p.paramType in JSON comparison signature so a paramType change invalidates cached manifest.",
+  "trap": "Not a bug when names are unique and paramType never changes.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "mega-yfue/eufy-sdk",
+    "pr_number": 847,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by lenoxys (Apache-2.0); verbatim comment not stored. Source: https://github.com/mega-yfue/eufy-sdk/pull/847#discussion_r5030190479 at src/model/capabilities/lock.ts:125.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-server-accepts-before-state-written",
+  "bank": "production",
+  "language": "Go",
+  "class": "server-accepts-before-state-written",
+  "category": "concurrency",
+  "trigger": "test server starts accept loop before handler struct field is assigned, unsynchronised read",
+  "guard_missing": "build response string before starting HTTP server on handler",
+  "root_cause": "Accept loop starts before handler struct field is assigned, giving an unsynchronised write to live server state.",
+  "example": "handler field assigned after server spawns accept goroutine, racing with ServeHTTP field read",
+  "fix_example": "Build the response string first, then construct the handler with it and only then start the test server.",
+  "trap": "Handler state is fully initialized before the server's accept loop starts",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "jetstack/jetstack-secure",
+    "pr_number": 830,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by wallrj-cyberark (Apache-2.0); verbatim comment not stored. Source: https://github.com/jetstack/jetstack-secure/pull/830#discussion_r3956912706 at internal/cyberark/servicediscovery/mock.go:120.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

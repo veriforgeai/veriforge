@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-disk-total-key-collides-across-mounts",
+  "bank": "production",
+  "language": "Go",
+  "class": "disk-total-key-collides-across-mounts",
+  "category": "data-integrity",
+  "trigger": "Two distinct filesystems report the same total disk size and share one budget key",
+  "guard_missing": "Unique filesystem key from device and mountpoint instead of total size",
+  "root_cause": "Keying filesystems by total disk size collides distinct mounts of equal capacity, merging budgets and pending bytes.",
+  "example": "Libraries on two identical drives merge their pending bytes and share a single deletion budget",
+  "fix_example": "Key per-filesystem budgets by stable unique mount identity such as device plus mountpoint.",
+  "trap": "Not a bug when each filesystem is guaranteed to have a unique total capacity.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "jon4hz/jellysweep",
+    "pr_number": 303,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (GPL-3.0); verbatim comment not stored. Source: https://github.com/jon4hz/jellysweep/pull/303#discussion_r2985848848 at internal/engine/engine.go:541. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (GPL-3.0); verbatim comment not stored. Source: https://github.com/jon4hz/jellysweep/pull/303#discussion_r2971471092 at internal/engine/engine.go:506.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

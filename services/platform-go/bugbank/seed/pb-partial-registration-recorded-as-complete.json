@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-partial-registration-recorded-as-complete",
+  "bank": "production",
+  "language": "Rust",
+  "class": "partial-registration-recorded-as-complete",
+  "category": "error-handling",
+  "trigger": "Member flow registration fails while parent flow registration succeeds",
+  "guard_missing": "Record registered only when all detected member flows registered",
+  "root_cause": "Parent flow registration succeeds after a member flow fails, yet registered state is still marked complete so retries stop.",
+  "example": "One member failed so collection omits that track for whole run",
+  "fix_example": "Record registered only when every detected member flow registered, otherwise retry missing members on the next segment.",
+  "trap": "Not a bug when an essence change forces re-registration before the next segment.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Eyevinn/strom",
+    "pr_number": 1309,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by srperens (Apache-2.0); verbatim comment not stored. Source: https://github.com/Eyevinn/strom/pull/1309#discussion_r4722657064 at backend/src/tams/uploader.rs:976.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

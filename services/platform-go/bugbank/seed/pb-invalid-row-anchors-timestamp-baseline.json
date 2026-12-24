@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-invalid-row-anchors-timestamp-baseline",
+  "bank": "production",
+  "language": "Python",
+  "class": "invalid-row-anchors-timestamp-baseline",
+  "category": "data-integrity",
+  "trigger": "First non-blank row assigns timestamp baseline before token counts are parsed and validated",
+  "guard_missing": "Parse and validate row fields before assigning the initial timestamp offset",
+  "root_cause": "Timestamp baseline is set before token counts parse and validate, so a later-dropped malformed row still shifts offsets.",
+  "example": "Malformed dropped CSV first row shifts offsets so first kept row does not start at zero",
+  "fix_example": "Parse and validate token counts before assigning the initial timestamp baseline.",
+  "trap": "Not a bug when offsets intentionally anchor to file start rather than first kept row",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kubernetes-sigs/inference-perf",
+    "pr_number": 1284,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Bslabe123 (Apache-2.0); verbatim comment not stored. Source: https://github.com/kubernetes-sigs/inference-perf/pull/1284#discussion_r5018187947 at inference_perf/utils/trace_reader.py:63.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

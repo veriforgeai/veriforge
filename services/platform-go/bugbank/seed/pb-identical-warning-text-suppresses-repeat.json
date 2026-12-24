@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-identical-warning-text-suppresses-repeat",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "identical-warning-text-suppresses-repeat",
+  "category": "error-handling",
+  "trigger": "warning dedup compares text equality, swallowing periodic re-warnings that reuse the same message",
+  "guard_missing": "dedup tracks time or occurrence count, not only warning text equality",
+  "root_cause": "Text-equality dedup swallows hourly re-warnings because the backend returns the identical warning string each time.",
+  "example": "hourly compatibility reminder is identical each time; equality check logs it once per process lifetime",
+  "fix_example": "Drop text-equality dedup or gate by elapsed time; rely on the service's hourly re-warn gate.",
+  "trap": "Warning text changes each time, so equality comparison passes",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "internxt/cli",
+    "pr_number": 744,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by larryrider (unknown); verbatim comment not stored. Source: https://github.com/internxt/cli/pull/744#discussion_r4512220350 at src/webdav/webdav-server.ts:43.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

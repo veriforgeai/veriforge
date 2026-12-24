@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unconsumed-returning-cursor-skips-executemany-iterations",
+  "bank": "production",
+  "language": "Python",
+  "class": "unconsumed-returning-cursor-skips-executemany-iterations",
+  "category": "data-integrity",
+  "trigger": "executemany runs a RETURNING statement but the returned cursor rows are never consumed",
+  "guard_missing": "drain all rows of the returned cursor before reusing the statement",
+  "root_cause": "executemany stops advancing parameter sets while RETURNING cursor rows stay unfetched, so later inserts are skipped.",
+  "example": "Batch update with RETURNING discards cursor rows and writes only the first parameter set",
+  "fix_example": "Drain every returned cursor row for each parameter set before reusing, or avoid RETURNING in batched inserts.",
+  "trap": "Returned cursor rows are fully consumed for each parameter set.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "discuss.python.org",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (discuss.python.org); verbatim page text not stored. Source: https://discuss.python.org/t/sqlite3-executemany-with-returning-clauses/26291/11.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

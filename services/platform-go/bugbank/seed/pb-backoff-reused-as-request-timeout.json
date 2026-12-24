@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-backoff-reused-as-request-timeout",
+  "bank": "production",
+  "language": "Go",
+  "class": "backoff-reused-as-request-timeout",
+  "category": "concurrency",
+  "trigger": "Retry backoff value also serves as per-request timeout so early attempts abort after 10ms.",
+  "guard_missing": "No separate request timeout distinct from the retry sleep duration.",
+  "root_cause": "Exponential backoff also sets each request's timeout, so early attempts abort after only ten milliseconds.",
+  "example": "First POST times out at 10ms while the server still processes; retries leak a blocked done channel.",
+  "fix_example": "Use Request.WithContext with one deadline; keep backoff sleep separate from the request timeout.",
+  "trap": "Not a bug when request timeout is a fixed constant independent of backoff step.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "mco-gh/gcslock",
+    "pr_number": 16,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by x1ddos (Apache-2.0); verbatim comment not stored. Source: https://github.com/mco-gh/gcslock/pull/16#discussion_r88926601 at mutex.go:93.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

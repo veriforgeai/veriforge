@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-watcher-exclusion-overrides-explicit-config-path",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "watcher-exclusion-overrides-explicit-config-path",
+  "category": "ui-state",
+  "trigger": "explicitly configured settings file also matches excluded directory",
+  "guard_missing": "bypass directory exclusions for explicitly configured paths",
+  "root_cause": "Recreated explicitly configured settings file is rejected by directory exclusions, so the watcher never adds it back to explorer.",
+  "example": "recreated explicitly listed settings file stays absent from explorer",
+  "fix_example": "Bypass directory exclusions for paths explicitly listed in settingsFiles, matching getTestSettingsFileUris.",
+  "trap": "When the file only matches a discovered glob without explicit listing.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "microsoft/vscode-powerquery-sdk",
+    "pr_number": 440,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/microsoft/vscode-powerquery-sdk/pull/440#discussion_r4350466654 at src/testing/pqtest-adapter/TestWatcherManager.ts:371.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

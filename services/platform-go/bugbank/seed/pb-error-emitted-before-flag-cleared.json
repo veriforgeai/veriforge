@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-error-emitted-before-flag-cleared",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "error-emitted-before-flag-cleared",
+  "category": "ui-state",
+  "trigger": "Async directive emits error event before clearing its listening or busy flag",
+  "guard_missing": "Finish state transition and clear active flag before emitting the error event",
+  "root_cause": "Error emitted before finish clears the listening flag, so synchronous retry in error handler is ignored.",
+  "example": "Voice input error handler calling start on error sees listening true and retry ignored",
+  "fix_example": "Call finish() to clear listening state before emitting errorOccurred, so handlers may start a retry.",
+  "trap": "Error handlers never call start synchronously, or state cleared before emission.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "siemens/element",
+    "pr_number": 3021,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by spliffone (MIT); verbatim comment not stored. Source: https://github.com/siemens/element/pull/3021#discussion_r4964818255 at projects/element-ng/voice-input/si-voice-input.directive.ts:338.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

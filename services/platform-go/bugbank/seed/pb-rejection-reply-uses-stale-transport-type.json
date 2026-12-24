@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-rejection-reply-uses-stale-transport-type",
+  "bank": "production",
+  "language": "Rust",
+  "class": "rejection-reply-uses-stale-transport-type",
+  "category": "api-contract",
+  "trigger": "Rejecting new APDU without updating packet type sends reply on old transport",
+  "guard_missing": "Update packet type from incoming frame before sending rejection reply",
+  "root_cause": "Rejection branch sends reply without updating packet type to the incoming frame, using prior transport.",
+  "example": "APDU arriving over BLE while HID pending gets rejected on HID transport",
+  "fix_example": "Update transport packet type from incoming frame before sending the command-not-accepted rejection reply.",
+  "trap": "All transports share one packet type or the type is set before decoding.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "LedgerHQ/ledger-device-rust-sdk",
+    "pr_number": 427,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/LedgerHQ/ledger-device-rust-sdk/pull/427#discussion_r3828577692 at ledger_device_sdk/src/io_legacy.rs:586.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

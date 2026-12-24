@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-merge-cancellation-triggers-demand-reduction",
+  "bank": "production",
+  "language": "Python",
+  "class": "merge-cancellation-triggers-demand-reduction",
+  "category": "data-integrity",
+  "trigger": "Merging orders cancels the source using the same path as user cancellation.",
+  "guard_missing": "Cancelled-during-merge sources must keep demand instead of releasing it.",
+  "root_cause": "Merge cancels source orders via user-cancel path, pushing negative demand though merged order keeps it.",
+  "example": "Merging manufacturing orders lowers component demand because merge-cancel releases demand like a backorder.",
+  "fix_example": "Set a context flag during action_merge so the cancel hook skips pushing negative demand for merged sources.",
+  "trap": "Not a bug when a dedicated merge state already bypasses the cancel hook.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "OCA/manufacture",
+    "pr_number": 1931,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by yankinmax (AGPL-3.0); verbatim comment not stored. Source: https://github.com/OCA/manufacture/pull/1931#discussion_r4510131910 at mrp_production_push_mto_qty/models/mrp_production.py:103.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

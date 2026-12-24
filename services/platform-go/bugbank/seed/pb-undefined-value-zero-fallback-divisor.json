@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-undefined-value-zero-fallback-divisor",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "undefined-value-zero-fallback-divisor",
+  "category": "error-handling",
+  "trigger": "Price fetch can return undefined and later calculations divide by a zero fallback",
+  "guard_missing": "Guard against missing share price and disable calculations until a valid price loads",
+  "root_cause": "Failed share price fetch leaves value undefined, and the zero fallback divisor produces Infinity or NaN results.",
+  "example": "Failed vault share price request turns the divisor into zero and yields Infinity or NaN",
+  "fix_example": "Guard missing share price, disabling calculations and showing an error until a valid price loads.",
+  "trap": "Calculations unreachable until a valid share price exists.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "yearn/yearn-devdocs",
+    "pr_number": 670,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/yearn/yearn-devdocs/pull/670#discussion_r3299868485 at src/components/veYFI-calculator/veYFI-calculator.tsx:210.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-memory-gate-uses-total-not-available",
+  "bank": "production",
+  "language": "Python",
+  "class": "memory-gate-uses-total-not-available",
+  "category": "resource-lifecycle",
+  "trigger": "Each worker checks its memory need against total machine memory while other workers consume it",
+  "guard_missing": "Compare the memory requirement against currently available memory, not total capacity",
+  "root_cause": "Each worker compares its memory need against total RAM, so concurrent workers all pass and exhaust available memory.",
+  "example": "Eleven processes each pass a 32 GB total check and together exceed available RAM",
+  "fix_example": "Compare the memory requirement against currently available memory, not total physical capacity.",
+  "trap": "Not a bug when a single process runs alone and total equals available.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "haddocking/haddock3",
+    "pr_number": 1700,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by rvhonorato (Apache-2.0); verbatim comment not stored. Source: https://github.com/haddocking/haddock3/pull/1700#discussion_r4083128338 at src/haddock/libs/libutil.py:547.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

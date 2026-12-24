@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-hover-collapse-timer-survives-overlay-enter",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "hover-collapse-timer-survives-overlay-enter",
+  "category": "ui-state",
+  "trigger": "Rail pointer leave schedules collapse and overlay enter never cancels timer",
+  "guard_missing": "Cancel collapse timer when pointer enters the overlay",
+  "root_cause": "Rail pointer-leave schedules hover collapse; overlay pointer-enter never cancels timer, so overlay disappears",
+  "example": "Moving pointer from navigation rail into its overlay lets overlay vanish",
+  "fix_example": "Cancel collapse timer on overlay pointer enter; collapse only after leaving whole nav column",
+  "trap": "Not a bug when overlay is non-interactive or ignores pointer events",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "zalify/offdesk",
+    "pr_number": 133,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/zalify/offdesk/pull/133#discussion_r3097784755 at packages/app/components/NavColumn.web.tsx:171.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

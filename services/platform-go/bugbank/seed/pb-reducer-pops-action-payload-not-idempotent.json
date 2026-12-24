@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-reducer-pops-action-payload-not-idempotent",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "reducer-pops-action-payload-not-idempotent",
+  "category": "ui-state",
+  "trigger": "React reduces the same action twice after retry or re-render",
+  "guard_missing": "read payload without mutating action so re-reduce yields same state",
+  "root_cause": "Reducer pops action payload, so re-reducing the same action finds an empty payload and loses the security method.",
+  "example": "Second reduction finds payload already popped and security method becomes undefined",
+  "fix_example": "Read payload non-mutatingly via readPayloadEntry(action) instead of pop(), so repeated reductions yield the same value.",
+  "trap": "Action is guaranteed reduced exactly once and never replayed",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "bcgov/bc-wallet-mobile",
+    "pr_number": 5439,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jleach (Apache-2.0); verbatim comment not stored. Source: https://github.com/bcgov/bc-wallet-mobile/pull/5439#discussion_r5025389605 at app/src/store.tsx:315.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

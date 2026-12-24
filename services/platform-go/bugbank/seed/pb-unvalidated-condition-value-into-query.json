@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unvalidated-condition-value-into-query",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "unvalidated-condition-value-into-query",
+  "category": "api-contract",
+  "trigger": "datafile audience condition value missing or not a string",
+  "guard_missing": "require nonempty string before adding segment to query",
+  "root_cause": "Datafile condition value returned without string check, so missing value becomes undefined in query.",
+  "example": "qualified condition lacking value interpolates undefined into GraphQL subset list",
+  "fix_example": "Return segment only when condition value is a nonempty string; otherwise skip condition.",
+  "trap": "Not a bug when datafile schema guarantees nonempty string condition values.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "optimizely/react-sdk",
+    "pr_number": 326,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/optimizely/react-sdk/pull/326#discussion_r3051436161 at src/utils/helpers.ts:76.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-shared-backpressure-disables-route-for-all",
+  "bank": "production",
+  "language": "Rust",
+  "class": "shared-backpressure-disables-route-for-all",
+  "category": "concurrency",
+  "trigger": "shared inbox stays full past timeout and route is disabled for every sender",
+  "guard_missing": "backpressure not accounted per source; offending sender is closed instead",
+  "root_cause": "Shared inbox backpressure timeout disables the whole route, so one sender's flood drops everyone's frames.",
+  "example": "one noisy client fills shared queue and honest frames drop silently",
+  "fix_example": "Account backlog per execution and source, then drop or close only the offending sender.",
+  "trap": "Budgets are per sender, so only the slow sender pauses.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Stoffel-Labs/stoffel",
+    "pr_number": 98,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by cadaniluk (Apache-2.0); verbatim comment not stored. Source: https://github.com/Stoffel-Labs/stoffel/pull/98#discussion_r4360677806 at crates/stoffel-vm/src/net/execution_transport.rs:890.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

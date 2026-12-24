@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-folded-wrapper-forwards-per-unit-methods",
+  "bank": "production",
+  "language": "Python",
+  "class": "folded-wrapper-forwards-per-unit-methods",
+  "category": "api-contract",
+  "trigger": "Folded mean-field wrapper forwards supercell methods to k-point object",
+  "guard_missing": "Override forwards to fold k-point results and reject mismatched shapes",
+  "root_cause": "Folded wrapper inherits k-point eig and energy_nuc, which expect per-cell units and gamma-point matrices.",
+  "example": "Supercell nuclear energy returns per-cell value and eig rejects supercell Fock matrix",
+  "fix_example": "Override forwarded methods on folded wrappers to fold k-point results and reject mismatched shapes.",
+  "trap": "Not a bug when forwarded methods already fold results or accept supercell shapes.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "BoothGroup/Vayesta",
+    "pr_number": 199,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by maxnus (Apache-2.0); verbatim comment not stored. Source: https://github.com/BoothGroup/Vayesta/pull/199#discussion_r4110727498 at vayesta/core/mf/mf.py:173.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

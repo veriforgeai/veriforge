@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-created-file-omitted-from-change-scan",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "created-file-omitted-from-change-scan",
+  "category": "data-integrity",
+  "trigger": "Newly created file lacks cached baseline because initial read fails",
+  "guard_missing": "Record missing-file baseline and scan pending create targets",
+  "root_cause": "Initial read of a new file fails, so no baseline entry exists and both scans skip the created file.",
+  "example": "Tool creates new file but both change scans return nothing",
+  "fix_example": "Record a missing-file baseline on failed read and include pending create targets in change scans.",
+  "trap": "Not a bug when creation routed through separate create event path",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "konveyor/editor-extensions",
+    "pr_number": 1389,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by djzager (Apache-2.0); verbatim comment not stored. Source: https://github.com/konveyor/editor-extensions/pull/1389#discussion_r4231088517 at vscode/core/src/features/agent/fileTracker.ts:125.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

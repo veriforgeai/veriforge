@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-gc-collect-per-task-holds-gil-go",
+  "bank": "production",
+  "language": "Go",
+  "class": "gc-collect-per-task-holds-gil",
+  "category": "concurrency",
+  "trigger": "Explicit gc.collect() runs per task while a large object graph and threads share the GIL",
+  "guard_missing": "Throttle forced full collections off hot paths and let automatic GC run",
+  "root_cause": "Calling gc.collect() per task holds the GIL through full-heap mark-sweep, starving all other threads.",
+  "example": "A worker invokes gc.collect() after every job, freezing request threads during full-heap traversal",
+  "fix_example": "Throttle or remove per-task explicit collection and let automatic generational GC handle reclamation.",
+  "trap": "Single-threaded program or tiny heap where a forced collection pause is negligible.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "www.thenextgentechinsider.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (www.thenextgentechinsider.com); verbatim page text not stored. Source: https://www.thenextgentechinsider.com/posts/why-gccollect-after-every-task-starves-python-threads. Merged near-duplicate pattern: Generalized pattern from public documentation case study (thenextgentechinsider.com); verbatim page text not stored. Source: https://thenextgentechinsider.com/posts/why-gccollect-after-every-task-starves-python-threads.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

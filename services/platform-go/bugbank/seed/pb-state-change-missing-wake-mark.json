@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-state-change-missing-wake-mark",
+  "bank": "production",
+  "language": "Rust",
+  "class": "state-change-missing-wake-mark",
+  "category": "concurrency",
+  "trigger": "Lifecycle state changes on several paths without setting the wake mark",
+  "guard_missing": "Set the change mark on every lifecycle mutation path",
+  "root_cause": "Lifecycle-changing publish and fallible paths omit the wake mark, leaving catch-up timers disarmed after a change.",
+  "example": "Publish path consumes key package but never marks it, leaving timer disarmed",
+  "fix_example": "Set the wake mark inside every lifecycle mutation and before fallible steps so timers re-arm.",
+  "trap": "When a later path always sets the mark after the same mutation.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "marmot-protocol/mdk",
+    "pr_number": 4810,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by mubarakcoded (MIT); verbatim comment not stored. Source: https://github.com/marmot-protocol/mdk/pull/4810#discussion_r5004869011 at crates/marmot-app/src/client/mod.rs:2729.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

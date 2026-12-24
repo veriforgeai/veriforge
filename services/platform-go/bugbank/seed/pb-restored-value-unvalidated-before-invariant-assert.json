@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-restored-value-unvalidated-before-invariant-assert",
+  "bank": "production",
+  "language": "Rust",
+  "class": "restored-value-unvalidated-before-invariant-assert",
+  "category": "error-handling",
+  "trigger": "Stored depth passed into State::new assert after startup claims NVRAM",
+  "guard_missing": "Validate restored depth against MAX_DEPTH before claiming NVRAM or constructing state",
+  "root_cause": "Unvalidated restored depth hits constructor assert after NVRAM claim, leaving backend unrecoverable.",
+  "example": "Oversized stored depth panics after startup, leaving backend unrecoverable.",
+  "fix_example": "Validate restored depth against MAX_DEPTH; return None so startup rejects state and returns backend.",
+  "trap": "Not a bug when stored values are validated before constructor assert.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "zigpy/ziggurat",
+    "pr_number": 162,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/zigpy/ziggurat/pull/162#discussion_r4794701321 at crates/ziggurat-driver/src/zigbee_stack/persist.rs:208.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

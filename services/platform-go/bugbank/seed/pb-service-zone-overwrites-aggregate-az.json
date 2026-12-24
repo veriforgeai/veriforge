@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-service-zone-overwrites-aggregate-az",
+  "bank": "production",
+  "language": "Go",
+  "class": "service-zone-overwrites-aggregate-az",
+  "category": "data-integrity",
+  "trigger": "host present in both aggregate map and compute service zone map",
+  "guard_missing": "overwrite host zone only when aggregate map has no entry",
+  "root_cause": "Service zone map overwrites hostToAzMap entries unconditionally, changing availability_zone labels for hosts outside aggregates.",
+  "example": "host aggregate assigns zone AZ1, compute service map overwrites it with 'nova'",
+  "fix_example": "Keep aggregate availability_zone unchanged; apply service zones only for the new zone label or missing entries.",
+  "trap": "Not a bug when service zone equals aggregate zone by contract for every host.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "openstack-exporter/openstack-exporter",
+    "pr_number": 659,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Sharpz7 (MIT); verbatim comment not stored. Source: https://github.com/openstack-exporter/openstack-exporter/pull/659#discussion_r4437293492 at exporters/nova.go:218.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

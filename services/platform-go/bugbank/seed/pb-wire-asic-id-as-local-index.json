@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-wire-asic-id-as-local-index",
+  "bank": "production",
+  "language": "Rust",
+  "class": "wire-asic-id-as-local-index",
+  "category": "api-contract",
+  "trigger": "Wire chip identifier is passed to a helper expecting a zero-based chain index",
+  "guard_missing": "Guard must subtract start identifier before using it as local index",
+  "root_cause": "Wire chip identifier is passed as a zero-based local index, dropping high chips and shifting frequency lookups.",
+  "example": "With start identifier one, chain chip zero drops out and chips shift by one",
+  "fix_example": "Convert the wire identifier to a local index by subtracting the chain start id before calling helpers.",
+  "trap": "Not a bug when the chain start identifier is always zero.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "256foundation/mujina",
+    "pr_number": 117,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by j-kon (GPL-3.0); verbatim comment not stored. Source: https://github.com/256foundation/mujina/pull/117#discussion_r4129429602 at mujina-miner/src/board/bzm2/monitor.rs:961.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

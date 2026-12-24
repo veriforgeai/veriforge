@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-schema-mapper-dereferences-optional-description",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "schema-mapper-dereferences-optional-description",
+  "category": "api-contract",
+  "trigger": "Mapping a V2 model whose nested entity lacks description crashes reading the field",
+  "guard_missing": "Check optional nested entity and description before dereferencing them",
+  "root_cause": "Mapper dereferences nested optional entity description assuming schema guarantees it, crashing on valid V2 models.",
+  "example": "Importing a valid example schema document throws TypeError on an absent description field",
+  "fix_example": "Guard optional nested entities and description with optional chaining or fallback before mapping fields.",
+  "trap": "Not a bug when the schema guarantees the entity and description always exist",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "TNG/elevation-of-privilege",
+    "pr_number": 123,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ChristophNiehoff (MIT); verbatim comment not stored. Source: https://github.com/TNG/elevation-of-privilege/pull/123#discussion_r1760730748 at packages/shared/src/utils/utils.ts:133.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

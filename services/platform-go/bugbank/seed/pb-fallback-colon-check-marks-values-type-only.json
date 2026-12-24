@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-fallback-colon-check-marks-values-type-only",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "fallback-colon-check-marks-values-type-only",
+  "category": "api-contract",
+  "trigger": "Fallback parser classifies colon in object literal as type annotation",
+  "guard_missing": "No syntactic distinction between object values and type positions",
+  "root_cause": "Fallback parser treats colon tokens as type annotations, so runtime object values become import type.",
+  "example": "JavaScript options object with optional key emits import type for runtime values",
+  "fix_example": "Emit import type only for genuine type positions; distinguish object-literal values from annotations or decline ambiguous variants.",
+  "trap": "Not a bug when colon appears in a genuine TypeScript type annotation",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "BabylonJS/Documentation",
+    "pr_number": 1638,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Popov72 (Apache-2.0); verbatim comment not stored. Source: https://github.com/BabylonJS/Documentation/pull/1638#discussion_r4135247815 at lib/codeVariants/codeVariantTransformer.ts:877.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

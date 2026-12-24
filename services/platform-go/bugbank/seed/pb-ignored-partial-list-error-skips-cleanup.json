@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-ignored-partial-list-error-skips-cleanup",
+  "bank": "production",
+  "language": "Go",
+  "class": "ignored-partial-list-error-skips-cleanup",
+  "category": "error-handling",
+  "trigger": "FilterList interrupt error ignored; caller adds duplicate filter.",
+  "guard_missing": "Proceed only when listing fully succeeded, or delete stale filters first.",
+  "root_cause": "FilterList error (e.g. ErrDumpInterrupted) ignored, skipping stale-filter cleanup; later FilterAdd fails EEXIST.",
+  "example": "Pod setup vxlan dump interrupted, cleanup skipped; filter add fails already exists.",
+  "fix_example": "Check FilterList errors: on ErrDumpInterrupted retry or remove stale filters; check FilterDel errors.",
+  "trap": "Not a bug when listing errors are handled or duplicates tolerated.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "openconfig/kne",
+    "pr_number": 835,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by manizzzz (Apache-2.0); verbatim comment not stored. Source: https://github.com/openconfig/kne/pull/835#discussion_r4881300596 at third_party/meshnet/daemon/vxlan/vxlan.go:444.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

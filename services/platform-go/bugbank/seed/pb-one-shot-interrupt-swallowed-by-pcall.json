@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-one-shot-interrupt-swallowed-by-pcall",
+  "bank": "production",
+  "language": "Rust",
+  "class": "one-shot-interrupt-swallowed-by-pcall",
+  "category": "concurrency",
+  "trigger": "Stop and timeout fire once; a busy loop catching errors with pcall never stops",
+  "guard_missing": "No persistent interruption check inside the request loop after the first raise",
+  "root_cause": "Stop and timeout raise only once, so a loop catching the error with pcall keeps running forever.",
+  "example": "A Lua test loop wraps send in pcall, swallows the stop error, and keeps issuing device requests",
+  "fix_example": "Re-raise the stop or timeout error on every hook call until the plugin call ends.",
+  "trap": "Not a bug when the test loop does not catch raised interrupts",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "matheuswhite/scope-rs",
+    "pr_number": 273,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by MilhoNerfado (Apache-2.0); verbatim comment not stored. Source: https://github.com/matheuswhite/scope-rs/pull/273#discussion_r4804058822 at src/plugin/mod.rs:304.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

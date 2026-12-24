@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-filtered-drain-leaks-other-messages",
+  "bank": "production",
+  "language": "Rust",
+  "class": "filtered-drain-leaks-other-messages",
+  "category": "resource-lifecycle",
+  "trigger": "Long-lived bus or queue drained only for one message type, others accumulate forever",
+  "guard_missing": "Install handler consuming or dropping non-matching messages instead of leaving them queued",
+  "root_cause": "Long-lived bus drained only for error messages, so every other event stays queued and accumulates without bound.",
+  "example": "Pipeline pusher emits per-segment events; error-only drain retains every EOS and latency message",
+  "fix_example": "Install sync handler capturing first error while dropping all other messages, then read captured error.",
+  "trap": "Not a bug for short-lived buses destroyed after each cycle",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Eyevinn/strom",
+    "pr_number": 1292,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by srperens (Apache-2.0); verbatim comment not stored. Source: https://github.com/Eyevinn/strom/pull/1292#discussion_r4722681488 at backend/src/blocks/builtin/mediaplayer/replay/decode.rs:511.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

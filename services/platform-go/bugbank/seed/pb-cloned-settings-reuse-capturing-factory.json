@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cloned-settings-reuse-capturing-factory",
+  "bank": "production",
+  "language": "Go",
+  "class": "cloned-settings-reuse-capturing-factory",
+  "category": "concurrency",
+  "trigger": "Cloned settings copy factory closure still capturing original settings instance",
+  "guard_missing": "Snapshot weights into closure or rebuild factory after cloning",
+  "root_cause": "Cloned settings share a factory closure still capturing original settings, so scheduler reads original weights.",
+  "example": "Option cloning scheduler settings keeps factory bound to original weight map",
+  "fix_example": "Capture a cloned weights snapshot in the factory, or rebuild factory after cloning settings.",
+  "trap": "Not a bug when factory closure captures immutable values only.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pion/sctp",
+    "pr_number": 443,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sirzooro (MIT); verbatim comment not stored. Source: https://github.com/pion/sctp/pull/443#discussion_r3275548985 at association_interleaving_options.go:13.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

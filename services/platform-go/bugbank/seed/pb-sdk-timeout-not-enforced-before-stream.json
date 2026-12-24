@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-sdk-timeout-not-enforced-before-stream",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "sdk-timeout-not-enforced-before-stream",
+  "category": "concurrency",
+  "trigger": "Provider SDK timeout option does not forward abort signal during initial stream await",
+  "guard_missing": "Enforce the deadline independently and abort underlying request at budget expiry",
+  "root_cause": "Provider SDK ignores abort signal during initial stream await, so timeout option does not bound startup.",
+  "example": "A server accepting the connection but sending nothing exceeds the one-second budget by seconds",
+  "fix_example": "Race stream startup against an independent deadline timer and abort underlying request when budget expires.",
+  "trap": "Not a bug when the SDK honors the timeout during stream startup and consumption.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "konveyor/editor-extensions",
+    "pr_number": 1504,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by djzager (Apache-2.0); verbatim comment not stored. Source: https://github.com/konveyor/editor-extensions/pull/1504#discussion_r4196888118 at vscode/core/src/modelProvider/modelProvider.ts:291.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-absent-authority-not-rejected",
+  "bank": "production",
+  "language": "Rust",
+  "class": "absent-authority-not-rejected",
+  "category": "api-contract",
+  "trigger": "A decoded message whose control data has no authority (None).",
+  "guard_missing": "Handling the None authority branch so the message is rejected.",
+  "root_cause": "Decoded message whose control data lacks an authority falls through instead of being rejected with an error.",
+  "example": "A proxy decodes a request with no authority and accepts it instead of rejecting.",
+  "fix_example": "Use let Some(authority) = ... else return Err to reject control data without authority.",
+  "trap": "When the message type legitimately allows an absent authority.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "martinthomson/ohttp",
+    "pr_number": 87,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by martinthomson (Apache-2.0); verbatim comment not stored. Source: https://github.com/martinthomson/ohttp/pull/87#discussion_r2554404684 at bhttp/src/http_compat/decode.rs:254.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

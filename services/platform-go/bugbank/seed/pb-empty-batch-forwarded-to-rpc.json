@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-empty-batch-forwarded-to-rpc",
+  "bank": "production",
+  "language": "Rust",
+  "class": "empty-batch-forwarded-to-rpc",
+  "category": "api-contract",
+  "trigger": "Caller passes empty requests vector; batch RPC wrapper still sends outcall.",
+  "guard_missing": "Short-circuit empty input before building batch params or sending outcall.",
+  "root_cause": "Wrapper builds params and sends outcall for empty requests, violating JSON-RPC.",
+  "example": "Batch endpoint forwards empty request list; JSON-RPC provider rejects invalid empty batch.",
+  "fix_example": "Return empty result vector and zero cost early when requests is empty.",
+  "trap": "Not a bug when batch client validates and rejects empty input.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "dfinity/evm-rpc-canister",
+    "pr_number": 561,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/dfinity/evm-rpc-canister/pull/561#discussion_r3007942451 at src/candid_rpc/mod.rs:210.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust",
+      "protocol-spec"
+    ]
+  }
+}

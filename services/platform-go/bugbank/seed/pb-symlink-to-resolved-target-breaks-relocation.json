@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-symlink-to-resolved-target-breaks-relocation",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "symlink-to-resolved-target-breaks-relocation",
+  "category": "resource-lifecycle",
+  "trigger": "Worktree symlink stores resolved physical target path instead of main logical link",
+  "guard_missing": "No indirection through main worktree's logical path when creating link",
+  "root_cause": "Worktree symlink targets resolved physical path, so moving clone and repairing main link leaves linked worktree stale",
+  "example": "After moving shared clone and repairing main link, linked worktrees still point at old path",
+  "fix_example": "Link through main worktree's logical .plans path while validating physical target separately",
+  "trap": "Not a bug when target never relocates or links are recreated after every move",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "paleo/alignfirst",
+    "pr_number": 136,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by paleo (CC0-1.0); verbatim comment not stored. Source: https://github.com/paleo/alignfirst/pull/136#discussion_r4345196621 at packages/aligndev/src/worktree/add.ts:170.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

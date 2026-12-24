@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-edge-resistance-applied-twice",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "edge-resistance-applied-twice",
+  "category": "ui-state",
+  "trigger": "Re-grabbing an edge handoff before settling when looping is disabled",
+  "guard_missing": "Separate retained resisted offset from raw drag distance before applying resistance",
+  "root_cause": "Retained edgeHandoffOffset already includes edge resistance but is passed through applyHorizontalEdgeResistance again on re-grab",
+  "example": "Retained offset already includes resistance; new drag applies it again, shrinking displacement",
+  "fix_example": "Store raw unresolved drag position; apply edge resistance once when combining retained offset with new drag",
+  "trap": "Fresh drag from rest, or interior items where no resisted offset was retained",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "saseungmin/react-native-gesture-image-viewer",
+    "pr_number": 217,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by saseungmin (MIT); verbatim comment not stored. Source: https://github.com/saseungmin/react-native-gesture-image-viewer/pull/217#discussion_r4577550677 at src/useGestureViewerPaging.ts:227.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

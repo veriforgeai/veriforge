@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-interface-prefix-match-ignores-link-type",
+  "bank": "production",
+  "language": "Go",
+  "class": "interface-prefix-match-ignores-link-type",
+  "category": "resource-lifecycle",
+  "trigger": "cleanup deletes host interfaces matched only by name prefix",
+  "guard_missing": "verify interface type and specific managed prefix before deleting",
+  "root_cause": "Cleanup matches host interfaces by prefix alone without checking link type, so unrelated host vx- interfaces get deleted.",
+  "example": "prefix cleanup removes unrelated host vx- interface of another type",
+  "fix_example": "Verify link type matches veth or vxlan and require a managed prefix before deleting any host interface.",
+  "trap": "Not a bug when prefix namespace is reserved and link type is checked.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "openconfig/kne",
+    "pr_number": 835,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by manizzzz (Apache-2.0); verbatim comment not stored. Source: https://github.com/openconfig/kne/pull/835#discussion_r4881300576 at third_party/meshnet/daemon/meshnet/controller.go:766.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

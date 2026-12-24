@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unmergeable-step-runs-before-deferred-step",
+  "bank": "production",
+  "language": "Go",
+  "class": "unmergeable-step-runs-before-deferred-step",
+  "category": "data-integrity",
+  "trigger": "pipeline merges queued operations, then a non-mergeable operation executes immediately",
+  "guard_missing": "Step should append to queue instead of executing before pending operations",
+  "root_cause": "Unmergeable operation runs immediately instead of flushing pending queued operations first, reversing order.",
+  "example": "Resize queued as options, then rotate runs immediately, so rotation precedes resize",
+  "fix_example": "Flush pending state-bag operation before executing non-mergeable operation, or append it to queue.",
+  "trap": "All operations merge into one deferrable step",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "zalando-stups/skrop",
+    "pr_number": 120,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by rgritti (MIT); verbatim comment not stored. Source: https://github.com/zalando-stups/skrop/pull/120#discussion_r230105696 at filters/imagefilter.go:145.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

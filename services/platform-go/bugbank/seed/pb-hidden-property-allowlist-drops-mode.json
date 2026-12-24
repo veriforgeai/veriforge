@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-hidden-property-allowlist-drops-mode",
+  "bank": "production",
+  "language": "Rust",
+  "class": "hidden-property-allowlist-drops-mode",
+  "category": "data-integrity",
+  "trigger": "Property is hidden for a mode omitted from visibility condition, dropping its saved value",
+  "guard_missing": "Include every supported mode in the property visibility allowlist",
+  "root_cause": "Visibility condition omits Stinger mode, so the hidden property's saved value is dropped and reverts to default.",
+  "example": "Stinger player saved with custom buffer size silently reverts to default on load",
+  "fix_example": "Include Playlist, Stinger and Timeline modes in the property visibility condition, or apply no condition.",
+  "trap": "Not a bug if hidden properties still retain stored values on load",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Eyevinn/strom",
+    "pr_number": 1293,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by srperens (Apache-2.0); verbatim comment not stored. Source: https://github.com/Eyevinn/strom/pull/1293#discussion_r4722656008 at backend/src/blocks/builtin/mediaplayer/definition.rs:130.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

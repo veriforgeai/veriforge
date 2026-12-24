@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cast-hop-uses-expression-dependency-types",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "cast-hop-uses-expression-dependency-types",
+  "category": "data-integrity",
+  "trigger": "Retype cast hop chosen from old expression types, not column type",
+  "guard_missing": "Pick cast hop from column's declared source type, ignoring dependency types",
+  "root_cause": "Cast hop picked from types in old expression instead of column's declared type",
+  "example": "Column retyped to one enum, old expression references another; cast routes through text",
+  "fix_example": "Choose cast hop from column's declared source type, ignoring types the old expression referenced",
+  "trap": "Not a bug when dependency type equals column's declared type",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "supabase/pg-toolbelt",
+    "pr_number": 750,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jgoux (PostgreSQL); verbatim comment not stored. Source: https://github.com/supabase/pg-toolbelt/pull/750#discussion_r4927515313 at packages/pg-delta/src/plan/rules/tables.ts:420.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

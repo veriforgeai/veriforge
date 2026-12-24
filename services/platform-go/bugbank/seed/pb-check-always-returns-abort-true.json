@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-check-always-returns-abort-true",
+  "bank": "production",
+  "language": "Go",
+  "class": "check-always-returns-abort-true",
+  "category": "api-contract",
+  "trigger": "Chunk validation stub returns abort true with nil error unconditionally",
+  "guard_missing": "Validate chunk fields and return abort false for valid chunks",
+  "root_cause": "Chunk check unconditionally returns abort true, so every valid I-FORWARD-TSN chunk is rejected.",
+  "example": "Every valid I-FORWARD-TSN chunk is rejected before handling",
+  "fix_example": "Validate cumulative TSN and stream entries; return abort false for well-formed chunks.",
+  "trap": "Not a bug when caller ignores abort flag for this chunk type",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pion/sctp",
+    "pr_number": 443,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sirzooro (MIT); verbatim comment not stored. Source: https://github.com/pion/sctp/pull/443#discussion_r3275528426 at chunk_i_forward_tsn.go:125.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

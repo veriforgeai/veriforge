@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-live-source-preferred-without-freshness-check",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "live-source-preferred-without-freshness-check",
+  "category": "data-integrity",
+  "trigger": "Live value preferred over snapshot without comparing updated tick",
+  "guard_missing": "Compare freshness ticks before choosing live value over snapshot",
+  "root_cause": "Live explorer troop value is chosen whenever present, without comparing its updated tick against the fresher snapshot.",
+  "example": "Stale live stamina overrides fresher Torii snapshot after reconnect",
+  "fix_example": "Prefer the live value only when its updated tick is greater; otherwise keep the snapshot.",
+  "trap": "Not a bug when live values are chosen only after comparing update ticks.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "BibliothecaDAO/eternum",
+    "pr_number": 4640,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ponderingdemocritus (MIT); verbatim comment not stored. Source: https://github.com/BibliothecaDAO/eternum/pull/4640#discussion_r3089360337 at client/apps/game/src/ui/features/world/components/entities/hooks/use-army-entity-detail.ts:73.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

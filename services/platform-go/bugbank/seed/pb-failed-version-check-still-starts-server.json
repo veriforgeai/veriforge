@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-failed-version-check-still-starts-server",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "failed-version-check-still-starts-server",
+  "category": "error-handling",
+  "trigger": "Old buf version makes argument builder return undefined while server options stay populated",
+  "guard_missing": "caller must treat undefined args as failure and skip launching the LSP server",
+  "root_cause": "Argument builder warns and returns undefined on old buf version while server options stay populated, so server launches.",
+  "example": "old buf binary logs minimum version warning, then LSP server still launches with malformed arguments",
+  "fix_example": "Treat undefined args as failure and clear server options so the LSP server never launches.",
+  "trap": "Caller already checks for undefined args before starting the server.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "bufbuild/vscode-buf",
+    "pr_number": 472,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by paul-sachs (Apache-2.0); verbatim comment not stored. Source: https://github.com/bufbuild/vscode-buf/pull/472#discussion_r2470664477 at src/state.ts:579.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

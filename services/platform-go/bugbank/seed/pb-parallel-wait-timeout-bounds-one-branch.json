@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-parallel-wait-timeout-bounds-one-branch",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "parallel-wait-timeout-bounds-one-branch",
+  "category": "concurrency",
+  "trigger": "Promise.all waits on sibling promise without any timeout",
+  "guard_missing": "Bound every awaited branch and abort siblings on deadline",
+  "root_cause": "Promise.all waits forever on the confirmation branch, because only the sibling receipt loop has a timeout.",
+  "example": "Receipt polling times out while confirmation promise stays pending forever",
+  "fix_example": "Apply the transaction deadline to every awaited branch and abort siblings when it expires.",
+  "trap": "Not a bug when the sibling promise always settles or carries its own deadline.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "BibliothecaDAO/eternum",
+    "pr_number": 4963,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by djizus (MIT); verbatim comment not stored. Source: https://github.com/BibliothecaDAO/eternum/pull/4963#discussion_r3998782193 at deploy/madara-lab/harness/driver.ts:895.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-explicit-default-path-shadows-env-override",
+  "bank": "production",
+  "language": "Rust",
+  "class": "explicit-default-path-shadows-env-override",
+  "category": "api-contract",
+  "trigger": "Computed default path passed as explicit argument bypasses environment variable override",
+  "guard_missing": "Check environment variable before falling back to computed executable path",
+  "root_cause": "Passing current executable as explicit path takes priority over environment variable, silently ignoring configured runner override.",
+  "example": "CLI passes current_exe explicitly so STOFFEL_RUN_BIN override is silently ignored",
+  "fix_example": "Check the environment override first, falling back to computed executable path only when unset.",
+  "trap": "Explicit CLI flag is documented to outrank the environment variable.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Stoffel-Labs/stoffel",
+    "pr_number": 99,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by cadaniluk (Apache-2.0); verbatim comment not stored. Source: https://github.com/Stoffel-Labs/stoffel/pull/99#discussion_r4361018734 at crates/stoffel-cli/src/main.rs:1126.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-none-default-flag-breaks-numeric-sum",
+  "bank": "production",
+  "language": "Python",
+  "class": "none-default-flag-breaks-numeric-sum",
+  "category": "api-contract",
+  "trigger": "Optional boolean flag defaults to None and is added numerically",
+  "guard_missing": "Coerce optional flags with bool before summing",
+  "root_cause": "Optional boolean flags default to None and are summed arithmetically, raising TypeError on None.",
+  "example": "sum([nx, xx]) raises TypeError when caller passes nx=None",
+  "fix_example": "Coerce optional flags with bool() before summing, or count only explicitly provided non-None conditions.",
+  "trap": "Flags always bool or sum uses explicit is-not-None checks.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "valkey-io/valkey-py",
+    "pr_number": 401,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by bogdanp05 (MIT); verbatim comment not stored. Source: https://github.com/valkey-io/valkey-py/pull/401#discussion_r4823898102 at valkey/commands/core.py:3859.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

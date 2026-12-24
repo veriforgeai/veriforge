@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-persist-before-remote-reject-no-rollback",
+  "bank": "production",
+  "language": "Python",
+  "class": "persist-before-remote-reject-no-rollback",
+  "category": "data-integrity",
+  "trigger": "node-group flavor saved before remote API accepts topology",
+  "guard_missing": "no rollback or staging when remote call rejects",
+  "root_cause": "Node-group flavor persists locally before the remote API accepts the topology, leaving divergent state on rejection.",
+  "example": "save local record before remote validation fails, leaving persisted mismatch",
+  "fix_example": "Stage flavor changes until the remote update succeeds, or restore previous IDs on definite rejection.",
+  "trap": "Remote call cannot reject or retries idempotently reconciling local state.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "vexxhost/magnum-cluster-api",
+    "pr_number": 1151,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ricolin (Apache-2.0); verbatim comment not stored. Source: https://github.com/vexxhost/magnum-cluster-api/pull/1151#discussion_r4638153948 at magnum_cluster_api/driver.py:408.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

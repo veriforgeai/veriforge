@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-pagination-marker-uses-uuid-not-id",
+  "bank": "production",
+  "language": "Go",
+  "class": "pagination-marker-uses-uuid-not-id",
+  "category": "api-contract",
+  "trigger": "paginated list passes UUID as marker where API resolves numeric id",
+  "guard_missing": "send the numeric database id field as next-page marker",
+  "root_cause": "Next-page marker sends item UUID while API resolves markers against numeric database id, failing second page.",
+  "example": "second page request with UUID marker returns not-found error",
+  "fix_example": "Use numeric id of last item as marker for subsequent pages, matching API pagination contract.",
+  "trap": "Not a bug when the API accepts UUID markers directly.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "openstack-exporter/openstack-exporter",
+    "pr_number": 572,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Sharpz7 (MIT); verbatim comment not stored. Source: https://github.com/openstack-exporter/openstack-exporter/pull/572#discussion_r3900334556 at exporters/masakari.go:143.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

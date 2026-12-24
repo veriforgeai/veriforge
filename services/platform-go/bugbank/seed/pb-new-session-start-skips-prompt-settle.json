@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-new-session-start-skips-prompt-settle",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "new-session-start-skips-prompt-settle",
+  "category": "concurrency",
+  "trigger": "Second workflow starts new session while previous prompt still streaming events",
+  "guard_missing": "Cancel and await active prompt before switching listeners or session",
+  "root_cause": "Starting a new session takes over listeners without cancelling or settling the still-streaming active prompt.",
+  "example": "Old freeform reply chunks land in migration transcript before prompt sent",
+  "fix_example": "Cancel and await the active prompt before suspending broadcasts and replacing the session.",
+  "trap": "Not a bug when prior prompt already idle or fully cancelled",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "konveyor/editor-extensions",
+    "pr_number": 1389,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by djzager (Apache-2.0); verbatim comment not stored. Source: https://github.com/konveyor/editor-extensions/pull/1389#discussion_r4315097844 at vscode/core/src/features/agent/agentOrchestrator.ts:365.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

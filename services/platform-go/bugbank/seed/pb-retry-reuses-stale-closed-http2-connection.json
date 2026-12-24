@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-retry-reuses-stale-closed-http2-connection",
+  "bank": "production",
+  "language": "Go",
+  "class": "retry-reuses-stale-closed-http2-connection",
+  "category": "error-handling",
+  "trigger": "Retry loop reuses apns client whose remote HTTP2 connection already closed.",
+  "guard_missing": "Guard must recreate the client after retry exhaustion or dead connection.",
+  "root_cause": "Retry closure reuses the same APNs client, whose HTTP2 connection is already closed, on every attempt.",
+  "example": "After timeout all three retries reuse the same dead connection and keep failing.",
+  "fix_example": "Recreate the APNs client with a fresh connection before each retry or after retry exhaustion.",
+  "trap": "Not a bug when the client pools connections or error paths recreate the transport.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "smancke/guble",
+    "pr_number": 247,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by marian-craciunescu (MIT); verbatim comment not stored. Source: https://github.com/smancke/guble/pull/247#discussion_r100491235 at server/apns/apns_sender.go:None.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

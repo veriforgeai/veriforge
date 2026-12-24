@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-omitted-timestamp-field-defaults-zero",
+  "bank": "production",
+  "language": "Go",
+  "class": "omitted-timestamp-field-defaults-zero",
+  "category": "data-integrity",
+  "trigger": "A resolved event struct is built without setting its timestamp field",
+  "guard_missing": "Populate every time field in the event literal or reject zero values",
+  "root_cause": "Resolved event literal omits timestamp field, leaving zero value that is stored as a negative timestamp.",
+  "example": "Stub mode stores a negative timestamp because the resolved event timestamp is left zero",
+  "fix_example": "Set the resolved event's timestamp field explicitly from the current time before sending.",
+  "trap": "Not a bug when the zero timestamp is explicitly handled and never persisted or compared.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "lightningequipment/circuitbreaker",
+    "pr_number": 79,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by joostjager (MIT); verbatim comment not stored. Source: https://github.com/lightningequipment/circuitbreaker/pull/79#discussion_r1332630887 at stub.go:170.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

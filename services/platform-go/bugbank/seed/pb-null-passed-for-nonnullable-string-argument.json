@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-null-passed-for-nonnullable-string-argument",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "null-passed-for-nonnullable-string-argument",
+  "category": "api-contract",
+  "trigger": "null passed where DOM API requires string title parameter",
+  "guard_missing": "pass empty string or omit call matching declared signature",
+  "root_cause": "history.pushState receives null for its string title parameter, causing a TypeScript type error.",
+  "example": "history.pushState receives null title and fails type check",
+  "fix_example": "Pass an empty string or page title as the second history.pushState argument instead of null.",
+  "trap": "Not a bug when the call uses a typed wrapper or DOM lib types accepting null.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "bryanlundberg/NexusTimer",
+    "pr_number": 206,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by bryanlundberg (GPL-3.0); verbatim comment not stored. Source: https://github.com/bryanlundberg/NexusTimer/pull/206#discussion_r1419731118 at src/components/timer/HeaderTimer.tsx:24.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript",
+      "js-runtime-spec"
+    ]
+  }
+}

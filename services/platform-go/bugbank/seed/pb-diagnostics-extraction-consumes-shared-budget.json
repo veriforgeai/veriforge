@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-diagnostics-extraction-consumes-shared-budget",
+  "bank": "production",
+  "language": "Rust",
+  "class": "diagnostics-extraction-consumes-shared-budget",
+  "category": "error-handling",
+  "trigger": "Diagnostic event extraction drains shared budget before observable operation's budget check.",
+  "guard_missing": "Diagnostic extraction runs after observable work or uses separate budget.",
+  "root_cause": "Diagnostic extraction drains shared budget before observable check, reporting false exceeded-limit error.",
+  "example": "Simulation extracts diagnostics first, exhausts meter, reports budget exceeded though nothing changed.",
+  "fix_example": "Defer diagnostic extraction until after observable budget checks, or meter diagnostics separately.",
+  "trap": "Diagnostics use own budget or extraction runs after budget checks.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "stellar/rs-soroban-env",
+    "pr_number": 1770,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/stellar/rs-soroban-env/pull/1770#discussion_r4593811369 at soroban-env-host/src/e2e_invoke.rs:966.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

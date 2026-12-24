@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-scoped-context-leaks-future-response-field",
+  "bank": "production",
+  "language": "Python",
+  "class": "scoped-context-leaks-future-response-field",
+  "category": "security",
+  "trigger": "Spans scoped before cutoff still carry the agent response produced later.",
+  "guard_missing": "Guard must redact response fields on incomplete spans before exposing them.",
+  "root_cause": "Scoped spans before the cutoff still include agent response fields produced after the judged call.",
+  "example": "Judge sees how the turn ended through the response field of an unfinished span.",
+  "fix_example": "Redact the agent response field on incomplete or later spans before exposing scoped spans to the judge.",
+  "trap": "Not a bug when the judge intentionally sees the completed trajectory.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "strands-agents/evals",
+    "pr_number": 343,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by liramon2 (Apache-2.0); verbatim comment not stored. Source: https://github.com/strands-agents/evals/pull/343#discussion_r4848569871 at src/strands_evals/evaluators/_trace_index.py:119.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}
