@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-eviction-deletes-before-feasibility-check",
+  "bank": "production",
+  "language": "Rust",
+  "class": "eviction-deletes-before-feasibility-check",
+  "category": "data-integrity",
+  "trigger": "Cleanup deletes reclaimable items before confirming enough space can be freed",
+  "guard_missing": "Check free space plus evictable bytes meets threshold before deleting",
+  "root_cause": "Cleanup evicts reclaimable parked segments before checking free plus evictable bytes suffice",
+  "example": "Volume filled by unrelated data; oldest parked segments evicted, new item refused",
+  "fix_example": "Check free space plus total evictable bytes meets threshold first; refuse without deleting if infeasible",
+  "trap": "Not a bug when evicted items actually free enough space",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Eyevinn/strom",
+    "pr_number": 1310,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by srperens (Apache-2.0); verbatim comment not stored. Source: https://github.com/Eyevinn/strom/pull/1310#discussion_r4722684230 at backend/src/tams/park.rs:568.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

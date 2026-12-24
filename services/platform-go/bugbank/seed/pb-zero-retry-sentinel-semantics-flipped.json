@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-zero-retry-sentinel-semantics-flipped",
+  "bank": "production",
+  "language": "Go",
+  "class": "zero-retry-sentinel-semantics-flipped",
+  "category": "api-contract",
+  "trigger": "retry option zero documented as retry indefinitely now means no retries",
+  "guard_missing": "preserve zero as unlimited sentinel or add separate no-retry option",
+  "root_cause": "WithMaxRetries(ctx, 0) changed from retry-indefinitely sentinel to single attempt, breaking callers relying on unlimited retries.",
+  "example": "existing caller passes WithMaxRetries(ctx, 0) for unlimited retries and fails on first transient error",
+  "fix_example": "Keep zero meaning unlimited retries; add separate WithNoRetries option for single-attempt behavior.",
+  "trap": "Zero retries is documented intended opt-out; no caller relies on unlimited",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cockroachdb/cockroach-go",
+    "pr_number": 182,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by rafiss (Apache-2.0); verbatim comment not stored. Source: https://github.com/cockroachdb/cockroach-go/pull/182#discussion_r2448767978 at crdb/tx.go:179.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

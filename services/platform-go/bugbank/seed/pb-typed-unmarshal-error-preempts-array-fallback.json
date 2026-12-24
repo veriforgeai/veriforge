@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-typed-unmarshal-error-preempts-array-fallback",
+  "bank": "production",
+  "language": "Go",
+  "class": "typed-unmarshal-error-preempts-array-fallback",
+  "category": "api-contract",
+  "trigger": "Body decoding fails with unmarshal error when the API returns a bare array",
+  "guard_missing": "Raw-body fetch and explicit object-versus-array decoding before returning an error",
+  "root_cause": "Resty unmarshals response into wrapper struct first, so top-level JSON array errors before the array fallback.",
+  "example": "Resty decodes into a wrapper struct, errors on a top-level JSON array, and skips the array fallback",
+  "fix_example": "Fetch raw response body, then decode explicitly as object or bare array before returning error.",
+  "trap": "Not a bug when the API always returns a JSON object never top-level array.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "jfrog/terraform-provider-xray",
+    "pr_number": 452,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by soumyas-dev (Apache-2.0); verbatim comment not stored. Source: https://github.com/jfrog/terraform-provider-xray/pull/452#discussion_r3868820628 at pkg/xray/resource/data_source_xray_curation_condition.go:120.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

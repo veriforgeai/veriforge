@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-defined-is-skips-array-keys",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "defined-is-skips-array-keys",
+  "category": "api-contract",
+  "trigger": "Resolving an is-constraint over multiple keys when expected value is defined",
+  "guard_missing": "Concrete is-value equality check across key list before returning result",
+  "root_cause": "Removing array branch skips checking every key equals defined options.is; only undefined uses array handling",
+  "example": "Validator checks every listed key equals fixed value; array branch handles only undefined expected value",
+  "fix_example": "For defined options.is with multiple keys, return every value equals options.is; keep undefined array truthiness separate",
+  "trap": "Single-key constraints, or undefined options.is where boolean coercion applies",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "sapphiredev/shapeshift",
+    "pr_number": 223,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by favna (MIT); verbatim comment not stored. Source: https://github.com/sapphiredev/shapeshift/pull/223#discussion_r1039046633 at src/constraints/ObjectConstrains.ts:52.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-zero-based-count-wrap-at-boundary",
+  "bank": "production",
+  "language": "Rust",
+  "class": "zero-based-count-wrap-at-boundary",
+  "category": "api-contract",
+  "trigger": "Field count is zero-based length minus one cast to u8 while maximum length 256 validates",
+  "guard_missing": "Guard must reject or widen lengths whose zero-based count exceeds 255",
+  "root_cause": "Zero-based byte count is converted to u8 before validation, so length 256 wraps to zero.",
+  "example": "Transferring 256 bytes writes count byte zero so receiver reads one byte then desyncs",
+  "fix_example": "Subtract one as usize, validate the 1..=256 range, then convert the count to u8.",
+  "trap": "Not a bug when the count encodes length directly or never reaches 256.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "256foundation/mujina",
+    "pr_number": 117,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by johnny9 (GPL-3.0); verbatim comment not stored. Source: https://github.com/256foundation/mujina/pull/117#discussion_r4449808235 at mujina-miner/src/asic/bzm2/protocol.rs:486.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-presence-check-skips-value-range-validation",
+  "bank": "production",
+  "language": "Go",
+  "class": "presence-check-skips-value-range-validation",
+  "category": "api-contract",
+  "trigger": "Any non-nil truncate value exempts input from the limit check",
+  "guard_missing": "No validation of the value against the supported range before exemption",
+  "root_cause": "Any non-nil truncate_prompt_tokens value skips the limit check, including values outside the supported range.",
+  "example": "truncate_prompt_tokens of 5 or -2 returns success where vLLM rejects it",
+  "fix_example": "Validate truncate_prompt_tokens lies within [-1, maxModelLen] before granting the exemption, even when input fits.",
+  "trap": "Every non-nil value is valid and truncation is always applied",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "llm-d/llm-d-inference-sim",
+    "pr_number": 1023,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/llm-d/llm-d-inference-sim/pull/1023#discussion_r4820701444 at pkg/simulator/context.go:688.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

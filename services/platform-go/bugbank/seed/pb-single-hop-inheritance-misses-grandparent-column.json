@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-single-hop-inheritance-misses-grandparent-column",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "single-hop-inheritance-misses-grandparent-column",
+  "category": "data-integrity",
+  "trigger": "Dependency extractor resolves an inherited column only one level up the inheritance chain",
+  "guard_missing": "Walk the full inheritance chain to the declaring ancestor before planning drops",
+  "root_cause": "Dependency extraction resolves inherited columns only one hop, so grandparent column drops are misordered.",
+  "example": "Grandchild table expression uses a column declared on the root table; planner drops root column first",
+  "fix_example": "Walk the full inheritance chain to the declaring ancestor before planning column drops.",
+  "trap": "Direct parent declares the column, since single-hop resolution finds it",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "supabase/pg-toolbelt",
+    "pr_number": 750,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jgoux (PostgreSQL); verbatim comment not stored. Source: https://github.com/supabase/pg-toolbelt/pull/750#discussion_r5001752509 at packages/pg-delta/src/plan/rules/tables.ts:648.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

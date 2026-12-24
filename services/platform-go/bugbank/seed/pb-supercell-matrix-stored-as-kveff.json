@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-supercell-matrix-stored-as-kveff",
+  "bank": "production",
+  "language": "Python",
+  "class": "supercell-matrix-stored-as-kveff",
+  "category": "data-integrity",
+  "trigger": "Supercell-basis matrix assigned to k-space field that later converts it again.",
+  "guard_missing": "Matrix stored in matching-basis field, or later conversion handles N-sized array.",
+  "root_cause": "Supercell-basis matrix assigned to k-space field; later k-to-supercell conversion runs on mismatched shape.",
+  "example": "veff folded onto L273, stored in _kveff; get_fock k2bvk_2d fails length mismatch.",
+  "fix_example": "Store folded supercell matrix in supercell field, or make conversion accept N-sized array.",
+  "trap": "Not a bug when both fields expect identical shape and basis.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "BoothGroup/Vayesta",
+    "pr_number": 199,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by maxnus (Apache-2.0); verbatim comment not stored. Source: https://github.com/BoothGroup/Vayesta/pull/199#discussion_r4110727103 at vayesta/core/mf/folded_mf.py:274.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

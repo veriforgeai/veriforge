@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-direct-distribution-sample-outside-plate-context",
+  "bank": "production",
+  "language": "Python",
+  "class": "direct-distribution-sample-outside-plate-context",
+  "category": "api-contract",
+  "trigger": "Handler samples distribution with ad-hoc batch shape outside any plate context",
+  "guard_missing": "No plate declaration for introduced sampling batch dimensions",
+  "root_cause": "Handler calls Distribution.sample with ad-hoc batch shape outside any plate context, corrupting inference semantics.",
+  "example": "Calling sample directly adds unplated batch dimension corrupting inference semantics",
+  "fix_example": "Introduce the sampling dimension through a plate context instead of direct Distribution.sample batch shapes.",
+  "trap": "Not a bug when sample runs inside a declared plate context",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "BasisResearch/chirho",
+    "pr_number": 578,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by eb8680 (Apache-2.0); verbatim comment not stored. Source: https://github.com/BasisResearch/chirho/pull/578#discussion_r2020223268 at chirho/explainable/handlers/explanation.py:165.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

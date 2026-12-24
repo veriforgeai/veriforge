@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stream-body-fetch-throws-masks-status",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "stream-body-fetch-throws-masks-status",
+  "category": "error-handling",
+  "trigger": "fetch request with stream body throws on 401 response",
+  "guard_missing": "non-replayable stream body prevents status check and token error mapping",
+  "root_cause": "Non-replayable ReadableStream body makes fetch throw on 401 instead of returning response, bypassing status mapping.",
+  "example": "request sends ReadableStream body with manual redirect; 401 throws and exit code misclassified",
+  "fix_example": "Send replayable string or buffer body, or catch fetch error and map status instead.",
+  "trap": "Not a bug when the request body is a replayable string or buffer.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "bcgov/bc-wallet-mobile",
+    "pr_number": 5365,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by KjartanE (Apache-2.0); verbatim comment not stored. Source: https://github.com/bcgov/bc-wallet-mobile/pull/5365#discussion_r4970859359 at scripts/bcsc-test/src/request.ts:134.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

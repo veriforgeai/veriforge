@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-per-ip-limit-shared-behind-proxy",
+  "bank": "production",
+  "language": "Rust",
+  "class": "per-ip-limit-shared-behind-proxy",
+  "category": "security",
+  "trigger": "All clients reach the limiter through a reverse proxy, NAT or Tor exit sharing one IP",
+  "guard_missing": "Key the concurrency limiter by authenticated identity instead of peer address",
+  "root_cause": "Limiter keys concurrency by peer IP, so shared proxies throttle all clients and rotated addresses bypass limits.",
+  "example": "The whole deployment gets two concurrent body reads and other clients receive UNAVAILABLE",
+  "fix_example": "Key per-client body-read slots by authenticated macaroon id, keeping the global cap as backstop.",
+  "trap": "Not a bug when peer IP is a per-identity allowlisted address and rotation is impossible.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "lightningdevkit/ldk-server",
+    "pr_number": 266,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ajaysehwal (NOASSERTION); verbatim comment not stored. Source: https://github.com/lightningdevkit/ldk-server/pull/266#discussion_r4469655098 at ldk-server/src/service.rs:141.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

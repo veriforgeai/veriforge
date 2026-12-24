@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-non-atomic-increment-expiry-race",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "non-atomic-increment-expiry-race",
+  "category": "concurrency",
+  "trigger": "Concurrent increments or crash between increment and expire can leave key without TTL",
+  "guard_missing": "Set expiry atomically or unconditionally with NX semantics after every increment",
+  "root_cause": "Expiry set only when increment result equals amount; concurrent create or crash before pExpire leaves key without TTL.",
+  "example": "Two clients increment new key; creator dies before pExpire, so counter never expires",
+  "fix_example": "Set expiry unconditionally with pExpire(prefixedKey, ttl, 'NX') after increment so every key gets TTL.",
+  "trap": "Not a bug when increment and expiry run in one transaction without deletion.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "hiero-ledger/hiero-json-rpc-relay",
+    "pr_number": 5857,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ValentinVPK (Apache-2.0); verbatim comment not stored. Source: https://github.com/hiero-ledger/hiero-json-rpc-relay/pull/5857#discussion_r4211626026 at src/relay/lib/clients/cache/redisCache/redisCache.ts:159.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

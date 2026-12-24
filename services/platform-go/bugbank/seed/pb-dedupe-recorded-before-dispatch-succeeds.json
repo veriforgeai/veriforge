@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-dedupe-recorded-before-dispatch-succeeds",
+  "bank": "production",
+  "language": "Go",
+  "class": "dedupe-recorded-before-dispatch-succeeds",
+  "category": "data-integrity",
+  "trigger": "Webhook delivery recorded as handled before dispatch succeeds, so retry is treated duplicate",
+  "guard_missing": "Mark delivery processed only after dispatch succeeds, or allow retry on failure",
+  "root_cause": "Delivery is marked processed before task dispatch succeeds, so retries see duplicate and skip dispatching.",
+  "example": "First request stores delivery, task dispatch fails; retry sees isNew false and skips dispatch",
+  "fix_example": "Record delivery only after dispatch succeeds, or roll back record on dispatch error so retries retry.",
+  "trap": "Not a bug when dispatch failure is independently queued or retried",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "GoogleChrome/webstatus.dev",
+    "pr_number": 2768,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by neilv-g (Apache-2.0); verbatim comment not stored. Source: https://github.com/GoogleChrome/webstatus.dev/pull/2768#discussion_r3876574433 at backend/pkg/httpserver/handle_vcs_webhook.go:162.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

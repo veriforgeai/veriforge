@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-ensure-one-assumed-on-many2many-field",
+  "bank": "production",
+  "language": "Python",
+  "class": "ensure-one-assumed-on-many2many-field",
+  "category": "api-contract",
+  "trigger": "A method calls ensure_one() on a to-many field holding zero or several records.",
+  "guard_missing": "Slice the recordset or handle multiple records instead of assuming exactly one.",
+  "root_cause": "Method assumes to-many lot field is singleton; empty or multiple records raise Expected singleton error.",
+  "example": "Copying a lot from a many2many field crashes when multiple producing lots are selected.",
+  "fix_example": "Slice the field taking the first record, or iterate all records instead of ensure_one.",
+  "trap": "Field is guaranteed exactly one record by schema, so ensure_one is safe.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "OCA/manufacture",
+    "pr_number": 1941,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by BhaveshHeliconia (AGPL-3.0); verbatim comment not stored. Source: https://github.com/OCA/manufacture/pull/1941#discussion_r4706459331 at mrp_production_inherit_lot/models/mrp_production.py:45.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-join-result-omits-required-counter",
+  "bank": "production",
+  "language": "Rust",
+  "class": "join-result-omits-required-counter",
+  "category": "data-integrity",
+  "trigger": "First-join persistence omits the network frame counter required at stack start.",
+  "guard_missing": "Initialize the NWK frame counter on first join while preserving reservations.",
+  "root_cause": "First-join persistence omits the network frame counter that load requires, so fresh startup reports NoNetwork.",
+  "example": "Successful association on empty storage still fails startup with NoNetwork.",
+  "fix_example": "Include the NWK frame counter in first-join persisted state, preserving any reservation retained from previous networks.",
+  "trap": "Not a bug when the required counter entry is seeded elsewhere before start.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "zigpy/ziggurat",
+    "pr_number": 169,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/zigpy/ziggurat/pull/169#discussion_r4821411488 at crates/ziggurat-driver/src/steering.rs:160.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

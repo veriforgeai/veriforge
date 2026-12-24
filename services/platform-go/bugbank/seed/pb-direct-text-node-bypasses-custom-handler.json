@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-direct-text-node-bypasses-custom-handler",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "direct-text-node-bypasses-custom-handler",
+  "category": "api-contract",
+  "trigger": "text node built directly instead of through configured to-hast handler",
+  "guard_missing": "route split fragments through conversion state and handlers",
+  "root_cause": "Mono-ruby base fragments are built as raw text nodes, bypassing configured to-hast text handlers used by group ruby.",
+  "example": "custom text handler transforms group ruby base but leaves mono ruby base unchanged",
+  "fix_example": "Convert split base fragments through the conversion state and handlers, preserving original node data.",
+  "trap": "No custom text handlers installed and node data is unused.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "vivliostyle/vfm",
+    "pr_number": 328,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (NOASSERTION); verbatim comment not stored. Source: https://github.com/vivliostyle/vfm/pull/328#discussion_r4809122583 at packages-next/remark-ruby/src/ruby.ts:60.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

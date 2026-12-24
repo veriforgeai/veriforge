@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-field-propagation-misses-active-builder",
+  "bank": "production",
+  "language": "Go",
+  "class": "field-propagation-misses-active-builder",
+  "category": "data-integrity",
+  "trigger": "Field added to duplicate helper while reconcilers use another builder",
+  "guard_missing": "Apply propagation in builder actually called on production reconciliation path",
+  "root_cause": "Patch fixes unused enterprise helper; reconcilers call resources PVC builder, which omits volumeAttributesClassName.",
+  "example": "Volume class set in enterprise helper; active resources builder copies only storage class",
+  "fix_example": "Apply volumeAttributesClassName propagation in shared PVC builder reconcilers actually call.",
+  "trap": "Both helpers propagate field, or edited helper is active production path.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "splunk/splunk-operator",
+    "pr_number": 1882,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by rlieberman-splunk (NOASSERTION); verbatim comment not stored. Source: https://github.com/splunk/splunk-operator/pull/1882#discussion_r4271991352 at pkg/splunk/enterprise/configuration.go:192.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

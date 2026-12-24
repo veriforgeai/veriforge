@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-address-map-mutations-never-marked-dirty",
+  "bank": "production",
+  "language": "Rust",
+  "class": "address-map-mutations-never-marked-dirty",
+  "category": "data-integrity",
+  "trigger": "Address map mutations never mark the Address key dirty for persistence.",
+  "guard_missing": "Queue Address keys, including removals, whenever the address map changes.",
+  "root_cause": "Runtime address-map updates never queue the Address key as dirty, so durable storage restores stale mappings.",
+  "example": "Newly learned address mapping is lost on reboot because storage never hears about it.",
+  "fix_example": "Queue Address keys, including removals, whenever the address map changes.",
+  "trap": "Not a bug when address mappings are persisted through a separate direct write.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "zigpy/ziggurat",
+    "pr_number": 167,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/zigpy/ziggurat/pull/167#discussion_r4819837816 at crates/ziggurat-driver/src/zigbee_stack/nvram.rs:312.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

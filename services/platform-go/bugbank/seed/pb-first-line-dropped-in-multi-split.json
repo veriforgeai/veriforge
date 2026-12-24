@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-first-line-dropped-in-multi-split",
+  "bank": "production",
+  "language": "Python",
+  "class": "first-line-dropped-in-multi-split",
+  "category": "api-contract",
+  "trigger": "Lookahead consumes first line, then multi-record branch splits only remaining lines",
+  "guard_missing": "Re-include peeked line in split input or keep it as metadata",
+  "root_cause": "first_line is consumed to detect multi-network files and never prepended, so first network's line is silently discarded",
+  "example": "Multi-network AHORN file loses its opening metadata line before network groups are parsed",
+  "fix_example": "Include first_line when building multi-network groups, or yield it as global metadata before splitting rest",
+  "trap": "Single-network files, or first line is prepended before parsing groups",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pyt-team/TopoNetX",
+    "pr_number": 525,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/pyt-team/TopoNetX/pull/525#discussion_r2711576778 at toponetx/datasets/ahorn.py:192.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

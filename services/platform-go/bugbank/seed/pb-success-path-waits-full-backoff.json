@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-success-path-waits-full-backoff",
+  "bank": "production",
+  "language": "Go",
+  "class": "success-path-waits-full-backoff",
+  "category": "concurrency",
+  "trigger": "Successful request sets okToReturn but the select still waits the remaining backoff before returning",
+  "guard_missing": "No early return on success before reaching the backoff timer",
+  "root_cause": "Success sets the return flag, but the select still blocks on the backoff timer before the function returns.",
+  "example": "A lock acquired on the first attempt still blocks for the full 10ms backoff delay before returning success",
+  "fix_example": "Return immediately when the lock request succeeds instead of falling into the backoff select.",
+  "trap": "Not a bug when the success path returns before entering the backoff wait",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "mco-gh/gcslock",
+    "pr_number": 16,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by x1ddos (Apache-2.0); verbatim comment not stored. Source: https://github.com/mco-gh/gcslock/pull/16#discussion_r88847843 at mutex.go:None.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

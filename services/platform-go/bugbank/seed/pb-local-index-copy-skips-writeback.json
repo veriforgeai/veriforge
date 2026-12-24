@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-local-index-copy-skips-writeback",
+  "bank": "production",
+  "language": "Python",
+  "class": "local-index-copy-skips-writeback",
+  "category": "data-integrity",
+  "trigger": "Bounds clamp mutates a local copy and writes back in only one branch",
+  "guard_missing": "Assign clamped index directly to stored property on every path",
+  "root_cause": "Clamped index held in local variable and written back only inside one branch, leaving other clamped values unsynced.",
+  "example": "Stage index above upper bound stays unsynced because write-back is gated",
+  "fix_example": "Assign the clamped value directly to the stored property instead of a local copy written back conditionally.",
+  "trap": "Not a bug when the local copy is written back unconditionally on every path.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "appleseedhq/blenderseed",
+    "pr_number": 416,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by dictoon (MIT); verbatim comment not stored. Source: https://github.com/appleseedhq/blenderseed/pull/416#discussion_r279264772 at operators/__init__.py:299.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

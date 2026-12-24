@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-datetime-scan-assumes-parse-time-dsn",
+  "bank": "production",
+  "language": "Go",
+  "class": "datetime-scan-assumes-parse-time-dsn",
+  "category": "api-contract",
+  "trigger": "DATETIME column scanned into time.Time while connection DSN has parseTime=false",
+  "guard_missing": "Scan date column via sql.NullTime which handles both raw bytes and time values",
+  "root_cause": "Scanning DATETIME into time.Time fails when parseTime is disabled because the MySQL driver returns raw bytes.",
+  "example": "Go MySQL query scans created_at into time.Time; driver returns bytes when parseTime is disabled",
+  "fix_example": "Scan through sql.NullTime or mysql.NullTime, which parses both raw bytes and time values.",
+  "trap": "DSN always sets parseTime=true and column type is guaranteed fixed.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "wework/grabbit",
+    "pr_number": 224,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by rhinof (Apache-2.0); verbatim comment not stored. Source: https://github.com/wework/grabbit/pull/224#discussion_r352351934 at gbus/tx/sagastore.go:41.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

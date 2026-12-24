@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-auth-failure-mapped-to-transient-retry",
+  "bank": "production",
+  "language": "Python",
+  "class": "auth-failure-mapped-to-transient-retry",
+  "category": "error-handling",
+  "trigger": "Setup catches authentication exception and wraps it as not-ready retryable error",
+  "guard_missing": "Raise auth-failed error on credentials rejection so re-auth flow runs",
+  "root_cause": "Setup catches auth exception and raises ConfigEntryNotReady, causing endless retries instead of Home Assistant reauth",
+  "example": "Home Assistant config entry setup converts invalid-token failure into endless retries instead of re-auth",
+  "fix_example": "Raise ConfigEntryAuthFailed on auth exception during setup, like coordinator's auth error mapping",
+  "trap": "Not a bug when caught error is a genuine transient network failure",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pypolestar/polestar_api",
+    "pr_number": 405,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/pypolestar/polestar_api/pull/405#discussion_r3023641856 at custom_components/polestar_api/__init__.py:47.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

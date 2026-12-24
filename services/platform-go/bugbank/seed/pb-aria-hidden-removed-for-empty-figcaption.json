@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-aria-hidden-removed-for-empty-figcaption",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "aria-hidden-removed-for-empty-figcaption",
+  "category": "ui-state",
+  "trigger": "aria-hidden dropped whenever explicit alt differs, even with empty caption",
+  "guard_missing": "keep aria-hidden while caption has no text",
+  "root_cause": "aria-hidden is removed when explicit alt differs from empty caption text, exposing an empty figcaption to assistive technology.",
+  "example": "captionless image with explicit alt exposes empty figcaption to screen readers",
+  "fix_example": "Keep aria-hidden whenever caption text is empty, regardless of any explicit alt value.",
+  "trap": "Caption text exists and differs from the explicit alt value.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "vivliostyle/vfm",
+    "pr_number": 254,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (NOASSERTION); verbatim comment not stored. Source: https://github.com/vivliostyle/vfm/pull/254#discussion_r3471204799 at packages/vfm/src/plugins/figure.ts:132.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

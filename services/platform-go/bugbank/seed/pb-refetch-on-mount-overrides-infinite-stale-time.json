@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-refetch-on-mount-overrides-infinite-stale-time",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "refetch-on-mount-overrides-infinite-stale-time",
+  "category": "data-integrity",
+  "trigger": "refetchOnMount always with infinite staleTime forces network fetch every mount",
+  "guard_missing": "Omit refetchOnMount always or document infinite staleTime still refetches",
+  "root_cause": "refetchOnMount always overrides infinite staleTime, forcing every mount to refetch cached users.",
+  "example": "useQuery with staleTime Infinity and refetchOnMount always still refetches each time component mounts.",
+  "fix_example": "Remove refetchOnMount always, or drop infinite staleTime and choose one freshness policy.",
+  "trap": "Not a bug when refetching every mount is the intended policy",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "invoiceninja/web",
+    "pr_number": 3222,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by beganovich (NOASSERTION); verbatim comment not stored. Source: https://github.com/invoiceninja/web/pull/3222#discussion_r3437715193 at src/common/queries/users.ts:33.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

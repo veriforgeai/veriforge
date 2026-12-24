@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-string-name-upvalue-hidden-from-dce",
+  "bank": "production",
+  "language": "Rust",
+  "class": "string-name-upvalue-hidden-from-dce",
+  "category": "api-contract",
+  "trigger": "Closure captures local via string name; dead-binding pass sees zero uses",
+  "guard_missing": "Dead-binding elimination must count string arguments naming frame locals as uses",
+  "root_cause": "Dead-binding elimination counts only identifier uses, dropping locals named only in closure-capture strings",
+  "example": "Optimizer drops local referenced only inside a closure upvalue string",
+  "fix_example": "Count string arguments naming frame locals as uses, or reject captured vars at compile time",
+  "trap": "Captures resolved through symbols or explicit references, not runtime string names",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Stoffel-Labs/stoffel",
+    "pr_number": 99,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by cadaniluk (Apache-2.0); verbatim comment not stored. Source: https://github.com/Stoffel-Labs/stoffel/pull/99#discussion_r4361018700 at crates/stoffel-lang/src/optimizations.rs:5586.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

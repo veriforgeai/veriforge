@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-relative-to-fails-after-resolving-symlinks",
+  "bank": "production",
+  "language": "Python",
+  "class": "relative-to-fails-after-resolving-symlinks",
+  "category": "error-handling",
+  "trigger": "Resolving run and dataset root makes symlinked subject paths fall outside.",
+  "guard_missing": "Use lexical paths, or walk the spelled path without resolving symlinks.",
+  "root_cause": "Resolving symlinks before relative_to breaks containment for symlinked subject directories, raising uncaught ValueError.",
+  "example": "Subject dir symlinked to separate storage raises ValueError in relative_to after outputs written.",
+  "fix_example": "Walk the path as spelled, stopping at the root, without resolve() before relative_to.",
+  "trap": "Not a bug if no subject or session directory is symlinked",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "nipy/heudiconv",
+    "pr_number": 907,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by yarikoptic-gitmate (NOASSERTION); verbatim comment not stored. Source: https://github.com/nipy/heudiconv/pull/907#discussion_r4699537809 at heudiconv/bids.py:318.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

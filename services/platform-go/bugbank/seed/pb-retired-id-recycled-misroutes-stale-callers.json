@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-retired-id-recycled-misroutes-stale-callers",
+  "bank": "production",
+  "language": "Rust",
+  "class": "retired-id-recycled-misroutes-stale-callers",
+  "category": "api-contract",
+  "trigger": "Removed public identifier reused for new resource while old callers still reference it",
+  "guard_missing": "Retired identifiers are never reserved, so sequence allocation reuses them for new entries",
+  "root_cause": "Removing providers 22-25 lets next provider reuse ID 22, so stale callers silently reach wrong provider.",
+  "example": "After provider IDs 22 to 25 are removed, the next added provider gets ID 22",
+  "fix_example": "Reserve retired provider IDs and assign new providers only fresh IDs, skipping retired values in the sequence.",
+  "trap": "Not a bug when provider IDs are not public or retired IDs stay reserved.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "dfinity/evm-rpc-canister",
+    "pr_number": 660,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by eichhorl (Apache-2.0); verbatim comment not stored. Source: https://github.com/dfinity/evm-rpc-canister/pull/660#discussion_r4537764762 at src/providers.rs:260.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-isinstance-dispatch-misreads-subclass",
+  "bank": "production",
+  "language": "Python",
+  "class": "isinstance-dispatch-misreads-subclass",
+  "category": "api-contract",
+  "trigger": "isinstance dispatch checks base class before specialized subclasses, losing subclass data.",
+  "guard_missing": "Dispatch handles specialized subclasses first (to_khf, to_uhf) or rejects them.",
+  "root_cause": "Dispatch checks base classes first, reading KRHF/ROHF as RHF and losing k-point data.",
+  "example": "read_mf converts Ks-adapted KRHF as plain KRHF, silently turning KROHF/ROHF into RHF.",
+  "fix_example": "Check specialized subclasses first and convert or reject via to_khf/to_uhf before base-class handling.",
+  "trap": "Not a bug when subclasses have no distinct semantics, conversion intended.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "BoothGroup/Vayesta",
+    "pr_number": 199,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by maxnus (Apache-2.0); verbatim comment not stored. Source: https://github.com/BoothGroup/Vayesta/pull/199#discussion_r4110727863 at vayesta/core/mf/__init__.py:30.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-presence-check-tests-parent-not-field",
+  "bank": "production",
+  "language": "Go",
+  "class": "presence-check-tests-parent-not-field",
+  "category": "api-contract",
+  "trigger": "Presence predicate checks parent struct non-nil instead of target field",
+  "guard_missing": "Inspect leaf field value before reporting it specified",
+  "root_cause": "Presence check inspects the parent tracing struct rather than Tracing.Type, reporting specified when only parent exists.",
+  "example": "IsTracingTypeSpecified returns true when tracing struct exists but type empty",
+  "fix_example": "Check the leaf Tracing.Type value is non-empty before reporting the field as user-specified.",
+  "trap": "Not a bug when field is required whenever parent exists",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "maistra/istio-operator",
+    "pr_number": 1802,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by eoinfennessy (Apache-2.0); verbatim comment not stored. Source: https://github.com/maistra/istio-operator/pull/1802#discussion_r1644224961 at pkg/controller/servicemesh/webhooks/mutation/controlplane.go:334.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

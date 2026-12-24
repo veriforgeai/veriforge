@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-bind-error-escapes-coroutine-aborts-suite",
+  "bank": "production",
+  "language": "Rust",
+  "class": "bind-error-escapes-coroutine-aborts-suite",
+  "category": "error-handling",
+  "trigger": "A host-side argument conversion rejects a call made inside a protected test coroutine.",
+  "guard_missing": "Resuming the coroutine with the error so the protected call catches it.",
+  "root_cause": "Argument conversion error returns directly from call_fn, stopping the coroutine outside pcall so suites abort.",
+  "example": "One malformed call aborts the remaining tests, teardown hooks and summary output.",
+  "fix_example": "Resume the coroutine with the conversion error so the protected pcall handler catches it.",
+  "trap": "When the call runs outside a protected context and the error must propagate.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "matheuswhite/scope-rs",
+    "pr_number": 273,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by MilhoNerfado (Apache-2.0); verbatim comment not stored. Source: https://github.com/matheuswhite/scope-rs/pull/273#discussion_r4759171498 at src/plugin/method_call.rs:226.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-loose-object-schema-defers-nested-validation",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "loose-object-schema-defers-nested-validation",
+  "category": "api-contract",
+  "trigger": "schema accepts any non-null object without validating nested pluggable fields",
+  "guard_missing": "validate nested preset fields recursively in exported schema",
+  "root_cause": "Exported preset schema accepts any non-null object without validating nested pluggable entries, failing later at runtime.",
+  "example": "invalid nested plugin option passes schema then throws TypeError later",
+  "fix_example": "Validate preset fields and recursively check nested pluggable entries inside the exported schema.",
+  "trap": "Consumer validates nested pluggable fields before use anyway.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "vivliostyle/vfm",
+    "pr_number": 343,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (NOASSERTION); verbatim comment not stored. Source: https://github.com/vivliostyle/vfm/pull/343#discussion_r4946605054 at packages-next/vfm/src/plugins/plugins.ts:48.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

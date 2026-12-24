@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-pending-map-omits-absent-libraries",
+  "bank": "production",
+  "language": "Go",
+  "class": "pending-map-omits-absent-libraries",
+  "category": "data-integrity",
+  "trigger": "Pending deletions for library lacking current candidates on same mount",
+  "guard_missing": "Resolve mount keys for pending-only libraries before subtracting their pending bytes",
+  "root_cause": "Mount map built only from current candidates, so absent-library pending deletions skip subtraction.",
+  "example": "Library B has pending deletions, no candidates; its bytes are not subtracted, over-queuing.",
+  "fix_example": "Resolve pending-library mount key from folder paths, caching it, or map all known libraries.",
+  "trap": "Not a bug when pending-deletion libraries also have current candidates",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "jon4hz/jellysweep",
+    "pr_number": 303,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (GPL-3.0); verbatim comment not stored. Source: https://github.com/jon4hz/jellysweep/pull/303#discussion_r2985848814 at internal/engine/engine.go:628.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

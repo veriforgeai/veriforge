@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-hardcoded-compressed-suffix-breaks-reader",
+  "bank": "production",
+  "language": "Python",
+  "class": "hardcoded-compressed-suffix-breaks-reader",
+  "category": "data-integrity",
+  "trigger": "Writer records uncompressed .nii scans while lookup code hardcodes the .nii.gz suffix.",
+  "guard_missing": "Resolve NIfTI paths through one helper that checks which suffix exists.",
+  "root_cause": "Writer records actual .nii or .nii.gz filenames, but reader hardcodes .nii.gz, so uncompressed scans raise KeyError.",
+  "example": "A session with .nii files raises KeyError during IntendedFor population for fmap groups.",
+  "fix_example": "Resolve NIfTI paths through one helper that picks .nii when present else .nii.gz, used everywhere.",
+  "trap": "Not a bug when every dataset always produces compressed .nii.gz files",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "nipy/heudiconv",
+    "pr_number": 898,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by yarikoptic-gitmate (NOASSERTION); verbatim comment not stored. Source: https://github.com/nipy/heudiconv/pull/898#discussion_r4675293188 at heudiconv/bids.py:482.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

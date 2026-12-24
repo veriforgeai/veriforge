@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-glyph-filter-drops-legitimate-shaping",
+  "bank": "production",
+  "language": "Rust",
+  "class": "glyph-filter-drops-legitimate-shaping",
+  "category": "ui-state",
+  "trigger": "Character filter strips variation selector legitimately selecting alternate glyph",
+  "guard_missing": "Preserve shaping selectors in readable text and add language regression",
+  "root_cause": "Invisible-glyph filter rejects variation selectors that shape text, falling back to dotted form.",
+  "example": "Sanitizer removes selector so Mongolian word renders dotted modern form",
+  "fix_example": "Allow variation selectors in readable text; filter only standalone invisible characters, add language regression.",
+  "trap": "When selector appears only standalone, not in shaping context.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "marmot-protocol/mdk",
+    "pr_number": 4811,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Datawav (MIT); verbatim comment not stored. Source: https://github.com/marmot-protocol/mdk/pull/4811#discussion_r5004207375 at crates/cli/src/terminal.rs:90.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

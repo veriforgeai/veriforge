@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-new-waits-accepted-while-suite-stopping",
+  "bank": "production",
+  "language": "Rust",
+  "class": "new-waits-accepted-while-suite-stopping",
+  "category": "concurrency",
+  "trigger": "Stop cancels only pending waits, so a send_and_wait received after stop still reaches the device",
+  "guard_missing": "No check of the suite stop state when a new wait request arrives",
+  "root_cause": "Stop cancels only waits already pending, so a suite's later send_and_wait calls are still accepted and reach the device.",
+  "example": "A suite loop calling send_and_wait after !test stop keeps driving the device until the suite returns",
+  "fix_example": "While a suite is stopping, refuse its new waits and receives with Raise, matching the timeout path.",
+  "trap": "Not a bug when stop refuses all later send_and_wait calls",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "matheuswhite/scope-rs",
+    "pr_number": 273,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by MilhoNerfado (Apache-2.0); verbatim comment not stored. Source: https://github.com/matheuswhite/scope-rs/pull/273#discussion_r4805415222 at src/plugin/engine.rs:1106.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

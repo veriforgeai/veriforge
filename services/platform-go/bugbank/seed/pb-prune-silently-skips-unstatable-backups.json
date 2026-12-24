@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-prune-silently-skips-unstatable-backups",
+  "bank": "production",
+  "language": "Rust",
+  "class": "prune-silently-skips-unstatable-backups",
+  "category": "resource-lifecycle",
+  "trigger": "Prune drops .bkp entries with unreadable metadata, undercounting toward cap.",
+  "guard_missing": "No fallback treating unreadable metadata as oldest, and no regular-file check.",
+  "root_cause": "Metadata lookup failures silently drop backups from prune list; directories never filtered.",
+  "example": "Directory foo.bkp is deleted; an unstatable backup dodges the cap.",
+  "fix_example": "Filter entries to regular files; treat unreadable metadata or mtime as oldest so pruning enforces cap.",
+  "trap": "Not a bug when every entry is a readable regular file.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "matheuswhite/scope-rs",
+    "pr_number": 199,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/matheuswhite/scope-rs/pull/199#discussion_r3520133270 at src/infra/backup.rs:238.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

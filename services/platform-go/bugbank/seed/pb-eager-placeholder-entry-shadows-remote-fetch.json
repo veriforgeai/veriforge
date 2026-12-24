@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-eager-placeholder-entry-shadows-remote-fetch",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "eager-placeholder-entry-shadows-remote-fetch",
+  "category": "data-integrity",
+  "trigger": "Bulk tagging a person not yet loaded pre-creates their tag cache entry.",
+  "guard_missing": "Do not create the cache entry before the remote list is fetched.",
+  "root_cause": "Bulk tagging creates a placeholder cache entry, so the later hover fetch treats the remote list as loaded.",
+  "example": "Bulk-add tags to an unloaded item, then hover it and only the new tag appears.",
+  "fix_example": "Only update an existing cache entry; leave missing person entries absent so hover triggers the remote fetch.",
+  "trap": "Not a bug when the entry already holds the authoritative full remote list.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "zetkin/app.zetkin.org",
+    "pr_number": 3941,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Vector-Hector (unknown); verbatim comment not stored. Source: https://github.com/zetkin/app.zetkin.org/pull/3941#discussion_r4538549572 at src/features/tags/store.ts:51.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

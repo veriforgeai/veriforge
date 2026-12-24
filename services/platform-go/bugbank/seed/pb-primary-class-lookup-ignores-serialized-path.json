@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-primary-class-lookup-ignores-serialized-path",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "primary-class-lookup-ignores-serialized-path",
+  "category": "data-integrity",
+  "trigger": "Spell path read from static class, ignoring serialized multiclass state",
+  "guard_missing": "Resolve path through serialized per-class state and setup overrides",
+  "root_cause": "Spell check reads only class spellPath, ignoring serialized multiclass paths.",
+  "example": "Secondary class spells under static class are not recognized by casting checks",
+  "fix_example": "Resolve spell path via shared helper rebuilding serialized subclass setup and overrides for any class.",
+  "trap": "Not a bug when every class, base included, defines spellPath",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "YuriAlessandro/gerador-ficha-tormenta20",
+    "pr_number": 571,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by YuriAlessandro (MIT); verbatim comment not stored. Source: https://github.com/YuriAlessandro/gerador-ficha-tormenta20/pull/571#discussion_r4577758129 at src/functions/powers/spellcasting.ts:54.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

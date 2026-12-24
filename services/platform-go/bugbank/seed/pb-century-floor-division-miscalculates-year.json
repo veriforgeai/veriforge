@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-century-floor-division-miscalculates-year",
+  "bank": "production",
+  "language": "Python",
+  "class": "century-floor-division-miscalculates-year",
+  "category": "data-integrity",
+  "trigger": "Two-digit GPS year resolved against PC year by floor-dividing the difference",
+  "guard_missing": "Wrap century correction when the two-digit year difference crosses fifty, not floor-divide",
+  "root_cause": "Floor-dividing the year difference by 50 picks the wrong century when PC and GPS calendars straddle New Year.",
+  "example": "PC clock Jan 1 2020 with GPS date Dec 31 2019 parses as Dec 31 2020",
+  "fix_example": "Resolve centered century by choosing the year within ±50 of PC year, or round-half instead of floor division.",
+  "trap": "PC and GPS clocks agree and dates are far from the New Year boundary.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ros-drivers/nmea_navsat_driver",
+    "pr_number": 78,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by evenator (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/ros-drivers/nmea_navsat_driver/pull/78#discussion_r296429216 at src/libnmea_navsat_driver/parser.py:96.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

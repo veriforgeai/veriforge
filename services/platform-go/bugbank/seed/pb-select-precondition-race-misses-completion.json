@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-select-precondition-race-misses-completion",
+  "bank": "production",
+  "language": "Rust",
+  "class": "select-precondition-race-misses-completion",
+  "category": "concurrency",
+  "trigger": "select branch gated by !delay.is_elapsed() precondition before polling",
+  "guard_missing": "await future unconditionally instead of separate is-elapsed precondition",
+  "root_cause": "select! evaluates preconditions before polling, so !delay.is_elapsed() can disable an already-completed branch.",
+  "example": "Timer future awaited only when not-yet-elapsed check passes misses completion",
+  "fix_example": "Poll future directly each iteration instead of gating branch with is_elapsed precondition.",
+  "trap": "Future is created and polled unconditionally each iteration, so precondition is non-racy.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "docs.rs",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (docs.rs); verbatim page text not stored. Source: https://docs.rs/tokio/0.2.24/x86_64-apple-darwin/tokio/macro.select.html.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "rust"
+    ]
+  }
+}

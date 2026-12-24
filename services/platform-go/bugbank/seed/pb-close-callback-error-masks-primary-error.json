@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-close-callback-error-masks-primary-error",
+  "bank": "production",
+  "language": "Go",
+  "class": "close-callback-error-masks-primary-error",
+  "category": "concurrency",
+  "trigger": "closing subscription triggers error callback that overwrites stored primary error",
+  "guard_missing": "ignore error callback updates after done channel is closed",
+  "root_cause": "Close-induced receive error invokes callback again, overwriting stored primary error after done closes.",
+  "example": "close-induced os.ErrClosed overwrites dump-interrupted error in lastErr",
+  "fix_example": "In error callback, store lastErr only while done channel is open via non-blocking select on done.",
+  "trap": "Not a bug when the callback cannot fire after the done channel closes.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "openconfig/kne",
+    "pr_number": 824,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by manizzzz (Apache-2.0); verbatim comment not stored. Source: https://github.com/openconfig/kne/pull/824#discussion_r4760885319 at third_party/meshnet/utils/wireutil/linkwatch.go:161.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

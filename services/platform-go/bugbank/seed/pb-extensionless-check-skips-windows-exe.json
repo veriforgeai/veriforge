@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-extensionless-check-skips-windows-exe",
+  "bank": "production",
+  "language": "Rust",
+  "class": "extensionless-check-skips-windows-exe",
+  "category": "api-contract",
+  "trigger": "Windows executable suffix is appended only when the path has no extension",
+  "guard_missing": "Compare against .exe extension, not mere absence of one",
+  "root_cause": "Windows suffix appended only when path has no extension, so names like node.js skip .exe.",
+  "example": "Binary named node.js lacks .exe suffix on Windows because it has an extension",
+  "fix_example": "On Windows append .exe unless the existing extension already equals EXE_EXTENSION case-insensitively.",
+  "trap": "Not a bug on platforms requiring no executable suffix, or paths already ending .exe.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "a-scie/jump",
+    "pr_number": 76,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jsirois (Apache-2.0); verbatim comment not stored. Source: https://github.com/a-scie/jump/pull/76#discussion_r1088272267 at src/boot/pack.rs:42.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

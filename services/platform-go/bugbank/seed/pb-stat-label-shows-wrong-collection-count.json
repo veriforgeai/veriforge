@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stat-label-shows-wrong-collection-count",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "stat-label-shows-wrong-collection-count",
+  "category": "ui-state",
+  "trigger": "Stats page labels a value Terminals but renders the disk count",
+  "guard_missing": "Pass the scoped terminal count or relabel the tile to match disks",
+  "root_cause": "Stats tile labelled Terminals renders the disks array length instead of the terminal session count.",
+  "example": "Terminal statistics tile displays number of disks instead of terminal sessions",
+  "fix_example": "Render scoped terminal count for the Terminals tile, or relabel that tile to Disks.",
+  "trap": "Tile label is generic or disks always equal terminals.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "zalify/offdesk",
+    "pr_number": 141,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/zalify/offdesk/pull/141#discussion_r3104762391 at packages/app/components/MobileWorkbench.web.tsx:998.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

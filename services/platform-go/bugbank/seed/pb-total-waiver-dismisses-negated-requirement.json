@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-total-waiver-dismisses-negated-requirement",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "total-waiver-dismisses-negated-requirement",
+  "category": "api-contract",
+  "trigger": "A total waiver short-circuits all checks, so a negated requirement is ignored",
+  "guard_missing": "Waiver must not dismiss negated requirements; use per-rule waiver logic",
+  "root_cause": "Total waiver short-circuits before evaluating negated requirements, so explicit prohibitions are dismissed instead of enforced.",
+  "example": "Bypass rule returns allowed even when an explicit prohibition requirement exists",
+  "fix_example": "Evaluate requirements rule by rule so negation is never waived, matching the per-rule waiver engine.",
+  "trap": "Waivers intentionally override every requirement, including explicit prohibitions.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "YuriAlessandro/gerador-ficha-tormenta20",
+    "pr_number": 506,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by YuriAlessandro (MIT); verbatim comment not stored. Source: https://github.com/YuriAlessandro/gerador-ficha-tormenta20/pull/506#discussion_r3996406657 at src/functions/powers/requirementEvaluation.ts:305.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

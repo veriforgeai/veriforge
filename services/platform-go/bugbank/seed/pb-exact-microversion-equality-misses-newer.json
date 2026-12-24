@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-exact-microversion-equality-misses-newer",
+  "bank": "production",
+  "language": "Go",
+  "class": "exact-microversion-equality-misses-newer",
+  "category": "api-contract",
+  "trigger": "configured API microversion exceeds literal compared with string equality",
+  "guard_missing": "parse microversions and compare numerically with at-least semantics",
+  "root_cause": "String equality against one microversion literal rejects newer configured versions, silently skipping trait collection.",
+  "example": "setting microversion 1.7 defeats equality check against 1.6 so traits stop loading",
+  "fix_example": "Parse microversions numerically and check at-least-compatible, or negotiate through the shared microversion setup helper.",
+  "trap": "Not a bug when only exactly one microversion can ever be configured.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "openstack-exporter/openstack-exporter",
+    "pr_number": 618,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Sharpz7 (MIT); verbatim comment not stored. Source: https://github.com/openstack-exporter/openstack-exporter/pull/618#discussion_r4436898186 at exporters/placement.go:58.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

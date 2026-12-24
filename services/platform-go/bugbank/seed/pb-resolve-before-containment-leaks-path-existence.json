@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-resolve-before-containment-leaks-path-existence",
+  "bank": "production",
+  "language": "Rust",
+  "class": "resolve-before-containment-leaks-path-existence",
+  "category": "security",
+  "trigger": "Path resolved before containment check with distinct errors per branch",
+  "guard_missing": "Check lexically under root or return single generic not-found error",
+  "root_cause": "Path is resolved before containment check, and distinct errors reveal whether arbitrary server paths exist and expose media root.",
+  "example": "Missing server file and outside-root path yield different error messages",
+  "fix_example": "Check the normalized joined path lexically under root, and return one generic not-found error for both failures.",
+  "trap": "Not a bug when errors are never shown to untrusted callers.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Eyevinn/strom",
+    "pr_number": 1297,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by srperens (Apache-2.0); verbatim comment not stored. Source: https://github.com/Eyevinn/strom/pull/1297#discussion_r4722672998 at backend/src/blocks/builtin/mediaplayer/replay/source/local.rs:133.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

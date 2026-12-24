@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-emergency-or-fault-keeps-controller-fan",
+  "bank": "production",
+  "language": "Rust",
+  "class": "emergency-or-fault-keeps-controller-fan",
+  "category": "error-handling",
+  "trigger": "Emergency temperature or failed sensor read still returns controller or stale fan speed",
+  "guard_missing": "Guard must force full fan output on emergency temperature and sensor read failure",
+  "root_cause": "Emergency temperature still passes through fan controller; failed sensor reads leave fan at last speed.",
+  "example": "Chip reads above eighty degrees and controller keeps fan near forty percent",
+  "fix_example": "Force full fan speed at emergency temperature and sensor read failure; use controller only for normal ranges.",
+  "trap": "Not a bug when controller already commands full fan at emergency temperatures.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "256foundation/mujina",
+    "pr_number": 33,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by xyephy (GPL-3.0); verbatim comment not stored. Source: https://github.com/256foundation/mujina/pull/33#discussion_r4413302875 at mujina-miner/src/board/bitaxe.rs:452.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cli-exit-zero-ignores-operation-error",
+  "bank": "production",
+  "language": "Go",
+  "class": "cli-exit-zero-ignores-operation-error",
+  "category": "error-handling",
+  "trigger": "CLI mode calls fallible operation, ignores its error, exits with status zero",
+  "guard_missing": "check returned error and exit non-zero before os.Exit",
+  "root_cause": "CLI branches call fallible stack functions, ignore errors, then exit status zero unconditionally.",
+  "example": "Command handler ignores stack policy error and always exits successfully",
+  "fix_example": "Check returned error from SetTerminationProtection and ApplyStackPolicy, exit non-zero on failure.",
+  "trap": "Not a bug when the called functions report failures internally and cannot return errors.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Appliscale/perun",
+    "pr_number": 109,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by pfigwer (Apache-2.0); verbatim comment not stored. Source: https://github.com/Appliscale/perun/pull/109#discussion_r185422301 at main.go:104.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

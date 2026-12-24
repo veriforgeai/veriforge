@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-serializer-drops-launch-target-override-fields",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "serializer-drops-launch-target-override-fields",
+  "category": "api-contract",
+  "trigger": "Request-to-environment serializer omits workflow and ref fields accepted earlier",
+  "guard_missing": "No round-trip test or field preservation for dispatch target overrides",
+  "root_cause": "Request-to-environment serializer omits workflow and ref fields, so config-backed launches silently dispatch the default target.",
+  "example": "Config-backed launch silently dispatches default workflow instead of configured target",
+  "fix_example": "Serialize workflowFile and ref into launch option exports whenever present, with round-trip coverage.",
+  "trap": "Not a bug when YAML never supplies workflow or ref overrides",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "BibliothecaDAO/eternum",
+    "pr_number": 4571,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ponderingdemocritus (MIT); verbatim comment not stored. Source: https://github.com/BibliothecaDAO/eternum/pull/4571#discussion_r3068842757 at config/deployer/clean/cli/launch-workflow-env.ts:51.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

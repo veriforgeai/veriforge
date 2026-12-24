@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unpersisted-external-id-duplicates-resources",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "unpersisted-external-id-duplicates-resources",
+  "category": "data-integrity",
+  "trigger": "Join request creates an external conference but never stores its id",
+  "guard_missing": "Join path lacks persistence of the created conference identifier",
+  "root_cause": "Join path creates an external conference but never persists its id, so each join creates another.",
+  "example": "Each join call spawns a new conference because the previous conference id was not saved",
+  "fix_example": "Save the created conference id to the production record and reuse it for subsequent joins.",
+  "trap": "Not a bug when callers always supply an existing conference id",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Eyevinn/intercom-manager",
+    "pr_number": 78,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by martinstark (MIT); verbatim comment not stored. Source: https://github.com/Eyevinn/intercom-manager/pull/78#discussion_r1579107831 at src/production_manager.ts:95.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

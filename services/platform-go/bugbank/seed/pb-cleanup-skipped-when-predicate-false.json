@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cleanup-skipped-when-predicate-false",
+  "bank": "production",
+  "language": "Go",
+  "class": "cleanup-skipped-when-predicate-false",
+  "category": "resource-lifecycle",
+  "trigger": "Reconcile enqueues key only when new object matches predicate",
+  "guard_missing": "Enqueue when previously cached object matched, so cleanup runs",
+  "root_cause": "Enqueueing only when new topology matches predicate skips cleanup when pods deactivate or migrate.",
+  "example": "Pod rescheduled off node keeps old node links until unrelated resync",
+  "fix_example": "Enqueue key when cached topology was local too, so deactivation and migration cleanup runs.",
+  "trap": "Not a bug when periodic full resync covers removed keys",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "openconfig/kne",
+    "pr_number": 835,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by manizzzz (Apache-2.0); verbatim comment not stored. Source: https://github.com/openconfig/kne/pull/835#discussion_r4918842006 at third_party/meshnet/daemon/meshnet/controller.go:232.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

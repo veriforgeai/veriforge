@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-orm-struct-update-skips-zero-field",
+  "bank": "production",
+  "language": "Go",
+  "class": "orm-struct-update-skips-zero-field",
+  "category": "data-integrity",
+  "trigger": "Struct update omits zero-valued fields so cleared value stays stored",
+  "guard_missing": "Use explicit column update or Select to write zero values",
+  "root_cause": "GORM Updates with a struct ignores zero-valued fields, so clearing the estimated deletion time never reaches the database.",
+  "example": "Clearing estimated deletion time to zero leaves old timestamp in database",
+  "fix_example": "Update the column explicitly with Update or Select so zero times overwrite stale stored values.",
+  "trap": "Not a bug when zero values are intentionally preserved",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "jon4hz/jellysweep",
+    "pr_number": 205,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (GPL-3.0); verbatim comment not stored. Source: https://github.com/jon4hz/jellysweep/pull/205#discussion_r2751611894 at internal/database/media.go:172.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

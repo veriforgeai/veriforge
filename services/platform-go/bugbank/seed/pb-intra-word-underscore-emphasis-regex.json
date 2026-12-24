@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-intra-word-underscore-emphasis-regex",
+  "bank": "production",
+  "language": "Python",
+  "class": "intra-word-underscore-emphasis-regex",
+  "category": "ui-state",
+  "trigger": "Naive _(.*?)_ regex matches underscores inside snake_case identifiers and italicizes them.",
+  "guard_missing": "No word-boundary check before or after matched underscores.",
+  "root_cause": "Single-underscore italics regex matches underscores inside snake_case identifiers, with no word-boundary checks.",
+  "example": "Rendering `foo_bar_baz` produces `foo<em>bar</em>baz` instead of literal underscores.",
+  "fix_example": "Require non-word characters around delimiters via negative lookbehind and lookahead: (?<!\\w)_(.*?)_(?!\\w).",
+  "trap": "Not a bug when underscores wrap a standalone spaced word.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "mahtoid/DiscordChatExporterPy",
+    "pr_number": 147,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (GPL-3.0); verbatim comment not stored. Source: https://github.com/mahtoid/DiscordChatExporterPy/pull/147#discussion_r2657659444 at chat_exporter/parse/markdown.py:143.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

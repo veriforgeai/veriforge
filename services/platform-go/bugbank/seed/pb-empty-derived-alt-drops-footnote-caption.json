@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-empty-derived-alt-drops-footnote-caption",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "empty-derived-alt-drops-footnote-caption",
+  "category": "ui-state",
+  "trigger": "figure gate requires nonempty decoded alt, dropping footnote-only labels",
+  "guard_missing": "gate caption detection on source label or reparsed children",
+  "root_cause": "Dropping a footnote inside an image label empties decoded alt, failing the nonempty-alt figure gate and losing the caption.",
+  "example": "footnote-only label loses caption and endnote, rendering paragraph instead",
+  "fix_example": "Gate caption detection on source label or reparsed children instead of nonempty decoded alt text.",
+  "trap": "Labels always contain plain text that contributes to decoded alt.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "vivliostyle/vfm",
+    "pr_number": 325,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (NOASSERTION); verbatim comment not stored. Source: https://github.com/vivliostyle/vfm/pull/325#discussion_r4651439101 at packages-next/remark-footnote-inline/src/mdast-util.ts:60.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

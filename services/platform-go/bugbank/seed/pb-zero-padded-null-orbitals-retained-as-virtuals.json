@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-zero-padded-null-orbitals-retained-as-virtuals",
+  "bank": "production",
+  "language": "Python",
+  "class": "zero-padded-null-orbitals-retained-as-virtuals",
+  "category": "data-integrity",
+  "trigger": "Zero-padded k-point orbitals kept as supercell virtuals with zero occupation",
+  "guard_missing": "No removal of null orbital columns and matching energy entries",
+  "root_cause": "Zero-padded k-point columns stay as supercell virtuals, inflating orbital counts and failing later orthonormality checks.",
+  "example": "Null virtual columns inflate orbital counts and fail later orthonormality checks",
+  "fix_example": "Drop null orbital columns together with their mo_energy and mo_occ entries when building supercell MOs.",
+  "trap": "Not a bug when padded orbitals are excluded before virtual counts are used",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "BoothGroup/Vayesta",
+    "pr_number": 199,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by maxnus (Apache-2.0); verbatim comment not stored. Source: https://github.com/BoothGroup/Vayesta/pull/199#discussion_r4110727281 at vayesta/core/mf/folded_mf.py:374.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

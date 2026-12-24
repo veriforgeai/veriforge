@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-truthy-filter-drops-empty-proxy-override",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "truthy-filter-drops-empty-proxy-override",
+  "category": "data-integrity",
+  "trigger": "Truthiness filter strips empty-string environment values meant to disable inherited proxies",
+  "guard_missing": "No distinction between unset and intentionally empty environment override",
+  "root_cause": "Truthiness filter drops intentionally empty environment strings during settings extraction, re-enabling inherited proxy variables on save.",
+  "example": "Saving settings silently re-enables HTTPS_PROXY and breaks a working connection",
+  "fix_example": "Preserve defined empty strings in the environment mapping; filter out only undefined values, not falsy ones.",
+  "trap": "Empty values are documented as equivalent to unset",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "konveyor/editor-extensions",
+    "pr_number": 1389,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by djzager (Apache-2.0); verbatim comment not stored. Source: https://github.com/konveyor/editor-extensions/pull/1389#discussion_r4315097824 at vscode/core/src/modelProvider/providerConfigGenerator.ts:138.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

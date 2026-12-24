@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-error-reset-state-oscillation-loop",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "error-reset-state-oscillation-loop",
+  "category": "ui-state",
+  "trigger": "Effect sets selected id from cache, then clears it when the view errors, retriggering selection.",
+  "guard_missing": "Error state never excludes the re-selection branch or latches the failure.",
+  "root_cause": "Effect re-selects view from path cache while error branch keeps clearing selection, causing infinite rerenders.",
+  "example": "A hook selects view 7 from path cache, resets selection when loading view 7 fails, then reselects forever.",
+  "fix_example": "Gate re-selection on !isError and only clear selected id once, not on every errored render.",
+  "trap": "Not a bug when the re-selection branch also checks the view is not errored.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "AlphadayHQ/alphaday",
+    "pr_number": 586,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Xavier-Charles (MIT); verbatim comment not stored. Source: https://github.com/AlphadayHQ/alphaday/pull/586#discussion_r2101895594 at packages/frontend/src/api/hooks/useViewUpdater.ts:300.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unescaped-yaml-map-key-injection",
+  "bank": "production",
+  "language": "Python",
+  "class": "unescaped-yaml-map-key-injection",
+  "category": "security",
+  "trigger": "user-controlled key interpolated into YAML map while only values escaped",
+  "guard_missing": "key validation or structured YAML dumping of whole mapping",
+  "root_cause": "kubelet extra-args keys interpolate unescaped into YAML while only values are escaped, enabling structure injection.",
+  "example": "label key with colon or newline breaks or injects YAML entries",
+  "fix_example": "Validate keys against safe kubelet-flag characters or serialize the whole mapping with a YAML library.",
+  "trap": "Keys validated as safe identifiers or generated internally, never from user labels.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "vexxhost/magnum-cluster-api",
+    "pr_number": 1010,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/vexxhost/magnum-cluster-api/pull/1010#discussion_r3189024097 at magnum_cluster_api/utils.py:344. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/vexxhost/magnum-cluster-api/pull/1010#discussion_r3175902132 at magnum_cluster_api/utils.py:359.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

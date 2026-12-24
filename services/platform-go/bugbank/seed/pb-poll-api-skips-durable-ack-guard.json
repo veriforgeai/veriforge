@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-poll-api-skips-durable-ack-guard",
+  "bank": "production",
+  "language": "Rust",
+  "class": "poll-api-skips-durable-ack-guard",
+  "category": "api-contract",
+  "trigger": "Polling durability helper returns Ok without blocking wait's ack-mode check",
+  "guard_missing": "Reuse blocking wait's request-durable-ack validation in polling result path",
+  "root_cause": "completed_fsn(Durable) skips wait's check that durable acks are enabled, returning Ok.",
+  "example": "completed_fsn(Durable) returns success where wait errors because durable acks are disabled.",
+  "fix_example": "Share wait's durable-ack-enabled validation in completed_fsn; return InvalidApiCall when Durable requested without durable acks.",
+  "trap": "Polling helper shares wait's validation, or durable-ack mode is always enabled.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "questdb/c-questdb-client",
+    "pr_number": 190,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by eugenels (Apache-2.0); verbatim comment not stored. Source: https://github.com/questdb/c-questdb-client/pull/190#discussion_r3911351897 at questdb-rs/src/ingress/sender.rs:693.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

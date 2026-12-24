@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-public-topic-rename-breaks-subscribers",
+  "bank": "production",
+  "language": "Python",
+  "class": "public-topic-rename-breaks-subscribers",
+  "category": "api-contract",
+  "trigger": "Published topic name is renamed while existing subscribers keep listening on the old name",
+  "guard_missing": "Keep the old topic name or publish on both old and new names",
+  "root_cause": "Renaming published topics 'vel' and 'time_reference' breaks existing subscribers relying on the old names.",
+  "example": "Renaming vel to fix_velocity leaves existing navigation and RViz subscribers silently receiving nothing",
+  "fix_example": "Keep original topic names or publish to both old and new names during a deprecation window.",
+  "trap": "Not a bug when topics are internal or every consumer is updated in lockstep.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ros-drivers/nmea_navsat_driver",
+    "pr_number": 32,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by evenator (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/ros-drivers/nmea_navsat_driver/pull/32#discussion_r209429265 at src/libnmea_navsat_driver/driver.py:48.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

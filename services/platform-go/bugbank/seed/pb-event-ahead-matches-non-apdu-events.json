@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-event-ahead-matches-non-apdu-events",
+  "bank": "production",
+  "language": "Rust",
+  "class": "event-ahead-matches-non-apdu-events",
+  "category": "api-contract",
+  "trigger": "Event-ahead check treats any decoded event as an APDU arrival",
+  "guard_missing": "Return true only for APDU or command events, not button or touch",
+  "root_cause": "Event-ahead check returns true for any decoded event, so non-APDU input is reported as incoming APDU.",
+  "example": "Touch event makes wait loop exit believing APDU arrived during screen",
+  "fix_example": "Return true only when the decoded event is an APDU or command event.",
+  "trap": "Only APDU events can reach the event-ahead decoder.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "LedgerHQ/ledger-device-rust-sdk",
+    "pr_number": 427,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/LedgerHQ/ledger-device-rust-sdk/pull/427#discussion_r3828577656 at ledger_device_sdk/src/io_legacy.rs:401.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

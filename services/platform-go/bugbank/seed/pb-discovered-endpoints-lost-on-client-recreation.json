@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-discovered-endpoints-lost-on-client-recreation",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "discovered-endpoints-lost-on-client-recreation",
+  "category": "data-integrity",
+  "trigger": "Shared settings store only first discovered URL; endpoint map stays instance-local",
+  "guard_missing": "Persist complete discovery result and provenance alongside shared settings",
+  "root_cause": "Settings save one URL; local map makes replacement clients derive wrong operation URLs.",
+  "example": "Replacement client derives operation URLs from create URL instead of advertised map",
+  "fix_example": "Persist full discovery result and provenance in shared settings, cleared by explicit URL overrides.",
+  "trap": "When client is reused and only configured URL derivation is expected.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "microsoft/Agents-for-js",
+    "pr_number": 1346,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/microsoft/Agents-for-js/pull/1346#discussion_r4287147225 at packages/agents-copilotstudio-client/src/copilotStudioClient.ts:94.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-mixed-case-proxy-env-empty-fallback",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "mixed-case-proxy-env-empty-fallback",
+  "category": "api-contract",
+  "trigger": "Env overlay overrides only identical key casing and truthy fallback skips empty string",
+  "guard_missing": "Resolve proxy variables case-insensitively and preserve explicit empty values",
+  "root_cause": "Object spread overrides only identical keys and || skips empty strings, so mixed-case YAML proxy overrides are ignored.",
+  "example": "Process HTTPS_PROXY set while YAML https_proxy empty still selects inherited proxy",
+  "fix_example": "Resolve proxy variables case-insensitively and treat an explicit empty value as disabling the inherited proxy.",
+  "trap": "Not a bug when only uppercase process variables are documented and supported",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "konveyor/editor-extensions",
+    "pr_number": 1504,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by djzager (Apache-2.0); verbatim comment not stored. Source: https://github.com/konveyor/editor-extensions/pull/1504#discussion_r4196888096 at vscode/core/src/utilities/tls.ts:95.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

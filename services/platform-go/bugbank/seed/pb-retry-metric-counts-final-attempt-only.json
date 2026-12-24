@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-retry-metric-counts-final-attempt-only",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "retry-metric-counts-final-attempt-only",
+  "category": "error-handling",
+  "trigger": "A request retried after an erroneous response ends on a non-response error; metric records zero",
+  "guard_missing": "No per-attempt response tracking survives retries",
+  "root_cause": "Metrics counted only on final attempt outcome, so an earlier HTTP error followed by retry failure counts zero.",
+  "example": "Batch check retry gets 500 then connection reset; sent-checks counter reports zero",
+  "fix_example": "Count checks when any attempt receives an HTTP response, tracking per-attempt or preserving the answered flag.",
+  "trap": "Not a bug when the counter is documented to measure only final outcomes.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "openfga/js-sdk",
+    "pr_number": 522,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by SoulPancake (Apache-2.0); verbatim comment not stored. Source: https://github.com/openfga/js-sdk/pull/522#discussion_r4972402802 at client.ts:755.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

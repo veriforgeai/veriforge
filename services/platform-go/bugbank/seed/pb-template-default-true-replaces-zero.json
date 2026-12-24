@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-template-default-true-replaces-zero",
+  "bank": "production",
+  "language": "Python",
+  "class": "template-default-true-replaces-zero",
+  "category": "data-integrity",
+  "trigger": "Template default filter with boolean true replaces a legitimate zero value",
+  "guard_missing": "Guard must treat only undefined values as missing, preserving explicit zero",
+  "root_cause": "Jinja default filter with boolean true treats a legitimate zero value as missing and substitutes the fallback.",
+  "example": "Axis coordinate set to zero gets overwritten by safe fallback coordinate",
+  "fix_example": "Drop the boolean true from the default filter so only undefined values fall back, preserving explicit zero.",
+  "trap": "Not a bug when zero is never a valid setting or the filter omits boolean true.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "AFCProject/AFC-Klipper-Add-On",
+    "pr_number": 987,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jimmyjon711 (GPL-3.0); verbatim comment not stored. Source: https://github.com/AFCProject/AFC-Klipper-Add-On/pull/987#discussion_r4994478725 at extras/AFC_utils.py:123.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

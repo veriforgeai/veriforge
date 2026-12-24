@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-prefix-regex-rewrite-drops-accepted-variant",
+  "bank": "production",
+  "language": "Python",
+  "class": "prefix-regex-rewrite-drops-accepted-variant",
+  "category": "api-contract",
+  "trigger": "Sentence validation regex rewritten, grouping alternatives, silently dropping one previously accepted prefix.",
+  "guard_missing": "No test or validation covers the previously accepted message prefix variant.",
+  "root_cause": "Regex rewrite drops the GL prefix alternative, so previously accepted $GL sentences now fail validation.",
+  "example": "NMEA parser refactor rejects GLONASS sentences after regex drops that prefix alternative.",
+  "fix_example": "Restore the GL alternative in the pattern and add a test for $GL sentences.",
+  "trap": "Not a bug when that prefix was undocumented or explicitly unsupported.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ros-drivers/nmea_navsat_driver",
+    "pr_number": 32,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by evenator (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/ros-drivers/nmea_navsat_driver/pull/32#discussion_r211806700 at src/libnmea_navsat_driver/parser.py:130.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-substring-match-shadows-model-variant",
+  "bank": "production",
+  "language": "Go",
+  "class": "substring-match-shadows-model-variant",
+  "category": "api-contract",
+  "trigger": "Generic substring matches longer versioned model id and applies wrong capabilities",
+  "guard_missing": "Order specific patterns before broad substring, or anchor the match.",
+  "root_cause": "Substring claude-opus-5 also matches claude-opus-5-5, applying wrong thinking and tool-choice capabilities.",
+  "example": "Case for claude-opus-5 also catches claude-opus-5-5 and skips its forced-tool rejection setting.",
+  "fix_example": "Match exact variants or add Opus 5.5 row rejecting budget thinking and forced tools.",
+  "trap": "Not a bug if no model id contains the matched pattern",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "grafana/ai-sdk",
+    "pr_number": 1154,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by nrbrd (Apache-2.0); verbatim comment not stored. Source: https://github.com/grafana/ai-sdk/pull/1154#discussion_r4887807350 at providers/anthropic/models.go:171.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

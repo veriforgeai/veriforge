@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-late-stop-cancels-inflight-teardown",
+  "bank": "production",
+  "language": "Rust",
+  "class": "late-stop-cancels-inflight-teardown",
+  "category": "concurrency",
+  "trigger": "A stop command arrives after the suite begins its teardown.",
+  "guard_missing": "Setting the stopping flag atomically when the stop flag is consumed.",
+  "root_cause": "Stop flag consumed without setting stopping, so a late stop cancels teardown calls already in flight.",
+  "example": "A queued stop cancels an in-flight cleanup call after the runner already started teardown.",
+  "fix_example": "Atomically swap the stop flag and set stopping true before teardown; guard stop_suites during teardown.",
+  "trap": "When teardown is idempotent and safe to cancel at any point.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "matheuswhite/scope-rs",
+    "pr_number": 273,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by MilhoNerfado (Apache-2.0); verbatim comment not stored. Source: https://github.com/matheuswhite/scope-rs/pull/273#discussion_r4830346074 at src/plugin/engine.rs:1091.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-provider-proxy-installed-as-global-dispatcher",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "provider-proxy-installed-as-global-dispatcher",
+  "category": "security",
+  "trigger": "Provider-specific proxy environment installed as global dispatcher and fetch",
+  "guard_missing": "Scope provider dispatcher to model clients and preserve process routing",
+  "root_cause": "Provider-specific env installs the proxy as the global dispatcher and fetch, rerouting unrelated Hub authentication requests.",
+  "example": "YAML proxy bypass for one model also reroutes Hub authentication requests",
+  "fix_example": "Scope the provider dispatcher to model clients only; keep process-level routing for Hub requests.",
+  "trap": "Not a bug when provider proxy intentionally matches process-wide proxy",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "konveyor/editor-extensions",
+    "pr_number": 1504,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by djzager (Apache-2.0); verbatim comment not stored. Source: https://github.com/konveyor/editor-extensions/pull/1504#discussion_r4196888131 at vscode/core/src/modelProvider/modelCreator.ts:365.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

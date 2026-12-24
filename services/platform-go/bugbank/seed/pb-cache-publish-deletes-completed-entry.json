@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cache-publish-deletes-completed-entry",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "cache-publish-deletes-completed-entry",
+  "category": "concurrency",
+  "trigger": "Concurrent workers share cache; one publishes, removing directory another reads.",
+  "guard_missing": "Publish cleanup removes only stale entries, never a completed cache directory.",
+  "root_cause": "Publish cleanup unlinks shared cache directory another worker completed and is reading.",
+  "example": "Two lint workers cold-start cache; one unlinks the other's directory, read fails ENOENT.",
+  "fix_example": "Remove only stale entries during publish, rechecking completion marker so completed cache directory is never unlinked.",
+  "trap": "Single process, or cache directory never shared between concurrent runs.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "grafana/plugin-tools",
+    "pr_number": 3241,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by codecapitano (Apache-2.0); verbatim comment not stored. Source: https://github.com/grafana/plugin-tools/pull/3241#discussion_r4948776615 at packages/eslint-plugin-plugins/src/rules/getPackageExports.ts:150.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-held-buffers-dropped-before-reference-keyframe",
+  "bank": "production",
+  "language": "Rust",
+  "class": "held-buffers-dropped-before-reference-keyframe",
+  "category": "data-integrity",
+  "trigger": "Non-reference buffers held before first reference keyframe dropped when position unset",
+  "guard_missing": "track reference position before keyframe and retain held buffers",
+  "root_cause": "Reference position unknown before first keyframe and fixed lag cap flush held audio too early, losing samples.",
+  "example": "Audio buffered before first video keyframe is discarded from opening segment",
+  "fix_example": "Set reference position from pre-keyframe buffers and size held-buffer limit from measured encoder latency.",
+  "trap": "Not a bug when audio never precedes the first video keyframe and latency stays bounded.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Eyevinn/strom",
+    "pr_number": 1291,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by srperens (Apache-2.0); verbatim comment not stored. Source: https://github.com/Eyevinn/strom/pull/1291#discussion_r4722727182 at backend/src/tams/segmenter.rs:310.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

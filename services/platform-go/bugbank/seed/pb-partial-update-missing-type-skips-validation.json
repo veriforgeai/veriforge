@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-partial-update-missing-type-skips-validation",
+  "bank": "production",
+  "language": "Rust",
+  "class": "partial-update-missing-type-skips-validation",
+  "category": "data-integrity",
+  "trigger": "Update request omits type field, so credential schema validation is skipped",
+  "guard_missing": "No fallback to stored provider type for validation when type absent",
+  "root_cause": "update_provider uses request provider_type; absent type skips credential schema validation, storing incomplete credentials",
+  "example": "Updating only credentials, type omitted, stores incomplete multi-field data failing later",
+  "fix_example": "Fall back to stored provider's type when validating submitted credentials during partial update",
+  "trap": "Credential fields are validated independently of the provider type",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "everruns/everruns",
+    "pr_number": 2413,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/everruns/everruns/pull/2413#discussion_r3449210917 at crates/server/src/api/providers.rs:334.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-retry-placed-after-failed-call",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "retry-placed-after-failed-call",
+  "category": "error-handling",
+  "trigger": "Refusal recovery is attached to the next call instead of the failed call",
+  "guard_missing": "Reissue the refused request once inside the existing deadline",
+  "root_cause": "Refusal login recovery is placed after the call, so the request that received 480 is never retried.",
+  "example": "First call receives refusal after stale login, retry logic only helps the following call",
+  "fix_example": "On refusal, refresh login and reissue the same call once within the existing deadline.",
+  "trap": "Not a bug when callers always retry refusals themselves or login is refreshed first.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "mega-yfue/eufy-sdk",
+    "pr_number": 866,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by lenoxys (Apache-2.0); verbatim comment not stored. Source: https://github.com/mega-yfue/eufy-sdk/pull/866#discussion_r5006320148 at src/transport/rtc/command-router.ts:524.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-external-store-snapshot-starts-empty",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "external-store-snapshot-starts-empty",
+  "category": "ui-state",
+  "trigger": "useSyncExternalStore snapshot reads cached ref initialized empty before registered source arrives.",
+  "guard_missing": "No initial snapshot read from registry before first render commit.",
+  "root_cause": "Snapshot reads cached ref initialized empty before registry source arrives, flashing wrong initial state.",
+  "example": "Hook flashes first page indicator because getSnapshot returns null until subscription fires.",
+  "fix_example": "Read snapshot directly from registered manager and subscribe; avoid stale ref-backed snapshots.",
+  "trap": "Not a bug when source is absent until subscription changes state.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "saseungmin/react-native-gesture-image-viewer",
+    "pr_number": 228,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by saseungmin (MIT); verbatim comment not stored. Source: https://github.com/saseungmin/react-native-gesture-image-viewer/pull/228#discussion_r4886524009 at src/useGestureViewerPagePosition.ts:83.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-async-def-breaks-pipeline-queuing",
+  "bank": "production",
+  "language": "Python",
+  "class": "async-def-breaks-pipeline-queuing",
+  "category": "api-contract",
+  "trigger": "async def command returns a coroutine instead of queueing itself on the async pipeline.",
+  "guard_missing": "Async pipeline command methods must stay synchronous builders returning the pipeline for chaining.",
+  "root_cause": "Declaring an async pipeline command with async def returns a coroutine instead of queueing itself on the pipeline.",
+  "example": "Calling the sentinel command on an async pipeline stops queuing and breaks chained attribute access.",
+  "fix_example": "Keep async pipeline command methods synchronous queue builders that return the pipeline.",
+  "trap": "Not a bug when the method is never used in pipeline mode.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "valkey-io/valkey-py",
+    "pr_number": 373,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by mkmkme (MIT); verbatim comment not stored. Source: https://github.com/valkey-io/valkey-py/pull/373#discussion_r4371155438 at valkey/commands/sentinel.py:123.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}
