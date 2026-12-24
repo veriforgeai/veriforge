@@ -124,7 +124,13 @@ def _build_pipeline() -> ReviewPipeline:
         request_timeout = max(request_timeout, model_fallback.request_timeout_seconds)
     if not math.isfinite(request_timeout):
         request_timeout = DEFAULT_TIMEOUT_SECONDS
-    timeout_seconds = min(MAX_TIMEOUT_SECONDS, max(150.0, request_timeout + PIPELINE_HEADROOM_SECONDS))
+    timeout_seconds = max(150.0, request_timeout + PIPELINE_HEADROOM_SECONDS)
+    if adapter.cap_retry_enabled:
+        # review() may run a second attempt at a larger token cap after a
+        # slow first failure; double the per-attempt pipeline wait (still
+        # capped below) so the internal retry is not cut off by the queue.
+        timeout_seconds *= 2
+    timeout_seconds = min(MAX_TIMEOUT_SECONDS, timeout_seconds)
     return ReviewPipeline(
         adapter=adapter,
         model_fallback=model_fallback,

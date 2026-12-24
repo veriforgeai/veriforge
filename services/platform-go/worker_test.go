@@ -1789,6 +1789,125 @@ func TestDerivedWorkerHTTPTimeoutBudgetsUnequalFallbackTimeoutsAtTheSharedWait(t
 	}
 }
 
+func TestDerivedWorkerHTTPTimeoutCapRetryBudget(t *testing.T) {
+	baseAttempt := 330 * time.Second // default 300s provider timeout + 30s headroom
+	for _, tc := range []struct {
+		name string
+		env  map[string]string
+		want time.Duration
+	}{
+		{
+			name: "enabled doubles per-attempt budget",
+			env:  map[string]string{"VERIFORGE_AI_MODEL_MAX_TOKENS": "60000", "VERIFORGE_AI_MODEL_RETRY_MAX_TOKENS": "130000"},
+			want: 2*(2*baseAttempt) + 30*time.Second,
+		},
+		{
+			name: "doubled budget capped at 3600s",
+			env: map[string]string{
+				"VERIFORGE_AI_MODEL_TIMEOUT_SECONDS":  "2000",
+				"VERIFORGE_AI_MODEL_MAX_TOKENS":       "100000",
+				"VERIFORGE_AI_MODEL_RETRY_MAX_TOKENS": "130000",
+			},
+			want: 2*(3600*time.Second) + 30*time.Second,
+		},
+		{
+			name: "retry default zero disables doubling",
+			env:  map[string]string{"VERIFORGE_AI_MODEL_MAX_TOKENS": "60000"},
+			want: 2*baseAttempt + 30*time.Second,
+		},
+		{
+			name: "retry equal to cap does not double",
+			env:  map[string]string{"VERIFORGE_AI_MODEL_MAX_TOKENS": "80000", "VERIFORGE_AI_MODEL_RETRY_MAX_TOKENS": "80000"},
+			want: 2*baseAttempt + 30*time.Second,
+		},
+		{
+			name: "retry below cap does not double",
+			env:  map[string]string{"VERIFORGE_AI_MODEL_MAX_TOKENS": "80000", "VERIFORGE_AI_MODEL_RETRY_MAX_TOKENS": "70000"},
+			want: 2*baseAttempt + 30*time.Second,
+		},
+		{
+			name: "retry clamps above 130000",
+			env:  map[string]string{"VERIFORGE_AI_MODEL_MAX_TOKENS": "129999", "VERIFORGE_AI_MODEL_RETRY_MAX_TOKENS": "999999"},
+			want: 2*(2*baseAttempt) + 30*time.Second,
+		},
+		{
+			name: "invalid retry falls back to zero",
+			env: map[string]string{
+				"VERIFORGE_AI_MODEL_MAX_TOKENS":       "60000",
+				"VERIFORGE_AI_MODEL_RETRY_MAX_TOKENS": "1_000",
+			},
+			want: 2*baseAttempt + 30*time.Second,
+		},
+		{
+			name: "float retry is invalid",
+			env: map[string]string{
+				"VERIFORGE_AI_MODEL_MAX_TOKENS":       "60000",
+				"VERIFORGE_AI_MODEL_RETRY_MAX_TOKENS": "70000.5",
+			},
+			want: 2*baseAttempt + 30*time.Second,
+		},
+		{
+			name: "non-ascii retry digits are invalid",
+			env: map[string]string{
+				"VERIFORGE_AI_MODEL_MAX_TOKENS":       "60000",
+				"VERIFORGE_AI_MODEL_RETRY_MAX_TOKENS": "１３００００",
+			},
+			want: 2*baseAttempt + 30*time.Second,
+		},
+		{
+			name: "invalid cap falls back to 130000",
+			env: map[string]string{
+				"VERIFORGE_AI_MODEL_MAX_TOKENS":       "not-a-number",
+				"VERIFORGE_AI_MODEL_RETRY_MAX_TOKENS": "130000",
+			},
+			want: 2*baseAttempt + 30*time.Second,
+		},
+		{
+			name: "cap clamps low to one and retry zero stays below",
+			env: map[string]string{
+				"VERIFORGE_AI_MODEL_MAX_TOKENS":       "0",
+				"VERIFORGE_AI_MODEL_RETRY_MAX_TOKENS": "0",
+			},
+			want: 2*baseAttempt + 30*time.Second,
+		},
+		{
+			name: "cap clamps low to one and retry one plus enables doubling",
+			env: map[string]string{
+				"VERIFORGE_AI_MODEL_MAX_TOKENS":       "-5",
+				"VERIFORGE_AI_MODEL_RETRY_MAX_TOKENS": "1",
+			},
+			// retry 1 > cap 1 is false: equal after clamping.
+			want: 2*baseAttempt + 30*time.Second,
+		},
+		{
+			name: "mergevet alias enables doubling",
+			env: map[string]string{
+				"MERGEVET_AI_MODEL_MAX_TOKENS":        "50000",
+				"MERGEVET_AI_MODEL_RETRY_MAX_TOKENS":  "90000",
+				"VERIFORGE_AI_MODEL_MAX_TOKENS":       "130000",
+				"VERIFORGE_AI_MODEL_RETRY_MAX_TOKENS": "0",
+			},
+			want: 2*(2*baseAttempt) + 30*time.Second,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Setenv("VERIFORGE_AI_MODEL_TIMEOUT_SECONDS", "300")
+			t.Setenv("VERIFORGE_AI_FALLBACK_MODEL_NAME", "")
+			t.Setenv("VERIFORGE_AI_FALLBACK_MODEL_TIMEOUT_SECONDS", "")
+			t.Setenv("MERGEVET_AI_MODEL_MAX_TOKENS", "")
+			t.Setenv("MERGEVET_AI_MODEL_RETRY_MAX_TOKENS", "")
+			t.Setenv("VERIFORGE_AI_MODEL_MAX_TOKENS", "")
+			t.Setenv("VERIFORGE_AI_MODEL_RETRY_MAX_TOKENS", "")
+			for k, v := range tc.env {
+				t.Setenv(k, v)
+			}
+			if got := derivedWorkerHTTPTimeout(); got != tc.want {
+				t.Fatalf("derivedWorkerHTTPTimeout = %v; want %v", got, tc.want)
+			}
+		})
+	}
+}
+
 func TestNormalizeModelNameAcceptsBoundedJoinedAggregate(t *testing.T) {
 	joined := "muse-ember-1.1+muse-spark-contributor"
 	if got := normalizeModelName(joined); got != joined {

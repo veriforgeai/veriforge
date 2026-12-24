@@ -1406,6 +1406,194 @@ class UsageMeteringLogTests(unittest.TestCase):
             self.assertFalse(os.path.exists(missing_dir))
 
 
+class ModelTokenCapRetryTests(unittest.TestCase):
+    def test_env_parse_defaults_aliases_and_precedence(self):
+        default_cfg = ModelConfig.from_env({})
+        self.assertEqual(default_cfg.max_tokens, 130000)
+        self.assertEqual(default_cfg.retry_max_tokens, 0)
+
+        legacy = ModelConfig.from_env(
+            {
+                "VERIFORGE_AI_MODEL_MAX_TOKENS": "60000",
+                "VERIFORGE_AI_MODEL_RETRY_MAX_TOKENS": "110000",
+            }
+        )
+        self.assertEqual((legacy.max_tokens, legacy.retry_max_tokens), (60000, 110000))
+
+        mergevet = ModelConfig.from_env(
+            {
+                "MERGEVET_AI_MODEL_MAX_TOKENS": "50000",
+                "MERGEVET_AI_MODEL_RETRY_MAX_TOKENS": "90000",
+                "VERIFORGE_AI_MODEL_MAX_TOKENS": "70000",
+                "VERIFORGE_AI_MODEL_RETRY_MAX_TOKENS": "120000",
+            }
+        )
+        self.assertEqual((mergevet.max_tokens, mergevet.retry_max_tokens), (50000, 90000))
+
+    def test_env_parse_invalid_and_clamps(self):
+        for bad in ("abc", "12.5", "1_000", "１３０００", "+", "-", ""):
+            cfg = ModelConfig.from_env(
+                {
+                    "MERGEVET_AI_MODEL_MAX_TOKENS": bad,
+                    "MERGEVET_AI_MODEL_RETRY_MAX_TOKENS": bad,
+                }
+            )
+            self.assertEqual((cfg.max_tokens, cfg.retry_max_tokens), (130000, 0), bad)
+
+        clamped = ModelConfig.from_env(
+            {
+                "MERGEVET_AI_MODEL_MAX_TOKENS": "0",
+                "MERGEVET_AI_MODEL_RETRY_MAX_TOKENS": "999999",
+            }
+        )
+        self.assertEqual((clamped.max_tokens, clamped.retry_max_tokens), (1, 130000))
+        neg = ModelConfig.from_env({"MERGEVET_AI_MODEL_RETRY_MAX_TOKENS": "-10"})
+        self.assertEqual(neg.retry_max_tokens, 0)
+        self.assertEqual(ModelConfig.from_env({"MERGEVET_AI_MODEL_MAX_TOKENS": "+ 5"}).max_tokens, 130000)
+        self.assertEqual(ModelConfig.from_env({"MERGEVET_AI_MODEL_MAX_TOKENS": "+5000"}).max_tokens, 5000)
+        self.assertEqual(
+            ModelConfig.from_env({"MERGEVET_AI_MODEL_MAX_TOKENS": "9" * 40}).max_tokens, 130000
+        )
+
+    def test_direct_construction_clamps_and_validates(self):
+        self.assertEqual(ModelConfig(max_tokens=0, retry_max_tokens=-1).max_tokens, 1)
+        self.assertEqual(ModelConfig(max_tokens=0, retry_max_tokens=-1).retry_max_tokens, 0)
+        self.assertEqual(ModelConfig(max_tokens=True).max_tokens, 130000)
+        self.assertEqual(ModelConfig(retry_max_tokens=True).retry_max_tokens, 0)
+        self.assertEqual(ModelConfig(max_tokens="500").max_tokens, 130000)
+        self.assertEqual(ModelConfig(max_tokens=999999).max_tokens, 130000)
+
+    def test_review_payload_uses_cap_and_routing_prefilter_cap(self):
+        captured = []
+        adapter = EmberModelAdapter(ModelConfig(api_key="test-key", max_tokens=4096 * 10))
+        with mock.patch("model_adapter._urlopen_with_redirect_guard", adapter_with(captured)):
+            adapter.review(JOB)
+        self.assertEqual(json.loads(captured[0].data)["max_tokens"], 40960)
+
+        # A cap below the routing prefilter's 4096 ceiling bounds prefilter too.
+        job = {
+            **JOB,
+            "contents": [
+                {"path": f"f{i}.py", "content": "x = 1\n" + "# pad\n" * 12000} for i in range(8)
+            ],
+        }
+        for cap, expected_prefilter in ((1000, 1000), (10000, 4096)):
+            prefilter_captured = []
+            adapter_small = EmberModelAdapter(ModelConfig(api_key="test-key", max_tokens=cap))
+            with mock.patch(
+                "model_adapter._urlopen_with_redirect_guard",
+                adapter_with(prefilter_captured, EMPTY_ENVELOPE),
+            ):
+                adapter_small.review(job)
+            prefilter_body = json.loads(prefilter_captured[0].data)
+            self.assertEqual(prefilter_body["max_tokens"], expected_prefilter)
+
+    def test_retry_once_after_http_500_asserting_both_caps(self):
+        captured = []
+
+        def fake_urlopen(request, base_origin, timeout=None):
+            captured.append(request)
+            if len(captured) == 1:
+                raise urllib.error.HTTPError(request.full_url, 500, "err", {}, io.BytesIO(b""))
+            return FakeResponse(ENVELOPE)
+
+        adapter = EmberModelAdapter(
+            ModelConfig(api_key="test-key", max_tokens=50000, retry_max_tokens=120000)
+        )
+        with mock.patch("model_adapter._urlopen_with_redirect_guard", fake_urlopen):
+            findings = adapter.review(JOB)
+        self.assertEqual(len(findings), 1)
+        self.assertEqual(len(captured), 2)
+        self.assertEqual(json.loads(captured[0].data)["max_tokens"], 50000)
+        self.assertEqual(json.loads(captured[1].data)["max_tokens"], 120000)
+
+    def test_retry_after_parse_failure_following_plain_retry(self):
+        bad = {"choices": [{"message": {"content": "not valid json"}}]}
+        outcomes = [bad, bad, ENVELOPE]
+        captured = []
+
+        def fake_urlopen(request, base_origin, timeout=None):
+            captured.append(request)
+            return FakeResponse(outcomes[len(captured) - 1])
+
+        adapter = EmberModelAdapter(
+            ModelConfig(api_key="test-key", max_tokens=60000, retry_max_tokens=130000)
+        )
+        with mock.patch("model_adapter._urlopen_with_redirect_guard", fake_urlopen):
+            findings = adapter.review(JOB)
+        self.assertEqual(len(findings), 1)
+        bodies = [json.loads(req.data) for req in captured]
+        self.assertEqual([b["max_tokens"] for b in bodies], [60000, 60000, 130000])
+        self.assertIn("response_format", bodies[0])
+        self.assertNotIn("response_format", bodies[1])
+        self.assertIn("response_format", bodies[2])
+
+    def test_no_retry_when_retry_zero_or_not_above_cap(self):
+        for max_tokens, retry_max_tokens in ((60000, 0), (60000, 60000), (60000, 50000)):
+            captured = []
+
+            def fake_urlopen(request, base_origin, timeout=None):
+                captured.append(request)
+                raise urllib.error.HTTPError(request.full_url, 500, "err", {}, io.BytesIO(b""))
+
+            adapter = EmberModelAdapter(
+                ModelConfig(
+                    api_key="test-key", max_tokens=max_tokens, retry_max_tokens=retry_max_tokens
+                )
+            )
+            with mock.patch("model_adapter._urlopen_with_redirect_guard", fake_urlopen):
+                with self.assertRaises(ModelAdapterError) as ctx:
+                    adapter.review(JOB)
+            self.assertEqual(ctx.exception.code, "model_error")
+            self.assertEqual(len(captured), 1, (max_tokens, retry_max_tokens))
+
+    def test_no_retry_on_invalid_input(self):
+        adapter = EmberModelAdapter(
+            ModelConfig(api_key="test-key", max_tokens=50000, retry_max_tokens=120000)
+        )
+        with mock.patch.object(
+            adapter,
+            "_post_chat",
+            side_effect=ModelAdapterError("invalid_input", "bad input", retryable=False),
+        ) as post:
+            with self.assertRaises(ModelAdapterError) as ctx:
+                adapter.review(JOB)
+        self.assertEqual(ctx.exception.code, "invalid_input")
+        self.assertEqual(post.call_count, 1)
+
+    def test_complete_chat_capped_by_config(self):
+        captured = []
+        adapter = EmberModelAdapter(ModelConfig(api_key="test-key", max_tokens=2000))
+        with mock.patch("model_adapter._urlopen_with_redirect_guard", adapter_with(captured, ENVELOPE)):
+            adapter.complete_chat([{"role": "user", "content": "hi"}], max_tokens=10000)
+            adapter.complete_chat([{"role": "user", "content": "hi"}], max_tokens=500)
+        self.assertEqual(json.loads(captured[0].data)["max_tokens"], 2000)
+        self.assertEqual(json.loads(captured[1].data)["max_tokens"], 500)
+
+    def test_host_docker_internal_plain_http_accepted(self):
+        cfg = ModelConfig(
+            base_url="http://host.docker.internal:8080/v1",
+            api_key="test-key",
+        )
+        adapter = EmberModelAdapter(cfg)
+        captured = []
+        with mock.patch("model_adapter._urlopen_with_redirect_guard", adapter_with(captured)):
+            findings = adapter.review(JOB)
+        self.assertEqual(len(findings), 1)
+        self.assertEqual(
+            captured[0].full_url, "http://host.docker.internal:8080/v1/chat/completions"
+        )
+        # Subdomains or other hosts must not inherit the exception.
+        with self.assertRaises(ModelAdapterError):
+            EmberModelAdapter(
+                ModelConfig(base_url="http://sub.host.docker.internal/v1", api_key="test-key")
+            )
+        with self.assertRaises(ModelAdapterError):
+            EmberModelAdapter(
+                ModelConfig(base_url="http://other.internal/v1", api_key="test-key")
+            )
+
+
 if __name__ == "__main__":
     unittest.main()
 

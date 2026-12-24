@@ -209,7 +209,11 @@ func workerHTTPTimeoutFromEnv() time.Duration {
 // that shared wait — budgeting the primary attempts at the shorter primary
 // timeout would let the worker abandon a valid fallback that the service is
 // still waiting on. An unset fallback timeout inherits the primary one
-// (mirroring build_fallback_adapter_from_env).
+// (mirroring build_fallback_adapter_from_env). When the internal token-cap
+// retry is enabled (VERIFORGE_AI_MODEL_RETRY_MAX_TOKENS greater than
+// VERIFORGE_AI_MODEL_MAX_TOKENS), server.py doubles the shared per-attempt
+// pipeline wait (capped at 3600s), so the per-attempt budget is doubled here
+// too.
 func derivedWorkerHTTPTimeout() time.Duration {
 	provider := defaultAIProviderTimeout
 	if seconds := providerTimeoutFromEnv("VERIFORGE_AI_MODEL_TIMEOUT_SECONDS"); seconds > 0 {
@@ -228,7 +232,62 @@ func derivedWorkerHTTPTimeout() time.Duration {
 	if attempt < aiMinAttemptBudget {
 		attempt = aiMinAttemptBudget
 	}
+	maxTokens := modelTokenCapFromEnv("VERIFORGE_AI_MODEL_MAX_TOKENS", 130000, 1)
+	retryMaxTokens := modelTokenCapFromEnv("VERIFORGE_AI_MODEL_RETRY_MAX_TOKENS", 0, 0)
+	if retryMaxTokens > maxTokens {
+		// server.py doubles the per-attempt pipeline budget when the
+		// adapter's internal cap retry is enabled (still capped at 3600s).
+		attempt *= 2
+		if attempt > aiMaxPipelineAttemptBudget {
+			attempt = aiMaxPipelineAttemptBudget
+		}
+	}
 	return time.Duration(attempts)*attempt + 30*time.Second
+}
+
+// modelTokenCapFromEnv parses a token-cap env value with the same grammar
+// and clamping as ModelConfig in model_adapter.py (ASCII integer, optional
+// sign, surrounding whitespace trimmed, clamped to [minValue, 130000];
+// floats, underscores, and non-ASCII digits are invalid and return
+// fallback). mergevetGetenv reads the MERGEVET_* alias first.
+func modelTokenCapFromEnv(name string, fallback, minValue int) int {
+	raw := strings.TrimSpace(mergevetGetenv(name))
+	if raw == "" {
+		return fallback
+	}
+	digits := raw
+	if digits[0] == '+' || digits[0] == '-' {
+		digits = digits[1:]
+	}
+	if digits == "" {
+		return fallback
+	}
+	for i := 0; i < len(digits); i++ {
+		if digits[i] < '0' || digits[i] > '9' {
+			return fallback
+		}
+	}
+	parsed, err := strconv.Atoi(raw)
+	if err != nil {
+		if errors.Is(err, strconv.ErrRange) {
+			// Arbitrarily large integers still clamp in Python int(); they
+			// must not fall back to the default here.
+			if strings.HasPrefix(raw, "-") {
+				parsed = minValue
+			} else {
+				parsed = 130000
+			}
+		} else {
+			return fallback
+		}
+	}
+	if parsed < minValue {
+		parsed = minValue
+	}
+	if parsed > 130000 {
+		parsed = 130000
+	}
+	return parsed
 }
 
 // providerTimeoutFromEnv parses a provider-timeout env value with the same
@@ -257,6 +316,11 @@ func providerTimeoutFromEnv(name string) time.Duration {
 // aiMinAttemptBudget mirrors the AI service's per-attempt floor
 // (max(150.0, provider + 30.0) in server.py).
 const aiMinAttemptBudget = 150 * time.Second
+
+// aiMaxPipelineAttemptBudget mirrors MAX_TIMEOUT_SECONDS (3600s) in
+// review_pipeline.py, the cap server.py applies after doubling the
+// per-attempt budget for the token-cap retry.
+const aiMaxPipelineAttemptBudget = 3600 * time.Second
 
 // aiMaxProviderSeconds mirrors MAX_PROVIDER_TIMEOUT_SECONDS in review_pipeline.py,
 // which keeps one pipeline headroom below the one-hour cap: a finite provider
