@@ -687,6 +687,41 @@ class PipelineBudgetTests(unittest.TestCase):
             "the guard refuses every attempt whose socket timeout exceeds the pipeline budget",
         )
 
+    def test_pipeline_budget_doubles_when_cap_retry_enabled(self):
+        from server import _build_pipeline
+
+        base_env = {
+            "VERIFORGE_AI_MODEL_BASE_URL": "https://api.example.com/v1",
+            "VERIFORGE_AI_MODEL_NAME": "test-model",
+            "VERIFORGE_AI_MODEL_API_KEY": "test-key",
+            "VERIFORGE_AI_MODEL_TIMEOUT_SECONDS": "300",
+            "VERIFORGE_AI_MODEL_MAX_TOKENS": "60000",
+            "VERIFORGE_AI_MODEL_RETRY_MAX_TOKENS": "0",
+            "MERGEVET_AI_MODEL_MAX_TOKENS": "",
+            "MERGEVET_AI_MODEL_RETRY_MAX_TOKENS": "",
+            "MERGEVET_AI_FALLBACK_MODEL_NAME": "",
+            "VERIFORGE_AI_FALLBACK_MODEL_NAME": "",
+        }
+        with mock.patch.dict(os.environ, base_env, clear=True):
+            baseline = _build_pipeline().config.timeout_seconds
+        self.assertEqual(baseline, 330.0)
+
+        doubled_env = {**base_env, "VERIFORGE_AI_MODEL_RETRY_MAX_TOKENS": "130000"}
+        with mock.patch.dict(os.environ, doubled_env, clear=True):
+            doubled = _build_pipeline().config.timeout_seconds
+        self.assertEqual(doubled, 2 * baseline)
+
+        capped_env = {
+            **doubled_env,
+            "VERIFORGE_AI_MODEL_TIMEOUT_SECONDS": "3000",
+        }
+        with mock.patch.dict(os.environ, capped_env, clear=True):
+            capped = _build_pipeline().config.timeout_seconds
+        self.assertEqual(capped, 3600.0)
+
+        # After the context managers exit, ambient os.environ is restored.
+        self.assertNotEqual(os.environ.get("VERIFORGE_AI_MODEL_RETRY_MAX_TOKENS"), "130000")
+
 
     def test_escape_log_controls_neutralizes_terminal_and_newline_injections(self):
         from server import _escape_log_controls

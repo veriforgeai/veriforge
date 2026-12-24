@@ -150,6 +150,8 @@ trusted network or block the port at the firewall.
 | `MERGEVET_AI_MODEL_BASE_URL` | No | configured provider base URL | Model provider base URL set by the operator |
 | `MERGEVET_AI_MODEL_NAME` | No | `configured reviewer` | Model name sent to the provider |
 | `MERGEVET_AI_MODEL_TIMEOUT_SECONDS` | No | `300` | Provider socket timeout (clamped to the 3570s provider cap) |
+| `MERGEVET_AI_MODEL_MAX_TOKENS` | No | `130000` | Output token cap for review and chat requests (ASCII integer, surrounding whitespace trimmed, clamped to 1–130000; floats, underscores, non-ASCII digits, or other invalid values fall back to `130000`). Chat `max_tokens` is capped at this value and routing prefilter at `min(4096, cap)` |
+| `MERGEVET_AI_MODEL_RETRY_MAX_TOKENS` | No | `0` | One-time higher output token cap for review retries (ASCII integer, clamped to 0–130000, invalid falls back to `0`; `0` disables). When greater than `MERGEVET_AI_MODEL_MAX_TOKENS`, a review attempt that fails with `model_error`, `model_timeout`, or `adapter_invalid_output` (including findings-parse failure after the structured-to-plain retry) retries once at this higher cap with a fresh socket+30s deadline; `invalid_input` is never retried. Also doubles the per-attempt pipeline budget (still capped at 3600s) |
 | `MERGEVET_AI_FALLBACK_MODEL_NAME` | For fallback model | empty | Fallback model name. Inert unless this AND `MERGEVET_AI_FALLBACK_MODEL_API_KEY` are set; there is no hardcoded default |
 | `MERGEVET_AI_FALLBACK_MODEL_API_KEY` | For fallback model | empty | Fallback provider key. Never passed to the platform container |
 | `MERGEVET_AI_FALLBACK_MODEL_BASE_URL` | No | primary base URL | Fallback provider base URL; must pass the same HTTPS/origin validation as the primary |
@@ -177,14 +179,24 @@ field with HTTP 400 is retried once without them.
 The AI service has no built-in authentication. Keep it on loopback or an
 internal network, as the Compose file does.
 
+`MERGEVET_AI_MODEL_BASE_URL` must use HTTPS for remote hosts. Plain HTTP is
+accepted only for loopback hosts or for the exact host `host.docker.internal`,
+the latter intended solely for an operator-local tunnel to the Docker host
+(staging Compose maps it via `extra_hosts` to `host-gateway`). Redirects remain
+restricted to the configured origin.
+
 In the separate-terminal local setup, set
 `MERGEVET_AI_MODEL_TIMEOUT_SECONDS` to the same value in the platform
 process as in the AI service: the platform derives its analyze deadline from
 its own copy of the variable, so raising it only in the AI terminal leaves
 the worker deadline at the default and it can abandon a still-valid provider
-call. (Staging Compose already passes the value to both services.)
+call. `MERGEVET_AI_MODEL_MAX_TOKENS` and `MERGEVET_AI_MODEL_RETRY_MAX_TOKENS`
+must likewise match in the platform process (timeout coordination only — no
+key is passed), because the worker doubles its per-attempt deadline budget
+when the retry cap exceeds the primary cap. (Staging Compose already passes
+these values to both services.)
 Alternatively set `MERGEVET_AI_ANALYZE_TIMEOUT` in the platform process to
-cover two provider attempts plus transport. If that override is already set
+cover the derived worst case (provider attempts, the token-cap retry when enabled, plus transport). If that override is already set
 (for example `690s`), it wins over the derived deadline, so unset it or
 raise it to cover the provider budget — for a 1200-second provider timeout
 the derived deadline is 2490 seconds.

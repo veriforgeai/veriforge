@@ -16,7 +16,8 @@ and the supplied excerpts to the configured provider endpoint. The
 operator must verify that base URL is the approved provider destination
 before enabling MERGEVET_AI_MODEL_API_KEY. Credentials are only ever
 sent over HTTPS (plain HTTP is allowed solely for loopback hosts as a
-local-testing exception), and redirects are followed only on the
+local-testing exception, or for host.docker.internal for an operator-local
+tunnel on the Docker host), and redirects are followed only on the
 configured origin so the bearer token never crosses origins. Likely
 secrets in excerpts are redacted before the prompt leaves the service;
 shape and size checks alone do not prove an excerpt is approved for
@@ -425,16 +426,29 @@ def _is_loopback(host: str) -> bool:
     return (host or "").lower() in _LOOPBACK_HOSTS
 
 
+def _is_plain_http_allowed(host: str) -> bool:
+    """Plain HTTP is allowed for loopback or the exact Docker host name.
+
+    ``host.docker.internal`` is loopback-equivalent solely for an
+    operator-local tunnel to the Docker host (Compose maps it to
+    ``host-gateway`` via ``extra_hosts``). Every other non-loopback host
+    still requires HTTPS.
+    """
+    lowered = (host or "").lower()
+    return _is_loopback(lowered) or lowered == "host.docker.internal"
+
+
 def _validate_base_url(base_url: str) -> tuple[str, str, int | None]:
     """Validate the configured endpoint and return its origin.
 
     Remote endpoints must use HTTPS so the bearer token and review
     excerpts are encrypted in transit. Plain HTTP is allowed only for
     loopback hosts (127.0.0.1 / localhost / ::1) as a local-testing
-    exception; HTTP for every other host is rejected. The operator must
-    verify base_url is the approved provider destination before enabling
-    the API key: a wrong override could send both the key and submitted
-    code to the wrong recipient.
+    exception, or for the exact host ``host.docker.internal`` for an
+    operator-local tunnel on the Docker host; HTTP for every other host
+    is rejected. The operator must verify base_url is the approved
+    provider destination before enabling the API key: a wrong override
+    could send both the key and submitted code to the wrong recipient.
     """
     origin = _origin(base_url)
     if origin is None:
@@ -442,10 +456,10 @@ def _validate_base_url(base_url: str) -> tuple[str, str, int | None]:
     scheme, host, _port = origin
     if scheme not in {"http", "https"} or not host:
         raise ModelAdapterError("invalid_input", "invalid model base URL", retryable=False)
-    if scheme == "http" and not _is_loopback(host):
+    if scheme == "http" and not _is_plain_http_allowed(host):
         raise ModelAdapterError(
             "invalid_input",
-            "model base URL must use HTTPS (plain HTTP is allowed only for loopback)",
+            "model base URL must use HTTPS (plain HTTP is allowed only for loopback or host.docker.internal)",
             retryable=False,
         )
     return origin
@@ -489,7 +503,7 @@ class _SameOriginRedirectHandler(urllib.request.HTTPRedirectHandler):
             LOGGER.info("model redirect refused: target is not the configured origin")
             return None
         scheme, host, _port = target
-        if scheme == "http" and not _is_loopback(host):
+        if scheme == "http" and not _is_plain_http_allowed(host):
             LOGGER.info("model redirect refused: plaintext target")
             return None
         return super().redirect_request(req, fp, code, msg, headers, newurl)
@@ -570,6 +584,32 @@ def _parse_bool(raw: str | None, default: bool) -> bool:
     return default
 
 
+def _clamp_token_cap(value: Any, default: int, minimum: int) -> int:
+    """Validate a direct-construction token cap (bools/non-ints use default)."""
+    if isinstance(value, bool) or not isinstance(value, int):
+        return default
+    return max(minimum, min(MAX_TOKENS, value))
+
+
+def _parse_token_cap(raw: str | None, default: int, minimum: int) -> int:
+    """Parse an ASCII integer token cap clamped to [minimum, MAX_TOKENS].
+
+    Floats, underscores, non-ASCII digits, and other non-integer forms are
+    rejected in favour of *default*; out-of-range integers are clamped.
+    """
+    value = (raw or "").strip()
+    if not value.isascii():
+        return default
+    digits = value[1:] if value[:1] in {"+", "-"} else value
+    if not digits or any(ch not in "0123456789" for ch in digits):
+        return default
+    try:
+        parsed = int(value)
+    except ValueError:
+        return default
+    return _clamp_token_cap(parsed, default, minimum)
+
+
 @dataclass(frozen=True)
 class ModelConfig:
     base_url: str = DEFAULT_BASE_URL
@@ -580,6 +620,12 @@ class ModelConfig:
     reasoning_effort_heavy: str | None = DEFAULT_REASONING_EFFORT_HEAVY
     structured_output: bool = True
     routing_prefilter: bool = True
+    max_tokens: int = MAX_TOKENS
+    retry_max_tokens: int = 0
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "max_tokens", _clamp_token_cap(self.max_tokens, MAX_TOKENS, 1))
+        object.__setattr__(self, "retry_max_tokens", _clamp_token_cap(self.retry_max_tokens, 0, 0))
 
     @classmethod
     def from_env(cls, environ: Mapping[str, str] | None = None) -> "ModelConfig":
@@ -601,6 +647,12 @@ class ModelConfig:
             ),
             structured_output=_parse_bool(_mergevet_env(env, "MERGEVET_AI_STRUCTURED_OUTPUT"), True),
             routing_prefilter=_parse_bool(_mergevet_env(env, "MERGEVET_AI_ROUTING_PREFILTER"), True),
+            max_tokens=_parse_token_cap(
+                _mergevet_env(env, "MERGEVET_AI_MODEL_MAX_TOKENS"), MAX_TOKENS, 1
+            ),
+            retry_max_tokens=_parse_token_cap(
+                _mergevet_env(env, "MERGEVET_AI_MODEL_RETRY_MAX_TOKENS"), 0, 0
+            ),
         )
 
     @property
@@ -1200,6 +1252,15 @@ class EmberModelAdapter:
         """Configured provider model identifier; never a credential."""
         return self.config.model
 
+    @property
+    def cap_retry_enabled(self) -> bool:
+        """Whether review() may retry once with a larger output token cap.
+
+        server.py uses this to size the per-attempt pipeline budget so a
+        slow first failure cannot starve the internal cap retry.
+        """
+        return self.config.retry_max_tokens > self.config.max_tokens
+
     def _open(self, request: urllib.request.Request, timeout: float | None = None) -> Any:
         """Open a credentialed request pinned to the configured origin.
 
@@ -1241,8 +1302,9 @@ class EmberModelAdapter:
         body = json.dumps(payload, ensure_ascii=True).encode("utf-8")
         request_url = self.config.base_url.rstrip("/") + "/chat/completions"
         # Re-validate immediately before constructing the credentialed
-        # request: HTTPS for remote hosts (HTTP only for loopback), and
-        # the destination host must equal the configured base_url host.
+        # request: HTTPS for remote hosts (HTTP only for loopback or
+        # host.docker.internal), and the destination host must equal the
+        # configured base_url host.
         self._base_origin = _validate_base_url(self.config.base_url)
         _validate_request_url(request_url, self._base_origin)
         request = urllib.request.Request(
@@ -1358,7 +1420,7 @@ class EmberModelAdapter:
                 {"role": "user", "content": "\n\n".join(parts)},
             ],
             "temperature": 0,
-            "max_tokens": 4096,
+            "max_tokens": min(4096, self.config.max_tokens),
         }
         effort = self.config.reasoning_effort_light
         if effort is not None:
@@ -1437,6 +1499,36 @@ class EmberModelAdapter:
         reviewed = [item for item in contents if item["path"] not in skipped_paths]
         return reviewed, context_files + skipped
 
+    def _review_attempt(
+        self,
+        payload: dict[str, Any],
+        contents: list[dict[str, str]],
+        *,
+        deadline: float,
+    ) -> tuple[list[dict[str, Any]], bool]:
+        """Run one review attempt (structured call plus plain retry on parse)."""
+        envelope, stripped = self._post_chat(payload, log_label="model request", deadline=deadline)
+        structured_used = self.config.structured_output and not stripped
+        known_files = frozenset(item["path"] for item in contents)
+        line_bounds = _line_bounds(contents)
+        try:
+            findings = _parse_findings(_message_content(envelope), known_files, line_bounds)
+        except ModelAdapterError:
+            if not self.config.structured_output:
+                raise
+            # Structured output is an aid, not a gate: if its payload does
+            # not validate against the findings contract, retry once with
+            # the plain prompt and the existing parser so no finding the
+            # plain path would have returned is lost.
+            LOGGER.info("structured findings did not validate; retrying without response_format")
+            plain_payload = {key: value for key, value in payload.items() if key != "response_format"}
+            envelope, _ = self._post_chat(
+                plain_payload, log_label="model request", deadline=deadline
+            )
+            structured_used = False
+            findings = _parse_findings(_message_content(envelope), known_files, line_bounds)
+        return findings, structured_used
+
     def review(self, job: Mapping[str, Any]) -> list[dict[str, Any]]:
         contents = _validated_contents(job.get("contents"))
         hints = _validated_bug_bank_hints(job.get("bug_bank_hints"))
@@ -1462,32 +1554,36 @@ class EmberModelAdapter:
                 diff_context=diff_context,
             ),
             "temperature": 0,
-            "max_tokens": MAX_TOKENS,
+            "max_tokens": self.config.max_tokens,
         }
         if effort is not None:
             payload["reasoning_effort"] = effort
         if self.config.structured_output:
             payload["response_format"] = FINDINGS_RESPONSE_FORMAT
-        envelope, stripped = self._post_chat(payload, log_label="model request", deadline=deadline)
-        structured_used = self.config.structured_output and not stripped
-        known_files = frozenset(item["path"] for item in contents)
-        line_bounds = _line_bounds(contents)
-        try:
-            findings = _parse_findings(_message_content(envelope), known_files, line_bounds)
-        except ModelAdapterError:
-            if not self.config.structured_output:
+        retry_codes = {"model_error", "model_timeout", "adapter_invalid_output"}
+        for cap_attempt in range(2):
+            try:
+                findings, structured_used = self._review_attempt(
+                    payload, contents, deadline=deadline
+                )
+                break
+            except ModelAdapterError as exc:
+                if (
+                    cap_attempt == 0
+                    and exc.code in retry_codes
+                    and self.cap_retry_enabled
+                ):
+                    LOGGER.info(
+                        "model review retrying once after %s with higher token cap: "
+                        "max_tokens=%d retry_max_tokens=%d",
+                        exc.code,
+                        self.config.max_tokens,
+                        self.config.retry_max_tokens,
+                    )
+                    payload = {**payload, "max_tokens": self.config.retry_max_tokens}
+                    deadline = time.monotonic() + self.config.timeout_seconds + 30.0
+                    continue
                 raise
-            # Structured output is an aid, not a gate: if its payload does
-            # not validate against the findings contract, retry once with
-            # the plain prompt and the existing parser so no finding the
-            # plain path would have returned is lost.
-            LOGGER.info("structured findings did not validate; retrying without response_format")
-            plain_payload = {key: value for key, value in payload.items() if key != "response_format"}
-            envelope, _ = self._post_chat(
-                plain_payload, log_label="model request", deadline=deadline
-            )
-            structured_used = False
-            findings = _parse_findings(_message_content(envelope), known_files, line_bounds)
         LOGGER.info(
             "model review completed: model=%s findings=%d latency_ms=%d effort=%s structured=%s",
             self.config.model,
@@ -1528,7 +1624,7 @@ class EmberModelAdapter:
             "model": self.config.model,
             "messages": messages,
             "temperature": temperature,
-            "max_tokens": max_tokens,
+            "max_tokens": min(max_tokens, self.config.max_tokens),
         }
         if effort is not None:
             payload["reasoning_effort"] = effort
