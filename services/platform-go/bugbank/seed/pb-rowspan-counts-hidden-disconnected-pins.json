@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-rowspan-counts-hidden-disconnected-pins",
+  "bank": "production",
+  "language": "Python",
+  "class": "rowspan-counts-hidden-disconnected-pins",
+  "category": "ui-state",
+  "trigger": "Connector hides disconnected pins but rowspan is computed from the full pin list.",
+  "guard_missing": "Rowspan total ignores hide_disconnected_pins and counts invisible pins in the table.",
+  "root_cause": "Rowspan counts all connector pins and label or color entries even when disconnected pins are hidden.",
+  "example": "Table rowspan spans hidden rows, pushing subsequent rows out of alignment.",
+  "fix_example": "When disconnected pins are hidden, compute rowspan from visible pins only; otherwise count every pin.",
+  "trap": "Not a bug when disconnected pins are still rendered and counted.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "wireviz/WireViz",
+    "pr_number": 420,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by kvid (GPL-3.0); verbatim comment not stored. Source: https://github.com/wireviz/WireViz/pull/420#discussion_r1752972923 at src/wireviz/Harness.py:239.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

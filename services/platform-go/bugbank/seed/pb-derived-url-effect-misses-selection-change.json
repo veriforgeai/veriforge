@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-derived-url-effect-misses-selection-change",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "derived-url-effect-misses-selection-change",
+  "category": "ui-state",
+  "trigger": "Effect depends only on derived URL while selection changes keep that URL",
+  "guard_missing": "Include stable selection identifiers in effect dependencies",
+  "root_cause": "Effect depends only on diffUrl, so selecting another unchanged item with same undefined URL never resets pane visibility.",
+  "example": "Navigating to another unchanged item leaves pane state because both derived URLs undefined",
+  "fix_example": "Add stable project, version and specification identifiers to the effect dependencies so selection changes reset the pane.",
+  "trap": "Not a bug when derived key reflects every relevant selection input",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "framna-dk/framna-docs",
+    "pr_number": 750,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/framna-dk/framna-docs/pull/750#discussion_r4366290394 at src/features/sidebar/view/internal/ClientSplitView.tsx:47.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

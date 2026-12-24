@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-omitted-context-id-breaks-followup-binding",
+  "bank": "production",
+  "language": "Python",
+  "class": "omitted-context-id-breaks-followup-binding",
+  "category": "data-integrity",
+  "trigger": "Agent replies with a different task id and state-only upsert path runs without context_id",
+  "guard_missing": "Pass context_id from incoming task into the state-only upsert branch",
+  "root_cause": "New upsert branch omits context_id, storing NULL so follow-up binding rejects messages with context mismatch.",
+  "example": "New branch upserts task row with context_id NULL; _bind_follow_up_message then rejects the next message with context mismatch",
+  "fix_example": "Pass context_id=task_data.get(\"contextId\") into the new state-only upsert branch.",
+  "trap": "Not a bug when contextId never binds follow-up messages to tasks.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "IBM/mcp-context-forge",
+    "pr_number": 7911,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by a-effort (Apache-2.0); verbatim comment not stored. Source: https://github.com/IBM/mcp-context-forge/pull/7911#discussion_r4920031416 at mcpgateway/services/a2a_service.py:4006.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

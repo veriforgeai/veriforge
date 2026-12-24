@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-dwarf-signature-ignores-lto-abi-change",
+  "bank": "production",
+  "language": "Rust",
+  "class": "dwarf-signature-ignores-lto-abi-change",
+  "category": "api-contract",
+  "trigger": "LTO removes unused parameter while address-taken replacement retains it.",
+  "guard_missing": "Compare machine calling conventions, not source DWARF parameter lists.",
+  "root_cause": "Validation compares source-level DWARF parameter lists, but LTO can drop unused parameters from the emitted ABI.",
+  "example": "Patch redirect keeps extra argument; caller passes fewer, wrong register is read.",
+  "fix_example": "Compare machine-level calling conventions, or fail closed when emitted ABI compatibility cannot be proven.",
+  "trap": "LTO preserves identical machine calling convention for both functions.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "chipsalliance/caliptra-mcu-sw",
+    "pr_number": 2509,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by mlvisaya (Apache-2.0); verbatim comment not stored. Source: https://github.com/chipsalliance/caliptra-mcu-sw/pull/2509#discussion_r4958415888 at builder/src/patch_builder.rs:505.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

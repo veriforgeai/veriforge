@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-hidden-completion-command-prints-suffix",
+  "bank": "production",
+  "language": "Go",
+  "class": "hidden-completion-command-prints-suffix",
+  "category": "api-contract",
+  "trigger": "Shell completion invokes hidden __complete or __completeNoDesc commands.",
+  "guard_missing": "Suppress suffix printing for every completion command, hidden ones included.",
+  "root_cause": "Helper matches only visible completion commands; hidden __complete and __completeNoDesc requests also print the Succeeded suffix.",
+  "example": "Hidden __complete output gains Succeeded suffix and corrupts shell completion.",
+  "fix_example": "Also match __complete and __completeNoDesc, guard nil command, and walk the full ancestor chain.",
+  "trap": "Only the visible completion script-generation command is ever invoked.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "carvel-dev/vendir",
+    "pr_number": 457,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/carvel-dev/vendir/pull/457#discussion_r3716711099 at cmd/vendir/vendir.go:61.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

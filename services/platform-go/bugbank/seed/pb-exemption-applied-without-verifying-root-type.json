@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-exemption-applied-without-verifying-root-type",
+  "bank": "production",
+  "language": "Python",
+  "class": "exemption-applied-without-verifying-root-type",
+  "category": "security",
+  "trigger": "Fixture exemption checks relative path without confirming the scan root is a skill",
+  "guard_missing": "Verify the scan root contains a skill manifest before exempting fixture paths",
+  "root_cause": "Fixture exemption triggers on relative evals/files path without verifying the scan root holds a skill manifest.",
+  "example": "Rules directory lacking skill manifest has findings under evals/files suppressed",
+  "fix_example": "Require a verified skill manifest at the scan root before exempting fixture files anywhere.",
+  "trap": "Scan roots are always loaded from a validated skill manifest before scanning.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "NVIDIA/SkillEvaluator",
+    "pr_number": 1147,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by chrisknvidia (Apache-2.0); verbatim comment not stored. Source: https://github.com/NVIDIA/SkillEvaluator/pull/1147#discussion_r4982204403 at src/skillevaluator/validators/skillspector_scope.py:425.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-selection-retains-now-unselectable-ids",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "selection-retains-now-unselectable-ids",
+  "category": "ui-state",
+  "trigger": "refetch moves a selected item into a blocked group that renders no checkbox",
+  "guard_missing": "intersect selected set with currently selectable items after refresh",
+  "root_cause": "Refetch moves a selected item into the blocked group, but selection keeps its unselectable ID.",
+  "example": "after partial attach failure a hidden skill stays selected keeping Attach (1) enabled",
+  "fix_example": "After refresh, intersect selected IDs with currently selectable items, and reject duplicate-slug selections.",
+  "trap": "Not a bug when blocked items still render an enabled checkbox to clear them.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "sandbox-quantum/switch",
+    "pr_number": 2916,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by petr-sandbox (NOASSERTION); verbatim comment not stored. Source: https://github.com/sandbox-quantum/switch/pull/2916#discussion_r5030613434 at console/packages/chat-ui/src/components/room-skills-section.tsx:334.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

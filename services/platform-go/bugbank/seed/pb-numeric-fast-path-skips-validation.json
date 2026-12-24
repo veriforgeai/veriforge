@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-numeric-fast-path-skips-validation",
+  "bank": "production",
+  "language": "Python",
+  "class": "numeric-fast-path-skips-validation",
+  "category": "error-handling",
+  "trigger": "Digit-only shortcut bypasses name resolution for any numeric identifier",
+  "guard_missing": "Validate numeric identifiers or map rejection to a helpful error",
+  "root_cause": "Digit-only shortcut skips transition name resolution, so invalid numeric IDs reach Jira and yield generic errors.",
+  "example": "Invalid numeric transition id returns generic HTTP error without options",
+  "fix_example": "Validate numeric IDs against available transitions too, raising the same helpful ValueError for unknown ones.",
+  "trap": "Not a bug when numeric IDs are checked against available transitions before the fast path.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "sooperset/mcp-atlassian",
+    "pr_number": 1705,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by AmirF194 (MIT); verbatim comment not stored. Source: https://github.com/sooperset/mcp-atlassian/pull/1705#discussion_r4114103740 at src/mcp_atlassian/servers/jira.py:3131.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

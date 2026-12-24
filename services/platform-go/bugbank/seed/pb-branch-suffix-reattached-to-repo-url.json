@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-branch-suffix-reattached-to-repo-url",
+  "bank": "production",
+  "language": "Go",
+  "class": "branch-suffix-reattached-to-repo-url",
+  "category": "api-contract",
+  "trigger": "split @branch suffix is appended back onto repo URL passed to git provider",
+  "guard_missing": "strip branch once and pass branch separately through all consumers",
+  "root_cause": "Manifests() reattaches the split branch suffix onto the repository URL, so ls-remote queries a nonexistent repository.",
+  "example": "ls-remote targets repo.git@staging and reports repository not found",
+  "fix_example": "Parse URL and branch once in a shared helper, passing the branch separately instead of reattaching it.",
+  "trap": "Not a bug when the downstream git client itself parses and strips the @branch suffix.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "unikraft/kraftkit",
+    "pr_number": 2960,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by craciunoiuc (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/unikraft/kraftkit/pull/2960#discussion_r4858993009 at manifest/provider_github_test.go:41.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

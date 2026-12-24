@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-partial-read-returns-success-stale-state",
+  "bank": "production",
+  "language": "Go",
+  "class": "partial-read-returns-success-stale-state",
+  "category": "error-handling",
+  "trigger": "permission-limited read returns partial resource but handler returns nil",
+  "guard_missing": "propagate read error instead of preserving stale state",
+  "root_cause": "Permission-limited partial read logs warning and returns nil, keeping stale state instead of propagating error.",
+  "example": "terraform read logs warning and keeps outdated endpoint state without error",
+  "fix_example": "Propagate the read error as before instead of returning nil for partially returned service endpoints.",
+  "trap": "Partial data still satisfies the provider read contract and can be accepted safely.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "microsoft/terraform-provider-azuredevops",
+    "pr_number": 1559,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by magodo (MIT); verbatim comment not stored. Source: https://github.com/microsoft/terraform-provider-azuredevops/pull/1559#discussion_r3263158625 at azuredevops/internal/service/serviceendpoint/resource_serviceendpoint_azurerm.go:250.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

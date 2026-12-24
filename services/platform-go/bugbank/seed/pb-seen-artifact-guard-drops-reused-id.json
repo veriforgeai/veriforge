@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-seen-artifact-guard-drops-reused-id",
+  "bank": "production",
+  "language": "Python",
+  "class": "seen-artifact-guard-drops-reused-id",
+  "category": "data-integrity",
+  "trigger": "Guard excluding seen artifact ids also blocks valid updates in later turns",
+  "guard_missing": "Allow fresh updates to open artifact reused after input_required instead of excluding id",
+  "root_cause": "Guard excludes artifact ids seen in prior turns, permanently dropping legitimate updates to still-open reused artifacts.",
+  "example": "Artifact emitted before input_required is reused after continuation and new text vanishes",
+  "fix_example": "Track closed artifacts separately; allow fresh updates to previously seen ids still open after continuation.",
+  "trap": "Not a bug when artifact ids are guaranteed unique across task lifetime.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ag2ai/ag2",
+    "pr_number": 3494,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Lancetnik (Apache-2.0); verbatim comment not stored. Source: https://github.com/ag2ai/ag2/pull/3494#discussion_r4374053323 at ag2/a2a/client.py:670.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

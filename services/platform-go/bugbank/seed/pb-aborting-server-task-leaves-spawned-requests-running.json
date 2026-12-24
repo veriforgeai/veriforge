@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-aborting-server-task-leaves-spawned-requests-running",
+  "bank": "production",
+  "language": "Rust",
+  "class": "aborting-server-task-leaves-spawned-requests-running",
+  "category": "concurrency",
+  "trigger": "aborting listener task while server-spawned request handlers are still queued",
+  "guard_missing": "shared cancellation token checked inside handlers after queued waits",
+  "root_cause": "Aborting the listener task does not cancel already spawned request handlers, allowing queued work after revocation.",
+  "example": "queued authenticated send resumes after token revocation and opens new confirmation dialog",
+  "fix_example": "Cancel spawned requests with a shared generation token, re-checking it after queued waits.",
+  "trap": "not a bug when handlers are aborted together with the listener task",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "tari-project/universe",
+    "pr_number": 3458,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by brianp (NOASSERTION); verbatim comment not stored. Source: https://github.com/tari-project/universe/pull/3458#discussion_r4443842023 at src-tauri/src/mcp/server.rs:202.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

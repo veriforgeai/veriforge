@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-dependency-lookup-loses-manager-origin",
+  "bank": "production",
+  "language": "Rust",
+  "class": "dependency-lookup-loses-manager-origin",
+  "category": "api-contract",
+  "trigger": "Dependency name under several managers classified as one manager",
+  "guard_missing": "Lookup aggregates by name without checking other managers declare it",
+  "root_cause": "Lookup keys only by name; one mise occurrence marks same-named others as mise",
+  "example": "Dependency under mise and another manager skips validation even for the other manager",
+  "fix_example": "Track manager origin per occurrence; bypass validation only when every occurrence is mise",
+  "trap": "Dependencies genuinely listed by only one manager have no origin ambiguity",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "grafana/flint",
+    "pr_number": 558,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/grafana/flint/pull/558#discussion_r4084726623 at src/linters/renovate_deps/rules.rs:203.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

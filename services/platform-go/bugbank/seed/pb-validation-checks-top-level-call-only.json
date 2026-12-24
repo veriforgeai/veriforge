@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-validation-checks-top-level-call-only",
+  "bank": "production",
+  "language": "Python",
+  "class": "validation-checks-top-level-call-only",
+  "category": "security",
+  "trigger": "Validator checks only top-level calls, misses restricted functions in properties",
+  "guard_missing": "Validate function calls inside properties and actions with same caller restrictions",
+  "root_cause": "Caller check sees only top-level renderer calls, so agentOnly functions in properties pass.",
+  "example": "Catalog lookup is agentOnly; binding it to text property passes validation into renderer",
+  "fix_example": "Validate calls in properties and actions with the same allowed-caller rules as top-level calls.",
+  "trap": "Not a bug when embedded function bindings are allowed for caller.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ag2ai/ag2",
+    "pr_number": 3469,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Lancetnik (Apache-2.0); verbatim comment not stored. Source: https://github.com/ag2ai/ag2/pull/3469#discussion_r4362232939 at ag2/a2ui/parser.py:286.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python",
+      "protocol-spec"
+    ]
+  }
+}

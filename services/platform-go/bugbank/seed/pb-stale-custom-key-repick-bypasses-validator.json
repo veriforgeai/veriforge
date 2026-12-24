@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stale-custom-key-repick-bypasses-validator",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "stale-custom-key-repick-bypasses-validator",
+  "category": "error-handling",
+  "trigger": "Re-selecting an unpicked custom tag row skips validateTag and normalizeTag",
+  "guard_missing": "Route retained custom value keys through typed-value resolution path",
+  "root_cause": "Custom value key stays marked after unpick, so re-selecting it uses option path and skips validation.",
+  "example": "Unpick invalid custom value, click its row again, invalid value emitted",
+  "fix_example": "Route custom-row re-picks through typed-value validation; reserve direct-key path for real option rows.",
+  "trap": "Not a bug when custom values disabled or validator accepts the value",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cube-js/cube-ui-kit",
+    "pr_number": 1443,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by tenphi (MIT); verbatim comment not stored. Source: https://github.com/cube-js/cube-ui-kit/pull/1443#discussion_r4132805678 at src/components/fields/TagInput/TagInput.tsx:1134.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-declared-bound-silently-relaxed-on-overflow",
+  "bank": "production",
+  "language": "Rust",
+  "class": "declared-bound-silently-relaxed-on-overflow",
+  "category": "api-contract",
+  "trigger": "When parts do not fit, code keeps grown outline instead of the author-declared board",
+  "guard_missing": "Declared outline must be enforced or rejected with a diagnostic, never enlarged",
+  "root_cause": "Packing overflow keeps the grown outline even with a declared outline, exporting a different board size.",
+  "example": "A packing step expands the user-specified board rectangle when components overflow, exporting a different size",
+  "fix_example": "Fall back or return a diagnostic when parts cannot fit a declared outline; never enlarge it.",
+  "trap": "Not a bug when the outline is a suggestion and growing it is documented.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "absmach/synth",
+    "pr_number": 579,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by rodneyosodo (Apache-2.0); verbatim comment not stored. Source: https://github.com/absmach/synth/pull/579#discussion_r4854448574 at crates/synth-place/src/lib.rs:1357.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

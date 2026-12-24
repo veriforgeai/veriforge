@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-imperative-handle-missing-dependency-list",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "imperative-handle-missing-dependency-list",
+  "category": "ui-state",
+  "trigger": "Imperative handle hook called without dependency list re-invokes callback ref every render",
+  "guard_missing": "Dependency list restricting handle updates to target element changes",
+  "root_cause": "useImperativeHandle called without dependency array detaches and reattaches forwarded ref every render, moving focus unexpectedly.",
+  "example": "Callback ref refocuses input every render as upload state updates",
+  "fix_example": "Pass dependency list such as variant to useImperativeHandle so handle updates only when element changes.",
+  "trap": "Not a bug when consumer's ref callback never focuses or reacts to reattachment.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "fremtind/jokul",
+    "pr_number": 6886,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/fremtind/jokul/pull/6886#discussion_r4708275493 at packages/jokul/src/components/file-input/FileInput.tsx:33.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

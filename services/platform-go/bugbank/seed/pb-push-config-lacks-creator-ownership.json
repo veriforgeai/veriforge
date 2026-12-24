@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-push-config-lacks-creator-ownership",
+  "bank": "production",
+  "language": "Python",
+  "class": "push-config-lacks-creator-ownership",
+  "category": "security",
+  "trigger": "Push config has no creator; auth checks parent task visibility only.",
+  "guard_missing": "Record creator and require creator or task-manager ownership for config changes.",
+  "root_cause": "No creator stored; task-visibility auth lets callers overwrite or delete others' configs.",
+  "example": "Caller with a2a.update reuses shared-task webhook_url and overwrites or deletes manager's config.",
+  "fix_example": "Store creator; only creator or task manager may update or delete; hide others' URLs from lists.",
+  "trap": "Not a bug when push configs are shared open task settings.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "IBM/mcp-context-forge",
+    "pr_number": 7838,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Lang-Akshay (Apache-2.0); verbatim comment not stored. Source: https://github.com/IBM/mcp-context-forge/pull/7838#discussion_r4889070101 at mcpgateway/main.py:6111.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

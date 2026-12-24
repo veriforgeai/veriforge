@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-url-validator-omits-blocked-ports",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "url-validator-omits-blocked-ports",
+  "category": "api-contract",
+  "trigger": "URL check validates scheme but omits the blocked-port set used elsewhere",
+  "guard_missing": "Apply the same forbidden-port check before accepting or fetching the URL",
+  "root_cause": "getUrl re-checks only the scheme with an inline test and never consults the forbidden-port set, unlike isHttpUrl.",
+  "example": "Avatar URL on blocked port 25 passes validation, then fetch fails with no error code",
+  "fix_example": "Route getUrl through the shared isHttpUrl helper so protocol and forbidden-port checks apply consistently.",
+  "trap": "Not a bug when fetcher and validator share one helper, so port rules cannot diverge.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "snapshot-labs/stamp",
+    "pr_number": 631,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by wa0x6e (MIT); verbatim comment not stored. Source: https://github.com/snapshot-labs/stamp/pull/631#discussion_r3886061039 at src/helpers/http.ts:75.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript",
+      "url-allowlist"
+    ]
+  }
+}

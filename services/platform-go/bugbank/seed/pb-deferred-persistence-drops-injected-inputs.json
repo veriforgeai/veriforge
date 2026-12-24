@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-deferred-persistence-drops-injected-inputs",
+  "bank": "production",
+  "language": "Go",
+  "class": "deferred-persistence-drops-injected-inputs",
+  "category": "data-integrity",
+  "trigger": "Per-call persistence on; background run injects inputs after lifecycle captures requests.",
+  "guard_missing": "carry injected inputs into deferred persistence and continuation state exactly once",
+  "root_cause": "Background runs skip per-call persistence; end-of-run capture predates injected inputs, dropping them.",
+  "example": "Queued MessageInjector input missing from stored history after run",
+  "fix_example": "Carry injected inputs into deferred persistence and continuation state so each is stored exactly once.",
+  "trap": "All inputs are injected before the end-of-run lifecycle captures requests.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "microsoft/agent-framework-go",
+    "pr_number": 1391,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/microsoft/agent-framework-go/pull/1391#discussion_r4582379007 at agent/history.go:437.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-paid-work-before-quota-guard",
+  "bank": "production",
+  "language": "Go",
+  "class": "paid-work-before-quota-guard",
+  "category": "security",
+  "trigger": "Paid transcription provider call runs before the per-user cost cap guard is evaluated",
+  "guard_missing": "Evaluate cost and rate guards before calling the paid transcription provider",
+  "root_cause": "Voice transcription calls the paid provider before the cost-cap guard, so over-cap owners still incur charges.",
+  "example": "A voice message from an owner already at the cost cap still incurs provider charges",
+  "fix_example": "Evaluate cost-cap and rate guards before transcribing, after authorization, and release the claim when refused.",
+  "trap": "When transcription is free or no cost cap is configured, so ordering does not matter.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "duckbugio/flock",
+    "pr_number": 86,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by DuckBugAgent (MIT); verbatim comment not stored. Source: https://github.com/duckbugio/flock/pull/86#discussion_r4143690040 at cmd/flock-telegram/secretary.go:583.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

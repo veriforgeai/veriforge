@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-publication-identity-read-after-snapshot",
+  "bank": "production",
+  "language": "Python",
+  "class": "publication-identity-read-after-snapshot",
+  "category": "data-integrity",
+  "trigger": "Source changes inside snapshot; identity read after snapshot matches end check",
+  "guard_missing": "Capture publication identity before opening the snapshot",
+  "root_cause": "Publication identity is read after the snapshot opens, so edits inside the snapshot match the end check.",
+  "example": "Skill edited during snapshot is published without conflict because start and end identities agree",
+  "fix_example": "Capture the publication identity before opening the snapshot, then compare the end state against that captured value.",
+  "trap": "Not a bug when identity is captured before snapshot and compared afterward",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "NVIDIA/SkillEvaluator",
+    "pr_number": 1137,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by rng1995 (Apache-2.0); verbatim comment not stored. Source: https://github.com/NVIDIA/SkillEvaluator/pull/1137#discussion_r4961096377 at src/skillevaluator/tier3/nemo_gym/runner.py:839.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

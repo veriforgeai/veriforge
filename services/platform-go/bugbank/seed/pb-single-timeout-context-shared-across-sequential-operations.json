@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-single-timeout-context-shared-across-sequential-operations",
+  "bank": "production",
+  "language": "Go",
+  "class": "single-timeout-context-shared-across-sequential-operations",
+  "category": "concurrency",
+  "trigger": "One WithTimeout context shared across several sequential network or DB operations",
+  "guard_missing": "Give each operation its own timeout; keep per-connection deadlines separate",
+  "root_cause": "One WithTimeout context wraps several sequential network calls, so earlier calls consume the deadline of later ones.",
+  "example": "Shared 3s context lets op1 exhaust op2 budget; repeated timeout causes connection churn.",
+  "fix_example": "Derive a separate WithTimeout or deadline for each operation instead of sharing one context.",
+  "trap": "Not a bug for one operation or an intentional request-budget deadline",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "uptrace.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (uptrace.dev); verbatim page text not stored. Source: https://uptrace.dev/blog/golang-context-timeout.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

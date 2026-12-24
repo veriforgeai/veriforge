@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-await-not-propagated-into-conditional-branches",
+  "bank": "production",
+  "language": "Go",
+  "class": "await-not-propagated-into-conditional-branches",
+  "category": "api-contract",
+  "trigger": "await applied to conditional whose branch assertion hides undefined",
+  "guard_missing": "unwrap awaited promise type through conditional branches before nullish check",
+  "root_cause": "Outer await is not propagated into conditional branches, so branch assertion hides a possibly undefined value.",
+  "example": "awaited conditional branch assertion hides rejected undefined, suggestion throws TypeError",
+  "fix_example": "Propagate the awaited promise type through conditional branches before deciding the expression can be nullish.",
+  "trap": "Not a bug when the awaited expression's branches are already non-nullish at runtime.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "web-infra-dev/rslint",
+    "pr_number": 2614,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by fansenze (MIT); verbatim comment not stored. Source: https://github.com/web-infra-dev/rslint/pull/2614#discussion_r4661507760 at internal/plugins/typescript/rules/strict_boolean_expressions/strict_boolean_expressions.go:916.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go",
+      "js-runtime-spec"
+    ]
+  }
+}

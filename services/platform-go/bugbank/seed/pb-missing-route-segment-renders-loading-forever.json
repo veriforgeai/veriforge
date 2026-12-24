@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-missing-route-segment-renders-loading-forever",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "missing-route-segment-renders-loading-forever",
+  "category": "ui-state",
+  "trigger": "URL lacks required route segment so no fetch starts and loading persists",
+  "guard_missing": "Reject incomplete route parameters before entering the loading branch",
+  "root_cause": "Incomplete route parameters skip fetching, leaving project undefined and error null so loading shows forever.",
+  "example": "Path containing only owner renders loading indicator forever with no request made",
+  "fix_example": "Validate owner and repository segments before the loading branch and render not-found for incomplete routes.",
+  "trap": "Not a bug when a fetch still triggers for the incomplete route",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "framna-dk/framna-docs",
+    "pr_number": 683,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/framna-dk/framna-docs/pull/683#discussion_r3086689363 at src/app/(authed)/(project-doc)/[...slug]/page.tsx:56.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

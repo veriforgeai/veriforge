@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-host-matcher-mismatches-normalized-host",
+  "bank": "production",
+  "language": "Go",
+  "class": "host-matcher-mismatches-normalized-host",
+  "category": "api-contract",
+  "trigger": "Host helper strips top-level domain but the switch list matches full hostnames",
+  "guard_missing": "Normalize both sides the same way before comparing hostnames",
+  "root_cause": "Host normalization strips the top-level domain, but the switch cases list full hostnames, so those headers never apply.",
+  "example": "GetHost returns downshiftology while the switch case checks downshiftology.com, so headers never apply",
+  "fix_example": "Normalize both the extracted host and every case entry the same way before matching hostnames.",
+  "trap": "Not a bug when every listed host lacks a suffix or the helper preserves full hostnames.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "reaper47/recipya",
+    "pr_number": 353,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by reaper47 (GPL-3.0); verbatim comment not stored. Source: https://github.com/reaper47/recipya/pull/353#discussion_r1642648520 at internal/services/http.go:42.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-argv-env-serialized-into-url-query",
+  "bank": "production",
+  "language": "Python",
+  "class": "argv-env-serialized-into-url-query",
+  "category": "security",
+  "trigger": "Default client transport encodes command arguments and environment variables into websocket query string.",
+  "guard_missing": "Send long command and environment via request body or file upload, not URL query.",
+  "root_cause": "Default websocket transport serializes argv and env into query string, exposing inline code and credentials in proxy logs.",
+  "example": "Inline script and API key environment variable produce huge URL captured in proxy logs.",
+  "fix_example": "Send command arguments and environment in request body or uploaded file, never URL query string.",
+  "trap": "Not a bug when control mode sends the same data in a JSON body.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ag2ai/ag2",
+    "pr_number": 3368,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by vvlrff (Apache-2.0); verbatim comment not stored. Source: https://github.com/ag2ai/ag2/pull/3368#discussion_r4329457336 at ag2/extensions/sprites/sandbox.py:115.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

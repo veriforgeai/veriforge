@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-removed-key-check-allows-uninitialized-weights",
+  "bank": "production",
+  "language": "Python",
+  "class": "removed-key-check-allows-uninitialized-weights",
+  "category": "error-handling",
+  "trigger": "Parameter server skips unproduced checkpoint keys; empty-init workers keep random weights.",
+  "guard_missing": "Keep missing-key fail-fast check with explicit MTP allowlist.",
+  "root_cause": "Removed fail-fast lets checkpoint updates omit keys, leaving empty-init rollout workers with random uninitialized weights.",
+  "example": "Removed validation lets restored rollout workers infer with random uninitialized weights.",
+  "fix_example": "Keep missing-key check, allow only explicitly whitelisted mtp keys, and raise for other missing keys.",
+  "trap": "Not a bug when every checkpoint key is produced and registered.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "InternLM/xtuner",
+    "pr_number": 2339,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ShilohYu (Apache-2.0); verbatim comment not stored. Source: https://github.com/InternLM/xtuner/pull/2339#discussion_r4752716224 at xtuner/v1/rl/weight_update/transport.py:1040.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

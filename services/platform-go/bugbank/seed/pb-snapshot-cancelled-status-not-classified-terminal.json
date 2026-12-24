@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-snapshot-cancelled-status-not-classified-terminal",
+  "bank": "production",
+  "language": "Python",
+  "class": "snapshot-cancelled-status-not-classified-terminal",
+  "category": "api-contract",
+  "trigger": "Streaming client handles only INPUT_REQUIRED snapshot status specially",
+  "guard_missing": "Classify CANCELED snapshot status as terminal and raise cancellation error",
+  "root_cause": "Snapshot branch handles only input-required status, so a canceled snapshot returns its partial artifact as a normal reply.",
+  "example": "A single CANCELED Task snapshot returns its partial artifact as normal reply",
+  "fix_example": "Classify canceled snapshot status as terminal, raising the cancellation error while preserving task and artifacts.",
+  "trap": "Not a bug when a separate status update event always follows the snapshot.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ag2ai/ag2",
+    "pr_number": 3494,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Lancetnik (Apache-2.0); verbatim comment not stored. Source: https://github.com/ag2ai/ag2/pull/3494#discussion_r4392376505 at ag2/a2a/client.py:584.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python",
+      "protocol-spec"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-derived-field-owner-lookup-mismatch",
+  "bank": "production",
+  "language": "Go",
+  "class": "derived-field-owner-lookup-mismatch",
+  "category": "error-handling",
+  "trigger": "Derived field value comes from one source but owner lookup uses another",
+  "guard_missing": "owner attribution resolved from the field whose value was actually used",
+  "root_cause": "Swap-limit value derives from memory limit, but owner lookup uses swap key, reporting unknown when only memory owner set.",
+  "example": "Swap limit copied from memory limit reports unknown because swap owner looked up",
+  "fix_example": "Look up owner using the source field key for cross-field derived values, or combine contributing owners.",
+  "trap": "Fields with no cross-field derivation or identical owner keys",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "containerd/nri",
+    "pr_number": 268,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by chrishenzie (Apache-2.0); verbatim comment not stored. Source: https://github.com/containerd/nri/pull/268#discussion_r4496375012 at pkg/runtime-tools/generate/generate.go:1189.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

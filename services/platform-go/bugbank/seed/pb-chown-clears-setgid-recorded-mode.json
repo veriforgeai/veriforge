@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-chown-clears-setgid-recorded-mode",
+  "bank": "production",
+  "language": "Go",
+  "class": "chown-clears-setgid-recorded-mode",
+  "category": "data-integrity",
+  "trigger": "Ownership change via chown strips setgid bits after the file mode was recorded",
+  "guard_missing": "Restore recorded permission bits with chmod after chown, then record mode",
+  "root_cause": "chown strips setuid/setgid bits after mode was recorded, so entry mode diverges from actual file mode.",
+  "example": "Installer records a setgid directory mode, then chown silently clears the setgid bit",
+  "fix_example": "After chown succeeds, chmod back to the requested mode, then stat and record the resulting mode.",
+  "trap": "Not a bug when recorded mode excludes special bits or a later chmod restores them.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "canonical/chisel",
+    "pr_number": 338,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by upils (AGPL-3.0); verbatim comment not stored. Source: https://github.com/canonical/chisel/pull/338#discussion_r4295684495 at internal/fsutil/create.go:166.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

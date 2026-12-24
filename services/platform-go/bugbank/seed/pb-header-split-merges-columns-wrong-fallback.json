@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-header-split-merges-columns-wrong-fallback",
+  "bank": "production",
+  "language": "Go",
+  "class": "header-split-merges-columns-wrong-fallback",
+  "category": "api-contract",
+  "trigger": "Single-space header merges column names so whitespace split yields too few columns",
+  "guard_missing": "Prefer token regex or retry it when one split column holds multiple known tokens",
+  "root_cause": "Header split on tabs or double spaces only falls back to token regex when fewer than two columns result.",
+  "example": "Rows 2 0 0 and 4 0 1 yield devices 2, 4 instead of logic IDs 0, 1",
+  "fix_example": "Use the token regex first, or retry it when a split column contains multiple known tokens.",
+  "trap": "Not a bug if the header always separates columns with tabs or two spaces",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "flitai-io/gpuworks",
+    "pr_number": 718,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by MatheMatrix (Apache-2.0); verbatim comment not stored. Source: https://github.com/flitai-io/gpuworks/pull/718#discussion_r4852184174 at internal/agent/gpu/ascend_visible.go:76.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

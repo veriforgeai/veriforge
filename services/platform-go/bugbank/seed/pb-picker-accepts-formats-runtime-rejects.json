@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-picker-accepts-formats-runtime-rejects",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "picker-accepts-formats-runtime-rejects",
+  "category": "api-contract",
+  "trigger": "file picker accepts media formats the selected backend rejects at submit",
+  "guard_missing": "restrict accepted formats to adapter support and validate before upload",
+  "root_cause": "File picker accepts MP3, M4A, Ogg and WebM while the WAV-only backend rejects them at submit with unsupported_audio.",
+  "example": "picker offers MP3 and M4A though template only accepts RIFF WAV",
+  "fix_example": "Restrict accepted audio types to the selected adapter's supported formats and validate before upload, showing the restriction in the hint.",
+  "trap": "Not a bug when the backend transcodes or accepts every format offered by the picker.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "flitai-io/gpuworks",
+    "pr_number": 620,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by LauraGPT (Apache-2.0); verbatim comment not stored. Source: https://github.com/flitai-io/gpuworks/pull/620#discussion_r4825123783 at ui/src/pages/playground/DecisionAudioSection.tsx:60.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

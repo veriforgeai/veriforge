@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-hardcoded-shortcut-label-wrong-platform",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "hardcoded-shortcut-label-wrong-platform",
+  "category": "ui-state",
+  "trigger": "Context menu renders a literal Ctrl+C shortcut label on macOS terminals",
+  "guard_missing": "Label not derived from platform modifier or translation catalog",
+  "root_cause": "Context menu hardcodes literal Ctrl+C shortcut label, wrong on macOS and bypassing translation.",
+  "example": "Menu shows Ctrl+C on macOS where users expect Cmd+C",
+  "fix_example": "Derive the displayed modifier from detected OS and pass the label through the translation function.",
+  "trap": "Platforms where Ctrl is the actual bound copy shortcut, not macOS.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "lazylabz/gomander-app",
+    "pr_number": 230,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by moisesrj97 (GPL-3.0); verbatim comment not stored. Source: https://github.com/lazylabz/gomander-app/pull/230#discussion_r3849901071 at cmd/gomander/frontend/src/screens/LogsScreen/components/CommandTerminal.tsx:190.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

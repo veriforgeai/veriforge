@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-runtime-protocol-rejects-getattr-proxy",
+  "bank": "production",
+  "language": "Python",
+  "class": "runtime-protocol-rejects-getattr-proxy",
+  "category": "api-contract",
+  "trigger": "Python 3.12 protocol isinstance uses static lookup and rejects __getattr__ delegation",
+  "guard_missing": "Type checks should tolerate delegation proxies, or registration should be explicit",
+  "root_cause": "Python 3.12 runtime protocol isinstance uses static lookup and rejects objects delegating methods through __getattr__.",
+  "example": "Wrapper forwarding sandbox methods through __getattr__ fails isinstance though calls succeed",
+  "fix_example": "Resolve callable directly or use duck-typed check tolerating __getattr__ delegation.",
+  "trap": "Not a bug when objects implement protocol methods on their own class.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ag2ai/ag2",
+    "pr_number": 3866,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by vvlrff (Apache-2.0); verbatim comment not stored. Source: https://github.com/ag2ai/ag2/pull/3866#discussion_r4951139007 at ag2/tools/sandbox/adapter/code.py:124.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

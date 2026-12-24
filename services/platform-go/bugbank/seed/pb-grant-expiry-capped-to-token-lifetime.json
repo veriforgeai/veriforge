@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-grant-expiry-capped-to-token-lifetime",
+  "bank": "production",
+  "language": "Rust",
+  "class": "grant-expiry-capped-to-token-lifetime",
+  "category": "api-contract",
+  "trigger": "Service grant expiry capped automatically at access token lifetime.",
+  "guard_missing": "Cap expiry only when explicitly configured during grant creation.",
+  "root_cause": "Grant creation caps expiry at access token lifetime; grants cannot renew, so service breaks at expiry.",
+  "example": "Long-lived service grant expires with token and cannot be renewed.",
+  "fix_example": "Keep grant expiry open; allow max_lifetime capping only when explicitly configured at grant creation.",
+  "trap": "Service grants are intentionally short-lived or renewed elsewhere.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cloud-plane/iam",
+    "pr_number": 1645,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by gtema (Apache-2.0); verbatim comment not stored. Source: https://github.com/cloud-plane/iam/pull/1645#discussion_r4826114723 at crates/core/src/service_grant/service.rs:364.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

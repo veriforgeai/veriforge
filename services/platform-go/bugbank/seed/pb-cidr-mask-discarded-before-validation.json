@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cidr-mask-discarded-before-validation",
+  "bank": "production",
+  "language": "Go",
+  "class": "cidr-mask-discarded-before-validation",
+  "category": "api-contract",
+  "trigger": "user supplies IP with invalid mask or IPv6; prefix cut off unchecked",
+  "guard_missing": "validate full value with net.ParseCIDR and require IPv4",
+  "root_cause": "applyIPFlag cuts off the mask at slash and parses only address, accepting invalid masks and IPv6.",
+  "example": "applyIPFlag splits at slash and parses only address, accepting /99 mask later failing downstream ParseCIDR",
+  "fix_example": "Parse full value with ParseCIDR, require IPv4, and append default mask only when missing.",
+  "trap": "Not a bug when full CIDR is validated and IPv4 required downstream.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "unikraft/kraftkit",
+    "pr_number": 3016,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by craciunoiuc (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/unikraft/kraftkit/pull/3016#discussion_r5036796118 at internal/cli/kraft/run/utils.go:188.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

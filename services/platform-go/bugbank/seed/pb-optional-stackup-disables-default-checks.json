@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-optional-stackup-disables-default-checks",
+  "bank": "production",
+  "language": "Rust",
+  "class": "optional-stackup-disables-default-checks",
+  "category": "api-contract",
+  "trigger": "Optional kicad stackup replaces default; boards without stackup skip checks.",
+  "guard_missing": "Keep default estimated profile for estimation checks; gate only declared-stackup qualification.",
+  "root_cause": "Optional stackup makes profile None without declared stackup, silently skipping checks in conditionals.",
+  "example": "Signal-integrity and ampacity checks silently stop when routed board declares no stackup.",
+  "fix_example": "Use default estimated profile for checks needing only estimate; gate only declared-stackup qualification.",
+  "trap": "Not a bug when skipping undeclared-stackup checks is intended.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "absmach/synth",
+    "pr_number": 721,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by rodneyosodo (Apache-2.0); verbatim comment not stored. Source: https://github.com/absmach/synth/pull/721#discussion_r4958818213 at crates/synth-cli/src/main.rs:8821.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

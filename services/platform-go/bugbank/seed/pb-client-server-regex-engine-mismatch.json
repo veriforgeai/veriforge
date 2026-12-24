@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-client-server-regex-engine-mismatch",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "client-server-regex-engine-mismatch",
+  "category": "api-contract",
+  "trigger": "UI validates regex with JS RegExp, backend uses RE2",
+  "guard_missing": "Reject RE2-incompatible constructs before preview and save",
+  "root_cause": "UI validates and previews patterns with JS RegExp while Go backend compiles with RE2.",
+  "example": "Lookbehind pattern validates and previews, backend rejects it on save",
+  "fix_example": "Reject lookbehind and backreferences before preview and save, matching backend RE2 compilation rules.",
+  "trap": "Not a bug when client and backend share the same regex engine and syntax",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "dataiku/kiji-proxy",
+    "pr_number": 540,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Davidnet (Apache-2.0); verbatim comment not stored. Source: https://github.com/dataiku/kiji-proxy/pull/540#discussion_r3500298365 at chrome-extension/options.js:335.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-env-default-ignores-secondary-source",
+  "bank": "production",
+  "language": "Python",
+  "class": "env-default-ignores-secondary-source",
+  "category": "data-integrity",
+  "trigger": "Environment defaults use setdefault on one config map, ignoring values from another map.",
+  "guard_missing": "Apply default only when neither config source already sets that environment variable.",
+  "root_cause": "setdefault checks only one config map, so injected defaults override explicit values in secondary runtime environment map.",
+  "example": "ROCm defaults injected per spec while a runtime env map already sets variable.",
+  "fix_example": "Apply default only when neither spec.env_vars nor runtime environment map already defines that variable.",
+  "trap": "Not a bug when defaults fill only values no configuration source can set.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "areal-project/AReaL",
+    "pr_number": 2226,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sitabulaixizawaluduo (Apache-2.0); verbatim comment not stored. Source: https://github.com/areal-project/AReaL/pull/2226#discussion_r5028403894 at areal/trainer/rl_trainer.py:1619.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

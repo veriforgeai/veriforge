@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-consistency-retry-gated-to-single-platform",
+  "bank": "production",
+  "language": "Rust",
+  "class": "consistency-retry-gated-to-single-platform",
+  "category": "data-integrity",
+  "trigger": "consistency relies on forced retry that only loops on macOS",
+  "guard_missing": "rollback partial write or run compensating retry on every platform",
+  "root_cause": "Monero write commits before Tari write fails; forced retry only exists on macOS, leaving mismatched pins.",
+  "example": "Monero seed encrypted under old PIN, Tari write fails, Linux retry never re-runs write",
+  "fix_example": "Roll back or rewrite the partially committed credential on any platform when the paired write fails.",
+  "trap": "not a bug when the partial write is rolled back before returning error",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "tari-project/universe",
+    "pr_number": 3483,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by brianp (NOASSERTION); verbatim comment not stored. Source: https://github.com/tari-project/universe/pull/3483#discussion_r4457096508 at src-tauri/src/internal_wallet.rs:667.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unquoted-hyphen-value-breaks-search-expression",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "unquoted-hyphen-value-breaks-search-expression",
+  "category": "api-contract",
+  "trigger": "Folder name with hyphen is interpolated unquoted into a search expression",
+  "guard_missing": "Quote the folder value and call the documented POST search endpoint",
+  "root_cause": "Unquoted folder name in GET search expression interprets hyphen as NOT operator; endpoint should be POST",
+  "example": "Folder value with hyphen parses as minus operator, returning unexpected assets",
+  "fix_example": "Send documented POST search with JSON body and quote folder values, e.g. asset_folder:\"conference-gallery/*\"",
+  "trap": "GET search is the documented endpoint and folder values contain no search operators",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "asyncapi/conference-website",
+    "pr_number": 1096,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by princerajpoot20 (Apache-2.0); verbatim comment not stored. Source: https://github.com/asyncapi/conference-website/pull/1096#discussion_r4437229446 at lib/gallery/cloudinary.ts:173.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

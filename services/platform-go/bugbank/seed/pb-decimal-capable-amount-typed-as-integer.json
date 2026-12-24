@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-decimal-capable-amount-typed-as-integer",
+  "bank": "production",
+  "language": "Rust",
+  "class": "decimal-capable-amount-typed-as-integer",
+  "category": "api-contract",
+  "trigger": "Decimal-capable coin amount field typed Uint128 panics or rejects fractional values",
+  "guard_missing": "Must use Decimal type for amounts that can carry fractional values",
+  "root_cause": "Coin amount field uses Uint128 though values may carry decimals, panicking on fractional input.",
+  "example": "Token amount struct declares Uint128 for a decimal coin, failing when amount has fraction",
+  "fix_example": "Declare amount as Decimal so fractional coin values serialize and parse without panic.",
+  "trap": "Not a bug when amount is always integer base units with no fractional component.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "skip-mev/skip-go-cosmwasm-contracts",
+    "pr_number": 170,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by thal0x (Apache-2.0); verbatim comment not stored. Source: https://github.com/skip-mev/skip-go-cosmwasm-contracts/pull/170#discussion_r2527706505 at contracts/adapters/swap/injective/src/contract.rs:53.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

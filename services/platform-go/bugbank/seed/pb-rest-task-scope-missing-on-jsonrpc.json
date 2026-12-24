@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-rest-task-scope-missing-on-jsonrpc",
+  "bank": "production",
+  "language": "Python",
+  "class": "rest-task-scope-missing-on-jsonrpc",
+  "category": "security",
+  "trigger": "Caller with invoke permission sends raw JSON-RPC task methods with arbitrary taskId",
+  "guard_missing": "Apply the task scope check to JSON-RPC invoke and method routes",
+  "root_cause": "JSON-RPC invoke routes lack the task ownership scope check, allowing callers to reference arbitrary task IDs.",
+  "example": "Client cancels another user's remote task through the JSON-RPC task endpoint",
+  "fix_example": "Apply the same task scope validation to JSON-RPC invoke and method routes, rejecting task IDs the caller does not own.",
+  "trap": "Not a bug if remote agent enforces task ownership for every method",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "IBM/mcp-context-forge",
+    "pr_number": 7838,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Lang-Akshay (Apache-2.0); verbatim comment not stored. Source: https://github.com/IBM/mcp-context-forge/pull/7838#discussion_r4889070115 at mcpgateway/main.py:5889.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

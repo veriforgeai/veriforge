@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-proxy-config-inconsistently-skips-loopback",
+  "bank": "production",
+  "language": "Go",
+  "class": "proxy-config-inconsistently-skips-loopback",
+  "category": "api-contract",
+  "trigger": "Starlark probe uses httpproxy ProxyFunc, which skips loopback.",
+  "guard_missing": "Share proxy resolution so both probes treat loopback identically.",
+  "root_cause": "Starlark probe uses httpproxy.ProxyFunc which always skips loopback; HTTP probe proxies every host.",
+  "example": "Same proxy_url proxies all HTTP hosts but skips localhost probes.",
+  "fix_example": "Share proxy parsing and ProxyFunc in common/httpclient so both probes apply identical loopback and no_proxy semantics.",
+  "trap": "Loopback bypass is documented behavior for both probe types.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cloudprober/cloudprober",
+    "pr_number": 1513,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by manugarg (Apache-2.0); verbatim comment not stored. Source: https://github.com/cloudprober/cloudprober/pull/1513#discussion_r4276364283 at probes/starlark/starlark.go:155.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

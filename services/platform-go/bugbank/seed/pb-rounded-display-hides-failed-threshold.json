@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-rounded-display-hides-failed-threshold",
+  "bank": "production",
+  "language": "Python",
+  "class": "rounded-display-hides-failed-threshold",
+  "category": "error-handling",
+  "trigger": "Failed boundary check formatted after rounding, showing value equal to limit",
+  "guard_missing": "Keep displayed value strictly beyond cutoff or state the inequality precisely",
+  "root_cause": "Half-width is rounded before ceiling, so a just-failed check prints the same limit value",
+  "example": "Error text says value exceeds limit while printing the rounded limit value",
+  "fix_example": "Format failed widths with more precision or use an inequality when rounding collapses to the cutoff",
+  "trap": "Not a bug when the failing value remains visibly above the threshold after rounding",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "NVIDIA/SkillEvaluator",
+    "pr_number": 1164,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by chrisknvidia (Apache-2.0); verbatim comment not stored. Source: https://github.com/NVIDIA/SkillEvaluator/pull/1164#discussion_r4986932082 at src/skillevaluator/tier3/dataset_sufficiency.py:71.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

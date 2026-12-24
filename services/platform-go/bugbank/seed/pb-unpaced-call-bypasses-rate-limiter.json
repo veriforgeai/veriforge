@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unpaced-call-bypasses-rate-limiter",
+  "bank": "production",
+  "language": "Python",
+  "class": "unpaced-call-bypasses-rate-limiter",
+  "category": "error-handling",
+  "trigger": "cleanup path calls the client directly instead of through the shared pacing wrapper",
+  "guard_missing": "route switch bot deactivation through the same paced call helper",
+  "root_cause": "Cleanup path calls the client directly, bypassing the pacing wrapper, so a rate-limit 429 fails immediately.",
+  "example": "deactivating the bot on an account near its rate limit fails immediately with a 429",
+  "fix_example": "Route Switch bot deactivation through the same paced call helper used elsewhere.",
+  "trap": "Not a bug when that call is one-off and the client already retries rate-limit replies.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "sandbox-quantum/switch",
+    "pr_number": 2926,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by petr-sandbox (NOASSERTION); verbatim comment not stored. Source: https://github.com/sandbox-quantum/switch/pull/2926#discussion_r5021651747 at core/switch_core/bridges/collaboration/zulip/adapter.py:1142.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

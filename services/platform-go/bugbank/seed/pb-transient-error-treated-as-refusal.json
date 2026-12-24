@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-transient-error-treated-as-refusal",
+  "bank": "production",
+  "language": "Go",
+  "class": "transient-error-treated-as-refusal",
+  "category": "error-handling",
+  "trigger": "Fallback loop treats any mint failure as refusal, including transient errors",
+  "guard_missing": "continue only on refusal errors; abort or retry transient failures",
+  "root_cause": "Walk treats every mint error as refusal, failing over to another App installation.",
+  "example": "Rate limit or server error on one credential fails over to another account",
+  "fix_example": "Close the body and stop walking on non-refusal errors; continue only on confirmed 422 refusals.",
+  "trap": "Only a non-rate-limit 422 response justifies moving to the next installation.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "octo-sts/app",
+    "pr_number": 1908,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by spencebl (Apache-2.0); verbatim comment not stored. Source: https://github.com/octo-sts/app/pull/1908#discussion_r4616171052 at pkg/octosts/octosts.go:635.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

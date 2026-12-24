@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-section-node-key-bypasses-tag-validator",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "section-node-key-bypasses-tag-validator",
+  "category": "error-handling",
+  "trigger": "Clicking a custom row keyed like a section node skips validation",
+  "guard_missing": "Check collection node type is item before taking option path",
+  "root_cause": "Option classification accepts section nodes, so clicking a section key emits value without running tag validation.",
+  "example": "TagInput section key committed as option, skipping validateTag and normalizeTag",
+  "fix_example": "Check the selected node type is an item before using option path; otherwise validate as typed.",
+  "trap": "Not a bug when sections absent or validation disabled for custom values",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cube-js/cube-ui-kit",
+    "pr_number": 1443,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by tenphi (MIT); verbatim comment not stored. Source: https://github.com/cube-js/cube-ui-kit/pull/1443#discussion_r4133643544 at src/components/fields/TagInput/TagInput.tsx:1144.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

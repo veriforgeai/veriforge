@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-allowlist-filter-collapses-value-to-unknown",
+  "bank": "production",
+  "language": "Go",
+  "class": "allowlist-filter-collapses-value-to-unknown",
+  "category": "error-handling",
+  "trigger": "On disallowed char or length, filter swaps whole value for placeholder.",
+  "guard_missing": "Sanitize or escape value and truncate, instead of discarding the diagnostic.",
+  "root_cause": "Error-code filter returns unknown for disallowed chars or over 64 bytes, discarding diagnostic.",
+  "example": "terminal_reason containing colon or space logs as unknown, not real reason.",
+  "fix_example": "Escape value for logging, truncate to 64 runes, reserve unknown for empty only.",
+  "trap": "When value is genuinely empty, unknown is the only honest result.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "duckbugio/flock",
+    "pr_number": 87,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by DuckBugAgent (MIT); verbatim comment not stored. Source: https://github.com/duckbugio/flock/pull/87#discussion_r4144134157 at cmd/flock-telegram/secretary.go:801.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

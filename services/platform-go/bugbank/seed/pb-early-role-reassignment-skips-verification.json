@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-early-role-reassignment-skips-verification",
+  "bank": "production",
+  "language": "Python",
+  "class": "early-role-reassignment-skips-verification",
+  "category": "security",
+  "trigger": "Fixture flagged as eval input before signature check, skipping the later finding",
+  "guard_missing": "Run signature verification before replacing the classified role",
+  "root_cause": "Assigning eval-input role before image-signature verification disables the later check and hides unverified-image findings",
+  "example": "Earlier state assignment makes a later guard conditional false, suppressing its finding",
+  "fix_example": "Verify image signature before replacing the role, and keep the unverified-image flag when verification fails",
+  "trap": "Not a bug when the reassigned item can never require the skipped verification",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "NVIDIA/SkillEvaluator",
+    "pr_number": 1147,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by chrisknvidia (Apache-2.0); verbatim comment not stored. Source: https://github.com/NVIDIA/SkillEvaluator/pull/1147#discussion_r4982204418 at src/skillevaluator/validators/skillspector_scope.py:558.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

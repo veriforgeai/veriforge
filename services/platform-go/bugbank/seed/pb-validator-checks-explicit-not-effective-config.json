@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-validator-checks-explicit-not-effective-config",
+  "bank": "production",
+  "language": "Go",
+  "class": "validator-checks-explicit-not-effective-config",
+  "category": "security",
+  "trigger": "Validator checks explicit TLS only; nil block inherits target credentials.",
+  "guard_missing": "Validate effective merged security config, including target fallback, before endpoint change.",
+  "root_cause": "Validation checks only explicit config, ignoring inherited target TLS used by new endpoint.",
+  "example": "Task has nil full-migrate security; attacker changes pd_addr, target TLS placeholders still valid.",
+  "fix_example": "Validate endpoint changes against effective merged TLS config, including target security fallback.",
+  "trap": "Not a bug when fallback cannot target another host or endpoint.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pingcap/tiflow",
+    "pr_number": 12962,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by joechenrh (Apache-2.0); verbatim comment not stored. Source: https://github.com/pingcap/tiflow/pull/12962#discussion_r4625108102 at dm/master/openapi_task.go:71.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

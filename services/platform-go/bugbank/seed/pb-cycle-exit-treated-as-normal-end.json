@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cycle-exit-treated-as-normal-end",
+  "bank": "production",
+  "language": "Python",
+  "class": "cycle-exit-treated-as-normal-end",
+  "category": "error-handling",
+  "trigger": "loop exits because visited set already contains current ancestor",
+  "guard_missing": "distinguish cycle termination from clean break and raise error",
+  "root_cause": "Cycle detected by visited set exits loop like a normal break, silently returning footer instead of raising.",
+  "example": "cyclic comment ancestry silently returns footer location instead of raising cycle error",
+  "fix_example": "Track why the loop exited and raise a cycle error when an ancestor repeats.",
+  "trap": "not a bug when the visited set only exits on known sentinel values",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "sooperset/mcp-atlassian",
+    "pr_number": 1627,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by AmirF194 (MIT); verbatim comment not stored. Source: https://github.com/sooperset/mcp-atlassian/pull/1627#discussion_r3879945942 at src/mcp_atlassian/confluence/comments.py:293.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

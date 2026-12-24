@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-preventdefault-reset-breaks-unbound-native-inputs",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "preventdefault-reset-breaks-unbound-native-inputs",
+  "category": "ui-state",
+  "trigger": "Action form reset handler calls preventDefault, skipping native reset of unowned inputs",
+  "guard_missing": "Manually reset unbound controls while preventing writes only to bound fields",
+  "root_cause": "Reset handler calls preventDefault for action forms, cancelling native reset of controls the controller does not own.",
+  "example": "Bare input in action form keeps edited value after form.reset()",
+  "fix_example": "Prevent default only for bound fields, or manually reset unbound controls per HTML reset algorithm.",
+  "trap": "Not a bug when every form control is owned by the form controller",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cube-js/cube-ui-kit",
+    "pr_number": 1438,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by tenphi (MIT); verbatim comment not stored. Source: https://github.com/cube-js/cube-ui-kit/pull/1438#discussion_r4122768454 at src/components/form/Form/ModernFormRoot.tsx:176.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

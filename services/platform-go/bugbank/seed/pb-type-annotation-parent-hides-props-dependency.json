@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-type-annotation-parent-hides-props-dependency",
+  "bank": "production",
+  "language": "Go",
+  "class": "type-annotation-parent-hides-props-dependency",
+  "category": "ui-state",
+  "trigger": "Mapped type annotation on destructuring pattern becomes AST parent of the binding",
+  "guard_missing": "Compare function block directly against unwrapped variable initializer",
+  "root_cause": "Type annotation becomes AST parent of binding, so initializer check misclassifies props callback as stable",
+  "example": "Hook callback destructured from props with annotated type is treated as stable",
+  "fix_example": "Compare function block against unwrapped variable initializer, ignoring the type annotation parent in ESTree",
+  "trap": "Not a bug if dependency analysis unwraps type annotations before parent checks",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "web-infra-dev/rslint",
+    "pr_number": 2690,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by fansenze (MIT); verbatim comment not stored. Source: https://github.com/web-infra-dev/rslint/pull/2690#discussion_r4799643129 at internal/plugins/react_hooks/rules/exhaustive_deps/analysis.go:234.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

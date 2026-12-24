@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-frame-walk-overshoots-stack-root",
+  "bank": "production",
+  "language": "Python",
+  "class": "frame-walk-overshoots-stack-root",
+  "category": "error-handling",
+  "trigger": "Logging called directly from C makes every frame belong to logging module",
+  "guard_missing": "Loop checks frame truthiness without stopping at the last frame",
+  "root_cause": "Loop walks past the last stack frame instead of stopping, yielding too-large caller depth",
+  "example": "Thread started with log warning causes too-large depth and loses the record",
+  "fix_example": "Stop walking when frame lacks f_back; compute depth from the final frame",
+  "trap": "Not a bug when callers always include a non-logging Python frame",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "permitio/opal",
+    "pr_number": 1000,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by zeevmoney (Apache-2.0); verbatim comment not stored. Source: https://github.com/permitio/opal/pull/1000#discussion_r4482655970 at packages/opal-common/opal_common/logging_utils/intercept.py:18.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-yaml-anchor-merge-key-unaware-edit",
+  "bank": "production",
+  "language": "Go",
+  "class": "yaml-anchor-merge-key-unaware-edit",
+  "category": "data-integrity",
+  "trigger": "Kraftfile target inherits kconfig through a YAML anchor or merge key",
+  "guard_missing": "resolve or reject anchors, aliases and merge keys before editing",
+  "root_cause": "findMappingValue reads only own keys, ignoring YAML anchors and merge keys, so edits drop inherited kconfig.",
+  "example": "saving kconfig adds a key that replaces merged inherited symbols or propagates into targets sharing the anchor",
+  "fix_example": "Copy inherited or anchored kconfig into the target before editing, or reject anchors and merge keys.",
+  "trap": "Not a bug when the target owns its kconfig directly without anchors.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "unikraft/kraftkit",
+    "pr_number": 2961,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by craciunoiuc (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/unikraft/kraftkit/pull/2961#discussion_r5001138274 at unikraft/app/save_kconfig.go:107.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

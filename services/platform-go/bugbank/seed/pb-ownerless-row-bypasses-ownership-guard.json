@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-ownerless-row-bypasses-ownership-guard",
+  "bank": "production",
+  "language": "Python",
+  "class": "ownerless-row-bypasses-ownership-guard",
+  "category": "security",
+  "trigger": "NULL-owner legacy row fails manager check; elif guard skips it.",
+  "guard_missing": "Treat ownerless row as manager-only, or require caller claim before updates.",
+  "root_cause": "NULL owner fails manager check and elif guard, so invoke callers overwrite.",
+  "example": "Caller with a2a.invoke changes state and payload of pre-owner-column task row.",
+  "fix_example": "Require manager ownership for ownerless rows, or have callers claim them first.",
+  "trap": "Not a bug when ownerless legacy rows are intentionally open.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "IBM/mcp-context-forge",
+    "pr_number": 7838,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Lang-Akshay (Apache-2.0); verbatim comment not stored. Source: https://github.com/IBM/mcp-context-forge/pull/7838#discussion_r4889070083 at mcpgateway/services/a2a_service.py:4873.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

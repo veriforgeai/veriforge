@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-deferred-metric-record-drops-call-args",
+  "bank": "production",
+  "language": "Go",
+  "class": "deferred-metric-record-drops-call-args",
+  "category": "api-contract",
+  "trigger": "metric recorded from a deferred closure that no longer receives the query and args",
+  "guard_missing": "attribute getter must still receive the per-call query and args",
+  "root_cause": "Deferred metric Record call dropped query and args, so the attribute getter receives empty SQL text.",
+  "example": "exec metric attribute getter receives empty SQL text after the call arguments stop being forwarded",
+  "fix_example": "Forward per-call query and args into the deferred Record call so the attribute getter receives them.",
+  "trap": "The attribute getter ignores query and args, so empty values change nothing.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "XSAM/otelsql",
+    "pr_number": 629,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/XSAM/otelsql/pull/629#discussion_r3762961102 at conn.go:100.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

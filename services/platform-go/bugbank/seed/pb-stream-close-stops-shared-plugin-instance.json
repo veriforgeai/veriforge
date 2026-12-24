@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stream-close-stops-shared-plugin-instance",
+  "bank": "production",
+  "language": "Go",
+  "class": "stream-close-stops-shared-plugin-instance",
+  "category": "resource-lifecycle",
+  "trigger": "Normal stream completion runs OnClose, stopping the shared plugin subprocess instance",
+  "guard_missing": "Close hook cannot distinguish cancellation from completion or shared instance",
+  "root_cause": "Stream close calls Stop on a plugin instance shared by sessions, killing their in-flight streams.",
+  "example": "Closing one stream kills a plugin instance still serving other sessions",
+  "fix_example": "On cancellation cancel only the session's upstream request; stop shared instance only if dedicated",
+  "trap": "Not a bug when each session owns its own dedicated plugin instance",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "langgenius/dify-plugin-daemon",
+    "pr_number": 809,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by fatelei (Apache-2.0); verbatim comment not stored. Source: https://github.com/langgenius/dify-plugin-daemon/pull/809#discussion_r4060737466 at internal/core/io_tunnel/generic.go:204.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cache-key-conflates-different-arg-types-python",
+  "bank": "production",
+  "language": "Python",
+  "class": "cache-key-conflates-different-arg-types",
+  "category": "data-integrity",
+  "trigger": "lru_cache with default typed=False caches equal arguments of different types under one key",
+  "guard_missing": "pass typed=True or normalize argument types before caching",
+  "root_cause": "lru_cache defaults to typed=False, so equal arguments like 5 and 5.0 share one cached result.",
+  "example": "function with type-dependent result called with 5 then 5.0 receives the cached integer result",
+  "fix_example": "Pass typed=True to lru_cache or normalize argument types when the function result depends on type.",
+  "trap": "Not a bug when the function result is identical for all equal argument values.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "thenextgentechinsider.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (thenextgentechinsider.com); verbatim page text not stored. Source: https://thenextgentechinsider.com/posts/when-functoolslru_cache-is-the-wrong-tool-parameters-failure-modes-and-size-aware-alternatives. Merged near-duplicate pattern: Generalized pattern from public documentation case study (www.thenextgentechinsider.com); verbatim page text not stored. Source: https://www.thenextgentechinsider.com/posts/when-functoolslru_cache-is-the-wrong-tool-parameters-failure-modes-and-size-aware-alternatives.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

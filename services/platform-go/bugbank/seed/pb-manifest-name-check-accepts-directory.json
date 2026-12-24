@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-manifest-name-check-accepts-directory",
+  "bank": "production",
+  "language": "Python",
+  "class": "manifest-name-check-accepts-directory",
+  "category": "security",
+  "trigger": "Skill manifest lookup matches entry by name without verifying it is a regular file",
+  "guard_missing": "Require regular file when identifying nested skill manifest before excluding findings",
+  "root_cause": "Manifest check matches any entry named SKILL.md, so a directory passes as nested skill manifest",
+  "example": "A directory named SKILL.md causes the security finding to be excluded and exit zero",
+  "fix_example": "Require the SKILL.md entry to be a regular file, matching skill discovery, before excluding findings",
+  "trap": "Not a bug when discovery already filters entries to regular files",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "NVIDIA/SkillEvaluator",
+    "pr_number": 1147,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by chrisknvidia (Apache-2.0); verbatim comment not stored. Source: https://github.com/NVIDIA/SkillEvaluator/pull/1147#discussion_r4965947606 at src/skillevaluator/validators/skillspector_scope.py:426.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

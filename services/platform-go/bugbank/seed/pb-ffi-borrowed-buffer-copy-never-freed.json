@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-ffi-borrowed-buffer-copy-never-freed",
+  "bank": "production",
+  "language": "Rust",
+  "class": "ffi-borrowed-buffer-copy-never-freed",
+  "category": "resource-lifecycle",
+  "trigger": "Generated FFI glue copies borrowed byte slices natively and never frees them.",
+  "guard_missing": "Free the copied native buffer in a finally block after the foreign call returns.",
+  "root_cause": "Generated FFI glue allocates a native copy for each borrowed slice and never frees it after the call.",
+  "example": "Dart FFI copies each Uint8List argument with calloc, drops the pointer, leaking memory per call.",
+  "fix_example": "Free the allocated native buffer and struct in a finally block after the foreign call returns.",
+  "trap": "Not a bug when the callee takes ownership or the caller frees the buffer.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Uniffi-Dart/uniffi-dart",
+    "pr_number": 149,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by chavic (MIT); verbatim comment not stored. Source: https://github.com/Uniffi-Dart/uniffi-dart/pull/149#discussion_r3893853154 at src/gen/types.rs:433.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

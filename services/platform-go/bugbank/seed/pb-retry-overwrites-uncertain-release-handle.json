@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-retry-overwrites-uncertain-release-handle",
+  "bank": "production",
+  "language": "Python",
+  "class": "retry-overwrites-uncertain-release-handle",
+  "category": "resource-lifecycle",
+  "trigger": "Timed-out reset leaves one scalar URL tracking a possibly committed lease; retry overwrites it",
+  "guard_missing": "Release uncertain URL before new shard claim, or track URLs in a set",
+  "root_cause": "Retry overwrites the single uncertain lease URL instead of releasing it, leaking the first shard lease.",
+  "example": "An environment client retries reset on another shard after a transport timeout, losing the first shard lease forever.",
+  "fix_example": "Release any uncertain lease URL before claiming a new shard, or track them in a set.",
+  "trap": "Not a bug when failed leases are released or the handle is never reused.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "RLinf/RLinf",
+    "pr_number": 2161,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by andylin-hao (Apache-2.0); verbatim comment not stored. Source: https://github.com/RLinf/RLinf/pull/2161#discussion_r5041735778 at rlinf/envs/serving/client.py:1196.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

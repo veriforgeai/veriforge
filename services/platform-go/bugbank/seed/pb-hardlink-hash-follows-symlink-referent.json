@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-hardlink-hash-follows-symlink-referent",
+  "bank": "production",
+  "language": "Go",
+  "class": "hardlink-hash-follows-symlink-referent",
+  "category": "data-integrity",
+  "trigger": "Hashing a newly created hard link opens the path, following symlink targets",
+  "guard_missing": "Hash only when lstat reports a regular file, keeping symlink handling separate",
+  "root_cause": "hashFile opens the new hard-link path normally, following symlinks and hashing the referent instead.",
+  "example": "Hard link pointing at a dangling symlink fails hashing; live symlink hashes its referent",
+  "fix_example": "Hash only when lstat reports a regular file; leave symlink hard links to existing handling.",
+  "trap": "Not a bug when the link target is guaranteed to be a regular file.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "canonical/chisel",
+    "pr_number": 335,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (AGPL-3.0); verbatim comment not stored. Source: https://github.com/canonical/chisel/pull/335#discussion_r4237814443 at internal/fsutil/create.go:91.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-block-in-place-panics-current-thread",
+  "bank": "production",
+  "language": "Rust",
+  "class": "block-in-place-panics-current-thread",
+  "category": "concurrency",
+  "trigger": "Sync wrapper calls block_in_place whenever a Tokio handle exists regardless of runtime flavor",
+  "guard_missing": "Check runtime flavor or run the async work on a dedicated thread runtime",
+  "root_cause": "Sync wrapper calls block_in_place for any Tokio handle, which panics inside a current-thread runtime.",
+  "example": "Bundling from a current-thread Tokio runtime panics when the wrapper enters block_in_place",
+  "fix_example": "Use block_in_place only on multi-thread runtimes; otherwise run the future on a dedicated thread.",
+  "trap": "Not a bug when every caller is guaranteed to execute inside a multi-thread runtime",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "metacall/metassr",
+    "pr_number": 100,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/metacall/metassr/pull/100#discussion_r2921663425 at crates/metassr-bundler/src/lib.rs:128.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

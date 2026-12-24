@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-codegen-keeps-imports-for-moved-runtime",
+  "bank": "production",
+  "language": "Rust",
+  "class": "codegen-keeps-imports-for-moved-runtime",
+  "category": "api-contract",
+  "trigger": "generated file still emits fixed imports after the imported runtime moved elsewhere",
+  "guard_missing": "emit imports only for symbols the generated file actually references",
+  "root_cause": "Generated files keep fixed imports after runtime code moved out, creating unused imports that fail analysis.",
+  "example": "generator moves runtime helpers to a separate file but leaves unused dart:async and dart:convert imports",
+  "fix_example": "Emit only imports the generated file references, or suppress unused-import warnings in generated files.",
+  "trap": "The analyzer is configured to ignore unused-import warnings in generated files.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Uniffi-Dart/uniffi-dart",
+    "pr_number": 150,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by chavic (MIT); verbatim comment not stored. Source: https://github.com/Uniffi-Dart/uniffi-dart/pull/150#discussion_r3786752225 at src/gen/types.rs:188.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

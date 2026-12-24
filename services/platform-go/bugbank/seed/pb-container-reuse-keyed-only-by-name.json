@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-container-reuse-keyed-only-by-name",
+  "bank": "production",
+  "language": "Python",
+  "class": "container-reuse-keyed-only-by-name",
+  "category": "api-contract",
+  "trigger": "Existing container reused by name without checking bind source or image",
+  "guard_missing": "Compare existing container bind mounts and image, recreating when they differ",
+  "root_cause": "Container reuse keyed only by name accepts stale container mounting another checkout, testing the wrong source.",
+  "example": "Test script reuses leftover monitord-test container still mounting another checkout source and image",
+  "fix_example": "Compare existing container bind source and image before reuse, recreating when either differs.",
+  "trap": "Not a bug when reuse is scoped to one workspace or mounts are verified elsewhere",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cooperlees/monitord",
+    "pr_number": 203,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (GPL-2.0); verbatim comment not stored. Source: https://github.com/cooperlees/monitord/pull/203#discussion_r4043279915 at varlink_integration_test.py:371.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

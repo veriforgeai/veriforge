@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unbounded-decompressed-zip-member",
+  "bank": "production",
+  "language": "Python",
+  "class": "unbounded-decompressed-zip-member",
+  "category": "resource-lifecycle",
+  "trigger": "Untrusted archive member decompresses without limit while many records reference same member.",
+  "guard_missing": "Bound decompressed member size and pre-download blob size.",
+  "root_cause": "Untrusted archive members decompress without size limits, and many crashes referencing one tiny member exhaust disk.",
+  "example": "Many crash records reference one tiny compressed input, exhausting worker disk during extraction.",
+  "fix_example": "Bound decompressed member size via streaming reads from zip_reader.open, and cap crash count and blob size.",
+  "trap": "Not a bug when archive size and member size are already capped before reading.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "google/clusterfuzz",
+    "pr_number": 5756,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by decoNR (Apache-2.0); verbatim comment not stored. Source: https://github.com/google/clusterfuzz/pull/5756#discussion_r5007950211 at src/clusterfuzz/_internal/bot/tasks/utasks/corpus_pruning_task.py:890.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

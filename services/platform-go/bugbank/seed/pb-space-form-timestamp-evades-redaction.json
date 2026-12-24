@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-space-form-timestamp-evades-redaction",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "space-form-timestamp-evades-redaction",
+  "category": "security",
+  "trigger": "Refused save message contains PostgreSQL timestamp with space, not T",
+  "guard_missing": "Also scan space-separated timestamp form when redacting message text",
+  "root_cause": "textsIn matches only ISO T-form dates, missing PostgreSQL space-form timestamps in refusal messages.",
+  "example": "Refusal embeds date 2026-01-02 03:04:05; textsIn checks T-form only, serving verbatim",
+  "fix_example": "Add space-separated timestamp form to textsIn variants before redacting error message text.",
+  "trap": "Not a bug when refusal messages never echo row date-column values.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ForestAdmin/agent-nodejs",
+    "pr_number": 2175,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by hercemer42 (Apache-2.0); verbatim comment not stored. Source: https://github.com/ForestAdmin/agent-nodejs/pull/2175#discussion_r5035072458 at packages/agent/src/utils/hidden-keys.ts:501.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

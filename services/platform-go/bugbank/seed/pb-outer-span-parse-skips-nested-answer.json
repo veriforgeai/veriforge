@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-outer-span-parse-skips-nested-answer",
+  "bank": "production",
+  "language": "Python",
+  "class": "outer-span-parse-skips-nested-answer",
+  "category": "api-contract",
+  "trigger": "Judge reply wraps final JSON answer inside balanced outer bracket that fails decode",
+  "guard_missing": "Do not advance cursor past nested answers when outer span decodes as wrong type",
+  "root_cause": "After an outer bracket fails to decode, cursor advances past it, skipping a valid nested final answer",
+  "example": "Wrapped two-answer reply selects the earlier draft because the nested final JSON is skipped",
+  "fix_example": "Search inside ambiguous balanced spans for a second valid answer, or reject spans containing one",
+  "trap": "Not a bug when no valid nested answer exists inside the unparseable span",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "NVIDIA/SkillEvaluator",
+    "pr_number": 1152,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by chrisknvidia (Apache-2.0); verbatim comment not stored. Source: https://github.com/NVIDIA/SkillEvaluator/pull/1152#discussion_r4968620881 at src/skillevaluator/inference/client.py:631.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

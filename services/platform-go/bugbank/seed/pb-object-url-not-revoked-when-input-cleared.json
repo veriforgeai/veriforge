@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-object-url-not-revoked-when-input-cleared",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "object-url-not-revoked-when-input-cleared",
+  "category": "resource-lifecycle",
+  "trigger": "Image effect returns early when file absent, leaving prior object URL unrevoked",
+  "guard_missing": "Cleanup branch revoking and clearing existing object URL before returning",
+  "root_cause": "Early return when the file is absent or hidden skips revoking and clearing the stored object URL, leaking stale blobs.",
+  "example": "Removing selected file keeps stale thumbnail and leaked blob URL",
+  "fix_example": "In the early-return branch revoke the stored object URL and reset state, not just return early.",
+  "trap": "Not a bug when unmount cleanup always revokes the active URL and no prior URL remains.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "fremtind/jokul",
+    "pr_number": 6890,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by piofinn (MIT); verbatim comment not stored. Source: https://github.com/fremtind/jokul/pull/6890#discussion_r4738492304 at packages/jokul/src/components/file/File.tsx:61.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

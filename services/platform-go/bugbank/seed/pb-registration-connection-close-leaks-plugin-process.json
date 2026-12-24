@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-registration-connection-close-leaks-plugin-process",
+  "bank": "production",
+  "language": "Go",
+  "class": "registration-connection-close-leaks-plugin-process",
+  "category": "resource-lifecycle",
+  "trigger": "Plugin closes connection during registration failure before launch finishes",
+  "guard_missing": "Kill plugin process on every registration failure return path",
+  "root_cause": "Registration closed-connection branch returns without killing plugin, so startPlugins drops pointer and process leaks.",
+  "example": "Closed connection leaves plugin running after startPlugins drops its pointer",
+  "fix_example": "Kill plugin process before returning on every registration failure path, including connection-closed branch.",
+  "trap": "Not a bug if closing the connection always means process exited",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "containerd/nri",
+    "pr_number": 342,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/containerd/nri/pull/342#discussion_r4407247730 at pkg/adaptation/plugin.go:369.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-unknown-method-raise-outside-error-handler",
+  "bank": "production",
+  "language": "Python",
+  "class": "unknown-method-raise-outside-error-handler",
+  "category": "error-handling",
+  "trigger": "Unknown JSON-RPC method raises ValueError before the try/except that writes error responses",
+  "guard_missing": "Return a method-not-found JSON-RPC error from inside the error-handling block",
+  "root_cause": "Unknown-method ValueError is raised before the try block, escaping the worker loop without a JSON-RPC error response.",
+  "example": "Request for unknown method raises ValueError out of loop; worker dies, no error reply sent",
+  "fix_example": "Handle unknown methods inside error path, return method-not-found error, keep worker alive",
+  "trap": "Not a bug if an outer loop catches the error, keeping worker alive.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "thejchap/tryke",
+    "pr_number": 151,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/thejchap/tryke/pull/151#discussion_r3621938995 at python/tryke/worker.py:180.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python",
+      "protocol-spec"
+    ]
+  }
+}

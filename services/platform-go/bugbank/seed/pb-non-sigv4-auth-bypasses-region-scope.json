@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-non-sigv4-auth-bypasses-region-scope",
+  "bank": "production",
+  "language": "Python",
+  "class": "non-sigv4-auth-bypasses-region-scope",
+  "category": "security",
+  "trigger": "Request uses SigV2 Authorization header or differently cased credential header",
+  "guard_missing": "Deny scoped requests when no recognized SigV4 credential header is present",
+  "root_cause": "Region scoping engages only on SigV4 credential headers, so SigV2 or differently cased headers bypass it.",
+  "example": "A user restricted to one region reaches another region's table because auth-derived region scoping is skipped",
+  "fix_example": "Scope to the request region whenever an access key is present, regardless of auth header format.",
+  "trap": "Anonymous requests under disabled auth need no region scoping.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ministackorg/ministack",
+    "pr_number": 2289,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by kurok (MIT); verbatim comment not stored. Source: https://github.com/ministackorg/ministack/pull/2289#discussion_r4318289862 at ministack/services/s3tables.py:692.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

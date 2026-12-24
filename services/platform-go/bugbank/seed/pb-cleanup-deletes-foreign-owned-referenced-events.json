@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cleanup-deletes-foreign-owned-referenced-events",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "cleanup-deletes-foreign-owned-referenced-events",
+  "category": "data-integrity",
+  "trigger": "Cleanup deletes all records an owner id points at across workflows",
+  "guard_missing": "Delete only resources referenced by this workflow's own steps",
+  "root_cause": "Cleanup deletes every event owned by the workflow, including event IDs another workflow awaits.",
+  "example": "Completing workflow A deletes event workflow B waits on by id",
+  "fix_example": "Delete only events referenced by this workflow's own steps, skipping events another workflow awaits.",
+  "trap": "Not a bug when event IDs are single-owner and never awaited across workflows.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "convex/workflow",
+    "pr_number": 353,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sethconvex (Apache-2.0); verbatim comment not stored. Source: https://github.com/convex/workflow/pull/353#discussion_r4722317670 at src/component/workflow.ts:541.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

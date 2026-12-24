@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-scheme-stripped-repo-key-collision",
+  "bank": "production",
+  "language": "Python",
+  "class": "scheme-stripped-repo-key-collision",
+  "category": "security",
+  "trigger": "Stripped scheme lets an HTTPS grant key also match an SSH repository key",
+  "guard_missing": "Treat scheme-distinct repository keys separately or expand only keys with known ownership",
+  "root_cause": "Grant expansion strips URL scheme, so HTTPS grant key also matches SSH repository key.",
+  "example": "Allowing `https://git.example.com:443/o/r` hides an element whose repository is `ssh://git.example.com:443/o/r`.",
+  "fix_example": "Keep scheme in grant keys, or exclude ambiguous scheme-stripped keys unless ownership is known.",
+  "trap": "Not a bug when grants and elements both normalize to the same canonical scheme.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "potpie-ai/potpie",
+    "pr_number": 1156,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by yashkrishan (Apache-2.0); verbatim comment not stored. Source: https://github.com/potpie-ai/potpie/pull/1156#discussion_r5001614736 at potpie/context-engine/src/potpie_context_engine/core/repository_visibility.py:358.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

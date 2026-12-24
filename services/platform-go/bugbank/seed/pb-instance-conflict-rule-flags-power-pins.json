@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-instance-conflict-rule-flags-power-pins",
+  "bank": "production",
+  "language": "Rust",
+  "class": "instance-conflict-rule-flags-power-pins",
+  "category": "error-handling",
+  "trigger": "Conflict rule flags every same-instance port pair, rejecting power pins on one rail.",
+  "guard_missing": "Exclude rail-to-rail and input-to-rail pairs from the same-instance conflict rule.",
+  "root_cause": "Rule flags every same-instance port pair and non-passive rail link, rejecting valid power-pin rails.",
+  "example": "VDD and VDDIO pins of one chip on one rail are wrongly reported as a short.",
+  "fix_example": "Exclude rail-to-rail same-instance pins and passive or input straps to rails from conflict checks.",
+  "trap": "Not a bug when the rule intentionally rejects every shared net between instance ports.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "absmach/synth",
+    "pr_number": 706,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by rodneyosodo (Apache-2.0); verbatim comment not stored. Source: https://github.com/absmach/synth/pull/706#discussion_r4934994164 at crates/synth-ir/src/modules.rs:433.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

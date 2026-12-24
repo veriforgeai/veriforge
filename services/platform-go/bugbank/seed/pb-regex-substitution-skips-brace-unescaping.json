@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-regex-substitution-skips-brace-unescaping",
+  "bank": "production",
+  "language": "Python",
+  "class": "regex-substitution-skips-brace-unescaping",
+  "category": "api-contract",
+  "trigger": "Template rendering switched from str.format to regex substitution, leaving doubled braces literal",
+  "guard_missing": "Substitution must reproduce format escape handling or restrict accepted template syntax",
+  "root_cause": "Switching from string format to regex substitution leaves escaped double braces unrendered, breaking existing templates.",
+  "example": "Prompt template containing double-brace JSON now renders with both braces still present",
+  "fix_example": "Try format first for escaped-brace templates, then fall back to regex for raw braces.",
+  "trap": "Not a bug when template syntax never supported doubled-brace escapes.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ag2ai/ag2",
+    "pr_number": 3861,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by its-amann (Apache-2.0); verbatim comment not stored. Source: https://github.com/ag2ai/ag2/pull/3861#discussion_r4958253073 at ag2/aggregate.py:197.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

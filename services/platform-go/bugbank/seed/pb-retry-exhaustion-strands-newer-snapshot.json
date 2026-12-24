@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-retry-exhaustion-strands-newer-snapshot",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "retry-exhaustion-strands-newer-snapshot",
+  "category": "concurrency",
+  "trigger": "Older retries exhaust while newer snapshot pends; loop exits without rescheduling.",
+  "guard_missing": "On exhaustion, process pending snapshot or reschedule flush instead of breaking.",
+  "root_cause": "When retries exhaust, loop breaks without sending snapshots queued during backoff.",
+  "example": "Terminal status queued during backoff never sent; exhausted loop abandons pending work.",
+  "fix_example": "After exhaustion, keep pending entries and reschedule a flush, or process newer snapshot first.",
+  "trap": "Safe when no newer snapshot can arrive while older retries run.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "dramaclaw/dramaclaw",
+    "pr_number": 940,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Handanhhhy (NOASSERTION); verbatim comment not stored. Source: https://github.com/dramaclaw/dramaclaw/pull/940#discussion_r4520729532 at frontend/src/features/superchat/message-parts-queue.ts:26.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

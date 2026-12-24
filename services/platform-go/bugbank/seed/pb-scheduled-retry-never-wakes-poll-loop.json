@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-scheduled-retry-never-wakes-poll-loop",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "scheduled-retry-never-wakes-poll-loop",
+  "category": "concurrency",
+  "trigger": "Retries become due but the polling loop never triggers a sync for them",
+  "guard_missing": "Poll loop checks due retries and starts a sync to process them",
+  "root_cause": "Poll loop never checks for due skill retries, so backoff timers wait for periodic resync.",
+  "example": "A skill download failing with a transient error waits ten minutes for periodic resync",
+  "fix_example": "Poll loop should start a sync whenever scheduled skill retries become due.",
+  "trap": "Retries are scheduled by an event that itself calls sync directly",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "sandbox-quantum/switch",
+    "pr_number": 2915,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by petr-sandbox (NOASSERTION); verbatim comment not stored. Source: https://github.com/sandbox-quantum/switch/pull/2915#discussion_r5016703092 at console/packages/agent-controller/src/controller.ts:748.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

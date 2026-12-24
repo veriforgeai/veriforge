@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-case-sensitive-regex-misses-normalized-package",
+  "bank": "production",
+  "language": "Go",
+  "class": "case-sensitive-regex-misses-normalized-package",
+  "category": "api-contract",
+  "trigger": "case-sensitive regex compares requirement name the spec defines case-insensitive",
+  "guard_missing": "enable case-insensitive and dot-all matching for package name comparison",
+  "root_cause": "Case-sensitive regex compares PEP 508 names, so uppercase setuptools fails equality check.",
+  "example": "uppercase setuptools requirement fails lowercase equality check and bundled copy stays",
+  "fix_example": "Compile requirement regex case-insensitive with dot-all (?is) and normalize names per PEP 508.",
+  "trap": "Fine when requirement names are already lowercased before matching.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "google/oss-rebuild",
+    "pr_number": 2057,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by pohlarized (Apache-2.0); verbatim comment not stored. Source: https://github.com/google/oss-rebuild/pull/2057#discussion_r4643089123 at pkg/rebuild/pypi/strategy.go:426.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-factory-only-validation-bypassed-by-constructor",
+  "bank": "production",
+  "language": "Python",
+  "class": "factory-only-validation-bypassed-by-constructor",
+  "category": "api-contract",
+  "trigger": "Duplicate task id check is factory-only; direct constructor accepts duplicates.",
+  "guard_missing": "Validate uniqueness inside constructor shared by factory and direct callers.",
+  "root_cause": "task_id validation exists only in list factory, so direct Suite construction passes duplicates.",
+  "example": "Two Suite tasks sharing an id pass direct construction and collide downstream.",
+  "fix_example": "Enforce duplicate task_id validation inside constructor shared by factory and direct callers.",
+  "trap": "Not a bug when constructor is private and factories public.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ag2ai/ag2",
+    "pr_number": 3882,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by its-amann (Apache-2.0); verbatim comment not stored. Source: https://github.com/ag2ai/ag2/pull/3882#discussion_r4991430957 at ag2/eval/dataset/suite.py:157.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

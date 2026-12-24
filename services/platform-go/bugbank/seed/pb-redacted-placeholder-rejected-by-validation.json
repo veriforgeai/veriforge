@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-redacted-placeholder-rejected-by-validation",
+  "bank": "production",
+  "language": "Go",
+  "class": "redacted-placeholder-rejected-by-validation",
+  "category": "api-contract",
+  "trigger": "Redacted secret placeholder re-submitted and rejected by same non-empty validation",
+  "guard_missing": "Accept placeholder during conversion and restore it without exposing stored secret",
+  "root_cause": "API returns redacted TLS placeholder; converter validation rejects empty required content",
+  "example": "Task with redacted loader TLS fails converter validation, leaving YAML editor blank",
+  "fix_example": "Converter should accept redaction placeholder as present and preserve it without exposing stored secrets",
+  "trap": "Not a bug if redacted fields never return to validator",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pingcap/tiflow",
+    "pr_number": 12962,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by D3Hunter (Apache-2.0); verbatim comment not stored. Source: https://github.com/pingcap/tiflow/pull/12962#discussion_r4624859049 at dm/master/openapi_task.go:30.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

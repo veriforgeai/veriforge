@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-release-check-ignores-target-membership",
+  "bank": "production",
+  "language": "Go",
+  "class": "release-check-ignores-target-membership",
+  "category": "resource-lifecycle",
+  "trigger": "Unpublish checks shared mount entry metadata without verifying the target belongs to that entry.",
+  "guard_missing": "Verify target is tracked by entry before failing on handle mismatch.",
+  "root_cause": "Release check compares volume handle on shared entry without confirming the target actually belongs to that entry.",
+  "example": "Shared mount entry with replaced volume handle blocks unpublish for a target it does not own.",
+  "fix_example": "Only fail handle mismatch when entry tracks this target; reject handle mismatch at publish.",
+  "trap": "Not a bug when all targets sharing that entry use same volume handle.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "awslabs/mountpoint-s3-csi-driver",
+    "pr_number": 1158,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jet-tong (Apache-2.0); verbatim comment not stored. Source: https://github.com/awslabs/mountpoint-s3-csi-driver/pull/1158#discussion_r4976857448 at pkg/driver/node/mounter/daemonset_mounter.go:832.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-link-target-map-omits-symlink-chains",
+  "bank": "production",
+  "language": "Go",
+  "class": "link-target-map-omits-symlink-chains",
+  "category": "data-integrity",
+  "trigger": "First-pass target tracking records only regular files, skipping symlinks and hard links",
+  "guard_missing": "Record created symlinks and hard links as valid targets for later entries",
+  "root_cause": "First-pass extracted set records only regular files, so hard links to links are deferred.",
+  "example": "Archive with a hard link chained to another hard link extracts as an empty file",
+  "fix_example": "Record created symlinks and hard links at their paths as eligible first-pass targets.",
+  "trap": "Not a bug when every link target is a regular file extracted earlier in the pass.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "canonical/chisel",
+    "pr_number": 334,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (AGPL-3.0); verbatim comment not stored. Source: https://github.com/canonical/chisel/pull/334#discussion_r4237815495 at internal/tarball/extract.go:263.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

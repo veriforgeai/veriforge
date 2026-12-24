@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-queue-admission-wait-unbounded-dead-notice",
+  "bank": "production",
+  "language": "Go",
+  "class": "queue-admission-wait-unbounded-dead-notice",
+  "category": "concurrency",
+  "trigger": "Business message waits on chat lock, semaphore after timeout removal",
+  "guard_missing": "Bound admission wait with dedicated timeout; keep in-time failure branch reachable",
+  "root_cause": "Queue timeout removed; lock and semaphore waits use handler context, notice unreachable",
+  "example": "Busy slots make messages wait hours holding one of 32 slots; notice unreachable",
+  "fix_example": "Use dedicated short timeout context for lock and semaphore admission, keeping run budget separate",
+  "trap": "Not a bug when run context already caps admission waiting",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "duckbugio/flock",
+    "pr_number": 85,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by DuckBugAgent (MIT); verbatim comment not stored. Source: https://github.com/duckbugio/flock/pull/85#discussion_r4142284423 at cmd/flock-telegram/secretary.go:44.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

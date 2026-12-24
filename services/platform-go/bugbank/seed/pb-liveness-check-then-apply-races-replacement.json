@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-liveness-check-then-apply-races-replacement",
+  "bank": "production",
+  "language": "Go",
+  "class": "liveness-check-then-apply-races-replacement",
+  "category": "concurrency",
+  "trigger": "Incumbent plugin passes live check, pauses, then applies updates after swap",
+  "guard_missing": "admission and completion of updates coordinated with synchronization and activation",
+  "root_cause": "Incumbent passes liveness check, pauses, then applies updates after replacement synchronized, overwriting replacement state.",
+  "example": "Stale plugin update overwrites replacement snapshot after newcomer activates",
+  "fix_example": "Coordinate unsolicited update admission and completion with synchronization, ensuring admitted updates finish before snapshot.",
+  "trap": "Updates only accepted while plugin registry cannot change",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "containerd/nri",
+    "pr_number": 365,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/containerd/nri/pull/365#discussion_r4705035910 at pkg/adaptation/plugin.go:580.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

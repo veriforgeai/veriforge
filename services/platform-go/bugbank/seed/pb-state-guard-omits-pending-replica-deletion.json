@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-state-guard-omits-pending-replica-deletion",
+  "bank": "production",
+  "language": "Python",
+  "class": "state-guard-omits-pending-replica-deletion",
+  "category": "api-contract",
+  "trigger": "Key in PendingReplicaDeletion while guard checks only other blocking states",
+  "guard_missing": "include PendingReplicaDeletion in state guard before allowing grant creation",
+  "root_cause": "Key-state guard omits PendingReplicaDeletion, so CreateGrant proceeds on keys pending replica deletion.",
+  "example": "Primary key awaiting replica deletion still accepts grants; guard omits one state",
+  "fix_example": "Include PendingReplicaDeletion in blocking key states and reject grants with KMSInvalidStateException.",
+  "trap": "PendingDeletion, PendingImport, Disabled are deliberately blocking and correct.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ministackorg/ministack",
+    "pr_number": 1847,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by fabio-andre-rodrigues (MIT); verbatim comment not stored. Source: https://github.com/ministackorg/ministack/pull/1847#discussion_r4134465116 at ministack/services/kms.py:1552.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

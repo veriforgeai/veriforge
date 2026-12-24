@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-diagnostic-reuses-code-from-unrelated-rule",
+  "bank": "production",
+  "language": "Rust",
+  "class": "diagnostic-reuses-code-from-unrelated-rule",
+  "category": "error-handling",
+  "trigger": "New failure condition emits existing diagnostic code meaning a different, unrelated requirement",
+  "guard_missing": "Each new diagnostic condition needs its own documented code and explanation link",
+  "root_cause": "New failure emits an existing diagnostic code for another requirement, so lookups misread it.",
+  "example": "A link failure is reported as oversized-board code, so fix and explanation lookup misread it",
+  "fix_example": "Give each new diagnostic condition its own documented code and explanation link.",
+  "trap": "Not a bug when codes are intentionally aliased and documented as such.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "absmach/synth",
+    "pr_number": 704,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by rodneyosodo (Apache-2.0); verbatim comment not stored. Source: https://github.com/absmach/synth/pull/704#discussion_r4932873066 at crates/synth-validate/src/requirements.rs:365.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

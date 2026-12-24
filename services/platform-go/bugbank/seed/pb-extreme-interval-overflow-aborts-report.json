@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-extreme-interval-overflow-aborts-report",
+  "bank": "production",
+  "language": "Python",
+  "class": "extreme-interval-overflow-aborts-report",
+  "category": "api-contract",
+  "trigger": "Saved interval endpoint huge or non-finite overflows scaling and crashes report",
+  "guard_missing": "Validate interval bounds finite and within zero to one before computing width",
+  "root_cause": "Unvalidated interval endpoints overflow when scaled, then math.ceil raises on infinity and aborts the report",
+  "example": "Unvalidated large input overflows to infinity and crashes whole document generation",
+  "fix_example": "Validate endpoints are finite numbers between zero and one, then route invalid intervals to the unavailable path",
+  "trap": "Not a bug when input values are already validated bounded probabilities",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "NVIDIA/SkillEvaluator",
+    "pr_number": 1164,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by chrisknvidia (Apache-2.0); verbatim comment not stored. Source: https://github.com/NVIDIA/SkillEvaluator/pull/1164#discussion_r4986932077 at src/skillevaluator/tier3/dataset_sufficiency.py:41.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-exhausted-shard-fallback-targets-discovery-head",
+  "bank": "production",
+  "language": "Python",
+  "class": "exhausted-shard-fallback-targets-discovery-head",
+  "category": "error-handling",
+  "trigger": "all shard URLs filtered as unhealthy; URL builder falls back to seed discovery heads",
+  "guard_missing": "never fall back to a discovery-only endpoint when shard candidates are empty",
+  "root_cause": "When all shards are unhealthy, URL builder falls back to seed discovery heads lacking data-plane endpoints.",
+  "example": "with every shard marked unhealthy, reset requests go to the cluster head URL and return 404",
+  "fix_example": "Use seed URLs only when the shard table is empty; return none if all shards are unhealthy.",
+  "trap": "The seed URL also serves the data-plane endpoints used for reset.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "RLinf/RLinf",
+    "pr_number": 2161,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by andylin-hao (Apache-2.0); verbatim comment not stored. Source: https://github.com/RLinf/RLinf/pull/2161#discussion_r5041735752 at rlinf/envs/serving/client.py:688.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

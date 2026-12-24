@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-ignored-error-flag-forces-fallback-retry",
+  "bank": "production",
+  "language": "Python",
+  "class": "ignored-error-flag-forces-fallback-retry",
+  "category": "error-handling",
+  "trigger": "Hardware failure flag accepted by retry resolver is never read before CPU stage.",
+  "guard_missing": "Branch fallback stage selection on the hardware error flag",
+  "root_cause": "Hardware-error flag passed to retry-stage resolver is never read, so hardware encoder failures retry same encoder.",
+  "example": "Memory or driver error retries hardware encoder before CPU fallback because flag is ignored",
+  "fix_example": "Branch retry stages on error type: device and driver failures go to CPU; option errors use no-boost hardware.",
+  "trap": "Not a bug when flag is consumed elsewhere or hardware retry is intentional.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "fqscfqj/Y2A-Auto",
+    "pr_number": 143,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by fqscfqj (GPL-3.0); verbatim comment not stored. Source: https://github.com/fqscfqj/Y2A-Auto/pull/143#discussion_r3990160462 at modules/task_manager.py:7841. Merged near-duplicate pattern: Generalized pattern from public PR review comment by fqscfqj (GPL-3.0); verbatim comment not stored. Source: https://github.com/fqscfqj/Y2A-Auto/pull/143#discussion_r3989406646 at modules/task_manager.py:7841.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

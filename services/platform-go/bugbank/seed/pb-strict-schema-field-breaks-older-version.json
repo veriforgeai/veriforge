@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-strict-schema-field-breaks-older-version",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "strict-schema-field-breaks-older-version",
+  "category": "api-contract",
+  "trigger": "new field written unconditionally to state file parsed by strict schema at startup",
+  "guard_missing": "keep new field in a sidecar or tolerate unknown keys when parsing state file",
+  "root_cause": "New skills field is written into a state file that older strict-schema parsers reject at startup.",
+  "example": "rolling back the host crashes every session because newer file includes an extra skills key",
+  "fix_example": "Store the new field in a separate sidecar file, or make the parser tolerate unknown keys.",
+  "trap": "Not a bug when old versions ignore unknown keys or read errors are tolerated.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "sandbox-quantum/switch",
+    "pr_number": 2916,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by petr-sandbox (NOASSERTION); verbatim comment not stored. Source: https://github.com/sandbox-quantum/switch/pull/2916#discussion_r5030613346 at console/packages/agent-providers/src/host/told-room-instructions.ts:39.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

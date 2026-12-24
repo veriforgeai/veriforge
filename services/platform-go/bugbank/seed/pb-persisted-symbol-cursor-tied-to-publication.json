@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-persisted-symbol-cursor-tied-to-publication",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "persisted-symbol-cursor-tied-to-publication",
+  "category": "data-integrity",
+  "trigger": "Symbol side-file append succeeds but cursor advances only after wire publication",
+  "guard_missing": "Track a separate persisted cursor advanced after the side-file append",
+  "root_cause": "Persisted symbol cursor advances only after wire publication, so a failed publish re-appends symbols and corrupts positional recovery.",
+  "example": "Failed publication replays appended symbols and positional recovery assigns wrong ids",
+  "fix_example": "Track a separate persisted cursor advanced immediately after a complete symbol side-file append.",
+  "trap": "Not a bug if persistence and publication always succeed atomically.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "questdb/nodejs-questdb-client",
+    "pr_number": 61,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by nwoolmer (Apache-2.0); verbatim comment not stored. Source: https://github.com/questdb/nodejs-questdb-client/pull/61#discussion_r3740893874 at src/qwp/buffer.ts:231.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

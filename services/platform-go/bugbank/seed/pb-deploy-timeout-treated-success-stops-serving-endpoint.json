@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-deploy-timeout-treated-success-stops-serving-endpoint",
+  "bank": "production",
+  "language": "Python",
+  "class": "deploy-timeout-treated-success-stops-serving-endpoint",
+  "category": "error-handling",
+  "trigger": "Service start returns without error on timeout, so replacement proceeds while old serves.",
+  "guard_missing": "Does not wait for new service running nor check before stopping old endpoint.",
+  "root_cause": "Deploy treats timed-out or rolled-back update as success and deletes the endpoint still serving.",
+  "example": "Timed-out rollout leaves old endpoint config active, then cleanup deletes the shared endpoint.",
+  "fix_example": "Check new service is running before stopping old endpoint; raise on timeout or rollback.",
+  "trap": "Not a bug when start blocks until running or raises on timeout.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "zenml-io/zenml",
+    "pr_number": 5524,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by bcdurak (Apache-2.0); verbatim comment not stored. Source: https://github.com/zenml-io/zenml/pull/5524#discussion_r4915820196 at src/zenml/integrations/aws/model_deployers/sagemaker_model_deployer.py:222.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

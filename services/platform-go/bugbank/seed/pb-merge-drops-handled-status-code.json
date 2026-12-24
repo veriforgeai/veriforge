@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-merge-drops-handled-status-code",
+  "bank": "production",
+  "language": "Python",
+  "class": "merge-drops-handled-status-code",
+  "category": "error-handling",
+  "trigger": "Conflict resolution removes a status code already handled on main from the accepted list",
+  "guard_missing": "Retain every status code main accepts when resolving the conflict",
+  "root_cause": "Merge resolution removes STATUS_USER_SESSION_DELETED from MUST_CHANGE_STATUSES, so must-change-password accounts fail instead of succeeding",
+  "example": "Account flagged must-change-password fails to change password after merge",
+  "fix_example": "Keep every status code main already accepts in the accepted list while resolving the merge",
+  "trap": "The dropped status code is intentionally unsupported in the new flow",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Pennyw0rth/NetExec",
+    "pr_number": 1226,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by mpgn (BSD-2-Clause); verbatim comment not stored. Source: https://github.com/Pennyw0rth/NetExec/pull/1226#discussion_r4846314984 at nxc/modules/change-password.py:25.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

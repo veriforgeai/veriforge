@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-graceful-timeout-skips-read-stop",
+  "bank": "production",
+  "language": "Python",
+  "class": "graceful-timeout-skips-read-stop",
+  "category": "concurrency",
+  "trigger": "graceful timeout is zero or null so the drain block never runs",
+  "guard_missing": "Set stop-reading flag unconditionally before waiting on timeout",
+  "root_cause": "Stop-reading flag set only inside drain, which is skipped when graceful_timeout is zero or None.",
+  "example": "Shutdown with graceful_timeout zero skips drain and leaves subscriber reading new messages",
+  "fix_example": "Set running False unconditionally before the timeout check; let only drain and wait depend on timeout.",
+  "trap": "Handlers never swallow CancelledError, so the consume loop exits by itself.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ag2ai/faststream",
+    "pr_number": 3418,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by IvanKirpichnikov (Apache-2.0); verbatim comment not stored. Source: https://github.com/ag2ai/faststream/pull/3418#discussion_r4904266634 at faststream/_internal/endpoint/subscriber/usecase.py:322.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

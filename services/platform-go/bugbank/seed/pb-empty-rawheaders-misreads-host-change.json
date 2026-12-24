@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-empty-rawheaders-misreads-host-change",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "empty-rawheaders-misreads-host-change",
+  "category": "security",
+  "trigger": "Serverless adapter creates request with headers but empty rawHeaders",
+  "guard_missing": "Fall back to headers when rawHeaders is empty",
+  "root_cause": "When rawHeaders is empty, headersDistinct is empty, so the header comparison falsely reports a host middleware change.",
+  "example": "Gateway request with valid end-user header is rejected with 400 behind serverless-http",
+  "fix_example": "Fall back to headers when rawHeaders is empty, as already done for injected requests without sockets.",
+  "trap": "Not a bug when rawHeaders is populated by the runtime.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ForestAdmin/agent-nodejs",
+    "pr_number": 2182,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Tonours (Apache-2.0); verbatim comment not stored. Source: https://github.com/ForestAdmin/agent-nodejs/pull/2182#discussion_r5035075136 at packages/agent-client/src/end-user.ts:37.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript",
+      "http-header-trust"
+    ]
+  }
+}

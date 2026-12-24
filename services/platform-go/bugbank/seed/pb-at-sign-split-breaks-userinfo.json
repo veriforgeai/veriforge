@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-at-sign-split-breaks-userinfo",
+  "bank": "production",
+  "language": "Go",
+  "class": "at-sign-split-breaks-userinfo",
+  "category": "api-contract",
+  "trigger": "branch split on any @ cuts userinfo from ssh:// or token URLs",
+  "guard_missing": "split branch only after scheme authority, ignoring userinfo @ signs",
+  "root_cause": "Branch split takes the last @ anywhere in the URL, cutting userinfo out of ssh:// and token URLs.",
+  "example": "ssh://git@github.com/org/repo.git becomes host ssh://git and fails",
+  "fix_example": "Split at @ only when it appears after the last slash, leaving userinfo intact.",
+  "trap": "Not a bug when the URL has no userinfo @ before the path.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "unikraft/kraftkit",
+    "pr_number": 2960,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by craciunoiuc (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/unikraft/kraftkit/pull/2960#discussion_r4858992951 at manifest/provider_github.go:55.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

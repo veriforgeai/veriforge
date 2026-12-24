@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-generic-continuation-precedes-token-cut",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "generic-continuation-precedes-token-cut",
+  "category": "api-contract",
+  "trigger": "Continuation hint checks generic has_more before specific token truncation",
+  "guard_missing": "Prioritize continue_line or truncated before generic has_more fallback",
+  "root_cause": "Continuation helper checks generic has_more first, so token-limited responses never emit the server continue_line hint.",
+  "example": "max_tokens cut emits generic next start_line instead of server hint",
+  "fix_example": "Check continue_line and truncated before has_more, and use the server-provided start_line for the hint.",
+  "trap": "Not a bug when only one truncation flag can ever be set.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "basicmachines-co/basic-memory",
+    "pr_number": 2382,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by bm-devbox (AGPL-3.0); verbatim comment not stored. Source: https://github.com/basicmachines-co/basic-memory/pull/2382#discussion_r4954965818 at integrations/openclaw/tools/render.ts:235.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

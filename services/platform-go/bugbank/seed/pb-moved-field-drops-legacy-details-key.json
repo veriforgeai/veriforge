@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-moved-field-drops-legacy-details-key",
+  "bank": "production",
+  "language": "Python",
+  "class": "moved-field-drops-legacy-details-key",
+  "category": "api-contract",
+  "trigger": "check_name moves from the result details dict to a top-level attribute",
+  "guard_missing": "Keep the legacy details key populated alongside the new attribute for existing consumers",
+  "root_cause": "Runner stops writing check_name into details dict, breaking callers reading the legacy details key.",
+  "example": "Callers reading result.details['check_name'] now get nothing because the runner stops writing it into details",
+  "fix_example": "Keep writing check_name into details alongside the new first-class check_name field.",
+  "trap": "Not a bug when details keys were never a documented public contract.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Giskard-AI/giskard-oss",
+    "pr_number": 2529,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by davidberenstein1957 (Apache-2.0); verbatim comment not stored. Source: https://github.com/Giskard-AI/giskard-oss/pull/2529#discussion_r3675780391 at libs/giskard-checks/src/giskard/checks/testing/runner.py:72.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

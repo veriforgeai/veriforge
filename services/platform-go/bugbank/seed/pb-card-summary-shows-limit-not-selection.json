@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-card-summary-shows-limit-not-selection",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "card-summary-shows-limit-not-selection",
+  "category": "ui-state",
+  "trigger": "Proposal card size summary derives from configured per-dataset limit, not resolved run selection",
+  "guard_missing": "Compute summary from the estimate and selected rows actually sent on start",
+  "root_cause": "Card summary reads the configured per-dataset limit, not the resolved run selection sent on start.",
+  "example": "Full-dataset run of nine rows displays five per dataset; two chosen objectives display as all",
+  "fix_example": "Derive summary from the estimate's per-dataset limits, and count or name explicitly selected objectives.",
+  "trap": "Not a bug when the displayed number is explicitly the configured request limit",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "microsoft/PyRIT",
+    "pr_number": 5520,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by varunj-msft (MIT); verbatim comment not stored. Source: https://github.com/microsoft/PyRIT/pull/5520#discussion_r5044071342 at frontend/src/utils/agentScanProposal.ts:97.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

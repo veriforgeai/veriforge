@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-event-flush-before-quote-lock-release",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "event-flush-before-quote-lock-release",
+  "category": "concurrency",
+  "trigger": "Deferred events flushed while quote lock is still held, reentrant listener deadlocks acquiring it",
+  "guard_missing": "Release quote lock before flushing deferred event publications",
+  "root_cause": "Deferred events flush in finally while the quote lock is still held, so reentrant listeners deadlock.",
+  "example": "Updated listener calls execute on another pending quote operation and blocks on held lock",
+  "fix_example": "Flush publications after releaseQuoteLock, for example via an outerDefer option passed into the operation.",
+  "trap": "When event listeners never call back into operations guarded by the same quote lock.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cashubtc/coco",
+    "pr_number": 658,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Kelbie (MIT); verbatim comment not stored. Source: https://github.com/cashubtc/coco/pull/658#discussion_r4815148923 at packages/core/operations/mint/MintOperationService.ts:273.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

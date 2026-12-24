@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-clamp-helper-bypassed-on-write-paths",
+  "bank": "production",
+  "language": "Rust",
+  "class": "clamp-helper-bypassed-on-write-paths",
+  "category": "data-integrity",
+  "trigger": "Bounded helper exists but live write paths add raw config value",
+  "guard_missing": "Route all live paths through the clamping helper",
+  "root_cause": "Live write paths add raw token_expiry_days instead of clamped value, overflowing time arithmetic.",
+  "example": "Extreme expiry days overflow and zero expires token immediately",
+  "fix_example": "Route every write and read of token_expiry_days through the clamping helper before computing expiry.",
+  "trap": "Not a bug when every production caller already goes through the clamping helper.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "tari-project/universe",
+    "pr_number": 3459,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by brianp (NOASSERTION); verbatim comment not stored. Source: https://github.com/tari-project/universe/pull/3459#discussion_r4443844696 at src-tauri/src/configs/config_mcp.rs:206.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

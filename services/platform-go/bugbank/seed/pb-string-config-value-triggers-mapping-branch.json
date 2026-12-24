@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-string-config-value-triggers-mapping-branch",
+  "bank": "production",
+  "language": "Python",
+  "class": "string-config-value-triggers-mapping-branch",
+  "category": "api-contract",
+  "trigger": "union-typed option carries a plain string while the new branch expects a mapping",
+  "guard_missing": "exclude str and bytes before selecting the structured mapping handler",
+  "root_cause": "Missing str exclusion lets a plain-string action-space option enter the structured mapping branch, corrupting actions.",
+  "example": "legacy config keeps action_space as a string; the structured handler silently binarizes action columns",
+  "fix_example": "Exclude str and bytes before treating a non-None option value as a structured mapping.",
+  "trap": "The structured parser explicitly accepts string-form option values.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "RLinf/RLinf",
+    "pr_number": 2118,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by andylin-hao (Apache-2.0); verbatim comment not stored. Source: https://github.com/RLinf/RLinf/pull/2118#discussion_r5029441922 at rlinf/envs/sim/robocasa/robocasa_env.py:528.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

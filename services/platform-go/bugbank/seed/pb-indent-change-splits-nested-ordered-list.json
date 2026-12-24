@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-indent-change-splits-nested-ordered-list",
+  "bank": "production",
+  "language": "Python",
+  "class": "indent-change-splits-nested-ordered-list",
+  "category": "api-contract",
+  "trigger": "Nested list parser recurses per distinct indent, splitting one list into siblings",
+  "guard_missing": "Fix child indent once per item and recurse only when indent drops below it",
+  "root_cause": "Recursion re-derives child indent per line, splitting inconsistently indented nested items into sibling lists",
+  "example": "Inconsistent indentation under one item produces two ordered lists whose numbering restarts",
+  "fix_example": "Fix child indent at first deeper line; recurse once per item while indentation stays deeper",
+  "trap": "Consistently indented nested lists, or flat lists with no nesting",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "sooperset/mcp-atlassian",
+    "pr_number": 1708,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by AmirF194 (MIT); verbatim comment not stored. Source: https://github.com/sooperset/mcp-atlassian/pull/1708#discussion_r4129678091 at src/mcp_atlassian/models/jira/adf.py:316.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

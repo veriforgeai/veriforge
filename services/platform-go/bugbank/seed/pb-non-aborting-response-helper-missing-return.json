@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-non-aborting-response-helper-missing-return",
+  "bank": "production",
+  "language": "Go",
+  "class": "non-aborting-response-helper-missing-return",
+  "category": "api-contract",
+  "trigger": "Handler swaps to non-aborting response helper and omits return after success",
+  "guard_missing": "Return after success response when helper only writes JSON without aborting",
+  "root_cause": "Gin's response helper does not abort, so the success path falls through and writes a second error response.",
+  "example": "Gin handler writes OK then falls through and also writes error response to same request",
+  "fix_example": "Add an explicit return after the success response inside the branch, before the fallback.",
+  "trap": "Not a bug when the response helper aborts the context or an explicit return follows.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "shamanec/GADS",
+    "pr_number": 270,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by gifflet (AGPL-3.0); verbatim comment not stored. Source: https://github.com/shamanec/GADS/pull/270#discussion_r2969196735 at provider/router/routes.go:710.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

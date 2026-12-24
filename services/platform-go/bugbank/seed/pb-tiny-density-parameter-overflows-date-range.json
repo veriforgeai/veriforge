@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-tiny-density-parameter-overflows-date-range",
+  "bank": "production",
+  "language": "Python",
+  "class": "tiny-density-parameter-overflows-date-range",
+  "category": "api-contract",
+  "trigger": "Tiny density divisor advances date iterator beyond timedelta maximum before end-date check",
+  "guard_missing": "Stop sequence when accumulated offset exceeds interval length before constructing date",
+  "root_cause": "Unbounded density makes accumulated day offset overflow date range before end-date check",
+  "example": "CLI accepts density 0.000001, date generator overflows raising OverflowError instead of stopping",
+  "fix_example": "Stop yielding once accumulated days exceed date_end minus date_begin; guard timedelta construction against OverflowError",
+  "trap": "Density validated so per-step advance stays within date bounds",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "beancount/beancount",
+    "pr_number": 1067,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (GPL-2.0); verbatim comment not stored. Source: https://github.com/beancount/beancount/pull/1067#discussion_r4303963094 at beancount/scripts/example.py:303.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

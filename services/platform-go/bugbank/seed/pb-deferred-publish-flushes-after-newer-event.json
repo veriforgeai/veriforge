@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-deferred-publish-flushes-after-newer-event",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "deferred-publish-flushes-after-newer-event",
+  "category": "concurrency",
+  "trigger": "Preflight event queued before newer refresh event fires immediately.",
+  "guard_missing": "Preserve publication order between deferred and immediate refresh events.",
+  "root_cause": "Deferred preflight event flushes in finally after newer rejection refresh already published immediately, leaving stale keysets.",
+  "example": "Listener receives refreshed keyset then stale preflight keyset from finally.",
+  "fix_example": "Thread the defer flag into refreshAfter so rejection refresh and preflight publish in order.",
+  "trap": "No newer refresh event fires before the deferred queue flushes.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cashubtc/coco",
+    "pr_number": 658,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Kelbie (MIT); verbatim comment not stored. Source: https://github.com/cashubtc/coco/pull/658#discussion_r4815148929 at packages/core/operations/mint/MintOperationService.ts:361.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

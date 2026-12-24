@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-qualified-lookup-retry-keeps-stale-meaning",
+  "bank": "production",
+  "language": "Go",
+  "class": "qualified-lookup-retry-keeps-stale-meaning",
+  "category": "api-contract",
+  "trigger": "qualified name lookup retries outer scopes with unchanged symbol meaning",
+  "guard_missing": "relax meaning on retry so type aliases also resolve",
+  "root_cause": "Scope retry still requests namespace meaning, so an inner type alias satisfies the lookup and marks the outer enum used.",
+  "example": "type alias marked unused after retry requests namespace meaning only in nested namespace",
+  "fix_example": "Relax the symbol meaning on retry so type aliases in intermediate namespaces also resolve.",
+  "trap": "Not a bug when the retried lookup genuinely requires the original symbol meaning only.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "web-infra-dev/rslint",
+    "pr_number": 2613,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by fansenze (MIT); verbatim comment not stored. Source: https://github.com/web-infra-dev/rslint/pull/2613#discussion_r4676232810 at internal/rule/ref_store.go:356.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-reauth-gated-on-client-sent-ping",
+  "bank": "production",
+  "language": "Python",
+  "class": "reauth-gated-on-client-sent-ping",
+  "category": "security",
+  "trigger": "Revoked client omits ping and sends only player.move or scene.join events",
+  "guard_missing": "Revalidate sessions on every inbound message using server-side elapsed time instead of client pings",
+  "root_cause": "Session revalidation only runs on selected client events, so omitting ping lets revoked clients keep acting.",
+  "example": "Revoked client keeps moving, joining scenes and receiving messages while heartbeat renews presence",
+  "fix_example": "Revalidate sessions on every inbound message using server-side elapsed time, independent of client pings.",
+  "trap": "Not a bug if every inbound message already triggers session revalidation",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "dramaclaw/dramaclaw",
+    "pr_number": 807,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Handanhhhy (NOASSERTION); verbatim comment not stored. Source: https://github.com/dramaclaw/dramaclaw/pull/807#discussion_r4246048630 at src/novelvideo/api/routes/piko.py:90.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

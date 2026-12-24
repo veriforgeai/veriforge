@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-linux-only-metric-absence-fails-verdict",
+  "bank": "production",
+  "language": "Python",
+  "class": "linux-only-metric-absence-fails-verdict",
+  "category": "error-handling",
+  "trigger": "Row verdict requires a /proc-only peak memory metric that other platforms cannot provide",
+  "guard_missing": "Missing optional metric should be recorded unavailable, never fail the row",
+  "root_cause": "Verdict requires a /proc-only peak RSS metric, so rows on platforms lacking /proc always fail.",
+  "example": "Qualification script reads peak RSS from /proc; on macOS every passing row fails",
+  "fix_example": "Record platform-specific metrics as unavailable instead of failing the row when /proc is absent.",
+  "trap": "Not a bug where the metric is required and the platform is always Linux.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "absmach/synth",
+    "pr_number": 725,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by rodneyosodo (Apache-2.0); verbatim comment not stored. Source: https://github.com/absmach/synth/pull/725#discussion_r4974324586 at scripts/run_qualification_matrix.py:429.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

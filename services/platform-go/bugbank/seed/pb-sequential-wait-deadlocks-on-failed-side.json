@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-sequential-wait-deadlocks-on-failed-side",
+  "bank": "production",
+  "language": "Python",
+  "class": "sequential-wait-deadlocks-on-failed-side",
+  "category": "concurrency",
+  "trigger": "Blocking path waits rollout handle before actor; actor failure hangs forever.",
+  "guard_missing": "Wait on first-completing handle; surface failed side's error immediately.",
+  "root_cause": "Waiting rollout before actor hides actor failure; drain blocks forever on stuck rollout.",
+  "example": "Actor raises before sending; rollout never completes, yet cleanup waits rollout first.",
+  "fix_example": "Wait on whichever handle completes first, surface failure immediately, check done handles under no_wait.",
+  "trap": "Not a bug when both handles always complete together.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "RLinf/RLinf",
+    "pr_number": 2144,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by FxxxxU (Apache-2.0); verbatim comment not stored. Source: https://github.com/RLinf/RLinf/pull/2144#discussion_r5028918367 at rlinf/runners/async_weight_sync_mixin.py:81.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

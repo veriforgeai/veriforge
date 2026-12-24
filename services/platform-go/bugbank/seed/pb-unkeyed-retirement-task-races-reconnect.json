@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unkeyed-retirement-task-races-reconnect",
+  "bank": "production",
+  "language": "Python",
+  "class": "unkeyed-retirement-task-races-reconnect",
+  "category": "concurrency",
+  "trigger": "Background retirement keyed without server identity keeps running after the same server reconnects",
+  "guard_missing": "Key in-flight retirements by server and cancel them when a new adapter starts",
+  "root_cause": "Unkeyed background bot-retirement tasks keep deleting bots after the same Zulip server reconnects.",
+  "example": "Disconnecting and reconnecting Zulip lets old cleanup deactivate bots the new connection just created",
+  "fix_example": "Key in-flight retirements by server and cancel any matching retirement when a new adapter connects.",
+  "trap": "Retirement finishes before reconnect or tasks are scoped to the old adapter",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "sandbox-quantum/switch",
+    "pr_number": 2926,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by petr-sandbox (NOASSERTION); verbatim comment not stored. Source: https://github.com/sandbox-quantum/switch/pull/2926#discussion_r5021651730 at core/switch_core/bridges/collaboration/zulip/adapter.py:472.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

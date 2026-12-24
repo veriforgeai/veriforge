@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-rejected-token-still-claims-auth-url",
+  "bank": "production",
+  "language": "Rust",
+  "class": "rejected-token-still-claims-auth-url",
+  "category": "error-handling",
+  "trigger": "Token with newline or control character fails header validation and returns no headers",
+  "guard_missing": "No warning logged and URL key still claimed, suppressing scoped fallback token",
+  "root_cause": "Invalid header-value token yields no headers silently; URL key still claimed, blocking scoped fallback",
+  "example": "Invalid token disables default registry auth while logs claim the default token is used",
+  "fix_example": "When bearer_headers returns None, warn naming the variable and avoid claiming the URL",
+  "trap": "Not a bug when a rejected token should intentionally claim the URL",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "mpiton/zed-depsy",
+    "pr_number": 467,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by mpiton (MIT); verbatim comment not stored. Source: https://github.com/mpiton/zed-depsy/pull/467#discussion_r4975671395 at depsy-lsp/src/registries/npm.rs:133.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

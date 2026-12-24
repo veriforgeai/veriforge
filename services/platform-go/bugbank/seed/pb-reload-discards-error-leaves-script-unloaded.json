@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-reload-discards-error-leaves-script-unloaded",
+  "bank": "production",
+  "language": "Rust",
+  "class": "reload-discards-error-leaves-script-unloaded",
+  "category": "error-handling",
+  "trigger": "Reload removes existing script entry then ignores load failure, always reporting success",
+  "guard_missing": "Propagate load error, replacing stored entry only after new script loads",
+  "root_cause": "Reload deletes the old script, ignores load_script failure, and returns Ok, leaving the route unloaded.",
+  "example": "Edited API route fails to load during hot reload; old handler gone and watcher believes success",
+  "fix_example": "Load the new script first, propagate its error, and replace the stored entry only after success.",
+  "trap": "Not a bug when failed reload deliberately unregisters and callers log failure",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "metacall/metassr",
+    "pr_number": 157,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/metacall/metassr/pull/157#discussion_r3150774452 at crates/metassr-api-handler/src/lib.rs:124.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

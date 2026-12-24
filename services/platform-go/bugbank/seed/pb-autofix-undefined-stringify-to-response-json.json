@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-autofix-undefined-stringify-to-response-json",
+  "bank": "production",
+  "language": "Go",
+  "class": "autofix-undefined-stringify-to-response-json",
+  "category": "api-contract",
+  "trigger": "fixer rewrites JSON.stringify call whose runtime result is undefined",
+  "guard_missing": "skip autofix when stringify may return undefined at runtime",
+  "root_cause": "Autofix rewrites JSON.stringify(Symbol()) to Response.json(), but stringify returns undefined and Response.json throws.",
+  "example": "Response JSON.stringify Symbol rewritten to Response.json throws TypeError after fix",
+  "fix_example": "Skip the autofix when the stringify argument may serialize to undefined, such as a direct Symbol() call.",
+  "trap": "Not a bug when the stringify argument always serializes to a defined JSON value.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "web-infra-dev/rslint",
+    "pr_number": 2761,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by fansenze (MIT); verbatim comment not stored. Source: https://github.com/web-infra-dev/rslint/pull/2761#discussion_r4959067742 at internal/plugins/unicorn/rules/prefer_response_static_json/prefer_response_static_json.go:56.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go",
+      "js-runtime-spec"
+    ]
+  }
+}

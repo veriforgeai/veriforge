@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-relative-dir-variant-omitted-from-scope",
+  "bank": "production",
+  "language": "Python",
+  "class": "relative-dir-variant-omitted-from-scope",
+  "category": "security",
+  "trigger": "scope matcher enumerates path variants but omits named sibling directory forms",
+  "guard_missing": "include concrete relative directory names and quoted forms in variant walk",
+  "root_cause": "Scope matcher enumerates path variants but omits explicit sibling directory forms, so findings escape detection",
+  "example": "backtick-quoted directory one level up escapes scope detection and finding drops",
+  "fix_example": "Include concrete relative directory names and quoted forms in the variant walk, keeping standalone parent exclusion",
+  "trap": "Directory is outside the allowed scope root and should genuinely be excluded.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "NVIDIA/SkillEvaluator",
+    "pr_number": 1147,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by chrisknvidia (Apache-2.0); verbatim comment not stored. Source: https://github.com/NVIDIA/SkillEvaluator/pull/1147#discussion_r4982696690 at src/skillevaluator/validators/skillspector_scope.py:1436.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

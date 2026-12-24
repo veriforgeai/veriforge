@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-omitted-room-context-misattributes-error",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "omitted-room-context-misattributes-error",
+  "category": "ui-state",
+  "trigger": "Failure attribution reads room_id only from arguments, ignoring the session's connected room",
+  "guard_missing": "Fall back to the tracked connected room id when the call omits room_id",
+  "root_cause": "Failure attribution reads room_id only from tool arguments, so a call after connect_to_room blames the asking room.",
+  "example": "After connect_to_room B, a refused message without room_id stores B's error text into the asking room",
+  "fix_example": "Fall back to the session's tracked connected room id when the post call omits room_id.",
+  "trap": "Not a bug when every post call always carries an explicit room_id argument.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "sandbox-quantum/switch",
+    "pr_number": 2900,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by petr-sandbox (NOASSERTION); verbatim comment not stored. Source: https://github.com/sandbox-quantum/switch/pull/2900#discussion_r5015043836 at console/packages/agent-providers/src/host/shared-host.ts:580.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

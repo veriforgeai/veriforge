@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-quoted-prefix-defeats-naive-strip",
+  "bank": "production",
+  "language": "Rust",
+  "class": "quoted-prefix-defeats-naive-strip",
+  "category": "api-contract",
+  "trigger": "Config conversion strips fixed prefix assuming unquoted first token",
+  "guard_missing": "Tokenize syntax and normalize module name instead of raw prefix",
+  "root_cause": "Config normalization strips the org prefix only when the module name starts at position zero, missing quoted JAAS modules.",
+  "example": "Quoted JAAS login module keeps org prefix and Rust lookup fails",
+  "fix_example": "Tokenize the JAAS config and strip the org.apache.kafka. prefix from the module token wherever it appears.",
+  "trap": "Not a bug when the JAAS grammar guarantees the class name starts at first character.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "confluentinc/kafka-clients",
+    "pr_number": 417,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/confluentinc/kafka-clients/pull/417#discussion_r5016114617 at rust/consumer-perf/src/main.rs:765.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

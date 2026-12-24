@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-predicate-rounds-parser-truncates",
+  "bank": "production",
+  "language": "Python",
+  "class": "predicate-rounds-parser-truncates",
+  "category": "api-contract",
+  "trigger": "integer predicate accepts near-integer value that parser truncates",
+  "guard_missing": "must use same rounding rule in predicate and conversion",
+  "root_cause": "Predicate rounds near-integer values within tolerance, but conversion truncates toward zero, returning wrong integer.",
+  "example": "string 1.99999995 validates as integer then converts to one",
+  "fix_example": "Convert with int(round(x)) and mirror the predicate's tolerance check so both agree.",
+  "trap": "Not a bug when predicate and parser both reject fractions.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "rllm-org/rllm",
+    "pr_number": 570,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/rllm-org/rllm/pull/570#discussion_r3209714456 at rllm/rewards/math_utils/utils.py:245.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

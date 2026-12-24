@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-host-paths-counted-for-container-machines",
+  "bank": "production",
+  "language": "Rust",
+  "class": "host-paths-counted-for-container-machines",
+  "category": "data-integrity",
+  "trigger": "Per-machine metrics populated from absolute host filesystem paths for container stats",
+  "guard_missing": "Resolve counted paths against each container root or omit metric",
+  "root_cause": "Unit file stats read absolute host paths, so container machines report host counts or zero instead of their own.",
+  "example": "Container stats report host /run/systemd unit-file counts as container values",
+  "fix_example": "Compute unit file counts relative to container root, or omit machines unit_files metrics for containers.",
+  "trap": "Not a bug when all machines share the same host filesystem namespace",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cooperlees/monitord",
+    "pr_number": 185,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (GPL-2.0); verbatim comment not stored. Source: https://github.com/cooperlees/monitord/pull/185#discussion_r3248666059 at src/json.rs:282.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

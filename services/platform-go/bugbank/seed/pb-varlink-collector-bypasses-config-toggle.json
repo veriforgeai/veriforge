@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-varlink-collector-bypasses-config-toggle",
+  "bank": "production",
+  "language": "Rust",
+  "class": "varlink-collector-bypasses-config-toggle",
+  "category": "api-contract",
+  "trigger": "Varlink metric parser stores optional stats without checking enabled config flag",
+  "guard_missing": "Gate parsing and storing behind the collector enabled toggle",
+  "root_cause": "Varlink SystemState is parsed and stored regardless of config toggle, overwriting the default or D-Bus-collected state.",
+  "example": "Varlink SystemState overwrites D-Bus state even when system-state collection disabled",
+  "fix_example": "Skip parsing and storing varlink SystemState unless system-state collection is enabled.",
+  "trap": "Not a bug when the collector has no config toggle for that metric",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cooperlees/monitord",
+    "pr_number": 172,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (GPL-2.0); verbatim comment not stored. Source: https://github.com/cooperlees/monitord/pull/172#discussion_r2941418606 at src/varlink_units.rs:504. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (GPL-2.0); verbatim comment not stored. Source: https://github.com/cooperlees/monitord/pull/172#discussion_r2941418561 at src/varlink_units.rs:476.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

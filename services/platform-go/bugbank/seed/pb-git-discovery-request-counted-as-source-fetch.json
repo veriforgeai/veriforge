@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-git-discovery-request-counted-as-source-fetch",
+  "bank": "production",
+  "language": "Go",
+  "class": "git-discovery-request-counted-as-source-fetch",
+  "category": "api-contract",
+  "trigger": "GitHub discovery request classified as source fetch, satisfying fetch-required check",
+  "guard_missing": "require real object fetch path like upload-pack before setting flag",
+  "root_cause": "Any KindGit request counts as source fetch, so info/refs discovery passes the check.",
+  "example": "build hits only info refs for GitHub and passes check without downloading source",
+  "fix_example": "Gate sawSourceGit on object fetch paths (git-upload-pack POST, object GET/HEAD) like matchCanonicalGit.",
+  "trap": "Fine when policy only requires contacting the host, not fetching objects.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "google/oss-rebuild",
+    "pr_number": 2119,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by wbxyz (Apache-2.0); verbatim comment not stored. Source: https://github.com/google/oss-rebuild/pull/2119#discussion_r4969736390 at internal/buildcheck/netlog.go:133.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

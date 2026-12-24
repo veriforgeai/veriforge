@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cache-eviction-skipped-on-delete-failure",
+  "bank": "production",
+  "language": "Go",
+  "class": "cache-eviction-skipped-on-delete-failure",
+  "category": "data-integrity",
+  "trigger": "Store delete returns an error after external cleanup has already completed",
+  "guard_missing": "Evict cache entry regardless of whether the store delete succeeds",
+  "root_cause": "Cache eviction runs only after successful store delete, so external cleanup already ran but stale entry remains.",
+  "example": "Deleting a provider fails at the database layer, leaving the old cached provider reachable by later lookups",
+  "fix_example": "Evict the provider cache with defer at the start of the delete routine so it runs on failure too.",
+  "trap": "Delete failure leaves the stored record intact, so the cached entry remains valid.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "mindersec/minder",
+    "pr_number": 7692,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by intelligent-ears (Apache-2.0); verbatim comment not stored. Source: https://github.com/mindersec/minder/pull/7692#discussion_r5032473852 at internal/providers/manager/manager.go:414.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

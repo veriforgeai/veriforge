@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-error-body-field-assumed-dict",
+  "bank": "production",
+  "language": "Python",
+  "class": "error-body-field-assumed-dict",
+  "category": "error-handling",
+  "trigger": "Error response body sets error field to string, list or null",
+  "guard_missing": "Type-check parsed error field before calling dict accessors",
+  "root_cause": "Error field parsed from the response body is assumed dict; string, list or null values make .get() raise AttributeError.",
+  "example": "Gateway returns error string; handler calls get on it and raises AttributeError, skipping retry",
+  "fix_example": "Check isinstance(error, dict) before calling .get(); normalize string, list and null error shapes to a mapping.",
+  "trap": "Not a bug when error field is normalized to dict before use.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "fqscfqj/Y2A-Auto",
+    "pr_number": 127,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by fqscfqj (GPL-3.0); verbatim comment not stored. Source: https://github.com/fqscfqj/Y2A-Auto/pull/127#discussion_r3840394691 at modules/youtube_monitor.py:1553.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

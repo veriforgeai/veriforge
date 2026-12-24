@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-variant-specific-slices-break-other-configs",
+  "bank": "production",
+  "language": "Python",
+  "class": "variant-specific-slices-break-other-configs",
+  "category": "data-integrity",
+  "trigger": "Hardcoded slice offsets for one variant misalign other state dimensions",
+  "guard_missing": "Drive slicing from config or validate expected state dimension first",
+  "root_cause": "Robot-specific hardcoded offsets on shorter state vector silently pick wrong fields",
+  "example": "Hardcoded offsets for one robot misalign shorter state vectors and pick wrong fields",
+  "fix_example": "Remove hardcoded slicing; map dimensions declaratively from config and validate the expected size",
+  "trap": "Not a bug when config schema fixes and enforces state dimension",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "RLinf/RLinf",
+    "pr_number": 2119,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by F9rozen (Apache-2.0); verbatim comment not stored. Source: https://github.com/RLinf/RLinf/pull/2119#discussion_r5044504964 at rlinf/models/embodiment/lingbotvlav2/lingbotvlav2_action_model.py:182.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

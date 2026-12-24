@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-5xx-tls-mute-hides-dependency-outage",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "5xx-tls-mute-hides-dependency-outage",
+  "category": "error-handling",
+  "trigger": "Broad routine-error matcher mutes 5xx and TLS errors from first-party dependencies",
+  "guard_missing": "Restrict muting to errors from the external avatar host",
+  "root_cause": "Routine-error matcher treats 520-524 and TLS failures as dead avatar host across whole resolver.",
+  "example": "Cloudflare 521 from own API origin is silenced as a routine miss",
+  "fix_example": "Scope 520-524 and TLS matching to avatar fetch errors, or exclude first-party dependency errors.",
+  "trap": "Not a bug when only third-party avatar fetches can raise these errors.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "snapshot-labs/stamp",
+    "pr_number": 595,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by wa0x6e (MIT); verbatim comment not stored. Source: https://github.com/snapshot-labs/stamp/pull/595#discussion_r3844970680 at src/resolvers/image/index.ts:53.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

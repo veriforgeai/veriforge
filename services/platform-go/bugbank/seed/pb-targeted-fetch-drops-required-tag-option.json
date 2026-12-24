@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-targeted-fetch-drops-required-tag-option",
+  "bank": "production",
+  "language": "Go",
+  "class": "targeted-fetch-drops-required-tag-option",
+  "category": "data-integrity",
+  "trigger": "Removing tagOpt config leaves targeted fetches without tags needed by later describe",
+  "guard_missing": "Keep tag-following configuration or fetch the tag explicitly before describing",
+  "root_cause": "Targeted branch fetch leaves tagOpt at default, so later git describe yields missing tag data.",
+  "example": "Shallow targeted branch fetch produces empty tag data in generated lock file",
+  "fix_example": "Fetch the tag explicitly, or keep tag-following configured, before running git describe for the lockfile.",
+  "trap": "Not a bug when ref selection requires no tags and describe is never used.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "carvel-dev/vendir",
+    "pr_number": 453,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by joaopapereira (Apache-2.0); verbatim comment not stored. Source: https://github.com/carvel-dev/vendir/pull/453#discussion_r3877352907 at pkg/vendir/fetch/git/git.go:198.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

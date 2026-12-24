@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-explicit-version-skips-per-row-inference",
+  "bank": "production",
+  "language": "Python",
+  "class": "explicit-version-skips-per-row-inference",
+  "category": "data-integrity",
+  "trigger": "declared set built from any row's explicit version suppresses inference for other rows",
+  "guard_missing": "resolve each row's effective metric set separately and reject incompatible sets",
+  "root_cause": "An explicit version declaration on any row suppresses per-row inference, letting incompatible rows skip security validation",
+  "example": "v1 alias on first row hides second row's incomplete v2 security score",
+  "fix_example": "Resolve each row's effective metric set separately and reject mixed incompatible sets",
+  "trap": "Not a bug when every row declares the same explicit version set.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "NVIDIA/SkillEvaluator",
+    "pr_number": 1156,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by chrisknvidia (Apache-2.0); verbatim comment not stored. Source: https://github.com/NVIDIA/SkillEvaluator/pull/1156#discussion_r4968616372 at src/skillevaluator/tier3/harbor/templates/metric.py:45.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

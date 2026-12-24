@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-constructor-messages-bypass-coercion",
+  "bank": "production",
+  "language": "Python",
+  "class": "constructor-messages-bypass-coercion",
+  "category": "api-contract",
+  "trigger": "Messages passed to workflow constructor skip coercion applied to templates",
+  "guard_missing": "Coerce all messages in render loop regardless of source",
+  "root_cause": "Constructor messages bypass coerce_message, so a legacy UserMessage reaches the typed path and breaks",
+  "example": "Legacy UserMessage from LLMChatJudge breaks on new typed path",
+  "fix_example": "Coerce every message in the render loop regardless of whether it came from constructor or template",
+  "trap": "Not a bug when constructor messages already match the target type.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Giskard-AI/giskard-oss",
+    "pr_number": 3037,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by henchaves (Apache-2.0); verbatim comment not stored. Source: https://github.com/Giskard-AI/giskard-oss/pull/3037#discussion_r4890394239 at libs/giskard-agents/src/giskard/agents/workflow.py:686.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

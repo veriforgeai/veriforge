@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-lookup-index-omits-alternate-field",
+  "bank": "production",
+  "language": "Go",
+  "class": "lookup-index-omits-alternate-field",
+  "category": "api-contract",
+  "trigger": "Existence map stores one of two event name fields while lookup checks both",
+  "guard_missing": "Map population uses else-if so alternate populated name field never indexed",
+  "root_cause": "Map insertion uses else-if, so events with both name fields populated omit ArchStdEvent, though lookup matches both fields.",
+  "example": "Event has both EventName and ArchStdEvent but only EventName stored in map",
+  "fix_example": "Insert EventName and ArchStdEvent into eventNames whenever each is nonempty, matching findEventByName's two-field lookup.",
+  "trap": "Not a bug when only one name field can ever be populated per event.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "intel/PerfSpect",
+    "pr_number": 645,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/intel/PerfSpect/pull/645#discussion_r2830567269 at cmd/metrics/loader_component.go:206.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

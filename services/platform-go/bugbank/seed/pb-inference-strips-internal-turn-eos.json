@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-inference-strips-internal-turn-eos",
+  "bank": "production",
+  "language": "Python",
+  "class": "inference-strips-internal-turn-eos",
+  "category": "api-contract",
+  "trigger": "Inference flag passes add_end_tokens false to every message, stripping earlier turn EOS",
+  "guard_missing": "Suppress end token only after final message, preserving earlier assistant turn endings",
+  "root_cause": "Inference mode sets add_end_tokens false for every message, stripping end tokens from earlier assistant turns.",
+  "example": "Multi-turn prompt ending in an empty assistant message loses the completed first reply's end token",
+  "fix_example": "Suppress end tokens only for the final message, keeping them on all earlier completed turns.",
+  "trap": "Not a bug when the template always contains a single assistant turn",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "meta-pytorch/torchtune",
+    "pr_number": 3022,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-24T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/meta-pytorch/torchtune/pull/3022#discussion_r4663239210 at torchtune/models/mistral/_tokenizer.py:202.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}
