@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-reversible-status-counted-as-ended",
+  "bank": "production",
+  "language": "Python",
+  "class": "reversible-status-counted-as-ended",
+  "category": "api-contract",
+  "trigger": "Ended-offer filter includes declined status although declined offers can still be accepted",
+  "guard_missing": "Ended set must exclude statuses that still have an allowed outgoing transition",
+  "root_cause": "Ended-offer status set includes declined, though declined offers can still transition to accepted",
+  "example": "Declined offer hidden from list though guest can accept it later",
+  "fix_example": "Exclude any status with an allowed outgoing transition from the ended set",
+  "trap": "When declined status is terminal and cannot transition to accepted",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Couchers-org/couchers",
+    "pr_number": 10424,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by tristanlabelle (MIT); verbatim comment not stored. Source: https://github.com/Couchers-org/couchers/pull/10424#discussion_r4930481387 at app/backend/src/couchers/servicers/public_trips.py:102.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

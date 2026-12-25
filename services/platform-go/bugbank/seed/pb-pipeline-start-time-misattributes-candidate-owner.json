@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-pipeline-start-time-misattributes-candidate-owner",
+  "bank": "production",
+  "language": "Go",
+  "class": "pipeline-start-time-misattributes-candidate-owner",
+  "category": "concurrency",
+  "trigger": "Registration timestamp check tests post-start appearance, not ownership",
+  "guard_missing": "Record registering pipeline instead of comparing start time",
+  "root_cause": "Ownership compares registration time to pipeline start instead of recording registering pipeline.",
+  "example": "Subagent starts before main registers candidate; subagent claims ownership",
+  "fix_example": "Store registering pipeline identifier per candidate and compare identities, not timestamps.",
+  "trap": "Not a bug when one pipeline registers candidates per session.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "rossoctl/context-guru",
+    "pr_number": 426,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by amiddavid (Apache-2.0); verbatim comment not stored. Source: https://github.com/rossoctl/context-guru/pull/426#discussion_r4224598044 at proxy/keepalive.go:961.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

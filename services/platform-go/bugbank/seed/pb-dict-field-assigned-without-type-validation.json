@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-dict-field-assigned-without-type-validation",
+  "bank": "production",
+  "language": "Python",
+  "class": "dict-field-assigned-without-type-validation",
+  "category": "api-contract",
+  "trigger": "Generic replace deserializes nested dicts without invoking field type construction",
+  "guard_missing": "Validate or construct declared field types before assigning replacement values",
+  "root_cause": "Replace assigns nested dictionaries raw without constructing or validating the field's declared dataclass type.",
+  "example": "replace(obj, inner={'v': 123}) stores plain dict in field typed Inner dataclass",
+  "fix_example": "Construct replacement values using declared field types and reject mismatched values with a type error.",
+  "trap": "Not a bug when the field is intentionally typed as a raw dictionary",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "lebrice/SimpleParsing",
+    "pr_number": 212,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by lebrice (MIT); verbatim comment not stored. Source: https://github.com/lebrice/SimpleParsing/pull/212#discussion_r1092748392 at simple_parsing/replace.py:70.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

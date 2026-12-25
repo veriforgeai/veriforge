@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-prune-height-ignores-tip-identity",
+  "bank": "production",
+  "language": "Go",
+  "class": "prune-height-ignores-tip-identity",
+  "category": "data-integrity",
+  "trigger": "Prune uses height only, so consensus tip on stale fork passes validation",
+  "guard_missing": "Compare full chain index at prune height against recorded tip",
+  "root_cause": "Pruning by height alone checkpoints an unverified consensus-chain index, losing history needed when the SQLite tip is stale.",
+  "example": "Checkpoint by height succeeds for different block hash, losing rescan history",
+  "fix_example": "Before pruning, require the consensus best index at tip height to equal the SQLite tip, else abort.",
+  "trap": "Not a bug when the consensus tip is verified to match the SQLite tip before pruning.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "SiaFoundation/hostd",
+    "pr_number": 1030,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/SiaFoundation/hostd/pull/1030#discussion_r4262924059 at cmd/hostd/main.go:365.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

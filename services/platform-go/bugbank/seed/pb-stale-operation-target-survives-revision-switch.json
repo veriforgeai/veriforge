@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stale-operation-target-survives-revision-switch",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "stale-operation-target-survives-revision-switch",
+  "category": "ui-state",
+  "trigger": "Target cleared only after row loads; switching revision before load leaves it set",
+  "guard_missing": "Clear target in selection and move handlers, not only when the row finishes loading",
+  "root_cause": "Target is cleared only after the row loads, so switching revisions early leaves it stale.",
+  "example": "Returning to a revision later jumps focus to an operation left from the earlier visit",
+  "fix_example": "Clear the target in selection and move handlers, not only when the row finishes loading.",
+  "trap": "Not a bug when the row load finishes before the user switches revision.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "opsmill/infrahub",
+    "pr_number": 12004,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by saltas888 (Apache-2.0); verbatim comment not stored. Source: https://github.com/opsmill/infrahub/pull/12004#discussion_r5044408236 at frontend/app/src/entities/schema-changes/ui/schema-change-operations.tsx:83.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

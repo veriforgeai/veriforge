@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-capacity-counts-wrong-block-unit",
+  "bank": "production",
+  "language": "Go",
+  "class": "capacity-counts-wrong-block-unit",
+  "category": "data-integrity",
+  "trigger": "Capacity arithmetic counts engine blocks while consumer chains use smaller block tokens",
+  "guard_missing": "Convert with the shared chain token size before summing instance capacity",
+  "root_cause": "Capacity arithmetic treats index entries as engine blocks instead of smaller canonicalizer chain tokens.",
+  "example": "Index entries built in 256-token blocks each counted as one full chain instead of four",
+  "fix_example": "Convert block count to chain tokens with ceiling division using shared promptBlockSize value.",
+  "trap": "Not a bug when chain token size equals the engine block size",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "inference-sim/inference-sim",
+    "pr_number": 2983,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jgchn (Apache-2.0); verbatim comment not stored. Source: https://github.com/inference-sim/inference-sim/pull/2983#discussion_r4967121803 at sim/llmd/gateway.go:1287.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-feature-gated-validator-silently-passes",
+  "bank": "production",
+  "language": "Rust",
+  "class": "feature-gated-validator-silently-passes",
+  "category": "api-contract",
+  "trigger": "Validation body compiled only behind a feature; builds without it accept anything",
+  "guard_missing": "Fail compilation or return error when the validating feature is disabled",
+  "root_cause": "URI validator compiles to stub returning Ok when optional feature is disabled, accepting invalid URIs.",
+  "example": "URI validator becomes a no-op without fluent-uri feature so invalid URLs pass",
+  "fix_example": "Reject build without the feature or return an error stating validation is unavailable.",
+  "trap": "Not a bug when validator rejects unsupported builds instead of returning success.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "CycloneDX/cyclonedx-rust-cargo",
+    "pr_number": 863,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by lfrancke (Apache-2.0); verbatim comment not stored. Source: https://github.com/CycloneDX/cyclonedx-rust-cargo/pull/863#discussion_r3189482579 at cyclonedx-bom/src/external_models/uri.rs:67.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

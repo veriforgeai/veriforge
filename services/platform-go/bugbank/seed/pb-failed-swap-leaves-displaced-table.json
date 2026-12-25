@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-failed-swap-leaves-displaced-table",
+  "bank": "production",
+  "language": "Python",
+  "class": "failed-swap-leaves-displaced-table",
+  "category": "data-integrity",
+  "trigger": "Table rename fails after target table was already moved to temp name.",
+  "guard_missing": "Roll back completed temporary renames or report their actual locations on failure.",
+  "root_cause": "Swap moves target table aside first; when later rename fails, displaced table stays under temporary name.",
+  "example": "Swap moves b aside, then fails renaming a; b remains parked under internal temp name.",
+  "fix_example": "Roll back completed temporary renames on failure, or report each table's actual location so staging reconciles.",
+  "trap": "Not a bug when move failures cannot occur or temp moves roll back transactionally.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "microsoft/semantic-link-labs",
+    "pr_number": 1380,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by whiskyboy (MIT); verbatim comment not stored. Source: https://github.com/microsoft/semantic-link-labs/pull/1380#discussion_r5007750234 at src/sempy_labs/lakehouse/_lakehouse_manager.py:4947.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

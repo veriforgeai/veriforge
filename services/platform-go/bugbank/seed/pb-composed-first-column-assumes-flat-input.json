@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-composed-first-column-assumes-flat-input",
+  "bank": "production",
+  "language": "Python",
+  "class": "composed-first-column-assumes-flat-input",
+  "category": "api-contract",
+  "trigger": "Applying first_column to a composed operator whose left operand accepts a PyTree input",
+  "guard_missing": "Ravel vector into flat array before calling operator.mv on structured input",
+  "root_cause": "first_column on a composed operator passes a flat vector to a left operand expecting PyTree input.",
+  "example": "First column of A@B with structured A passes raw vector instead of raveled array",
+  "fix_example": "Ravel the vector to match the left operand input structure before calling its mv.",
+  "trap": "Not a bug when operator input is already a single flat array",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "patrick-kidger/lineax",
+    "pr_number": 238,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jpbrodrick89 (Apache-2.0); verbatim comment not stored. Source: https://github.com/patrick-kidger/lineax/pull/238#discussion_r3721892484 at lineax/_operator/binary.py:214.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

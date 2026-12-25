@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-route-path-setter-skips-validation",
+  "bank": "production",
+  "language": "Rust",
+  "class": "route-path-setter-skips-validation",
+  "category": "api-contract",
+  "trigger": "Public builder setter accepts route path without checking leading slash or reserved prefixes",
+  "guard_missing": "Validate and normalize supplied path, rejecting empty, reserved, or malformed values",
+  "root_cause": "Public builder setter stores route path unvalidated, accepting empty, relative, or reserved internal paths.",
+  "example": "Setting docs route to bare relative string or internal spec path silently produces broken or colliding routes",
+  "fix_example": "Validate and normalize path: require leading slash, reject empty and reserved prefixes.",
+  "trap": "Not a bug when setter is private and callers pass validated constants",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "rapina-rs/rapina",
+    "pr_number": 747,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by juv (MIT); verbatim comment not stored. Source: https://github.com/rapina-rs/rapina/pull/747#discussion_r3896503418 at rapina/src/app.rs:862.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

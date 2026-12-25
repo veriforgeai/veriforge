@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unknown-outcome-error-result-returned-normal",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "unknown-outcome-error-result-returned-normal",
+  "category": "error-handling",
+  "trigger": "resend after unknown payment outcome returns isError tool result",
+  "guard_missing": "treat error result without receipt as unknown-outcome failure",
+  "root_cause": "Resend returning isError tool result without receipt is treated as normal answer instead of unknown payment outcome",
+  "example": "client resends credential, gets isError result, returns it as normal answer",
+  "fix_example": "Treat error result lacking receipt or payment metadata as unknown outcome; throw with the Credential",
+  "trap": "Error result carries a receipt or explicit payment failure",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "wevm/mppx",
+    "pr_number": 1658,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by tempoxyz-bot (MIT); verbatim comment not stored. Source: https://github.com/wevm/mppx/pull/1658#discussion_r5040419620 at src/mcp/client/McpClient.ts:471.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

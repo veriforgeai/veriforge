@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-best-case-weight-above-worst-case",
+  "bank": "production",
+  "language": "Rust",
+  "class": "best-case-weight-above-worst-case",
+  "category": "api-contract",
+  "trigger": "Best-case weight constant exceeds charged worst case, so refund branch never runs",
+  "guard_missing": "Use matching worst-case and best-case constants for the same operation",
+  "root_cause": "Best-case weight uses the fungible-asset benchmark, which exceeds the NFT worst case, so refunds never trigger.",
+  "example": "Refund conditional compares consumed against a lower bound larger than maximum",
+  "fix_example": "Use the matching NFT report best-case weight constant for this call.",
+  "trap": "Not a bug when the best-case weight is genuinely below the charged worst-case weight.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "PolymeshAssociation/Polymesh",
+    "pr_number": 2013,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (GPL-3.0); verbatim comment not stored. Source: https://github.com/PolymeshAssociation/Polymesh/pull/2013#discussion_r4104706800 at pallets/precompiles/src/interface/nft/erc7943.rs:61.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

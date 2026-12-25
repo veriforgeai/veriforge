@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-negative-sentinel-dropped-by-positive-guard",
+  "bank": "production",
+  "language": "Go",
+  "class": "negative-sentinel-dropped-by-positive-guard",
+  "category": "error-handling",
+  "trigger": "config passes -1 unlimited sentinel; positive-only guard silently ignores it",
+  "guard_missing": "reject negative value explicitly or honor unlimited sentinel",
+  "root_cause": "Positive-only guard silently ignores negative unlimited sentinel, leaving default rate limits in place",
+  "example": "rate limit helper applies qps only above zero, so -1 no-limiter setting keeps defaults",
+  "fix_example": "Validate and reject negative values at config load, or explicitly honor the unlimited sentinel",
+  "trap": "When config validation rejects negative numbers before the helper runs",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "spiffe/spire-controller-manager",
+    "pr_number": 771,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by MarcosDY (Apache-2.0); verbatim comment not stored. Source: https://github.com/spiffe/spire-controller-manager/pull/771#discussion_r4617017166 at cmd/main.go:335.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

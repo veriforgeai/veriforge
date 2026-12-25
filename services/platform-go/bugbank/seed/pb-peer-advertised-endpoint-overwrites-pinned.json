@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-peer-advertised-endpoint-overwrites-pinned",
+  "bank": "production",
+  "language": "Go",
+  "class": "peer-advertised-endpoint-overwrites-pinned",
+  "category": "security",
+  "trigger": "Any member advertising newer timestamp replaces portal URL, issuer, and signing keys network-wide.",
+  "guard_missing": "Pin metadata by trusted link or reject insecure schemes and unverified key changes.",
+  "root_cause": "Any member advertising newer LinkedAt can overwrite network-wide portal URL, issuer, and signing keys.",
+  "example": "Compromised peer advertises later LinkedAt portal address and redirects all node traffic.",
+  "fix_example": "Pin portal URL and keys to initial pairing; require authenticated rotation for updates.",
+  "trap": "Safe when endpoint updates require signatures from existing trusted keys.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "oakestra/oakestra",
+    "pr_number": 680,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by robertjndw (Apache-2.0); verbatim comment not stored. Source: https://github.com/oakestra/oakestra/pull/680#discussion_r4854088242 at node_engine/p2p/portal.go:469.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

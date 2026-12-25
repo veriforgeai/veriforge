@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-ansi-parser-resets-state-per-match",
+  "bank": "production",
+  "language": "Python",
+  "class": "ansi-parser-resets-state-per-match",
+  "category": "ui-state",
+  "trigger": "Consecutive ANSI escape sequences update only color while prior bold style is lost",
+  "guard_missing": "Carry color and style state into each consecutive escape sequence parse call",
+  "root_cause": "Each ANSI escape parse reinitializes color and style to zero, dropping bold set by earlier sequence",
+  "example": "SGR sequence sets bold then separate color sequence drops bold from following text",
+  "fix_example": "Pass current color and style state into the parser and seed defaults from them",
+  "trap": "Not a bug when each escape sequence carries complete attributes or resets",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ansible/ansible-navigator",
+    "pr_number": 2147,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Hrithik-Gavankar (Apache-2.0); verbatim comment not stored. Source: https://github.com/ansible/ansible-navigator/pull/2147#discussion_r3628220650 at src/ansible_navigator/ui_framework/colorize.py:404.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

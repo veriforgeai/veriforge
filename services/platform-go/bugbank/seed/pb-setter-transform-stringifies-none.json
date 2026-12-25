@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-setter-transform-stringifies-none",
+  "bank": "production",
+  "language": "Python",
+  "class": "setter-transform-stringifies-none",
+  "category": "data-integrity",
+  "trigger": "Property setter transforms assigned None into literal string None instead of clearing value",
+  "guard_missing": "Short-circuit None before transform and store absence or unset value directly",
+  "root_cause": "Property setter passes None through string transform, storing literal text instead of unset",
+  "example": "Clearing an optional config field stores text None, so later code treats the account id as set",
+  "fix_example": "Short-circuit None before transform and store absence directly",
+  "trap": "Not a bug when transform already maps None to absence or unset",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "databricks/databricks-sdk-py",
+    "pr_number": 1240,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by hectorcast-db (Apache-2.0); verbatim comment not stored. Source: https://github.com/databricks/databricks-sdk-py/pull/1240#discussion_r2758541294 at databricks/sdk/config.py:49.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

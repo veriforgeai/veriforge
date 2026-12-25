@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-default-data-dir-unwritable-by-nonroot",
+  "bank": "production",
+  "language": "Go",
+  "class": "default-data-dir-unwritable-by-nonroot",
+  "category": "resource-lifecycle",
+  "trigger": "DATA_DIR unset defaults HOME creation to root-owned /data",
+  "guard_missing": "Fall back to a user-writable temporary directory when DATA_DIR unset",
+  "root_cause": "DATA_DIR unset now defaults to /data and unconditionally MkdirAll, failing when runtime user cannot write /data",
+  "example": "Non-root operator fails to start because MkdirAll cannot create /data",
+  "fix_example": "Use /data only when DATA_DIR is explicitly set; otherwise preserve HOME or fall back to a writable temp directory",
+  "trap": "Not a bug when the process runs as root with writable /data",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ariga/atlas-operator",
+    "pr_number": 354,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/ariga/atlas-operator/pull/354#discussion_r3033343397 at internal/controller/common.go:113.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

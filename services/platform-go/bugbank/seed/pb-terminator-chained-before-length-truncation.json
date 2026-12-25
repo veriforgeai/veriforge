@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-terminator-chained-before-length-truncation",
+  "bank": "production",
+  "language": "Rust",
+  "class": "terminator-chained-before-length-truncation",
+  "category": "api-contract",
+  "trigger": "A null terminator is appended before taking a bounded prefix of a long string",
+  "guard_missing": "Length truncation applied first and null terminator appended after the bounded take",
+  "root_cause": "Null terminator appended before bounded take, so truncation drops it from long strings",
+  "example": "Long error text drops its trailing null byte because the terminator was added before truncation",
+  "fix_example": "Apply bounded length truncation first, then append null terminator to guarantee termination",
+  "trap": "When input always fits the buffer and termination is cleared elsewhere",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "rust3ds/ctru-rs",
+    "pr_number": 162,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by AzureMarker (NOASSERTION); verbatim comment not stored. Source: https://github.com/rust3ds/ctru-rs/pull/162#discussion_r1502177893 at ctru-rs/src/applets/error.rs:58.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

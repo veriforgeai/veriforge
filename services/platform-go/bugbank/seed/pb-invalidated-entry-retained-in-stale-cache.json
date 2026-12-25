@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-invalidated-entry-retained-in-stale-cache",
+  "bank": "production",
+  "language": "Go",
+  "class": "invalidated-entry-retained-in-stale-cache",
+  "category": "data-integrity",
+  "trigger": "Later page duplicates or malforms cached tool, so filtering drops its name",
+  "guard_missing": "Dropped name is not evicted because store clearing only happens for complete listings",
+  "root_cause": "Filter drops unusable tool names, but Store.apply clears only on complete listings, so stale definitions remain.",
+  "example": "Cached tool stays available after a bad page rejected it, enabling approval on stale definitions",
+  "fix_example": "Track rejected names per page; remove their cached definitions under the same lock as the page update.",
+  "trap": "Complete listings replace all state, or rejected tool was never cached.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "zalando-incubator/agentic-identity-broker",
+    "pr_number": 679,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jbspeakr (MIT); verbatim comment not stored. Source: https://github.com/zalando-incubator/agentic-identity-broker/pull/679#discussion_r5050226178 at internal/extproc/assessment/listing.go:170.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

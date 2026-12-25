@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-inplace-copy-grad-leaf-raises",
+  "bank": "production",
+  "language": "Python",
+  "class": "inplace-copy-grad-leaf-raises",
+  "category": "error-handling",
+  "trigger": "Recovered weights copied in place into caller-provided leaf tensors that require grad.",
+  "guard_missing": "Wrap in-place copy into live leaf tensors in torch.no_grad.",
+  "root_cause": "In-place copy into live leaf tensors runs without torch.no_grad(), raising autograd error when requires_grad is true.",
+  "example": "Checkpoint restore copies into a live parameter requiring grad, raising a leaf in-place autograd error.",
+  "fix_example": "Wrap the in-place copy into live tensors in with torch.no_grad(): so grad-requiring leaves are accepted.",
+  "trap": "When target tensors are detached, inference-mode, or created under no_grad",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "meta-pytorch/torchft",
+    "pr_number": 397,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by d4l3k (NOASSERTION); verbatim comment not stored. Source: https://github.com/meta-pytorch/torchft/pull/397#discussion_r4832705829 at torchft/checkpointing/pg_transport.py:306.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

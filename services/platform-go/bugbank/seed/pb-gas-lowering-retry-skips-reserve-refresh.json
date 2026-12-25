@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-gas-lowering-retry-skips-reserve-refresh",
+  "bank": "production",
+  "language": "Go",
+  "class": "gas-lowering-retry-skips-reserve-refresh",
+  "category": "api-contract",
+  "trigger": "Gas-lowering retry re-signs operation without rebuilding or refreshing reserve result.",
+  "guard_missing": "Resize and refresh reserve result whenever retry changes gas fields.",
+  "root_cause": "Gas-lowering retry re-signs with lower verification gas but returns pre-retry reserve result, overstating MaxGasCost and Left.",
+  "example": "Reported maximum gas cost exceeds actually signed prefund after retry.",
+  "fix_example": "Rebuild reserve result after any gas-lowering retry, or report residual funds from signed operation.",
+  "trap": "Not a bug when retries leave gas fields unchanged and reserve matches signed operation.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "AvaProtocol/EigenLayer-AVS",
+    "pr_number": 910,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by chrisli30 (unknown); verbatim comment not stored. Source: https://github.com/AvaProtocol/EigenLayer-AVS/pull/910#discussion_r4580482605 at pkg/erc4337/preset/send_v07.go:474.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

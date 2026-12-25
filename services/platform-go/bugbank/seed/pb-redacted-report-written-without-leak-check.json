@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-redacted-report-written-without-leak-check",
+  "bank": "production",
+  "language": "Python",
+  "class": "redacted-report-written-without-leak-check",
+  "category": "security",
+  "trigger": "Shareable redacted report is rendered and written without scanning for leaked secrets",
+  "guard_missing": "Run leak scan before writing and fail closed or withhold sections",
+  "root_cause": "Redacted incident summary is written without scanning rendered output for leaked secrets.",
+  "example": "Incident report labels itself redacted but skips leak scan, writing echoed username verbatim",
+  "fix_example": "Run a leak scan on rendered output before writing; fail closed or withhold unsafe sections.",
+  "trap": "Safe when values are already redacted at their source.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "google/mcp-security",
+    "pr_number": 362,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by dandye (Apache-2.0); verbatim comment not stored. Source: https://github.com/google/mcp-security/pull/362#discussion_r4779739867 at examples/openai-agents-sdk/secops_investigator/report.py:188.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

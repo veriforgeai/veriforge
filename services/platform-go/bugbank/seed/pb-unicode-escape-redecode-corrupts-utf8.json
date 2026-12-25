@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unicode-escape-redecode-corrupts-utf8",
+  "bank": "production",
+  "language": "Python",
+  "class": "unicode-escape-redecode-corrupts-utf8",
+  "category": "api-contract",
+  "trigger": "Decoding an already-UTF-8 string with encode().decode('unicode_escape')",
+  "guard_missing": "Decode only JavaScript string escapes while preserving existing Unicode characters",
+  "root_cause": "Encoding decoded UTF-8 text then decoding as unicode_escape turns bytes into mojibake, breaking directory lookup",
+  "example": "Utf-8 directory name re-decoded bytewise so existence check fails",
+  "fix_example": "Unescape only JavaScript escapes while preserving existing Unicode characters, using a JSON-compatible parser",
+  "trap": "When the string is ASCII-only and contains no multibyte characters",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ZimoLiao/scholaraio",
+    "pr_number": 138,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ZimoLiao (MIT); verbatim comment not stored. Source: https://github.com/ZimoLiao/scholaraio/pull/138#discussion_r3831928033 at scholaraio/providers/zotero.py:379.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

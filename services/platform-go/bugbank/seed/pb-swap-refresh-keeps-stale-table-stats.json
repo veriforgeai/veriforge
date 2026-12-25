@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-swap-refresh-keeps-stale-table-stats",
+  "bank": "production",
+  "language": "Python",
+  "class": "swap-refresh-keeps-stale-table-stats",
+  "category": "data-integrity",
+  "trigger": "Table swap changes the data behind one path but refresh reuses cached stats.",
+  "guard_missing": "Invalidate stats for both old and new table paths, including schema descendants.",
+  "root_cause": "After swapping two tables, refresh reuses cached stats for the same lakehouse, so the path shows pre-swap row counts.",
+  "example": "Swapping tables a and b leaves the stats panel showing a's pre-swap row count.",
+  "fix_example": "Invalidate cached stats for both old and new table paths, including schema descendants, before refreshing.",
+  "trap": "Swap targets different lakehouses or stats are keyed by table identity",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "microsoft/semantic-link-labs",
+    "pr_number": 1380,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by whiskyboy (MIT); verbatim comment not stored. Source: https://github.com/microsoft/semantic-link-labs/pull/1380#discussion_r5007750279 at src/sempy_labs/lakehouse/_lakehouse_manager.py:4954.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-computed-default-bindings-omit-referenced-fields",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "computed-default-bindings-omit-referenced-fields",
+  "category": "api-contract",
+  "trigger": "Default initializer bindings built from filter that omits computed dependencies",
+  "guard_missing": "Generate bindings from each initializer's actual field dependencies",
+  "root_cause": "Binding filter excludes fields with computed defaults, so defaults referencing them get missing or wrong slots.",
+  "example": "Field default reading computed sibling gets still-null pointer for unrelated field",
+  "fix_example": "Derive bindings from each default's actual field dependencies and initialize those dependencies before invoking callbacks.",
+  "trap": "Not a bug when defaults reference only constants and required fields.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "BosqueLanguage/BosqueCore",
+    "pr_number": 527,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (NOASSERTION); verbatim comment not stored. Source: https://github.com/BosqueLanguage/BosqueCore/pull/527#discussion_r4646916044 at src/backend/ircemit/cppemit.ts:3523.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-simulation-preflight-ignores-deposit-reserve",
+  "bank": "production",
+  "language": "Go",
+  "class": "simulation-preflight-ignores-deposit-reserve",
+  "category": "api-contract",
+  "trigger": "Simulation preflights full wallet balance while real send draws on EntryPoint deposit and permission",
+  "guard_missing": "Simulation must use same deposit-aware transferable-amount calculation as execution path",
+  "root_cause": "Simulation preflights full wallet balance, ignoring EntryPoint deposit and permissions used by execution",
+  "example": "Strict simulation rejects send as insufficient balance though deposit-backed execution succeeds",
+  "fix_example": "Reuse deposit-aware transferable-amount calculation for simulation preflight checks",
+  "trap": "When deposit and permission are zero for the account",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "AvaProtocol/EigenLayer-AVS",
+    "pr_number": 910,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by chrisli30 (unknown); verbatim comment not stored. Source: https://github.com/AvaProtocol/EigenLayer-AVS/pull/910#discussion_r4580482599 at core/taskengine/vm_runner_eth_transfer.go:272.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

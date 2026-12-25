@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-engine-output-columns-not-mapped",
+  "bank": "production",
+  "language": "Python",
+  "class": "engine-output-columns-not-mapped",
+  "category": "api-contract",
+  "trigger": "Image list command switched engines but parser still expects original column headers",
+  "guard_missing": "Map or validate engine-specific headers before indexing required fields during inspection",
+  "root_cause": "Command switched engines but parser still expects original column headers, later lookup raises KeyError",
+  "example": "Alternate CLI engine output lacks expected columns so later lookup raises KeyError",
+  "fix_example": "Normalize engine-specific headers or request JSON format, validating required fields before indexing parsed rows",
+  "trap": "Not a bug when alternate engine emits the same column headers as original",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ansible/ansible-navigator",
+    "pr_number": 2163,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sathyapramod (Apache-2.0); verbatim comment not stored. Source: https://github.com/ansible/ansible-navigator/pull/2163#discussion_r3849749259 at src/ansible_navigator/image_manager/inspector.py:82.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

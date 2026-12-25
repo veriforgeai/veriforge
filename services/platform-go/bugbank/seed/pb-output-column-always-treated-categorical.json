@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-output-column-always-treated-categorical",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "output-column-always-treated-categorical",
+  "category": "data-integrity",
+  "trigger": "Preprocessing encodes output column as categories regardless of declared type",
+  "guard_missing": "No branch on declared output type for numeric regression targets",
+  "root_cause": "Preprocessing derives labels via getCategories unconditionally, converting numeric targets to class labels.",
+  "example": "Regression task with numeric output column converts targets to class labels",
+  "fix_example": "Branch on declared output type; encode categories only for categorical outputs, keep numeric targets numeric.",
+  "trap": "When every supported task is classification with categorical outputs.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "epfml/disco",
+    "pr_number": 1330,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by JulienVig (Apache-2.0); verbatim comment not stored. Source: https://github.com/epfml/disco/pull/1330#discussion_r4892987800 at discojs/src/processing/processing.ts:46.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

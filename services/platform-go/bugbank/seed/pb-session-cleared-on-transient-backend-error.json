@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-session-cleared-on-transient-backend-error",
+  "bank": "production",
+  "language": "Go",
+  "class": "session-cleared-on-transient-backend-error",
+  "category": "error-handling",
+  "trigger": "Middleware validates the session and treats any backend error as invalid session",
+  "guard_missing": "No availability check before clearing the cookie on validation error",
+  "root_cause": "RedirectIfNotAuth and OptionalAuth clear session on any validation error, including transient backend unavailability.",
+  "example": "During a backend restart a page reload destroys a valid session cookie",
+  "fix_example": "Apply IsUnavailableError guard to both middleware paths, preserving cookies during backend outages.",
+  "trap": "Safe when session clearing occurs only for invalid session errors.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "SoulKyu/notificator",
+    "pr_number": 119,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by SoulKyu (Apache-2.0); verbatim comment not stored. Source: https://github.com/SoulKyu/notificator/pull/119#discussion_r3682837406 at internal/webui/middleware/auth.go:45.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

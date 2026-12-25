@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-broadcast-record-overwrite-deletes-other-owner",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "broadcast-record-overwrite-deletes-other-owner",
+  "category": "data-integrity",
+  "trigger": "Broadcast record owned by another challenge is overwritten, then cleanup deletes shared key.",
+  "guard_missing": "Refuse to overwrite or delete a live broadcast record owned by another challenge.",
+  "root_cause": "Broadcast record owned by another challenge is treated as absent, overwritten, then deleted.",
+  "example": "Second challenge's send is rejected; cleanup removes first challenge's record, breaking its recovery.",
+  "fix_example": "Scope broadcast keys by challenge id; refuse to overwrite or delete another challenge's record.",
+  "trap": "Store key includes challenge id, or cleanup checks record ownership.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "wevm/mppx",
+    "pr_number": 1668,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by tempoxyz-bot (MIT); verbatim comment not stored. Source: https://github.com/wevm/mppx/pull/1668#discussion_r5044630026 at src/tempo/server/Charge.ts:1375.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

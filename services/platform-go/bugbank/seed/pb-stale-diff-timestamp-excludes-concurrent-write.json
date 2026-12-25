@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stale-diff-timestamp-excludes-concurrent-write",
+  "bank": "production",
+  "language": "Python",
+  "class": "stale-diff-timestamp-excludes-concurrent-write",
+  "category": "concurrency",
+  "trigger": "A validation task reuses an in-flight diff timestamp while a newer change commits concurrently.",
+  "guard_missing": "Recompute diff watermark or revalidate changes committed after snapshot timestamp.",
+  "root_cause": "Checks wait for running diff then reuse its to_time, missing schema changes loaded during that diff.",
+  "example": "Pre-merge checks wait on a running diff and miss a schema loaded after diff start.",
+  "fix_example": "Recompute diff watermark after waiting, or revalidate changes committed after the snapshot timestamp.",
+  "trap": "Not a bug when validation holds a lock excluding writes during the whole plan",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "opsmill/infrahub",
+    "pr_number": 12201,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by polmichel (Apache-2.0); verbatim comment not stored. Source: https://github.com/opsmill/infrahub/pull/12201#discussion_r5032236771 at backend/infrahub/core/schema_change/before_merge/runner.py:142.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

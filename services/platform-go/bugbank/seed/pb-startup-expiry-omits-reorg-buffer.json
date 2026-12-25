@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-startup-expiry-omits-reorg-buffer",
+  "bank": "production",
+  "language": "Go",
+  "class": "startup-expiry-omits-reorg-buffer",
+  "category": "data-integrity",
+  "trigger": "Restart below reorg buffer height expires roots at current tip instead of zero",
+  "guard_missing": "Clamp expiry height to zero when tip is within reorg buffer",
+  "root_cause": "Startup expiry leaves expireHeight at the tip when the tip is within the reorg buffer, deleting roots too early.",
+  "example": "Startup prune subtracts buffer only if tip exceeds it, deleting fresh roots",
+  "fix_example": "Compute expiry height as tip minus reorg buffer, clamped to zero, matching ProcessActions.",
+  "trap": "Not a bug when the tip is always greater than the reorg buffer height.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "SiaFoundation/hostd",
+    "pr_number": 1075,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/SiaFoundation/hostd/pull/1075#discussion_r4928157344 at host/contracts/manager.go:402.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

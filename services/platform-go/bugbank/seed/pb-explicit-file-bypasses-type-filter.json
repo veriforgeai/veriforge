@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-explicit-file-bypasses-type-filter",
+  "bank": "production",
+  "language": "Rust",
+  "class": "explicit-file-bypasses-type-filter",
+  "category": "api-contract",
+  "trigger": "Explicit file path is returned before extension predicate is applied",
+  "guard_missing": "Apply the extension filter to explicit files as well as discovered files",
+  "root_cause": "Explicit file path returns before extension predicate, so non-wasm files pass to codehash operations.",
+  "example": "Explicit non-wasm file path reaches clear and gets deleted without filtering",
+  "fix_example": "Apply the extension predicate to explicit files before collecting them as targets.",
+  "trap": "Not a bug when explicit files are documented to bypass discovery extension filters.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "multiversx/mx-sdk-rs",
+    "pr_number": 2429,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (GPL-3.0); verbatim comment not stored. Source: https://github.com/multiversx/mx-sdk-rs/pull/2429#discussion_r4282675839 at framework/meta-lib/src/tools/wasm_codehash.rs:74.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

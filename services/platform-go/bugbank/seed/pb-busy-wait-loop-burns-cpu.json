@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-busy-wait-loop-burns-cpu",
+  "bank": "production",
+  "language": "Python",
+  "class": "busy-wait-loop-burns-cpu",
+  "category": "resource-lifecycle",
+  "trigger": "Interactive wait loop compares clock without sleeping or blocking",
+  "guard_missing": "No sleep between iterations, so loop spins at full CPU",
+  "root_cause": "Wait loop compares clock without sleeping or blocking, spinning CPU until user input",
+  "example": "Polling clock in tight loop for user input pegs a core",
+  "fix_example": "Replace busy poll with blocking sleep inside try/except KeyboardInterrupt, then break",
+  "trap": "When wait condition blocks on input or sleeps between checks",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "NeuroTechX/EEG-ExPy",
+    "pr_number": 202,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ErikBjare (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/NeuroTechX/EEG-ExPy/pull/202#discussion_r957255828 at eegnb/analysis/utils.py:528.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

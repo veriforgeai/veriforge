@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-zero-auth-status-masks-error",
+  "bank": "production",
+  "language": "Go",
+  "class": "zero-auth-status-masks-error",
+  "category": "error-handling",
+  "trigger": "Host refusal returns error with zero-valued auth status, missing token flag false",
+  "guard_missing": "Populate computed auth status before returning refusal, or branch on error first",
+  "root_cause": "Failed host lookup returns zero auth status; frontend checks auth status before error and shows wrong token guidance.",
+  "example": "Sentry modal shows token not configured instead of host not allowed error",
+  "fix_example": "Compute auth status before early return and let frontend render the error field first.",
+  "trap": "Not a bug when UI renders error field before auth status.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "SoulKyu/notificator",
+    "pr_number": 134,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by SoulKyu (Apache-2.0); verbatim comment not stored. Source: https://github.com/SoulKyu/notificator/pull/134#discussion_r3689601288 at internal/webui/services/sentry_service.go:102.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

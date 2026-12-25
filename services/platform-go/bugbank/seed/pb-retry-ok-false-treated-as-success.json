@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-retry-ok-false-treated-as-success",
+  "bank": "production",
+  "language": "Go",
+  "class": "retry-ok-false-treated-as-success",
+  "category": "error-handling",
+  "trigger": "Retry helper returns ok false with nil error on context cancellation",
+  "guard_missing": "Require both ok true and nil error before treating call as success",
+  "root_cause": "Retry helper returns ok false with nil error on cancellation, caller checks only error and reports success.",
+  "example": "Dial retry loop cancelled mid-attempt, caller sees nil error and returns empty result",
+  "fix_example": "Require ok true and err nil before treating the dial attempt as successful.",
+  "trap": "Not a bug when the helper never returns ok false with nil error.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pulumi/pulumi-command",
+    "pr_number": 530,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by mjeffryes (Apache-2.0); verbatim comment not stored. Source: https://github.com/pulumi/pulumi-command/pull/530#discussion_r1757696920 at provider/pkg/provider/remote/connection.go:148.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

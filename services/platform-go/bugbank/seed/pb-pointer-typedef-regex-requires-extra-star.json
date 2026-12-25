@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-pointer-typedef-regex-requires-extra-star",
+  "bank": "production",
+  "language": "Python",
+  "class": "pointer-typedef-regex-requires-extra-star",
+  "category": "api-contract",
+  "trigger": "Regex builds type pattern from pointer typedef then appends asterisk, matching no declaration",
+  "guard_missing": "Match typedef name without extra pointer symbol and test real declarations",
+  "root_cause": "Regex appends asterisk to pointer typedef name, matching no declaration and missing arrays",
+  "example": "Array declared as TexturePtr never matches because regex expects TexturePtr followed by star",
+  "fix_example": "Match typedef name without extra pointer symbol and test against real declarations",
+  "trap": "When typedef resolves to non-pointer type and declaration includes star",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Fast-64/fast64",
+    "pr_number": 760,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Dragorn421 (GPL-3.0); verbatim comment not stored. Source: https://github.com/Fast-64/fast64/pull/760#discussion_r4781127108 at fast64_internal/z64/texture_array.py:179.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

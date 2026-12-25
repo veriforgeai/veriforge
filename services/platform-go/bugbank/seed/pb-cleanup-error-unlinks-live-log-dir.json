@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cleanup-error-unlinks-live-log-dir",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "cleanup-error-unlinks-live-log-dir",
+  "category": "resource-lifecycle",
+  "trigger": "Cleanup failure after the log marker is durable falls into catch and deletes directory",
+  "guard_missing": "Once marker write succeeds catch must preserve live log directory and marker",
+  "root_cause": "Cleanup failure after the marker write falls into a catch deleting the live log directory.",
+  "example": "Failed unlink of old-generation log removes whole directory leaving logger writing to an unlinked inode",
+  "fix_example": "Track marker durability; once written, preserve live log and marker and clean previous generation separately.",
+  "trap": "Safe when the logger reopens a fresh path after directory removal.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "blinkbitcoin/blink-mobile",
+    "pr_number": 4351,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by blink-dev-bot (MIT); verbatim comment not stored. Source: https://github.com/blinkbitcoin/blink-mobile/pull/4351#discussion_r4403593327 at app/self-custodial/diagnostics/sdk-log-files.ts:169.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

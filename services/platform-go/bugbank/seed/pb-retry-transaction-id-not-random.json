@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-retry-transaction-id-not-random",
+  "bank": "production",
+  "language": "Rust",
+  "class": "retry-transaction-id-not-random",
+  "category": "security",
+  "trigger": "Authenticated retry reuses previous transaction id plus one instead of random id",
+  "guard_missing": "Generate fresh cryptographically random 96-bit transaction id for the retry",
+  "root_cause": "Authenticated retry derives new transaction id by incrementing anonymous id instead of generating randomness.",
+  "example": "401 retry sends incremented anonymous transaction id, making the new transaction predictable.",
+  "fix_example": "Generate fresh cryptographically random 96-bit transaction id per retry and map it to caller-visible id.",
+  "trap": "Id is a local key never sent on the wire, or same transaction retransmitted.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "webrtc-rs/rtc",
+    "pr_number": 281,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by rainliu (Apache-2.0); verbatim comment not stored. Source: https://github.com/webrtc-rs/rtc/pull/281#discussion_r4371928600 at rtc-turn/src/client/transaction.rs:25.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-early-return-skips-handler-verification",
+  "bank": "production",
+  "language": "Rust",
+  "class": "early-return-skips-handler-verification",
+  "category": "api-contract",
+  "trigger": "Early return for single-task plans skips verification while scale-up handlers run",
+  "guard_missing": "No post-scale handler output verification for single-partition case",
+  "root_cause": "Single-task early return skips post-scale range validation though scale-up handlers run at task_count one.",
+  "example": "Custom handler repartitions single-partition leaf; skipped check leaves incompatible range layout",
+  "fix_example": "Remove task_count <= 1 short-circuit; always validate post-scale range properties, or skip handlers if no repartition occurs.",
+  "trap": "When scale-up handlers never run or cannot repartition at task_count one.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "datafusion-contrib/datafusion-distributed",
+    "pr_number": 980,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by stuhood (Apache-2.0); verbatim comment not stored. Source: https://github.com/datafusion-contrib/datafusion-distributed/pull/980#discussion_r4955077430 at datafusion/distributed/src/distributed_planner/fragmenter/inject_network_boundaries.rs:506.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

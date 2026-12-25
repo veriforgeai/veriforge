@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-launch-rejection-variant-treated-as-success",
+  "bank": "production",
+  "language": "Rust",
+  "class": "launch-rejection-variant-treated-as-success",
+  "category": "error-handling",
+  "trigger": "Callers handle only known error variants, so the new launch rejection response counts as success",
+  "guard_missing": "Handle the environment-selection-rejected variant explicitly and surface its reason to the user",
+  "root_cause": "Callers only handle known error variants, so the new selection-rejection response is treated as success.",
+  "example": "Starting a kernel with a rejected environment selection reports success and never shows the failure notice",
+  "fix_example": "Handle the selection-rejected variant as a failed launch and surface its reason.",
+  "trap": "Not a bug when callers match all error variants exhaustively.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "nteract/nteract",
+    "pr_number": 4482,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by rgbkrk (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/nteract/nteract/pull/4482#discussion_r4328187652 at crates/runtimed/src/requests/launch_kernel.rs:334. Merged near-duplicate pattern: Generalized pattern from public PR review comment by rgbkrk (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/nteract/nteract/pull/4482#discussion_r4339942936 at crates/runtimed/src/requests/launch_kernel.rs:334.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

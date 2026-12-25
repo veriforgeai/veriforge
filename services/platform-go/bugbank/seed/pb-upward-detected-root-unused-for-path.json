@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-upward-detected-root-unused-for-path",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "upward-detected-root-unused-for-path",
+  "category": "data-integrity",
+  "trigger": "upward ancestor search detects monorepo kind but paths join starting directory",
+  "guard_missing": "use detected root directory as path base",
+  "root_cause": "detectMonorepo walks upward and detects a Rush root above workspaceRootDir, but the lockfile path still joins workspaceRootDir.",
+  "example": "lockfile path joined from workspace dir though Rush root is above",
+  "fix_example": "Join the lockfile path from the detected monorepo root directory rather than the starting workspaceRootDir.",
+  "trap": "Not a bug when detectMonorepo only reports a root equal to workspaceRootDir.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "0x80/isolate-package",
+    "pr_number": 175,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/0x80/isolate-package/pull/175#discussion_r3065199981 at src/lib/lockfile/helpers/generate-yarn-lockfile.ts:26.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

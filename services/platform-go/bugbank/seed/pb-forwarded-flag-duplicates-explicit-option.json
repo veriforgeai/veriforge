@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-forwarded-flag-duplicates-explicit-option",
+  "bank": "production",
+  "language": "Rust",
+  "class": "forwarded-flag-duplicates-explicit-option",
+  "category": "api-contract",
+  "trigger": "Forwarded user arguments already contain an option the code appends again",
+  "guard_missing": "Deduplicate or strip forwarded options before appending explicit flags",
+  "root_cause": "Forwarded build arguments already include manifest path; appending explicit metadata flag duplicates the option and cargo rejects it.",
+  "example": "Cargo command gets --manifest-path from forwarded build args and metadata args",
+  "fix_example": "Filter forwarded arguments to omit options appended explicitly, or deduplicate flags before building cargo command.",
+  "trap": "Not a bug when forwarded arguments are filtered so each option appears once.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "CycloneDX/cyclonedx-rust-cargo",
+    "pr_number": 891,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Shnatsel (Apache-2.0); verbatim comment not stored. Source: https://github.com/CycloneDX/cyclonedx-rust-cargo/pull/891#discussion_r4573408542 at cargo-cyclonedx/src/build.rs:173.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

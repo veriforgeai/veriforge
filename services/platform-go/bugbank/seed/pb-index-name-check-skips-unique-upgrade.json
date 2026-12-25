@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-index-name-check-skips-unique-upgrade",
+  "bank": "production",
+  "language": "Go",
+  "class": "index-name-check-skips-unique-upgrade",
+  "category": "data-integrity",
+  "trigger": "Migration deduplicates rows, but ORM skips existing index matched only by name",
+  "guard_missing": "Drop and recreate index when uniqueness differs, or check columns and uniqueness first",
+  "root_cause": "Migration deduplicates rows, but GORM skips the unique index because a non-unique same-name index exists.",
+  "example": "Existing non-unique index with expected name survives AutoMigrate, so ON CONFLICT upsert fails",
+  "fix_example": "Drop and recreate index when existing uniqueness differs, before relying on ON CONFLICT upserts.",
+  "trap": "Not a bug on fresh databases or when migration explicitly drops and recreates index.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "SoulKyu/notificator",
+    "pr_number": 116,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by SoulKyu (Apache-2.0); verbatim comment not stored. Source: https://github.com/SoulKyu/notificator/pull/116#discussion_r3688767099 at internal/backend/database/migrate.go:203.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

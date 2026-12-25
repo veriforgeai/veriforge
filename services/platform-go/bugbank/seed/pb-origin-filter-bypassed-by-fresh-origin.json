@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-origin-filter-bypassed-by-fresh-origin",
+  "bank": "production",
+  "language": "Rust",
+  "class": "origin-filter-bypassed-by-fresh-origin",
+  "category": "security",
+  "trigger": "Inner dispatcher builds fresh signed origin, discarding filter that blocked nested calls",
+  "guard_missing": "No dispatch-scoped reentrancy guard independent of origin filters",
+  "root_cause": "Origin filter blocking nested relay calls is lost when an inner dispatcher constructs a fresh signed origin.",
+  "example": "Nested relay through multisig proposal runs while outer relay call is active",
+  "fix_example": "Track relay nesting with a dispatch-scoped reentrancy guard instead of origin filters, clearing it on both outcomes.",
+  "trap": "Not a bug when every inner dispatch preserves the origin filter set by the outer call.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "PolymeshAssociation/Polymesh",
+    "pr_number": 2022,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (GPL-3.0); verbatim comment not stored. Source: https://github.com/PolymeshAssociation/Polymesh/pull/2022#discussion_r4302696462 at pallets/relayer/src/lib.rs:410.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

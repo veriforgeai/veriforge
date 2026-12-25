@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cql-proxy-returns-unfolded-identifier",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "cql-proxy-returns-unfolded-identifier",
+  "category": "api-contract",
+  "trigger": "CQL folds unquoted names lowercase, but proxy returns mixed-case identifiers",
+  "guard_missing": "Return folded identifiers or read back created keyspace names",
+  "root_cause": "Proxy returns caller mixed-case identifiers although CQL folded unquoted names lowercase.",
+  "example": "Creating SalesKS.Events returns SalesKS.Events though CQL created lowercase salesks.events",
+  "fix_example": "Fold unquoted names lowercase before returning, or read back CQL-created canonical names.",
+  "trap": "When identifiers are quoted or server returns canonical names",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "microsoft/vscode-cosmosdb",
+    "pr_number": 3643,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by bk201- (MIT); verbatim comment not stored. Source: https://github.com/microsoft/vscode-cosmosdb/pull/3643#discussion_r4859866203 at packages/cosmosdb-resource-components/src/cassandra/core/services/cassandraService.ts:246.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

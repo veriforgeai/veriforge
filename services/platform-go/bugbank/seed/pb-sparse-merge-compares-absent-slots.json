@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-sparse-merge-compares-absent-slots",
+  "bank": "production",
+  "language": "Rust",
+  "class": "sparse-merge-compares-absent-slots",
+  "category": "data-integrity",
+  "trigger": "Sparse merge compares every slot against first present value, flagging absent slots",
+  "guard_missing": "Compare only present values and verify the default master has one",
+  "root_cause": "Sparse merge compares absent slots against first present value, reporting false difference",
+  "example": "Merging sparse optional device tables reports difference merely because a master omitted it",
+  "fix_example": "For sparse missing, compare only present values and require the default master present",
+  "trap": "Dense merge where every slot is required to carry a value",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "googlefonts/fontc",
+    "pr_number": 2121,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by anthrotype (Apache-2.0); verbatim comment not stored. Source: https://github.com/googlefonts/fontc/pull/2121#discussion_r3988027286 at fea-rs/src/compile/merge/metric.rs:54.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

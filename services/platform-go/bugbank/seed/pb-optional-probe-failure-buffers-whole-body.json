@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-optional-probe-failure-buffers-whole-body",
+  "bank": "production",
+  "language": "Go",
+  "class": "optional-probe-failure-buffers-whole-body",
+  "category": "resource-lifecycle",
+  "trigger": "Optional body rewind probe errors and falls back to full buffering",
+  "guard_missing": "Enforce buffer limit or skip retry instead of buffering arbitrary body",
+  "root_cause": "Failed optional rewind probe falls through to buffering the entire request body in memory.",
+  "example": "Large upload exhausts memory because optional nonce probe failed",
+  "fix_example": "On probe failure, skip nonce retry and stream original body, or enforce a safe buffer limit.",
+  "trap": "Not a bug when the request body size is bounded or already buffered.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "opentdf/platform",
+    "pr_number": 4458,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by dmihalcik-virtru (BSD-3-Clause-Clear); verbatim comment not stored. Source: https://github.com/opentdf/platform/pull/4458#discussion_r4893088588 at sdk/auth/dpop_transport.go:439.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

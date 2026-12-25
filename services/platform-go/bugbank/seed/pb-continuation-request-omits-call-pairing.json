@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-continuation-request-omits-call-pairing",
+  "bank": "production",
+  "language": "Python",
+  "class": "continuation-request-omits-call-pairing",
+  "category": "security",
+  "trigger": "server-side continuation sends only new tool outputs without prior calls",
+  "guard_missing": "record tool provenance at execution time instead of matching calls",
+  "root_cause": "Continuation sends only new tool outputs, so call-pairing lookup fails; record provenance at execution time",
+  "example": "previous_response_id request lacks tool call entries so provenance lookup fails",
+  "fix_example": "Record tool provenance at execution time instead of matching call and output pairs during assembly",
+  "trap": "Full history is always sent, so calls and outputs remain paired",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "openJiuwen-ai/iCode",
+    "pr_number": 596,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by 0x7c13 (Apache-2.0); verbatim comment not stored. Source: https://github.com/openJiuwen-ai/iCode/pull/596#discussion_r4958494092 at src/chrys/service/tfs/middleware.py:437.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

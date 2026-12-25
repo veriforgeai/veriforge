@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-export-recreates-dir-after-reset",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "export-recreates-dir-after-reset",
+  "category": "concurrency",
+  "trigger": "Export reads reset state before await; concurrent deletion sets reset flag, removes directory",
+  "guard_missing": "No reset generation check or serialization between export and reset",
+  "root_cause": "Export reads reset state then awaits; concurrent reset removes directory, export recreates it from stale state.",
+  "example": "Deletion completes during export; export recreates directory and writes deleted-wallet logs",
+  "fix_example": "Serialize export with reset, or capture a reset generation and discard output if it changed.",
+  "trap": "When export and reset are serialized or reset only runs after export finishes.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "blinkbitcoin/blink-mobile",
+    "pr_number": 4351,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by blink-dev-bot (MIT); verbatim comment not stored. Source: https://github.com/blinkbitcoin/blink-mobile/pull/4351#discussion_r4404054152 at app/self-custodial/diagnostics/export-sdk-logs.ts:75.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

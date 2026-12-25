@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-response-variant-field-contract-mismatch",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "response-variant-field-contract-mismatch",
+  "category": "api-contract",
+  "trigger": "Typed response declares required fields or names one variant omits",
+  "guard_missing": "No per-variant response types or bridge tests assert serialized field names",
+  "root_cause": "ID response returns underscore-prefixed id and omits passed and expiresIn, though declared token type requires them.",
+  "example": "Bridge returns underscore-prefixed id while token type requires passed and expiresIn this variant omits",
+  "fix_example": "Add per-variant response types exposing _id, make omitted fields optional, assert serialized shapes.",
+  "trap": "Not a bug when variant always supplies every declared required field",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "radarlabs/react-native-radar",
+    "pr_number": 527,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by alanjcharles14 (Apache-2.0); verbatim comment not stored. Source: https://github.com/radarlabs/react-native-radar/pull/527#discussion_r4847302994 at src/@types/types.ts:253.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

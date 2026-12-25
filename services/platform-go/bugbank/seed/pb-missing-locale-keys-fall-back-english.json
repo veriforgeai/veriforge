@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-missing-locale-keys-fall-back-english",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "missing-locale-keys-fall-back-english",
+  "category": "ui-state",
+  "trigger": "New i18n keys added to the English messages but absent from raw locale files",
+  "guard_missing": "Update locale catalogs and enforce key parity before merge to prevent English fallback",
+  "root_cause": "New English keys are added without updating raw locale files, so non-English locales fall back to English.",
+  "example": "Non-English users receive English success/actions/progress text and the locale key parity assertion fails",
+  "fix_example": "Add the new keys to every raw locale catalog so parity checks pass.",
+  "trap": "When partial locale coverage is acceptable and key parity is not required.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "blinkbitcoin/blink-mobile",
+    "pr_number": 4281,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/blinkbitcoin/blink-mobile/pull/4281#discussion_r4322025367 at app/i18n/en/index.ts:2392.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

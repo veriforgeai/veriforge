@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-required-tool-param-advertised-default-null",
+  "bank": "production",
+  "language": "Python",
+  "class": "required-tool-param-advertised-default-null",
+  "category": "api-contract",
+  "trigger": "Required tool parameter declared with None default for schema generation",
+  "guard_missing": "Give required parameters no None default; schema then requires them",
+  "root_cause": "None defaults make JSON Schema omit required parameters and advertise null defaults.",
+  "example": "MCP finding tool defaults finding_id to None, so clients omit it",
+  "fix_example": "Make required parameters keyword-only without None defaults; JSON Schema marks them required and rejects nulls.",
+  "trap": "When parameter is truly optional and handler accepts None.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "google/mcp-security",
+    "pr_number": 351,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by dandye (Apache-2.0); verbatim comment not stored. Source: https://github.com/google/mcp-security/pull/351#discussion_r4779503504 at server/scc/scc_mcp.py:779. Merged near-duplicate pattern: Generalized pattern from public PR review comment by dandye (Apache-2.0); verbatim comment not stored. Source: https://github.com/google/mcp-security/pull/351#discussion_r4779503489 at server/scc/scc_mcp.py:229.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

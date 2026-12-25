@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-error-advice-ignores-already-pinned-state",
+  "bank": "production",
+  "language": "Go",
+  "class": "error-advice-ignores-already-pinned-state",
+  "category": "error-handling",
+  "trigger": "Error tells user to pin a version when that pin variable is already set.",
+  "guard_missing": "Build advice text from whether the version was explicitly pinned.",
+  "root_cause": "The error message always tells users to pin a version, even when that pin variable is already set.",
+  "example": "Failure message says to pin an allowed version although the user already set that environment variable.",
+  "fix_example": "Build the pin advice from whether the version was pinned; otherwise suggest changing or unsetting the variable.",
+  "trap": "Not a bug when the advice never assumes the pin variable was unset.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "jfrog/build-info-go",
+    "pr_number": 440,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by udaykb2 (Apache-2.0); verbatim comment not stored. Source: https://github.com/jfrog/build-info-go/pull/440#discussion_r4612020896 at utils/extractorversions.go:264.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

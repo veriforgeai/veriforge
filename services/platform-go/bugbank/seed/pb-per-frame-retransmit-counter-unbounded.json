@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-per-frame-retransmit-counter-unbounded",
+  "bank": "production",
+  "language": "Python",
+  "class": "per-frame-retransmit-counter-unbounded",
+  "category": "resource-lifecycle",
+  "trigger": "Peer repeatedly rejects or polls a pending frame without accepting it.",
+  "guard_missing": "Per-frame retransmit counter bounded by MaxTransmit before channel close.",
+  "root_cause": "Timer-poll retransmit count resets each time, so a peer rejecting frames causes endless retransmission and the channel never closes.",
+  "example": "Retransmit limit resets each timer poll, so a stalled peer triggers endless retransmission.",
+  "fix_example": "Track a per-frame retry count on pending PDUs and close the channel when it reaches MaxTransmit.",
+  "trap": "Not a bug when the peer eventually accepts or the retransmit limit is enforced.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "google/bumble",
+    "pr_number": 1041,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by uier (Apache-2.0); verbatim comment not stored. Source: https://github.com/google/bumble/pull/1041#discussion_r4869200061 at bumble/l2cap.py:1251.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

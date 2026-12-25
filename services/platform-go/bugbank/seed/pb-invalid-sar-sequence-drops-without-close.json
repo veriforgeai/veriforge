@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-invalid-sar-sequence-drops-without-close",
+  "bank": "production",
+  "language": "Python",
+  "class": "invalid-sar-sequence-drops-without-close",
+  "category": "error-handling",
+  "trigger": "Invalid segmentation sequence is logged and dropped after frame acknowledgment",
+  "guard_missing": "Close channel on invalid SAR order and stop frame processing",
+  "root_cause": "Invalid SAR order is logged and dropped instead of closing the channel and resetting reassembly state.",
+  "example": "START or CONTINUATION arrives out of order; reassembly silently discards bytes",
+  "fix_example": "On invalid SAR transitions, close the channel, discard reassembly state, and return early before retransmit processing.",
+  "trap": "When the channel already closes and discards reassembly state on invalid SAR sequences.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "google/bumble",
+    "pr_number": 1041,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by uier (Apache-2.0); verbatim comment not stored. Source: https://github.com/google/bumble/pull/1041#discussion_r4869200090 at bumble/l2cap.py:1169.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python",
+      "protocol-spec"
+    ]
+  }
+}

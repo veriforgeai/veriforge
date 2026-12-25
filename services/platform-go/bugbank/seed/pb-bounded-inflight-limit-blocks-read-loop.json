@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-bounded-inflight-limit-blocks-read-loop",
+  "bank": "production",
+  "language": "Go",
+  "class": "bounded-inflight-limit-blocks-read-loop",
+  "category": "concurrency",
+  "trigger": "Socket read loop dispatches into bounded in-flight gate, blocking once eight requests are busy",
+  "guard_missing": "Handle requests off the read loop so control frames and cancellations keep being processed",
+  "root_cause": "Socket read loop dispatches into a bounded in-flight gate, so eight busy requests stall pongs and cancels.",
+  "example": "With eight concurrent requests in flight, the read loop stalls and pong replies and cancels stop being read",
+  "fix_example": "Handle requests off the read loop so control frames and cancellations keep being read.",
+  "trap": "Not a bug when request dispatch never blocks the socket read loop.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "oakestra/oakestra",
+    "pr_number": 680,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by robertjndw (Apache-2.0); verbatim comment not stored. Source: https://github.com/oakestra/oakestra/pull/680#discussion_r4854088250 at node_engine/p2p/portal.go:701.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

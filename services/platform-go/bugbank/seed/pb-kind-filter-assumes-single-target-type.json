@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-kind-filter-assumes-single-target-type",
+  "bank": "production",
+  "language": "Rust",
+  "class": "kind-filter-assumes-single-target-type",
+  "category": "data-integrity",
+  "trigger": "Unwanted target kinds unfiltered because a package can contain several target types",
+  "guard_missing": "Filter each target individually by its own kind flags",
+  "root_cause": "Per-package filtering removed, so a crate with library and test targets contributes test targets too.",
+  "example": "Crate with lib and test targets keeps test target when filtering happens per package",
+  "fix_example": "Filter each target individually by its own kind flags before adding components.",
+  "trap": "Not a bug when filtering is still applied per target elsewhere.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "CycloneDX/cyclonedx-rust-cargo",
+    "pr_number": 553,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Shnatsel (Apache-2.0); verbatim comment not stored. Source: https://github.com/CycloneDX/cyclonedx-rust-cargo/pull/553#discussion_r1393365474 at cargo-cyclonedx/src/generator.rs:187.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

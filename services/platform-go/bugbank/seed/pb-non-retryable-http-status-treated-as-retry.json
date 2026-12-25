@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-non-retryable-http-status-treated-as-retry",
+  "bank": "production",
+  "language": "Python",
+  "class": "non-retryable-http-status-treated-as-retry",
+  "category": "error-handling",
+  "trigger": "Client raises for every HTTP error, catch-all converts responses to transient failure",
+  "guard_missing": "No status inspection from error cause before classifying failure as retryable",
+  "root_cause": "Client raises on every HTTP error and catch-all marks it retryable, so 404 blocks later hours forever.",
+  "example": "A 404 response is wrapped and retried forever instead of skipped, blocking later items",
+  "fix_example": "Inspect error cause status code; return None for 404, retry only transient failures.",
+  "trap": "Not a bug when every HTTP error is genuinely transient and retry is intended",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "OpenCTI-Platform/connectors",
+    "pr_number": 9068,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by kktos (Apache-2.0); verbatim comment not stored. Source: https://github.com/OpenCTI-Platform/connectors/pull/9068#discussion_r5046515448 at external-import/google-ti-feeds/connector/src/custom/client_api/indicator/client_api_indicator.py:75.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-react-component-invoked-as-plain-function",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "react-component-invoked-as-plain-function",
+  "category": "ui-state",
+  "trigger": "Code calls a React component function directly instead of rendering it as JSX.",
+  "guard_missing": "Render the component as JSX or invoke only plain helper functions.",
+  "root_cause": "Code invokes a React component function directly instead of rendering it as JSX, breaking hooks.",
+  "example": "A markdown renderer stored in a map is called directly, breaking hooks during render.",
+  "fix_example": "Render the component through JSX or plain helper, never call component functions directly.",
+  "trap": "Not a bug when the called function contains no hooks, state, or JSX assumptions",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "podman-container-tools/podman.io",
+    "pr_number": 830,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jkarasti (Apache-2.0); verbatim comment not stored. Source: https://github.com/podman-container-tools/podman.io/pull/830#discussion_r4905334260 at src/utils/communityMeetings.ts:162.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

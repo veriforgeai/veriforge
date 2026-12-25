@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-array-helper-rejects-tag-wrapped-envelope",
+  "bank": "production",
+  "language": "Go",
+  "class": "array-helper-rejects-tag-wrapped-envelope",
+  "category": "api-contract",
+  "trigger": "Fast-path array element walker checks for an array head without skipping leading tag heads.",
+  "guard_missing": "Skip leading CBOR tag heads before checking that the item is an array.",
+  "root_cause": "Array helper checks for an array head without skipping leading CBOR tag heads.",
+  "example": "A tagged transaction envelope accepted by the generic decoder now fails in the fast-path array helper.",
+  "fix_example": "Skip leading CBOR tag heads before checking the item is an array, matching the generic decoder.",
+  "trap": "When the wire format forbids tags and the generic decoder also rejects them.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "blinklabs-io/gouroboros",
+    "pr_number": 3623,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by wcatz (Apache-2.0); verbatim comment not stored. Source: https://github.com/blinklabs-io/gouroboros/pull/3623#discussion_r5038596674 at protocol/internal/cborwalk/walk.go:214.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

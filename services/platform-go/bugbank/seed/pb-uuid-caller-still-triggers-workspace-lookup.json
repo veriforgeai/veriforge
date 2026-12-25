@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-uuid-caller-still-triggers-workspace-lookup",
+  "bank": "production",
+  "language": "Python",
+  "class": "uuid-caller-still-triggers-workspace-lookup",
+  "category": "api-contract",
+  "trigger": "Caller passes a workspace UUID but the resolver still calls Get Workspace first.",
+  "guard_missing": "Use supplied UUIDs directly and resolve only names or defaults.",
+  "root_cause": "Resolver calls Get Workspace even when caller passes a UUID, failing for tokens lacking workspace role.",
+  "example": "Shared lakehouse reader token lacks workspace role and fails before reading OneLake metadata.",
+  "fix_example": "Use caller-supplied UUIDs directly; resolve only workspace or item names and defaults through lookup calls.",
+  "trap": "Caller holds workspace role or passes a workspace name needing resolution",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "microsoft/semantic-link-labs",
+    "pr_number": 1384,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by whiskyboy (MIT); verbatim comment not stored. Source: https://github.com/microsoft/semantic-link-labs/pull/1384#discussion_r5007750021 at src/sempy_labs/onelake/_metadata.py:30.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-upgrade-required-responses-counted-as-failures",
+  "bank": "production",
+  "language": "Python",
+  "class": "upgrade-required-responses-counted-as-failures",
+  "category": "error-handling",
+  "trigger": "Upgrade-required quote responses increment refusal counter despite successful response.",
+  "guard_missing": "Exclude upgrade refusal responses from failure threshold counting.",
+  "root_cause": "Upgrade-required quote responses count toward refusal threshold, so accounts with only upgrade drafts abort every sync.",
+  "example": "All quotes need upgrade; sync reports complete failure and aborts.",
+  "fix_example": "Exclude upgrade-flagged responses from refusal counter, or base abort check solely on unexplained failures.",
+  "trap": "Safe when upgrade-flagged quotes are genuinely unrecoverable failures that should abort sync.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "estuary/connectors",
+    "pr_number": 6053,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jonwihl (NOASSERTION); verbatim comment not stored. Source: https://github.com/estuary/connectors/pull/6053#discussion_r5034655116 at source-dealhub/source_dealhub/api.py:467.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

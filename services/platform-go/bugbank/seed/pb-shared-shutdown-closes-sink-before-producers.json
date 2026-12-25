@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-shared-shutdown-closes-sink-before-producers",
+  "bank": "production",
+  "language": "Rust",
+  "class": "shared-shutdown-closes-sink-before-producers",
+  "category": "concurrency",
+  "trigger": "Event sink and execution share shutdown token, closing intake before VM stop hooks",
+  "guard_missing": "Keep observability open until all producers finish emitting their final events",
+  "root_cause": "Event sink and execution share one shutdown token, closing intake before VM stop hooks emit final events.",
+  "example": "Cancelled worker drops vm_stopped event because sink closed before driver exit",
+  "fix_example": "Keep the event sink open until all producers finish emitting, with a separate later shutdown.",
+  "trap": "Not a bug when no producers emit events after the shutdown token fires",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "piercefreeman/waymark",
+    "pr_number": 652,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by piercefreeman (MIT); verbatim comment not stored. Source: https://github.com/piercefreeman/waymark/pull/652#discussion_r3974142000 at crates/bin/start-workers/src/main.rs:205.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

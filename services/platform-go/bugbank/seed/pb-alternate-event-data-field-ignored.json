@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-alternate-event-data-field-ignored",
+  "bank": "production",
+  "language": "Rust",
+  "class": "alternate-event-data-field-ignored",
+  "category": "api-contract",
+  "trigger": "Event payload stored in alternate field while primary data field is null",
+  "guard_missing": "Decode companion payload field when primary field is null",
+  "root_cause": "Decoder reads only the primary data field, dropping event payload entries stored in additionalData.",
+  "example": "SDK deserializer reads only data array and drops additionalData entries from events",
+  "fix_example": "Decode both data and additionalData fields, falling back to data when additionalData is absent.",
+  "trap": "Not a bug when the alternate payload field is never populated by producers.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "multiversx/mx-sdk-rs",
+    "pr_number": 2443,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (GPL-3.0); verbatim comment not stored. Source: https://github.com/multiversx/mx-sdk-rs/pull/2443#discussion_r4975345430 at framework/snippets/src/network_response.rs:114.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

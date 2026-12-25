@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-join-assumes-string-author-list",
+  "bank": "production",
+  "language": "Python",
+  "class": "join-assumes-string-author-list",
+  "category": "error-handling",
+  "trigger": "malformed metadata stores author entries as numbers or null instead of strings",
+  "guard_missing": "coerce every author entry to text before joining the list",
+  "root_cause": "Join assumes every authors entry is a string, so numeric or null entries crash proceedings view construction.",
+  "example": "proceedings view raises TypeError when an author entry is not a string",
+  "fix_example": "Stringify each author entry, skipping falsy values, with the existing text helper.",
+  "trap": "Not a bug when the metadata schema guarantees every author entry is a string.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ZimoLiao/scholaraio",
+    "pr_number": 101,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/ZimoLiao/scholaraio/pull/101#discussion_r3292251034 at scholaraio/services/library_view.py:280.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

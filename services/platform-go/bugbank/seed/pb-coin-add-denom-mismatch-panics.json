@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-coin-add-denom-mismatch-panics",
+  "bank": "production",
+  "language": "Go",
+  "class": "coin-add-denom-mismatch-panics",
+  "category": "error-handling",
+  "trigger": "Governance changes reward token denom while accumulated released coin still holds old denom",
+  "guard_missing": "Reject denom change while counter is nonzero or reset counter on mismatch",
+  "root_cause": "Governance changes reward denom while accumulated counter keeps old denom, and coin addition panics on mismatch.",
+  "example": "Stored total released in akii added to new denom panics BeginBlock",
+  "fix_example": "Reset accumulated counter when its denom differs, or reject denom changes while counter is nonzero.",
+  "trap": "Not a bug when the denom cannot change or the counter resets on change.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "KiiChain/kiichain",
+    "pr_number": 367,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jhelison (Apache-2.0); verbatim comment not stored. Source: https://github.com/KiiChain/kiichain/pull/367#discussion_r4517032165 at x/rewards/keeper/abci.go:64.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-reset-stream-burst-triggers-goaway",
+  "bank": "production",
+  "language": "Rust",
+  "class": "reset-stream-burst-triggers-goaway",
+  "category": "concurrency",
+  "trigger": "Burst of cancelled HTTP2 streams beyond pending-accept limit closes the whole connection",
+  "guard_missing": "No http2_max_pending_accept_reset_streams configured on the client endpoint",
+  "root_cause": "Client leaves HTTP/2 pending-accept reset limit at default; cancelled stream bursts make server send GOAWAY.",
+  "example": "Query cancels many partition streams before accept, killing sibling streams",
+  "fix_example": "Configure http2_max_pending_accept_reset_streams above expected cancellations, or limit concurrent cancelled streams.",
+  "trap": "When server tolerates resets or client stream lifetime prevents pre-accept cancellation.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "datafusion-contrib/datafusion-distributed",
+    "pr_number": 992,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by gabotechs (Apache-2.0); verbatim comment not stored. Source: https://github.com/datafusion-contrib/datafusion-distributed/pull/992#discussion_r4869323756 at datafusion/distributed/src/protocol/grpc/tonic_ext.rs:72.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust",
+      "protocol-spec"
+    ]
+  }
+}

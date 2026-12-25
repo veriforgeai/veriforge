@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stringified-numeric-default-breaks-comparison",
+  "bank": "production",
+  "language": "Python",
+  "class": "stringified-numeric-default-breaks-comparison",
+  "category": "api-contract",
+  "trigger": "numeric config field defaults to quoted string when key absent",
+  "guard_missing": "use integer literal default matching declared numeric type",
+  "root_cause": "Absent numeric config field defaults to string literal, breaking numeric comparisons and sort order",
+  "example": "min_nodes absent defaults to '1' string; numeric sort or min/max comparison fails",
+  "fix_example": "Use integer literal default matching the declared numeric field type",
+  "trap": "When the field is always supplied as an int and never compared",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "spark-arena/sparkrun",
+    "pr_number": 38,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/spark-arena/sparkrun/pull/38#discussion_r2849760050 at src/sparkrun/recipe.py:461.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

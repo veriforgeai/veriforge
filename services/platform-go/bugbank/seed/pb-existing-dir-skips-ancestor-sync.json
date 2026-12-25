@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-existing-dir-skips-ancestor-sync",
+  "bank": "production",
+  "language": "Go",
+  "class": "existing-dir-skips-ancestor-sync",
+  "category": "data-integrity",
+  "trigger": "Failed ancestor fsync leaves created directories; retry sees them and skips syncing again.",
+  "guard_missing": "Fsync ancestor chain on every attempt regardless of prior directory existence.",
+  "root_cause": "Failed ancestor fsync leaves created directories; retry sees them and skips syncing those ancestors.",
+  "example": "First backup fails syncing parent, retry reports durable backup though root may vanish on crash.",
+  "fix_example": "Sync the full ancestor chain on every attempt, including after restart and existing directories.",
+  "trap": "Safe when ancestor sync runs regardless of whether directory creation succeeded.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "AvaProtocol/EigenLayer-AVS",
+    "pr_number": 902,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (unknown); verbatim comment not stored. Source: https://github.com/AvaProtocol/EigenLayer-AVS/pull/902#discussion_r4520117292 at core/backup/filesystem.go:66.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

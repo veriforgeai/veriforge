@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-notfound-translation-misses-sibling-call",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "notfound-translation-misses-sibling-call",
+  "category": "error-handling",
+  "trigger": "Sibling API call returns same 404 but lacks the not-found error translation.",
+  "guard_missing": "Apply same 404-to-FileNotFound translation to sibling spool request.",
+  "root_cause": "getSpoolFiles returns raw 404 API errors because only sibling getJob translates 404 to FileNotFound.",
+  "example": "Provider translates 404 to FileNotFound in getJob, but getSpoolFiles surfaces raw API errors through stat.",
+  "fix_example": "Translate 404 to FileNotFound for sibling getSpoolFiles request so both APIs surface consistent errors.",
+  "trap": "Not a bug when both calls share error-translation wrapper or sibling never returns 404.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "zowe/zowe-explorer-vscode",
+    "pr_number": 4654,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by traeok (EPL-2.0); verbatim comment not stored. Source: https://github.com/zowe/zowe-explorer-vscode/pull/4654#discussion_r4962390900 at packages/zowe-explorer/src/trees/job/JobFSProvider.ts:491.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

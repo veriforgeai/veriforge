@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-partial-failure-threshold-deletes-previous-data",
+  "bank": "production",
+  "language": "Python",
+  "class": "partial-failure-threshold-deletes-previous-data",
+  "category": "data-integrity",
+  "trigger": "Partial quote failures below abort threshold overwrite stored quotes with missing subset.",
+  "guard_missing": "Keep prior stored records for failed items until refreshed successfully.",
+  "root_cause": "Partial quote refusals below abort threshold publish records missing details, silently deleting previously stored line items.",
+  "example": "Transient errors on few quotes delete their saved rows from downstream store.",
+  "fix_example": "Keep previously stored documents for refused quotes, or fail snapshot when refusals exceed previous snapshot.",
+  "trap": "Safe when snapshot is atomic and failures block whole publish.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "estuary/connectors",
+    "pr_number": 6053,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jonwihl (NOASSERTION); verbatim comment not stored. Source: https://github.com/estuary/connectors/pull/6053#discussion_r5034655103 at source-dealhub/source_dealhub/api.py:468.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

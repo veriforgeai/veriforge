@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-from-impl-bypasses-normalization",
+  "bank": "production",
+  "language": "Rust",
+  "class": "from-impl-bypasses-normalization",
+  "category": "api-contract",
+  "trigger": "From conversion constructs wrapper directly, skipping the normalizing constructor type invariant requires",
+  "guard_missing": "Route all construction through the normalizing constructor or assert normalization",
+  "root_cause": "From conversion builds wrapper directly, skipping normalization constructor and breaking string invariant",
+  "example": "String converted via From stored unnormalized, so equality checks miss equivalent normalized input",
+  "fix_example": "Route construction through the normalizing constructor, or assert normalization there",
+  "trap": "When wrapper type has no normalization invariant to preserve",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "CycloneDX/cyclonedx-rust-cargo",
+    "pr_number": 584,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Shnatsel (Apache-2.0); verbatim comment not stored. Source: https://github.com/CycloneDX/cyclonedx-rust-cargo/pull/584#discussion_r1532559390 at cyclonedx-bom/src/external_models/normalized_string.rs:53.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

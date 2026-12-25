@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-probe-rows-discarded-then-read-gated",
+  "bank": "production",
+  "language": "Python",
+  "class": "probe-rows-discarded-then-read-gated",
+  "category": "ui-state",
+  "trigger": "Setup probe records capability but discards rows, later polling gated elsewhere",
+  "guard_missing": "Include new entity or platform in read gating and retain probe rows",
+  "root_cause": "Setup probe discards returned rows while later reads gate emitter rows on an unrelated platform flag",
+  "example": "Light platform disabled, probe drops emitter rows, infrared select never created",
+  "fix_example": "Retain setup probe rows and include the entity's platform in read gating for emitter data",
+  "trap": "When the same poll always fetches emitter rows regardless of platform",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "rroller/dahua",
+    "pr_number": 1291,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by rroller (MIT); verbatim comment not stored. Source: https://github.com/rroller/dahua/pull/1291#discussion_r4970358317 at custom_components/dahua/coordinator.py:7485.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

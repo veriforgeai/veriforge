@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-internal-indicators-sent-to-external-api",
+  "bank": "production",
+  "language": "Python",
+  "class": "internal-indicators-sent-to-external-api",
+  "category": "security",
+  "trigger": "Filter keeps only tagged IP tokens and forwards internal domains and addresses",
+  "guard_missing": "No internal-label or non-global-IP exclusion before external indicator lookup",
+  "root_cause": "Indicator filter keeps only tagged tokens, so internal domains, hostnames, and non-global addresses reach VirusTotal",
+  "example": "Internal host jira.internal and a private address are sent to VirusTotal",
+  "fix_example": "Exclude private and non-global IPs, local-domain and single-label hostnames, and internal URLs before external lookup",
+  "trap": "When indicators are already classified public and external",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "google/mcp-security",
+    "pr_number": 362,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by dandye (Apache-2.0); verbatim comment not stored. Source: https://github.com/google/mcp-security/pull/362#discussion_r4779739877 at examples/openai-agents-sdk/secops_investigator/pipeline.py:291.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

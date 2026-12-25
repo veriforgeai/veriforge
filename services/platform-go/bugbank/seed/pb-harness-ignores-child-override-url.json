@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-harness-ignores-child-override-url",
+  "bank": "production",
+  "language": "Rust",
+  "class": "harness-ignores-child-override-url",
+  "category": "api-contract",
+  "trigger": "Soak harness reads base DSN while child worker honors observability URL override",
+  "guard_missing": "Resolve the observability database URL in harness using the child's override precedence",
+  "root_cause": "Harness reads the base database DSN while its child worker honors the observability URL override.",
+  "example": "Harness resets database A while worker writes samples to override database B",
+  "fix_example": "Resolve the observability database URL with the same override precedence the child worker uses.",
+  "trap": "Not a bug when override variable is unset so both sides share one URL",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "piercefreeman/waymark",
+    "pr_number": 635,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by piercefreeman (MIT); verbatim comment not stored. Source: https://github.com/piercefreeman/waymark/pull/635#discussion_r3974142125 at crates/bin/soak-harness/src/main.rs:65.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

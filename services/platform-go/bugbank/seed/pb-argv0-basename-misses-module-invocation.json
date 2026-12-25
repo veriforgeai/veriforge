@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-argv0-basename-misses-module-invocation",
+  "bank": "production",
+  "language": "Python",
+  "class": "argv0-basename-misses-module-invocation",
+  "category": "security",
+  "trigger": "launch-mode guard checks only argv0 basename so module invocation escapes",
+  "guard_missing": "match full argv path and fail closed when mode unknown",
+  "root_cause": "Launch guard checks only argv0 basename, missing python module and gunicorn launches and skipping default-key enforcement.",
+  "example": "guard checks script name; python module launch serves default key publicly",
+  "fix_example": "Match the full argv path for server frameworks and fail closed when launch mode is unknown.",
+  "trap": "Not a bug when the guard is cosmetic logging and no policy depends on it.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Mirrowel/LLM-API-Key-Proxy",
+    "pr_number": 162,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Mirrobot-Agent (NOASSERTION); verbatim comment not stored. Source: https://github.com/Mirrowel/LLM-API-Key-Proxy/pull/162#discussion_r3972818269 at src/proxy_app/key_policy.py:81.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

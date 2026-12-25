@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-empty-repo-falls-back-to-snapshot",
+  "bank": "production",
+  "language": "Go",
+  "class": "empty-repo-falls-back-to-snapshot",
+  "category": "api-contract",
+  "trigger": "Release repository config is empty, so resolution falls back to snapshot repository URL.",
+  "guard_missing": "Reject empty repository for release versions instead of returning snapshot URL.",
+  "root_cause": "Release version with empty repository config falls through to returning snapshot repository URL instead of failing.",
+  "example": "Release build with no configured repository silently deploys to snapshot repository URL.",
+  "fix_example": "Return empty string for empty release repository and let caller reject or report missing config.",
+  "trap": "Not a bug when snapshot deployment is explicitly requested or version is snapshot.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "jfrog/build-info-go",
+    "pr_number": 408,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by agrasth (Apache-2.0); verbatim comment not stored. Source: https://github.com/jfrog/build-info-go/pull/408#discussion_r3869099930 at flexpack/maven_flexpack.go:1147.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

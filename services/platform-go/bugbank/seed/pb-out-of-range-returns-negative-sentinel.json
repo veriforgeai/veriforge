@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-out-of-range-returns-negative-sentinel",
+  "bank": "production",
+  "language": "Python",
+  "class": "out-of-range-returns-negative-sentinel",
+  "category": "api-contract",
+  "trigger": "Offset outside memory bounds is answered with a negative sentinel value",
+  "guard_missing": "Raise an exception or return optional value callers must check",
+  "root_cause": "Out-of-range offset returns a negative sentinel despite the unsigned annotation, so callers treat it as valid.",
+  "example": "Memory model returns -1 for out-of-range offset while annotation advertises unsigned address",
+  "fix_example": "Raise an exception or return None and update the type annotation and callers to check.",
+  "trap": "Safe when the return type marks absence and every caller checks it",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pyuvm/pyuvm",
+    "pr_number": 412,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ktbarrett (NOASSERTION); verbatim comment not stored. Source: https://github.com/pyuvm/pyuvm/pull/412#discussion_r3658965301 at pyuvm/_reg/uvm_mem.py:302.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-raw-temp-tag-skips-collection-children",
+  "bank": "production",
+  "language": "Rust",
+  "class": "raw-temp-tag-skips-collection-children",
+  "category": "resource-lifecycle",
+  "trigger": "Temp tag created from collection hash with raw format protects only the collection",
+  "guard_missing": "Create the tag from the collection hash and format so child blobs stay protected",
+  "root_cause": "Temp tag created from collection hash with raw format protects only the collection, not child blobs.",
+  "example": "Tagging a collection hash as raw lets garbage collection delete its child blobs during transfers",
+  "fix_example": "Create the temp tag from the collection's hash-and-format so child blobs stay protected.",
+  "trap": "Not a bug for a single leaf blob that has no child links.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "n0-computer/iroh-blobs",
+    "pr_number": 176,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by rklaehn (Apache-2.0); verbatim comment not stored. Source: https://github.com/n0-computer/iroh-blobs/pull/176#discussion_r2405220631 at examples/transfer-collection.rs:93.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

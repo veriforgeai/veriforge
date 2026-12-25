@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unset-simulator-flag-wait-noops",
+  "bank": "production",
+  "language": "Rust",
+  "class": "unset-simulator-flag-wait-noops",
+  "category": "api-contract",
+  "trigger": "Waiting for chain-simulator results through client instance without enabling simulator mode",
+  "guard_missing": "Enable simulator mode before constructing the interactor used for waiting",
+  "root_cause": "Interactor is built without enabling simulator mode, so waiting for results silently advances no blocks.",
+  "example": "A command builds a fresh client without simulator mode, so waiting for confirmation never advances blocks",
+  "fix_example": "Enable simulator mode when constructing the interactor before waiting on chain-simulator results.",
+  "trap": "Not a bug when the gateway is a real network, not the chain simulator.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "multiversx/mx-sdk-rs",
+    "pr_number": 2418,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (GPL-3.0); verbatim comment not stored. Source: https://github.com/multiversx/mx-sdk-rs/pull/2418#discussion_r3782819156 at framework/meta/src/cmd/tx/tx_cli_send.rs:21. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (GPL-3.0); verbatim comment not stored. Source: https://github.com/multiversx/mx-sdk-rs/pull/2418#discussion_r3782819127 at framework/meta/src/cmd/tx/tx_cli_relay.rs:60. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (GPL-3.0); verbatim comment not stored. Source: https://github.com/multiversx/mx-sdk-rs/pull/2418#discussion_r3782819104 at framework/meta/src/cmd/tx/tx_cli_sign.rs:70.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

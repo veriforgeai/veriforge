@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-refresh-result-accepted-after-deadline",
+  "bank": "production",
+  "language": "Go",
+  "class": "refresh-result-accepted-after-deadline",
+  "category": "concurrency",
+  "trigger": "refresh returns nil after context deadline without reporting error",
+  "guard_missing": "recheck deadline before accepting refreshed denial state as absent",
+  "root_cause": "Refresh returns nil after context deadline because snapshot install never rechecks deadline, yielding absent denial",
+  "example": "broker read waits past deadline, returns empty snapshot, call auto-forwarded",
+  "fix_example": "Recheck the context deadline before accepting refreshed denial state; return DenialUnknown on expiry",
+  "trap": "Refresh checks context itself or caller already cancelled",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "zalando-incubator/agentic-identity-broker",
+    "pr_number": 679,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jbspeakr (MIT); verbatim comment not stored. Source: https://github.com/zalando-incubator/agentic-identity-broker/pull/679#discussion_r5050324932 at internal/extproc/approval/gate.go:154.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

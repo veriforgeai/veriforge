@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-bitmask-equality-misses-char-device",
+  "bank": "production",
+  "language": "Go",
+  "class": "bitmask-equality-misses-char-device",
+  "category": "api-contract",
+  "trigger": "Device type is tested by bitmask equality against a single mode flag",
+  "guard_missing": "Type mask is not compared against the full device-or-char combination",
+  "root_cause": "Char device mode includes the ModeDevice bit, so equality with ModeCharDevice alone never matches.",
+  "example": "Real character device nodes are skipped and never appended to the runtime spec",
+  "fix_example": "Test (mode & os.ModeType) == (os.ModeDevice|os.ModeCharDevice), or check the char-device bit.",
+  "trap": "Mode is masked to the char-device bit before comparing, or tested with a contains check.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "velda-io/velda",
+    "pr_number": 316,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/velda-io/velda/pull/316#discussion_r3846314364 at pkg/agent/devices_plugin.go:205.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

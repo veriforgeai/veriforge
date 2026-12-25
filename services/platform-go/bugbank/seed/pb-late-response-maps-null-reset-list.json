@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-late-response-maps-null-reset-list",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "late-response-maps-null-reset-list",
+  "category": "concurrency",
+  "trigger": "async success handler runs after error path reset collection to null",
+  "guard_missing": "null check before mapping collection after concurrent error reset",
+  "root_cause": "Error path nulls collection while an older in-flight request succeeds and maps null to records.",
+  "example": "late jobs response calls map on null records after load fails",
+  "fix_example": "Discard stale responses with a request generation token, or guard null before mapping.",
+  "trap": "Not a bug when the collection is never reset to null or handlers serialize.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "GNS3/gns3-web-ui",
+    "pr_number": 1936,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by yueguobin (GPL-3.0); verbatim comment not stored. Source: https://github.com/GNS3/gns3-web-ui/pull/1936#discussion_r4618092356 at src/app/components/projects/distribution-history-dialog/distribution-history-dialog.component.ts:136.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

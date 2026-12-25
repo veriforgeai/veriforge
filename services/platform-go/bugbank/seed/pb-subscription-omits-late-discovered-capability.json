@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-subscription-omits-late-discovered-capability",
+  "bank": "production",
+  "language": "Python",
+  "class": "subscription-omits-late-discovered-capability",
+  "category": "ui-state",
+  "trigger": "Listener set is fixed at entity creation before capability discovery completes",
+  "guard_missing": "Subscribe regardless of capability or attach listener when discovery succeeds",
+  "root_cause": "Listener set captured at entity creation omits channels whose title capability is discovered later",
+  "example": "Channel one gains title support later, recorder switch state stays stale in UI",
+  "fix_example": "Subscribe coordinator listeners regardless of current capability, or attach listener when late capability discovery succeeds",
+  "trap": "When capabilities are immutable and fully known before listeners attach",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "rroller/dahua",
+    "pr_number": 1317,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by rroller (MIT); verbatim comment not stored. Source: https://github.com/rroller/dahua/pull/1317#discussion_r5021264619 at custom_components/dahua/switch.py:1162.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

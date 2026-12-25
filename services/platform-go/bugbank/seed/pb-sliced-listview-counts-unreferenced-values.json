@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-sliced-listview-counts-unreferenced-values",
+  "bank": "production",
+  "language": "Rust",
+  "class": "sliced-listview-counts-unreferenced-values",
+  "category": "data-integrity",
+  "trigger": "Size recursion walks the full child values of a sliced list-view array",
+  "guard_missing": "No summation over only the ranges described by the slice's offsets and sizes",
+  "root_cause": "Recursing into values() counts all child values, but sliced ListViewArray keeps full child array while offsets reference subset.",
+  "example": "Parent list-view sliced to one row still counts every unreferenced child value in its size",
+  "fix_example": "For a sliced list view, sum only child values covered by the sliced offsets and sizes, not all values().",
+  "trap": "When child array already pre-sliced or the list view is unsliced.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "datafusion-contrib/datafusion-distributed",
+    "pr_number": 950,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Rich-T-kid (Apache-2.0); verbatim comment not stored. Source: https://github.com/datafusion-contrib/datafusion-distributed/pull/950#discussion_r4878009168 at datafusion/distributed/src/common/array_size.rs:102.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

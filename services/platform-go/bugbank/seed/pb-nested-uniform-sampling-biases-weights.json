@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-nested-uniform-sampling-biases-weights",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "nested-uniform-sampling-biases-weights",
+  "category": "ui-state",
+  "trigger": "random pick chooses group first, so larger groups get more weight",
+  "guard_missing": "sample uniformly over flattened items or weight groups by size",
+  "root_cause": "Picking group before item gives larger groups proportionally higher selection probability",
+  "example": "Choosing a chord then one of its notes makes chords with more notes more likely.",
+  "fix_example": "Sample uniformly over flattened items, or weight groups by size",
+  "trap": "When all groups have the same size or weighting is intended",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ShacharHarshuv/open-ear",
+    "pr_number": 323,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ShacharHarshuv (unknown); verbatim comment not stored. Source: https://github.com/ShacharHarshuv/open-ear/pull/323#discussion_r2311980085 at src/app/exercise/exercises/NotesWithChords/notesWithChordsExercise.ts:418.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

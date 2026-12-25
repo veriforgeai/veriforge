@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-pending-removal-error-triggers-backoff",
+  "bank": "production",
+  "language": "Go",
+  "class": "pending-removal-error-triggers-backoff",
+  "category": "error-handling",
+  "trigger": "Pending removal sentinel returned from reconcile triggers exponential backoff",
+  "guard_missing": "Treat pending sentinel as requeue soon and retain node record",
+  "root_cause": "Removal helpers return ErrPending as hard error, triggering exponential backoff instead of quick requeue",
+  "example": "Node removal path returns ErrPending and reconcile backs off instead of steady retry",
+  "fix_example": "Treat ErrPending on removal like addNodeGUIDs does: requeue soon and keep node record",
+  "trap": "When removal errors are terminal and should fail reconciliation",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Mellanox/ib-kubernetes",
+    "pr_number": 331,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by rollandf (Apache-2.0); verbatim comment not stored. Source: https://github.com/Mellanox/ib-kubernetes/pull/331#discussion_r4665810873 at pkg/controllers/binding/partition.go:201.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-headers-sent-before-file-open",
+  "bank": "production",
+  "language": "Python",
+  "class": "headers-sent-before-file-open",
+  "category": "error-handling",
+  "trigger": "file disappears or becomes unreadable after lookup but before response headers are sent",
+  "guard_missing": "stat and open the file before writing any response status line",
+  "root_cause": "Response headers are sent before the file is stat'ed and opened, so a later failure corrupts the HTTP response.",
+  "example": "PDF unlinked between lookup and send appends JSON error onto partial response",
+  "fix_example": "Open and stat the file first, then send headers and stream the body.",
+  "trap": "Not a bug when headers are written only after the file opens successfully.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ZimoLiao/scholaraio",
+    "pr_number": 101,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/ZimoLiao/scholaraio/pull/101#discussion_r3292341834 at scholaraio/interfaces/cli/gui.py:120.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

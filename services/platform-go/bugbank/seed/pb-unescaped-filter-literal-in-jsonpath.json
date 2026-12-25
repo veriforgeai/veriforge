@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unescaped-filter-literal-in-jsonpath",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "unescaped-filter-literal-in-jsonpath",
+  "category": "api-contract",
+  "trigger": "Filter key and string value interpolated into quoted JSONPath unescaped",
+  "guard_missing": "Escape quotes and backslashes before embedding in path literal",
+  "root_cause": "Filter key and string value are interpolated into single-quoted JSONPath without escaping, so quotes or backslashes break the path.",
+  "example": "Identity value O'Brien produces invalid JSONPath filter and allows predicate injection",
+  "fix_example": "Escape single quotes and backslashes in key and value before embedding them in the quoted filter literal.",
+  "trap": "Not a bug when keys and values are identifier-safe",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ltwlf/json-diff-ts",
+    "pr_number": 395,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/ltwlf/json-diff-ts/pull/395#discussion_r3035207899 at src/jsonDiff.ts:853.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

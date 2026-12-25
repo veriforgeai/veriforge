@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-successful-exit-aborts-child-runs",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "successful-exit-aborts-child-runs",
+  "category": "concurrency",
+  "trigger": "Parent exits successfully while tracked child runs remain marked active",
+  "guard_missing": "Abort marked children only on failure or refresh their actual status",
+  "root_cause": "Successful exit aborts tracked child runs whose recorded status stays RUNNING, sending abort to finished children",
+  "example": "A successful actor exit sends abort requests to already finished child runs",
+  "fix_example": "Abort marked children only on non-zero exit and refresh recorded child status before acting",
+  "trap": "Not a bug when child runs are intentionally aborted on every exit",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "apify/apify-sdk-js",
+    "pr_number": 907,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by vdusek (Apache-2.0); verbatim comment not stored. Source: https://github.com/apify/apify-sdk-js/pull/907#discussion_r4767214891 at src/actor.ts:698.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

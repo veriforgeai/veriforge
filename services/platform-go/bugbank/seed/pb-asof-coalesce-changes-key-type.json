@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-asof-coalesce-changes-key-type",
+  "bank": "production",
+  "language": "Rust",
+  "class": "asof-coalesce-changes-key-type",
+  "category": "data-integrity",
+  "trigger": "ASOF join coalesces key columns of different types or representations",
+  "guard_missing": "Resolved left key projected through coalesce instead of left column directly",
+  "root_cause": "ASOF join coalesces left and right keys, coercing left key values or types when they differ.",
+  "example": "String 007 matched to integer 7 becomes 7 and planning fails",
+  "fix_example": "Project the resolved left key directly for ASOF joins; keep coalescing only for ordinary joins.",
+  "trap": "Safe when key types match and the left key is projected without coalescing.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "apache/datafusion-python",
+    "pr_number": 1869,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by kosiew (Apache-2.0); verbatim comment not stored. Source: https://github.com/apache/datafusion-python/pull/1869#discussion_r4898813245 at crates/core/src/dataframe.rs:902.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

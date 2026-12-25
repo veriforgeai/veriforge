@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-quoted-unquoted-include-flag-handling-diverges",
+  "bank": "production",
+  "language": "Rust",
+  "class": "quoted-unquoted-include-flag-handling-diverges",
+  "category": "api-contract",
+  "trigger": "Unescape strips quotes from quoted include flags, but prefix only from unquoted ones",
+  "guard_missing": "Normalize quoted and unquoted include flags identically; return None only for non-includes",
+  "root_cause": "Unescape handles quoted and unquoted include flags inconsistently, keeping prefixes, dropping unquoted -isystem.",
+  "example": "Unquoted -isystem/bar returns None and drops; quoted -I/foo keeps its -I prefix after unquoting",
+  "fix_example": "Normalize quoted and unquoted include flags identically; return None for non-include args.",
+  "trap": "Not a bug when callers pass one flag form or non-includes are skipped",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "esp-rs/embuild",
+    "pr_number": 68,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ivmarkov (Apache-2.0); verbatim comment not stored. Source: https://github.com/esp-rs/embuild/pull/68#discussion_r1090467954 at src/espidf/ulp_fsm.rs:243.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-rebaseline-drops-shared-row-regression-check",
+  "bank": "production",
+  "language": "Go",
+  "class": "rebaseline-drops-shared-row-regression-check",
+  "category": "data-integrity",
+  "trigger": "Routine catalog additions redraw cases and silently disable comparison on unchanged rows",
+  "guard_missing": "Keep comparing base rows for cases shared between old and new spaces",
+  "root_cause": "Rebaseline at same pin drops base comparison for shared cases, letting regressions pass unnoticed.",
+  "example": "Onboarding a new model re-baselines existing cause counts, letting regressions in old rows pass",
+  "fix_example": "Keep comparing shared base rows across redraws and re-baseline only genuinely new cases.",
+  "trap": "Not a bug when a redraw affects only genuinely new cases or moves pin",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "inference-sim/inference-sim",
+    "pr_number": 3166,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jgchn (Apache-2.0); verbatim comment not stored. Source: https://github.com/inference-sim/inference-sim/pull/3166#discussion_r4984296435 at internal/ratchetcheck/ratchetcheck.go:296.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}
