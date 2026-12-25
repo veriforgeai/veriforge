@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unvalidated-stored-manifest-blocks-startup",
+  "bank": "production",
+  "language": "Go",
+  "class": "unvalidated-stored-manifest-blocks-startup",
+  "category": "data-integrity",
+  "trigger": "Tenant-written field stored unvalidated makes service restore fail on restart",
+  "guard_missing": "Validate submitted manifest values and skip or quarantine invalid stored lease",
+  "root_cause": "Tenant manifest value copied unvalidated into stored spec, so restore rejects persisted entry",
+  "example": "Manifest with bogus tee type deploys, then every restart fails restoring reservations",
+  "fix_example": "Validate field on submission and log or skip one invalid stored reservation instead of failing startup",
+  "trap": "Not a bug when store re-validates, or restore tolerates bad entries",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "akash-network/provider",
+    "pr_number": 425,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Zblocker64 (Apache-2.0); verbatim comment not stored. Source: https://github.com/akash-network/provider/pull/425#discussion_r4932079512 at cluster/inventory.go:156.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

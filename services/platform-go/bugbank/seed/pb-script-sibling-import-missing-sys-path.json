@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-script-sibling-import-missing-sys-path",
+  "bank": "production",
+  "language": "Python",
+  "class": "script-sibling-import-missing-sys-path",
+  "category": "error-handling",
+  "trigger": "Script loaded by path imports sibling module, but its directory is not on sys.path",
+  "guard_missing": "Load sibling modules relative to __file__ or add script directory to sys.path",
+  "root_cause": "Addon loaded by file path has its directory off sys.path, so the sibling import raises ModuleNotFoundError.",
+  "example": "mitmproxy loads the egress addon by path and import context_forward raises ModuleNotFoundError",
+  "fix_example": "Import the sibling module relative to __file__ using importlib, or insert the addon directory into sys.path.",
+  "trap": "Not a bug when the script runs as a module or its directory is on sys.path",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cubeplexai/cubeplex",
+    "pr_number": 829,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by xfgong (NOASSERTION); verbatim comment not stored. Source: https://github.com/cubeplexai/cubeplex/pull/829#discussion_r4750803078 at deploy/kubernetes/charts/cubeplex/files/egress/inject.py:147.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

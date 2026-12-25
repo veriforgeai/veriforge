@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-negative-config-value-passes-validation",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "negative-config-value-passes-validation",
+  "category": "api-contract",
+  "trigger": "parseUnits and BigNumber validation accept negative priority fee from config",
+  "guard_missing": "Reject negative numeric config values while still allowing zero",
+  "root_cause": "parseUnits and BigNumber IsInstance accept negative priority fee values, so invalid config passes validation.",
+  "example": "Setting priority fee to -0.01 passes startup then every transaction fails",
+  "fix_example": "Add a non-negative validator or transform rejecting parsed values below zero while still allowing zero.",
+  "trap": "Not a bug when downstream code clamps negative fee values to zero.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "lidofinance/lido-council-daemon",
+    "pr_number": 363,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/lidofinance/lido-council-daemon/pull/363#discussion_r4842050944 at src/common/config/in-memory-configuration.ts:239.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

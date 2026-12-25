@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-hardcoded-back-layer-id-wrong-constant",
+  "bank": "production",
+  "language": "Python",
+  "class": "hardcoded-back-layer-id-wrong-constant",
+  "category": "api-contract",
+  "trigger": "Side column replaces the library layer value with a hardcoded wrong back-copper id",
+  "guard_missing": "Read the layer id from the library constant or the footprint itself",
+  "root_cause": "Back-copper side emits hardcoded layer 2 instead of KiCad's valid B.Cu id 31.",
+  "example": "Back copper side emits 2 while B.Cu is layer 31, breaking raw row consumers",
+  "fix_example": "Map bottom side to the library's B.Cu constant (31) rather than a literal integer.",
+  "trap": "Not a bug when the hardcoded number matches the library's layer constant",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Bouni/kicad-jlcpcb-tools",
+    "pr_number": 893,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/Bouni/kicad-jlcpcb-tools/pull/893#discussion_r4256391583 at mainwindow.py:2594.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

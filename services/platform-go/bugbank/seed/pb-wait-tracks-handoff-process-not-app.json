@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-wait-tracks-handoff-process-not-app",
+  "bank": "production",
+  "language": "Rust",
+  "class": "wait-tracks-handoff-process-not-app",
+  "category": "api-contract",
+  "trigger": "Desktop launch with --wait where launcher hands off to existing Electron singleton and exits",
+  "guard_missing": "Wait on the actual app process rather than the handoff launcher process",
+  "root_cause": "Second launch hands off to existing singleton and exits, so --wait waits on handoff process not window.",
+  "example": "--wait returns when the handoff process exits while the app window stays open",
+  "fix_example": "Track the process owning the selected data directory across handoff, or reject --wait when reuse untrackable.",
+  "trap": "Safe when launch starts a fresh instance that stays alive until the window closes",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "acking-you/liftgate",
+    "pr_number": 139,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by acking-you (Apache-2.0); verbatim comment not stored. Source: https://github.com/acking-you/liftgate/pull/139#discussion_r4990322673 at crates/liftgate-core/src/desktop/launch.rs:76.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

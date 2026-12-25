@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-child-local-state-unseen-by-parent",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "child-local-state-unseen-by-parent",
+  "category": "ui-state",
+  "trigger": "Switching an auth mode held in child state while parent derives payload from initial config",
+  "guard_missing": "Share live mode state with parent or derive payload from explicit mode",
+  "root_cause": "Authentication mode lives in child local state, so parent warning and submit payload keep using the initial mode.",
+  "example": "Switching AWS authentication type updates the child selector but submitted payload still uses the previous mode",
+  "fix_example": "Lift authentication mode to the parent form and derive both the warning and submitted payload from it.",
+  "trap": "Not a bug when parent and child share live state or mode cannot change.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "hystax/optscale",
+    "pr_number": 812,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ka-hystax (Apache-2.0); verbatim comment not stored. Source: https://github.com/hystax/optscale/pull/812#discussion_r3459602577 at ngui/ui/src/components/forms/UpdateDataSourceCredentialsForm/FormElements/Credentials/AwsCredentials.tsx:57.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-reversed-iteration-forward-order-index",
+  "bank": "production",
+  "language": "Python",
+  "class": "reversed-iteration-forward-order-index",
+  "category": "api-contract",
+  "trigger": "Loop iterates elements in reverse while an index advances in forward order",
+  "guard_missing": "Index not recomputed against the reversed iteration order",
+  "root_cause": "Reversed iteration pairs with a forward-incrementing index, so multi-element runs assign ids to the wrong nodes.",
+  "example": "Second matching sibling in a reversed tree walk edits the wrong element",
+  "fix_example": "Compute index from the actual iteration order, or iterate forward when indices address elements.",
+  "trap": "When at most one element can ever match during the pass",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "mkdocstrings/mkdocstrings",
+    "pr_number": 651,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by oprypin (ISC); verbatim comment not stored. Source: https://github.com/mkdocstrings/mkdocstrings/pull/651#discussion_r1498392415 at src/mkdocstrings/handlers/rendering.py:155.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

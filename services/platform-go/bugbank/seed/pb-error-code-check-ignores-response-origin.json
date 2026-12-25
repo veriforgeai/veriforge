@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-error-code-check-ignores-response-origin",
+  "bank": "production",
+  "language": "Python",
+  "class": "error-code-check-ignores-response-origin",
+  "category": "error-handling",
+  "trigger": "Same error code returned by router and upstream app is treated identically",
+  "guard_missing": "Require the router-issued session header before clearing session state",
+  "root_cause": "Session-not-found detected by error code alone, so an app-level 404 with same code clears a live session",
+  "example": "App-level 404 with SESSION_NOT_FOUND code clears a live client session",
+  "fix_example": "Treat the error code as session-not-found only when the router's session response header is absent",
+  "trap": "Error code is unique to one producer or response origin is irrelevant",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "volcano-sh/agentcube",
+    "pr_number": 537,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by acsoto (Apache-2.0); verbatim comment not stored. Source: https://github.com/volcano-sh/agentcube/pull/537#discussion_r4815711114 at cmd/cli/agentcube/runtime/invoke_runtime.py:58.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python",
+      "http-header-trust"
+    ]
+  }
+}

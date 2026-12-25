@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-zero-rate-poisson-encodes-nonzero-samples",
+  "bank": "production",
+  "language": "Python",
+  "class": "zero-rate-poisson-encodes-nonzero-samples",
+  "category": "api-contract",
+  "trigger": "Symbolic distribution encoder treats a zero Poisson rate as unrestricted nonnegative integer",
+  "guard_missing": "Special-case zero rate to encode only the sample zero",
+  "root_cause": "Poisson encoder ignores the rate argument, allowing any non-negative integer even when rate is zero.",
+  "example": "Symbolic test generator produces nonzero Poisson samples for a zero-rate input",
+  "fix_example": "Encode sample as If(rate > 0, Abs(fresh_int), 0) so zero rate yields only zero.",
+  "trap": "Not a bug when callers validate rates strictly greater than zero.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "zeroth-research/reactor",
+    "pr_number": 125,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by thpani (MIT); verbatim comment not stored. Source: https://github.com/zeroth-research/reactor/pull/125#discussion_r4754298330 at python/reactor/smt/z3.py:109.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

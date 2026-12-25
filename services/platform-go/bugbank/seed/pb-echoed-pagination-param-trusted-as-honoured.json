@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-echoed-pagination-param-trusted-as-honoured",
+  "bank": "production",
+  "language": "Rust",
+  "class": "echoed-pagination-param-trusted-as-honoured",
+  "category": "api-contract",
+  "trigger": "A pagination probe declares success because the response metadata merely echoes the requested offset.",
+  "guard_missing": "Compare first and second page items instead of trusting echoed request metadata.",
+  "root_cause": "Pagination probe trusts the echoed page-offset field instead of comparing returned page items.",
+  "example": "A handler echoes page-offset one while returning first-page items, and the probe reports honoured pagination.",
+  "fix_example": "Compare first-page and second-page items when total items exceed one; report inconclusive otherwise.",
+  "trap": "Not a bug when a test also confirms page contents differ",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "joaquinbejar/tastytrade",
+    "pr_number": 127,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by joaquinbejar (MIT); verbatim comment not stored. Source: https://github.com/joaquinbejar/tastytrade/pull/127#discussion_r3709911550 at examples/instruments/src/bin/probe_undocumented.rs:150.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

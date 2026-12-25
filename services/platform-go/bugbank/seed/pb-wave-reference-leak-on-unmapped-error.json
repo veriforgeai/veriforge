@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-wave-reference-leak-on-unmapped-error",
+  "bank": "production",
+  "language": "Python",
+  "class": "wave-reference-leak-on-unmapped-error",
+  "category": "resource-lifecycle",
+  "trigger": "primary returns empty list or raises error type carrying no wave id",
+  "guard_missing": "release wave reference in finally independent of exception type",
+  "root_cause": "Caller releases wave references only for expected exception types, so empty results or other errors leak reader entries.",
+  "example": "repeated reads leave stale wave reader entries with zero active readers",
+  "fix_example": "Release the wave reference in a finally block in the helper regardless of which exception propagates.",
+  "trap": "Not a bug when every propagated error carries the wave id the caller releases.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "enarjord/passivbot",
+    "pr_number": 2489,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by enarjord (Unlicense); verbatim comment not stored. Source: https://github.com/enarjord/passivbot/pull/2489#discussion_r4874141802 at src/live/market_snapshot.py:697.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

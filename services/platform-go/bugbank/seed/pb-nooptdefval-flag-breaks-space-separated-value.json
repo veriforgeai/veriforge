@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-nooptdefval-flag-breaks-space-separated-value",
+  "bank": "production",
+  "language": "Go",
+  "class": "nooptdefval-flag-breaks-space-separated-value",
+  "category": "api-contract",
+  "trigger": "Setting NoOptDefVal makes --flag value stop consuming it and yields a stray positional",
+  "guard_missing": "Opt-in optional-value flags must not be used where --flag value syntax is documented",
+  "root_cause": "Setting NoOptDefVal makes space-separated --dbus-name value become a stray positional, silently reverting to default.",
+  "example": "A documented command passes --dbus-name myname and the name silently reverts to default",
+  "fix_example": "Avoid NoOptDefVal on flags documented to take a value, or parse space-separated values explicitly.",
+  "trap": "Not a bug for boolean-style flags documented without a value argument",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "katzenpost/katzenpost",
+    "pr_number": 1110,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by david415 (AGPL-3.0); verbatim comment not stored. Source: https://github.com/katzenpost/katzenpost/pull/1110#discussion_r3902166504 at cmd/kpclientd/main.go:81.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

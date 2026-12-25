@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-retry-created-session-leaked-on-failure",
+  "bank": "production",
+  "language": "Python",
+  "class": "retry-created-session-leaked-on-failure",
+  "category": "resource-lifecycle",
+  "trigger": "Recovery opens a new cached session, retried operation fails before returning its id.",
+  "guard_missing": "Stop and evict the new client when the retried operation fails.",
+  "root_cause": "Recovery creates a cached session, then a failed retried operation leaks it in the session map.",
+  "example": "Recovery creates sandbox cached in session map; failed file read leaves it running.",
+  "fix_example": "When the retried operation fails, stop and evict the newly created client before re-raising.",
+  "trap": "Not a bug when the retry succeeds or the session entry is cleaned on error",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "volcano-sh/agentcube",
+    "pr_number": 623,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by acsoto (Apache-2.0); verbatim comment not stored. Source: https://github.com/volcano-sh/agentcube/pull/623#discussion_r5012785208 at integrations/code-interpreter-mcp/agentcube_code_interpreter_mcp/server.py:140.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

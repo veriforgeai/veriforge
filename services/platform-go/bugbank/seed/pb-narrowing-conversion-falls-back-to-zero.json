@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-narrowing-conversion-falls-back-to-zero",
+  "bank": "production",
+  "language": "Rust",
+  "class": "narrowing-conversion-falls-back-to-zero",
+  "category": "ui-state",
+  "trigger": "Destination coordinates converted with try_from and unwrap_or(0), snapping out-of-range values to origin",
+  "guard_missing": "Clamp coordinates exceeding i16::MAX to the maximum instead of falling back to zero",
+  "root_cause": "u16 destination coordinates exceeding signed 16-bit range narrow through unwrap_or(0), snapping to origin",
+  "example": "A bitmap destination coordinate of 40000 becomes zero and is drawn at the top-left corner",
+  "fix_example": "Saturate coordinates above i16::MAX to the maximum instead of falling back to zero",
+  "trap": "Not a bug when inputs are validated to fit within signed 16-bit range",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "mythrnr/wmf-rs",
+    "pr_number": 34,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/mythrnr/wmf-rs/pull/34#discussion_r3005045043 at core/src/converter/svg/mod.rs:450.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

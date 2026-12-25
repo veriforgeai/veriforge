@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-non-expiring-lock-outlives-liveness-kill",
+  "bank": "production",
+  "language": "Python",
+  "class": "non-expiring-lock-outlives-liveness-kill",
+  "category": "resource-lifecycle",
+  "trigger": "pod killed while holding a distributed lock that has no TTL",
+  "guard_missing": "give the lock a TTL or release it through a lease",
+  "root_cause": "EtcdLock has no TTL; pod killed mid-migration leaves lock key blocking later starts forever.",
+  "example": "slow migration triggers liveness restart and later starts block forever on stale lock key",
+  "fix_example": "Give the lock a TTL or lease-based release so a killed holder's lock expires.",
+  "trap": "Not a bug when the lock expires or is released during shutdown.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "hystax/optscale",
+    "pr_number": 928,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sd-hystax (Apache-2.0); verbatim comment not stored. Source: https://github.com/hystax/optscale/pull/928#discussion_r4739713901 at insider/insider_worker/main.py:152.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

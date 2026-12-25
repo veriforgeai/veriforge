@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-binary-search-nonmonotonic-predicate",
+  "bank": "production",
+  "language": "Go",
+  "class": "binary-search-nonmonotonic-predicate",
+  "category": "api-contract",
+  "trigger": "binary-search predicate returns true in disjoint regions, e.g. equality test",
+  "guard_missing": "predicate monotonicity is not enforced and result index is not verified",
+  "root_cause": "sort.Search assumes a monotone predicate; equality predicate is true in disjoint regions, returning wrong index.",
+  "example": "Go sort.Search with f(i)=a[i]==target on sorted slice returns wrong index or length",
+  "fix_example": "Use sort.Search with a monotone boundary predicate, then verify returned index bounds.",
+  "trap": "Predicate is monotone over sorted input and caller checks bounds.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "leyaa.ai",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (leyaa.ai); verbatim page text not stored. Source: https://leyaa.ai/codefly/learn/go/qna/how-to-use-sort-search-in-go.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

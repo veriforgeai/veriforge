@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unbounded-retention-grants-repeated-fresh-entries",
+  "bank": "production",
+  "language": "Rust",
+  "class": "unbounded-retention-grants-repeated-fresh-entries",
+  "category": "data-integrity",
+  "trigger": "Ranking features transiently missing for incumbent with resting entry",
+  "guard_missing": "Retained candidate needs age bound and valid ranking eligibility",
+  "root_cause": "Retained incumbents missing ranking data stay eligible unbounded, so every cutoff repeats cancel-replace.",
+  "example": "Missing ranking data keeps incumbent eligible, and every cutoff repeats cancel-replace",
+  "fix_example": "Keep unrankable candidates out of ordinary selection, or bound retention age and validity per contract.",
+  "trap": "Not a bug when the contract explicitly permits fresh entries during a ranking outage.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "enarjord/passivbot",
+    "pr_number": 2493,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by enarjord (Unlicense); verbatim comment not stored. Source: https://github.com/enarjord/passivbot/pull/2493#discussion_r4895454597 at passivbot-rust/src/orchestrator.rs:2835.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

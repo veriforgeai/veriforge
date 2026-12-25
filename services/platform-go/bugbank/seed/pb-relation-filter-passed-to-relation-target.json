@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-relation-filter-passed-to-relation-target",
+  "bank": "production",
+  "language": "Python",
+  "class": "relation-filter-passed-to-relation-target",
+  "category": "api-contract",
+  "trigger": "evaluate targets include relation while relation filter cached from prior target",
+  "guard_missing": "skip relation filter when target column is relation",
+  "root_cause": "Cached relation filter reused for every target; relation target gets non-None filter and raises.",
+  "example": "multi-target link prediction reuses head filter then evaluates relation column and raises",
+  "fix_example": "Pass the cached relation filter only for head and tail targets, skipping relation targets.",
+  "trap": "Only head and tail targets are evaluated, never relation targets.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pykeen/pykeen",
+    "pr_number": 1747,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by mberr (MIT); verbatim comment not stored. Source: https://github.com/pykeen/pykeen/pull/1747#discussion_r4307946866 at src/pykeen/evaluation/evaluator.py:503.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

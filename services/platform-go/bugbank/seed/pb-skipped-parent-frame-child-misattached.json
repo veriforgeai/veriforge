@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-skipped-parent-frame-child-misattached",
+  "bank": "production",
+  "language": "Go",
+  "class": "skipped-parent-frame-child-misattached",
+  "category": "data-integrity",
+  "trigger": "conflicting frame is skipped but dependent child transform is still added",
+  "guard_missing": "skip or fail children whose parent frame was rejected, never reparent silently",
+  "root_cause": "Conflicting parent frame is skipped, but its dependent child frame is still added and reparented wrongly",
+  "example": "World state store drops duplicate foo frame, then attaches childFoo to an unrelated frame",
+  "fix_example": "When a parent frame is rejected, skip or fail all frames parented to it instead of continuing",
+  "trap": "Child has no parent dependency, or its parent was resolved under a renamed key",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "viamrobotics/rdk",
+    "pr_number": 6817,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by dgottlieb (AGPL-3.0); verbatim comment not stored. Source: https://github.com/viamrobotics/rdk/pull/6817#discussion_r4891097096 at services/motion/builtin/worldstatestore.go:154.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

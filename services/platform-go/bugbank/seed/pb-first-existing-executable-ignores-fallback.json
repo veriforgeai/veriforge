@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-first-existing-executable-ignores-fallback",
+  "bank": "production",
+  "language": "Python",
+  "class": "first-existing-executable-ignores-fallback",
+  "category": "api-contract",
+  "trigger": "Selecting first existing executable candidate ignores exec fallback to later entries",
+  "guard_missing": "Verify candidate is executable or match exec fallback order",
+  "root_cause": "Candidate selection stops at the first existing file, ignoring exec fallback when that candidate fails to execute.",
+  "example": "Patcher patches first existing script whose interpreter is missing, leaving the real later script untouched",
+  "fix_example": "Select the first viable executable candidate, or patch every candidate matching fork_exec fallback order.",
+  "trap": "Not a bug when only one candidate exists or exec never retries later entries.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "microsoft/debugpy",
+    "pr_number": 2106,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by rchiodo (NOASSERTION); verbatim comment not stored. Source: https://github.com/microsoft/debugpy/pull/2106#discussion_r4746511792 at src/debugpy/_vendored/pydevd/_pydev_bundle/pydev_monkey.py:1194.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

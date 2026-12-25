@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-output-index-used-for-input-lookup",
+  "bank": "production",
+  "language": "Go",
+  "class": "output-index-used-for-input-lookup",
+  "category": "error-handling",
+  "trigger": "Metric name for output group indexed by input series position instead",
+  "guard_missing": "Use input series identifier rather than group index for name lookup",
+  "root_cause": "Output group index used to index input series names, so second group gets wrong metric name.",
+  "example": "Second output group is annotated with the first input series name",
+  "fix_example": "Look up the metric name by input series identifier rather than output group index.",
+  "trap": "Not a bug when output groups map one-to-one with input series",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "thanos-io/promql-engine",
+    "pr_number": 754,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sylr (Apache-2.0); verbatim comment not stored. Source: https://github.com/thanos-io/promql-engine/pull/754#discussion_r4740268327 at execution/function/histogram.go:366.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-feature-gated-function-pushed-to-remote",
+  "bank": "production",
+  "language": "Go",
+  "class": "feature-gated-function-pushed-to-remote",
+  "category": "api-contract",
+  "trigger": "Query pushdown classifies function as distributive even when remote lacks experimental support",
+  "guard_missing": "Check remote engine advertises feature-gated function before pushing it down",
+  "root_cause": "Distributive classification ignores remote experimental feature support, pushing histogram_quantiles that remote rejects.",
+  "example": "A quantile function behind an experimental flag is pushed to remotes rejecting it",
+  "fix_example": "Check remote advertises experimental function before pushing; treat gated function as non-distributive.",
+  "trap": "Not a bug when remote engines advertise full function support",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "thanos-io/promql-engine",
+    "pr_number": 754,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sylr (Apache-2.0); verbatim comment not stored. Source: https://github.com/thanos-io/promql-engine/pull/754#discussion_r4740268340 at logicalplan/distribute.go:733.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

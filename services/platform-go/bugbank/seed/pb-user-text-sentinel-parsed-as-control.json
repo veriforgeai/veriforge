@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-user-text-sentinel-parsed-as-control",
+  "bank": "production",
+  "language": "Rust",
+  "class": "user-text-sentinel-parsed-as-control",
+  "category": "data-integrity",
+  "trigger": "Context marker parsed from plain user text without origin check",
+  "guard_missing": "Normalize only explicitly identified protocol requests, preserve literal user text",
+  "root_cause": "Canonicalization treats literal marker labels in ordinary user text as live context, so edits hash unchanged.",
+  "example": "Edited conversation containing marker labels treated unchanged and reuses stale context",
+  "fix_example": "Only split markers on explicitly identified protocol requests; otherwise preserve literal user text verbatim in hashes.",
+  "trap": "Not a bug when marker parsing is limited to trusted protocol frames",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "acking-you/liftgate",
+    "pr_number": 168,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by acking-you (Apache-2.0); verbatim comment not stored. Source: https://github.com/acking-you/liftgate/pull/168#discussion_r5048733439 at crates/liftgate-types/src/canonical.rs:245.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-grammar-rule-missing-from-stacked-state",
+  "bank": "production",
+  "language": "Python",
+  "class": "grammar-rule-missing-from-stacked-state",
+  "category": "api-contract",
+  "trigger": "Keyword rule added to one state but not the pushed stacked variant",
+  "guard_missing": "Apply the new header rule in the stacked state too",
+  "root_cause": "Nested Rule keyword enters stacked lexer state that lacks the new section-header rule",
+  "example": "A Rule opens a nested Scenario whose keyword is tokenized as function name",
+  "fix_example": "Add the same keyword rule to the stacked state, with nested Rule fixture test",
+  "trap": "Not a bug when the construct never enters the stacked state",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pygments/pygments",
+    "pr_number": 3124,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by vibhor-aggr (BSD-2-Clause); verbatim comment not stored. Source: https://github.com/pygments/pygments/pull/3124#discussion_r4760770702 at pygments/lexers/testing.py:39.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

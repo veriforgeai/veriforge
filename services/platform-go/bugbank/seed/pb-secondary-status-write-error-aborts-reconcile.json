@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-secondary-status-write-error-aborts-reconcile",
+  "bank": "production",
+  "language": "Go",
+  "class": "secondary-status-write-error-aborts-reconcile",
+  "category": "error-handling",
+  "trigger": "Status write failure propagates fatally after layout resolves, aborting the reconcile.",
+  "guard_missing": "Log status persistence failures and let reconciler continue syncing resources.",
+  "root_cause": "Status write failure propagates fatally, aborting reconcile before resources reflect the resolved layout.",
+  "example": "Failed status update during image inspection skips creating the Deployment and InferenceService.",
+  "fix_example": "Log status persistence failures and continue reconciling using the in-memory resolved layout.",
+  "trap": "Not a bug when status write failure signals an invalid resource requiring stop.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "NVIDIA/k8s-nim-operator",
+    "pr_number": 934,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by visheshtanksale (Apache-2.0); verbatim comment not stored. Source: https://github.com/NVIDIA/k8s-nim-operator/pull/934#discussion_r4168901440 at internal/nimsource/imageinspect.go:157.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

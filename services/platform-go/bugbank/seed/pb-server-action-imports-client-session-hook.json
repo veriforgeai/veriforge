@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-server-action-imports-client-session-hook",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "server-action-imports-client-session-hook",
+  "category": "api-contract",
+  "trigger": "Use-server module calls getSession from next-auth/react instead of server helper",
+  "guard_missing": "Use getServerSession or server-side auth helper inside server actions",
+  "root_cause": "Use-server module imports getSession from client next-auth/react, so session lookup fails outside browser",
+  "example": "Server action imports getSession from next-auth/react, so cookie session lookup fails outside React",
+  "fix_example": "Import server helper such as getServerSession from next-auth/next inside server actions",
+  "trap": "Not a bug when imported helper is the next-auth server module",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "optivisionlab/AutoML",
+    "pr_number": 155,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (NOASSERTION); verbatim comment not stored. Source: https://github.com/optivisionlab/AutoML/pull/155#discussion_r2969392563 at src/frontend/src/app/serverActions/auth.ts:8.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

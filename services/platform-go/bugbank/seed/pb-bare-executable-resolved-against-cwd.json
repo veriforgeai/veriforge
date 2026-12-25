@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-bare-executable-resolved-against-cwd",
+  "bank": "production",
+  "language": "Python",
+  "class": "bare-executable-resolved-against-cwd",
+  "category": "api-contract",
+  "trigger": "Existence checks resolve bare command names relative to cwd, not PATH",
+  "guard_missing": "Missing PATH resolution before comparing executable identity",
+  "root_cause": "Bare command names are checked relative to cwd instead of resolved through PATH, misclassifying Python scripts.",
+  "example": "Script named myapp on PATH with a non-Python sys.executable basename is misclassified",
+  "fix_example": "Resolve bare names with shutil.which before comparing identity against the current interpreter.",
+  "trap": "When the path is absolute or contains a directory separator",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "microsoft/debugpy",
+    "pr_number": 2065,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by rchiodo (NOASSERTION); verbatim comment not stored. Source: https://github.com/microsoft/debugpy/pull/2065#discussion_r3806154824 at src/debugpy/_vendored/pydevd/_pydev_bundle/pydev_monkey.py:329.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

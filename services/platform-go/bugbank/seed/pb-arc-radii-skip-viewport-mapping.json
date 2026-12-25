@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-arc-radii-skip-viewport-mapping",
+  "bank": "production",
+  "language": "Rust",
+  "class": "arc-radii-skip-viewport-mapping",
+  "category": "api-contract",
+  "trigger": "Arc radii derived in logical units while endpoints pass through viewport mapping",
+  "guard_missing": "Convert radii to output units before emitting the SVG arc",
+  "root_cause": "Arc radii use logical units while endpoints and center are viewport-mapped, distorting ellipses under non-identity transforms.",
+  "example": "Drawing an ellipse under a non-identity transform produced correct endpoints but wrong radii",
+  "fix_example": "Convert bounding rectangle corners through the viewport mapping, then derive radii from mapped width and height.",
+  "trap": "Not a bug when the window-to-viewport mapping is identity",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "mythrnr/wmf-rs",
+    "pr_number": 34,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/mythrnr/wmf-rs/pull/34#discussion_r3005973685 at core/src/converter/svg/mod.rs:637.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

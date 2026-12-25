@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-role-button-missing-label-space-guard",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "role-button-missing-label-space-guard",
+  "category": "ui-state",
+  "trigger": "Focusable span with role button lacks accessible name and Space default handling",
+  "guard_missing": "Provide aria-label and preventDefault on Space keydown for custom button",
+  "root_cause": "Focusable span with role=button handles Enter and Space without preventDefault or an accessible name",
+  "example": "Slider prefix icon is role button tabindex 0 with no aria-label; Space scrolls page",
+  "fix_example": "Add aria-label and call preventDefault on Space keydown before activating the custom role-button span",
+  "trap": "Not a bug when element is a native button with visible text",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Mezzanine-UI/mezzanine",
+    "pr_number": 389,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/Mezzanine-UI/mezzanine/pull/389#discussion_r2916625836 at packages/react/src/Slider/Slider.tsx:521.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

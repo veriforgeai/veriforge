@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-idle-phase-drops-unaccounted",
+  "bank": "production",
+  "language": "Rust",
+  "class": "idle-phase-drops-unaccounted",
+  "category": "data-integrity",
+  "trigger": "Loss accounting excludes the Idle phase, so drops before a missed snapshot begin are ignored",
+  "guard_missing": "Count drops in every unfinished phase, including Idle",
+  "root_cause": "Loss accounting skips the Idle phase, ignoring drops before a missed snapshot begin.",
+  "example": "Snapshot begin never arrives; two dropped bars still report lossless true",
+  "fix_example": "Count drops in all unfinished phases including Idle, while protecting already ended generations.",
+  "trap": "Not a bug when replay state is initialized when the target is registered.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "joaquinbejar/tastytrade",
+    "pr_number": 144,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by joaquinbejar (MIT); verbatim comment not stored. Source: https://github.com/joaquinbejar/tastytrade/pull/144#discussion_r4033952917 at src/streaming/quote_streamer.rs:1112.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

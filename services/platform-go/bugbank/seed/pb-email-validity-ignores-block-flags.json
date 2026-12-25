@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-email-validity-ignores-block-flags",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "email-validity-ignores-block-flags",
+  "category": "api-contract",
+  "trigger": "Email check trusts only valid field while API also reports block or disposable",
+  "guard_missing": "Block when response flags disposable, block, or blacklisted are true",
+  "root_cause": "Subscription check reads only valid field, ignoring block, disposable, and blacklist flags in same response",
+  "example": "Blacklisted disposable address returns valid true and passes the subscription",
+  "fix_example": "Reject the email unless valid is true and block, disposable, and blacklist flags are all false",
+  "trap": "API's valid field already incorporates block and disposable flags",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "vtexdocs/devportal",
+    "pr_number": 986,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by mariana-caetano (unknown); verbatim comment not stored. Source: https://github.com/vtexdocs/devportal/pull/986#discussion_r2129230899 at src/components/subscription-list/index.tsx:38.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

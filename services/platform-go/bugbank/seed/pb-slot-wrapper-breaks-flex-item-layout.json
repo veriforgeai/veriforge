@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-slot-wrapper-breaks-flex-item-layout",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "slot-wrapper-breaks-flex-item-layout",
+  "category": "ui-state",
+  "trigger": "Wrapping a slot in a new element inside a flex container",
+  "guard_missing": "Keep slot a direct flex child or make the wrapper flex too",
+  "root_cause": "Adding a wrapper span makes slotted elements grandchildren of the flex container, breaking flex-item layout and truncation.",
+  "example": "Closable pill with two slotted divs stacks vertically and grows taller after wrapper is added",
+  "fix_example": "Make the wrapper span a flex container with min-width zero, or keep the slot a direct flex child.",
+  "trap": "Not a bug when slotted content is plain text or the wrapper is already flex.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "milieuinfo/flux-web-components",
+    "pr_number": 991,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by kspeltix (unknown); verbatim comment not stored. Source: https://github.com/milieuinfo/flux-web-components/pull/991#discussion_r4801599302 at libs/components/src/block/pill/vl-pill.component.ts:127.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

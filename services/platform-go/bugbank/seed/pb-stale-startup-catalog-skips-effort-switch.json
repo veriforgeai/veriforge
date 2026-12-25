@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stale-startup-catalog-skips-effort-switch",
+  "bank": "production",
+  "language": "Rust",
+  "class": "stale-startup-catalog-skips-effort-switch",
+  "category": "data-integrity",
+  "trigger": "Model switch uses stale catalog; thought_level advertised only for reasoning models",
+  "guard_missing": "Re-read model config after switch instead of reusing startup catalog",
+  "root_cause": "Effort application reuses pre-switch startup catalog, leaving effort option absent",
+  "example": "Switching to model without effort option leaves catalog.effort_option empty",
+  "fix_example": "Re-read selected model config after switching before applying the requested effort option",
+  "trap": "Safe when peer advertises all options in the startup catalog",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "acking-you/liftgate",
+    "pr_number": 131,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by acking-you (Apache-2.0); verbatim comment not stored. Source: https://github.com/acking-you/liftgate/pull/131#discussion_r4987194481 at crates/liftgate-provider-stateful/src/adapters/session.rs:913.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

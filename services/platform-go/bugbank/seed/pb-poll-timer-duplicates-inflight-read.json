@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-poll-timer-duplicates-inflight-read",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "poll-timer-duplicates-inflight-read",
+  "category": "concurrency",
+  "trigger": "poll timer fires while manual device read pending",
+  "guard_missing": "in-flight per-device read joined or skipped before starting",
+  "root_cause": "Poll timer starts a new power read while a manual KVM read for the same device is still in flight.",
+  "example": "30s poll and slow KVM read hit same device twice",
+  "fix_example": "Join or skip an already in-flight read per device in the service before starting another request.",
+  "trap": "Not a bug when the poll resets after each response before the timer fires",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "device-management-toolkit/sample-web-ui",
+    "pr_number": 3772,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/device-management-toolkit/sample-web-ui/pull/3772#discussion_r4920676526 at src/app/devices/device-toolbar/device-toolbar.component.ts:181.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

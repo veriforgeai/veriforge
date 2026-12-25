@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-missing-evidence-defaults-zero-drift",
+  "bank": "production",
+  "language": "Python",
+  "class": "missing-evidence-defaults-zero-drift",
+  "category": "error-handling",
+  "trigger": "Validation summary omits tolerance or drift statistic, or supplies NaN/inf",
+  "guard_missing": "Require every tolerance and comparison statistic present, finite, nonnegative before approving",
+  "root_cause": "Missing drift statistic defaults to zero and NaN accepted, letting unverified artifact pass plan checks.",
+  "example": "Plan approves artifact whose staging summary lacked max_abs_diff_vs_reference or had NaN drift",
+  "fix_example": "Require each tolerance and statistic present, finite and nonnegative, and compare explicitly before approving.",
+  "trap": "not a bug when missing statistic is explicitly zero and validated upstream",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "tomas-gajarsky/facetorch",
+    "pr_number": 91,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by tomas-gajarsky (Apache-2.0); verbatim comment not stored. Source: https://github.com/tomas-gajarsky/facetorch/pull/91#discussion_r3871483695 at scripts/model_cohort_publication.py:250.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

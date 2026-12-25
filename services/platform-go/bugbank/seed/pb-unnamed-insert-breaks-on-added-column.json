@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unnamed-insert-breaks-on-added-column",
+  "bank": "production",
+  "language": "Python",
+  "class": "unnamed-insert-breaks-on-added-column",
+  "category": "api-contract",
+  "trigger": "table gains extra column while insert supplies only values without column names",
+  "guard_missing": "name managed columns in insert or reject extensions during schema review",
+  "root_cause": "Value-only inserts assume the fixed column count; an operator-added column breaks them with a column count mismatch.",
+  "example": "self-managed schema allows operator-added column and value-only insert fails column count mismatch",
+  "fix_example": "Name the managed columns explicitly in every insert, or reject added columns during schema review.",
+  "trap": "Not a bug when inserts enumerate columns or the schema rejects additional columns.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "oceanbase/powercontext",
+    "pr_number": 3482,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by hidb4ai (Apache-2.0); verbatim comment not stored. Source: https://github.com/oceanbase/powercontext/pull/3482#discussion_r5048670369 at src/powercontext/builtin/persistence/migrations/mysql_native.py:454.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

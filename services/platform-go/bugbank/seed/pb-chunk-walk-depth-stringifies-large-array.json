@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-chunk-walk-depth-stringifies-large-array",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "chunk-walk-depth-stringifies-large-array",
+  "category": "api-contract",
+  "trigger": "Container at walk depth boundary is stringified whole, exceeding string length limits",
+  "guard_missing": "Chunk containers at every depth including boundary, or bound depth by size",
+  "root_cause": "The depth-two walk boundary stringifies nested containers whole, exceeding Node's string length limit.",
+  "example": "Large JSON arrays nested two levels deep fail chunked write with invalid string length",
+  "fix_example": "Walk and chunk containers deeper than the boundary, or bound walk depth by container size.",
+  "trap": "Not a bug when nested containers at the boundary are guaranteed below the chunk size.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "lzehrung/codegraph",
+    "pr_number": 464,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/lzehrung/codegraph/pull/464#discussion_r4428654963 at src/util/json-chunks.ts:7.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

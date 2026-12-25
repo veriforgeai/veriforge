@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-getstate-override-affects-all-subclasses",
+  "bank": "production",
+  "language": "Python",
+  "class": "getstate-override-affects-all-subclasses",
+  "category": "api-contract",
+  "trigger": "Subclass mixin overrides __getstate__ to rewrite paths, affecting every pickle and copy",
+  "guard_missing": "Conversion scoped to save path instead of base __getstate__",
+  "root_cause": "Subclass __getstate__ override changes Path fields for all pickle and copy operations, breaking subclass state.",
+  "example": "Mixin converts Path fields to strings during copy, while subclass __getstate__ bypasses base state",
+  "fix_example": "Convert path only on a copy inside save_checkpoint, or drop the global __getstate__ override.",
+  "trap": "Safe when the override is scoped to checkpoint serialization and does not alter live copied objects",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "aeon-toolkit/aeon",
+    "pr_number": 3856,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by MatthewMiddlehurst (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/aeon-toolkit/aeon/pull/3856#discussion_r4377494761 at aeon/base/_checkpoint.py:111.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

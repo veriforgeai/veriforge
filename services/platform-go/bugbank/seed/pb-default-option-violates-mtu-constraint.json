@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-default-option-violates-mtu-constraint",
+  "bank": "production",
+  "language": "Go",
+  "class": "default-option-violates-mtu-constraint",
+  "category": "api-contract",
+  "trigger": "Unnumbered subinterface defaults addrGenMode regardless of claimed MTU below the minimum",
+  "guard_missing": "Apply the minimum MTU check before defaulting addrGenMode",
+  "root_cause": "Unnumbered subinterface defaults addrGenMode without checking MTU minimum, producing config failing validation.",
+  "example": "MTU 1200 claim gets addrGenMode 1 and fails merged-config validation",
+  "fix_example": "Guard addrGenMode defaulting with MTU >= 1280 check, matching the explicit Unnumbered branch.",
+  "trap": "Not a bug when validation does not constrain addrGenMode by MTU",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kubernetes-sigs/dranet",
+    "pr_number": 439,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/kubernetes-sigs/dranet/pull/439#discussion_r4832205097 at pkg/cloudprovider/gce/gce.go:218.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

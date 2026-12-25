@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-parent-xprv-signs-unmatched-derivation-path",
+  "bank": "production",
+  "language": "Rust",
+  "class": "parent-xprv-signs-unmatched-derivation-path",
+  "category": "security",
+  "trigger": "Master xprv descriptor signer returns a derived key for any requested path",
+  "guard_missing": "Verify the requested path matches the descriptor wildcard before deriving",
+  "root_cause": "Master xprv signer returns a derived key for any requested path, ignoring the descriptor wildcard branch.",
+  "example": "Requesting 86h/1h/0h/9/7 from a descriptor limited to 86h/1h/0h/0/* succeeds",
+  "fix_example": "Match requested path against descriptor wildcard before deriving; return None when the path is a sibling branch.",
+  "trap": "Not a bug when the request path lies under the descriptor wildcard branch.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "bitcoindevkit/bdk-tx",
+    "pr_number": 81,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by noahjoeris (NOASSERTION); verbatim comment not stored. Source: https://github.com/bitcoindevkit/bdk-tx/pull/81#discussion_r3553709914 at src/signer.rs:43.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

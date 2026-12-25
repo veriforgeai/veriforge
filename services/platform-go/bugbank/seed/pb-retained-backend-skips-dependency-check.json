@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-retained-backend-skips-dependency-check",
+  "bank": "production",
+  "language": "Python",
+  "class": "retained-backend-skips-dependency-check",
+  "category": "error-handling",
+  "trigger": "Existing database selection short-circuits before backend dependency check",
+  "guard_missing": "Check and install backend dependencies before retaining selection or starting Core",
+  "root_cause": "Retaining SeekDB backend skips dependency checks, so Core starts without driver and fails",
+  "example": "Upgrade retains configured database backend, then service start fails because driver missing",
+  "fix_example": "Check and install selected backend dependencies before retaining it, or refuse before changing services",
+  "trap": "Not a bug when retained-backend branch still validates and installs dependencies",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "oceanbase/powercontext",
+    "pr_number": 3312,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by hireview001 (Apache-2.0); verbatim comment not stored. Source: https://github.com/oceanbase/powercontext/pull/3312#discussion_r5051387061 at src/powercontext/cli/pc/components.py:175.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

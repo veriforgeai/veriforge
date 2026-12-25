@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-hardcoded-budget-drops-caller-retries",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "hardcoded-budget-drops-caller-retries",
+  "category": "api-contract",
+  "trigger": "Fixed retry budget silently truncates retries for callers configured with longer waits.",
+  "guard_missing": "Expose retry budget through SDK configuration with an unbounded opt-out.",
+  "root_cause": "Hard-coded 30s retry budget silently truncates retries for callers configured with longer backoff waits.",
+  "example": "A ten-second wait makes the second 5xx backoff exceed 30s, failing startup early.",
+  "fix_example": "Make the retry budget configurable, defaulting to 30s, with an unbounded opt-out.",
+  "trap": "A fixed budget is harmless when no caller configures longer retry intervals",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "microsoft/omnichannel-sdk",
+    "pr_number": 239,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by coryeurom (MIT); verbatim comment not stored. Source: https://github.com/microsoft/omnichannel-sdk/pull/239#discussion_r4848928879 at src/SDK.ts:57.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

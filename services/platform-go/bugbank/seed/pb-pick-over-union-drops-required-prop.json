@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-pick-over-union-drops-required-prop",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "pick-over-union-drops-required-prop",
+  "category": "api-contract",
+  "trigger": "Pick applied to discriminated union drops conditional required property constraint",
+  "guard_missing": "Distribute Pick over each union member or keep original union type",
+  "root_cause": "Pick over a union collapses the variant requiring cancelText, so unlabeled cancel buttons now type-check",
+  "example": "ModalFooterCancelProps picks cancelText optionally, allowing cancel button with no label",
+  "fix_example": "Distribute Pick over the union, or keep a dedicated union requiring cancelText except when showCancelButton is false",
+  "trap": "Not a bug when the props type still requires the label whenever the cancel button renders",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Mezzanine-UI/mezzanine",
+    "pr_number": 419,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/Mezzanine-UI/mezzanine/pull/419#discussion_r2964539380 at packages/react/src/Modal/Modal.tsx:161.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

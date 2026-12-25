@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-save-path-unverified-after-candidate-validation",
+  "bank": "production",
+  "language": "Python",
+  "class": "save-path-unverified-after-candidate-validation",
+  "category": "api-contract",
+  "trigger": "candidate compiles to bare module and evaluator saves without retrace",
+  "guard_missing": "pass retrace and example inputs when saving bare engine",
+  "root_cause": "Evaluator saves bare engine with retrace=False and no example inputs, which save rejects.",
+  "example": "artifact save fails after validation because bare module needs retracing inputs",
+  "fix_example": "Pass retrace=True and example inputs to save whenever the module is a bare engine.",
+  "trap": "Compilation always returns a scripted or exported program.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pytorch/TensorRT",
+    "pr_number": 5121,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by cehongwang (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/pytorch/TensorRT/pull/5121#discussion_r4895675309 at .agents/skills/optimize-torch-tensorrt/scripts/evaluate_candidate.py:319.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unset-env-creds-fall-to-imds",
+  "bank": "production",
+  "language": "Go",
+  "class": "unset-env-creds-fall-to-imds",
+  "category": "security",
+  "trigger": "Deleted credentials Secret lets AWS default chain authenticate with node role",
+  "guard_missing": "Fail restore when required credential env vars are unset rather than using ambient chain",
+  "root_cause": "Deleted credentials Secret leaves AWS env vars unset, so the SDK default chain falls back to node-role credentials.",
+  "example": "Secret deleted between preflight and restore leaves AWS SDK calls running as the EC2 node instance role",
+  "fix_example": "Fail restore when AWS credential env vars are empty for S3 sources, or pass explicit static credentials.",
+  "trap": "Not a bug when workloads are intended to use ambient node role credentials",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cozystack/etcd-operator",
+    "pr_number": 390,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sircthulhu (Apache-2.0); verbatim comment not stored. Source: https://github.com/cozystack/etcd-operator/pull/390#discussion_r4975059792 at controllers/etcdmember_controller.go:995.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

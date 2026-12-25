@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-root-option-overrides-subcommand-option",
+  "bank": "production",
+  "language": "Rust",
+  "class": "root-option-overrides-subcommand-option",
+  "category": "api-contract",
+  "trigger": "Same CLI option before and after subcommand keeps root value first",
+  "guard_missing": "Resolve duplicate option by innermost command or reject conflicting values",
+  "root_cause": "Settings reader walks from root and keeps the first occurrence, so a general option overrides the subcommand one.",
+  "example": "Instance flag after config unset is ignored and wrong instance config cleared",
+  "fix_example": "Resolve duplicate option by preferring the innermost command level, or reject conflicting values with usage error.",
+  "trap": "Not a bug when subcommands do not redefine the root-level option.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "GitGuardian/ggshield",
+    "pr_number": 1855,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by amascia-gg (MIT); verbatim comment not stored. Source: https://github.com/GitGuardian/ggshield/pull/1855#discussion_r5018690110 at rust/src/subcommands/config/unset.rs:40.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

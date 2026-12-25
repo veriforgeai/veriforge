@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cycle-guard-silently-skips-validation-error",
+  "bank": "production",
+  "language": "Python",
+  "class": "cycle-guard-silently-skips-validation-error",
+  "category": "error-handling",
+  "trigger": "Validator walk returns early on repeated container id without cyclic error",
+  "guard_missing": "Emit cyclic-structure error when active ancestor id is revisited",
+  "root_cause": "Validator returns early on active ancestor revisit without recording cyclic-structure error, so cyclic aliases pass validation.",
+  "example": "YAML alias cycle under ai_context passes validation while SDK rejects same document",
+  "fix_example": "Record cyclic-structure error when identity is already in the active path, matching non-JSON container checks.",
+  "trap": "Not a bug when shared non-cyclic references are intentionally skipped without error",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "apache/ossie",
+    "pr_number": 1033,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by orca-review-bot (Apache-2.0); verbatim comment not stored. Source: https://github.com/apache/ossie/pull/1033#discussion_r4956360839 at validation/validate.py:694.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

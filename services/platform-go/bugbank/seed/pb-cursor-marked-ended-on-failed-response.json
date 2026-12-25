@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cursor-marked-ended-on-failed-response",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "cursor-marked-ended-on-failed-response",
+  "category": "ui-state",
+  "trigger": "A pagination cursor advances or ends whenever the fetch response is falsy",
+  "guard_missing": "Only mark cursor ended after a successful response with an empty list",
+  "root_cause": "Falsy fetch response sets the follow cursor to endCursor, ending pagination for the rest of the session.",
+  "example": "A transient network error returns nothing and the follow list stops loading for the rest of the session",
+  "fix_example": "Only mark the cursor ended after a successful response with an empty users list.",
+  "trap": "A falsy response reliably means the upstream list is exhausted",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Warp-net/warpnet",
+    "pr_number": 303,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (NOASSERTION); verbatim comment not stored. Source: https://github.com/Warp-net/warpnet/pull/303#discussion_r3450902030 at frontend/src/service/service.js:359.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

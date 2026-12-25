@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-synchronized-flag-missing-on-overload",
+  "bank": "production",
+  "language": "Rust",
+  "class": "synchronized-flag-missing-on-overload",
+  "category": "concurrency",
+  "trigger": "Sibling overloads are synchronized but plain method omits flag and lock",
+  "guard_missing": "Synchronized flag on every method mutating shared builder state",
+  "root_cause": "indexOf(String) and lastIndexOf(String) are registered without SYNCHRONIZED while sibling overloads lock, allowing reads to race with mutations.",
+  "example": "StringBuffer indexOf(String) registered without synchronized while indexOf(String,int) is synchronized",
+  "fix_example": "Add the SYNCHRONIZED flag to the plain overloads, or take the instance lock inside their implementations.",
+  "trap": "All callers already hold the instance monitor before calling",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "dlunch/RustJava",
+    "pr_number": 196,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/dlunch/RustJava/pull/196#discussion_r3698856030 at java_runtime/src/classes/java/lang/string_buffer.rs:217.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

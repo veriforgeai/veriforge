@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-org-permission-granted-globally",
+  "bank": "production",
+  "language": "Python",
+  "class": "org-permission-granted-globally",
+  "category": "security",
+  "trigger": "user is admin in one organization and member in another",
+  "guard_missing": "assign management permission per organization object rather than globally",
+  "root_cause": "Permission attached to global admin group applies across all organizations, not only the admin's.",
+  "example": "admin of one tenant gains organization management rights over every other tenant",
+  "fix_example": "Assign management permission per organization object using object-level permissions for the admin group.",
+  "trap": "Installation has only one organization and global admin is intended.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "rubberdok/indok-web",
+    "pr_number": 1275,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by larwaa (MIT); verbatim comment not stored. Source: https://github.com/rubberdok/indok-web/pull/1275#discussion_r1021989531 at backend/apps/organizations/signals.py:63.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

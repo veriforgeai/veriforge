@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-presence-check-omits-one-field",
+  "bank": "production",
+  "language": "Go",
+  "class": "presence-check-omits-one-field",
+  "category": "api-contract",
+  "trigger": "section emitted only when some fields set; check ignores the remaining field",
+  "guard_missing": "include every field of the section in its presence condition and output",
+  "root_cause": "Presence check for the resources section tests only request and limit, so shares-only classes omit it",
+  "example": "Class sets only resources.shares; check tests request and limit, so resources is omitted",
+  "fix_example": "Include shares in the presence condition and omit its open value like request and limit",
+  "trap": "Shares alone is intentionally meaningless without request or limit set",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "vmware-tanzu/vm-operator",
+    "pr_number": 2258,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by faisalabujabal (NOASSERTION); verbatim comment not stored. Source: https://github.com/vmware-tanzu/vm-operator/pull/2258#discussion_r5048987876 at pkg/vmclass/status.go:190.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-library-retries-delay-indicator-timeout",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "library-retries-delay-indicator-timeout",
+  "category": "concurrency",
+  "trigger": "SSE client performs five internal retries before hook starts disconnect expiry timer",
+  "guard_missing": "Disable transport retries so hook handles first failure and starts expiry timer",
+  "root_cause": "SSE transport retries internally for over thirty seconds before the hook starts its disconnect expiry timer.",
+  "example": "Agent indicator stays active past thirty-second limit because retries consume thirty-two seconds",
+  "fix_example": "Set retryAttempts: 0 on the subscription context so the hook owns failure handling and timers.",
+  "trap": "Not a bug when library retries finish within the required disconnect timeout budget.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "JesusFilm/core",
+    "pr_number": 11240,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by csiyang (unknown); verbatim comment not stored. Source: https://github.com/JesusFilm/core/pull/11240#discussion_r5045484745 at apps/journeys-admin/src/libs/useAdminJourneyQuery/useAdminJourneyQuery.ts:280.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

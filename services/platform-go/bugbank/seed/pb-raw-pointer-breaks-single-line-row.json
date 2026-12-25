@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-raw-pointer-breaks-single-line-row",
+  "bank": "production",
+  "language": "Rust",
+  "class": "raw-pointer-breaks-single-line-row",
+  "category": "ui-state",
+  "trigger": "Finding renders raw JSON pointer whose key contains newline or carriage return",
+  "guard_missing": "Fold pointer through one-line helper with length limit before rendering",
+  "root_cause": "Raw JSON pointer renders unescaped, so a newline in a key splits the row and bypasses escaping.",
+  "example": "Control-character finding echoes document key containing newline, splitting report row across lines",
+  "fix_example": "Fold the pointer through the single-line sanitizer with the pointer length limit, and test a key containing a newline.",
+  "trap": "Not a bug when the pointer comes from trusted static fields without caller characters.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "openSUSE/mtui",
+    "pr_number": 1064,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by mimi1vx (GPL-3.0); verbatim comment not stored. Source: https://github.com/openSUSE/mtui/pull/1064#discussion_r4910990234 at crates/mtui-types/src/report_document/check.rs:631.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

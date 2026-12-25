@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-timed-out-close-leaves-unbounded-writer-threads",
+  "bank": "production",
+  "language": "Python",
+  "class": "timed-out-close-leaves-unbounded-writer-threads",
+  "category": "resource-lifecycle",
+  "trigger": "writer close times out while the background thread keeps running unbounded",
+  "guard_missing": "cap leftover writers or block new tasks until close completes",
+  "root_cause": "Timed-out close frees slot while writer thread continues, so savers and queues grow unbounded.",
+  "example": "slow storage piles up savers outside concurrency and OOM kills the discovery pod",
+  "fix_example": "Cap leftover writer threads or block new tasks until the previous writer closes.",
+  "trap": "Not a bug when close reliably stops the writer or writers remain bounded.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "hystax/optscale",
+    "pr_number": 926,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sd-hystax (Apache-2.0); verbatim comment not stored. Source: https://github.com/hystax/optscale/pull/926#discussion_r4677279785 at docker_images/resource_discovery/worker.py:431.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

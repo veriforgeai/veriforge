@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-utf16le-terminator-scans-single-zero-byte",
+  "bank": "production",
+  "language": "Rust",
+  "class": "utf16le-terminator-scans-single-zero-byte",
+  "category": "api-contract",
+  "trigger": "UTF-16LE string terminator located by searching for one zero byte",
+  "guard_missing": "Scan aligned u16 units for a zero code unit",
+  "root_cause": "Terminator search matches the first zero byte, hitting a UTF-16LE high byte and slicing at an odd length.",
+  "example": "Filename bytes cut at index one, an odd length, failing UTF-16 decoding",
+  "fix_example": "Scan aligned u16 code units for zero and slice at even byte boundaries before decoding.",
+  "trap": "Not a bug when the data is single-byte UTF-8, not UTF-16LE",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "mythrnr/wmf-rs",
+    "pr_number": 33,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/mythrnr/wmf-rs/pull/33#discussion_r3002011089 at core/src/parser/objects/structure/log_color_space_w.rs:120.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

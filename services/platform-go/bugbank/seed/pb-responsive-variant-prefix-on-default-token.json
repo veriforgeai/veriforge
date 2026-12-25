@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-responsive-variant-prefix-on-default-token",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "responsive-variant-prefix-on-default-token",
+  "category": "ui-state",
+  "trigger": "Breakpoint prefix applied to mobile default token instead of sm override",
+  "guard_missing": "Attach responsive variant to the override token only",
+  "root_cause": "Responsive prefix is attached to the default mobile token instead of the sm override",
+  "example": "Variant 'sm:scrollable standard' yields standard on phones",
+  "fix_example": "Apply scrollable without prefix by default, then standard starting from sm variant",
+  "trap": "Scrollable behavior intentionally wanted only from sm breakpoint upward",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "skalenetwork/portal",
+    "pr_number": 708,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by dmytrotkk (LGPL-3.0); verbatim comment not stored. Source: https://github.com/skalenetwork/portal/pull/708#discussion_r2722244436 at src/components/chains/tabs/Tabs.tsx:48.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-subquery-uses-parent-step-count",
+  "bank": "production",
+  "language": "Go",
+  "class": "subquery-uses-parent-step-count",
+  "category": "data-integrity",
+  "trigger": "Step-invariant node under a subquery multiplies samples by outer query step count",
+  "guard_missing": "Record step count on each node from its own build options",
+  "root_cause": "numSteps comes from the outer query options, so step-invariant nodes under a subquery multiply samples by the wrong step count.",
+  "example": "Instant subquery with six inner steps reports outer total of one",
+  "fix_example": "Record each step-invariant operator's own step count from its build options and use that in aggregateSamples.",
+  "trap": "Not a bug when inner and outer queries always share identical step options.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "thanos-io/promql-engine",
+    "pr_number": 765,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by pedro-stanaka (Apache-2.0); verbatim comment not stored. Source: https://github.com/thanos-io/promql-engine/pull/765#discussion_r4718592263 at engine/explain.go:107.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

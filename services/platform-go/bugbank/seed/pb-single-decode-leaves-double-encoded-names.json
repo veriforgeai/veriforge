@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-single-decode-leaves-double-encoded-names",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "single-decode-leaves-double-encoded-names",
+  "category": "api-contract",
+  "trigger": "Client encodes an already-encoded attachment URL; server removes the second decode",
+  "guard_missing": "Keep compatibility decode or migrate stored double-encoded attachment links",
+  "root_cause": "Server decodes URL once while client double-encodes links, so stored links resolve to literal encoded names.",
+  "example": "Editor attachment link with a space becomes %20 filename lookup 404",
+  "fix_example": "Fix client double-encoding and keep one compatibility decode or migrate already stored attachment links.",
+  "trap": "When all stored links are already single-encoded or names contain no reserved chars",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "CyberismoCom/cyberismo",
+    "pr_number": 1837,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (AGPL-3.0); verbatim comment not stored. Source: https://github.com/CyberismoCom/cyberismo/pull/1837#discussion_r4908925032 at tools/backend/src/routes/cards/index.ts:918.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

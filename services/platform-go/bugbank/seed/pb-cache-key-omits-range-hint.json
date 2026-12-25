@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cache-key-omits-range-hint",
+  "bank": "production",
+  "language": "Go",
+  "class": "cache-key-omits-range-hint",
+  "category": "data-integrity",
+  "trigger": "Cache key hashes matchers and bounds but not the range hint",
+  "guard_missing": "Include range hint in selector cache key hashing",
+  "root_cause": "Cache key hashes matchers and bounds but not range hint, so different-range selectors collide.",
+  "example": "Two rate queries with different ranges reuse one cached selector",
+  "fix_example": "Include hints.Range in selector cache key hashing in hashMatchers.",
+  "trap": "Not a bug when selectors with different ranges never share a cache",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "thanos-io/promql-engine",
+    "pr_number": 696,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by bwplotka (Apache-2.0); verbatim comment not stored. Source: https://github.com/thanos-io/promql-engine/pull/696#discussion_r4707735102 at execution/execution.go:234.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

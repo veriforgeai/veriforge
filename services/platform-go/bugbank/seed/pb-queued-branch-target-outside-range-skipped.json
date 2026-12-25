@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-queued-branch-target-outside-range-skipped",
+  "bank": "production",
+  "language": "Rust",
+  "class": "queued-branch-target-outside-range-skipped",
+  "category": "api-contract",
+  "trigger": "Later-range conditional target queued but function_end-bounded loop never visits it",
+  "guard_missing": "Classify external conditional targets like unconditional jumps; still follow fall-through",
+  "root_cause": "Conditional branch target outside current function_end is queued but loop never visits it, so lookup misses",
+  "example": "Export at 0x1000 jumps to accessor 0x1200 elsewhere; lookup returns None",
+  "fix_example": "Classify external conditional targets like unconditional jumps while still exploring fall-through within bounds.",
+  "trap": "Not a bug when function bounds are unavailable or target stays inside current range",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "LiveSplit/asr",
+    "pr_number": 179,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by CryZe (Apache-2.0); verbatim comment not stored. Source: https://github.com/LiveSplit/asr/pull/179#discussion_r4173630998 at src/game_engine/unity/il2cpp/globals.rs:166.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-replace-before-close-publishes-truncated-file",
+  "bank": "production",
+  "language": "Python",
+  "class": "replace-before-close-publishes-truncated-file",
+  "category": "data-integrity",
+  "trigger": "os.replace publishes temp file to cache key while still open, before final buffered flush",
+  "guard_missing": "Close and flush temp file successfully before replacing it into the cache",
+  "root_cause": "os.replace publishes the still-open temp file before its final buffered flush succeeds.",
+  "example": "Full disk makes close fail after rename, leaving truncated archive under valid key as cache hit",
+  "fix_example": "Flush and close the temporary file inside the guarded block before atomically replacing the cache key.",
+  "trap": "Not a bug when the file is flushed before replace or close cannot fail.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "hystax/optscale",
+    "pr_number": 921,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sd-hystax (Apache-2.0); verbatim comment not stored. Source: https://github.com/hystax/optscale/pull/921#discussion_r4397654659 at diworker/diworker/cache/aws_report_cache.py:59.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-inner-commit-cleanup-waits-outer-transaction",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "inner-commit-cleanup-waits-outer-transaction",
+  "category": "data-integrity",
+  "trigger": "Cleanup runs after outer transaction though inner transaction already committed",
+  "guard_missing": "Run cleanup after the failing transaction, before reporting settled",
+  "root_cause": "Cleanup fails on outer transaction though inner committed cancellation, skipping lease clearing",
+  "example": "Outer connection error skips afterCommit though cancellation is durable, leaving provider lease",
+  "fix_example": "Trigger lease cleanup on owning inner commit, even when outer guard fails",
+  "trap": "Safe with one shared transaction or idempotent cleanup",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "JesusFilm/core",
+    "pr_number": 11224,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by csiyang (unknown); verbatim comment not stored. Source: https://github.com/JesusFilm/core/pull/11224#discussion_r5027994277 at apis/api-media/src/lib/mcpMediaJobs.ts:412.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

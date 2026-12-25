@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-curl-fail-skips-status-check",
+  "bank": "production",
+  "language": "Rust",
+  "class": "curl-fail-skips-status-check",
+  "category": "error-handling",
+  "trigger": "Metadata curl --fail exit-0 branch skips validating the final HTTP status",
+  "guard_missing": "Check the parsed final HTTP status before reporting success",
+  "root_cause": "Curl exit-zero branch skips final HTTP status check, so 401 and 407 report success.",
+  "example": "curl --fail exits 0 on 401 and 407, so failed metadata requests report success, not HttpStatus",
+  "fix_example": "Validate the parsed final HTTP status before reporting success, regardless of curl exit code.",
+  "trap": "Safe when the final response status is always validated regardless of tool exit code",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "acking-you/liftgate",
+    "pr_number": 167,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by acking-you (Apache-2.0); verbatim comment not stored. Source: https://github.com/acking-you/liftgate/pull/167#discussion_r5047342515 at crates/liftgate-upgrade/src/curl.rs:254.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust",
+      "protocol-spec"
+    ]
+  }
+}

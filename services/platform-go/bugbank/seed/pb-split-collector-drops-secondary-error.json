@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-split-collector-drops-secondary-error",
+  "bank": "production",
+  "language": "Python",
+  "class": "split-collector-drops-secondary-error",
+  "category": "error-handling",
+  "trigger": "Concurrent quote readers raise only dominant backoff, discarding secondary exception type",
+  "guard_missing": "Preserve one secondary exception for the owner before raising dominant backoff",
+  "root_cause": "Split collectors drain symbol readers and raise only the dominant backoff, discarding secondary exception types.",
+  "example": "Mixed 429 and InvalidNonce batch reads propagate timeout and lose pending nonce",
+  "fix_example": "Preserve one secondary exception at the split boundary and honor the timed embargo before raising it.",
+  "trap": "Not a bug when callers never require secondary error types from fan-out",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "enarjord/passivbot",
+    "pr_number": 2489,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by enarjord (Unlicense); verbatim comment not stored. Source: https://github.com/enarjord/passivbot/pull/2489#discussion_r4867804091 at src/live/market_data.py:222.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

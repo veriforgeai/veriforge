@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-clamped-index-returns-sample-beyond-range",
+  "bank": "production",
+  "language": "Go",
+  "class": "clamped-index-returns-sample-beyond-range",
+  "category": "data-integrity",
+  "trigger": "Index clamped to zero returns first sample when all samples follow range",
+  "guard_missing": "Return empty when first smoothed sample lies past range end",
+  "root_cause": "Clamped first and last sample indices both resolve to zero when all samples follow rangeEnd.",
+  "example": "Smoothed rate before the first sample yields a bogus zero value",
+  "fix_example": "Return empty when smoothed and the first sample lies after rangeEnd before extrapolating.",
+  "trap": "Not a bug when at least one sample lies at or before range end",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "thanos-io/promql-engine",
+    "pr_number": 696,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by bwplotka (Apache-2.0); verbatim comment not stored. Source: https://github.com/thanos-io/promql-engine/pull/696#discussion_r4707734035 at ringbuffer/functions.go:838.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

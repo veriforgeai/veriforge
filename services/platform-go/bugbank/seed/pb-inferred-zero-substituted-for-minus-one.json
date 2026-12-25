@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-inferred-zero-substituted-for-minus-one",
+  "bank": "production",
+  "language": "Python",
+  "class": "inferred-zero-substituted-for-minus-one",
+  "category": "api-contract",
+  "trigger": "reshaping a tensor with a zero-size dimension infers zero for minus one",
+  "guard_missing": "only substitute minus one placeholder when inferred dim is positive",
+  "root_cause": "Inferred zero dimension substituted for minus-one placeholder; TensorRT treats zero as copy-input, breaking reshape.",
+  "example": "view from shape two zero three produces dimension zero and trt copies input dim",
+  "fix_example": "Substitute inferred dimension only when positive; leave minus-one placeholder otherwise.",
+  "trap": "All dimensions are nonzero so inferred dimension is positive.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pytorch/TensorRT",
+    "pr_number": 4889,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by zewenli98 (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/pytorch/TensorRT/pull/4889#discussion_r4880923007 at py/torch_tensorrt/dynamo/conversion/aten_ops_converters.py:4934.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

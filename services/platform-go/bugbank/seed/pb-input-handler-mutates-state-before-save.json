@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-input-handler-mutates-state-before-save",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "input-handler-mutates-state-before-save",
+  "category": "ui-state",
+  "trigger": "Form input handler writes each keystroke into live model and marks dirty",
+  "guard_missing": "Buffered edit committed only on save, discarded on cancel",
+  "root_cause": "Input handler writes every keystroke into live player and marks map modified before saving.",
+  "example": "Typing 25000 updates player on every digit, Escape still leaves save modified",
+  "fix_example": "Buffer edits locally, write to player and mark modified only on save, discard on cancel.",
+  "trap": "Control intentionally applies changes immediately with no cancel affordance.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "scottanderson/railroad.studio",
+    "pr_number": 406,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by scottanderson (MIT); verbatim comment not stored. Source: https://github.com/scottanderson/railroad.studio/pull/406#discussion_r4687771810 at ts/StudioPlayers.ts:123.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

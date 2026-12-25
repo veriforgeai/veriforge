@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stringified-null-passes-empty-check",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "stringified-null-passes-empty-check",
+  "category": "ui-state",
+  "trigger": "null field serialized with JSON.stringify before empty check",
+  "guard_missing": "null values skipped before serializing row text",
+  "root_cause": "Null field values are JSON.stringify'd to the text null and pass the empty check, rendering a spurious row.",
+  "example": "null UPID becomes text null and renders a row",
+  "fix_example": "Skip null or undefined values before stringifying, alongside the existing empty-string check.",
+  "trap": "Not a bug when the source omits null fields so null never appears",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "device-management-toolkit/sample-web-ui",
+    "pr_number": 3742,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by madhavilosetty-intel (Apache-2.0); verbatim comment not stored. Source: https://github.com/device-management-toolkit/sample-web-ui/pull/3742#discussion_r4805388244 at src/app/devices/device-info-sections/device-info-sections.ts:149.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

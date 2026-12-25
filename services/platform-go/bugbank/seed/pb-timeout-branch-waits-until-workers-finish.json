@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-timeout-branch-waits-until-workers-finish",
+  "bank": "production",
+  "language": "Go",
+  "class": "timeout-branch-waits-until-workers-finish",
+  "category": "concurrency",
+  "trigger": "Deadline branch ranges over the results channel, which closes only after all workers finish.",
+  "guard_missing": "Return immediately on deadline without draining, or make workers interruptible.",
+  "root_cause": "Deadline branch drains the results channel, which closes only after all workers finish.",
+  "example": "After the 12ms budget expires, the caller blocks for the slowest in-flight worker to finish.",
+  "fix_example": "On deadline, return immediately without draining, or make workers interruptible so the channel closes promptly.",
+  "trap": "Not a bug when the results channel closes independently of worker completion",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "alibaba/pairec",
+    "pr_number": 268,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by bruceding (Apache-2.0); verbatim comment not stored. Source: https://github.com/alibaba/pairec/pull/268#discussion_r4520163786 at sort/traffic_control_sort.go:714.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

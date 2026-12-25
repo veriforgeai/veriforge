@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-groupby-groups-share-consuming-iterator",
+  "bank": "production",
+  "language": "Python",
+  "class": "groupby-groups-share-consuming-iterator",
+  "category": "api-contract",
+  "trigger": "Materializing groupby pairs first leaves every group empty because advancing invalidates prior groups",
+  "guard_missing": "Consume each group immediately, before advancing the shared iterator to next key",
+  "root_cause": "Materializing all groupby pairs advances shared iterator, leaving every stored group empty when later consumed.",
+  "example": "pairs = list(groupby(items)); then list(group) in a second loop yields empty lists",
+  "fix_example": "Consume each group to a list inside the same loop iteration before advancing to the next key.",
+  "trap": "Not a bug when each group is consumed inside the same loop iteration",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "pythoncoding.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (pythoncoding.dev); verbatim page text not stored. Source: https://pythoncoding.dev/library/grouping-sorted-data-with-itertools-groupby.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

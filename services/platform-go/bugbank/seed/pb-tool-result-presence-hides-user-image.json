@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-tool-result-presence-hides-user-image",
+  "bank": "production",
+  "language": "Rust",
+  "class": "tool-result-presence-hides-user-image",
+  "category": "api-contract",
+  "trigger": "User message has tool_result and image; normalizer flattens all",
+  "guard_missing": "Keep image origin or classify only conversational parts",
+  "root_cause": "Normalizer flattens tool-result and top-level images together, so any result hides genuine user image attachment.",
+  "example": "Message with tool_result and image classified non-conversational; has_results disables image detection",
+  "fix_example": "Preserve image origin during normalization, or classify only conversational parts instead of any result presence.",
+  "trap": "When images are already tracked by origin, so only nested result images are ignored",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "acking-you/liftgate",
+    "pr_number": 157,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by acking-you (Apache-2.0); verbatim comment not stored. Source: https://github.com/acking-you/liftgate/pull/157#discussion_r5025204436 at crates/liftgate-types/src/session_key/prompt_plan/archive.rs:467.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-falsy-non-list-data-returned-as-empty-list",
+  "bank": "production",
+  "language": "Python",
+  "class": "falsy-non-list-data-returned-as-empty-list",
+  "category": "api-contract",
+  "trigger": "integer key on falsy non-list payload returns an empty list",
+  "guard_missing": "require a list type before treating empty data as an empty result",
+  "root_cause": "Integer-key path treats any falsy payload as empty list, masking non-list response shapes as zero results.",
+  "example": "object or empty string response is silently reported as zero collections",
+  "fix_example": "Special-case only None and empty list; let other falsy non-list shapes fail naturally.",
+  "trap": "Not a bug when falsy values can only be an actual empty list.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "mampfes/hacs_waste_collection_schedule",
+    "pr_number": 7600,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/mampfes/hacs_waste_collection_schedule/pull/7600#discussion_r4112774672 at custom_components/waste_collection_schedule/waste_collection_schedule/parsers.py:504.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

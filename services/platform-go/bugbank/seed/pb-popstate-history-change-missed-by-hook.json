@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-popstate-history-change-missed-by-hook",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "popstate-history-change-missed-by-hook",
+  "category": "ui-state",
+  "trigger": "back-forward history traversal restores query parameter without router hook rerunning",
+  "guard_missing": "listen for popstate and reread URL state instead of relying on hook",
+  "root_cause": "The search-params hook does not update on popstate traversal, leaving the mode stale after forward navigation.",
+  "example": "mode toggle reads query through hook and stays stale after forward history navigation",
+  "fix_example": "Listen for popstate events and re-read the current URL state, adding a regression test for back-forward navigation.",
+  "trap": "Not a bug when the framework hook updates on every history traversal and URL change.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "oceanbase/powercontext",
+    "pr_number": 3466,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by zhanghuidinah (Apache-2.0); verbatim comment not stored. Source: https://github.com/oceanbase/powercontext/pull/3466#discussion_r5041461384 at website/src/components/contributors/festive/festive-backdrop.tsx:76.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

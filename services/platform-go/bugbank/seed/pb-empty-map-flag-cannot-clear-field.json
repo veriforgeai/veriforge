@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-empty-map-flag-cannot-clear-field",
+  "bank": "production",
+  "language": "Go",
+  "class": "empty-map-flag-cannot-clear-field",
+  "category": "api-contract",
+  "trigger": "Clearing a key-value flag field is impossible because empty value fails parsing and unset omits it.",
+  "guard_missing": "Accept an explicit clear flag or allow empty value to produce empty map.",
+  "root_cause": "Empty flag value fails map parsing and unset flag omits field, so labels cannot be cleared.",
+  "example": "Update command cannot remove labels because an empty flag value is rejected and omission leaves them unchanged.",
+  "fix_example": "Allow empty flag value to produce an empty map, or add an explicit clear flag.",
+  "trap": "Not a bug when the API treats an omitted field as clearing it.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "stackitcloud/stackit-cli",
+    "pr_number": 1769,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by cgoetz-inovex (Apache-2.0); verbatim comment not stored. Source: https://github.com/stackitcloud/stackit-cli/pull/1769#discussion_r4787857469 at internal/cmd/beta/telemetryrouter/instance/update/update.go:153.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

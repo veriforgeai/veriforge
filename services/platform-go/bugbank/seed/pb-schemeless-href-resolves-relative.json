@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-schemeless-href-resolves-relative",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "schemeless-href-resolves-relative",
+  "category": "api-contract",
+  "trigger": "Anchor href lacking a URL scheme resolves as a path relative to the current page",
+  "guard_missing": "Reject or prepend a scheme when rendering user-supplied links",
+  "root_cause": "User-supplied link rendered directly as anchor href; schemeless hostname resolves relative to current page.",
+  "example": "User enters www.example.com; the link points to the app's own route instead of the site",
+  "fix_example": "Validate user URLs to require an http/https scheme or prepend https:// before rendering.",
+  "trap": "Not a bug when link values are validated to include an explicit scheme",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "jobsgowhere/jobsgowhere",
+    "pr_number": 162,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jacobtyq (MIT); verbatim comment not stored. Source: https://github.com/jobsgowhere/jobsgowhere/pull/162#discussion_r511014207 at ui/src/shared/components/PostComponents.tsx:110.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

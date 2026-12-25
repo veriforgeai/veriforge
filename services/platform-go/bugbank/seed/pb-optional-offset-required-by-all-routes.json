@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-optional-offset-required-by-all-routes",
+  "bank": "production",
+  "language": "Rust",
+  "class": "optional-offset-required-by-all-routes",
+  "category": "api-contract",
+  "trigger": "Plain route fails when optional generic offset missing",
+  "guard_missing": "Require optional offset only in branch using it",
+  "root_cause": "Unconditional cached_class lookup above the match requires an optional generic offset even on the plain CLASS/VALUE_TYPE route",
+  "example": "Profile omitting generic offset stops plain class lookup resolving",
+  "fix_example": "Move the cached_class requirement into the GENERIC_INSTANCE arm only, leaving plain class routes independent of generic offsets",
+  "trap": "Not a bug when every profile always supplies generic offsets with cached_class present",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "LiveSplit/asr",
+    "pr_number": 172,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by CryZe (Apache-2.0); verbatim comment not stored. Source: https://github.com/LiveSplit/asr/pull/172#discussion_r4173869110 at src/game_engine/unity/managed/runtime.rs:260.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}
