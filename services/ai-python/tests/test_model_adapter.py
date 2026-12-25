@@ -502,8 +502,9 @@ class SystemPromptCoverageTests(unittest.TestCase):
         from model_adapter import _SYSTEM_PROMPT
 
         # Keep a hard ceiling so the prompt cannot grow without review
-        # (includes checklist item (k) for frontend/CSS/a11y/WebGL defects).
-        self.assertLess(len(_SYSTEM_PROMPT.split()), 1600)
+        # (includes checklist item (k) for frontend/CSS/a11y/WebGL defects,
+        # plus the calibrated diff-only/budget/low-speculation guidance).
+        self.assertLess(len(_SYSTEM_PROMPT.split()), 1700)
 
     def test_prompt_covers_frontend_css_a11y_and_webgl(self):
         from model_adapter import _SYSTEM_PROMPT
@@ -1560,6 +1561,36 @@ class ModelTokenCapRetryTests(unittest.TestCase):
                 adapter.review(JOB)
         self.assertEqual(ctx.exception.code, "invalid_input")
         self.assertEqual(post.call_count, 1)
+
+    def test_fresh_sample_retries_same_cap_temperature(self):
+        captured = []
+
+        def fake_urlopen(request, base_origin, timeout=None):
+            captured.append(request)
+            if len(captured) < 3:
+                raise urllib.error.HTTPError(request.full_url, 500, "err", {}, io.BytesIO(b""))
+            return FakeResponse(ENVELOPE)
+
+        adapter = EmberModelAdapter(
+            ModelConfig(api_key="test-key", max_tokens=16000, retry_attempts=3)
+        )
+        self.assertEqual(adapter.review_attempts, 4)
+        with mock.patch("model_adapter._urlopen_with_redirect_guard", fake_urlopen):
+            findings = adapter.review(JOB)
+        self.assertEqual(len(findings), 1)
+        bodies = [json.loads(req.data) for req in captured]
+        self.assertEqual([b["max_tokens"] for b in bodies], [16000, 16000, 16000])
+        self.assertEqual([b["temperature"] for b in bodies], [0, 0.3, 0.3])
+
+    def test_retry_attempts_env_parsing(self):
+        self.assertEqual(ModelConfig.from_env({}).retry_attempts, 1)
+        cfg = ModelConfig.from_env({"VERIFORGE_AI_MODEL_RETRY_ATTEMPTS": "3"})
+        self.assertEqual(cfg.retry_attempts, 3)
+        bad = ModelConfig.from_env({"VERIFORGE_AI_MODEL_RETRY_ATTEMPTS": "many"})
+        self.assertEqual(bad.retry_attempts, 1)
+        clamped = ModelConfig.from_env({"VERIFORGE_AI_MODEL_RETRY_ATTEMPTS": "99"})
+        self.assertEqual(clamped.retry_attempts, 7)
+        self.assertEqual(ModelConfig(retry_attempts=True).retry_attempts, 1)
 
     def test_complete_chat_capped_by_config(self):
         captured = []
