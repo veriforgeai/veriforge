@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-plain-select-stale-snapshot-after-lock",
+  "bank": "production",
+  "language": "Python",
+  "class": "plain-select-stale-snapshot-after-lock",
+  "category": "data-integrity",
+  "trigger": "Repeatable-read transaction reads a row with plain select after a concurrent commit",
+  "guard_missing": "Use locking read or atomic generation check after acquiring the lock",
+  "root_cause": "Under REPEATABLE READ, plain generation SELECT reads a pre-lock snapshot, restoring a fresh block lift as stale",
+  "example": "After locking an updated row, plain select still returns pre-commit generation under repeatable read",
+  "fix_example": "Use a locking read such as SELECT FOR UPDATE, or an atomic generation check, before restoring the report",
+  "trap": "Not a bug when READ COMMITTED or snapshot begins after the lift commit",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "oceanbase/powercontext",
+    "pr_number": 2894,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by hireview001 (Apache-2.0); verbatim comment not stored. Source: https://github.com/oceanbase/powercontext/pull/2894#discussion_r5049930266 at src/powercontext/builtin/persistence/processing_intents.py:536.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

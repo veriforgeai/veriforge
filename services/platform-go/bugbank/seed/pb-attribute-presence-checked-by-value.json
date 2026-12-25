@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-attribute-presence-checked-by-value",
+  "bank": "production",
+  "language": "Python",
+  "class": "attribute-presence-checked-by-value",
+  "category": "api-contract",
+  "trigger": "HTML parser maps valueless attributes to None, so a value check misses presence",
+  "guard_missing": "Presence tested via attribute value instead of membership in attrib",
+  "root_cause": "Presence is tested through attribute value, but valueless HTML attributes parse as None and are missed.",
+  "example": "Bare <div data-skip> leaves the skip flag false and content is processed",
+  "fix_example": "Check attribute name membership in the element attribute mapping instead of value None.",
+  "trap": "When the attribute is always written with an explicit non-null value",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "mkdocstrings/mkdocstrings",
+    "pr_number": 774,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by pawamoy (ISC); verbatim comment not stored. Source: https://github.com/mkdocstrings/mkdocstrings/pull/774#discussion_r2219258666 at src/mkdocstrings/_internal/extension.py:249.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

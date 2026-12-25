@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-chunk-boundary-drops-empty-line",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "chunk-boundary-drops-empty-line",
+  "category": "data-integrity",
+  "trigger": "Line chunker flushes current chunk when an empty line overflows the budget",
+  "guard_missing": "Carry the dropped blank-line separator into the next chunk",
+  "root_cause": "Blank line overflowing the budget resets current to empty, so its separator is never emitted.",
+  "example": "Release-note chunker loses a paragraph break at each boundary near a blank line",
+  "fix_example": "Track pending blank-line separators or chunk start, and prepend them when adding the next line.",
+  "trap": "When empty lines collapse harmlessly or chunking works on non-text token lists",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Comfy-Org/Comfy-PR",
+    "pr_number": 213,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (unknown); verbatim comment not stored. Source: https://github.com/Comfy-Org/Comfy-PR/pull/213#discussion_r3999076582 at lib/utils.ts:73.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

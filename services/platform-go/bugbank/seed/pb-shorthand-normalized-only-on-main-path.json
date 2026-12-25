@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-shorthand-normalized-only-on-main-path",
+  "bank": "production",
+  "language": "Python",
+  "class": "shorthand-normalized-only-on-main-path",
+  "category": "api-contract",
+  "trigger": "Included config skips string shorthand normalization and task silently uses default",
+  "guard_missing": "Normalize shorthand in every config loading path or shared constructor",
+  "root_cause": "String executor shorthand is normalized only for the main config, so included configs silently drop the executor.",
+  "example": "Group included from another file runs tasks with default executor instead of configured virtualenv",
+  "fix_example": "Normalize string executor shorthand in a shared constructor or every config loading path.",
+  "trap": "Not a bug when all config loading paths share the same normalizer.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "nat-n/poethepoet",
+    "pr_number": 440,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by nat-n (MIT); verbatim comment not stored. Source: https://github.com/nat-n/poethepoet/pull/440#discussion_r4309163991 at poethepoet/config/partition.py:126.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-resolved-entry-drops-source-field",
+  "bank": "production",
+  "language": "Go",
+  "class": "resolved-entry-drops-source-field",
+  "category": "data-integrity",
+  "trigger": "resolved list entry copied from grouped class entry without carrying a field",
+  "guard_missing": "carry enableUVM from the originating class entry into each resolved entry",
+  "root_cause": "Grouped entries discard their source index, so rebuilt resolved entries lose the enableUVM field",
+  "example": "Class entry enableUVM lost when resolved allowed list rebuilds entries from group keys",
+  "fix_example": "Track each group's originating entry index and copy the lost field into every resolved entry",
+  "trap": "enableUVM is recomputed from another source for every resolved entry",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "vmware-tanzu/vm-operator",
+    "pr_number": 2258,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by faisalabujabal (NOASSERTION); verbatim comment not stored. Source: https://github.com/vmware-tanzu/vm-operator/pull/2258#discussion_r5048987816 at pkg/vmclass/policy/lists.go:203.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

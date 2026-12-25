@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-warning-unreachable-after-mode-downgrade",
+  "bank": "production",
+  "language": "Python",
+  "class": "warning-unreachable-after-mode-downgrade",
+  "category": "error-handling",
+  "trigger": "OCR engine selection fails after mode already downgraded to never",
+  "guard_missing": "check engine availability before clearing the requested mode",
+  "root_cause": "Mode already downgraded to NEVER before engine check, so the missing-engine warning never fires.",
+  "example": "document requests force OCR, engine missing, warning never fires and OCR silently skipped",
+  "fix_example": "Check engine availability before clearing the requested OCR mode, then warn when forced OCR unavailable.",
+  "trap": "Mode was already NEVER before engine selection ran.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pymupdf/pymupdf4llm",
+    "pr_number": 515,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by veget-able (AGPL-3.0); verbatim comment not stored. Source: https://github.com/pymupdf/pymupdf4llm/pull/515#discussion_r4842516414 at src/helpers/document_layout.py:1512.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

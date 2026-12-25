@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-signed-extent-used-as-stroke-width",
+  "bank": "production",
+  "language": "Rust",
+  "class": "signed-extent-used-as-stroke-width",
+  "category": "api-contract",
+  "trigger": "Signed width or height field feeds SVG stroke-width without absolute value",
+  "guard_missing": "Take absolute value and transform stroke width before use",
+  "root_cause": "Signed frame region extents feed SVG stroke-width directly, so negative dimensions emit invalid negative stroke widths.",
+  "example": "A frame region record with negative height emitted a negative stroke-width attribute",
+  "fix_example": "Take absolute values of width and height before the max, and map through current transform.",
+  "trap": "Not a bug when the extent fields are unsigned or validated positive",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "mythrnr/wmf-rs",
+    "pr_number": 34,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/mythrnr/wmf-rs/pull/34#discussion_r3005894071 at core/src/converter/svg/mod.rs:1067.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-session-set-leaks-through-connection-pooler",
+  "bank": "production",
+  "language": "Python",
+  "class": "session-set-leaks-through-connection-pooler",
+  "category": "resource-lifecycle",
+  "trigger": "Session-level SET persists on server connection returned to transaction pooler",
+  "guard_missing": "RESET or LOCAL scope before releasing pooled server connection",
+  "root_cause": "Session-level SET persists after commit; pooled server connection reused by another client keeps timeout.",
+  "example": "PgBouncer transaction pooling passes statement timeout to next client on same backend",
+  "fix_example": "Use SET LOCAL within the transaction, or RESET statement_timeout before releasing connection to pool.",
+  "trap": "Connection is dedicated for its lifetime or pool is session mode",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "sodadata/soda-core",
+    "pr_number": 3046,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by m1n0 (NOASSERTION); verbatim comment not stored. Source: https://github.com/sodadata/soda-core/pull/3046#discussion_r4798119843 at soda-postgres/src/soda_postgres/common/data_sources/postgres_data_source_connection.py:122.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

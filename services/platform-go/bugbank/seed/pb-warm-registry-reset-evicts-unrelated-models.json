@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-warm-registry-reset-evicts-unrelated-models",
+  "bank": "production",
+  "language": "Python",
+  "class": "warm-registry-reset-evicts-unrelated-models",
+  "category": "resource-lifecycle",
+  "trigger": "Opening memory calls warm_local_models, which clears the whole process model registry.",
+  "guard_missing": "Registration and cleanup must target only this memory instance's owned model.",
+  "root_cause": "Opening memory clears the process-wide warmed-model registry, dropping models owned by other pipelines.",
+  "example": "A new memory instance wipes OCR, ASR, and embedder entries from an active ingestion pipeline.",
+  "fix_example": "Register and remove only models owned by this instance, keeping unrelated entries intact.",
+  "trap": "Not a bug when process-level registry is dedicated to a single model instance.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "NVIDIA/NeMo-Retriever",
+    "pr_number": 2892,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jperez999 (Apache-2.0); verbatim comment not stored. Source: https://github.com/NVIDIA/NeMo-Retriever/pull/2892#discussion_r4922610923 at nemo_retriever/src/nemo_retriever/memory.py:155.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

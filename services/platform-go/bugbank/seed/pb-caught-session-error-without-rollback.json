@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-caught-session-error-without-rollback",
+  "bank": "production",
+  "language": "Python",
+  "class": "caught-session-error-without-rollback",
+  "category": "error-handling",
+  "trigger": "Lazy title lookup catches query error without rollback, poisoning catalog session",
+  "guard_missing": "Roll back shared session after failed query, or use short-lived session",
+  "root_cause": "Swallowed lookup failure on long-lived catalog session leaves transaction needing rollback, breaking reads",
+  "example": "Swallowed lookup error leaves catalog session pending rollback; next skill read raises PendingRollbackError",
+  "fix_example": "Use short-lived session for title lookup, or roll back shared session in error handler",
+  "trap": "Not a bug when failed lookup uses short-lived discarded session",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cubeplexai/cubeplex",
+    "pr_number": 749,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by xfgong (NOASSERTION); verbatim comment not stored. Source: https://github.com/cubeplexai/cubeplex/pull/749#discussion_r4502854160 at backend/cubeplex/streams/run_manager.py:3324.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

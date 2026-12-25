@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-empty-rank-scalar-state-breaks-collective",
+  "bank": "production",
+  "language": "Python",
+  "class": "empty-rank-scalar-state-breaks-collective",
+  "category": "concurrency",
+  "trigger": "Rank with no batches keeps scalar sum states; others hold per-band vectors.",
+  "guard_missing": "Initialize identical per-band state shapes on every rank before collective reduction.",
+  "root_cause": "Rank receiving no batches keeps scalar sum states while other ranks hold per-band vectors, diverging collective paths.",
+  "example": "One rank never calls update(); gather_all_tensors takes scalar path, so compute() hangs.",
+  "fix_example": "Initialize identical per-band state shapes on every rank before the collective synchronizes sums.",
+  "trap": "Safe when every rank creates matching tensor shapes at init regardless of batches.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Lightning-AI/torchmetrics",
+    "pr_number": 3698,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/Lightning-AI/torchmetrics/pull/3698#discussion_r4762275702 at src/torchmetrics/image/d_s.py:125.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

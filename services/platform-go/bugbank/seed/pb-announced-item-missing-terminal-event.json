@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-announced-item-missing-terminal-event",
+  "bank": "production",
+  "language": "Rust",
+  "class": "announced-item-missing-terminal-event",
+  "category": "api-contract",
+  "trigger": "Item announced to stream before provider failure never gets done event",
+  "guard_missing": "Emit terminal done event for already-announced item on failure path",
+  "root_cause": "Failure path returns before recording the announced item, so the terminal failed response omits its output index.",
+  "example": "Image item added then provider times out, failed response omits its index",
+  "fix_example": "Emit output_item.done with the same id and index on failure, including the failed item in the terminal response.",
+  "trap": "Not a bug when failure occurs before the item is announced to the client",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "acking-you/liftgate",
+    "pr_number": 138,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by acking-you (Apache-2.0); verbatim comment not stored. Source: https://github.com/acking-you/liftgate/pull/138#discussion_r4989469904 at crates/liftgate-server/src/routes/responses_stream.rs:1055.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

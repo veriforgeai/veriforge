@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cleanup-guard-fires-on-definitive-rejection",
+  "bank": "production",
+  "language": "Rust",
+  "class": "cleanup-guard-fires-on-definitive-rejection",
+  "category": "resource-lifecycle",
+  "trigger": "Definitive conflict rejection returns while armed cleanup guard still drops",
+  "guard_missing": "Disarm cleanup guard before returning definitive rejection or serialization error",
+  "root_cause": "Cleanup guard stays armed on definitive 409, enqueueing spurious task filling channel",
+  "example": "Acquire returns conflict, but deferred cleanup enqueues spurious failed-advance task blocking channel",
+  "fix_example": "Disarm cleanup guard on definitive rejection or serialization error; keep armed only when outcome uncertain",
+  "trap": "Not a bug when outcome unknown or every error disarms cleanup",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "oceanbase/powercontext",
+    "pr_number": 3454,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by beatenevo (Apache-2.0); verbatim comment not stored. Source: https://github.com/oceanbase/powercontext/pull/3454#discussion_r5044348814 at gateway/crates/pc-gateway-core/src/epoch.rs:263.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

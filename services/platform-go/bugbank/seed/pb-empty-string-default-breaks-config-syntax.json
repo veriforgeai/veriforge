@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-empty-string-default-breaks-config-syntax",
+  "bank": "production",
+  "language": "Go",
+  "class": "empty-string-default-breaks-config-syntax",
+  "category": "api-contract",
+  "trigger": "Empty string defaults serialize into config entries needing omitted or valid values",
+  "guard_missing": "Omit empty settings from generated config or validate before writing",
+  "root_cause": "Defaults include empty strings for recovery settings that are always serialized, producing invalid postgresql.conf syntax.",
+  "example": "Generated postgresql.conf with empty recovery_target and restore_command values fails at startup",
+  "fix_example": "Omit empty recovery settings from the generated config and emit each key only when its value is non-empty.",
+  "trap": "Not a bug when the config format accepts empty values as explicit unset.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "fly-apps/postgres-flex",
+    "pr_number": 231,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by benwaffle (unknown); verbatim comment not stored. Source: https://github.com/fly-apps/postgres-flex/pull/231#discussion_r1656505444 at internal/flypg/pg.go:177.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

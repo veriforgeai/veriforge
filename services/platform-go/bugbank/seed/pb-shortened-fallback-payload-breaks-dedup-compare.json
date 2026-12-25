@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-shortened-fallback-payload-breaks-dedup-compare",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "shortened-fallback-payload-breaks-dedup-compare",
+  "category": "data-integrity",
+  "trigger": "Fallback-shortened payload saved as sent message but later compared with full text",
+  "guard_missing": "Store comparison baseline as full report, not truncated retry text",
+  "root_cause": "Dedup compares full report against shortened text saved by half-size retry, so retry repeats.",
+  "example": "Slack poster resends full message then shortened retry on every run",
+  "fix_example": "Compare against a stored full-report baseline or hash separate from the delivered shortened text.",
+  "trap": "When stored text equals the full payload or dedup compares rendered output",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Comfy-Org/Comfy-PR",
+    "pr_number": 230,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (unknown); verbatim comment not stored. Source: https://github.com/Comfy-Org/Comfy-PR/pull/230#discussion_r4748789253 at app/tasks/gh-frontend-backport-checker/index.ts:1123.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

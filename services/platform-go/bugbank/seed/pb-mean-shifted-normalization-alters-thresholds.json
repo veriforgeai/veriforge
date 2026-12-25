@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-mean-shifted-normalization-alters-thresholds",
+  "bank": "production",
+  "language": "Python",
+  "class": "mean-shifted-normalization-alters-thresholds",
+  "category": "api-contract",
+  "trigger": "Shared mean-shift logits alter probabilities and threshold values",
+  "guard_missing": "Keep calibrated mapping shared; shift only ranking comparisons",
+  "root_cause": "Mean-shifting before sigmoid changes probabilities, breaking threshold metrics expecting plain sigmoid",
+  "example": "Threshold metric labels predictions differently after sigmoid receives mean-shifted logits",
+  "fix_example": "Apply ranking-only stabilization to ranking metrics; keep shared normalize_logits_if_needed returning plain sigmoid by default",
+  "trap": "Safe when callers use only ordering and never threshold returned probabilities",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Lightning-AI/torchmetrics",
+    "pr_number": 3420,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/Lightning-AI/torchmetrics/pull/3420#discussion_r3585970461 at src/torchmetrics/utilities/compute.py:253.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

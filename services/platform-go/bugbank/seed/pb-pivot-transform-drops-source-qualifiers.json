@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-pivot-transform-drops-source-qualifiers",
+  "bank": "production",
+  "language": "Python",
+  "class": "pivot-transform-drops-source-qualifiers",
+  "category": "api-contract",
+  "trigger": "Pivot transform unqualifies columns inside its input subquery on an older library version",
+  "guard_missing": "Bump library floor or override the pivot transform to only unqualify pivot clauses",
+  "root_cause": "DuckDB generator strips table qualifiers from columns inside a Pivot input query, making correlated joins ambiguous.",
+  "example": "Correlated subquery joins on qualified columns that lose table names during conversion",
+  "fix_example": "Override the pivot transform to unqualify only pivot clauses, or raise the locked sqlglot version floor.",
+  "trap": "Not a bug when the input query uses only unqualified column references",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "apache/ossie",
+    "pr_number": 1133,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jbonofre (Apache-2.0); verbatim comment not stored. Source: https://github.com/apache/ossie/pull/1133#discussion_r4989005278 at ost/tests/test_expander.py:1013.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

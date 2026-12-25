@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-weak-int-cast-overflows-label-dtype",
+  "bank": "production",
+  "language": "Python",
+  "class": "weak-int-cast-overflows-label-dtype",
+  "category": "api-contract",
+  "trigger": "Python int num_classes is weakly cast into a narrow label dtype and overflows",
+  "guard_missing": "Promote num_classes to int32 before mixing it with label values",
+  "root_cause": "Weak Python int num_classes casts to narrow label dtype and overflows negative.",
+  "example": "int8 labels with num_classes 128 wrap to negative, pulling class 0 as an out-of-range label",
+  "fix_example": "Cast num_classes with jnp.int32(num_classes) so strong integer promotion prevents label dtype overflow.",
+  "trap": "Not a bug when label dtype can already hold num_classes without overflow.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "google-deepmind/optax",
+    "pr_number": 1841,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by rajasekharporeddy (Apache-2.0); verbatim comment not stored. Source: https://github.com/google-deepmind/optax/pull/1841#discussion_r4471228807 at optax/losses/_classification.py:778.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

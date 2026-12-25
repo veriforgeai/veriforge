@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-deadline-clamped-cache-timeout-trips-breaker",
+  "bank": "production",
+  "language": "Go",
+  "class": "deadline-clamped-cache-timeout-trips-breaker",
+  "category": "error-handling",
+  "trigger": "Cache timeout shortened by remaining request deadline expires on a healthy cache",
+  "guard_missing": "Count timeout as failure only when full operation timeout applied",
+  "root_cause": "Cache timeout shrinks with the caller deadline, so healthy cache calls expiring early count as breaker failures.",
+  "example": "Slow database leaves 5ms for cache write-back; healthy cache times out and trips breaker",
+  "fix_example": "Count a timeout as failed only at full operation timeout; treat deadline-shortened timeouts as canceled.",
+  "trap": "Not a bug when the cache timeout never depends on caller deadline.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "nicolastakashi/prom-analytics-proxy",
+    "pr_number": 722,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by nicolastakashi (Apache-2.0); verbatim comment not stored. Source: https://github.com/nicolastakashi/prom-analytics-proxy/pull/722#discussion_r4975230287 at internal/ingester/otlp/usage_filter.go:159.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

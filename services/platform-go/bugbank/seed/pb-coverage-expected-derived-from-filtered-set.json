@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-coverage-expected-derived-from-filtered-set",
+  "bank": "production",
+  "language": "Python",
+  "class": "coverage-expected-derived-from-filtered-set",
+  "category": "error-handling",
+  "trigger": "Coverage expected count derived from already-filtered inventory so exclusions pass",
+  "guard_missing": "Derive expected count from full pinned inventory across supported interpreters",
+  "root_cause": "Expected count derived from already-filtered inventory, so marker-excluded rows vanish and coverage always reports ok.",
+  "example": "Marker-gated rows dropped on one interpreter still report audit status ok",
+  "fix_example": "Derive expected count from full pinned manifest across all supported interpreters, independent of filtering.",
+  "trap": "Not a bug when inventory includes every supported platform and version",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "tomas-gajarsky/facetorch",
+    "pr_number": 110,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by tomas-gajarsky (Apache-2.0); verbatim comment not stored. Source: https://github.com/tomas-gajarsky/facetorch/pull/110#discussion_r3947009576 at scripts/audit_dependencies.py:150.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

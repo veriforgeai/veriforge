@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-spacing-emitted-in-unscaled-logical-units",
+  "bank": "production",
+  "language": "Rust",
+  "class": "spacing-emitted-in-unscaled-logical-units",
+  "category": "ui-state",
+  "trigger": "Text spacing written directly from WMF logical units without map-mode scaling",
+  "guard_missing": "Convert letter-spacing and word-spacing through the same logical-to-device mapping used for coordinates",
+  "root_cause": "Letter and word spacing are emitted as raw logical units without applying the map-mode device scale.",
+  "example": "Under a non-default map mode glyph positions scale but spacing does not, misaligning rendered text",
+  "fix_example": "Convert spacing through the same logical-to-device transform used for points before writing CSS px values.",
+  "trap": "Not a bug when the map mode is MM_TEXT or spacing is zero.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "mythrnr/wmf-rs",
+    "pr_number": 34,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/mythrnr/wmf-rs/pull/34#discussion_r3005950466 at core/src/converter/svg/mod.rs:922.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

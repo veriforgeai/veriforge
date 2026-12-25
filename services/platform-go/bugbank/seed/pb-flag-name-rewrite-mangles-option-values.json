@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-flag-name-rewrite-mangles-option-values",
+  "bank": "production",
+  "language": "Go",
+  "class": "flag-name-rewrite-mangles-option-values",
+  "category": "api-contract",
+  "trigger": "Arg normalization rewrites every token matching a legacy flag name, including another flag's value",
+  "guard_missing": "Rewriting must honor flag position, value consumption and the -- terminator",
+  "root_cause": "Arg normalizer rewrites any token matching legacy flag names, including values, ignoring flag position and -- terminator.",
+  "example": "A config path value equal to -log_dir is rewritten into the new flag name",
+  "fix_example": "Rewrite only tokens in flag position, stop at --, and skip values consumed by preceding flags.",
+  "trap": "Not a bug when normalized names cannot coincide with any legal value",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "katzenpost/katzenpost",
+    "pr_number": 1132,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ioerror (AGPL-3.0); verbatim comment not stored. Source: https://github.com/katzenpost/katzenpost/pull/1132#discussion_r3951517442 at cmd/echo-plugin/main.go:70.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

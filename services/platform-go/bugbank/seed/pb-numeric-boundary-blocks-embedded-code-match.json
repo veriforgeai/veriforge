@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-numeric-boundary-blocks-embedded-code-match",
+  "bank": "production",
+  "language": "Python",
+  "class": "numeric-boundary-blocks-embedded-code-match",
+  "category": "ui-state",
+  "trigger": "Whole-value numeric boundary applied to every term blocks matches inside alphanumeric part codes",
+  "guard_missing": "Keep substring matching for alphanumeric codes while bounding numeric value terms",
+  "root_cause": "Whole-value boundary rejects digit-led terms preceded by a digit, including codes inside alphanumeric part numbers.",
+  "example": "Thermistor code 103 no longer highlights inside part number NTCS0603E3103FMT",
+  "fix_example": "Apply numeric boundary only to standalone numeric values; let alphanumeric codes match as substrings.",
+  "trap": "Not a bug when all terms are pure numbers and codes never contain digits",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Bouni/kicad-jlcpcb-tools",
+    "pr_number": 900,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/Bouni/kicad-jlcpcb-tools/pull/900#discussion_r4345168780 at dataview_highlight.py:155.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

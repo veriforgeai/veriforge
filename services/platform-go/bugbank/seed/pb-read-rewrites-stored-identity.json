@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-read-rewrites-stored-identity",
+  "bank": "production",
+  "language": "Go",
+  "class": "read-rewrites-stored-identity",
+  "category": "api-contract",
+  "trigger": "Read rebuilds stored identity and fills a new optional field, mutating immutable identity",
+  "guard_missing": "Pass existing request identity unchanged; set identity only when none is stored",
+  "root_cause": "Read unconditionally rebuilds stored identity, adding newly optional fields and triggering immutable identity errors",
+  "example": "After schema adds an optional identity field, refresh adds it to stored identity and errors",
+  "fix_example": "Pass through non-null request identity unchanged; create a new identity only when none is stored",
+  "trap": "Writing a fresh identity during read is intended when no identity is stored yet",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ubiquiti-community/terraform-provider-unifi",
+    "pr_number": 453,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MPL-2.0); verbatim comment not stored. Source: https://github.com/ubiquiti-community/terraform-provider-unifi/pull/453#discussion_r3841489124 at unifi/power_supervisor_resource.go:419.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

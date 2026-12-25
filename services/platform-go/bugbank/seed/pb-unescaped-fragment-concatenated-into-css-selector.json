@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unescaped-fragment-concatenated-into-css-selector",
+  "bank": "production",
+  "language": "Go",
+  "class": "unescaped-fragment-concatenated-into-css-selector",
+  "category": "security",
+  "trigger": "URL fragment with CSS metacharacters concatenated into an ID selector",
+  "guard_missing": "Escape fragment or match the id attribute by exact equality",
+  "root_cause": "Fragment concatenated unescaped into goquery CSS selector, allowing injection or panics",
+  "example": "Fragment section:special breaks selector lookup and silently returns full unfiltered page",
+  "fix_example": "Build escaped attribute match like [id='...'], or escape fragment metacharacters",
+  "trap": "Safe when fragments are validated as safe identifier characters first",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "sammcj/mcp-devtools",
+    "pr_number": 176,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/sammcj/mcp-devtools/pull/176#discussion_r2624904585 at internal/tools/webfetch/converter.go:188.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

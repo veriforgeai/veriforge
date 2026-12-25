@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cuda-available-guard-ignores-cpu-device",
+  "bank": "production",
+  "language": "Python",
+  "class": "cuda-available-guard-ignores-cpu-device",
+  "category": "api-contract",
+  "trigger": "Timing code guards cuda synchronize with cuda.is_available though the active accelerator device is CPU",
+  "guard_missing": "Synchronize must check that the active device is actually a CUDA device",
+  "root_cause": "Timing path guards cuda synchronize with cuda.is_available instead of checking active device type is CUDA.",
+  "example": "Debug timing enabled on a CPU-only run crashes synchronizing a CPU device through CUDA",
+  "fix_example": "Guard synchronize on accelerator.device.type == 'cuda' rather than global CUDA availability.",
+  "trap": "Not a bug when the code path is unreachable on non-CUDA devices",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kohya-ss/musubi-tuner",
+    "pr_number": 959,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (unknown); verbatim comment not stored. Source: https://github.com/kohya-ss/musubi-tuner/pull/959#discussion_r3369069554 at src/musubi_tuner/hidream_o1_train_network.py:819. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (unknown); verbatim comment not stored. Source: https://github.com/kohya-ss/musubi-tuner/pull/959#discussion_r3369069552 at src/musubi_tuner/hidream_o1_train_network.py:714. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (unknown); verbatim comment not stored. Source: https://github.com/kohya-ss/musubi-tuner/pull/959#discussion_r3369069547 at src/musubi_tuner/hidream_o1_train_network.py:703.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

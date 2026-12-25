@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-lookahead-ignores-control-flow-and-bounds",
+  "bank": "production",
+  "language": "Rust",
+  "class": "lookahead-ignores-control-flow-and-bounds",
+  "category": "api-contract",
+  "trigger": "Byte-pattern lookahead decodes past return instructions and declared function end",
+  "guard_missing": "Stop lookahead at control-flow boundaries and slice bytes to symbol bounds",
+  "root_cause": "Lookahead decodes past control-flow stops and function end, matching indexed loads from neighboring or unreachable code",
+  "example": "Getter loads a global then returns; matcher attaches to indexed load in neighboring dead code",
+  "fix_example": "Stop lookahead at ret/stop flow and truncate decoded bytes at function_end before pattern matching",
+  "trap": "Not a bug when the pattern only inspects bytes inside one reachable basic block",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "LiveSplit/asr",
+    "pr_number": 188,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by CryZe (Apache-2.0); verbatim comment not stored. Source: https://github.com/LiveSplit/asr/pull/188#discussion_r4239007849 at src/game_engine/unity/il2cpp/globals.rs:131.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

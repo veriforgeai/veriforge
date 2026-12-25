@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-response-embeds-pydantic-class-not-schema",
+  "bank": "production",
+  "language": "Python",
+  "class": "response-embeds-pydantic-class-not-schema",
+  "category": "api-contract",
+  "trigger": "tool_describe returns Pydantic model class in JSON response, crashing FastAPI serialization",
+  "guard_missing": "Convert class-valued parameters with model_json_schema before returning in response",
+  "root_cause": "tool_describe returns a Pydantic model class for real tools, crashing FastAPI JSON serialization of the response.",
+  "example": "AgentTool exposes type[BaseModel] parameters; describe route fails JSON encoding",
+  "fix_example": "Convert class-valued parameters with model_json_schema() when the value is a BaseModel subclass before returning.",
+  "trap": "Not a bug when parameters are already a JSON schema dictionary",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cubeplexai/cubeplex",
+    "pr_number": 829,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by xfgong (NOASSERTION); verbatim comment not stored. Source: https://github.com/cubeplexai/cubeplex/pull/829#discussion_r4750803041 at backend/cubeplex/sandbox_env/context_bridge.py:48.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

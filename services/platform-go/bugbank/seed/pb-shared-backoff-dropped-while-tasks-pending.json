@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-shared-backoff-dropped-while-tasks-pending",
+  "bank": "production",
+  "language": "Python",
+  "class": "shared-backoff-dropped-while-tasks-pending",
+  "category": "concurrency",
+  "trigger": "Last reader releasing wave clears shared backoff while queued fallback tasks remain",
+  "guard_missing": "Keep wave backoff state until registered fallback tasks finish dispatching",
+  "root_cause": "Last reader releasing the wave clears shared backoff state while queued fallback tasks can still dispatch.",
+  "example": "Reader B dispatches queued batch during Retry-After window after reader A exits",
+  "fix_example": "Keep wave state alive until registered fallback tasks finish dispatching, then release after readers finish.",
+  "trap": "Not a bug when no fallback tasks remain queued against the released wave.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "enarjord/passivbot",
+    "pr_number": 2489,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by enarjord (Unlicense); verbatim comment not stored. Source: https://github.com/enarjord/passivbot/pull/2489#discussion_r4874141774 at src/live/market_snapshot.py:500.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

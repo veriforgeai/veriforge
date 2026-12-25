@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-best-effort-update-after-fallible-settle",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "best-effort-update-after-fallible-settle",
+  "category": "data-integrity",
+  "trigger": "Activity status update runs after settlement reporting call that can fail or roll back",
+  "guard_missing": "Record activity state independently of the fallible settlement report",
+  "root_cause": "Activity status update happens after fallible settlement call, so settlement failure skips it and row expires",
+  "example": "Settlement call throws so the activity row stays expired instead of terminal",
+  "fix_example": "Apply best-effort activity update before settlement reporting, preserving settlement errors and retry behavior.",
+  "trap": "Not a bug when settlement reporting cannot fail or activity update is retried later",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "JesusFilm/core",
+    "pr_number": 11224,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by csiyang (unknown); verbatim comment not stored. Source: https://github.com/JesusFilm/core/pull/11224#discussion_r5026492913 at apis/api-media/src/lib/mcpMediaJobs.ts:799.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

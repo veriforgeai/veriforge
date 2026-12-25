@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-tool-whitelist-omits-native-tools",
+  "bank": "production",
+  "language": "Python",
+  "class": "tool-whitelist-omits-native-tools",
+  "category": "api-contract",
+  "trigger": "Command whitelist builder includes only agent capabilities, omitting native and MCP tools.",
+  "guard_missing": "Assemble native and workspace MCP tools into the command whitelist.",
+  "root_cause": "Whitelist builder includes only agent capabilities, omitting native and workspace MCP tools.",
+  "example": "Every tool_list returns empty and every tool call fails with 403 in production.",
+  "fix_example": "Assemble native and workspace MCP tools into the command whitelist alongside agent capabilities.",
+  "trap": "An empty whitelist is safe only when commands never receive tools",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cubeplexai/cubeplex",
+    "pr_number": 829,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by xfgong (NOASSERTION); verbatim comment not stored. Source: https://github.com/cubeplexai/cubeplex/pull/829#discussion_r4750803000 at backend/cubeplex/api/routes/internal_context.py:91.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

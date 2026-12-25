@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-hyphenated-word-split-inside-link",
+  "bank": "production",
+  "language": "Python",
+  "class": "hyphenated-word-split-inside-link",
+  "category": "api-contract",
+  "trigger": "line-break hyphenated word spans consecutive spans sharing a link uri",
+  "guard_missing": "merge same-uri link spans before disabling hyphen join",
+  "root_cause": "Hyphen join disabled around link spans splits one hyphenated word into two separate anchors.",
+  "example": "link text broken across lines keeps trailing hyphen and splits into two anchors",
+  "fix_example": "Merge consecutive spans sharing the same link URI before hyphen-joining and wrap once.",
+  "trap": "Hyphenated word has no link or spans have different URIs.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pymupdf/pymupdf4llm",
+    "pr_number": 511,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by veget-able (AGPL-3.0); verbatim comment not stored. Source: https://github.com/pymupdf/pymupdf4llm/pull/511#discussion_r4667564324 at src/helpers/document_layout.py:578.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

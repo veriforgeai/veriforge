@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-fatal-error-set-then-return",
+  "bank": "production",
+  "language": "Python",
+  "class": "fatal-error-set-then-return",
+  "category": "error-handling",
+  "trigger": "A fatal-error flag is set then the function returns before the raise call",
+  "guard_missing": "Raise immediately after setting fatal error, or check before the loop breaks",
+  "root_cause": "OAuthRefreshException sets fatal_error then returns, bypassing raise_if_set when the shutdown loop breaks.",
+  "example": "A shutdown sentinel breaks the worker loop after an OAuth error was recorded, so the exception is lost",
+  "fix_example": "Re-raise after setting fatal_error, or call raise_if_set on the shutdown exit path.",
+  "trap": "The flag is only set on paths that always reach the raise call",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Taxel/PlexTraktSync",
+    "pr_number": 2480,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/Taxel/PlexTraktSync/pull/2480#discussion_r3312772136 at plextraktsync/queue/BackgroundTask.py:50.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

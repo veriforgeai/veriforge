@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-executable-override-ignored-by-shebang-check",
+  "bank": "production",
+  "language": "Python",
+  "class": "executable-override-ignored-by-shebang-check",
+  "category": "api-contract",
+  "trigger": "Launch passes executable override while shebang detection inspects only args[0]",
+  "guard_missing": "Detection never parses the selected executable when argv[0] differs",
+  "root_cause": "Shebang detection reads args[0] instead of the launch executable override, skipping Python interpreter patching.",
+  "example": "Debugging a Python-shebang wrapper via executable= leaves the original command unpatched",
+  "fix_example": "Detect shebang from the selected executable, patching overrides while preserving original script arguments.",
+  "trap": "When args[0] and the executable are the same interpreter",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "microsoft/debugpy",
+    "pr_number": 2106,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by rchiodo (NOASSERTION); verbatim comment not stored. Source: https://github.com/microsoft/debugpy/pull/2106#discussion_r4746511789 at src/debugpy/_vendored/pydevd/_pydev_bundle/pydev_monkey.py:570.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

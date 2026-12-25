@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-retried-results-appended-out-of-submission-order",
+  "bank": "production",
+  "language": "Python",
+  "class": "retried-results-appended-out-of-submission-order",
+  "category": "concurrency",
+  "trigger": "Tasks a, b: a fails then retries; retry pass appends a after immediate b",
+  "guard_missing": "Carry per-query identity through retries; rebuild submission order after merging retry outcomes",
+  "root_cause": "Retry pass appends retried query results after immediate successes, breaking original submission order",
+  "example": "ordered_results becomes b, a instead of a, b; sorting by query_id masks the reordering",
+  "fix_example": "Carry query identity through retries and rebuild results in original submission order after merging.",
+  "trap": "Not a bug when callers treat results as unordered or re-sort by query id",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "microsoft/msticpy",
+    "pr_number": 952,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ianhelle (NOASSERTION); verbatim comment not stored. Source: https://github.com/microsoft/msticpy/pull/952#discussion_r4278328965 at msticpy/data/core/query_provider_connections_mixin.py:508.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

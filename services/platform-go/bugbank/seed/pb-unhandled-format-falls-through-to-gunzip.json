@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unhandled-format-falls-through-to-gunzip",
+  "bank": "production",
+  "language": "Python",
+  "class": "unhandled-format-falls-through-to-gunzip",
+  "category": "error-handling",
+  "trigger": "unpack dispatch lacks a branch for uncompressed format and calls gunzip",
+  "guard_missing": "handle each format explicitly and skip decompression when unnecessary",
+  "root_cause": "Unpack dispatch lacks an uncompressed branch, falling through to gunzip that fails and raises.",
+  "example": "parquet report logs misleading cache warning and repeats failing gunzip attempt",
+  "fix_example": "Handle uncompressed reports explicitly and skip decompression instead of calling gunzip.",
+  "trap": "Not a bug when the fallback handles the format cleanly without extra failed attempt.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "hystax/optscale",
+    "pr_number": 921,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sd-hystax (Apache-2.0); verbatim comment not stored. Source: https://github.com/hystax/optscale/pull/921#discussion_r4397666189 at diworker/diworker/importers/aws.py:174.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

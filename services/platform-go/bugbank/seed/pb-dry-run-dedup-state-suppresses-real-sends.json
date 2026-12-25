@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-dry-run-dedup-state-suppresses-real-sends",
+  "bank": "production",
+  "language": "Python",
+  "class": "dry-run-dedup-state-suppresses-real-sends",
+  "category": "data-integrity",
+  "trigger": "Dry-run path persists entries into the same dedup log used to decide real sends",
+  "guard_missing": "Dry-run must not write shared sent-state; namespace or exclude dry-run rows from dedup",
+  "root_cause": "Dry-run writes pending reminders into shared dedup log, so real run treats them as already sent.",
+  "example": "Preview mode records pending reminders as sent, so subsequent real runs skip every message",
+  "fix_example": "Keep dry-run out of shared sent-state, or tag and exclude dry-run rows from the real dedup check.",
+  "trap": "Dry-run state lives in a separate store never consulted by real sends.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "dev.to",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (dev.to); verbatim page text not stored. Source: https://dev.to/hermesthevaliant/kill-the-bug-class-not-just-the-bug-3emg.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

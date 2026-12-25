@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-fallback-waves-ignore-primary-backoff",
+  "bank": "production",
+  "language": "Python",
+  "class": "fallback-waves-ignore-primary-backoff",
+  "category": "concurrency",
+  "trigger": "Primary bulk request returns Retry-After while fallback waves already admitted",
+  "guard_missing": "Record primary backoff against active waves and consult before dispatch",
+  "root_cause": "Primary Retry-After backoff not recorded against admitted fallback waves, so they keep dispatching",
+  "example": "After primary 429, fallback readers start fresh requests during exchange-directed delay",
+  "fix_example": "Record primary backoff against active waves, then consult before per-symbol dispatch and queued fallback lock",
+  "trap": "Not a bug when no fallback waves admitted at backoff time",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "enarjord/passivbot",
+    "pr_number": 2489,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by enarjord (Unlicense); verbatim comment not stored. Source: https://github.com/enarjord/passivbot/pull/2489#discussion_r4874409465 at src/live/market_snapshot.py:627.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

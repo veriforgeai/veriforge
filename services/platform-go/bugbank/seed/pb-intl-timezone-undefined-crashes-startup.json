@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-intl-timezone-undefined-crashes-startup",
+  "bank": "production",
+  "language": "Python",
+  "class": "intl-timezone-undefined-crashes-startup",
+  "category": "error-handling",
+  "trigger": "Platform timezone lookup returns undefined for an unmapped zone, then chained string split runs at startup",
+  "guard_missing": "No fallback or optional handling for undefined timezone before calling string methods",
+  "root_cause": "App assumes Intl resolvedOptions().timeZone always returns a string; undefined crashes startup telemetry call.",
+  "example": "Calling .split on Intl resolvedOptions timeZone when the runtime returns undefined",
+  "fix_example": "Guard timezone lookup for undefined and move telemetry off the startup boot path.",
+  "trap": "Not a bug when a fallback timezone is applied before any string operation.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "rubric.hrih.si",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (rubric.hrih.si); verbatim page text not stored. Source: https://rubric.hrih.si/editions/2026-10-31/18.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python",
+      "js-runtime-spec"
+    ]
+  }
+}

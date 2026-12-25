@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-catch-reports-unchanged-after-partial-save",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "catch-reports-unchanged-after-partial-save",
+  "category": "error-handling",
+  "trigger": "Conversion assigns value, metadata save throws, catch logs that field stayed unchanged",
+  "guard_missing": "Handle metadata persistence errors separately from conversion failure messages",
+  "root_cause": "Broad catch wraps assignment and metadata save, logging unchanged after the value changed or persisted.",
+  "example": "Field value already changed and saved, warning says it was left unchanged",
+  "fix_example": "Catch conversion and metadata save separately; report update failure without claiming the value stayed unchanged.",
+  "trap": "When the write is rolled back or the message describes conversion only",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "CyberismoCom/cyberismo",
+    "pr_number": 1842,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (AGPL-3.0); verbatim comment not stored. Source: https://github.com/CyberismoCom/cyberismo/pull/1842#discussion_r4927445293 at tools/data-handler/src/domain/resources/changes/handlers/field-type-data-type.ts:67.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

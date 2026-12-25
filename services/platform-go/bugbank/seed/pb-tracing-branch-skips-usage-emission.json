@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-tracing-branch-skips-usage-emission",
+  "bank": "production",
+  "language": "Python",
+  "class": "tracing-branch-skips-usage-emission",
+  "category": "data-integrity",
+  "trigger": "Title generation passes reasoning_off with tracer, bypassing trace and skipping usage callback",
+  "guard_missing": "Keep tracer active with reasoning_off and emit usage on traced return",
+  "root_cause": "Title generation passes reasoning-off with a tracer, bypassing tracing and skipping usage emission on traced return.",
+  "example": "Traced title calls skip oneshot trace and on_usage, recording zero billing events",
+  "fix_example": "Keep tracing active when reasoning-off is set, and emit usage before returning from the traced branch.",
+  "trap": "Not a bug when callers pass no usage callback and tracing is intentionally disabled",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cubeplexai/cubeplex",
+    "pr_number": 829,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by xfgong (NOASSERTION); verbatim comment not stored. Source: https://github.com/cubeplexai/cubeplex/pull/829#discussion_r4750803046 at backend/cubeplex/services/llm_oneshot.py:118.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cleanup-unlinks-directory-aborts-init",
+  "bank": "production",
+  "language": "Python",
+  "class": "cleanup-unlinks-directory-aborts-init",
+  "category": "resource-lifecycle",
+  "trigger": "Cleanup calls unlink on subdirectories left by killed unpacks under the cache directory",
+  "guard_missing": "Skip directories, or remove them with rmtree, before calling unlink",
+  "root_cause": "Cleanup calls unlink on leftover subdirectories, raising IsADirectoryError during cache initialization.",
+  "example": "Leftover TemporaryDirectory raises IsADirectoryError from AWSReportCache(), silently disabling report cache",
+  "fix_example": "Skip directories or remove them recursively before calling unlink, tolerating leftover unpack directories.",
+  "trap": "Not a bug when the unpack directory can only hold regular files.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "hystax/optscale",
+    "pr_number": 921,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sd-hystax (Apache-2.0); verbatim comment not stored. Source: https://github.com/hystax/optscale/pull/921#discussion_r4397705317 at diworker/diworker/cache/aws_report_cache.py:102.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

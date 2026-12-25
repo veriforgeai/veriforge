@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-default-injection-ignores-profile-config",
+  "bank": "production",
+  "language": "Rust",
+  "class": "default-injection-ignores-profile-config",
+  "category": "api-contract",
+  "trigger": "Codex home injects web_search = live after checking base config only",
+  "guard_missing": "Check active profile feature flags before injecting defaults",
+  "root_cause": "Injected web_search=live checks only base config, overriding selected profile's web_search_cached=true setting.",
+  "example": "Profile [features] web_search_cached = true is overridden by injected web_search = live, resolving first",
+  "fix_example": "Check the active profile's feature flags before injecting defaults, or avoid overriding explicit cached-search choices.",
+  "trap": "Not a bug when profiles are unused or an explicit web_search is already set",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "acking-you/liftgate",
+    "pr_number": 127,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by acking-you (Apache-2.0); verbatim comment not stored. Source: https://github.com/acking-you/liftgate/pull/127#discussion_r4983485237 at crates/liftgate-codex-home/src/lib.rs:324.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

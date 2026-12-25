@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-discovery-watermark-advanced-before-saves-complete",
+  "bank": "production",
+  "language": "Python",
+  "class": "discovery-watermark-advanced-before-saves-complete",
+  "category": "data-integrity",
+  "trigger": "discovery timestamp advances even when resource chunks were dropped or unsaved",
+  "guard_missing": "advance watermark only after every discovered chunk is persisted",
+  "root_cause": "Discovery watermark advances before all chunks persist, so unsaved existing resources get marked inactive.",
+  "example": "lost save chunk marks still-existing cloud resources inactive until next discovery",
+  "fix_example": "Advance last_discovery_at only after every discovered chunk is durably saved or retried.",
+  "trap": "Not a bug when saves are synchronous and confirmed before updating the watermark.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "hystax/optscale",
+    "pr_number": 926,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sd-hystax (Apache-2.0); verbatim comment not stored. Source: https://github.com/hystax/optscale/pull/926#discussion_r4677615493 at docker_images/resource_discovery/worker.py:431.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

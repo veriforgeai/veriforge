@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-annotation-symbol-validation-dropped",
+  "bank": "production",
+  "language": "Go",
+  "class": "annotation-symbol-validation-dropped",
+  "category": "error-handling",
+  "trigger": "Removed fallback error branch lets nil symbol with unknown SID serialize as empty text",
+  "guard_missing": "Reject annotation with nil Text and unknown LocalSID before writing",
+  "root_cause": "Removed fallback error branch lets annotation with nil text and unknown SID serialize as empty text.",
+  "example": "Annotation lacks text and symbol id yet writer emits empty symbol instead of usage error",
+  "fix_example": "Return an error before writing when annotation text is nil and LocalSID unknown.",
+  "trap": "Not a bug if toText itself guarantees non-empty output for all invalid tokens",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "amazon-ion/ion-go",
+    "pr_number": 165,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by R-maan (Apache-2.0); verbatim comment not stored. Source: https://github.com/amazon-ion/ion-go/pull/165#discussion_r501321847 at ion/textwriter.go:422.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

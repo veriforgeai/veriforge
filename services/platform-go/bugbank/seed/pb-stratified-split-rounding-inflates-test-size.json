@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stratified-split-rounding-inflates-test-size",
+  "bank": "production",
+  "language": "Python",
+  "class": "stratified-split-rounding-inflates-test-size",
+  "category": "api-contract",
+  "trigger": "Stratified split rounds each class test count upward, exceeding requested test_size.",
+  "guard_missing": "Per-class test counts must sum to floor of test_size, not round up.",
+  "root_cause": "Per-class test quotas round up independently, so summed test rows exceed requested test_size.",
+  "example": "Requesting fifteen percent of one hundred balanced samples returns twenty test rows.",
+  "fix_example": "Allocate per-class test counts, then adjust so total equals requested test_size.",
+  "trap": "Not a bug when quotas are intentionally rounded per class, not total size.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "MinishLab/model2vec",
+    "pr_number": 338,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Pringled (MIT); verbatim comment not stored. Source: https://github.com/MinishLab/model2vec/pull/338#discussion_r3763877649 at model2vec/train/utils.py:92.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

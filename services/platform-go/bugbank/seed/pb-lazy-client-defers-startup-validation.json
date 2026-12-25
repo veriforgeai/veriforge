@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-lazy-client-defers-startup-validation",
+  "bank": "production",
+  "language": "Go",
+  "class": "lazy-client-defers-startup-validation",
+  "category": "error-handling",
+  "trigger": "Lazy DB client connects on first request instead of at startup",
+  "guard_missing": "Ping dependency at startup before reporting ready",
+  "root_cause": "Lazy Valkey client construction defers connection errors, so Router reports ready with bad credentials until first lookup.",
+  "example": "Wrong password allows router ready then first session lookup fails",
+  "fix_example": "Ping the Valkey dependency at startup before readiness, matching Workload Manager, rather than relying on lazy connection.",
+  "trap": "Not a bug when dependency availability is legitimately optional at startup or readiness is reported elsewhere.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "volcano-sh/agentcube",
+    "pr_number": 624,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by acsoto (Apache-2.0); verbatim comment not stored. Source: https://github.com/volcano-sh/agentcube/pull/624#discussion_r4999190126 at pkg/store/store_valkey.go:36.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-metadata-identity-not-bound-to-plan",
+  "bank": "production",
+  "language": "Python",
+  "class": "metadata-identity-not-bound-to-plan",
+  "category": "data-integrity",
+  "trigger": "Publish validator checks file hash but never binds metadata identity to plan",
+  "guard_missing": "Compare metadata model and cohort identity against the planned values",
+  "root_cause": "Validator hashes metadata file but never checks model, repository, runtime and artifact identity against planned values.",
+  "example": "Staged metadata naming a different model passes validation and publishes",
+  "fix_example": "Require exact schema, model, repository, runtime and artifact equality before approving the publication plan.",
+  "trap": "Not a bug when metadata is generated from the plan in the same step",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "tomas-gajarsky/facetorch",
+    "pr_number": 91,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by tomas-gajarsky (Apache-2.0); verbatim comment not stored. Source: https://github.com/tomas-gajarsky/facetorch/pull/91#discussion_r3878802277 at scripts/model_cohort_publication.py:241.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

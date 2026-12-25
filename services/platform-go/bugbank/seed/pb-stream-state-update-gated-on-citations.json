@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stream-state-update-gated-on-citations",
+  "bank": "production",
+  "language": "Python",
+  "class": "stream-state-update-gated-on-citations",
+  "category": "ui-state",
+  "trigger": "incremental state update moved inside condition true only with optional extra data",
+  "guard_missing": "update accumulated state for every chunk, outside optional-branch condition",
+  "root_cause": "Incremental state update moved inside graph_citations branch, so chunks without citations never refresh displayed answer",
+  "example": "streaming chat answer only updates UI on chunks carrying graph citations, stalling normal output",
+  "fix_example": "Update accumulated answer state outside the optional citations branch on every streamed chunk",
+  "trap": "Citations are always enabled, so every streamed chunk enters the branch",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "writer/writer-framework",
+    "pr_number": 1272,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by UladzislauK-Writer (Apache-2.0); verbatim comment not stored. Source: https://github.com/writer/writer-framework/pull/1272#discussion_r2728651157 at src/writer/blocks/writeraskkg.py:135.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

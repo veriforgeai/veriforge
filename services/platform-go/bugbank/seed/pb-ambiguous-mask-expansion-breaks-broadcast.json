@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-ambiguous-mask-expansion-breaks-broadcast",
+  "bank": "production",
+  "language": "Python",
+  "class": "ambiguous-mask-expansion-breaks-broadcast",
+  "category": "api-contract",
+  "trigger": "When logits are square and a 1-D where mask matches batch size, expansion reshapes it",
+  "guard_missing": "Let standard broadcasting handle the mask instead of inferring per-example shape",
+  "root_cause": "Square logits with batch-sized mask get reshaped to per-example mask, breaking standard broadcasting.",
+  "example": "A 2x2 classification logits tensor with where shape (2,) masks rows instead of classes",
+  "fix_example": "Remove automatic where expansion and let standard JAX broadcasting align mask dimensions.",
+  "trap": "Not a bug when logits shape and mask shape leave no broadcasting ambiguity.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "google-deepmind/optax",
+    "pr_number": 1897,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by rajasekharporeddy (Apache-2.0); verbatim comment not stored. Source: https://github.com/google-deepmind/optax/pull/1897#discussion_r4738066558 at optax/losses/_classification.py:557.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

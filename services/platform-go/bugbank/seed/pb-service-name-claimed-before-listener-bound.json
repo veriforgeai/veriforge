@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-service-name-claimed-before-listener-bound",
+  "bank": "production",
+  "language": "Go",
+  "class": "service-name-claimed-before-listener-bound",
+  "category": "concurrency",
+  "trigger": "D-Bus name acquired before daemon binds its socket and starts",
+  "guard_missing": "Publish name after listener binds, or document name as liveness signal",
+  "root_cause": "D-Bus name is acquired before daemon creates and binds its socket, advertising readiness prematurely",
+  "example": "Activated client gets reply then connect-refused because socket not yet bound",
+  "fix_example": "Acquire D-Bus name only after listener binds and starts, or document it as a liveness signal",
+  "trap": "Not a bug when early name grab is intended pre-side-effect single-instance guard",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "katzenpost/katzenpost",
+    "pr_number": 1119,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by david415 (AGPL-3.0); verbatim comment not stored. Source: https://github.com/katzenpost/katzenpost/pull/1119#discussion_r4107480880 at cmd/kpclientd/main.go:126.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

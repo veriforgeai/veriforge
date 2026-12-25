@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-subparser-options-merged-into-parent-scope",
+  "bank": "production",
+  "language": "Python",
+  "class": "subparser-options-merged-into-parent-scope",
+  "category": "api-contract",
+  "trigger": "Subparser option tables merged into one map shared across scopes",
+  "guard_missing": "Normalize options against active parser, switch tables on subcommand selection",
+  "root_cause": "Subparser tables merge into one flat map, so normalization uses unselected subcommand options and duplicate aliases overwrite actions.",
+  "example": "Root passthrough arg rewritten to sibling subcommand option; duplicate aliases overwrite actions",
+  "fix_example": "Normalize options against active parser only, switching option tables when subcommand selected.",
+  "trap": "Not a bug when subparser option namespaces are disjoint and never overlap.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pydantic/pydantic-settings",
+    "pr_number": 1036,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/pydantic/pydantic-settings/pull/1036#discussion_r4270409259 at pydantic_settings/sources/providers/cli.py:995.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

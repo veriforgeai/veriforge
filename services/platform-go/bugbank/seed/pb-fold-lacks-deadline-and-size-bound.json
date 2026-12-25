@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-fold-lacks-deadline-and-size-bound",
+  "bank": "production",
+  "language": "Go",
+  "class": "fold-lacks-deadline-and-size-bound",
+  "category": "concurrency",
+  "trigger": "Ticker callback folds entire backlog on a connection with no timeout",
+  "guard_missing": "Context timeout on fold and bounded batch size per transaction",
+  "root_cause": "Ticker fold runs on the caller context with no deadline or batch bound, so a hung connection stalls forever.",
+  "example": "Periodic aggregator drains whole table in one query while a dead connection hangs",
+  "fix_example": "Wrap each fold in a context timeout and fold large backlogs in bounded atomic batches.",
+  "trap": "Not a bug when the fold is bounded and its connection has a deadline",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "netboxlabs/diode",
+    "pr_number": 632,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by mfiedorowicz (NOASSERTION); verbatim comment not stored. Source: https://github.com/netboxlabs/diode/pull/632#discussion_r4974994397 at diode-server/reconciler/deviation_counter_ticker.go:115.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

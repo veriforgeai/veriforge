@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-nested-mapping-checked-after-invalid-relationship",
+  "bank": "production",
+  "language": "Python",
+  "class": "nested-mapping-checked-after-invalid-relationship",
+  "category": "error-handling",
+  "trigger": "Rejected relationship outside every identifier still runs nested mapping checks",
+  "guard_missing": "Skip nested mapping checks once parent relationship is rejected",
+  "root_cause": "Rejected relationship outside every identifier still runs nested mapping check, emitting spurious error",
+  "example": "Rejected relationship total also yields spurious Decimal value-type error",
+  "fix_example": "Return or continue once parent relationship rejected so nested referent mappings are not validated again",
+  "trap": "Not a bug when nested mappings validate independently of parent relationship",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "apache/ossie",
+    "pr_number": 1037,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by AndrewNepogoda (Apache-2.0); verbatim comment not stored. Source: https://github.com/apache/ossie/pull/1037#discussion_r5033806121 at validation/validate.py:4755.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

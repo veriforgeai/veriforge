@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-uncovered-rebound-leaves-committed-drop",
+  "bank": "production",
+  "language": "Rust",
+  "class": "uncovered-rebound-leaves-committed-drop",
+  "category": "data-integrity",
+  "trigger": "Alternating priced drop and zero-cost rebound within one window across gaps",
+  "guard_missing": "Net rebounds below refill tolerance against committed drop",
+  "root_cause": "Flushing before uncovered rebound commits each drop separately, so alternating drops and rebounds inflate counted usage.",
+  "example": "Seven cycles add 3.15% usage evidence, emit USD estimate though meter unchanged",
+  "fix_example": "Net consecutive priced drops across uncovered rebounds within one window before committing quota usage.",
+  "trap": "Each drop is separated by a priced observation, so netting across it would hide real usage",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "acking-you/liftgate",
+    "pr_number": 140,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by acking-you (Apache-2.0); verbatim comment not stored. Source: https://github.com/acking-you/liftgate/pull/140#discussion_r4990652373 at crates/liftgate-quota-ledger/src/estimate.rs:210.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

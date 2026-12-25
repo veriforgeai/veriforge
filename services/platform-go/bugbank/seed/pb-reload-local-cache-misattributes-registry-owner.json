@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-reload-local-cache-misattributes-registry-owner",
+  "bank": "production",
+  "language": "Go",
+  "class": "reload-local-cache-misattributes-registry-owner",
+  "category": "data-integrity",
+  "trigger": "Reload rebuilds local first-wins map; SDK registry keeps original registration",
+  "guard_missing": "Track process-lifetime registry ownership across reloads",
+  "root_cause": "Reload rebuilds local map, misattributing process-lifetime first-wins registry ownership",
+  "example": "Hot reload adds earlier config; warning credits it while pool credentials stay active",
+  "fix_example": "Record first actual registration at package level, not reload-time config",
+  "trap": "Safe when reload tears down and re-registers the connection pool",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "alibaba/pairec",
+    "pr_number": 270,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by bruceding (Apache-2.0); verbatim comment not stored. Source: https://github.com/alibaba/pairec/pull/270#discussion_r4475080085 at persist/fs/featurestore.go:84.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

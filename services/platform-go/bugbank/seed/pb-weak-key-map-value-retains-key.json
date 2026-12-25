@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-weak-key-map-value-retains-key",
+  "bank": "production",
+  "language": "Python",
+  "class": "weak-key-map-value-retains-key",
+  "category": "resource-lifecycle",
+  "trigger": "Weak-key dict stores exception whose traceback keeps task key alive",
+  "guard_missing": "Drop backoff links when final waiter completes or store links on task",
+  "root_cause": "Weak-key map stores exceptions whose tracebacks reference tasks, keeping keys alive so entries never collect.",
+  "example": "Repeated failed reads with caught errors leave entries after full garbage collection",
+  "fix_example": "Store exceptions and wave links in task-owned state, or release them when the final waiter completes.",
+  "trap": "Not a bug when map values hold no reference chain back to keys.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "enarjord/passivbot",
+    "pr_number": 2489,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by enarjord (Unlicense); verbatim comment not stored. Source: https://github.com/enarjord/passivbot/pull/2489#discussion_r4874014851 at src/live/market_snapshot.py:479.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

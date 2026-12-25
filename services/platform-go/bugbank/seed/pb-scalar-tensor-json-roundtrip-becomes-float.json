@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-scalar-tensor-json-roundtrip-becomes-float",
+  "bank": "production",
+  "language": "Python",
+  "class": "scalar-tensor-json-roundtrip-becomes-float",
+  "category": "api-contract",
+  "trigger": "zero-dimensional calibration tensor serialized to json number then restored",
+  "guard_missing": "restore scalar json numbers back into zero-dimensional tensors",
+  "root_cause": "Encoder emits zero-dimensional tensor as JSON number; list-only decoder restores a float, breaking quantization.",
+  "example": "config round trip leaves scale as python float and quantization fails on detach",
+  "fix_example": "Restore JSON scalar numbers to zero-dimensional tensors during deserialization, alongside list-shaped values.",
+  "trap": "Only list-shaped tensors are ever serialized and restored.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pytorch/ao",
+    "pr_number": 4659,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by metascroy (NOASSERTION); verbatim comment not stored. Source: https://github.com/pytorch/ao/pull/4659#discussion_r4342820198 at torchao/quantization/quant_api.py:1104.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

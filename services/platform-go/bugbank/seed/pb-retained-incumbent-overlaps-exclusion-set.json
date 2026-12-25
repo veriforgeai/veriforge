@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-retained-incumbent-overlaps-exclusion-set",
+  "bank": "production",
+  "language": "Rust",
+  "class": "retained-incumbent-overlaps-exclusion-set",
+  "category": "data-integrity",
+  "trigger": "Retention step adds an incumbent index already present in the exclusion list",
+  "guard_missing": "Keep selection and exclusion disjoint; recheck downstream count invariants",
+  "root_cause": "Retention adds an incumbent index already present in the exclusion list, making selection and exclusion overlap.",
+  "example": "Live reconciler selected and excluded share index zero, so plan aborts",
+  "fix_example": "Filter retained incumbents against excluded indices, or record retention reasons separately, keeping selection and exclusion disjoint.",
+  "trap": "Not a bug when retention only adds candidates absent from the exclusion list.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "enarjord/passivbot",
+    "pr_number": 2493,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by enarjord (Unlicense); verbatim comment not stored. Source: https://github.com/enarjord/passivbot/pull/2493#discussion_r4895454591 at passivbot-rust/src/orchestrator.rs:2902.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

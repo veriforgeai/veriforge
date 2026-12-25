@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-sampling-overwrites-explicit-debug-level",
+  "bank": "production",
+  "language": "Go",
+  "class": "sampling-overwrites-explicit-debug-level",
+  "category": "api-contract",
+  "trigger": "Sampling branch clones request and overwrites caller's explicit DebugLevel with fixed value",
+  "guard_missing": "Skip debug requests or preserve caller-provided DebugLevel before overwrite",
+  "root_cause": "Sampling clone helper unconditionally overwrites DebugLevel with fixed 103, discarding caller's explicit debug level.",
+  "example": "Debug request sets level 3, sampled consistency path clones and resets it to 103",
+  "fix_example": "Skip debug requests in sampling entry, or preserve caller DebugLevel instead of overwriting clone.",
+  "trap": "Not a bug when the cloned request never carried a caller-specified debug level",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "alibaba/pairec",
+    "pr_number": 282,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by bruceding (Apache-2.0); verbatim comment not stored. Source: https://github.com/alibaba/pairec/pull/282#discussion_r4964014867 at service/rank/feature_consistency_job_service.go:341.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

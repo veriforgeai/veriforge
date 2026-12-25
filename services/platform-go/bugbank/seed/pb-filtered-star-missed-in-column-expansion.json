@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-filtered-star-missed-in-column-expansion",
+  "bank": "production",
+  "language": "Python",
+  "class": "filtered-star-missed-in-column-expansion",
+  "category": "api-contract",
+  "trigger": "Star wrapped inside LIKE, GLOB or SIMILAR TO counts as one column during item expansion",
+  "guard_missing": "Treat any star outside COUNT star as expanding all columns",
+  "root_cause": "Only bare Star or Columns count as expanding; star wrapped in LIKE, GLOB or SIMILAR TO is missed.",
+  "example": "Filtered star shifts later ORDER BY positions, quietly returning wrong rows",
+  "fix_example": "Treat any Star outside COUNT(...) as expanding all columns when renumbering ORDER BY positions.",
+  "trap": "Not a bug when the dialect grammar disallows filters directly on star",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "apache/ossie",
+    "pr_number": 1127,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jbonofre (Apache-2.0); verbatim comment not stored. Source: https://github.com/apache/ossie/pull/1127#discussion_r4991736368 at ost/src/ossie_ost/expander.py:1263.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

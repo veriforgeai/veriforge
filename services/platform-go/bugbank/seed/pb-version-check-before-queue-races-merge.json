@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-version-check-before-queue-races-merge",
+  "bank": "production",
+  "language": "Go",
+  "class": "version-check-before-queue-races-merge",
+  "category": "concurrency",
+  "trigger": "CRDT delta checks ev.Version at decode before queued merge, which later runs under lock",
+  "guard_missing": "Version comparison not repeated inside the merge critical section",
+  "root_cause": "Version check occurs at decode, before queued merge, so concurrent replay can overwrite newer values.",
+  "example": "Stored (1,1); concurrently decode replay (1,100) and new (2,2); merge new then replay leaves (1,100)",
+  "fix_example": "Compare version and write the winner atomically inside the same critical section as merge.",
+  "trap": "Safe when decode and merge run under the same lock or the merge re-checks version.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Warp-net/warpnet",
+    "pr_number": 652,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by filinvadim (NOASSERTION); verbatim comment not stored. Source: https://github.com/Warp-net/warpnet/pull/652#discussion_r4570027027 at core/crdt/store/delta.go:78.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

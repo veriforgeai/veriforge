@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-carried-text-elif-skips-recursion",
+  "bank": "production",
+  "language": "Python",
+  "class": "carried-text-elif-skips-recursion",
+  "category": "api-contract",
+  "trigger": "Elif chain makes carried text mutually exclusive with recursing into the element",
+  "guard_missing": "Call recursion in an else branch of an unrelated condition",
+  "root_cause": "Carried-text elif branch short-circuits recursion, so sibling elements with carried text are never visited.",
+  "example": "Sibling with carried text is never descended, so nested duplicates survive",
+  "fix_example": "Make the carried-text branch independent of recursion; always recurse into children regardless of carried text.",
+  "trap": "When carried text and element recursion are genuinely mutually exclusive",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "mkdocstrings/mkdocstrings",
+    "pr_number": 610,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by oprypin (ISC); verbatim comment not stored. Source: https://github.com/mkdocstrings/mkdocstrings/pull/610#discussion_r1328530389 at src/mkdocstrings/extension.py:248.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

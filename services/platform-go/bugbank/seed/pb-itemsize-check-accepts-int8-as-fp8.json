@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-itemsize-check-accepts-int8-as-fp8",
+  "bank": "production",
+  "language": "Python",
+  "class": "itemsize-check-accepts-int8-as-fp8",
+  "category": "api-contract",
+  "trigger": "One-byte dtype check treats int8 and uint8 weights as pre-quantized FP8",
+  "guard_missing": "Gate pre-quantized path on actual float8 dtype, not itemsize",
+  "root_cause": "Itemsize-one check treats int8 and uint8 weights as pre-quantized FP8 and skips quantization.",
+  "example": "A uint8 weight skips quantization and later fails in torch.finfo",
+  "fix_example": "Gate the pre-quantized path on actual float8 dtypes, checking dtype rather than itemsize.",
+  "trap": "Not a bug when only true float8 dtypes can reach this branch.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kohya-ss/musubi-tuner",
+    "pr_number": 975,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (unknown); verbatim comment not stored. Source: https://github.com/kohya-ss/musubi-tuner/pull/975#discussion_r3435775894 at src/musubi_tuner/modules/fp8_optimization_utils.py:327.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

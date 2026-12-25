@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-filename-digit-pattern-misread-separator",
+  "bank": "production",
+  "language": "Rust",
+  "class": "filename-digit-pattern-misread-separator",
+  "category": "api-contract",
+  "trigger": "First dash-digits-dash sequence in output matched inside filenames",
+  "guard_missing": "Prefer verified path prefixes and keep ambiguous rows verbatim",
+  "root_cause": "The first dash-digits-dash sequence is treated as a context separator even inside filenames.",
+  "example": "Report-12-copy line collapses under report heading and payload truncates",
+  "fix_example": "Prefer verified path prefixes for grouping; keep ambiguous rows verbatim instead of compacting them.",
+  "trap": "Not a bug when filenames cannot contain dash-digit-dash segments",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "acking-you/liftgate",
+    "pr_number": 141,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by acking-you (Apache-2.0); verbatim comment not stored. Source: https://github.com/acking-you/liftgate/pull/141#discussion_r4999985164 at crates/liftgate-codex-output/src/listings.rs:233.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

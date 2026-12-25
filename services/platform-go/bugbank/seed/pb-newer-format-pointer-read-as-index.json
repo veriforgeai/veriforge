@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-newer-format-pointer-read-as-index",
+  "bank": "production",
+  "language": "Rust",
+  "class": "newer-format-pointer-read-as-index",
+  "category": "api-contract",
+  "trigger": "Metadata stores definition pointer; parser still reads a table index",
+  "guard_missing": "Check metadata version; return None for pointer-based forms",
+  "root_cause": "Metadata stores definition pointer; parser reads it as table index, resolving unrelated memory",
+  "example": "Reading readable memory at table+pointer*size returns unrelated class",
+  "fix_example": "Check metadata version; return None for pointer-based definitions instead of indexing table",
+  "trap": "Safe when metadata uses older index-based representation the parser expects",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "LiveSplit/asr",
+    "pr_number": 172,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by CryZe (Apache-2.0); verbatim comment not stored. Source: https://github.com/LiveSplit/asr/pull/172#discussion_r4173869119 at src/game_engine/unity/managed/runtime.rs:29.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

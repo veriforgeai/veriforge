@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-pre-expired-caller-context-counted-as-dependency-failure",
+  "bank": "production",
+  "language": "Go",
+  "class": "pre-expired-caller-context-counted-as-dependency-failure",
+  "category": "error-handling",
+  "trigger": "Gate admits lookup with already-done caller context, records breaker failure",
+  "guard_missing": "Return ctx.Err() before admit when context already done; no trial spent",
+  "root_cause": "Call with already-done caller context reaches breaker, records failure, opens circuit though database never saw it",
+  "example": "Three short-deadline requests fail as timeouts, open circuit, set database_up 0 though healthy",
+  "fix_example": "Return caller context error before admitting to breaker, so expired callers spend no trial.",
+  "trap": "Not a bug when calls that reached database must count despite caller context state",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "nicolastakashi/prom-analytics-proxy",
+    "pr_number": 710,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by nicolastakashi (Apache-2.0); verbatim comment not stored. Source: https://github.com/nicolastakashi/prom-analytics-proxy/pull/710#discussion_r4744655436 at internal/ingester/otlp/database_gate.go:140.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-props-type-swap-drops-validation-props",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "props-type-swap-drops-validation-props",
+  "category": "api-contract",
+  "trigger": "Public props type changed from AriaCheckboxProps to AriaSwitchProps, hook to useSwitch",
+  "guard_missing": "Preserve removed validation, required and press props on the switch props type",
+  "root_cause": "Swapping props type to AriaSwitchProps removes previously supported validation, required, and press props.",
+  "example": "AriaSwitchProps lacks isRequired, isInvalid, validationState, validate and press handlers; aria-required is no longer set",
+  "fix_example": "Keep the checkbox hook and props type, adding role switch to the input.",
+  "trap": "Safe if those props are intentionally removed as a documented major breaking change",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "WestpacGEL/GEL-next",
+    "pr_number": 1686,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jaortiz (unknown); verbatim comment not stored. Source: https://github.com/WestpacGEL/GEL-next/pull/1686#discussion_r5009254620 at packages/ui/src/components/switch/switch.types.ts:31.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-folded-ray-pixels-not-marked-invalid",
+  "bank": "production",
+  "language": "Python",
+  "class": "folded-ray-pixels-not-marked-invalid",
+  "category": "data-integrity",
+  "trigger": "Ray projection past lens fold or behind camera yields finite but wrong pixel coordinates",
+  "guard_missing": "No check invalidates rays outside the projection domain before use",
+  "root_cause": "Ray projection past lens fold or behind camera returns finite pixel coordinates callers treat valid.",
+  "example": "Wide pinhole output marks folded or behind-camera rays valid, producing a ring around the image",
+  "fix_example": "Set pixel coordinates to -1 where depth is nonpositive or ray lies past lens fold.",
+  "trap": "Not a bug when callers already mask rays by validity flags or depth",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "sunnypilot/sunnypilot",
+    "pr_number": 2204,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Discountchubbs (MIT); verbatim comment not stored. Source: https://github.com/sunnypilot/sunnypilot/pull/2204#discussion_r5027405104 at openpilot/sunnypilot/reproject_c4/geometry.py:104.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

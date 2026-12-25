@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cfg-discovery-keeps-silent-public-api",
+  "bank": "production",
+  "language": "Rust",
+  "class": "cfg-discovery-keeps-silent-public-api",
+  "category": "api-contract",
+  "trigger": "Conditional build removes executable discovery while public attach methods remain",
+  "guard_missing": "Gate public attach methods on alloc feature or keep discovery unconditional",
+  "root_cause": "Feature gate removes executable discovery while public attach methods compile, returning None always",
+  "example": "Allocation-free Linux build compiles attach API always returning None and retrying forever",
+  "fix_example": "Gate public attach methods on alloc feature or keep discovery unconditional inside alloc path",
+  "trap": "Not a bug when public methods return unsupported error without alloc",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "LiveSplit/asr",
+    "pr_number": 189,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by CryZe (Apache-2.0); verbatim comment not stored. Source: https://github.com/LiveSplit/asr/pull/189#discussion_r4239391470 at src/game_engine/unity/scene_manager/mod.rs:142.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

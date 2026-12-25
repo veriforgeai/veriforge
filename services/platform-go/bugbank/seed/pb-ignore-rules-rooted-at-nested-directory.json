@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-ignore-rules-rooted-at-nested-directory",
+  "bank": "production",
+  "language": "Go",
+  "class": "ignore-rules-rooted-at-nested-directory",
+  "category": "security",
+  "trigger": "Ignore rules loaded from manifest directory miss parent gitignore",
+  "guard_missing": "Load ignore rules from repository root path",
+  "root_cause": "Gitignore rules load from manifest directory, missing parent root .gitignore entries during source reload",
+  "example": "Module reload uploads ignored local credentials file to storage",
+  "fix_example": "Load ignore rules from repository root and match repository-relative paths before rebasing archive entries",
+  "trap": "Not a bug when repository root matches the manifest directory",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "viamrobotics/rdk",
+    "pr_number": 6673,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by michaellee1019 (AGPL-3.0); verbatim comment not stored. Source: https://github.com/viamrobotics/rdk/pull/6673#discussion_r5039224445 at cli/module_build.go:1722.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-error-blames-inferred-default-as-declared",
+  "bank": "production",
+  "language": "Python",
+  "class": "error-blames-inferred-default-as-declared",
+  "category": "error-handling",
+  "trigger": "Default range inferred from dtype reported as caller-declared",
+  "guard_missing": "Branch on whether value range was explicitly declared",
+  "root_cause": "Inferred default range is reported as caller-declared InputSpec in the integer error message",
+  "example": "Rejected signed image names a spec the caller never supplied",
+  "fix_example": "Branch on declared flag and only mention InputSpec when caller explicitly declared the range",
+  "trap": "Not a bug when the range was explicitly supplied by caller",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "tomas-gajarsky/facetorch",
+    "pr_number": 91,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by tomas-gajarsky (Apache-2.0); verbatim comment not stored. Source: https://github.com/tomas-gajarsky/facetorch/pull/91#discussion_r3896394202 at facetorch/input.py:253.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

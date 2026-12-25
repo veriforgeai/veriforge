@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-shared-predicate-omits-supported-dtype-check",
+  "bank": "production",
+  "language": "Python",
+  "class": "shared-predicate-omits-supported-dtype-check",
+  "category": "api-contract",
+  "trigger": "int32 kv cache takes fast path that only supports float dtypes",
+  "guard_missing": "reject unsupported dtypes in shared eligibility predicate",
+  "root_cause": "Eligibility predicate checks only shape, routing int32 caches to a kernel supporting floats only.",
+  "example": "batched int32 cache selected for kv layer and engine build fails",
+  "fix_example": "Require a supported float dtype in the shared predicate used by lifting and conversion.",
+  "trap": "KV cache dtypes are restricted to fp32, fp16 and bf16.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pytorch/TensorRT",
+    "pr_number": 4879,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by micwill755 (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/pytorch/TensorRT/pull/4879#discussion_r4895667995 at py/torch_tensorrt/dynamo/conversion/aten_ops_converters.py:1989.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

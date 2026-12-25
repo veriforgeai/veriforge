@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unblockable-events-counted-as-blocked",
+  "bank": "production",
+  "language": "Rust",
+  "class": "unblockable-events-counted-as-blocked",
+  "category": "data-integrity",
+  "trigger": "A metric counts findings as unblocked even for agents whose hooks cannot block",
+  "guard_missing": "Gate the counter on whether the agent can actually block the action",
+  "root_cause": "Counter increments predicted_unblocked regardless of whether the agent's hook can actually block the action.",
+  "example": "An agent only warns after a tool call, yet each finding still increments the predicted unblocked counter",
+  "fix_example": "Increment predicted_unblocked only when the agent can block the event; keep surfaced unchanged.",
+  "trap": "The agent can block before the action runs, so the finding is preventable",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "GitGuardian/ggshield",
+    "pr_number": 1860,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by benjaminrigaud-gg (MIT); verbatim comment not stored. Source: https://github.com/GitGuardian/ggshield/pull/1860#discussion_r5020397249 at rust/src/subcommands/secret/scan/ai_hook/shadow.rs:55.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

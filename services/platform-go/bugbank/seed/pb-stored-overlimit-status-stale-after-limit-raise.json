@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stored-overlimit-status-stale-after-limit-raise",
+  "bank": "production",
+  "language": "Go",
+  "class": "stored-overlimit-status-stale-after-limit-raise",
+  "category": "data-integrity",
+  "trigger": "Zero-hit status query returns stored decision after limit or config changes",
+  "guard_missing": "Recompute from current remaining or invalidate stored decision on limit change",
+  "root_cause": "Zero-hit status query answers from stored decision, which stays stale after limit increase",
+  "example": "Limit raised to 5; zero-hit query reports prior OVER_LIMIT while remaining is zero",
+  "fix_example": "Recompute zero-hit status from current remaining and limit, or invalidate stored decision when limit changes",
+  "trap": "No bug when stored decision still matches remaining and limit window",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "gubernator-io/gubernator",
+    "pr_number": 123,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by thrawn01 (Apache-2.0); verbatim comment not stored. Source: https://github.com/gubernator-io/gubernator/pull/123#discussion_r4277277683 at algorithms.go:162.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

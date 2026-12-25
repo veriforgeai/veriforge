@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-uninitialized-gate-blocks-unrelated-update",
+  "bank": "production",
+  "language": "Go",
+  "class": "uninitialized-gate-blocks-unrelated-update",
+  "category": "error-handling",
+  "trigger": "Disabled feature gate stays uninitialized, but caller runs its hold check on cached state",
+  "guard_missing": "Skip firmware-only admission check entirely when firmware gate is off",
+  "root_cause": "Disabled firmware gate leaves readiness uninitialized while the hold check still reads cached specs.",
+  "example": "Firmware-disabled agent holds ordinary OS update because cached spec has outstanding firmware attempt",
+  "fix_example": "Skip the firmware admission check before reading cached specs when the firmware gate is disabled.",
+  "trap": "Not a bug when the gate is enabled and the cached attempt is genuinely active.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "flightctl/flightctl",
+    "pr_number": 4126,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by redhat-chai-bot (Apache-2.0); verbatim comment not stored. Source: https://github.com/flightctl/flightctl/pull/4126#discussion_r5046280838 at internal/agent/agent.go:442.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-nil-body-wrapper-bypasses-nil-guard",
+  "bank": "production",
+  "language": "Go",
+  "class": "nil-body-wrapper-bypasses-nil-guard",
+  "category": "error-handling",
+  "trigger": "A RoundTripper returns a nil response body, and the wrapper replaces it with a non-nil reader",
+  "guard_missing": "An early return when the response or its body is nil",
+  "root_cause": "Wrapper replaces nil response body with non-nil reader, bypassing HTTP client nil guard and panicking later",
+  "example": "A custom transport returns nil Body; the limited wrapper hides nil and later Read or Close panics",
+  "fix_example": "Return response unchanged when response or body is nil before wrapping with limit reader.",
+  "trap": "Not a bug when the wrapped transport guarantees a non-nil response body",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "prometheus/prometheus-mcp",
+    "pr_number": 211,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by bwplotka (Apache-2.0); verbatim comment not stored. Source: https://github.com/prometheus/prometheus-mcp/pull/211#discussion_r4627762573 at pkg/prometheus/limit.go:49.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

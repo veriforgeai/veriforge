@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-empty-address-entry-uses-library-default",
+  "bank": "production",
+  "language": "Go",
+  "class": "empty-address-entry-uses-library-default",
+  "category": "error-handling",
+  "trigger": "First comma-separated address is empty and library falls back to localhost",
+  "guard_missing": "Trim and reject empty address entries before selecting the first",
+  "root_cause": "Split address list keeps empty entries, and the library treats an empty first address as localhost default",
+  "example": "VALKEY_FORCE_SINGLE=true with leading comma connects to localhost:6379",
+  "fix_example": "Trim address entries, reject empty ones, and select the first valid address before building client options",
+  "trap": "Transport rejects empty addresses or configuration is always validated earlier",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "volcano-sh/agentcube",
+    "pr_number": 624,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by acsoto (Apache-2.0); verbatim comment not stored. Source: https://github.com/volcano-sh/agentcube/pull/624#discussion_r4999190591 at pkg/store/store_valkey.go:60.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

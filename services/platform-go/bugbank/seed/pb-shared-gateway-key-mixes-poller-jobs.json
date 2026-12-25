@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-shared-gateway-key-mixes-poller-jobs",
+  "bank": "production",
+  "language": "Rust",
+  "class": "shared-gateway-key-mixes-poller-jobs",
+  "category": "security",
+  "trigger": "Pairing gives every browser one gateway key; next() pops shared jobs for any poller",
+  "guard_missing": "Bind jobs and reports to an explicit per-pairing identity revoked when switching browsers",
+  "root_cause": "Pairing returns one shared persistent key and next() serves any poller, so requests cross accounts.",
+  "example": "Second browser profile pairs and polls; requests meant for the first signed-in account reach the second",
+  "fix_example": "Bind jobs and reports to a revocable per-pairing identity; revoke replaced pairing when switching browsers.",
+  "trap": "Not a bug when only one extension instance can hold the key at a time",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "acking-you/liftgate",
+    "pr_number": 143,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by acking-you (Apache-2.0); verbatim comment not stored. Source: https://github.com/acking-you/liftgate/pull/143#discussion_r5029153469 at crates/liftgate-browser-bridge/src/lib.rs:305.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

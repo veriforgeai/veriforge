@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-refresh-token-exposed-in-client-session",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "refresh-token-exposed-in-client-session",
+  "category": "security",
+  "trigger": "Session callback copies refresh_token onto the client-visible session user object",
+  "guard_missing": "Keep refresh tokens server-side and expose only minimal session fields",
+  "root_cause": "Session callback copies refresh_token into the client-visible session user object.",
+  "example": "Auth session payload sent to the browser includes the long-lived refresh token",
+  "fix_example": "Keep refresh tokens server-side and expose only minimal fields such as a short-lived access token.",
+  "trap": "Not a bug when only a short-lived access token is exposed",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "optivisionlab/AutoML",
+    "pr_number": 155,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (NOASSERTION); verbatim comment not stored. Source: https://github.com/optivisionlab/AutoML/pull/155#discussion_r2969392603 at src/frontend/src/pages/api/auth/[...nextauth].ts:158.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript",
+      "token-redaction"
+    ]
+  }
+}

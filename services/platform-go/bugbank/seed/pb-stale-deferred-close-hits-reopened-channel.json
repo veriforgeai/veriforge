@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stale-deferred-close-hits-reopened-channel",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "stale-deferred-close-hits-reopened-channel",
+  "category": "concurrency",
+  "trigger": "Frontend closes and reopens same channel path before deferred flush settles",
+  "guard_missing": "Stop reader immediately; defer only connection disposal without closing channel",
+  "root_cause": "Deferred close handler later closes the channel and stops its reader, hitting a reopened channel sharing the id.",
+  "example": "Reopened channel receives stale responses from old server then gets closed by old close",
+  "fix_example": "On channel close, stop the reader immediately; defer only connection.dispose() without calling channel.close() again.",
+  "trap": "multiplexer never reuses channel ids and old close cannot match new channel",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "eclipse-glsp/glsp-theia-integration",
+    "pr_number": 362,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by EclipseSourceAI (NOASSERTION); verbatim comment not stored. Source: https://github.com/eclipse-glsp/glsp-theia-integration/pull/362#discussion_r4881202325 at packages/theia-integration/src/node/socket-connection-forwarder.ts:54.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

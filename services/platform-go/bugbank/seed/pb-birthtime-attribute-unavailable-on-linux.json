@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-birthtime-attribute-unavailable-on-linux",
+  "bank": "production",
+  "language": "Python",
+  "class": "birthtime-attribute-unavailable-on-linux",
+  "category": "api-contract",
+  "trigger": "Path stat st_birthtime used directly without platform availability check",
+  "guard_missing": "Feature-detect birthtime attribute and fall back to mtime",
+  "root_cause": "Path.stat().st_birthtime is missing on Linux Python builds, raising AttributeError during backup rotation.",
+  "example": "Backup rotation crashes with AttributeError on Linux filesystem lacking birthtime",
+  "fix_example": "Use st_mtime or feature-detect st_birthtime with a fallback before sorting and date checks.",
+  "trap": "When filesystem and Python build guarantee st_birthtime exists",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "KIYI671/AhabAssistantLimbusCompany",
+    "pr_number": 790,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (AGPL-3.0); verbatim comment not stored. Source: https://github.com/KIYI671/AhabAssistantLimbusCompany/pull/790#discussion_r3543343064 at module/config/teams_config.py:557.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

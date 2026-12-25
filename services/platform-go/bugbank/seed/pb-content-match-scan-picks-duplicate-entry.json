@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-content-match-scan-picks-duplicate-entry",
+  "bank": "production",
+  "language": "Python",
+  "class": "content-match-scan-picks-duplicate-entry",
+  "category": "data-integrity",
+  "trigger": "Filesystem scan picks first duplicate content match to derive config name",
+  "guard_missing": "Reject ambiguous matches or resolve symlink target before deriving name",
+  "root_cause": "Scan matches config files by content and takes first duplicate, returning an alias missing from the lookup table.",
+  "example": "Three identical zone files yield unknown alias, falling back to DST-less offset",
+  "fix_example": "Resolve symlink to canonical name before matching, or reject ambiguous duplicate content matches.",
+  "trap": "Scan requires a unique match or validates resolved name against lookup.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "bugs.openjdk.org",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (bugs.openjdk.org); verbatim page text not stored. Source: https://bugs.openjdk.org/browse/JDK-6456628.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

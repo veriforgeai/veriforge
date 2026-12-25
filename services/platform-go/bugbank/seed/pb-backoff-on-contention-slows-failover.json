@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-backoff-on-contention-slows-failover",
+  "bank": "production",
+  "language": "Go",
+  "class": "backoff-on-contention-slows-failover",
+  "category": "concurrency",
+  "trigger": "Exponential backoff applied to benign contention instead of only errors",
+  "guard_missing": "Back off only on errors; poll contention at fixed jittered interval",
+  "root_cause": "Exponential backoff also applies to benign contention, so standby followers reach maximum backoff and delay failover.",
+  "example": "Standby followers reach maximum backoff, so takeover after leader death waits ten seconds",
+  "fix_example": "Back off only on errors; poll plain contention at the fixed interval, adding jitter on the error path.",
+  "trap": "Not a bug when maximum backoff is negligible relative to the failover latency requirement.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "nicolastakashi/prom-analytics-proxy",
+    "pr_number": 587,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by nicolastakashi (Apache-2.0); verbatim comment not stored. Source: https://github.com/nicolastakashi/prom-analytics-proxy/pull/587#discussion_r3790141369 at internal/leaderelection/elector.go:60.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-forward-mutates-scale-by-input-rank",
+  "bank": "production",
+  "language": "Python",
+  "class": "forward-mutates-scale-by-input-rank",
+  "category": "data-integrity",
+  "trigger": "same quantized weight sees a second input with different rank",
+  "guard_missing": "reshape a local copy instead of mutating stored scale",
+  "root_cause": "Forward overwrites shared scalar activation scale with an input-rank-shaped view, corrupting later calls.",
+  "example": "scalar activation scale becomes rank two then rank three input asserts",
+  "fix_example": "Reshape a local copy of the activation scale per call; leave the stored scalar unchanged.",
+  "trap": "Each weight only ever receives inputs of one fixed rank.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pytorch/ao",
+    "pr_number": 4659,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by metascroy (NOASSERTION); verbatim comment not stored. Source: https://github.com/pytorch/ao/pull/4659#discussion_r4342820226 at torchao/quantization/quantize_/workflows/int8/int8_tensor.py:299.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

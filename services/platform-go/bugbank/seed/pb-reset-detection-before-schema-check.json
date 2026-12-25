@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-reset-detection-before-schema-check",
+  "bank": "production",
+  "language": "Go",
+  "class": "reset-detection-before-schema-check",
+  "category": "error-handling",
+  "trigger": "Exported interpolation calls reset detection before verifying histogram schema compatibility",
+  "guard_missing": "Check histogram schemas match before computing reset correction",
+  "root_cause": "Reset detection runs before histogram schema check, returning scaled result with nil error for incompatible buckets.",
+  "example": "Mixing exponential and custom buckets returns scaled histogram instead of schema error",
+  "fix_example": "Check custom-bucket usage matches before DetectReset, returning ErrHistogramsIncompatibleSchema when schemas differ.",
+  "trap": "Not a bug when both histograms use the same bucket schema",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "thanos-io/promql-engine",
+    "pr_number": 696,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by bwplotka (Apache-2.0); verbatim comment not stored. Source: https://github.com/thanos-io/promql-engine/pull/696#discussion_r4710746584 at ringbuffer/functions.go:1013.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

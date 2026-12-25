@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-write-timeout-below-handler-latency",
+  "bank": "production",
+  "language": "Go",
+  "class": "write-timeout-below-handler-latency",
+  "category": "api-contract",
+  "trigger": "HTTP server write timeout is shorter than the default tool call timeout.",
+  "guard_missing": "Derive write timeout from tool timeout plus buffer, or disable when unlimited.",
+  "root_cause": "HTTP WriteTimeout of 30s is shorter than the default 1m tool timeout, truncating slow responses.",
+  "example": "Default one-minute Prometheus queries are cut off by the 30-second server write timeout.",
+  "fix_example": "Derive WriteTimeout from the tool timeout plus a buffer, disabling it when the timeout is zero.",
+  "trap": "A short write timeout is safe when handler timeouts never exceed it",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "prometheus/prometheus-mcp",
+    "pr_number": 162,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/prometheus/prometheus-mcp/pull/162#discussion_r3667529017 at cmd/prometheus-mcp/main.go:350.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

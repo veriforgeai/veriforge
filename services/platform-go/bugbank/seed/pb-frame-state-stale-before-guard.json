@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-frame-state-stale-before-guard",
+  "bank": "production",
+  "language": "Python",
+  "class": "frame-state-stale-before-guard",
+  "category": "concurrency",
+  "trigger": "Worker changes top frame between eligibility snapshot and guard",
+  "guard_missing": "Capture eligibility inside the guard atomically",
+  "root_cause": "Frame eligibility is snapshotted before the guard, so a worker frame change in between skips tracing.",
+  "example": "Tracing enabled from stale frame state leaves breakpoints ineffective",
+  "fix_example": "Capture eligibility and install trace under one lock; re-check or retry when the top frame changed.",
+  "trap": "When the worker top frame cannot change during trace installation",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "microsoft/debugpy",
+    "pr_number": 2134,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by StellaHuang95 (NOASSERTION); verbatim comment not stored. Source: https://github.com/microsoft/debugpy/pull/2134#discussion_r4970705149 at src/debugpy/server/tracing/settrace_engine.py:222.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

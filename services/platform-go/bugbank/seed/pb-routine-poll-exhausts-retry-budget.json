@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-routine-poll-exhausts-retry-budget",
+  "bank": "production",
+  "language": "Python",
+  "class": "routine-poll-exhausts-retry-budget",
+  "category": "error-handling",
+  "trigger": "routine correction poll rediscovers same new gap on every cycle",
+  "guard_missing": "charge retry budget only for actual historical repair work",
+  "root_cause": "Each routine poll charges newly discovered gaps against the retry budget, so one gap exhausts its retries and is excluded.",
+  "example": "repeated polls stamp same hole until retry limit excludes gap for days",
+  "fix_example": "Remove new gap discovery from routine polls; charge retry budget only when actually performing historical repair work.",
+  "trap": "Not a bug when a poll genuinely attempts historical repair of the gap.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "enarjord/passivbot",
+    "pr_number": 2556,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by enarjord (Unlicense); verbatim comment not stored. Source: https://github.com/enarjord/passivbot/pull/2556#discussion_r5039737422 at src/candlestick_manager.py:14431.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

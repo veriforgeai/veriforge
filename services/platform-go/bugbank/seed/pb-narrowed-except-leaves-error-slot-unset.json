@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-narrowed-except-leaves-error-slot-unset",
+  "bank": "production",
+  "language": "Python",
+  "class": "narrowed-except-leaves-error-slot-unset",
+  "category": "error-handling",
+  "trigger": "Handler catches only listed exceptions, so others leave stored cause unset",
+  "guard_missing": "Catch-all branch recording the raised exception before re-raising",
+  "root_cause": "Narrowed except omits other exceptions, leaving last_error unset and losing the original cause.",
+  "example": "Unexpected ValueError wrapped by connector, user sees generic server error only",
+  "fix_example": "Catch all exceptions, store the exception in last_error, then re-raise it.",
+  "trap": "Outer wrapper already preserves the original exception as chained cause.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "sodadata/soda-core",
+    "pr_number": 3047,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by m1n0 (NOASSERTION); verbatim comment not stored. Source: https://github.com/sodadata/soda-core/pull/3047#discussion_r4802383817 at soda-databricks/src/soda_databricks/common/data_sources/databricks_workload_identity.py:50.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

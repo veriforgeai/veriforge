@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-download-notice-claims-success-unverified",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "download-notice-claims-success-unverified",
+  "category": "ui-state",
+  "trigger": "UI shows success icon and Downloaded text right after triggering browser download",
+  "guard_missing": "Download completion or failure confirmation before showing success state",
+  "root_cause": "Success notice shown right after click even though browser download completion is unknown.",
+  "example": "Notice says Downloaded even when save dialog cancelled or browser blocked file",
+  "fix_example": "Show a neutral notice without success icon; do not claim downloaded until confirmed.",
+  "trap": "Download happens in-app with a known completion signal.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "scottanderson/railroad.studio",
+    "pr_number": 405,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by scottanderson (MIT); verbatim comment not stored. Source: https://github.com/scottanderson/railroad.studio/pull/405#discussion_r4686540411 at ts/StudioShell.ts:20.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-candidate-loop-overwrites-first-with-last",
+  "bank": "production",
+  "language": "Python",
+  "class": "candidate-loop-overwrites-first-with-last",
+  "category": "data-integrity",
+  "trigger": "loop scans matching regions and none of the candidates carries data",
+  "guard_missing": "stop replacing candidate after selecting the first matching region",
+  "root_cause": "When no candidate carries data, loop keeps replacing candidate, selecting last and smallest matching region.",
+  "example": "region lookup keeps assigning later matches so the smallest fallback wins",
+  "fix_example": "Stop at the first candidate unless replacing one without data; keep earlier otherwise.",
+  "trap": "A later candidate with data intentionally replaces a data-less earlier candidate.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "redballoonsecurity/ofrak",
+    "pr_number": 682,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by rbs-jacob (NOASSERTION); verbatim comment not stored. Source: https://github.com/redballoonsecurity/ofrak/pull/682#discussion_r3203861294 at ofrak_core/src/ofrak/core/patch_maker/modifiers.py:274.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

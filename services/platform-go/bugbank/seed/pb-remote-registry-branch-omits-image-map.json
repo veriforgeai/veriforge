@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-remote-registry-branch-omits-image-map",
+  "bank": "production",
+  "language": "Python",
+  "class": "remote-registry-branch-omits-image-map",
+  "category": "data-integrity",
+  "trigger": "Remote registry flag branch skips image id map population",
+  "guard_missing": "Populate image digests for remote registry overlay or derive IMAGE_ID another way",
+  "root_cause": "Remote-registry branch skips populating per-image ID map, leaving IMAGE_ID empty, so pod specs never change",
+  "example": "Remote registry pods get empty IMAGE_ID so image change does not restart them",
+  "fix_example": "Populate image digests from registry manifests for remote branch so overlay env vars change",
+  "trap": "Not a bug when pod restart on image change is not required",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "hystax/optscale",
+    "pr_number": 917,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by nk-hystax (Apache-2.0); verbatim comment not stored. Source: https://github.com/hystax/optscale/pull/917#discussion_r4397482635 at optscale-deploy/runkube.py:276.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-fps-interval-zero-nonterminating-deadline-loop",
+  "bank": "production",
+  "language": "Rust",
+  "class": "fps-interval-zero-nonterminating-deadline-loop",
+  "category": "concurrency",
+  "trigger": "A frame interval from an extremely large target frame rate rounds down to zero duration.",
+  "guard_missing": "Clamp target frame rate and fall back when the computed interval is zero.",
+  "root_cause": "Very high target throughput makes the compute interval round to zero, so deadline never advances.",
+  "example": "A wait-until policy computes interval zero, so adding it never advances the deadline and loops forever.",
+  "fix_example": "Reject zero computed interval, or enforce a one-nanosecond minimum so the deadline always advances.",
+  "trap": "Not a bug when the configured frame rate keeps the computed interval positive",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "lambda-sh/lambda",
+    "pr_number": 182,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/lambda-sh/lambda/pull/182#discussion_r2790242991 at crates/lambda-rs-platform/src/winit/mod.rs:272.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

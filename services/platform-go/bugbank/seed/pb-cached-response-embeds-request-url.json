@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cached-response-embeds-request-url",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "cached-response-embeds-request-url",
+  "category": "data-integrity",
+  "trigger": "Cached handler builds self link from request URL including host and stray params",
+  "guard_missing": "Build links from fixed path and only parameters present in cache key",
+  "root_cause": "Response built inside cached handler uses raw request URL, so first caller's host and params leak into shared entry.",
+  "example": "First caller host and unknown query parameter leak into shared cached response",
+  "fix_example": "Build self link from fixed route path and only cache-key parameters, not the incoming request URL.",
+  "trap": "Not a bug when cache entry and response are scoped to full request URL.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "JesusFilm/core",
+    "pr_number": 11229,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by tanflem (unknown); verbatim comment not stored. Source: https://github.com/JesusFilm/core/pull/11229#discussion_r5036464506 at apps/arclight/src/app/v2/[...route]/_media-components/[mediaComponentId]/languages/index.ts:371.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

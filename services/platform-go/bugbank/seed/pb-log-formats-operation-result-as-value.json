@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-log-formats-operation-result-as-value",
+  "bank": "production",
+  "language": "Rust",
+  "class": "log-formats-operation-result-as-value",
+  "category": "error-handling",
+  "trigger": "Log statement formats broadcast operation result as if it were the block",
+  "guard_missing": "Handle broadcast result separately and log the actual block value",
+  "root_cause": "The log interpolates the broadcast result as the new block, so errors are hidden and success prints Ok.",
+  "example": "New block log prints an Err broadcast result as block details on failure",
+  "fix_example": "Broadcast separately, log the block variable, and handle a broadcast error through tracing::error instead of the block message.",
+  "trap": "Not a bug when the broadcast helper returns the block itself and cannot fail.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "1sixtech/mojave",
+    "pr_number": 240,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/1sixtech/mojave/pull/240#discussion_r2464580039 at crates/block-producer/src/block_producer.rs:79.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

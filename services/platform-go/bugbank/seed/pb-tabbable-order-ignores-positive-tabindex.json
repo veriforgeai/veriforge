@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-tabbable-order-ignores-positive-tabindex",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "tabbable-order-ignores-positive-tabindex",
+  "category": "ui-state",
+  "trigger": "Tabbable query returns DOM order ignoring positive tabindex sequencing",
+  "guard_missing": "Sort positive tabindex elements first while preserving DOM order ties",
+  "root_cause": "Tabbable query returns DOM order, ignoring positive tabindex elements that native Tab order sorts first.",
+  "example": "Focus trap wraps at wrong boundary with tabindex zero and one buttons",
+  "fix_example": "Sort positive tabindex elements ascending first, preserving DOM order for zero and default.",
+  "trap": "All focusable elements use default or zero tabindex.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "lidofinance/ui",
+    "pr_number": 894,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/lidofinance/ui/pull/894#discussion_r4616273099 at packages/lido-app-ui/src/hooks/tabbable.ts:25.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

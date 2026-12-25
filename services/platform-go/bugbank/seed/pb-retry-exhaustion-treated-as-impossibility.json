@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-retry-exhaustion-treated-as-impossibility",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "retry-exhaustion-treated-as-impossibility",
+  "category": "error-handling",
+  "trigger": "Retry exhaustion is reported as proof that no valid selection exists",
+  "guard_missing": "Report exhaustion as inconclusive unless a deterministic check proves impossibility",
+  "root_cause": "Exhausting bounded coprime retries emits an error variant even though valid selections may exist but were missed.",
+  "example": "Coprime selector over dense range misses rare valid draws, emits error variant",
+  "fix_example": "Report retry exhaustion as info; reserve error variants for deterministic proof that no selection exists.",
+  "trap": "Not a bug when exhaustion follows an exhaustive deterministic search of the domain",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Doenet/DoenetML",
+    "pr_number": 2468,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (AGPL-3.0); verbatim comment not stored. Source: https://github.com/Doenet/DoenetML/pull/2468#discussion_r4487913666 at packages/doenetml-worker-javascript/src/components/SelectFromSequence.js:1238.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

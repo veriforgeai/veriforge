@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-burst-shift-floor-swallows-leak-credit",
+  "bank": "production",
+  "language": "Go",
+  "class": "burst-shift-floor-swallows-leak-credit",
+  "category": "data-integrity",
+  "trigger": "Burst shift with a zero floor is applied before the elapsed-time leak credit",
+  "guard_missing": "Apply the leak credit before flooring the burst-shift delta at zero",
+  "root_cause": "Burst decrease is floored at zero before elapsed-time leak credit is added, losing part of the decrease.",
+  "example": "Decreasing Burst while time elapsed swallows part of the decrease and grants a token",
+  "fix_example": "Add elapsed-time leak credit to the stored balance before applying and flooring the burst decrease.",
+  "trap": "Not a bug when Burst never changes for the bucket",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "gubernator-io/gubernator",
+    "pr_number": 137,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by thrawn01 (Apache-2.0); verbatim comment not stored. Source: https://github.com/gubernator-io/gubernator/pull/137#discussion_r4448449931 at algorithms.go:337.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

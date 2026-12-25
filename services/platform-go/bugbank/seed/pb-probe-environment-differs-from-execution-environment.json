@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-probe-environment-differs-from-execution-environment",
+  "bank": "production",
+  "language": "Python",
+  "class": "probe-environment-differs-from-execution-environment",
+  "category": "error-handling",
+  "trigger": "Availability probe gets full environment; sandboxed execution receives only a subset",
+  "guard_missing": "Run availability probe with the same environment as sandboxed commands",
+  "root_cause": "Availability probe uses full developer environment while sandboxed tests receive only DOCKER_HOST and an empty HOME.",
+  "example": "TLS or SSH Docker context passes probe then every sandbox load step fails",
+  "fix_example": "Run the docker info probe with the same environment sandbox commands receive, skipping unreachable daemons.",
+  "trap": "Not a bug when probe and execution share identical environment variables and home",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "GitGuardian/ggshield",
+    "pr_number": 1849,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by amascia-gg (MIT); verbatim comment not stored. Source: https://github.com/GitGuardian/ggshield/pull/1849#discussion_r5017032233 at tests/contract/harness/docker.py:83.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

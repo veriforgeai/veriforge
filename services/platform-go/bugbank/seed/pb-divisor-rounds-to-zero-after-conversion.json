@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-divisor-rounds-to-zero-after-conversion",
+  "bank": "production",
+  "language": "Go",
+  "class": "divisor-rounds-to-zero-after-conversion",
+  "category": "error-handling",
+  "trigger": "A nonzero untyped divisor underflows to zero when converted to float32 or complex64",
+  "guard_missing": "Recheck the divisor after operand conversion before doBinaryOp runs",
+  "root_cause": "Divisor passes pre-conversion zero check, then rounds to zero when converted to float32.",
+  "example": "float32(1) divided by 1e-50 passes pre-conversion zero check then panics in doBinaryOp",
+  "fix_example": "Recheck divisor for zero after converting operands and report via CodeError before doBinaryOp.",
+  "trap": "Not a bug when the divisor is already a concrete floating-point constant.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "goplus/gogen",
+    "pr_number": 690,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by visualfc (Apache-2.0); verbatim comment not stored. Source: https://github.com/goplus/gogen/pull/690#discussion_r4778457980 at ast.go:560.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

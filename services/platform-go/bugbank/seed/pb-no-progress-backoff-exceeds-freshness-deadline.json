@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-no-progress-backoff-exceeds-freshness-deadline",
+  "bank": "production",
+  "language": "Python",
+  "class": "no-progress-backoff-exceeds-freshness-deadline",
+  "category": "concurrency",
+  "trigger": "checked page makes no progress because older gap blocks tail-only shortcut",
+  "guard_missing": "freshness deadline still bounds wait when checked page made no progress",
+  "root_cause": "A checked page making no progress triggers a long backoff that ignores the caller's earlier freshness deadline.",
+  "example": "one late minute starts long wait and fresh tail ages past target",
+  "fix_example": "Cap the no-progress backoff so the scheduler's remaining freshness deadline still bounds how long scanning waits.",
+  "trap": "Not a bug when the refreshed window has no active freshness deadline.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "enarjord/passivbot",
+    "pr_number": 2556,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by enarjord (Unlicense); verbatim comment not stored. Source: https://github.com/enarjord/passivbot/pull/2556#discussion_r5040679313 at src/candlestick_manager.py:6063.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

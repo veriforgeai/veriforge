@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-uncleared-one-shot-flag-reruns-init",
+  "bank": "production",
+  "language": "Go",
+  "class": "uncleared-one-shot-flag-reruns-init",
+  "category": "resource-lifecycle",
+  "trigger": "One-shot restore field on member spec is never cleared after bootstrap",
+  "guard_missing": "Clear restore field so restore init containers are not rendered again",
+  "root_cause": "Restore field never cleared, so recreated pods render init containers for deleted secrets",
+  "example": "Secrets deleted after restore make a recreated Pod fail with CreateContainerConfigError",
+  "fix_example": "Clear restore field or record bootstrap status so restore init containers and secret volumes render once",
+  "trap": "Not a bug when restore secrets retained for entire member lifetime",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cozystack/etcd-operator",
+    "pr_number": 390,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sircthulhu (Apache-2.0); verbatim comment not stored. Source: https://github.com/cozystack/etcd-operator/pull/390#discussion_r4974177240 at controllers/etcdmember_controller.go:989.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

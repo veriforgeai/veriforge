@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-resource-check-misses-directory-variant",
+  "bank": "production",
+  "language": "Python",
+  "class": "resource-check-misses-directory-variant",
+  "category": "error-handling",
+  "trigger": "Existence check tests only archive name while library stores extracted directory",
+  "guard_missing": "Accept any of the resource layouts the library supports before downloading",
+  "root_cause": "Existence check only looks for wordnet.zip, so an unzipped wordnet directory is misread as missing",
+  "example": "Corpus extracted as directory triggers failed lookup, download attempt, then offline error",
+  "fix_example": "Check for both wordnet.zip and the wordnet directory before attempting an NLTK download",
+  "trap": "Not a bug when corpus is guaranteed installed as wordnet.zip, never a directory",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Lightning-AI/torchmetrics",
+    "pr_number": 3477,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/Lightning-AI/torchmetrics/pull/3477#discussion_r3957009325 at src/torchmetrics/functional/text/meteor.py:42.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

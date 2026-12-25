@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-shutdown-cancel-swallowed-by-ignore-fail",
+  "bank": "production",
+  "language": "Python",
+  "class": "shutdown-cancel-swallowed-by-ignore-fail",
+  "category": "concurrency",
+  "trigger": "Interrupted task looks like ordinary failure so ignore_fail starts next task",
+  "guard_missing": "Raise cancellation at task start when shutdown flag set, bypassing ignore_fail",
+  "root_cause": "Shutdown cancellation is not propagated to the next task start, so ignore_fail treats interruption as ordinary failure.",
+  "example": "Ctrl-C during a sequence with ignore_fail runs next step and exits 0",
+  "fix_example": "Raise CancelledError at task start when the shutdown flag is set, so ignore_fail cannot swallow it.",
+  "trap": "Not a bug when only ordinary task failures are handled and no shutdown flag bypasses ignore_fail.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "nat-n/poethepoet",
+    "pr_number": 434,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by nat-n (MIT); verbatim comment not stored. Source: https://github.com/nat-n/poethepoet/pull/434#discussion_r4303176270 at poethepoet/task/base.py:665.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

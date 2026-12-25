@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-pid-reuse-mismatches-process-stats",
+  "bank": "production",
+  "language": "Go",
+  "class": "pid-reuse-mismatches-process-stats",
+  "category": "concurrency",
+  "trigger": "PID reused between separate uid and creation-time reads for same process",
+  "guard_missing": "Read all process identity fields through one pinned directory handle",
+  "root_cause": "Separate stat and creation-time reads on a PID race with reuse, pairing one process's UID with another's start time.",
+  "example": "Process exits and PID is recycled so old UID pairs with new task creation time",
+  "fix_example": "Open the process directory once, then fstat it and open the stat file through that handle.",
+  "trap": "When process directory handle pins the task or pid cannot be reused",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "buildbarn/bb-remote-execution",
+    "pr_number": 264,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by EdSchouten (Apache-2.0); verbatim comment not stored. Source: https://github.com/buildbarn/bb-remote-execution/pull/264#discussion_r4115685034 at pkg/cleaner/system_process_table_linux.go:56.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

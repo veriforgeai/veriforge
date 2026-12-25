@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-focusable-button-removes-focus-outline",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "focusable-button-removes-focus-outline",
+  "category": "ui-state",
+  "trigger": "Focusable tooltip button styled with outline-none to hide the default indicator.",
+  "guard_missing": "Keep a visible focus-visible ring or style on every focusable control.",
+  "root_cause": "Focusable button uses outline-none with no focus-visible replacement, so keyboard focus is invisible on chart segments.",
+  "example": "Keyboard tabs to a chart segment button but no focus indicator is visible.",
+  "fix_example": "Replace outline-none with a focus-visible ring, inset so the parent overflow-hidden does not clip it.",
+  "trap": "Not a bug when a stronger custom focus style is applied on focus-visible.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "dutchdronesquad/trackdraw",
+    "pr_number": 768,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (AGPL-3.0); verbatim comment not stored. Source: https://github.com/dutchdronesquad/trackdraw/pull/768#discussion_r3838842133 at src/components/dashboard/MetricsWorkspace.tsx:560.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

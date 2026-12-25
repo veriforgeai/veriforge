@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-map-index-panics-on-unknown-id",
+  "bank": "production",
+  "language": "Rust",
+  "class": "map-index-panics-on-unknown-id",
+  "category": "error-handling",
+  "trigger": "Unsanitized identifier indexes a result map directly instead of using safe lookup",
+  "guard_missing": "Validate identifier and use checked lookup falling through to error branch",
+  "root_cause": "User-supplied run id indexes a map directly, panicking instead of reporting an unknown id error.",
+  "example": "User supplies unknown run id and CLI panics instead of reporting missing run",
+  "fix_example": "Use map.get(id) and return the existing error branch when the id is absent.",
+  "trap": "Not a bug when identifier was validated against map keys before indexing.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ConSol-Lab/gourd",
+    "pr_number": 41,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by andtsa (unknown); verbatim comment not stored. Source: https://github.com/ConSol-Lab/gourd/pull/41#discussion_r2013520496 at src/gourd/cli/process.rs:223.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

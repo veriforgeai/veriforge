@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-readonly-guard-misses-advertised-quoted-key",
+  "bank": "production",
+  "language": "Python",
+  "class": "readonly-guard-misses-advertised-quoted-key",
+  "category": "api-contract",
+  "trigger": "Inspector advertises quoted names; guard matches only bracketed or hex",
+  "guard_missing": "Resolve target by advertised name before evaluating RHS",
+  "root_cause": "Guard recognizes only bracketed or hex names, not advertised quoted names",
+  "example": "Quoted name on read-only mapping bypasses rejection, evaluating RHS first",
+  "fix_example": "Resolve target by advertised name; reject read-only entries before RHS",
+  "trap": "Safe when inspector is editable or client uses only bracketed/hex names",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "microsoft/debugpy",
+    "pr_number": 2136,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by StellaHuang95 (NOASSERTION); verbatim comment not stored. Source: https://github.com/microsoft/debugpy/pull/2136#discussion_r4982117132 at src/debugpy/server/eval.py:629.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-narrowing-conversion-fallback-to-wrong-default",
+  "bank": "production",
+  "language": "Rust",
+  "class": "narrowing-conversion-fallback-to-wrong-default",
+  "category": "ui-state",
+  "trigger": "usize width narrowed via i16::try_from().unwrap_or(1); values above 32767 fall back to 1",
+  "guard_missing": "Clamp width to supported range or convert usize directly to f32",
+  "root_cause": "Width converted through i16; overflow silently falls back to one, setting wrong character width",
+  "example": "Grapheme wider than i16::MAX computes dx from char_width 1 instead of real width",
+  "fix_example": "Convert usize width to f32 with clamping, instead of substituting a fallback constant on overflow.",
+  "trap": "Not a bug when widths always fit i16 or fallback matches clamped width",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "mythrnr/wmf-rs",
+    "pr_number": 34,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/mythrnr/wmf-rs/pull/34#discussion_r3005045030 at core/src/converter/svg/mod.rs:892. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/mythrnr/wmf-rs/pull/34#discussion_r3005045031 at core/src/converter/svg/mod.rs:935.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

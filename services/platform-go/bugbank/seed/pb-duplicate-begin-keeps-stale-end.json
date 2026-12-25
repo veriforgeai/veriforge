@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-duplicate-begin-keeps-stale-end",
+  "bank": "production",
+  "language": "Rust",
+  "class": "duplicate-begin-keeps-stale-end",
+  "category": "data-integrity",
+  "trigger": "Early return mistakes new snapshot begin for duplicate, keeps stale end",
+  "guard_missing": "Reset pending transaction and ending when a new wire snapshot begins",
+  "root_cause": "Open-generation early return mistakes replacement SNAPSHOT_BEGIN for duplicate, keeping stale pending_end and ending marker.",
+  "example": "Begin, end pending, replacement begin emits snapshot end on first bar",
+  "fix_example": "Reset pending transaction and ending whenever a wire snapshot begins; only skip reconnect's synthetic opening.",
+  "trap": "Not a bug when duplicate begins are impossible on a single connection",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "joaquinbejar/tastytrade",
+    "pr_number": 144,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by joaquinbejar (MIT); verbatim comment not stored. Source: https://github.com/joaquinbejar/tastytrade/pull/144#discussion_r4033952896 at src/streaming/quote_streamer.rs:1156.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

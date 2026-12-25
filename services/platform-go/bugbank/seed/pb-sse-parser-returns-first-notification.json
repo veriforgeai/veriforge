@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-sse-parser-returns-first-notification",
+  "bank": "production",
+  "language": "Go",
+  "class": "sse-parser-returns-first-notification",
+  "category": "api-contract",
+  "trigger": "SSE response carries JSON-RPC notifications before the response matching the request id.",
+  "guard_missing": "Match response id, skip notifications until originating response arrives.",
+  "root_cause": "Event-stream decoder returns the first JSON-RPC message, even a notification, instead of the matching response id.",
+  "example": "Progress notification arrives first and becomes tools/call result with empty content.",
+  "fix_example": "Pass the request id into the decoder and skip notifications until the matching response or error arrives.",
+  "trap": "Not a bug when the stream carries only the matching response message",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "sammcj/mcp-devtools",
+    "pr_number": 306,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/sammcj/mcp-devtools/pull/306#discussion_r3756997670 at internal/tools/proxy/upstream/eventstream.go:81.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go",
+      "protocol-spec"
+    ]
+  }
+}

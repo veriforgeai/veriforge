@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-retry-budget-exceeds-liveness-timeout",
+  "bank": "production",
+  "language": "Python",
+  "class": "retry-budget-exceeds-liveness-timeout",
+  "category": "concurrency",
+  "trigger": "Retry backoff and read timeouts outlast liveness probe restart window",
+  "guard_missing": "Keep total retry duration under stale window or refresh liveness during retries",
+  "root_cause": "Retry delays and read timeouts outlast liveness restart window, killing the run after acknowledgement",
+  "example": "Ten 120-second reads with waits reach 21 minutes while pod restarts at 17",
+  "fix_example": "Keep total retry duration under stale window or refresh liveness file between retries.",
+  "trap": "Not a bug when liveness tolerates the full retry budget",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "hystax/optscale",
+    "pr_number": 928,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sd-hystax (Apache-2.0); verbatim comment not stored. Source: https://github.com/hystax/optscale/pull/928#discussion_r4739694726 at insider/insider_worker/http_client/client.py:36.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

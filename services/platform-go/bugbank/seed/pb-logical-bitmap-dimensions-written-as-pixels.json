@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-logical-bitmap-dimensions-written-as-pixels",
+  "bank": "production",
+  "language": "Rust",
+  "class": "logical-bitmap-dimensions-written-as-pixels",
+  "category": "ui-state",
+  "trigger": "META_SETDIBTODEV width and height in logical units emitted directly as SVG pixels",
+  "guard_missing": "Map the bitmap corners through convert_point and derive absolute device-space width and height",
+  "root_cause": "Bitmap width and height in logical units are emitted as SVG pixels without viewport mapping",
+  "example": "Viewport scaling moves the bitmap origin correctly but its size stays in logical units",
+  "fix_example": "Map origin and bottom-right corner through convert_point, then derive absolute device-space width and height",
+  "trap": "Not a bug when map mode and window-to-viewport transform are identity",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "mythrnr/wmf-rs",
+    "pr_number": 34,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/mythrnr/wmf-rs/pull/34#discussion_r3005894073 at core/src/converter/svg/mod.rs:451.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

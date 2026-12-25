@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-zero-offset-fastpath-skips-offset-validation",
+  "bank": "production",
+  "language": "Python",
+  "class": "zero-offset-fastpath-skips-offset-validation",
+  "category": "api-contract",
+  "trigger": "as_strided view with nonzero storage offset reads through slice fast path",
+  "guard_missing": "validate storage offset and stride before taking fast path",
+  "root_cause": "Zero-offset fast path assumes storage offset zero, returning wrong elements for nonzero-offset as_strided views.",
+  "example": "sliced strided view returns zeros instead of offset elements during conversion",
+  "fix_example": "Validate storage offset and stride before the fast path; keep view chain in PyTorch.",
+  "trap": "Storage offset is zero and strides match contiguous layouts.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pytorch/TensorRT",
+    "pr_number": 4895,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by micwill755 (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/pytorch/TensorRT/pull/4895#discussion_r4822905826 at py/torch_tensorrt/dynamo/conversion/impl/slice/ops.py:903.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

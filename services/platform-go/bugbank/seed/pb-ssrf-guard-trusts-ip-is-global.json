@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-ssrf-guard-trusts-ip-is-global",
+  "bank": "production",
+  "language": "Python",
+  "class": "ssrf-guard-trusts-ip-is-global",
+  "category": "security",
+  "trigger": "SSRF guard trusts is_global, which reports site-local and multicast IPv6 as global.",
+  "guard_missing": "Require global unicast addresses and explicitly reject site-local and multicast targets.",
+  "root_cause": "SSRF guard relies on is_global, which reports site-local and multicast IPv6 addresses as global.",
+  "example": "On Python 3.10, fec0::1 and ff02::1 pass validation and reach non-public network targets.",
+  "fix_example": "Require global unicast addresses and explicitly reject site-local, multicast, and other non-unicast targets.",
+  "trap": "Trusting is_global is safe once the runtime classifies every non-unicast range false",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "tomas-gajarsky/facetorch",
+    "pr_number": 91,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by tomas-gajarsky (Apache-2.0); verbatim comment not stored. Source: https://github.com/tomas-gajarsky/facetorch/pull/91#discussion_r3874714799 at facetorch/analyzer/reader/core.py:79.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python",
+      "url-allowlist"
+    ]
+  }
+}
