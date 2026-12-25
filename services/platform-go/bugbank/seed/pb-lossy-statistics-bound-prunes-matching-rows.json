@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-lossy-statistics-bound-prunes-matching-rows",
+  "bank": "production",
+  "language": "Rust",
+  "class": "lossy-statistics-bound-prunes-matching-rows",
+  "category": "data-integrity",
+  "trigger": "Delta log statistics truncate timestamp precision, recording maximum below stored values",
+  "guard_missing": "Round statistics outward, or verify boundaries before pruning on truncated maximum.",
+  "root_cause": "Millisecond-truncated max statistics fall below stored microseconds, so pruning drops matching segments.",
+  "example": "Segment ending near two hundred microseconds records max zero and is pruned later",
+  "fix_example": "Round statistics outward, read full-precision Parquet statistics, or use conservative timestamp bounds before pruning.",
+  "trap": "Not a bug when statistics match stored timestamp precision.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ModelarData/ModelarDB-RS",
+    "pr_number": 440,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/ModelarData/ModelarDB-RS/pull/440#discussion_r4452277527 at crates/modelardb_storage/src/query/time_series_table.rs:360.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

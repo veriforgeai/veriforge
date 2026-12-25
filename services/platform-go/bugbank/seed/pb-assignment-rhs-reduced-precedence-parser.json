@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-assignment-rhs-reduced-precedence-parser",
+  "bank": "production",
+  "language": "Go",
+  "class": "assignment-rhs-reduced-precedence-parser",
+  "category": "api-contract",
+  "trigger": "UPDATE SET right-hand side parsed at reduced precedence stops at low-precedence operators",
+  "guard_missing": "Parse right-hand side with full expression precedence stopping only before IN PARTITION",
+  "root_cause": "SET right-hand side parsed with low-precedence limit, stopping at comparison, logical, IN, and LIKE operators.",
+  "example": "UPDATE t SET flag = a > 0 WHERE a > 0 rejected by parser",
+  "fix_example": "Parse assignment right-hand side with full expression precedence, stopping only before PARTITION keyword.",
+  "trap": "Assignment grammar intentionally restricts right side to simple expressions.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "AfterShip/clickhouse-sql-parser",
+    "pr_number": 362,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by git-hulk (MIT); verbatim comment not stored. Source: https://github.com/AfterShip/clickhouse-sql-parser/pull/362#discussion_r5012798465 at parser/parser_table.go:2139.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

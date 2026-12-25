@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-arm-cpuinfo-features-field-unmatched",
+  "bank": "production",
+  "language": "Go",
+  "class": "arm-cpuinfo-features-field-unmatched",
+  "category": "api-contract",
+  "trigger": "CPU capability parser reads flags line, which ARM cpuinfo exposes as Features",
+  "guard_missing": "Match cpuinfo field names case-insensitively across architectures or fail loudly",
+  "root_cause": "Parser matches only the x86 cpuinfo flags field, so ARM's Features line is silently ignored.",
+  "example": "ARM host cpuinfo lists Features, so capability detection silently finds nothing",
+  "fix_example": "Match cpuinfo field names case-insensitively across architectures, or fail loudly when capability fields are missing.",
+  "trap": "Not a bug when the parser targets x86-only hosts or uses a portable detection library.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "metal-stack/csi-driver-lvm",
+    "pr_number": 148,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ostempel (MIT); verbatim comment not stored. Source: https://github.com/metal-stack/csi-driver-lvm/pull/148#discussion_r2845261402 at pkg/lvm/luks.go:177.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

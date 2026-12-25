@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-clause-starter-keyword-shadows-trailing-column",
+  "bank": "production",
+  "language": "Go",
+  "class": "clause-starter-keyword-shadows-trailing-column",
+  "category": "api-contract",
+  "trigger": "Trailing column named like a clause-starter keyword is parsed as clause start",
+  "guard_missing": "Treat keyword as clause start only when valid clause syntax follows",
+  "root_cause": "Clause-starter keyword list includes FETCH, so trailing select-list column fetch is parsed as clause start.",
+  "example": "SELECT a, fetch fails after fetch is treated as start of FETCH clause",
+  "fix_example": "Only treat keyword as clause start when valid clause syntax follows, not bare trailing identifier.",
+  "trap": "Keyword can never legally terminate a select list in this dialect.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "AfterShip/clickhouse-sql-parser",
+    "pr_number": 365,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by git-hulk (MIT); verbatim comment not stored. Source: https://github.com/AfterShip/clickhouse-sql-parser/pull/365#discussion_r4836678509 at parser/parser_column.go:422.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

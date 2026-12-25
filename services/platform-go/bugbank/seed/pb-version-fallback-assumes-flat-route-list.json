@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-version-fallback-assumes-flat-route-list",
+  "bank": "production",
+  "language": "Python",
+  "class": "version-fallback-assumes-flat-route-list",
+  "category": "api-contract",
+  "trigger": "Fallback when route iterator missing assumes flat routes on nested-router version.",
+  "guard_missing": "Expand nested router wrappers before falling back to flat route list.",
+  "root_cause": "Route enumeration falls back to raw app.routes without iterator, missing included routes on nested FastAPI.",
+  "example": "FastAPI 0.137 nests included routers; fallback skips them and discovery returns nothing.",
+  "fix_example": "Expand nested router wrappers recursively in fallback, or require version exposing iter_route_contexts.",
+  "trap": "Not a bug when every supported version provides iterator or keeps routes flat.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "maziggy/bambuddy",
+    "pr_number": 4046,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (AGPL-3.0); verbatim comment not stored. Source: https://github.com/maziggy/bambuddy/pull/4046#discussion_r4984411207 at backend/app/mcp_server/tools.py:413.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

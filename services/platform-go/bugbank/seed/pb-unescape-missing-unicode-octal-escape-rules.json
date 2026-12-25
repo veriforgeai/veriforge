@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unescape-missing-unicode-octal-escape-rules",
+  "bank": "production",
+  "language": "Rust",
+  "class": "unescape-missing-unicode-octal-escape-rules",
+  "category": "api-contract",
+  "trigger": "SQL string unescape lacks long unicode escapes, surrogate pairing and restricted octal range",
+  "guard_missing": "Decode eight-digit unicode, combine surrogate pairs and cap octal first digit",
+  "root_cause": "Unescaper omits eight-digit unicode escapes, surrogate pairing and Spark's restricted octal range.",
+  "example": "A literal containing an eight-digit unicode escape decodes as plain text instead of emoji",
+  "fix_example": "Mirror Spark's unescapeSQLString: decode eight-digit unicode, combine surrogate pairs, cap octal at [01][0-7][0-7].",
+  "trap": "Not a bug for SQL dialects whose strings do not share these escape rules",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "apache/datafusion-spark",
+    "pr_number": 507,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by xanderbailey (Apache-2.0); verbatim comment not stored. Source: https://github.com/apache/datafusion-spark/pull/507#discussion_r5000863011 at crates/sql/src/lexer.rs:421.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

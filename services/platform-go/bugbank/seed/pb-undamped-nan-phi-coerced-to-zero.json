@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-undamped-nan-phi-coerced-to-zero",
+  "bank": "production",
+  "language": "Python",
+  "class": "undamped-nan-phi-coerced-to-zero",
+  "category": "data-integrity",
+  "trigger": "Stored NaN phi for undamped model is converted to zero by simulation consumers",
+  "guard_missing": "Consumers treat NaN as effective phi one for undamped models",
+  "root_cause": "Undamped models store NaN phi, which simulation consumers coerce to zero and drop the trend",
+  "example": "Undamped model with trend simulates flat zero-error paths while point forecasts trend",
+  "fix_example": "In both simulation consumers, treat stored NaN phi as effective phi one for undamped models",
+  "trap": "Not a bug when the consumer only handles damped models with explicit phi",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Nixtla/statsforecast",
+    "pr_number": 1307,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/Nixtla/statsforecast/pull/1307#discussion_r4330482892 at python/statsforecast/ets.py:800.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-axios-error-redaction-misses-real-request-headers",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "axios-error-redaction-misses-real-request-headers",
+  "category": "security",
+  "trigger": "redaction clears config headers and _header but real request objects keep more headers",
+  "guard_missing": "redact all header-bearing fields of real request objects or strip request",
+  "root_cause": "Redaction cleans config and raw header text, but real request objects keep the Authorization header elsewhere.",
+  "example": "Authorization key survives in ClientRequest headers after redaction cleared only config and _header",
+  "fix_example": "Make request non-enumerable on error and response, and test with real requests.",
+  "trap": "Not a bug when errors never carry a live HTTP request object.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "permitio/permit-node",
+    "pr_number": 137,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by zeevmoney (MIT); verbatim comment not stored. Source: https://github.com/permitio/permit-node/pull/137#discussion_r4416017525 at src/api/base.ts:18.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript",
+      "token-redaction"
+    ]
+  }
+}

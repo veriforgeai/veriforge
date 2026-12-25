@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-deny-unknown-fields-breaks-skew",
+  "bank": "production",
+  "language": "Rust",
+  "class": "deny-unknown-fields-breaks-skew",
+  "category": "api-contract",
+  "trigger": "Unknown-field-rejecting deserializer enabled on wire messages and persisted records rolled out independently",
+  "guard_missing": "Allow unknown fields on skewed wire and stored JSON, or gate behind schema version",
+  "root_cause": "Unknown-field rejection on wire messages and stored records turns any version skew into hard failure",
+  "example": "Newer peer sending one extra field gets 422 every poll, and whole data plane fails closed",
+  "fix_example": "Remove deny_unknown_fields from wire and persisted JSON, or gate it behind a schema version",
+  "trap": "Not a bug when all peers and stored records upgrade atomically in one release",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ProjectZKM/zkm-fleet",
+    "pr_number": 103,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by eigmax (unknown); verbatim comment not stored. Source: https://github.com/ProjectZKM/zkm-fleet/pull/103#discussion_r4655220275 at crates/fleet-proto/build.rs:79.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

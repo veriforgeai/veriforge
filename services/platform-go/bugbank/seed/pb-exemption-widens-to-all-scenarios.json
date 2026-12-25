@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-exemption-widens-to-all-scenarios",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "exemption-widens-to-all-scenarios",
+  "category": "data-integrity",
+  "trigger": "A new exemption check applies to every scenario instead of dock runs only",
+  "guard_missing": "The exemption is not scoped to the scenario kind it targets",
+  "root_cause": "Dock-ending exemption applies to every rung, so non-dock runs stopped while docked now pass mobility.",
+  "example": "A non-dock run ending docked now passes a mobility check it used to fail",
+  "fix_example": "Scope the docked exemption to dock-rung scenarios, or explicitly accept and update affected baselines.",
+  "trap": "Not a bug when the exemption is intentionally meant for all runs",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "starwards/starwards",
+    "pr_number": 2541,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by amir-arad (NOASSERTION); verbatim comment not stored. Source: https://github.com/starwards/starwards/pull/2541#discussion_r4448494883 at modules/server/src/test/training/analysis/checks.ts:215.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-autofix-replaces-callee-dropping-inner-comment",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "autofix-replaces-callee-dropping-inner-comment",
+  "category": "data-integrity",
+  "trigger": "Autofix rewrites whole callee containing comments",
+  "guard_missing": "Bail out when callee contains any comments",
+  "root_cause": "Autofix replaces the whole callee while its comment check covers only the parentheses.",
+  "example": "Comment between namespace and method lost after formula rewrite",
+  "fix_example": "Bail out of the fix when any comment exists inside the callee.",
+  "trap": "Comments occur only inside the parentheses already checked.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cardstack/boxel",
+    "pr_number": 8480,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by lukemelia (MIT); verbatim comment not stored. Source: https://github.com/cardstack/boxel/pull/8480#discussion_r5047589326 at packages/eslint-plugin-boxel/lib/utils/bxl-string-form.js:62.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

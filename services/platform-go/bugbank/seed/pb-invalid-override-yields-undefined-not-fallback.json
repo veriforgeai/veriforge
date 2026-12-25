@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-invalid-override-yields-undefined-not-fallback",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "invalid-override-yields-undefined-not-fallback",
+  "category": "ui-state",
+  "trigger": "Query or globals override supplies unrecognized value, mapping to undefined rather than default.",
+  "guard_missing": "Validate override against allowed values and fall back to stored preference.",
+  "root_cause": "themeValue returns undefined for unrecognized hasTheme overrides instead of falling back to stored theme.",
+  "example": "Theme parameter receives unknown string and passes undefined into provider instead of default.",
+  "fix_example": "Validate override against allowed values and fall back to readTheme for theme and data attribute.",
+  "trap": "Not a bug when callers always pass validated light or dark values.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "takenet/blip-ds",
+    "pr_number": 1287,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by kayran (MIT); verbatim comment not stored. Source: https://github.com/takenet/blip-ds/pull/1287#discussion_r5034580079 at .storybook/preview.js:145.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

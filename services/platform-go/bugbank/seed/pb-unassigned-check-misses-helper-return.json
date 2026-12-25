@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unassigned-check-misses-helper-return",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "unassigned-check-misses-helper-return",
+  "category": "data-integrity",
+  "trigger": "Helper body hides unassigned variable so its undefined return passes validation",
+  "guard_missing": "Reject unassigned values where they leave helpers, literals, and callbacks",
+  "root_cause": "Unassigned-variable check stops at function boundaries, so a helper returning a possibly unassigned local translates to null.",
+  "example": "Helper with a loop returns a possibly-unassigned let; translation emits null instead of undefined",
+  "fix_example": "Reject unassigned values escaping via helper returns, list literals, push arguments and callback results.",
+  "trap": "Not a bug when the variable is definitely assigned before every use.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cardstack/boxel",
+    "pr_number": 8475,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by lukemelia (MIT); verbatim comment not stored. Source: https://github.com/cardstack/boxel/pull/8475#discussion_r5047550333 at packages/runtime-common/translator/translate.ts:2219.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

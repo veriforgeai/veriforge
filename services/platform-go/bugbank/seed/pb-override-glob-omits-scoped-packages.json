@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-override-glob-omits-scoped-packages",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "override-glob-omits-scoped-packages",
+  "category": "api-contract",
+  "trigger": "Override glob matches only unscoped node_modules packages with direct runtime folder",
+  "guard_missing": "Match scoped packages and optional dist/runtime directory layouts too",
+  "root_cause": "Glob matches only unscoped direct runtime paths, skipping scoped or dist/runtime packages",
+  "example": "Overrides in @scope/pkg under app node_modules are silently skipped",
+  "fix_example": "Flexible globs covering scoped packages and optional dist, across app and workspace node_modules",
+  "trap": "Only unscoped workspace packages with direct runtime dirs supported",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "plentymarkets/plentyshop-pwa",
+    "pr_number": 2964,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/plentymarkets/plentyshop-pwa/pull/2964#discussion_r4464790474 at apps/web/app/utils/blockTemplates/overrides-imports.ts:1.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

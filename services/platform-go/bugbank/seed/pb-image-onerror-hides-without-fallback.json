@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-image-onerror-hides-without-fallback",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "image-onerror-hides-without-fallback",
+  "category": "ui-state",
+  "trigger": "Image error handler hides element instead of showing fallback icon or text",
+  "guard_missing": "Keep container rendering fallback when image fails to load",
+  "root_cause": "Image error handler only hides img; type-dot fallback renders only when thumb absent, leaving header blank.",
+  "example": "Thumbnail load failure sets display none, leaving card header blank with no type indicator",
+  "fix_example": "Track image error in state and render type-dot fallback when thumbnail fails to load.",
+  "trap": "Not a bug when a sibling fallback element is always shown on image error.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ArtemioPadilla/watchboard",
+    "pr_number": 42,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/ArtemioPadilla/watchboard/pull/42#discussion_r3068885790 at src/components/islands/CesiumGlobe/GlobeMobileSheet.tsx:636. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/ArtemioPadilla/watchboard/pull/42#discussion_r3068885788 at src/components/islands/mobile/MobileFeedTab.tsx:168. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/ArtemioPadilla/watchboard/pull/42#discussion_r3068885786 at src/components/islands/mobile/MobileMapTab.tsx:187.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-click-outside-dismisses-overlay-popup",
+  "bank": "production",
+  "language": "Rust",
+  "class": "click-outside-dismisses-overlay-popup",
+  "category": "ui-state",
+  "trigger": "Click on sibling popup menu triggers parent overlay's outside-click dismiss",
+  "guard_missing": "Ignore outside-click dismiss while any child menu popup is open",
+  "root_cause": "Clicking a sibling menu popup outside the sheet bounds fires on_mouse_down_out during capture, closing the sheet.",
+  "example": "Selecting a dropdown item rendered beyond the sheet closes the whole sheet",
+  "fix_example": "Ignore outside-click dismissal while any child popup menu is open, tracking menu-open state.",
+  "trap": "Not a bug when popup renders inside the overlay bounds",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "doveide/dove",
+    "pr_number": 616,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by wizardengineer (Apache-2.0); verbatim comment not stored. Source: https://github.com/doveide/dove/pull/616#discussion_r4957215186 at crates/dove/src/flow_editor/report_sheet.rs:470.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

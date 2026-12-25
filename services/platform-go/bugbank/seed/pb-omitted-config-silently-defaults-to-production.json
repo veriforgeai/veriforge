@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-omitted-config-silently-defaults-to-production",
+  "bank": "production",
+  "language": "Rust",
+  "class": "omitted-config-silently-defaults-to-production",
+  "category": "error-handling",
+  "trigger": "Omitted genesis flag silently loads mainnet settings, debug-logging only, on testnet deployment.",
+  "guard_missing": "Require explicit configuration or fail fast when defaults mismatch endpoint.",
+  "root_cause": "Omitted genesis flag silently falls back to mainnet, replacing loud crash with corrupted traces.",
+  "example": "Testnet server without genesis file traces using mainnet rules, poisoning response cache.",
+  "fix_example": "Validate remote chain ID at startup and warn loudly, or require explicit genesis config.",
+  "trap": "Default is documented and validated against connected endpoint.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "megaeth-labs/stateless-validator",
+    "pr_number": 268,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Troublor (Apache-2.0); verbatim comment not stored. Source: https://github.com/megaeth-labs/stateless-validator/pull/268#discussion_r5031760014 at bin/debug-trace-server/src/main.rs:679.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-external-removal-leaks-port-reservation",
+  "bank": "production",
+  "language": "Go",
+  "class": "external-removal-leaks-port-reservation",
+  "category": "resource-lifecycle",
+  "trigger": "Container removed outside the manager keeps its fixed host port claimed",
+  "guard_missing": "Release port reservation when runtime container is missing or unknown",
+  "root_cause": "Runtime container removed externally leaves its fixed host port claimed until the manager process exits.",
+  "example": "Externally removed container leaves its fixed port unusable until process exit",
+  "fix_example": "Release the workload's port reservations when the runtime container is confirmed missing or unknown.",
+  "trap": "Not a bug when another reconciliation path releases the reservation",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "microsoft/dcp",
+    "pr_number": 159,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sebastienros (MIT); verbatim comment not stored. Source: https://github.com/microsoft/dcp/pull/159#discussion_r5024778358 at controllers/container_controller.go:2056.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

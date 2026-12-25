@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-duration-normalized-metric-rewards-failure",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "duration-normalized-metric-rewards-failure",
+  "category": "data-integrity",
+  "trigger": "Lower-is-better docked metric normalized by pass-dependent duration rewards a crew never docking.",
+  "guard_missing": "Gate the metric on pass and normalize by a fixed horizon.",
+  "root_cause": "Lower-is-better docked-seconds metric rewards failing runs; per-minute rate divides by pass-dependent duration.",
+  "example": "A crew that never docks and times out gets zero docked seconds, beating a passing crew.",
+  "fix_example": "Gate metric on pass and normalize by fixed horizon rather than variable run duration.",
+  "trap": "All runs share fixed duration and metric is gated on passing.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "starwards/starwards",
+    "pr_number": 2541,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by amir-arad (NOASSERTION); verbatim comment not stored. Source: https://github.com/starwards/starwards/pull/2541#discussion_r4437524964 at modules/ai/src/training/report.ts:25.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

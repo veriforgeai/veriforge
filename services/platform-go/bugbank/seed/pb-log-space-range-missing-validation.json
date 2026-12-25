@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-log-space-range-missing-validation",
+  "bank": "production",
+  "language": "Python",
+  "class": "log-space-range-missing-validation",
+  "category": "api-contract",
+  "trigger": "range converted to log space after clamping lower bound without validating upper bound",
+  "guard_missing": "raise error when upper bound non-positive or below effective lower bound",
+  "root_cause": "Log-space conversion never checks the upper bound is positive and at least the clamped lower bound.",
+  "example": "policy std_range upper zero yields negative infinity log upper, inverting runtime clamp silently",
+  "fix_example": "Raise ValueError when the upper bound is non-positive or below the effective lower bound.",
+  "trap": "Not a bug when configuration schema already enforces positive ordered bounds.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "leggedrobotics/rsl_rl",
+    "pr_number": 201,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (NOASSERTION); verbatim comment not stored. Source: https://github.com/leggedrobotics/rsl_rl/pull/201#discussion_r3130655285 at rsl_rl/modules/distribution.py:280.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

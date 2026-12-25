@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-mutation-onsuccess-skipped-after-remount",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "mutation-onsuccess-skipped-after-remount",
+  "category": "concurrency",
+  "trigger": "Component switches mutation source mid-request, unmounting observer before it settles",
+  "guard_missing": "Navigation and dialog close sit in mutation onSuccess instead of after await",
+  "root_cause": "Mutation success navigation sits in onSuccess, skipped when source switch unmounts observer mid-request.",
+  "example": "User changes selected source run during save; mutation succeeds but callback never fires, page never opens",
+  "fix_example": "Navigate and close after awaiting mutateAsync, or disable source-run selector while mutation pending.",
+  "trap": "Safe when component cannot remount or unmount while request is in flight",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "future-agi/future-agi",
+    "pr_number": 15349,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by commitPirate (Apache-2.0); verbatim comment not stored. Source: https://github.com/future-agi/future-agi/pull/15349#discussion_r5045156840 at frontend/src/sections/simulate/environments/workspace/improvements/LaunchFixDialog.jsx:426.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

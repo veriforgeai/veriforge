@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-dial-grants-universal-ledger-rights",
+  "bank": "production",
+  "language": "Go",
+  "class": "dial-grants-universal-ledger-rights",
+  "category": "security",
+  "trigger": "every ledger dial grants execute-read rights for all local parties and discards grant error",
+  "guard_missing": "no check limiting grants to verified DevKit endpoint or role-required parties",
+  "root_cause": "Every ledger dial grants execute/read rights for all local parties and discards the grant error.",
+  "example": "read-only scan connection automatically grants acting rights on every party and ignores denial",
+  "fix_example": "Grant only role-required parties on verified endpoints, propagate grant failures, and test allow/deny.",
+  "trap": "Not a bug when endpoint grants are preconfigured by admin and restricted per role",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "bitdynamics-ab/canton-devkit",
+    "pr_number": 277,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by zheli (NOASSERTION); verbatim comment not stored. Source: https://github.com/bitdynamics-ab/canton-devkit/pull/277#discussion_r3596198823 at internal/localnet/token/ledger.go:145.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-pre-admission-lookup-bypasses-concurrency-cap",
+  "bank": "production",
+  "language": "Rust",
+  "class": "pre-admission-lookup-bypasses-concurrency-cap",
+  "category": "concurrency",
+  "trigger": "RPC checks canonicality before cache lookup and permit acquisition.",
+  "guard_missing": "Check cache and acquire permit before upstream canonicality lookup.",
+  "root_cause": "Canonicality lookup retries upstream before cache check and permit, letting floods exceed cap.",
+  "example": "Handler resolves remote identifiers before taking its concurrency slot; floods overflow cap.",
+  "fix_example": "Check cache and acquire permit before canonicality lookup; fail unknown hashes once without retry.",
+  "trap": "Not a bug when pre-admission work is cheap, local, or bounded.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "megaeth-labs/stateless-validator",
+    "pr_number": 267,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Troublor (Apache-2.0); verbatim comment not stored. Source: https://github.com/megaeth-labs/stateless-validator/pull/267#discussion_r4975386588 at bin/debug-trace-server/src/rpc/service/mod.rs:390.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

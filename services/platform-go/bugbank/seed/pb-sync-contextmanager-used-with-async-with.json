@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-sync-contextmanager-used-with-async-with",
+  "bank": "production",
+  "language": "Python",
+  "class": "sync-contextmanager-used-with-async-with",
+  "category": "api-contract",
+  "trigger": "async with wraps method decorated only with contextmanager",
+  "guard_missing": "use asynccontextmanager decorator for async context manager methods",
+  "root_cause": "The async subsegment helper is decorated with synchronous contextmanager, so using it with async with raises TypeError.",
+  "example": "async capture_method call raises TypeError from synchronously decorated helper",
+  "fix_example": "Decorate the async subsegment helper with asynccontextmanager so async with calls succeed.",
+  "trap": "When the context manager is used only synchronously.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "aws-powertools/powertools-lambda-python",
+    "pr_number": 8366,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by iblancasa (MIT-0); verbatim comment not stored. Source: https://github.com/aws-powertools/powertools-lambda-python/pull/8366#discussion_r4081858172 at aws_lambda_powertools/tracing/opentelemetry.py:77.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

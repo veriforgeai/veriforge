@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-poison-recovery-skips-invariant-repair-go",
+  "bank": "production",
+  "language": "Go",
+  "class": "poison-recovery-skips-invariant-repair",
+  "category": "concurrency",
+  "trigger": "Mutex lock returns PoisonError after panic mid-update and code recovers via into_inner()",
+  "guard_missing": "Validate or repair protected state before clear_poison() or further mutation",
+  "root_cause": "Recovering poisoned mutex via into_inner resumes with half-updated state because the broken invariant is never repaired.",
+  "example": "Recovering poisoned mutex accepts half-updated pair and continues mutating it",
+  "fix_example": "On PoisonError, validate or rebuild protected invariant, then clear_poison before resuming normal mutation.",
+  "trap": "Not a bug when protected state is discarded or safely rebuilt after the panic.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "nalar.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (nalar.dev); verbatim page text not stored. Source: https://nalar.dev/recovering-safely-from-poisoned-mutexes-in-rust/. Merged near-duplicate pattern: Generalized pattern from public documentation case study (nalar.dev); verbatim page text not stored. Source: https://nalar.dev/recovering-safely-from-poisoned-mutexes-in-rust.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

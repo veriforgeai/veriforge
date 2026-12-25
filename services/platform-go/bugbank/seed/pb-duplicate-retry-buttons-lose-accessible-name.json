@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-duplicate-retry-buttons-lose-accessible-name",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "duplicate-retry-buttons-lose-accessible-name",
+  "category": "ui-state",
+  "trigger": "Error panels render retry buttons renamed to identical generic visible text",
+  "guard_missing": "No per-panel aria-label distinguishes retry buttons for screen readers",
+  "root_cause": "Identical Try again retry buttons lack per-panel aria-labels, confusing screen readers.",
+  "example": "Two panels fail; both show Try again; assistive tech cannot distinguish them.",
+  "fix_example": "Keep visible Try again text and add per-panel aria-labels, such as Try overview again.",
+  "trap": "Buttons have distinct visible text or never render simultaneously",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "future-agi/future-agi",
+    "pr_number": 14228,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by cdileep23 (Apache-2.0); verbatim comment not stored. Source: https://github.com/future-agi/future-agi/pull/14228#discussion_r5014790768 at frontend/src/sections/gateway/guardrails/GuardrailAnalyticsTab.jsx:238.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

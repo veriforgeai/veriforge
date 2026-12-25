@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-net-delta-count-hides-offsetting-event",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "net-delta-count-hides-offsetting-event",
+  "category": "data-integrity",
+  "trigger": "Repairs are counted by differencing an aggregate before and after each tick",
+  "guard_missing": "Per-item state must be tracked so opposite changes in one tick both count",
+  "root_cause": "platesRepaired is a per-tick net intact delta, so a repair offset by a same-tick break disappears.",
+  "example": "One plate repaired while another breaks in the same tick yields zero repaired",
+  "fix_example": "Track each plate's previous intact flag and count every false-to-true transition as a repair.",
+  "trap": "Not a bug when only one item can change per tick or net count is intended",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "starwards/starwards",
+    "pr_number": 2541,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by amir-arad (NOASSERTION); verbatim comment not stored. Source: https://github.com/starwards/starwards/pull/2541#discussion_r4437234828 at modules/server/src/test/training/dock-rung.ts:82.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

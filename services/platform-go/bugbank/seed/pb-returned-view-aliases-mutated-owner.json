@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-returned-view-aliases-mutated-owner",
+  "bank": "production",
+  "language": "Rust",
+  "class": "returned-view-aliases-mutated-owner",
+  "category": "resource-lifecycle",
+  "trigger": "a view of the program stays alive while the program is mutated",
+  "guard_missing": "return an owned copy or defer mutation until views are released",
+  "root_cause": "Python view borrows program storage; mutating owner while view alive raises borrow error and stale lengths.",
+  "example": "adding program instructions from its own view raises already mutably borrowed",
+  "fix_example": "Return an owned snapshot copy, or copy inputs before mutating the program underlying storage.",
+  "trap": "not a bug when callers copy the view before mutating the program",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "rigetti/quil-rs",
+    "pr_number": 538,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by edyounis (Apache-2.0); verbatim comment not stored. Source: https://github.com/rigetti/quil-rs/pull/538#discussion_r4635269149 at quil-rs/src/quilpy/iter.rs:1.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

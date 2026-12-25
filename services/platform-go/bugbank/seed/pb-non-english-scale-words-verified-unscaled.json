@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-non-english-scale-words-verified-unscaled",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "non-english-scale-words-verified-unscaled",
+  "category": "data-integrity",
+  "trigger": "Verification recognizes only English scale words, so other languages pass unscaled",
+  "guard_missing": "Treat unrecognized scale word as inconclusive, not as verified bare number",
+  "root_cause": "Verifier knows only English scale words, so foreign units like millones pass unscaled",
+  "example": "Population printed as 5 millones is verified as 5 instead of 5000000",
+  "fix_example": "Mark unknown scale words inconclusive; require model-supplied structured multiplier and verify multiplication deterministically",
+  "trap": "Corpus is English-only and scale vocabulary is complete",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Open-Earth-Foundation/CityCatalyst",
+    "pr_number": 3527,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by mircorudolph (AGPL-3.0); verbatim comment not stored. Source: https://github.com/Open-Earth-Foundation/CityCatalyst/pull/3527#discussion_r5003057113 at app/src/backend/pdf-extraction/verify-evidence.ts:976.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

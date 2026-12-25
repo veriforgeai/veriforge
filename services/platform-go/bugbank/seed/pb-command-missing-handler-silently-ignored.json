@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-command-missing-handler-silently-ignored",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "command-missing-handler-silently-ignored",
+  "category": "ui-state",
+  "trigger": "Sender routes element-focus command to a webview type that has no handler",
+  "guard_missing": "Capability check before sending or a receiver handler for each target type",
+  "root_cause": "FocusElementQuery sent for DMN too, but DMN webview has no handler, so element link silently ignored.",
+  "example": "Deep link to a DMN element opens diagram and silently ignores requested element",
+  "fix_example": "Limit element focusing to BPMN and document DMN open-only, or implement DMN focus handler.",
+  "trap": "Not a bug when DMN webview handles FocusElementQuery or feature is documented open-only.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Miragon/bpmn-modeler",
+    "pr_number": 1419,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by peterhnm (Apache-2.0); verbatim comment not stored. Source: https://github.com/Miragon/bpmn-modeler/pull/1419#discussion_r3968428700 at apps/vscode-plugin/src/deepLink/controller/DeepLinkController.ts:90.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

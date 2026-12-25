@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-expired-lease-run-still-counted-active",
+  "bank": "production",
+  "language": "Rust",
+  "class": "expired-lease-run-still-counted-active",
+  "category": "data-integrity",
+  "trigger": "An active-task filter accepts running tasks whose lease has already expired",
+  "guard_missing": "No unexpired lease requirement for running tasks in the status query",
+  "root_cause": "Active-parameter filter matches running tasks without checking lease expiry, so abandoned runs still count as active.",
+  "example": "A crashed worker's catalog stays Ingesting indefinitely and its partial-catalog warning is lost",
+  "fix_example": "Keep queued tasks eligible but require an unexpired lease_expires_at for running tasks in the filter.",
+  "trap": "Not a bug when expired leases are requeued before status is ever read",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "boom-astro/boom",
+    "pr_number": 777,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/boom-astro/boom/pull/777#discussion_r4276123477 at src/tasks/queue.rs:428.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

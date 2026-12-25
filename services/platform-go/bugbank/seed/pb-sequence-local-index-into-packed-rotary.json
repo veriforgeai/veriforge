@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-sequence-local-index-into-packed-rotary",
+  "bank": "production",
+  "language": "Python",
+  "class": "sequence-local-index-into-packed-rotary",
+  "category": "api-contract",
+  "trigger": "Packed multi-sequence batch indexes per-sequence rotary rows by sequence-local positions.",
+  "guard_missing": "No check maps positions to packed token offsets in the batch.",
+  "root_cause": "Sequence-local positions index packed per-token rotary rows, so later sequences reuse earlier sequences' rotations.",
+  "example": "Batching two sequences indexes the second sequence tokens against first-sequence rotary position rows.",
+  "fix_example": "Under mrope, index rotary rows by packed token offsets instead of sequence-local positions.",
+  "trap": "Not a bug when batches hold one sequence or local positions equal row indices.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "radixark/miles",
+    "pr_number": 5612,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Rockdu (Apache-2.0); verbatim comment not stored. Source: https://github.com/radixark/miles/pull/5612#discussion_r5042803191 at miles_plugins/models/qwen3_8_next/model_provider.py:82.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

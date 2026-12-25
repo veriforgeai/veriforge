@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-deprecated-field-migrated-only-in-unmarshal",
+  "bank": "production",
+  "language": "Go",
+  "class": "deprecated-field-migrated-only-in-unmarshal",
+  "category": "api-contract",
+  "trigger": "Deprecated override field merges into replacement only during config unmarshalling",
+  "guard_missing": "Runner must normalize deprecated field when configuration is constructed programmatically",
+  "root_cause": "Deprecated Ignore overrides normalize only during unmarshalling, so programmatic configs silently lose them.",
+  "example": "Code-built config with deprecated ignore entries silently drops overrides, so tests run",
+  "fix_example": "Normalize deprecated overrides in runner constructor or lookup, honoring exported fields and prior precedence.",
+  "trap": "Not a bug if field removed or construction normalizes it.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "coreruleset/go-ftw",
+    "pr_number": 693,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by fzipi (Apache-2.0); verbatim comment not stored. Source: https://github.com/coreruleset/go-ftw/pull/693#discussion_r4543939896 at config/config.go:142.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

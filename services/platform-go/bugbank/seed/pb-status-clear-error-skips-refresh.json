@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-status-clear-error-skips-refresh",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "status-clear-error-skips-refresh",
+  "category": "error-handling",
+  "trigger": "Secondary clear failure throws before the cache refresh calls run",
+  "guard_missing": "Refresh state in finally and surface clear failure as a warning",
+  "root_cause": "Clear-status failure throws before cache refreshes, leaving UI showing stale Failed status after successful save.",
+  "example": "Config save succeeds, status clear rejects, UI keeps showing old failed status",
+  "fix_example": "Run refresh calls in finally and surface clear failure as a warning instead of throwing after a successful save.",
+  "trap": "Refresh calls happen before the fallible clear call",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kubeflow/hub",
+    "pr_number": 3418,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Taj010 (Apache-2.0); verbatim comment not stored. Source: https://github.com/kubeflow/hub/pull/3418#discussion_r4635186025 at clients/ui/frontend/src/app/pages/mcpCatalogSettings/components/McpManageSourceForm.tsx:94.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

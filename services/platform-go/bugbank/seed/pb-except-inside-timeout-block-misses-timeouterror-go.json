@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-except-inside-timeout-block-misses-timeouterror-go",
+  "bank": "production",
+  "language": "Go",
+  "class": "except-inside-timeout-block-misses-timeouterror",
+  "category": "error-handling",
+  "trigger": "try/except TimeoutError inside async with asyncio.timeout block misses deadline",
+  "guard_missing": "handler must wrap async with block, never placed inside the block",
+  "root_cause": "asyncio.timeout converts cancellation to TimeoutError when exiting the block, past the inner except clause.",
+  "example": "await cancels, block exit converts to TimeoutError, inner except never runs",
+  "fix_example": "Place try/except TimeoutError around the entire async with asyncio.timeout block, not inside it.",
+  "trap": "Not a bug when the handler wraps the block or the inner call itself raises TimeoutError.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "interviewsmate.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (interviewsmate.com); verbatim page text not stored. Source: https://interviewsmate.com/learning/python/asynchronous-programming/asyncio-timeouts/. Merged near-duplicate pattern: Generalized pattern from public documentation case study (tutorialscenter.com); verbatim page text not stored. Source: https://tutorialscenter.com/python-asyncio/timeouts-wait-for-and-timeout.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

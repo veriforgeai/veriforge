@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-pre-reducer-resolution-bypasses-overrides",
+  "bank": "production",
+  "language": "Python",
+  "class": "pre-reducer-resolution-bypasses-overrides",
+  "category": "api-contract",
+  "trigger": "String resolved before reducer runs, bypassing string-keyed override lookup",
+  "guard_missing": "Apply override lookup before eager forward-reference resolution",
+  "root_cause": "String hints are resolved before override lookup, so overrides keyed by string no longer match quoted annotations.",
+  "example": "Quoted int return ignores hint override mapping int to str",
+  "fix_example": "Check hint overrides against the original string before resolving forward references.",
+  "trap": "When overrides are keyed only on resolved types.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "beartype/beartype",
+    "pr_number": 771,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/beartype/beartype/pull/771#discussion_r4656665928 at beartype/_check/convert/convmain.py:185.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

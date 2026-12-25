@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-mixin-subclass-omits-abstract-method",
+  "bank": "production",
+  "language": "Python",
+  "class": "mixin-subclass-omits-abstract-method",
+  "category": "api-contract",
+  "trigger": "A fused linear subclass of an abstract mixin omits its required method.",
+  "guard_missing": "Mixin contract method is undefined on the subclass, breaking instantiation or calls.",
+  "root_cause": "A fused linear subclass omits the mixin's abstract requantization method, so the class cannot instantiate.",
+  "example": "Fused linear layers fail once mark_needs_requantization is required by the mixin.",
+  "fix_example": "Implement the required method on the subclass or provide a default no-op in the mixin.",
+  "trap": "Not a bug when the mixin supplies a default implementation for that method.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Nerogar/OneTrainer",
+    "pr_number": 1741,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Koratahiu (AGPL-3.0); verbatim comment not stored. Source: https://github.com/Nerogar/OneTrainer/pull/1741#discussion_r4302213977 at modules/module/FusedModule.py:65.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

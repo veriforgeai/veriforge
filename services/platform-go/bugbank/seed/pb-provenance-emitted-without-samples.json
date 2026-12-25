@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-provenance-emitted-without-samples",
+  "bank": "production",
+  "language": "Python",
+  "class": "provenance-emitted-without-samples",
+  "category": "data-integrity",
+  "trigger": "The power source provenance field is written before checking whether any usable power sample exists",
+  "guard_missing": "Emit the provenance only when sample records exist, or mark the source as none",
+  "root_cause": "Power source provenance is emitted before checking that any usable sample record exists",
+  "example": "--no-power or all-failed sampling still declares source nvidia-smi in the generated placeholder",
+  "fix_example": "Emit power source provenance only when usable samples exist; otherwise mark the source none",
+  "trap": "Not a bug when at least one power sample was successfully recorded",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "PrismML-Eng/Bonsai-demo",
+    "pr_number": 190,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/PrismML-Eng/Bonsai-demo/pull/190#discussion_r4058611302 at scripts/spec_bench/fill_placeholders.py:252.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

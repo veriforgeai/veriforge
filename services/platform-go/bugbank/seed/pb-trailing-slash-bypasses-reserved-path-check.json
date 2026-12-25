@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-trailing-slash-bypasses-reserved-path-check",
+  "bank": "production",
+  "language": "Python",
+  "class": "trailing-slash-bypasses-reserved-path-check",
+  "category": "api-contract",
+  "trigger": "A path validator appends a trailing slash before comparing it to reserved directories",
+  "guard_missing": "reserved path comparison does not strip trailing slashes before comparing",
+  "root_cause": "TierPath appends a trailing slash before reserved-directory comparison, so reserved paths never match.",
+  "example": "Configuring /tmp or /tmp/viseron as a storage tier passes the reserved-path check",
+  "fix_example": "Normalize candidate and reserved paths consistently, stripping or adding trailing slashes, before the reserved-path comparison runs.",
+  "trap": "Not a bug when reserved directory entries also end with a trailing slash",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "roflcoopter/viseron",
+    "pr_number": 1667,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/roflcoopter/viseron/pull/1667#discussion_r4448043667 at viseron/components/storage/config.py:373.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

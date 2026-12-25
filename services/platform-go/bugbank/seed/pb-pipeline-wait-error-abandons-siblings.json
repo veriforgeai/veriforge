@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-pipeline-wait-error-abandons-siblings",
+  "bank": "production",
+  "language": "Go",
+  "class": "pipeline-wait-error-abandons-siblings",
+  "category": "resource-lifecycle",
+  "trigger": "Pipeline stage wait failure returns before stopping remaining started stages",
+  "guard_missing": "Kill and wait all started pipeline stages when any stage fails",
+  "root_cause": "Stages start before deferred cleanup; failed download wait leaves decompressor and extractor running",
+  "example": "Download pipe decompress extract; download fails mid-stream, leaving siblings blocked on stdin",
+  "fix_example": "Defer kill-and-wait cleanup for each started stage before waiting, or cancel siblings on failure",
+  "trap": "No bug when shared context or parent death cancels all stages",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "initia-labs/initia",
+    "pr_number": 510,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by traviolus (NOASSERTION); verbatim comment not stored. Source: https://github.com/initia-labs/initia/pull/510#discussion_r3098395752 at cmd/initiad/quickstart/snapshot.go:60.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

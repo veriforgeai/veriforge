@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-derived-eq-ignores-commutative-term-order",
+  "bank": "production",
+  "language": "Rust",
+  "class": "derived-eq-ignores-commutative-term-order",
+  "category": "api-contract",
+  "trigger": "Deriving equality on a struct representing a commutative product compares operand order.",
+  "guard_missing": "No manual equality normalizes terms independent of order.",
+  "root_cause": "Derived equality and hashing compare commutative Pauli term operands by their written order.",
+  "example": "Products X0 Y1 and Y1 X0 are equal operators but derived equality reports them different.",
+  "fix_example": "Implement equality and hashing over order-normalized, sorted Pauli term operands.",
+  "trap": "Not a bug for non-commutative sequences where operand order changes meaning.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "rigetti/quil-rs",
+    "pr_number": 538,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by edyounis (Apache-2.0); verbatim comment not stored. Source: https://github.com/rigetti/quil-rs/pull/538#discussion_r4648768004 at quil-rs/src/instruction/gate.rs:875.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

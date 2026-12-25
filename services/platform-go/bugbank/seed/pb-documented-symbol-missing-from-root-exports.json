@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-documented-symbol-missing-from-root-exports",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "documented-symbol-missing-from-root-exports",
+  "category": "api-contract",
+  "trigger": "Docs tell users to import error types absent from package root exports",
+  "guard_missing": "Export every documented public symbol from the root entry point",
+  "root_cause": "Docs import error classes from package root, but root index never re-exports them.",
+  "example": "README imports RequestError from package root; root index never re-exports it",
+  "fix_example": "Export both error classes from root index and expose statusCode on request error.",
+  "trap": "Not a bug when documented symbols are exported from subpath modules instead.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Infisical/node-sdk-v2",
+    "pr_number": 46,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by saifsmailbox98 (NOASSERTION); verbatim comment not stored. Source: https://github.com/Infisical/node-sdk-v2/pull/46#discussion_r4469504656 at src/index.ts:92.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

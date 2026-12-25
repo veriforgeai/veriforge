@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-reused-pass-flag-mislabels-consumers",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "reused-pass-flag-mislabels-consumers",
+  "category": "data-integrity",
+  "trigger": "A boolean result flag is reused to mean pass for a special rung",
+  "guard_missing": "Downstream consumers lack the special-case guard when reading that flag",
+  "root_cause": "Dock rungs reuse the killed flag as pass, so consumers without dock guards mislabel kills.",
+  "example": "A dock passer reports killed as passed while summary tools count its kills",
+  "fix_example": "Add an explicit passed field and apply the dock guard in every kills consumer.",
+  "trap": "Not a bug when every consumer applies the same guard to the flag",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "starwards/starwards",
+    "pr_number": 2541,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by amir-arad (NOASSERTION); verbatim comment not stored. Source: https://github.com/starwards/starwards/pull/2541#discussion_r4448494893 at modules/server/src/test/training/training-scenarios.ts:109.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

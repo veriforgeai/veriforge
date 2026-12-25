@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-multiline-branch-drops-element-id",
+  "bank": "production",
+  "language": "Rust",
+  "class": "multiline-branch-drops-element-id",
+  "category": "ui-state",
+  "trigger": "Multiline text field receives an element id but its textarea render branch ignores it",
+  "guard_missing": "Pass the id to the multiline textarea, matching the single-line input branch",
+  "root_cause": "Multiline textarea branch never receives the element id that the single-line input branch assigns.",
+  "example": "Kit multiline description field is unreachable by automation and accessibility ids unlike single-line input",
+  "fix_example": "Pass id and aria label to the multiline Textarea branch identically to the single-line branch.",
+  "trap": "Not a bug when the textarea wrapper carries the id or field is untargeted",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "semaphore-chat/semaphore-chat",
+    "pr_number": 1030,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (AGPL-3.0); verbatim comment not stored. Source: https://github.com/semaphore-chat/semaphore-chat/pull/1030#discussion_r4776304067 at native/crates/semaphore-ui/src/kit/fields.rs:376.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

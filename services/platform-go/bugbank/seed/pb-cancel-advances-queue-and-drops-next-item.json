@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cancel-advances-queue-and-drops-next-item",
+  "bank": "production",
+  "language": "Rust",
+  "class": "cancel-advances-queue-and-drops-next-item",
+  "category": "ui-state",
+  "trigger": "Cancel path calls close handler that pops next queued message before event teardown",
+  "guard_missing": "Cancel should clear current message without advancing the queue, or clear queue explicitly",
+  "root_cause": "Cancel calls the close handler, which advances the queue so the next message flashes, logs, then drops.",
+  "example": "Messages A, B, C queued; cancel shows B for one frame, logs it, drops it, then C appears",
+  "fix_example": "Clear the current message without advancing the queue, or drop the queue explicitly on cancel.",
+  "trap": "Not a bug when cancel semantics intentionally skip remaining queued messages.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "lenonk/vana-client",
+    "pr_number": 423,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by lenonk (MIT); verbatim comment not stored. Source: https://github.com/lenonk/vana-client/pull/423#discussion_r4792306324 at crates/vana-client/src/client/event.rs:4369.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

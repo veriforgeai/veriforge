@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-fallback-placeholder-exposed-as-literal-pattern",
+  "bank": "production",
+  "language": "Go",
+  "class": "fallback-placeholder-exposed-as-literal-pattern",
+  "category": "api-contract",
+  "trigger": "API maps catch-all routing placeholder to equals pattern; schema exposes it",
+  "guard_missing": "Recognize sentinel pattern values; represent fallback routing explicitly or omit field",
+  "root_cause": "Catch-all placeholder maps to equals matcher, so consumers treat it as real pattern",
+  "example": "Deployment preview reports catch-all label as equals pattern; copied config matches no branch",
+  "fix_example": "Recognize fallback placeholder and omit branch tracking, or model fallback routing explicitly",
+  "trap": "Service emits fallback label only with dedicated type consumers",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "vercel/terraform-provider-vercel",
+    "pr_number": 598,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by dglsparsons (MPL-2.0); verbatim comment not stored. Source: https://github.com/vercel/terraform-provider-vercel/pull/598#discussion_r3970519982 at client/environment.go:168.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

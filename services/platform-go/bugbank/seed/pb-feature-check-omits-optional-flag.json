@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-feature-check-omits-optional-flag",
+  "bank": "production",
+  "language": "Go",
+  "class": "feature-check-omits-optional-flag",
+  "category": "api-contract",
+  "trigger": "Capability detection checks only required feature bit and ignores optional flag",
+  "guard_missing": "Support when either required or optional feature bit is advertised",
+  "root_cause": "Capability detection checks only the required feature bit and ignores the optional staging bit.",
+  "example": "Node advertises only optional taproot channel feature; server reports support as false",
+  "fix_example": "Treat capability as supported when either the required or the optional feature bit is advertised.",
+  "trap": "Not a bug when protocol specifies optional bit alone does not enable capability",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "lightninglabs/pool",
+    "pr_number": 468,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Roasbeef (MIT); verbatim comment not stored. Source: https://github.com/lightninglabs/pool/pull/468#discussion_r1370916251 at rpcserver.go:193.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

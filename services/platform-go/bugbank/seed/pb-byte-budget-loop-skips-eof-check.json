@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-byte-budget-loop-skips-eof-check",
+  "bank": "production",
+  "language": "Rust",
+  "class": "byte-budget-loop-skips-eof-check",
+  "category": "api-contract",
+  "trigger": "Bounded read loop stops at zero byte budget without verifying EOF",
+  "guard_missing": "Poll until EOF and size-check every chunk, including a zero limit",
+  "root_cause": "Loop exits when byte budget hits zero without checking EOF, accepting truncated or zero-limit nonempty bodies.",
+  "example": "Limit 4 with chunks of 4 and 1 returns truncated body; zero limit accepts nonempty stream",
+  "fix_example": "Read every chunk until EOF, accumulating length and failing when total exceeds max_size, including a zero limit.",
+  "trap": "Safe when zero limit rejects unconditionally or loop drains to EOF first",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "eclipse-opensovd/opensovd-core",
+    "pr_number": 246,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/eclipse-opensovd/opensovd-core/pull/246#discussion_r4666530108 at opensovd-core/src/updates.rs:474.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

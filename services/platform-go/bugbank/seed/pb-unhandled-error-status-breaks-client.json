@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unhandled-error-status-breaks-client",
+  "bank": "production",
+  "language": "Rust",
+  "class": "unhandled-error-status-breaks-client",
+  "category": "api-contract",
+  "trigger": "Server returns error status with plain-text body client only decodes for success and not-found",
+  "guard_missing": "Client handles every server error status before decoding response body",
+  "root_cause": "Server returns plain-text BAD_REQUEST while client decodes JSON for all responses except OK and NOT_FOUND.",
+  "example": "Endpoint adds BAD_REQUEST text response while client matches only OK and NOT_FOUND then decodes JSON",
+  "fix_example": "Return structured JSON error bodies the client decodes, or handle every error status before JSON parsing.",
+  "trap": "Not a bug when client and server share one structured error format.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "jelmer/ognibuild",
+    "pr_number": 602,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jelmer (GPL-2.0); verbatim comment not stored. Source: https://github.com/jelmer/ognibuild/pull/602#discussion_r4899477075 at src/bin/dep-server.rs:34.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

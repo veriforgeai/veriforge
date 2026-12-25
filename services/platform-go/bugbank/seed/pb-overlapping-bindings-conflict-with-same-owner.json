@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-overlapping-bindings-conflict-with-same-owner",
+  "bank": "production",
+  "language": "Go",
+  "class": "overlapping-bindings-conflict-with-same-owner",
+  "category": "resource-lifecycle",
+  "trigger": "Same workload reserving overlapping addresses like 0.0.0.0 and :: is rejected",
+  "guard_missing": "Allow overlapping bindings owned by the same process or workload",
+  "root_cause": "Reservation conflict rejects overlapping bindings from the same owner unless IPs are identical, so dual-stack fails.",
+  "example": "Workload publishing one port on IPv4 wildcard and IPv6 fails its second binding",
+  "fix_example": "Allow overlapping bindings owned by the same workload, or claim only the widest binding.",
+  "trap": "Not a bug when overlapping bindings belong to distinct processes",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "microsoft/dcp",
+    "pr_number": 159,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sebastienros (MIT); verbatim comment not stored. Source: https://github.com/microsoft/dcp/pull/159#discussion_r5024779131 at internal/statestore/ports.go:182.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

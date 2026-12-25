@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-poison-error-guard-held-retry-deadlock-go",
+  "bank": "production",
+  "language": "Go",
+  "class": "poison-error-guard-held-retry-deadlock",
+  "category": "concurrency",
+  "trigger": "PoisonError value holding mutex guard outlives failed lock call",
+  "guard_missing": "drop error guard before re-locking same mutex or recover guard explicitly",
+  "root_cause": "PoisonError keeps the guard alive, so retrying the lock while holding the error deadlocks.",
+  "example": "retry path locks the mutex again while the returned PoisonError still owns the previous guard",
+  "fix_example": "Drop the poison error and its guard before re-locking, or recover the guard explicitly.",
+  "trap": "Not a bug when the guard is dropped before any retry attempt.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "lucumr.pocoo.org",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (lucumr.pocoo.org); verbatim page text not stored. Source: https://lucumr.pocoo.org/2026/11/25/poisoning/. Merged near-duplicate pattern: Generalized pattern from public documentation case study (lucumr.pocoo.org); verbatim page text not stored. Source: https://lucumr.pocoo.org/2026/11/25/poisoning.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

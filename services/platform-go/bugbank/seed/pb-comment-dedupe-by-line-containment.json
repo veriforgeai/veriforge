@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-comment-dedupe-by-line-containment",
+  "bank": "production",
+  "language": "Go",
+  "class": "comment-dedupe-by-line-containment",
+  "category": "data-integrity",
+  "trigger": "Comment merging drops lines already contained in any earlier comment line, including blanks",
+  "guard_missing": "Dedupe should compare whole comment blocks in order, not individual substrings",
+  "root_cause": "Dedupe checks each line for containment in earlier comments, stripping shared URL lines and following paragraph breaks.",
+  "example": "Two distinct comments sharing a common URL line lose paragraph breaks and trailing lines",
+  "fix_example": "Compare whole normalized comment strings in order instead of per-line containment before merging.",
+  "trap": "Not a bug when comments are truly identical after normalization",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "google/keep-sorted",
+    "pr_number": 132,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by KatrinaHoffert (Apache-2.0); verbatim comment not stored. Source: https://github.com/google/keep-sorted/pull/132#discussion_r3787273070 at keepsorted/block.go:285.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

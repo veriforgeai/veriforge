@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stale-prop-snapshot-discards-save-result",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "stale-prop-snapshot-discards-save-result",
+  "category": "data-integrity",
+  "trigger": "Save result reconciled against prop captured by identity, discarded when prop changed",
+  "guard_missing": "Record latest prop in a ref when save answers",
+  "root_cause": "Save result reconciled against the prop captured at click time, so a refreshed prop discards the saved site.",
+  "example": "Environment refreshes during second save; saved item hidden and next save drops it",
+  "fix_example": "Record latest serverSites in a ref and merge the save response against that current value.",
+  "trap": "Prop object identity never changes between save start and response",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "future-agi/future-agi",
+    "pr_number": 15349,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by commitPirate (Apache-2.0); verbatim comment not stored. Source: https://github.com/future-agi/future-agi/pull/15349#discussion_r5045155742 at frontend/src/sections/simulate/environments/workspace/world/AllowedSites.tsx:52.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

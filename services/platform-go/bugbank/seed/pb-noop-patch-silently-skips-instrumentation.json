@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-noop-patch-silently-skips-instrumentation",
+  "bank": "production",
+  "language": "Python",
+  "class": "noop-patch-silently-skips-instrumentation",
+  "category": "error-handling",
+  "trigger": "provider enables automatic patching but patch methods are no-ops",
+  "guard_missing": "implement patch or warn loudly that instrumentation is skipped",
+  "root_cause": "The provider's patch and patch_all are silent no-ops although tracing enables automatic patching by default.",
+  "example": "tracing client claims auto-instrumentation while HTTP and SDK calls stay uninstrumented",
+  "fix_example": "Implement patch and patch_all, or warn loudly that automatic instrumentation is skipped for this provider.",
+  "trap": "When the provider documents unsupported patching and warns loudly.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "aws-powertools/powertools-lambda-python",
+    "pr_number": 8366,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by iblancasa (MIT-0); verbatim comment not stored. Source: https://github.com/aws-powertools/powertools-lambda-python/pull/8366#discussion_r4081883391 at aws_lambda_powertools/tracing/opentelemetry.py:101.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

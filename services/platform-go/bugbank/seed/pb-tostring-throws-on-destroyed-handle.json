@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-tostring-throws-on-destroyed-handle",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "tostring-throws-on-destroyed-handle",
+  "category": "error-handling",
+  "trigger": "Implicit string coercion of foreign resource wrapper after destroy released guard",
+  "guard_missing": "Skip toString coercion or guard null pointer before cloning",
+  "root_cause": "toString clones the pointer after destroy released the guard, throwing UnexpectedNullPointer during implicit string coercion or logging.",
+  "example": "Template literal on destroyed exception inside logging throws null pointer error",
+  "fix_example": "Return a safe string from toString for destroyed handles instead of throwing during clonePointer.",
+  "trap": "Not a bug when the handle is guaranteed alive during string coercion",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "fedimint/fedimint-sdk",
+    "pr_number": 467,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by MrImmortal09 (MIT); verbatim comment not stored. Source: https://github.com/fedimint/fedimint-sdk/pull/467#discussion_r4293732724 at js/react-native/react-native-bindings/src/generated/fedimint_sdk.ts:2373.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript",
+      "js-runtime-spec"
+    ]
+  }
+}

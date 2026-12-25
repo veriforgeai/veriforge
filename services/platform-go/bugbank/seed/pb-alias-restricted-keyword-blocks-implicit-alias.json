@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-alias-restricted-keyword-blocks-implicit-alias",
+  "bank": "production",
+  "language": "Go",
+  "class": "alias-restricted-keyword-blocks-implicit-alias",
+  "category": "api-contract",
+  "trigger": "Keyword added to alias-restricted set blocks its use as implicit table alias",
+  "guard_missing": "Restrict only keywords that cannot legally follow a table reference",
+  "root_cause": "Alias-restricted keyword set includes FETCH, blocking implicit table alias use, though FETCH never legally follows a table.",
+  "example": "SELECT a FROM t fetch ORDER BY a fails because fetch is rejected as alias",
+  "fix_example": "Do not restrict FETCH as implicit alias; it cannot appear directly after a table.",
+  "trap": "Safe when keyword genuinely cannot appear after a table in the dialect",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "AfterShip/clickhouse-sql-parser",
+    "pr_number": 365,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by git-hulk (MIT); verbatim comment not stored. Source: https://github.com/AfterShip/clickhouse-sql-parser/pull/365#discussion_r4836678320 at parser/parser_query.go:450.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

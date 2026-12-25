@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-retry-path-entered-before-outcome-initialized",
+  "bank": "production",
+  "language": "Go",
+  "class": "retry-path-entered-before-outcome-initialized",
+  "category": "resource-lifecycle",
+  "trigger": "Retry state entered from inspection failure before removal outcome is initialized",
+  "guard_missing": "Initialize removal outcome when unset instead of trusting retry state",
+  "root_cause": "Retry state checked instead of outcome initialized; inspection-failure retry path leaves removal outcome zero.",
+  "example": "Zero outcome assigned after successful deletion leaves finalizer unreleased",
+  "fix_example": "Initialize the removal outcome whenever unset rather than testing the current retry state.",
+  "trap": "Not a bug when removal outcome is initialized on every entry path",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "microsoft/dcp",
+    "pr_number": 399,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/microsoft/dcp/pull/399#discussion_r4971828066 at controllers/physical_container_controller.go:1679.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

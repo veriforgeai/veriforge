@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-prefix-eval-misses-special-constant-arm",
+  "bank": "production",
+  "language": "Rust",
+  "class": "prefix-eval-misses-special-constant-arm",
+  "category": "api-contract",
+  "trigger": "Prefix expression evaluation handles literal numbers but omits the special pi constant",
+  "guard_missing": "no branch converts pi or plus-signed constants into numeric values",
+  "root_cause": "Prefix evaluation handles Number with Plus/Minus and Pi with Minus, but omits the Pi-Plus arm.",
+  "example": "Expression +pi raises a parse error while -pi evaluates fine",
+  "fix_example": "Add the PiConstant-Plus prefix arm returning PI, or unify constants under the numeric branch.",
+  "trap": "Not a bug when all constants share the literal-number evaluator branch",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "rigetti/quil-rs",
+    "pr_number": 538,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by edyounis (Apache-2.0); verbatim comment not stored. Source: https://github.com/rigetti/quil-rs/pull/538#discussion_r4670067042 at quil-rs/src/expression/mod.rs:628.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

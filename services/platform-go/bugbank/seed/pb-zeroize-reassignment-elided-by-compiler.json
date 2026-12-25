@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-zeroize-reassignment-elided-by-compiler",
+  "bank": "production",
+  "language": "Rust",
+  "class": "zeroize-reassignment-elided-by-compiler",
+  "category": "security",
+  "trigger": "Zeroize method resets state by reassigning default seed instead of volatile wiping",
+  "guard_missing": "Use proper zeroize trait requiring DefaultIsZeroes on the seed type",
+  "root_cause": "Zeroize implementation overwrites state by reassigning a default seed, which the compiler may optimize away.",
+  "example": "Compiler may elide zeroing stores, giving false assurance that secret material was erased",
+  "fix_example": "Implement proper zeroization through the zeroize trait with DefaultIsZeroes so wiping uses volatile writes.",
+  "trap": "Not a bug when a dedicated zeroize crate performs volatile wiping of all secret state.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "tari-project/tari-crypto",
+    "pr_number": 183,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by AaronFeickert (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/tari-project/tari-crypto/pull/183#discussion_r1263877410 at src/deterministic_randomizer.rs:165.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

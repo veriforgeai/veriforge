@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-resumed-continuation-accepted-as-full-reply",
+  "bank": "production",
+  "language": "Python",
+  "class": "resumed-continuation-accepted-as-full-reply",
+  "category": "api-contract",
+  "trigger": "Resumed paused call re-sends original input and accepts sidecar continuation reply as complete",
+  "guard_missing": "Preserve earlier reply and usage across resume or fail call when continuation cannot be carried",
+  "root_cause": "Resume re-sends the original input and treats the sidecar's held continuation as a complete reply.",
+  "example": "Paused call resumption returns only continuation text and usage, dropping first part silently",
+  "fix_example": "Persist the first reply part and usage before pausing; merge continuation or fail the call.",
+  "trap": "When the paused request produced no output before pausing",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "UKGovernmentBEIS/inspect_ai",
+    "pr_number": 7494,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by dragonstyle (MIT); verbatim comment not stored. Source: https://github.com/UKGovernmentBEIS/inspect_ai/pull/7494#discussion_r5027124700 at src/inspect_ai/model/_providers/google.py:964.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

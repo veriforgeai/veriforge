@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-bounded-log-queue-silently-drops-records",
+  "bank": "production",
+  "language": "Python",
+  "class": "bounded-log-queue-silently-drops-records",
+  "category": "error-handling",
+  "trigger": "Bounded async logging queue fills faster than listener drains it",
+  "guard_missing": "Full queue drops records without blocking, counting, or spilling",
+  "root_cause": "Bounded queue handler discards log records when full without blocking, counting, or surfacing the queue.Full error.",
+  "example": "QueueHandler on maxsize 100 queue discards log records under burst load with no error or metric",
+  "fix_example": "Use an unbounded or larger queue, or catch queue.Full and count, log, or spill dropped records.",
+  "trap": "Not a bug when dropping logs under overload is deliberate and observable.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "runebook.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (runebook.dev); verbatim page text not stored. Source: https://runebook.dev/en/docs/python/library/logging.handlers/logging.handlers.QueueListener.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

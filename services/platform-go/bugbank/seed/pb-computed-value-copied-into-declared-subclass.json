@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-computed-value-copied-into-declared-subclass",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "computed-value-copied-into-declared-subclass",
+  "category": "api-contract",
+  "trigger": "Computed callback value of parent class copied into declared subclass",
+  "guard_missing": "No runtime check that value is instance of declared type",
+  "root_cause": "Computed callback returns unknown; copying parent value into subclass silently drops subclass fields.",
+  "example": "Computed Money value fills Fee typed field and silently loses Fee fields",
+  "fix_example": "Check computed value against declared subclass before copying; otherwise reject the mixed body.",
+  "trap": "Not a bug when value is constructed as subclass or validated before copying",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cardstack/boxel",
+    "pr_number": 8536,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by habdelra (MIT); verbatim comment not stored. Source: https://github.com/cardstack/boxel/pull/8536#discussion_r5047193901 at packages/runtime-common/translator/translate.ts:544.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

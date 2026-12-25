@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-nan-equality-collapses-payload-bits",
+  "bank": "production",
+  "language": "Rust",
+  "class": "nan-equality-collapses-payload-bits",
+  "category": "data-integrity",
+  "trigger": "Lossless fitting compares non-finite values by equality so distinct NaN payloads match",
+  "guard_missing": "Use bitwise comparison for lossless non-finite values to reject payload changes",
+  "root_cause": "Non-finite Swing branch uses equal_or_nan, merging distinct lossless NaN payloads despite new bitwise predicate.",
+  "example": "Regular series alternating two NaN payloads is stored as one Swing model losing bits",
+  "fix_example": "Reject lossless NaN runs in non-finite branch using bitwise equality, preserving payloads per value.",
+  "trap": "Not a bug for lossy error bounds where NaN payload bits are irrelevant.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ModelarData/ModelarDB-RS",
+    "pr_number": 449,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/ModelarData/ModelarDB-RS/pull/449#discussion_r4670135556 at crates/modelardb_compression/src/models/swing.rs:110.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

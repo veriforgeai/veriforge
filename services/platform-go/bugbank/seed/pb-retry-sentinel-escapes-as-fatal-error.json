@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-retry-sentinel-escapes-as-fatal-error",
+  "bank": "production",
+  "language": "Go",
+  "class": "retry-sentinel-escapes-as-fatal-error",
+  "category": "error-handling",
+  "trigger": "Retry-once sentinel from twice-failed overridden test propagates and aborts the run",
+  "guard_missing": "Overridden test must record second retry failure as failed, not return error",
+  "root_cause": "RunTest returns retry-once sentinel after second failure instead of recording a failed result.",
+  "example": "Known-failing forced-pass test with retry enabled runs twice, returns sentinel, stops remaining tests",
+  "fix_example": "On second retry-once, record stage as Failed instead of returning sentinel error that aborts the run.",
+  "trap": "Safe when retry errors convert to results or the test lacks overrides",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "coreruleset/go-ftw",
+    "pr_number": 693,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by fzipi (Apache-2.0); verbatim comment not stored. Source: https://github.com/coreruleset/go-ftw/pull/693#discussion_r4543939617 at runner/run.go:131.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

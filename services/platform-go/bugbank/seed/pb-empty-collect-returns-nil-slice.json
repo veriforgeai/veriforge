@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-empty-collect-returns-nil-slice",
+  "bank": "production",
+  "language": "Go",
+  "class": "empty-collect-returns-nil-slice",
+  "category": "api-contract",
+  "trigger": "Replacing preallocated slice with slices.Collect returns nil for empty map",
+  "guard_missing": "Use preallocated empty slice or normalize nil to empty before return",
+  "root_cause": "slices.Collect returns nil for an empty map, changing Keys from a non-nil empty slice to nil.",
+  "example": "Registry with zero entries returns nil keys slice, breaking caller's non-nil expectation",
+  "fix_example": "Collect into a preallocated empty slice with slices.AppendSeq, or normalize nil to an empty slice.",
+  "trap": "Not a bug when callers only range over the result and treat nil as empty",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "github/gh-aw-mcpg",
+    "pr_number": 18666,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/github/gh-aw-mcpg/pull/18666#discussion_r4954937113 at internal/syncutil/registry.go:67.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-parse-accepts-value-marshal-rejects",
+  "bank": "production",
+  "language": "Go",
+  "class": "parse-accepts-value-marshal-rejects",
+  "category": "api-contract",
+  "trigger": "Parser accepts timestamp offset that JSON marshaling later rejects",
+  "guard_missing": "Verify value can be encoded before performing side effects",
+  "root_cause": "Parsing accepts timezone offsets up to hour 24, but encoding rejects offsets past hour 23.",
+  "example": "Offset plus twenty-four hours passes parse then fails marshal after upload",
+  "fix_example": "Validate the parsed timestamp can be encoded before upload, and reject offsets outside RFC 3339 bounds.",
+  "trap": "When parser and encoder accept an identical value domain.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "basecamp/fizzy-cli",
+    "pr_number": 237,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/basecamp/fizzy-cli/pull/237#discussion_r4837088292 at internal/commands/timestamps.go:26.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

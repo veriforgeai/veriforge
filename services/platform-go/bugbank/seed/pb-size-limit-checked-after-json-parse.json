@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-size-limit-checked-after-json-parse",
+  "bank": "production",
+  "language": "Rust",
+  "class": "size-limit-checked-after-json-parse",
+  "category": "security",
+  "trigger": "Oversized relay message is parsed into JSON before byte limit checked",
+  "guard_missing": "Reject messages over byte limit before parsing or state updates",
+  "root_cause": "Shared frame handler parses JSON before checking the byte limit, so an oversized relay message fully deserializes first.",
+  "example": "Browser receive path fully deserializes a huge text message before the 64 KiB cap rejects it",
+  "fix_example": "Reject messages exceeding MAX_MESSAGE_BYTES at handler entry, before JSON parsing or pagination-state updates.",
+  "trap": "Not a bug when the transport already enforces the same cap before parsing.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "fedimint/fedimint-sdk",
+    "pr_number": 471,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by zeenix (MIT); verbatim comment not stored. Source: https://github.com/fedimint/fedimint-sdk/pull/471#discussion_r4401293998 at rust/fedimint-sdk/src/discovery.rs:237.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

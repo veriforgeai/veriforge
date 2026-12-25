@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-bytes-reader-not-drained-after-success",
+  "bank": "production",
+  "language": "Go",
+  "class": "bytes-reader-not-drained-after-success",
+  "category": "resource-lifecycle",
+  "trigger": "Reading buffered bytes via Bytes() leaves source reader unread after upload",
+  "guard_missing": "Drain buffered reader after success so callers see consumed input",
+  "root_cause": "Upload copies buffered bytes without advancing source reader, so caller sees input unread",
+  "example": "Upload succeeds, yet the caller's buffered reader still holds every byte unread",
+  "fix_example": "After successful upload, drain buffered reader past its bytes so callers see consumed input",
+  "trap": "No bug when caller discards reader and never checks its position",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "thanos-io/objstore",
+    "pr_number": 306,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by bwplotka (Apache-2.0); verbatim comment not stored. Source: https://github.com/thanos-io/objstore/pull/306#discussion_r4859185254 at providers/s3/s3.go:597.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

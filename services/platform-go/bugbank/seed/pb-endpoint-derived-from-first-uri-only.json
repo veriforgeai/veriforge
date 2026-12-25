@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-endpoint-derived-from-first-uri-only",
+  "bank": "production",
+  "language": "Rust",
+  "class": "endpoint-derived-from-first-uri-only",
+  "category": "api-contract",
+  "trigger": "REST endpoint derived from first configured URI while clients use all URIs",
+  "guard_missing": "Try each configured URI until one answers, or require all healthy",
+  "root_cause": "REST endpoint always derived from the first configured URI, failing memory reporting when that URI is down.",
+  "example": "First gRPC URI down while second healthy; benchmark succeeds but memory report always fails",
+  "fix_example": "Try each configured URI's REST endpoint until one answers, or require all URIs healthy.",
+  "trap": "Not a bug when only one URI is supported by configuration",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "qdrant/bfb",
+    "pr_number": 158,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (unknown); verbatim comment not stored. Source: https://github.com/qdrant/bfb/pull/158#discussion_r3593688117 at src/main.rs:63.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

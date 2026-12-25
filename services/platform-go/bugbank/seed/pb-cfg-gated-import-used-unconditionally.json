@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cfg-gated-import-used-unconditionally",
+  "bank": "production",
+  "language": "Rust",
+  "class": "cfg-gated-import-used-unconditionally",
+  "category": "api-contract",
+  "trigger": "Import gated to test or Windows builds but referenced in non-test non-Windows signatures",
+  "guard_missing": "Gate the import for all compiled platforms or gate the using code",
+  "root_cause": "Duration import is cfg-gated to test or Windows, yet non-test non-Windows signatures reference it unconditionally.",
+  "example": "Ubuntu non-test build fails unresolved Duration while test build compiles",
+  "fix_example": "Gate the Duration import for all compiled platforms, or gate the signatures using it.",
+  "trap": "When the using code is itself gated to the same platforms",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pumni/Sky-Auto-Player",
+    "pr_number": 543,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by pumni (GPL-3.0); verbatim comment not stored. Source: https://github.com/pumni/Sky-Auto-Player/pull/543#discussion_r4370463146 at rust/xtask/src/process.rs:11.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

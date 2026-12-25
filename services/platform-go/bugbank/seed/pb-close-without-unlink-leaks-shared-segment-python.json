@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-close-without-unlink-leaks-shared-segment-python",
+  "bank": "production",
+  "language": "Python",
+  "class": "close-without-unlink-leaks-shared-segment",
+  "category": "resource-lifecycle",
+  "trigger": "Process releases shared memory block with close() but never calls unlink() after last user.",
+  "guard_missing": "unlink() when last process detaches, or owner cleanup in finally.",
+  "root_cause": "Close only releases the process handle; the named shared memory segment persists until the last user calls unlink.",
+  "example": "Worker attaches to created shared memory segment, closes handle, segment name remains leaked in OS.",
+  "fix_example": "Call unlink in an owner finally block once no process needs the segment, not only close.",
+  "trap": "Block intentionally persists for processes spawned later that already know its name.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "docs.python.org",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (docs.python.org); verbatim page text not stored. Source: https://docs.python.org/3/library/multiprocessing.shared_memory.html. Merged near-duplicate pattern: Generalized pattern from public documentation case study (www.stanza.dev); verbatim page text not stored. Source: https://www.stanza.dev/courses/python-concurrency/multiprocessing-shared/python-concurrency-shared-memory.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

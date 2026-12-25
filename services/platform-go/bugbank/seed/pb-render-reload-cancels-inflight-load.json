@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-render-reload-cancels-inflight-load",
+  "bank": "production",
+  "language": "Rust",
+  "class": "render-reload-cancels-inflight-load",
+  "category": "concurrency",
+  "trigger": "Component calls reload during render on each re-render, cancelling the in-flight load",
+  "guard_missing": "Trigger reload once on mount or only when no load is in flight",
+  "root_cause": "Render calls reload unconditionally, replacing and cancelling any in-flight load, so loading restarts on every re-render.",
+  "example": "Inspector render invokes guard library reload, aborting prior scan; chips stay on raw IDs",
+  "fix_example": "Trigger reload once on mount or observe the library and reload only when idle; notify on completion.",
+  "trap": "Not a bug when reload is idempotent or render runs only once.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "doveide/dove",
+    "pr_number": 615,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by wizardengineer (Apache-2.0); verbatim comment not stored. Source: https://github.com/doveide/dove/pull/615#discussion_r4957214867 at crates/dove/src/flow_editor/inspector.rs:315.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

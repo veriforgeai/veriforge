@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-soft-error-close-skips-delay-guard",
+  "bank": "production",
+  "language": "Rust",
+  "class": "soft-error-close-skips-delay-guard",
+  "category": "error-handling",
+  "trigger": "Soft execution failure closes position account, bypassing requested-close delay check",
+  "guard_missing": "Error-path close must honor nonzero request-change delay like expiry path",
+  "root_cause": "Soft execution failure closes empty position immediately, skipping requested-close delay that expiry path honors.",
+  "example": "Keeper run with throw disabled closes empty position at once despite pending delayed close",
+  "fix_example": "Skip error-path close while request-change delay is nonzero, matching expiry arm behavior.",
+  "trap": "Not a bug when no close delay or execution failure is fatal",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "gmsol-labs/gmx-solana",
+    "pr_number": 555,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by crypto1gmt (NOASSERTION); verbatim comment not stored. Source: https://github.com/gmsol-labs/gmx-solana/pull/555#discussion_r4860340732 at programs/store/src/ops/order.rs:1594.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

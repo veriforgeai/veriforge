@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-import-time-stdlib-patch-never-restored",
+  "bank": "production",
+  "language": "Python",
+  "class": "import-time-stdlib-patch-never-restored",
+  "category": "resource-lifecycle",
+  "trigger": "Module import overwrites a stdlib class attribute with no restore path",
+  "guard_missing": "Use a private inspects copy or restore attribute on unload",
+  "root_cause": "Import overwrites stdlib inspect.BlockFinder globally with no restore path, leaking the patch to all users.",
+  "example": "Overwriting inspect.BlockFinder at import leaks into all other library users",
+  "fix_example": "Use a private patched inspect copy, or restore the original attribute when unloaded.",
+  "trap": "Not a bug when the patch is scoped to a local copy or restored deterministically",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pyutils/line_profiler",
+    "pr_number": 442,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Erotemic (NOASSERTION); verbatim comment not stored. Source: https://github.com/pyutils/line_profiler/pull/442#discussion_r4113144667 at line_profiler/line_profiler.py:216.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

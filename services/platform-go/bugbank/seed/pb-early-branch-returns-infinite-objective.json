@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-early-branch-returns-infinite-objective",
+  "bank": "production",
+  "language": "Python",
+  "class": "early-branch-returns-infinite-objective",
+  "category": "error-handling",
+  "trigger": "Guard converts non-finite objective to penalty, but an early branch returns infinity",
+  "guard_missing": "Apply the finite-value guard to every early return path in the objective",
+  "root_cause": "Zero-variance branch returns infinite objective before the newly added finite-value guard runs",
+  "example": "Zero variance makes the likelihood helper return infinity, so the optimizer line search fails",
+  "fix_example": "Return the finite maximum penalty from every early non-finite branch, including zero-variance likelihood cases",
+  "trap": "Not a bug when the optimizer already rejects infinite objective points",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Nixtla/statsforecast",
+    "pr_number": 1212,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/Nixtla/statsforecast/pull/1212#discussion_r3918752841 at python/statsforecast/arima.py:386.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

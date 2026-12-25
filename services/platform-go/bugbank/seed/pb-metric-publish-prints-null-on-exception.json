@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-metric-publish-prints-null-on-exception",
+  "bank": "production",
+  "language": "Python",
+  "class": "metric-publish-prints-null-on-exception",
+  "category": "error-handling",
+  "trigger": "Metrics publish flag stays true when context body raises before metric is built",
+  "guard_missing": "Only print the metric payload when it is non-null",
+  "root_cause": "Publish flag only clears on normal exit, so an exception still prints an empty metric payload.",
+  "example": "Raising inside single-metric context prints literal null line to stdout",
+  "fix_example": "Guard the emit with both the publish flag and a non-null metric before printing.",
+  "trap": "Not a bug when the exception path resets the publish flag",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "aws-powertools/powertools-lambda-python",
+    "pr_number": 8797,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by blacksoxx (MIT-0); verbatim comment not stored. Source: https://github.com/aws-powertools/powertools-lambda-python/pull/8797#discussion_r4539323348 at aws_lambda_powertools/metrics/base.py:676.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-slope-uses-residual-end-time",
+  "bank": "production",
+  "language": "Rust",
+  "class": "slope-uses-residual-end-time",
+  "category": "data-integrity",
+  "trigger": "Segment with residuals computes slope from residual end_time paired with model last_value",
+  "guard_missing": "Exclude residual timestamps and use last model timestamp for slope endpoints",
+  "root_cause": "Irregular Swing path pairs residual end_time with model last_value, yielding wrong slope for SUM and AVG.",
+  "example": "Optimized SUM and AVG return wrong slope for irregular Swing segment with residuals",
+  "fix_example": "Compute slope after excluding residual timestamps, using the last model timestamp for endpoints.",
+  "trap": "Not a bug when segment has no residuals or only regular spacing.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ModelarData/ModelarDB-RS",
+    "pr_number": 449,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/ModelarData/ModelarDB-RS/pull/449#discussion_r4670135686 at crates/modelardb_compression/src/models/swing.rs:268.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-flex-sizing-ignored-under-block-parent",
+  "bank": "production",
+  "language": "Rust",
+  "class": "flex-sizing-ignored-under-block-parent",
+  "category": "ui-state",
+  "trigger": "Flex child sizing utilities attach under parent using plain block display.",
+  "guard_missing": "Parent container must declare flex layout for child grow and scroll constraints.",
+  "root_cause": "Floating parent uses default block display, so child flex_1 and min_h_0 ignored, content clips.",
+  "example": "Scroll pane sets flex grow inside block container, so full content height gets clipped.",
+  "fix_example": "Give card flex column display and set explicit max height on scrollable child.",
+  "trap": "Not a bug when parent uses flex column or children carry explicit heights.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "doveide/dove",
+    "pr_number": 615,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by wizardengineer (Apache-2.0); verbatim comment not stored. Source: https://github.com/doveide/dove/pull/615#discussion_r4957214873 at crates/dove/src/flow_editor/tools_sheet.rs:466.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

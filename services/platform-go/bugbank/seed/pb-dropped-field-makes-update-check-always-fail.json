@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-dropped-field-makes-update-check-always-fail",
+  "bank": "production",
+  "language": "Go",
+  "class": "dropped-field-makes-update-check-always-fail",
+  "category": "api-contract",
+  "trigger": "Conversion drops field, so old object never has it and update immutability check always fires",
+  "guard_missing": "Update check compares field only when old object can carry it",
+  "root_cause": "Conversion drops the reload field, so every reload update compares it against a missing old value and rejects.",
+  "example": "Stored object converted without reload field; re-applying same manifest with reload true fails every update",
+  "fix_example": "Warn on update as on create since old object never carries reload.",
+  "trap": "Not a bug when the old object retains the field through conversion.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "k0rdent/kcm",
+    "pr_number": 3262,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by wahabmk (Apache-2.0); verbatim comment not stored. Source: https://github.com/k0rdent/kcm/pull/3262#discussion_r4967884328 at internal/webhook/legacy_servicespec.go:115.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

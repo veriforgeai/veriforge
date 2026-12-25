@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-binding-check-walks-nested-input-types",
+  "bank": "production",
+  "language": "Go",
+  "class": "binding-check-walks-nested-input-types",
+  "category": "api-contract",
+  "trigger": "Type-binding check recursively collects nested input types that generation never binds",
+  "guard_missing": "Binding validation should inspect only direct variable types, not nested inputs",
+  "root_cause": "Dedupe checks each line for containment in earlier comments, stripping shared URL lines and following breaks.",
+  "example": "Hand-written outer input struct leaves nested inner input unbound and generation fails",
+  "fix_example": "Validate only the named type of each operation variable; drop recursive walk of nested input fields.",
+  "trap": "Not a bug when recursive type is referenced directly by an operation variable",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "gqlgo/gqlgenc",
+    "pr_number": 364,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Yamashou (MIT); verbatim comment not stored. Source: https://github.com/gqlgo/gqlgenc/pull/364#discussion_r4597206482 at generator/generator.go:594.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

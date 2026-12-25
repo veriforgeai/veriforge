@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-opaque-capture-size-assumed-fixed",
+  "bank": "production",
+  "language": "Rust",
+  "class": "opaque-capture-size-assumed-fixed",
+  "category": "api-contract",
+  "trigger": "Fixed-size output buffers passed to opaque capture descriptor data calls",
+  "guard_missing": "query descriptor buffer properties for capture descriptor data size",
+  "root_cause": "Opaque capture buffers use hard-coded 48 and 24 byte sizes instead of querying implementation-defined descriptor capture sizes.",
+  "example": "48-byte capture buffer overflows on GPU with larger sampler descriptor payload",
+  "fix_example": "Query descriptor buffer capture sizes from device properties and size each output buffer accordingly.",
+  "trap": "Not a bug when capture sizes are queried or guaranteed by the specification.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "hgaiser/pixelforge",
+    "pr_number": 11,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (BSD-2-Clause); verbatim comment not stored. Source: https://github.com/hgaiser/pixelforge/pull/11#discussion_r3191682361 at src/converter/mod.rs:660.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

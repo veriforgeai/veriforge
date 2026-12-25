@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-using-join-qualified-star-reorders-columns",
+  "bank": "production",
+  "language": "Rust",
+  "class": "using-join-qualified-star-reorders-columns",
+  "category": "api-contract",
+  "trigger": "Qualified star expansion over a USING join drops the synthetic key from its position",
+  "guard_missing": "Keep the USING key first, as the reference engine does, when expanding qualified stars",
+  "root_cause": "Qualified star expansion over a USING join drops the synthetic key from first position, reordering output columns",
+  "example": "SELECT l.* after JOIN ... USING(k) writes (a, k) swapped into a positional insert",
+  "fix_example": "Keep the USING key first when expanding qualified stars so positional inserts match unqualified star order",
+  "trap": "Not a bug when the query selects unqualified stars or explicit columns",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "apache/datafusion-spark",
+    "pr_number": 507,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sunchao (Apache-2.0); verbatim comment not stored. Source: https://github.com/apache/datafusion-spark/pull/507#discussion_r5010496292 at crates/sql/src/planner/expr.rs:780.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

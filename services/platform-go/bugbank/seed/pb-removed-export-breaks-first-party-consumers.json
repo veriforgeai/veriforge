@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-removed-export-breaks-first-party-consumers",
+  "bank": "production",
+  "language": "Python",
+  "class": "removed-export-breaks-first-party-consumers",
+  "category": "api-contract",
+  "trigger": "Public symbols deleted from package init while sibling packages still import",
+  "guard_missing": "Migrate in-repo consumers or keep compatibility aliases through deprecation window",
+  "root_cause": "Breaking release deletes public exports while sibling packages with unbounded version pins still import them.",
+  "example": "First-party MCP package subclasses removed class and raises AttributeError on release",
+  "fix_example": "Migrate in-repo consumers to replacements, or keep compatibility aliases through a deprecation window.",
+  "trap": "No released consumer imports the removed symbol anywhere.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "mckinsey/vizro",
+    "pr_number": 1874,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/mckinsey/vizro/pull/1874#discussion_r4146321109 at vizro-core/src/vizro/models/__init__.py:7.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

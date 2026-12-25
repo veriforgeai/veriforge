@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-thinking-budget-floor-exceeds-max-tokens",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "thinking-budget-floor-exceeds-max-tokens",
+  "category": "api-contract",
+  "trigger": "Reasoning budget floors at 1024 while max tokens can be smaller",
+  "guard_missing": "Budget is not clamped to the output token limit",
+  "root_cause": "Thinking budget floors at 1024 tokens while user max_tokens can be smaller, producing an invalid provider request.",
+  "example": "User sets max tokens to 512; thinking budget 1024 exceeds it and request fails",
+  "fix_example": "Clamp thinking budget below max_tokens with room for the reply, or disable thinking for small limits.",
+  "trap": "Not a bug when max_tokens is always above the minimum thinking budget.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Snap-Mind/snap-mind",
+    "pr_number": 25,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/Snap-Mind/snap-mind/pull/25#discussion_r2923878658 at src/services/providers/adapters/anthropicRequestBuilder.ts:66.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

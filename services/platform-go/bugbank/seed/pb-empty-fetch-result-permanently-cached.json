@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-empty-fetch-result-permanently-cached",
+  "bank": "production",
+  "language": "Go",
+  "class": "empty-fetch-result-permanently-cached",
+  "category": "data-integrity",
+  "trigger": "Guard treats non-nil empty cache entry as populated, so empty fetch results never refresh",
+  "guard_missing": "Cache invalidation is not scoped per cluster and empty results are stored as valid",
+  "root_cause": "Non-nil empty map cached as populated, so node pools created later are never fetched and stay invisible.",
+  "example": "First query before any node pool exists caches an empty map and later pools are invisible",
+  "fix_example": "Invalidate the cache per cluster and do not store empty fetch results as populated.",
+  "trap": "Not a bug when empty results are not cached or cache entries expire or invalidate.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kubernetes-sigs/kubetest2",
+    "pr_number": 355,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by TerryHowe (Apache-2.0); verbatim comment not stored. Source: https://github.com/kubernetes-sigs/kubetest2/pull/355#discussion_r4259801933 at kubetest2-gke/deployer/firewall.go:203.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

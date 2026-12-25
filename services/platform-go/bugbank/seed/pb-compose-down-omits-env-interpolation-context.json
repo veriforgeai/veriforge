@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-compose-down-omits-env-interpolation-context",
+  "bank": "production",
+  "language": "Go",
+  "class": "compose-down-omits-env-interpolation-context",
+  "category": "resource-lifecycle",
+  "trigger": "Teardown builds compose runner without env files or variables its startup path supplied.",
+  "guard_missing": "Reuse same compose environment and env-file reconstruction used during startup for teardown.",
+  "root_cause": "Teardown constructs compose runner without env files startup used for interpolation.",
+  "example": "Up command interpolated variables from env file, but down runs compose without that file.",
+  "fix_example": "Reuse startup compose context reconstruction, including env files and environment, for teardown.",
+  "trap": "When compose file has no variable interpolation, missing env context changes nothing.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "bitdynamics-ab/canton-devkit",
+    "pr_number": 33,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by zheli (NOASSERTION); verbatim comment not stored. Source: https://github.com/bitdynamics-ab/canton-devkit/pull/33#discussion_r3312931235 at internal/cli/localnet/down.go:278.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

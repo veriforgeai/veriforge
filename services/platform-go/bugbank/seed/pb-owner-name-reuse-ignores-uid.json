@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-owner-name-reuse-ignores-uid",
+  "bank": "production",
+  "language": "Go",
+  "class": "owner-name-reuse-ignores-uid",
+  "category": "concurrency",
+  "trigger": "Owner lookup resolves by name only, so a stale request can match a newly created machine",
+  "guard_missing": "Owner reference UID is not compared against the resolved machine's UID",
+  "root_cause": "Owner lookup resolves by name only and never checks owner reference UID, so reused names match the wrong machine.",
+  "example": "Old remediation request names a deleted machine; a new machine with the same name gets rebooted",
+  "fix_example": "Compare the owner reference UID with the resolved machine's UID before acting on it.",
+  "trap": "Not a bug when names are never reused or owners resolve directly by UID.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kubernetes-sigs/cluster-api-provider-kubevirt",
+    "pr_number": 401,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by qinqon (Apache-2.0); verbatim comment not stored. Source: https://github.com/kubernetes-sigs/cluster-api-provider-kubevirt/pull/401#discussion_r4977875331 at controllers/kubevirtremediation_controller.go:103.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

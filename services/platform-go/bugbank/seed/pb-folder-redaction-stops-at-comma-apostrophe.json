@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-folder-redaction-stops-at-comma-apostrophe",
+  "bank": "production",
+  "language": "Python",
+  "class": "folder-redaction-stops-at-comma-apostrophe",
+  "category": "security",
+  "trigger": "Media folder paths redacted by regex excluding commas and apostrophes from unquoted paths.",
+  "guard_missing": "Path redaction lacks branch stopping at message delimiter or matching opening quote.",
+  "root_cause": "Redaction splits path on commas or apostrophes, so names like Earth, Wind & Fire leak hidden remainder.",
+  "example": "Failed scan of /media/music/Earth, Wind & Fire leaves ', Wind & Fire' visible in report.",
+  "fix_example": "Match whole path up to error delimiter; for quoted paths stop only at closing quote.",
+  "trap": "Path is single token without commas, apostrophes or quotes before error message.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "music-assistant/server",
+    "pr_number": 9333,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Bot-MArley (Apache-2.0); verbatim comment not stored. Source: https://github.com/music-assistant/server/pull/9333#discussion_r5045654564 at music_assistant/helpers/diagnostics.py:111.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

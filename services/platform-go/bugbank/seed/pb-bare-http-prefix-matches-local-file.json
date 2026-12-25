@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-bare-http-prefix-matches-local-file",
+  "bank": "production",
+  "language": "Go",
+  "class": "bare-http-prefix-matches-local-file",
+  "category": "api-contract",
+  "trigger": "local config filename starting with http is treated as remote URL",
+  "guard_missing": "require :// scheme delimiter before treating value as URL",
+  "root_cause": "Prefix check accepts any value starting http, misclassifying local filenames such as httptestenv as remote URLs.",
+  "example": "local file named httptestenv is fetched as URL instead of read locally",
+  "fix_example": "Require explicit http:// or https:// scheme prefix before fetching remotely; otherwise open the value as a local file.",
+  "trap": "not a bug when input is guaranteed full URL or explicit flag",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "splunk/qbec",
+    "pr_number": 172,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by harsimranmaan (Apache-2.0); verbatim comment not stored. Source: https://github.com/splunk/qbec/pull/172#discussion_r529143526 at internal/commands/setup.go:266.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

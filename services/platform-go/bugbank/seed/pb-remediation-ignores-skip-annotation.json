@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-remediation-ignores-skip-annotation",
+  "bank": "production",
+  "language": "Go",
+  "class": "remediation-ignores-skip-annotation",
+  "category": "api-contract",
+  "trigger": "Remediation acts on stale health verdict while skip-remediation annotation is set.",
+  "guard_missing": "Remediation path never checks skip-remediation annotation before triggering replacement.",
+  "root_cause": "Remediation path never checks skip-remediation annotation, so recovered node can be replaced on stale verdict.",
+  "example": "Node recovers during boot window; annotation pauses health updates, controller still replaces it.",
+  "fix_example": "Check skip-remediation annotation before replacement and allow fresh health check on resume.",
+  "trap": "Not a bug when annotation is checked elsewhere before replacement decision.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kubernetes-sigs/cluster-api-provider-kubevirt",
+    "pr_number": 401,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by qinqon (Apache-2.0); verbatim comment not stored. Source: https://github.com/kubernetes-sigs/cluster-api-provider-kubevirt/pull/401#discussion_r4977875309 at controllers/kubevirtremediation_controller.go:141.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

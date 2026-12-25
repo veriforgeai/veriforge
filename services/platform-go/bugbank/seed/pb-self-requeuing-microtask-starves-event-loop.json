@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-self-requeuing-microtask-starves-event-loop",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "self-requeuing-microtask-starves-event-loop",
+  "category": "concurrency",
+  "trigger": "Microtask callback unconditionally queues itself again, so microtask queue never drains.",
+  "guard_missing": "No yield to a macrotask and no bound on chained iterations.",
+  "root_cause": "A microtask callback unconditionally requeues itself, so the microtask queue never drains and starves the event loop.",
+  "example": "function pump(){queueMicrotask(pump)} blocks timers, rendering, input; microtask queue never yields.",
+  "fix_example": "Bound the microtask chain and yield to a macrotask, such as setTimeout, between iterations.",
+  "trap": "Not a bug when the microtask chain is bounded and yields to timers or rendering.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "webdevdata.net",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (webdevdata.net); verbatim page text not stored. Source: https://webdevdata.net/reference/javascript/methods/global-queuemicrotask.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "typescript",
+      "js-runtime-spec"
+    ]
+  }
+}

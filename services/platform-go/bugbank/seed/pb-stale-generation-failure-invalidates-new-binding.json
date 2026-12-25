@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stale-generation-failure-invalidates-new-binding",
+  "bank": "production",
+  "language": "Rust",
+  "class": "stale-generation-failure-invalidates-new-binding",
+  "category": "concurrency",
+  "trigger": "Failure branch from an old cloned authority invalidates a freshly rebound target generation",
+  "guard_missing": "Make invalidation conditional on same generation and authority under serialized mutation",
+  "root_cause": "Failure from stale snapshotted authority unconditionally invalidates a freshly rebound generation after target republish.",
+  "example": "Delayed poll of old process fails after rebind and invalidates the valid new binding",
+  "fix_example": "Invalidate only when generation and authority still match, under serialized mutation.",
+  "trap": "When no rebind can occur between snapshot and failure handling",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pumni/Sky-Auto-Player",
+    "pr_number": 667,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by pumni (GPL-3.0); verbatim comment not stored. Source: https://github.com/pumni/Sky-Auto-Player/pull/667#discussion_r4580564572 at rust/crates/sky_player/src/engine/session.rs:1117.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

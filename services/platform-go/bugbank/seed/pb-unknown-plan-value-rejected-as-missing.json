@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unknown-plan-value-rejected-as-missing",
+  "bank": "production",
+  "language": "Go",
+  "class": "unknown-plan-value-rejected-as-missing",
+  "category": "api-contract",
+  "trigger": "Validation rejects planning-time unknown object value as if null or absent.",
+  "guard_missing": "Reject only null values and defer object validation until value is known.",
+  "root_cause": "Validation treats planning-time unknown object value as null and rejects it before apply resolves value.",
+  "example": "Module output referenced during plan is unknown, so config validator errors before apply resolves it.",
+  "fix_example": "Reject only null values during config validation and defer validating unknown values until known.",
+  "trap": "Not a bug when validator runs only once all values are known.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "vercel/terraform-provider-vercel",
+    "pr_number": 612,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by dglsparsons (MPL-2.0); verbatim comment not stored. Source: https://github.com/vercel/terraform-provider-vercel/pull/612#discussion_r4134665719 at vercel/resource_dns_record.go:457.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

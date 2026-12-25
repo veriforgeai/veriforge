@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cleanup-error-masks-revocation-uncertainty",
+  "bank": "production",
+  "language": "Go",
+  "class": "cleanup-error-masks-revocation-uncertainty",
+  "category": "error-handling",
+  "trigger": "Local cleanup error returns early and skips warning that remote token may still be valid",
+  "guard_missing": "Report revocation outcome before returning local cleanup errors",
+  "root_cause": "Local cleanup failure returns early, suppressing the warning that the remote token may remain valid.",
+  "example": "Revocation fails and profile deletion also fails, hiding warning about still-valid token",
+  "fix_example": "Emit the revocation-outcome warning on every path before returning any cleanup error.",
+  "trap": "Not a bug when revocation succeeded or warning is emitted on all paths",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "basecamp/fizzy-cli",
+    "pr_number": 223,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/basecamp/fizzy-cli/pull/223#discussion_r4497699332 at internal/commands/auth.go:176.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

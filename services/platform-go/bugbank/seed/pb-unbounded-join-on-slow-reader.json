@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unbounded-join-on-slow-reader",
+  "bank": "production",
+  "language": "Rust",
+  "class": "unbounded-join-on-slow-reader",
+  "category": "concurrency",
+  "trigger": "stop joins server thread while slow-reading client prolongs socket writes",
+  "guard_missing": "no absolute send deadline or cancellation of active connection",
+  "root_cause": "Server thread stop joins without a deadline while a slow reader blocks socket writes, hanging shutdown.",
+  "example": "slow reader makes fixture server stop block indefinitely",
+  "fix_example": "Set an absolute send deadline and close the active connection so stop joins promptly.",
+  "trap": "All clients read promptly or the server has a total deadline.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pumni/Sky-Auto-Player",
+    "pr_number": 543,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by pumni (GPL-3.0); verbatim comment not stored. Source: https://github.com/pumni/Sky-Auto-Player/pull/543#discussion_r4370463151 at rust/xtask/src/updater_fixture.rs:182.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

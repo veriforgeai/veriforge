@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-resumed-cache-retains-removed-samples",
+  "bank": "production",
+  "language": "Python",
+  "class": "resumed-cache-retains-removed-samples",
+  "category": "data-integrity",
+  "trigger": "Detail view picks latest cached row per index without limiting to active samples",
+  "guard_missing": "filtering cache rows to the active sample set before selecting latest revision",
+  "root_cause": "Detail view keeps latest cached row per index without filtering to the active sample set.",
+  "example": "Resuming a shrunk dataset still returns prediction rows for deleted task indices",
+  "fix_example": "Filter cache rows to the active samples for this run before selecting the latest revision per index.",
+  "trap": "Not a bug when the cache holds only the current run's active samples",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "modelscope/evalscope",
+    "pr_number": 2226,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Yunnglin (Apache-2.0); verbatim comment not stored. Source: https://github.com/modelscope/evalscope/pull/2226#discussion_r4998479218 at evalscope/report/data_frames.py:548.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

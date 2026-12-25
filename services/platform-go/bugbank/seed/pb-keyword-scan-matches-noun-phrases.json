@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-keyword-scan-matches-noun-phrases",
+  "bank": "production",
+  "language": "Go",
+  "class": "keyword-scan-matches-noun-phrases",
+  "category": "api-contract",
+  "trigger": "Polite request containing 'a list of history entries' matches file-list keyword",
+  "guard_missing": "Match command verbs in position, not arbitrary preceding words",
+  "root_cause": "Whole-word keyword scan matches list inside noun phrases, so a list of commands routes to file listing.",
+  "example": "Phrase 'can you give me a list of commands' routes to list_files",
+  "fix_example": "Recognize list only in command position after supported request prefixes, not anywhere after an opener.",
+  "trap": "Not a bug when inputs only contain commands where list is always a verb",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "dmarro89/go-dav-os",
+    "pr_number": 215,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by dmarro89 (GPL-3.0); verbatim comment not stored. Source: https://github.com/dmarro89/go-dav-os/pull/215#discussion_r4810103391 at agent/planner_rules.go:185.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

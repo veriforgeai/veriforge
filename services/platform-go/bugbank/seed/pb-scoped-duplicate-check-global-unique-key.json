@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-scoped-duplicate-check-global-unique-key",
+  "bank": "production",
+  "language": "Go",
+  "class": "scoped-duplicate-check-global-unique-key",
+  "category": "data-integrity",
+  "trigger": "Duplicate check filters by current model while database uniqueness constraint is global.",
+  "guard_missing": "Existence query should match global uniqueness scope enforced by database constraint.",
+  "root_cause": "Duplicate check scoped to current model while external_id globally unique, so second source insert fails.",
+  "example": "Second catalog source ingests same external id for another model; whole batch rolls back.",
+  "fix_example": "Query existence across global uniqueness scope, or align database constraint with check scope.",
+  "trap": "Not a bug when database uniqueness constraint is scoped like the check.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kubeflow/hub",
+    "pr_number": 3332,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by dkuc (Apache-2.0); verbatim comment not stored. Source: https://github.com/kubeflow/hub/pull/3332#discussion_r4211201721 at catalog/internal/catalog/modelcatalog/performance_metrics.go:826.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

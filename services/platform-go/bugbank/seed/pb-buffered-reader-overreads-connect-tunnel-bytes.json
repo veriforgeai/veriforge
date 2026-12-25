@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-buffered-reader-overreads-connect-tunnel-bytes",
+  "bank": "production",
+  "language": "Go",
+  "class": "buffered-reader-overreads-connect-tunnel-bytes",
+  "category": "api-contract",
+  "trigger": "Client reads CONNECT 2xx response with buffered reader reading past header end",
+  "guard_missing": "Read only through header terminator; hand leftover buffered bytes to tunnel",
+  "root_cause": "Buffered reader over-reads past the CONNECT response header terminator, consuming bytes belonging to the tunnel.",
+  "example": "Proxy handshake parser fills buffer, swallows first tunneled TLS bytes, and hangs connection",
+  "fix_example": "Read only through header terminator and hand leftover buffered bytes to the tunnel.",
+  "trap": "Not a bug when reader stops exactly at header boundary and preserves buffered bytes.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "www.sparkproxy.io",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (www.sparkproxy.io); verbatim page text not stored. Source: https://www.sparkproxy.io/blog/http-connect-method-explained. Merged near-duplicate pattern: Generalized pattern from public documentation case study (sparkproxy.io); verbatim page text not stored. Source: https://sparkproxy.io/blog/http-connect-method-explained.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go",
+      "protocol-spec"
+    ]
+  }
+}

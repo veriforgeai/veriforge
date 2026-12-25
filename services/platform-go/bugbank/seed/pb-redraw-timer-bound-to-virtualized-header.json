@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-redraw-timer-bound-to-virtualized-header",
+  "bank": "production",
+  "language": "Rust",
+  "class": "redraw-timer-bound-to-virtualized-header",
+  "category": "ui-state",
+  "trigger": "Periodic redraw scheduled only by header row, unmounted once scrolled away",
+  "guard_missing": "Schedule the periodic redraw from any visible ticking row",
+  "root_cause": "Periodic redraw is scheduled only by the header row; virtualization unmounts it when scrolled away, freezing timers.",
+  "example": "Running step elapsed timer freezes after log header leaves the viewport",
+  "fix_example": "Schedule the periodic redraw from any visible live ticking row, not only the header element.",
+  "trap": "Not a bug when the header row always stays rendered while log is open",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "doveide/dove",
+    "pr_number": 627,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by wizardengineer (Apache-2.0); verbatim comment not stored. Source: https://github.com/doveide/dove/pull/627#discussion_r4960938236 at crates/dove/src/panes/agents_panel/steps/log.rs:494.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

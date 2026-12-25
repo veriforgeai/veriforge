@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cap-lowered-without-eager-shrink",
+  "bank": "production",
+  "language": "Go",
+  "class": "cap-lowered-without-eager-shrink",
+  "category": "resource-lifecycle",
+  "trigger": "migration lowers max size while buffer shrinks only on next write",
+  "guard_missing": "shrink buffer eagerly after reducing its maximum size",
+  "root_cause": "Lowering the cap updates the limit without shrinking existing buffers, so dormant entries retain oversized memory forever.",
+  "example": "dormant chain entries keep oversized cache buffers stored forever",
+  "fix_example": "Shrink each existing buffer eagerly when the maximum size is lowered, or lazily on the next access.",
+  "trap": "When entries still receive writes or the limit only caps future growth.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "axelarnetwork/axelar-core",
+    "pr_number": 2353,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jakovmitrovski (Apache-2.0); verbatim comment not stored. Source: https://github.com/axelarnetwork/axelar-core/pull/2353#discussion_r3550551721 at x/nexus/keeper/migrate.go:121.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

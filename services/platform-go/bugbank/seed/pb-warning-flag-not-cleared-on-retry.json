@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-warning-flag-not-cleared-on-retry",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "warning-flag-not-cleared-on-retry",
+  "category": "ui-state",
+  "trigger": "Boolean warning set by earlier failed attempt persists when user starts new attempt.",
+  "guard_missing": "Reset the warning flag when a new attempt begins before setting attempt state.",
+  "root_cause": "The warning boolean set by a failed attempt is never reset when a new registration attempt begins.",
+  "example": "Authenticator warning stays visible during a fresh WebAuthn registration attempt.",
+  "fix_example": "Clear the warning flag at the start of each new attempt before setting the new attempt state.",
+  "trap": "Not a bug when the warning intentionally reports a permanent server-side condition.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "wwWallet/wallet-frontend",
+    "pr_number": 1232,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by gkatrakazas (BSD-2-Clause); verbatim comment not stored. Source: https://github.com/wwWallet/wallet-frontend/pull/1232#discussion_r4681692115 at src/pages/Settings/components/WebauthnRegistration.tsx:87.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

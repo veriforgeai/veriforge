@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-fallback-resend-drops-sent-tracking",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "fallback-resend-drops-sent-tracking",
+  "category": "error-handling",
+  "trigger": "Fallback resend clears key and loses evidence that first create was sent",
+  "guard_missing": "Track sent state separately from current attempt key",
+  "root_cause": "Sent tracking updates only the current key, so the unkeyed fallback request's lost response is exposed as retryable.",
+  "example": "Unkeyed fallback POST response lost, treated as retryable despite possible commit",
+  "fix_example": "Track whether any create request was sent, separately from its key, and make fallback failures non-retryable.",
+  "trap": "When the fallback is proven never to have reached the server.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "basecamp/hey-sdk",
+    "pr_number": 416,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/basecamp/hey-sdk/pull/416#discussion_r4998961255 at typescript/src/client.ts:561.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

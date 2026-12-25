@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-message-catalog-key-mismatch-blank-output",
+  "bank": "production",
+  "language": "Go",
+  "class": "message-catalog-key-mismatch-blank-output",
+  "category": "api-contract",
+  "trigger": "Caller composes a message key that differs from the key stored in the message catalog.",
+  "guard_missing": "A missing message key returns an empty string with no error or fallback.",
+  "root_cause": "Display calls message keys that the catalog stores under a different prefix, so missing keys return empty strings.",
+  "example": "Output prints a blank result because the formatter uses a key absent from the catalog.",
+  "fix_example": "Use the catalog's actual key prefix or fail loudly when a message key resolves to empty.",
+  "trap": "Not a bug when missing catalog keys raise an error instead of returning empty.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "coreruleset/go-ftw",
+    "pr_number": 689,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by fzipi (Apache-2.0); verbatim comment not stored. Source: https://github.com/coreruleset/go-ftw/pull/689#discussion_r4684097323 at runner/run.go:1.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

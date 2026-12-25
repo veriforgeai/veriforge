@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-context-swap-persists-past-handler-return",
+  "bank": "production",
+  "language": "Go",
+  "class": "context-swap-persists-past-handler-return",
+  "category": "error-handling",
+  "trigger": "Command handler switches effective chat and returns success",
+  "guard_missing": "Signal early stop when target chat differs from message",
+  "root_cause": "Handler swaps the effective chat, returns success, and later handler groups run against the wrong chat.",
+  "example": "Bot command from private chat mutates effective chat, later middleware acts on group",
+  "fix_example": "Return the end-groups signal whenever effective chat differs from the incoming message chat.",
+  "trap": "Later handlers read the original message chat directly.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Divkix/Alita_Robot",
+    "pr_number": 925,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Divkix (MIT); verbatim comment not stored. Source: https://github.com/Divkix/Alita_Robot/pull/925#discussion_r4303127349 at alita/modules/aispam.go:780.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

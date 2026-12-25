@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-generated-test-hardcodes-name-attribute",
+  "bank": "production",
+  "language": "Python",
+  "class": "generated-test-hardcodes-name-attribute",
+  "category": "api-contract",
+  "trigger": "Test generator hardcodes the name attribute while resource naming uses a resolved alternative",
+  "guard_missing": "Pass the resolved name attribute into the test generator and use it",
+  "root_cause": "Test generator hardcodes the name attribute while resource naming resolves a different one.",
+  "example": "Resource exposing display_name gets a generated assertion referencing nonexistent name attribute",
+  "fix_example": "Pass the resolved name attribute into the assertion generator and reference it there.",
+  "trap": "Not a bug when every generated resource uses a name attribute",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "aztfmod/terraform-provider-azurecaf",
+    "pr_number": 485,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/aztfmod/terraform-provider-azurecaf/pull/485#discussion_r3245211673 at scripts/mock-test/generate_tests.py:511.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

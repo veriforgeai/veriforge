@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-split-brain-canonicality-check-reorg",
+  "bank": "production",
+  "language": "Rust",
+  "class": "split-brain-canonicality-check-reorg",
+  "category": "data-integrity",
+  "trigger": "Canonicality check resolves height upstream, checks hash against stale local store",
+  "guard_missing": "Near-tip canonicality must consult upstream authority instead of stale local store",
+  "root_cause": "Canonicality compares upstream-resolved height against stale local chain, serving orphaned blocks after reorgs",
+  "example": "After reorg, requireCanonical rejects new canonical block, serving orphaned block from cache",
+  "fix_example": "For near-tip heights, consult upstream header-by-number as canonicality authority instead of local chain",
+  "trap": "No bug when heights are final beyond reorg depth",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "megaeth-labs/stateless-validator",
+    "pr_number": 267,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Troublor (Apache-2.0); verbatim comment not stored. Source: https://github.com/megaeth-labs/stateless-validator/pull/267#discussion_r4975386581 at bin/debug-trace-server/src/data_provider/mod.rs:682.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

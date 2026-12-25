@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-line-scan-misses-wrapped-phrase-counts",
+  "bank": "production",
+  "language": "Go",
+  "class": "line-scan-misses-wrapped-phrase-counts",
+  "category": "data-integrity",
+  "trigger": "Consistency check scans text line by line and misses counts split across wrapped lines",
+  "guard_missing": "Match the full document content and map match offsets to line numbers",
+  "root_cause": "Checker matches phrases line by line, so counts wrapped across lines evade detection.",
+  "example": "A stale count broken between two wrapped lines reports no discrepancy",
+  "fix_example": "Match the full document content and map match offsets to report line numbers.",
+  "trap": "Not a bug when checked documents never wrap phrases across lines",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "aztfmod/terraform-provider-azurecaf",
+    "pr_number": 937,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/aztfmod/terraform-provider-azurecaf/pull/937#discussion_r4346921998 at internal/readmeconsistency/consistency.go:212.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

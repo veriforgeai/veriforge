@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-duplicate-cookie-name-assumes-ordering",
+  "bank": "production",
+  "language": "Python",
+  "class": "duplicate-cookie-name-assumes-ordering",
+  "category": "api-contract",
+  "trigger": "Browser sends several same-name cookies set for different paths in arbitrary order",
+  "guard_missing": "Server reads first matching value instead of handling all same-name values",
+  "root_cause": "Cookie header entries are unordered, so taking the first same-name cookie selects an arbitrary path scope.",
+  "example": "Theme cookie defined at root and admin path; parser takes first value, granting wrong scope",
+  "fix_example": "Parse every same-name cookie and select by path, scope, or validated value, never by header order.",
+  "trap": "Not a bug when cookie names are unique or duplicate values are identical.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "developer.mozilla.org",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (developer.mozilla.org); verbatim page text not stored. Source: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cookie.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python",
+      "protocol-spec"
+    ]
+  }
+}
