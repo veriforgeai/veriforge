@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-escaped-path-prefix-mismatches-decoded-param",
+  "bank": "production",
+  "language": "Go",
+  "class": "escaped-path-prefix-mismatches-decoded-param",
+  "category": "api-contract",
+  "trigger": "Prefix built from decoded path parameter fails to match percent-encoded escaped path",
+  "guard_missing": "Check prefix against escaped path or strip from encoded path consistently",
+  "root_cause": "Prefix from decoded PathValue does not match percent-encoded EscapedPath, so TrimPrefix leaves routed prefix",
+  "example": "Go handler trims decoded env id prefix from encoded URL path and leaves it unstripped",
+  "fix_example": "Register exact base routes and strip only after verifying prefix matches r.URL.EscapedPath",
+  "trap": "Not a bug when path parameters contain no percent-encoded characters",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "agent-substrate/env",
+    "pr_number": 92,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jessicaochen (Apache-2.0); verbatim comment not stored. Source: https://github.com/agent-substrate/env/pull/92#discussion_r4299157471 at internal/portproxy/portproxy.go:236.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

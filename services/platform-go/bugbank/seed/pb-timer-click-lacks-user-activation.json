@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-timer-click-lacks-user-activation",
+  "bank": "production",
+  "language": "Python",
+  "class": "timer-click-lacks-user-activation",
+  "category": "ui-state",
+  "trigger": "Timer-driven click tries requestFullscreen after transient user activation expired",
+  "guard_missing": "Keep fullscreen ancestor mounted or require explicit user click to re-enter",
+  "root_cause": "Timer-driven synthetic click runs outside a user gesture, so requestFullscreen is rejected and only the CSS overlay restores.",
+  "example": "Restoring native fullscreen from a timeout click silently fails, leaving only CSS overlay",
+  "fix_example": "Require an explicit user click to re-enter fullscreen, or keep the fullscreen ancestor mounted while updating contents.",
+  "trap": "When fullscreen is CSS-only or the restore runs inside a user gesture",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "microsoft/semantic-link-labs",
+    "pr_number": 1385,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/microsoft/semantic-link-labs/pull/1385#discussion_r4925436925 at src/sempy_labs/semantic_model/_vertipaq_analyzer.py:146.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

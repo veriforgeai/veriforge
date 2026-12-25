@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-first-element-inference-misclassifies-key",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "first-element-inference-misclassifies-key",
+  "category": "api-contract",
+  "trigger": "key path kind inferred from first array element only",
+  "guard_missing": "scan elements for literal own property before choosing path semantics",
+  "root_cause": "Path kind inferred from first array element only; null first element hides literal dotted keys later",
+  "example": "first element null hides literal dotted key in later elements, breaking path resolution",
+  "fix_example": "Scan all elements for a literal own property before choosing nested-path semantics",
+  "trap": "Every element shares one schema, so first-element sampling is representative",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ltwlf/json-diff-ts",
+    "pr_number": 402,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/ltwlf/json-diff-ts/pull/402#discussion_r3038297077 at src/jsonDiff.ts:580.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

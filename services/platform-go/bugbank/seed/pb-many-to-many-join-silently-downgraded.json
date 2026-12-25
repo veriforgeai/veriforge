@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-many-to-many-join-silently-downgraded",
+  "bank": "production",
+  "language": "Python",
+  "class": "many-to-many-join-silently-downgraded",
+  "category": "data-integrity",
+  "trigger": "Planner ignores many-to-many flag when generating relationships from joined tables.",
+  "guard_missing": "Honor or explicitly reject many-to-many relationships instead of emitting many-to-one.",
+  "root_cause": "Relationship planner ignores many-to-many flag, emitting many-to-one, invalid when both sides have duplicate keys.",
+  "example": "Adding both sides of an active many-to-many join stages a many-to-one relationship.",
+  "fix_example": "Honor the many-to-many flag, or skip the join and explain, instead of staging many-to-one.",
+  "trap": "Joined tables have no duplicate keys, or relationship is genuinely many-to-one",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "microsoft/semantic-link-labs",
+    "pr_number": 1380,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by whiskyboy (MIT); verbatim comment not stored. Source: https://github.com/microsoft/semantic-link-labs/pull/1380#discussion_r5007750257 at src/sempy_labs/semantic_model/_explorer.py:14868.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

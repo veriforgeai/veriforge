@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unregistered-worker-manager-ignores-zero-workers",
+  "bank": "production",
+  "language": "Go",
+  "class": "unregistered-worker-manager-ignores-zero-workers",
+  "category": "concurrency",
+  "trigger": "Step builds its own worker manager, never registers it, then runs zero workers.",
+  "guard_missing": "Apply configured worker count and pause updates; zero must not deadlock.",
+  "root_cause": "Manager built from options alone is never registered, so worker updates cannot reach it and zero workers hangs.",
+  "example": "Sync recheck manager created from options alone never gets runtime SetWorkers calls and hangs at zero workers.",
+  "fix_example": "Register the recheck manager on shared worker path so configured counts and pauses apply.",
+  "trap": "Not a bug when step always starts with positive fixed worker count.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ipni/storetheindex",
+    "pr_number": 2945,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by TakGN (NOASSERTION); verbatim comment not stored. Source: https://github.com/ipni/storetheindex/pull/2945#discussion_r4720063000 at internal/migrate/local.go:53.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stream-reset-storm-closes-shared-connection",
+  "bank": "production",
+  "language": "Rust",
+  "class": "stream-reset-storm-closes-shared-connection",
+  "category": "concurrency",
+  "trigger": "Repeated mass stream cancels exceed h2 reset budget per connection",
+  "guard_missing": "Raise reset stream limit or avoid cancelling shared connection streams",
+  "root_cause": "Mass stream cancellation exhausts the per-connection HTTP/2 reset budget, so the server sends GOAWAY and closes the shared connection.",
+  "example": "Partition consumers stall then drop many streams, later round fails connection closed",
+  "fix_example": "Raise http2_max_concurrent_reset_streams on the shared endpoint, or avoid cancelling many streams on one connection.",
+  "trap": "Safe when each stream uses its own connection or resets stay low",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "datafusion-contrib/datafusion-distributed",
+    "pr_number": 992,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by gabotechs (Apache-2.0); verbatim comment not stored. Source: https://github.com/datafusion-contrib/datafusion-distributed/pull/992#discussion_r4869323737 at datafusion/distributed/src/protocol/grpc/tonic_ext.rs:41.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

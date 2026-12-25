@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-decode-error-treated-as-skippable-gap",
+  "bank": "production",
+  "language": "Go",
+  "class": "decode-error-treated-as-skippable-gap",
+  "category": "error-handling",
+  "trigger": "Missing-block skip matches decode errors, ending walk; older items unreachable.",
+  "guard_missing": "Separate undecodable error and fail chain instead of skipping.",
+  "root_cause": "Decode failures join the unusable-block error set, so corrupt ads end the walk.",
+  "example": "A corrupt ad marks newer ads processed and hides older history.",
+  "fix_example": "Separate decode errors from missing blocks; fail the chain so older ads stay reachable.",
+  "trap": "Not a bug when skipping corrupt blocks is documented acceptable behavior.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ipni/storetheindex",
+    "pr_number": 2940,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by TakGN (NOASSERTION); verbatim comment not stored. Source: https://github.com/ipni/storetheindex/pull/2940#discussion_r4583667561 at internal/ingest/ingest.go:1375.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

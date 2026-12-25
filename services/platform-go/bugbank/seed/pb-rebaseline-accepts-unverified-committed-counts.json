@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-rebaseline-accepts-unverified-committed-counts",
+  "bank": "production",
+  "language": "Go",
+  "class": "rebaseline-accepts-unverified-committed-counts",
+  "category": "data-integrity",
+  "trigger": "Baseline re-drawn and committed counts accepted without recomputing against current code",
+  "guard_missing": "Recompute head counts and require committed values match before merging",
+  "root_cause": "Redrawn baseline accepts committed counts without recounting head code against its own space.",
+  "example": "Hand-raised ratchet baseline passes after a redraw because comparison to base side is dropped",
+  "fix_example": "Recount head cases against full space and require committed pr_cases and causes to match.",
+  "trap": "Not a bug when every re-baseline recomputes and verifies committed counts against current code",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "inference-sim/inference-sim",
+    "pr_number": 3166,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by vishakha-ramani (Apache-2.0); verbatim comment not stored. Source: https://github.com/inference-sim/inference-sim/pull/3166#discussion_r4984655855 at internal/ratchetcheck/ratchetcheck.go:309.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

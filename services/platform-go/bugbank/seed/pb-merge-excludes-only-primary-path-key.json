@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-merge-excludes-only-primary-path-key",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "merge-excludes-only-primary-path-key",
+  "category": "api-contract",
+  "trigger": "Merge excludes only Path, letting case-variant PATH leak through on Windows every merge",
+  "guard_missing": "Exclude all search-path env var name variants when merging variables",
+  "root_cause": "mergeVariables excludes only the primary Path name, so the alternate PATH key passes through and gets appended again.",
+  "example": "Repeated mergeVariables calls append PATH because only primary Path is excluded",
+  "fix_example": "Exclude every name from getSearchPathEnvVarNames when merging, not only the first, or normalize the path variants.",
+  "trap": "When environment keys are case-sensitive or only the canonical name exists",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "microsoft/vscode-python-debugger",
+    "pr_number": 1029,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by rchiodo (MIT); verbatim comment not stored. Source: https://github.com/microsoft/vscode-python-debugger/pull/1029#discussion_r3243942127 at src/extension/debugger/configuration/resolvers/helper.ts:60.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

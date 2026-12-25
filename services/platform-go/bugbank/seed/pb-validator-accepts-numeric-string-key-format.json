@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-validator-accepts-numeric-string-key-format",
+  "bank": "production",
+  "language": "Go",
+  "class": "validator-accepts-numeric-string-key-format",
+  "category": "api-contract",
+  "trigger": "A string field with numeric format is used as a key",
+  "guard_missing": "No rule forbids numeric-format strings from key fields during validation",
+  "root_cause": "Validator accepts string keys with format number; Store later fails converting them",
+  "example": "Validation accepts a numeric string key, and Store then fails converting it",
+  "fix_example": "Reject string fields with format number as primary keys in NewConstraint with FIELD_FORBIDDEN",
+  "trap": "When the converter accepts numeric strings or the field is not a key",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "estuary/connectors",
+    "pr_number": 6230,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jacobmarble (NOASSERTION); verbatim comment not stored. Source: https://github.com/estuary/connectors/pull/6230#discussion_r5025006946 at materialize-hubspot/validator.go:232.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

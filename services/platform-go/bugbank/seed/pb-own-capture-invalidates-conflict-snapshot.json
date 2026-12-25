@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-own-capture-invalidates-conflict-snapshot",
+  "bank": "production",
+  "language": "Rust",
+  "class": "own-capture-invalidates-conflict-snapshot",
+  "category": "concurrency",
+  "trigger": "Function side effect mutates state before checking it against pre-state snapshot",
+  "guard_missing": "Compare against state after own side effects or exclude own changes",
+  "root_cause": "Pre-apply dependency validation compares against a snapshot already changed by the daemon's own environment capture.",
+  "example": "First apply fails because daemon own environment capture counts as concurrent edit",
+  "fix_example": "Exclude the daemon's authorized capture from the snapshot comparison, or refresh observed heads after capturing.",
+  "trap": "Not a bug when state mutations happen only after the conflict check.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "nteract/nteract",
+    "pr_number": 4482,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by rgbkrk (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/nteract/nteract/pull/4482#discussion_r4328187609 at crates/runtimed/src/requests/launch_kernel.rs:1879.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

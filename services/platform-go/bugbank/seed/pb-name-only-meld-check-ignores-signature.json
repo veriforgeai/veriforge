@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-name-only-meld-check-ignores-signature",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "name-only-meld-check-ignores-signature",
+  "category": "api-contract",
+  "trigger": "Type classified as meldable from function name without checking signature",
+  "guard_missing": "Require nongeneric self-to-self signature with two value parameters",
+  "root_cause": "Meldability is decided only by a function named meld, ignoring its parameter and return types.",
+  "example": "Meld function returning boolean classified as meldable and generated code type mismatches",
+  "fix_example": "Require non-generic (Self, Self) -> Self signature with two value parameters before marking a type meldable.",
+  "trap": "Type is not buggy when its meld function has the exact expected signature.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "BosqueLanguage/BosqueCore",
+    "pr_number": 534,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (NOASSERTION); verbatim comment not stored. Source: https://github.com/BosqueLanguage/BosqueCore/pull/534#discussion_r4795088839 at src/frontend/assembly.ts:661.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

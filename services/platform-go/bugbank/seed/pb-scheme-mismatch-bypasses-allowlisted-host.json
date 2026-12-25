@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-scheme-mismatch-bypasses-allowlisted-host",
+  "bank": "production",
+  "language": "Go",
+  "class": "scheme-mismatch-bypasses-allowlisted-host",
+  "category": "security",
+  "trigger": "Allowlisted host with different scheme than primary base URL is rejected",
+  "guard_missing": "Consult allowlist scheme entries before enforcing primary base scheme equality",
+  "root_cause": "Early scheme equality check rejects explicitly allowlisted hosts whose scheme differs from the base URL.",
+  "example": "Admin allowlists legacy http Sentry mirror while base URL uses https, request rejected",
+  "fix_example": "Match AllowedHosts entries before comparing schemes, accepting a different scheme only when explicitly listed.",
+  "trap": "Safe when scheme is always compared against the exact allowlist entry.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "SoulKyu/notificator",
+    "pr_number": 134,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by SoulKyu (Apache-2.0); verbatim comment not stored. Source: https://github.com/SoulKyu/notificator/pull/134#discussion_r3682511126 at internal/webui/services/sentry_service.go:330.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

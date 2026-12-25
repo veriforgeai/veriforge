@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-terminal-failed-state-blocks-resume-retry",
+  "bank": "production",
+  "language": "Go",
+  "class": "terminal-failed-state-blocks-resume-retry",
+  "category": "error-handling",
+  "trigger": "Transient read failure marks the scan chain permanently failed after retry cap",
+  "guard_missing": "Resume path never retries failed chains and no retry within the round",
+  "root_cause": "Transient read failures are capped as terminal failed state, and resume never retries chains marked failed.",
+  "example": "One failed advertisement read leaves the provider chain failed forever until the tool runs again",
+  "fix_example": "Retry transient reads within the round and let resume retry chains previously marked failed.",
+  "trap": "When the failure is permanent, such as a malformed or missing advertisement",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ipni/storetheindex",
+    "pr_number": 2968,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by TakGN (NOASSERTION); verbatim comment not stored. Source: https://github.com/ipni/storetheindex/pull/2968#discussion_r4978012020 at scripts/scan_signatures/scan.go:365.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

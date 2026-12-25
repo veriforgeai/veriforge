@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-retry-recreates-parent-in-existing-mode",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "retry-recreates-parent-in-existing-mode",
+  "category": "data-integrity",
+  "trigger": "Retry after partial create uses createIfNotExists, recreating deleted parent despite existing mode.",
+  "guard_missing": "Parent-create intent not passed through, so existing mode still creates database.",
+  "root_cause": "Retry omits parent-create intent, so createIfNotExists recreates a deleted parent in existing mode.",
+  "example": "Form says use existing database, but retry calls createIfNotExists, recreating deleted database.",
+  "fix_example": "Pass parent-create intent into retry and skip database creation when reusing an existing database.",
+  "trap": "Not a bug when existing mode also permits recreating the parent resource.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "microsoft/vscode-cosmosdb",
+    "pr_number": 3643,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by bk201- (MIT); verbatim comment not stored. Source: https://github.com/microsoft/vscode-cosmosdb/pull/3643#discussion_r4859866214 at packages/cosmosdb-resource-components/src/shared/data-plane/index.ts:116.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

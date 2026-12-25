@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-sender-index-advanced-on-active-account",
+  "bank": "production",
+  "language": "Rust",
+  "class": "sender-index-advanced-on-active-account",
+  "category": "data-integrity",
+  "trigger": "Send advances derivation index on active account instead of explicit source account.",
+  "guard_missing": "Look up and advance sender index on transaction source account.",
+  "root_cause": "Send looks up and advances sender index on active account instead of explicit source account.",
+  "example": "Sending from account A while B active reuses A's sender index 1 on next transaction.",
+  "fix_example": "Resolve keychain and sender index from transaction source account, matching init_send_tx behaviour.",
+  "trap": "When source account equals active account or index is shared across accounts.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "mimblewimble/grin-wallet",
+    "pr_number": 818,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by wiesche89 (Apache-2.0); verbatim comment not stored. Source: https://github.com/mimblewimble/grin-wallet/pull/818#discussion_r4316687122 at api/src/owner.rs:958.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

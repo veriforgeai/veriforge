@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-adaptive-window-resets-connection-window",
+  "bank": "production",
+  "language": "Rust",
+  "class": "adaptive-window-resets-connection-window",
+  "category": "concurrency",
+  "trigger": "Caller enables HTTP2 adaptive window before helper applies explicit connection window",
+  "guard_missing": "Helper never disables adaptive window, which overwrites the explicit window size",
+  "root_cause": "Helper sets explicit connection window but leaves http2_adaptive_window enabled, so Tonic resets it to 64 KiB.",
+  "example": "Endpoint with adaptive window enabled loses large connection window after defaults applied",
+  "fix_example": "Also set .http2_adaptive_window(false) in defaults helper before/after sizing connection window.",
+  "trap": "When adaptive window disabled or applied before explicit connection window sizing.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "datafusion-contrib/datafusion-distributed",
+    "pr_number": 992,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by gabotechs (Apache-2.0); verbatim comment not stored. Source: https://github.com/datafusion-contrib/datafusion-distributed/pull/992#discussion_r4869027200 at datafusion/distributed/src/protocol/grpc/tonic_ext.rs:47.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust",
+      "protocol-spec"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-reservation-released-before-copy-callback",
+  "bank": "production",
+  "language": "Go",
+  "class": "reservation-released-before-copy-callback",
+  "category": "concurrency",
+  "trigger": "Source volume-sector reservation is committed/released before the migration callback runs",
+  "guard_missing": "Hold sector lock across copy callback, or make RemoveSector honor volume_sector_locks",
+  "root_cause": "Source sector reservation is released before the copy callback, so concurrent removal zeroes data mid-copy.",
+  "example": "Concurrent removal zeroes sectors mid-copy; callback reports root mismatch, counting removed sector failed",
+  "fix_example": "Hold source sector reservation across copy callback, or make sector removal honor it.",
+  "trap": "Not a bug when removal uses same lock or copy runs in one transaction.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "SiaFoundation/hostd",
+    "pr_number": 1001,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/SiaFoundation/hostd/pull/1001#discussion_r3990668336 at persist/sqlite/volumes.go:277.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-applied-grant-drops-replacement-premium",
+  "bank": "production",
+  "language": "Go",
+  "class": "applied-grant-drops-replacement-premium",
+  "category": "api-contract",
+  "trigger": "Merge sees old grant applied, discards gas priced for replacement's install and teardown",
+  "guard_missing": "Separate checking an installed grant from pricing a fresh replacement entity",
+  "root_cause": "Merge treats old applied grant as replacement's, dropping install and teardown gas premium",
+  "example": "Replacement cap too low because prior grant applied although new entity installs again",
+  "fix_example": "Price replacement install and teardown even when the prior grant is applied",
+  "trap": "When replacement reuses installed grant without reinstalling it",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "AvaProtocol/EigenLayer-AVS",
+    "pr_number": 877,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by chrisli30 (unknown); verbatim comment not stored. Source: https://github.com/AvaProtocol/EigenLayer-AVS/pull/877#discussion_r4406245829 at core/taskengine/session_skill_carry.go:320.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

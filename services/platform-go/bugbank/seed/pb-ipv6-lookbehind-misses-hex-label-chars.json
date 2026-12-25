@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-ipv6-lookbehind-misses-hex-label-chars",
+  "bank": "production",
+  "language": "Python",
+  "class": "ipv6-lookbehind-misses-hex-label-chars",
+  "category": "security",
+  "trigger": "A log label ending in a hex letter precedes an IPv6 address",
+  "guard_missing": "Lookbehind class omits hex label letters and digits, matching mid-label",
+  "root_cause": "Lookbehind omits hex letters and digits, so a label ending in those splits the IPv6 match",
+  "example": "source:fe80::1 is matched as ce:fe80::1 and escapes the internal guard",
+  "fix_example": "Use an alphanumeric-wide lookbehind or word boundary so the whole IPv6 address matches, not a suffix",
+  "trap": "When labels always end with a non-hex delimiter before the address",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "google/mcp-security",
+    "pr_number": 353,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by dandye (Apache-2.0); verbatim comment not stored. Source: https://github.com/google/mcp-security/pull/353#discussion_r4779738506 at examples/openai-agents-sdk/redacting_gateway/redaction.py:139.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python",
+      "token-redaction"
+    ]
+  }
+}

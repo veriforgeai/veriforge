@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-tolerated-error-leaves-nil-frame-deref",
+  "bank": "production",
+  "language": "Go",
+  "class": "tolerated-error-leaves-nil-frame-deref",
+  "category": "error-handling",
+  "trigger": "Helper returns nil frame with sentinel error; caller tolerates error and keeps using frame",
+  "guard_missing": "Re-fetch or decode frame on tolerated errors, and check for nil before dereferencing",
+  "root_cause": "Tolerated inspect error leaves decoded frame nil, but caller continues and dereferences it later.",
+  "example": "Uninspectable request returns sentinel error with nil frame; caller continues and reads frame header",
+  "fix_example": "Return early on every tolerated error or check frame for nil before dereferencing.",
+  "trap": "Not a bug when tolerated error path returns early or helper keeps frame non-nil",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "datastax/zdm-proxy",
+    "pr_number": 149,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by joao-r-reis (Apache-2.0); verbatim comment not stored. Source: https://github.com/datastax/zdm-proxy/pull/149#discussion_r2145519986 at proxy/pkg/zdmproxy/clienthandler.go:1436.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

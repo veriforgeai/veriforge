@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-benchmark-misses-newly-added-storage-access",
+  "bank": "production",
+  "language": "Rust",
+  "class": "benchmark-misses-newly-added-storage-access",
+  "category": "api-contract",
+  "trigger": "New scheduler storage writes on execution path, but benchmarks never exercise them",
+  "guard_missing": "Benchmark scheduled-manual path covering new scheduler lookups before regenerating weights",
+  "root_cause": "Prune path cancels scheduled instructions, but generated weights omit those scheduler storage accesses.",
+  "example": "Shared cleanup gains storage write; manual benchmark skips path",
+  "fix_example": "Benchmark scheduled manual-settlement path touching scheduler lookup and agenda, then regenerate weights.",
+  "trap": "Not a bug when benchmarks exercise scheduled execution including scheduler storage reads and writes.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "PolymeshAssociation/Polymesh",
+    "pr_number": 2017,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (GPL-3.0); verbatim comment not stored. Source: https://github.com/PolymeshAssociation/Polymesh/pull/2017#discussion_r4232821577 at pallets/settlement/src/lib.rs:2294.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

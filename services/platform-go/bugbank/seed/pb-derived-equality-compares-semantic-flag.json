@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-derived-equality-compares-semantic-flag",
+  "bank": "production",
+  "language": "Rust",
+  "class": "derived-equality-compares-semantic-flag",
+  "category": "api-contract",
+  "trigger": "Derived equality compares a presence flag for two semantically identical default values",
+  "guard_missing": "Manual equality comparing only the effective language system set",
+  "root_cause": "Derived equality compares has_explicit_entry presence flag, rejecting merge of semantically identical implicit and explicit defaults.",
+  "example": "Master with no languagesystem key differs from one with explicit DFLT dflt and merge rejects it",
+  "fix_example": "Implement manual PartialEq comparing only the effective language system items set.",
+  "trap": "Not a bug when the differing field changes observable compile or merge behavior",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "googlefonts/fontc",
+    "pr_number": 2116,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by anthrotype (Apache-2.0); verbatim comment not stored. Source: https://github.com/googlefonts/fontc/pull/2116#discussion_r3934389940 at fea-rs/src/compile/language_system.rs:20.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

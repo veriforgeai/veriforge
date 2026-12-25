@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-os-native-separator-in-shared-config",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "os-native-separator-in-shared-config",
+  "category": "api-contract",
+  "trigger": "Persisting path.relative output embeds Windows backslashes that break on Linux/macOS",
+  "guard_missing": "Normalize relative path to forward-slash POSIX separators before persisting argument",
+  "root_cause": "path.relative emits OS-native separators, persisting Windows backslashes in launch arguments that fail elsewhere.",
+  "example": "Windows writes launch.json arg backend\\app\\main.py; shared Linux launch fails on literal backslashes",
+  "fix_example": "Normalize the relative path to forward slashes before writing it into the launch argument.",
+  "trap": "Not a bug when the configuration is never shared across platforms.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "microsoft/vscode-python-debugger",
+    "pr_number": 1048,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by rchiodo (MIT); verbatim comment not stored. Source: https://github.com/microsoft/vscode-python-debugger/pull/1048#discussion_r3336814522 at src/extension/debugger/configuration/utils/configuration.ts:85. Merged near-duplicate pattern: Generalized pattern from public PR review comment by rchiodo (MIT); verbatim comment not stored. Source: https://github.com/microsoft/vscode-python-debugger/pull/1048#discussion_r3336514951 at src/extension/debugger/configuration/utils/configuration.ts:85.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

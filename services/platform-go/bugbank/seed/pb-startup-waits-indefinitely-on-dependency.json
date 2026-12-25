@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-startup-waits-indefinitely-on-dependency",
+  "bank": "production",
+  "language": "Go",
+  "class": "startup-waits-indefinitely-on-dependency",
+  "category": "concurrency",
+  "trigger": "constructor waits for first credential with a context that only cancels on signal",
+  "guard_missing": "no timeout around initialization wait and no log before blocking",
+  "root_cause": "Initialization waits for the first credential using a context cancelled only by signals, so startup hangs.",
+  "example": "service startup blocks forever when local agent socket is down",
+  "fix_example": "Wrap the initial wait in a timeout context and log before blocking on credential retrieval.",
+  "trap": "Not a bug when the supplied context already carries a deadline or timeout.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "spiffe/spire-controller-manager",
+    "pr_number": 743,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by MarcosDY (Apache-2.0); verbatim comment not stored. Source: https://github.com/spiffe/spire-controller-manager/pull/743#discussion_r4173725140 at pkg/spireapi/client.go:82.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

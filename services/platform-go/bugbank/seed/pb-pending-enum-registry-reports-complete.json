@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-pending-enum-registry-reports-complete",
+  "bank": "production",
+  "language": "Rust",
+  "class": "pending-enum-registry-reports-complete",
+  "category": "error-handling",
+  "trigger": "Registry call returns success for enum with unobserved variants despite incomplete check",
+  "guard_missing": "Have registry consult pending-enum state and return missing variants error",
+  "root_cause": "Registry ignores pending-enum state and returns Ok for enum with unobserved variants.",
+  "example": "Tracer records a partial enum, then registry returns Ok while the check reports missing variants",
+  "fix_example": "Consult pending-enum state before returning and fail with missing variants error when incomplete.",
+  "trap": "Not a bug when all enum variants were observed or partial formats are intended",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "serde-tools/serde-reflection",
+    "pr_number": 85,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jordens (Apache-2.0); verbatim comment not stored. Source: https://github.com/serde-tools/serde-reflection/pull/85#discussion_r2601592161 at serde-reflection/src/trace.rs:247.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

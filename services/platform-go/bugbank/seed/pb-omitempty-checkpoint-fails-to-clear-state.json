@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-omitempty-checkpoint-fails-to-clear-state",
+  "bank": "production",
+  "language": "Go",
+  "class": "omitempty-checkpoint-fails-to-clear-state",
+  "category": "data-integrity",
+  "trigger": "cursor reset checkpoint serializes empty field with omitempty",
+  "guard_missing": "drop omitempty or explicitly clear persisted cursor value",
+  "root_cause": "omitempty drops emptied cursor value from checkpoint, so restart resumes old cursor and skips rows",
+  "example": "binding cursor reset, restart resumes old cursor, rows skipped and deleted",
+  "fix_example": "Drop omitempty from cursor fields or explicitly persist the cleared cursor value",
+  "trap": "Restart never reads the persisted previous cursor value",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "estuary/connectors",
+    "pr_number": 6178,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Alex-Bair (NOASSERTION); verbatim comment not stored. Source: https://github.com/estuary/connectors/pull/6178#discussion_r5010646825 at source-postgres-batch/driver.go:481.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

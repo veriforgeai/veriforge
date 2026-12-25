@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-endpoint-url-skips-scheme-prefix-normalization",
+  "bank": "production",
+  "language": "Python",
+  "class": "endpoint-url-skips-scheme-prefix-normalization",
+  "category": "api-contract",
+  "trigger": "Caller sets endpoint_url as host:port without scheme; base URL returned unprefixed",
+  "guard_missing": "Choose endpoint or default base, then prepend http:// when scheme absent",
+  "root_cause": "endpoint_base returns configured host:port without http:// scheme, so endpoint construction rejects it",
+  "example": "An endpoint_url configured as host:port triggers ValueError when building the sandbox endpoint",
+  "fix_example": "Select endpoint_url or api_url as base, prepend http:// when scheme is absent before returning",
+  "trap": "Not a bug when endpoint_url is normalized elsewhere before use",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "agent-substrate/env",
+    "pr_number": 92,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jessicaochen (Apache-2.0); verbatim comment not stored. Source: https://github.com/agent-substrate/env/pull/92#discussion_r4299163528 at integrations/nemo-gym/src/nemo_gym_substrate/provider.py:147.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

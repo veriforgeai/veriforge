@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-wrapper-struct-passed-to-filter-extractor",
+  "bank": "production",
+  "language": "Go",
+  "class": "wrapper-struct-passed-to-filter-extractor",
+  "category": "api-contract",
+  "trigger": "RawFilter search passes SearchParams instead of its Filter field",
+  "guard_missing": "String filter helper receives wrapper struct instead of filter string",
+  "root_cause": "RawFilter branch passes the SearchParams wrapper to the string filter helper instead of its Filter field.",
+  "example": "Every raw-filter search fails with got SearchParams type error",
+  "fix_example": "Pass params.RawFilter.Filter to the string filter helper and wrap failures as invalid-filter.",
+  "trap": "Safe when the helper unwraps the wrapper or the caller passes the filter field.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "amp-labs/connectors",
+    "pr_number": 3666,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by anushat05 (MIT); verbatim comment not stored. Source: https://github.com/amp-labs/connectors/pull/3666#discussion_r4918304188 at providers/connectwise/internal/search/search.go:91.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

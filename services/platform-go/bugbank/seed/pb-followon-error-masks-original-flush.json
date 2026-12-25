@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-followon-error-masks-original-flush",
+  "bank": "production",
+  "language": "Rust",
+  "class": "followon-error-masks-original-flush",
+  "category": "error-handling",
+  "trigger": "failed writer returns follow-on state error before original flush failure",
+  "guard_missing": "preserve first flush failure and suppress follow-on attempted-write-after-failure errors",
+  "root_cause": "Follow-on writes after failed flush return their own error, exiting before the original flush failure surfaces.",
+  "example": "disk-full flush error hidden behind later finish error from failed writer",
+  "fix_example": "Check flush error first and treat attempted-write-after-failure errors as secondary when flush failed.",
+  "trap": "Not a bug when flush succeeded or finish already reports the original flush error.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Hebbian-Robotics/rua",
+    "pr_number": 529,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by kstonekuan (MIT); verbatim comment not stored. Source: https://github.com/Hebbian-Robotics/rua/pull/529#discussion_r4980823382 at livekit-cameras/src/recorder/mod.rs:172.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

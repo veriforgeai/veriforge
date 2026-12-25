@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cached-get-after-patch-clobbers-response",
+  "bank": "production",
+  "language": "Go",
+  "class": "cached-get-after-patch-clobbers-response",
+  "category": "data-integrity",
+  "trigger": "cached client Get after Patch returns object before informer sees write",
+  "guard_missing": "reuse patch response instead of re-reading through cached client",
+  "root_cause": "Cached client Get after Patch returns pre-update object, losing the new resourceVersion and finalizer",
+  "example": "Patch adds finalizer, cached Get returns old resourceVersion, next patch conflicts",
+  "fix_example": "Reuse the Patch response object instead of re-reading through the informer-backed cached client",
+  "trap": "Get bypasses the cache or the informer already observed the patch",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Mellanox/ib-kubernetes",
+    "pr_number": 327,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by rollandf (Apache-2.0); verbatim comment not stored. Source: https://github.com/Mellanox/ib-kubernetes/pull/327#discussion_r4665395025 at pkg/controllers/nad/reconciler.go:162.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

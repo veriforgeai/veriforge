@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-duplicate-range-overlaps-unexpected-window",
+  "bank": "production",
+  "language": "Python",
+  "class": "duplicate-range-overlaps-unexpected-window",
+  "category": "data-integrity",
+  "trigger": "Duplicate sequence check covers half sequence space when window exceeds 32",
+  "guard_missing": "Classify sequences relative to last acknowledged RX sequence",
+  "root_cause": "Duplicate check compares distance across the whole 64-value range, so with TxWindow >= 32 later frames are misclassified as duplicates.",
+  "example": "A missing frame surfaces later; check labels it duplicate, sends RR, never REJ",
+  "fix_example": "Classify sequence numbers relative to the last acknowledged RX sequence, and send REJ for with-unexpected sequences.",
+  "trap": "When the retransmission window never reaches half the sequence number space.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "google/bumble",
+    "pr_number": 1041,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by uier (Apache-2.0); verbatim comment not stored. Source: https://github.com/google/bumble/pull/1041#discussion_r4869200080 at bumble/l2cap.py:1110.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python",
+      "protocol-spec"
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-cached-response-replayed-without-redaction",
+  "bank": "production",
+  "language": "Python",
+  "class": "cached-response-replayed-without-redaction",
+  "category": "security",
+  "trigger": "A response cached before a username was learned is replayed later",
+  "guard_missing": "No redaction or leak check rerun when serving cached responses",
+  "root_cause": "Cached responses are replayed verbatim after new usernames are learned, without re-running redaction or leak checks",
+  "example": "Earlier tool output replayed from cache reveals a username learned afterward",
+  "fix_example": "Re-run redact and leak checks on every cache hit, or invalidate cache when token map grows",
+  "trap": "When cached responses are already redacted and the token map never changes",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "google/mcp-security",
+    "pr_number": 353,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by dandye (Apache-2.0); verbatim comment not stored. Source: https://github.com/google/mcp-security/pull/353#discussion_r4779738538 at examples/openai-agents-sdk/redacting_gateway/gateway.py:337.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python",
+      "token-redaction"
+    ]
+  }
+}

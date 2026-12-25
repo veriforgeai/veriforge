@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-transaction-required-attribute-opens-none",
+  "bank": "production",
+  "language": "Rust",
+  "class": "transaction-required-attribute-opens-none",
+  "category": "data-integrity",
+  "trigger": "Helper marked transactional is called directly without an ambient transaction",
+  "guard_missing": "Open storage transaction inside helper or wrap dispatchable transactionally",
+  "root_cause": "Helper marked require_transactional is called from a dispatchable without an ambient transaction, so native calls fail.",
+  "example": "Assertion checks lock is held, but caller never acquired lock",
+  "fix_example": "Start a storage transaction in the helper, or wrap the dispatchable in a transactional layer.",
+  "trap": "Not a bug when the dispatchable always runs inside an active transaction wrapper.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "PolymeshAssociation/Polymesh",
+    "pr_number": 2021,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (GPL-3.0); verbatim comment not stored. Source: https://github.com/PolymeshAssociation/Polymesh/pull/2021#discussion_r4270619746 at pallets/nft/src/lib.rs:1196.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

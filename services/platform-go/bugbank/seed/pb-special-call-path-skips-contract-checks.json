@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-special-call-path-skips-contract-checks",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "special-call-path-skips-contract-checks",
+  "category": "error-handling",
+  "trigger": "Meld special-call path lowers call without emitting precondition and postcondition checks",
+  "guard_missing": "Resolve meld declaration and use normal contract-aware lowering",
+  "root_cause": "Meld special-call path builds a plain invoke without emitting the function's requires and ensures checks.",
+  "example": "Concrete meld call silently bypasses declared requires and ensures assertions at call site",
+  "fix_example": "Resolve the meld declaration and reuse normal type-function lowering that emits precondition and postcondition checks.",
+  "trap": "Not a bug when meld declarations carry no requires or ensures contracts.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "BosqueLanguage/BosqueCore",
+    "pr_number": 534,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (NOASSERTION); verbatim comment not stored. Source: https://github.com/BosqueLanguage/BosqueCore/pull/534#discussion_r4795088709 at src/backend/asmprocess/flatten.ts:1158.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

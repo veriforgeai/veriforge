@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-constructor-prefix-duplicated-in-metric-name",
+  "bank": "production",
+  "language": "Go",
+  "class": "constructor-prefix-duplicated-in-metric-name",
+  "category": "api-contract",
+  "trigger": "Descriptor name repeats the subsystem prefix the exporter constructor already prepends",
+  "guard_missing": "Register descriptor under bare name when constructor adds namespace",
+  "root_cause": "Descriptor name already includes sbd_ prefix, and collector constructor prepends the same prefix again.",
+  "example": "SBD collector registers sbd_timeouts and exports sbd_sbd_timeouts",
+  "fix_example": "Register descriptor under unprefixed name and let constructor add the subsystem prefix once.",
+  "trap": "Not a bug when constructor does not prepend namespace to descriptor names.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ClusterLabs/ha_cluster_exporter",
+    "pr_number": 174,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by stefanotorresi (Apache-2.0); verbatim comment not stored. Source: https://github.com/ClusterLabs/ha_cluster_exporter/pull/174#discussion_r482867167 at collector/sbd/sbd.go:38.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

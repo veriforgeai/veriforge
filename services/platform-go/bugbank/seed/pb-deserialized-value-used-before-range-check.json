@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-deserialized-value-used-before-range-check",
+  "bank": "production",
+  "language": "Rust",
+  "class": "deserialized-value-used-before-range-check",
+  "category": "api-contract",
+  "trigger": "Out-of-range Merkle sibling deserializes; serialization accepts it without validation",
+  "guard_missing": "Range validation runs after sibling is hashed, so hashing panics first",
+  "root_cause": "Deserialization accepts out-of-range Merkle sibling; hashing panics before canonical range check.",
+  "example": "JSON proof with oversized sibling deserializes, then hashing panics before canonical range check executes",
+  "fix_example": "Range-check every deserialized field before hashing, or make the U256 deserializer validate.",
+  "trap": "Deserializer range-checks values, or hashing handles non-canonical inputs without panicking.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "worldcoin/semaphore-rs",
+    "pr_number": 160,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by dkales (MIT); verbatim comment not stored. Source: https://github.com/worldcoin/semaphore-rs/pull/160#discussion_r4856736146 at crates/semaphore/src/provekit/mod.rs:135.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

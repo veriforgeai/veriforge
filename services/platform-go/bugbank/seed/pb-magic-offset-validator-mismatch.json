@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-magic-offset-validator-mismatch",
+  "bank": "production",
+  "language": "Python",
+  "class": "magic-offset-validator-mismatch",
+  "category": "api-contract",
+  "trigger": "Download validator accepts magic header within first 1024 bytes, but ingest requires byte zero",
+  "guard_missing": "Validate with the downstream rule or normalize saved files by stripping leading bytes",
+  "root_cause": "Download validator accepts PDF magic within first 1024 bytes, but downstream ingest requires byte zero.",
+  "example": "%PDF- at offset 200 passes validation, then conversion rejects saved PDF lacking header at byte 0",
+  "fix_example": "Strip leading bytes before PDF header when saving, or validate with downstream byte-zero rule.",
+  "trap": "Not a bug when consumers scan the same leading window or files are normalized.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ZimoLiao/scholaraio",
+    "pr_number": 102,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/ZimoLiao/scholaraio/pull/102#discussion_r3292582213 at scholaraio/services/pdf_fetch.py:165.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-infallible-from-silently-drops-sign",
+  "bank": "production",
+  "language": "Rust",
+  "class": "infallible-from-silently-drops-sign",
+  "category": "api-contract",
+  "trigger": "From conversion from type allowing negative zero into type without it",
+  "guard_missing": "Use TryFrom and reject negative zero or document lossy conversion",
+  "root_cause": "From conversion accepts negative zero and silently maps it to plain zero instead of failing",
+  "example": "Converting overflowing int holding negative zero produces plain zero with no error",
+  "fix_example": "Implement TryFrom instead, returning an error when the source represents negative zero",
+  "trap": "Not a bug when source type cannot represent negative zero values",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "amazon-ion/ion-rust",
+    "pr_number": 1057,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by popematt (Apache-2.0); verbatim comment not stored. Source: https://github.com/amazon-ion/ion-rust/pull/1057#discussion_r4108412771 at src/types/integer/mod.rs:458.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-escaping-field-list-omits-query-alias",
+  "bank": "production",
+  "language": "Python",
+  "class": "escaping-field-list-omits-query-alias",
+  "category": "security",
+  "trigger": "UDM query alias omitted from escaped argument list allows quote breakout",
+  "guard_missing": "Include every query-bearing argument alias in escaping list",
+  "root_cause": "Escaped-argument list omits summarize_entity query alias, letting restored quotes or backslashes break UDM.",
+  "example": "summarize_entity query accepts restored value with unescaped quotes",
+  "fix_example": "Add all query-bearing aliases to escaping list; escape newlines, carriage returns, regex slashes in UDM strings.",
+  "trap": "When argument is in escaped list and values are sanitized.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "google/mcp-security",
+    "pr_number": 353,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by dandye (Apache-2.0); verbatim comment not stored. Source: https://github.com/google/mcp-security/pull/353#discussion_r4779738479 at examples/openai-agents-sdk/redacting_gateway/gateway.py:97.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

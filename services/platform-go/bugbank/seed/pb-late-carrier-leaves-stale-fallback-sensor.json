@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-late-carrier-leaves-stale-fallback-sensor",
+  "bank": "production",
+  "language": "Python",
+  "class": "late-carrier-leaves-stale-fallback-sensor",
+  "category": "ui-state",
+  "trigger": "Host carrier appears after channel fallback sensor loads at setup",
+  "guard_missing": "Adopt carrier only after retiring old fallback sensor, or resolve before publishing fallback",
+  "root_cause": "Late host carrier adoption adds carrier sensors but leaves the loaded channel fallback sensor active and stale",
+  "example": "Late terminal discovery adds carrier sensors but leaves channel fallback loaded and stale until reload",
+  "fix_example": "Retire loaded channel fallback on carrier adoption, or resolve host capability before publishing fallback",
+  "trap": "No fallback sensor was published before the carrier became available",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "rroller/dahua",
+    "pr_number": 1218,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by rroller (MIT); verbatim comment not stored. Source: https://github.com/rroller/dahua/pull/1218#discussion_r4689935803 at custom_components/dahua/binary_sensor.py:304.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

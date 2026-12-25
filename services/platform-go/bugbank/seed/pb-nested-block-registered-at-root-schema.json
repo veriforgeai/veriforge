@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-nested-block-registered-at-root-schema",
+  "bank": "production",
+  "language": "Go",
+  "class": "nested-block-registered-at-root-schema",
+  "category": "api-contract",
+  "trigger": "Nested block types from platform test schema are registered as root schema blocks",
+  "guard_missing": "Verify block exists at root before patching and registering it",
+  "root_cause": "Test schema registers nested mock_resource and mock_data blocks at root although they belong inside mock_provider.",
+  "example": "Go schema adds mock_resource and mock_data as root blocks though nested in mock_provider",
+  "fix_example": "Patch and register mock_resource and mock_data only within the mock_provider block schema, not as root blocks.",
+  "trap": "When the platform schema actually defines those blocks at the root level.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "hashicorp/terraform-schema",
+    "pr_number": 485,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by anubhav-goel (MPL-2.0); verbatim comment not stored. Source: https://github.com/hashicorp/terraform-schema/pull/485#discussion_r2986471141 at internal/schema/tests/1.11/root.go:22.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

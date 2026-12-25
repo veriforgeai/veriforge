@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-export-rewrites-snapshot-without-durable-record",
+  "bank": "production",
+  "language": "Rust",
+  "class": "export-rewrites-snapshot-without-durable-record",
+  "category": "data-integrity",
+  "trigger": "Export refreshes saved snapshot while durable execution record keeps original state.",
+  "guard_missing": "Persist both snapshot copies atomically or update durable record with export.",
+  "root_cause": "Export refreshes snapshot while durable execution record keeps initial state, failing recovery checks.",
+  "example": "Saving a notebook rewrites exported session document but not stored execution result.",
+  "fix_example": "Persist replay snapshot and durable execution record atomically, or explicit mutable replay state.",
+  "trap": "Not a bug when recovery never compares snapshot with durable records.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "nteract/nteract",
+    "pr_number": 4476,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by rgbkrk (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/nteract/nteract/pull/4476#discussion_r4318518272 at crates/runtimed/src/notebook_sync_server/persist.rs:1353.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

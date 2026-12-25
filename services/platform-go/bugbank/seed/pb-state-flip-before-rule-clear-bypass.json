@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-state-flip-before-rule-clear-bypass",
+  "bank": "production",
+  "language": "Go",
+  "class": "state-flip-before-rule-clear-bypass",
+  "category": "concurrency",
+  "trigger": "Pod state marker flips before old policy rules are cleared from map",
+  "guard_missing": "Clear rules before flipping state marker used in conntrack validation",
+  "root_cause": "Pod state flips before old rules clear, so conntrack re-records flows under new state",
+  "example": "Egress policy removal updates pod state first so established flow re-records under new value",
+  "fix_example": "Clear old rules before flipping the state marker used in conntrack validation",
+  "trap": "When dataplane does not cache decisions in conntrack or rechecks every packet",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "aws/aws-network-policy-agent",
+    "pr_number": 846,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by aaithal (Apache-2.0); verbatim comment not stored. Source: https://github.com/aws/aws-network-policy-agent/pull/846#discussion_r4788669969 at controllers/policyendpoints_controller.go:790.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

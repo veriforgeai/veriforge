@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-empty-optional-stage-masks-failed-status",
+  "bank": "production",
+  "language": "Python",
+  "class": "empty-optional-stage-masks-failed-status",
+  "category": "error-handling",
+  "trigger": "Optional stage runs on empty input and flips failure to partial",
+  "guard_missing": "Skip optional stage when input is empty and preserve worst status",
+  "root_cause": "Threat-intel stage runs even with no indicators; its empty success turns an overall FAILED status into PARTIAL.",
+  "example": "All required stages fail; empty threat-intel call succeeds; result becomes PARTIAL",
+  "fix_example": "Skip the optional THREAT_INTEL stage when indicators are empty, and merge statuses without letting skipped or empty stages upgrade failure.",
+  "trap": "When optional stage success cannot change the overall exit status.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "google/mcp-security",
+    "pr_number": 362,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by dandye (Apache-2.0); verbatim comment not stored. Source: https://github.com/google/mcp-security/pull/362#discussion_r4779739885 at examples/openai-agents-sdk/secops_investigator/pipeline.py:377.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

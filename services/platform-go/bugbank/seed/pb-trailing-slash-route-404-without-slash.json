@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-trailing-slash-route-404-without-slash",
+  "bank": "production",
+  "language": "Rust",
+  "class": "trailing-slash-route-404-without-slash",
+  "category": "api-contract",
+  "trigger": "Route registered with trailing slash; router never normalizes, so slashless requests return 404",
+  "guard_missing": "Register both path forms or redirect and normalize trailing slashes before route matching",
+  "root_cause": "Route is registered with trailing slash, but router does not normalize, so slashless requests return 404.",
+  "example": "Default docs endpoint only answers with trailing slash and returns 404 for bare path",
+  "fix_example": "Register both path forms or normalize and redirect trailing slashes before route matching.",
+  "trap": "Not a bug when router redirects slashless routes to canonical trailing-slash form",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "rapina-rs/rapina",
+    "pr_number": 747,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by juv (MIT); verbatim comment not stored. Source: https://github.com/rapina-rs/rapina/pull/747#discussion_r3896399692 at rapina/src/app.rs:839.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

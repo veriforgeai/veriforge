@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-numeric-reset-header-parsed-as-duration",
+  "bank": "production",
+  "language": "Python",
+  "class": "numeric-reset-header-parsed-as-duration",
+  "category": "api-contract",
+  "trigger": "numeric reset header carries epoch timestamp but parser treats it as relative seconds",
+  "guard_missing": "treat large values as epoch and clamp past resets",
+  "root_cause": "Bare numeric reset header always parsed as relative seconds, so an epoch timestamp becomes enormous cooldown.",
+  "example": "reset header 1700000000 schedules retry hundreds of thousands of hours ahead",
+  "fix_example": "Treat values above a threshold (e.g. 1e9) as epoch timestamps and clamp past resets.",
+  "trap": "Not a bug when the header contract documents seconds-until-reset relative duration.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Mirrowel/LLM-API-Key-Proxy",
+    "pr_number": 162,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Mirrobot-Agent (NOASSERTION); verbatim comment not stored. Source: https://github.com/Mirrowel/LLM-API-Key-Proxy/pull/162#discussion_r4021812630 at src/rotator_library/error_handler.py:765.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

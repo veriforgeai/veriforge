@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-late-registration-misses-existing-items",
+  "bank": "production",
+  "language": "Python",
+  "class": "late-registration-misses-existing-items",
+  "category": "security",
+  "trigger": "tracker enabled mid-session ignores items recorded before activation",
+  "guard_missing": "rebuild tracked items from visible request history on first run",
+  "root_cause": "Extension enabled mid-session tracks only new events, missing tool results already present in request history",
+  "example": "enabling provenance extension after MCP call leaves that result unlisted in warning",
+  "fix_example": "Rebuild tracked provenance from visible request history on first run, then apply event deltas",
+  "trap": "Tracker is loaded before any tool call in the session",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "openJiuwen-ai/iCode",
+    "pr_number": 596,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by 0x7c13 (Apache-2.0); verbatim comment not stored. Source: https://github.com/openJiuwen-ai/iCode/pull/596#discussion_r4991823786 at playground/tfs_provenance/src/tfs_provenance/__init__.py:324.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

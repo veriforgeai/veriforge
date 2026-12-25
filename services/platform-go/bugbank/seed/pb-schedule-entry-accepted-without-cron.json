@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-schedule-entry-accepted-without-cron",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "schedule-entry-accepted-without-cron",
+  "category": "api-contract",
+  "trigger": "schedule mapping lacks cron key so validator passes and emits entry anyway",
+  "guard_missing": "emit a validation error when the cron key is missing",
+  "root_cause": "Schedule mapping containing only timezone passes key-count validation, producing an empty cron entry without any error.",
+  "example": "timezone-only schedule produces empty cron entry with no diagnostic reported",
+  "fix_example": "Require the cron key: emit a validation error and skip the entry when cron is missing.",
+  "trap": "Not a bug when a missing cron has a documented default schedule.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "actions/languageservices",
+    "pr_number": 334,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/actions/languageservices/pull/334#discussion_r2875072593 at workflow-parser/src/model/converter/events.ts:190.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

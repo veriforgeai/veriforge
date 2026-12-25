@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-flag-match-ignores-concurrent-ambiguity",
+  "bank": "production",
+  "language": "Go",
+  "class": "flag-match-ignores-concurrent-ambiguity",
+  "category": "concurrency",
+  "trigger": "Selecting first entry with flag when concurrent entries may also match",
+  "guard_missing": "Match by stable identity or reject ambiguous concurrent candidates",
+  "root_cause": "Flag lookup returns first compacting thread in slice order, so concurrent compactions can steal request identity",
+  "example": "Two threads compact concurrently, code picks first flagged thread in slice order",
+  "fix_example": "Match compacting thread by closest fingerprint or mass, or reject when multiple candidates are ambiguous",
+  "trap": "When at most one candidate can hold the flag at any time",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "rossoctl/context-guru",
+    "pr_number": 426,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by amiddavid (Apache-2.0); verbatim comment not stored. Source: https://github.com/rossoctl/context-guru/pull/426#discussion_r4221798424 at internal/thread/thread.go:226.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

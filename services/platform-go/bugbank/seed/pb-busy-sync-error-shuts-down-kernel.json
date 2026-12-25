@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-busy-sync-error-shuts-down-kernel",
+  "bank": "production",
+  "language": "Rust",
+  "class": "busy-sync-error-shuts-down-kernel",
+  "category": "error-handling",
+  "trigger": "Busy sync admission rejection returns a generic error, so callers shut down running kernel",
+  "guard_missing": "Return typed non-restart failure so retryable admission rejection preserves the running kernel",
+  "root_cause": "Busy sync admission rejection returns a generic error, so clients shut down the running kernel.",
+  "example": "A second concurrent package sync is rejected; the generic error triggers kernel shutdown instead of idling",
+  "fix_example": "Return a typed non-restart failure for admission rejection so clients keep the running kernel.",
+  "trap": "Not a bug when the rejection genuinely requires restarting the kernel.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "nteract/nteract",
+    "pr_number": 4482,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by rgbkrk (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/nteract/nteract/pull/4482#discussion_r4339942918 at crates/runtimed/src/requests/sync_environment.rs:18.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

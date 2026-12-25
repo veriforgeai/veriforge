@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-branch-after-exclusive-guard-unreachable",
+  "bank": "production",
+  "language": "Python",
+  "class": "branch-after-exclusive-guard-unreachable",
+  "category": "error-handling",
+  "trigger": "condition checks flag whose true case already raised exception earlier",
+  "guard_missing": "remove dead branch or reorder before exclusive existence guard",
+  "root_cause": "Branch checks a flag whose true case already raised exception earlier, making slug block unreachable",
+  "example": "slug generation gated on has_existing_schedule, which already raised ScheduleAlreadyExistsException above",
+  "fix_example": "Remove the unreachable branch or reorder it before the exclusive existence guard",
+  "trap": "When the earlier guard only warns instead of raising or returning",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "thunderbird/appointment",
+    "pr_number": 1898,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by devmount (MPL-2.0); verbatim comment not stored. Source: https://github.com/thunderbird/appointment/pull/1898#discussion_r4610664107 at backend/src/appointment/routes/schedule.py:154.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

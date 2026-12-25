@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-truncated-json-parse-crashes-pipeline",
+  "bank": "production",
+  "language": "Python",
+  "class": "truncated-json-parse-crashes-pipeline",
+  "category": "error-handling",
+  "trigger": "Transport truncates JSON response mid-object but status still reads OK.",
+  "guard_missing": "Guard json.loads against malformed or truncated text before parsing.",
+  "root_cause": "Gateway truncates oversized JSON mid-object yet status stays OK, and unguarded json.loads raises an unhandled decode error.",
+  "example": "Capped gateway appends truncation marker to JSON, then unguarded json.loads raises and aborts run",
+  "fix_example": "Wrap json.loads in try/except and handle truncated OK alerts by recording a clean FAILED investigation.",
+  "trap": "Not a bug when payload size cannot exceed truncation limit or parse errors are handled.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "google/mcp-security",
+    "pr_number": 362,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by dandye (Apache-2.0); verbatim comment not stored. Source: https://github.com/google/mcp-security/pull/362#discussion_r4779739857 at examples/openai-agents-sdk/secops_investigator/pipeline.py:388.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

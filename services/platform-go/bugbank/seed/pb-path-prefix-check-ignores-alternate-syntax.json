@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-path-prefix-check-ignores-alternate-syntax",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "path-prefix-check-ignores-alternate-syntax",
+  "category": "api-contract",
+  "trigger": "Move self-move guard compares raw path strings with startsWith prefix",
+  "guard_missing": "Canonicalize both paths before equality and prefix comparison",
+  "root_cause": "Move self/subtree guard compares raw path strings, so equivalent alternate JSON path syntax bypasses validation.",
+  "example": "From $['a'] and path $.a.b bypass subtree validation",
+  "fix_example": "Canonicalize both paths through the path parser, then compare segments for equality and subtree containment.",
+  "trap": "Not a bug when paths are canonicalized before validation",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ltwlf/json-diff-ts",
+    "pr_number": 400,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/ltwlf/json-diff-ts/pull/400#discussion_r3037081965 at src/jsonAtom.ts:107.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

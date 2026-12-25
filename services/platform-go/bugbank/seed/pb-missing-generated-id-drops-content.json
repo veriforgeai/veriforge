@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-missing-generated-id-drops-content",
+  "bank": "production",
+  "language": "Go",
+  "class": "missing-generated-id-drops-content",
+  "category": "api-contract",
+  "trigger": "Reasoning output is emitted only when provider supplies a non-empty ID",
+  "guard_missing": "Check reasoning presence and generate a fallback ID when provider leaves it empty",
+  "root_cause": "Output builder requires non-empty reasoning ID, silently dropping provider reasoning blocks that lack identifiers.",
+  "example": "Responses API silently omits reasoning blocks from providers that never set identifiers",
+  "fix_example": "Check reasoning presence alone; when the ID is empty, generate a fallback ID.",
+  "trap": "Not a bug when reasoning items are meaningless without a provider ID.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "adrianliechti/wingman",
+    "pr_number": 71,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/adrianliechti/wingman/pull/71#discussion_r2902485260 at server/openai/responses/handler_responses.go:157.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

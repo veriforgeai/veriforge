@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cancel-drops-borrowed-fd-before-read",
+  "bank": "production",
+  "language": "Rust",
+  "class": "cancel-drops-borrowed-fd-before-read",
+  "category": "resource-lifecycle",
+  "trigger": "Cancelling queued async read releases fd guard before kernel reads",
+  "guard_missing": "Keep fd guard alive until READ operation completes",
+  "root_cause": "Cancelling a queued async read drops the borrowed fd guard, closing the fd before the kernel READ completes.",
+  "example": "Dropped read closes fd, reused number redirects pending READ to another file",
+  "fix_example": "Keep the fd guard alive inside the operation until READ completes, not in the cancelled future.",
+  "trap": "Safe when operation holds owned handle or completion precedes drop",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "dragonflyoss/fuse-backend-rs",
+    "pr_number": 394,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by adam3q (Apache-2.0); verbatim comment not stored. Source: https://github.com/dragonflyoss/fuse-backend-rs/pull/394#discussion_r4838503348 at crates/fuse-backend-fusedev/src/lib.rs:720.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

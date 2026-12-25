@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-named-client-cache-not-cleared-on-default",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "named-client-cache-not-cleared-on-default",
+  "category": "data-integrity",
+  "trigger": "Same run name restarts with default client after prior start used token client",
+  "guard_missing": "Clear cached client entry when run starts with the default client",
+  "root_cause": "Named client cache keeps non-default client after call using default client, later lookups use wrong token",
+  "example": "Cached API client keyed by name stays bound to old token after default client used",
+  "fix_example": "Delete the cached client entry whenever the resolved client is the default client",
+  "trap": "Not a bug when the name always resolves to the same client for its lifetime",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "apify/apify-sdk-js",
+    "pr_number": 951,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by vdusek (Apache-2.0); verbatim comment not stored. Source: https://github.com/apify/apify-sdk-js/pull/951#discussion_r4826974172 at src/child_run_tracker.ts:277.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

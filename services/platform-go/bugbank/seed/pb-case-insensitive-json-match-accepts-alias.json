@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-case-insensitive-json-match-accepts-alias",
+  "bank": "production",
+  "language": "Go",
+  "class": "case-insensitive-json-match-accepts-alias",
+  "category": "api-contract",
+  "trigger": "Request body contains documented field and uppercase variant; case-insensitive matching accepts both",
+  "guard_missing": "Decoder does not enforce exact names or reject duplicate case variants",
+  "root_cause": "encoding/json matches struct fields case-insensitively; undocumented case variant overrides documented credential field.",
+  "example": "Rotation request with client_secret and CLIENT_SECRET uploads uppercase value, advancing ETag",
+  "fix_example": "Decode into a map, match names case-sensitively, reject unknown or duplicate fields.",
+  "trap": "Decoder enforces exact case-sensitive names and rejects duplicate member keys.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "zalando-incubator/agentic-identity-broker",
+    "pr_number": 737,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jbspeakr (MIT); verbatim comment not stored. Source: https://github.com/zalando-incubator/agentic-identity-broker/pull/737#discussion_r5050328608 at internal/adapters/http/handlers/admin/service_credential.go:249.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

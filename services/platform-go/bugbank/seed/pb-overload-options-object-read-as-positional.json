@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-overload-options-object-read-as-positional",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "overload-options-object-read-as-positional",
+  "category": "api-contract",
+  "trigger": "Single-argument overload call passes an options object into the implementation's first positional parameter",
+  "guard_missing": "Detect an options object first and bind opts instead of colName",
+  "root_cause": "Implementation binds a lone options argument to colName, so column extraction uses the options object as column name",
+  "example": "Calling the overload with only an options argument makes extractColumn use that object as a column name",
+  "fix_example": "Detect an options-only call and assign it to opts, leaving colName undefined for the implementation",
+  "trap": "When a single overload takes only an options parameter",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "tablelandnetwork/tableland-js",
+    "pr_number": 63,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by dtbuchholz (unknown); verbatim comment not stored. Source: https://github.com/tablelandnetwork/tableland-js/pull/63#discussion_r1378557439 at packages/sdk/src/statement.ts:211.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

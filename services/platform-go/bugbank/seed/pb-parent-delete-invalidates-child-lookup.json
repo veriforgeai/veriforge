@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-parent-delete-invalidates-child-lookup",
+  "bank": "production",
+  "language": "Python",
+  "class": "parent-delete-invalidates-child-lookup",
+  "category": "error-handling",
+  "trigger": "Batch deletes a parent path and also a child path stored inside it.",
+  "guard_missing": "Coalesce deletes covered by another deleted saved path before planning.",
+  "root_cause": "Planning a parent delete removes the child's recorded location, so the batch's later child lookup raises KeyError and Save fails.",
+  "example": "Deleting a moved folder and its data file fails with KeyError during save planning.",
+  "fix_example": "Coalesce deletes whose paths are contained in another deleted path before planning, skipping redundant child entries.",
+  "trap": "Only the parent path is deleted, so no child lookup is attempted",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "microsoft/semantic-link-labs",
+    "pr_number": 1380,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by whiskyboy (MIT); verbatim comment not stored. Source: https://github.com/microsoft/semantic-link-labs/pull/1380#discussion_r5007750263 at src/sempy_labs/lakehouse/_lakehouse_manager.py:1584.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

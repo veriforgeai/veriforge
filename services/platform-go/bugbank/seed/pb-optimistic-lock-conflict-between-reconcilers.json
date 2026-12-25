@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-optimistic-lock-conflict-between-reconcilers",
+  "bank": "production",
+  "language": "Go",
+  "class": "optimistic-lock-conflict-between-reconcilers",
+  "category": "concurrency",
+  "trigger": "Two reconcilers patch different fields of one object using optimistic-lock merge patches",
+  "guard_missing": "Patch only the owned annotation without optimistic lock or retry conflicts",
+  "root_cause": "Two reconcilers patch different fields of one object with optimistic-lock merge patches, making each other conflict.",
+  "example": "Partition and retained-pkey reconcilers alternately fail with conflicts on one shared NAD",
+  "fix_example": "Patch only the owned annotation key without optimistic lock, or retry on conflict.",
+  "trap": "Not a bug when a single writer patches the object or conflicts are retried.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Mellanox/ib-kubernetes",
+    "pr_number": 330,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by rollandf (Apache-2.0); verbatim comment not stored. Source: https://github.com/Mellanox/ib-kubernetes/pull/330#discussion_r4665765440 at pkg/controllers/binding/retained.go:61.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

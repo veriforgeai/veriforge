@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-required-count-heuristic-breaks-camelcase-schema",
+  "bank": "production",
+  "language": "Python",
+  "class": "required-count-heuristic-breaks-camelcase-schema",
+  "category": "api-contract",
+  "trigger": "Argument name derived from single required field assuming snake_case",
+  "guard_missing": "Check explicit candidate names before required-field count fallback",
+  "root_cause": "Alert-argument lookup infers the field from a single required property, breaking when the schema uses camelCase or omits required.",
+  "example": "Schema marks no required fields and calls its sole property camelCase alertId",
+  "fix_example": "Try explicit known names first (snake_case and camelCase); only then fall back to counting required properties.",
+  "trap": "When schema guarantees exactly one required snake_case property name.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "google/mcp-security",
+    "pr_number": 362,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by dandye (Apache-2.0); verbatim comment not stored. Source: https://github.com/google/mcp-security/pull/362#discussion_r4779739851 at examples/openai-agents-sdk/secops_investigator/pipeline.py:306.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

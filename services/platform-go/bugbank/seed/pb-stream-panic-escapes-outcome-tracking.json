@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stream-panic-escapes-outcome-tracking",
+  "bank": "production",
+  "language": "Rust",
+  "class": "stream-panic-escapes-outcome-tracking",
+  "category": "error-handling",
+  "trigger": "Panic in partition stream unwinds before outcome tracker records failure",
+  "guard_missing": "Catch panic outside tracked task instead of wrapping stream first",
+  "root_cause": "Panic caught outside outcome_tracker.track bypasses map_err, recording Incomplete instead of Failed.",
+  "example": "Worker stream panics and task reports incomplete instead of failed",
+  "fix_example": "Wrap execute streams with catch_panic_stream before outcome_tracker.track so panics map to Failed.",
+  "trap": "When panics cannot cross task boundary or tracker records panics.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "datafusion-contrib/datafusion-distributed",
+    "pr_number": 989,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by gabotechs (Apache-2.0); verbatim comment not stored. Source: https://github.com/datafusion-contrib/datafusion-distributed/pull/989#discussion_r4853925953 at datafusion/distributed/src/protocol/in_process/worker_client.rs:58.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

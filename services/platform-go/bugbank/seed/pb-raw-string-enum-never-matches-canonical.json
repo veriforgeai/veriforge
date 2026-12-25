@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-raw-string-enum-never-matches-canonical",
+  "bank": "production",
+  "language": "Rust",
+  "class": "raw-string-enum-never-matches-canonical",
+  "category": "api-contract",
+  "trigger": "Platform filter wraps raw strings in Other; typed Linux/Amd64 variants never compare equal.",
+  "guard_missing": "Parse strings into typed Os/Arch variants, falling back to Other only when unknown",
+  "root_cause": "Platform filter wraps raw strings in Other variants, which never equal typed Linux or Amd64 variants.",
+  "example": "Multi-platform image resolution silently selects no manifest when filter uses Other linux amd64",
+  "fix_example": "Parse filter os and arch strings with FromStr, falling back to Other only when parsing fails.",
+  "trap": "Not a bug when both sides deserialize platform values through the same enum parser",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "oras-project/rust-oci-client",
+    "pr_number": 253,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by TerryHowe (Apache-2.0); verbatim comment not stored. Source: https://github.com/oras-project/rust-oci-client/pull/253#discussion_r3019509525 at bindings/nodejs/src/lib.rs:254. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/oras-project/rust-oci-client/pull/253#discussion_r3019465623 at bindings/nodejs/src/lib.rs:261.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

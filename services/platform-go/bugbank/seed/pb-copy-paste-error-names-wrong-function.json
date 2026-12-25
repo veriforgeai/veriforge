@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-copy-paste-error-names-wrong-function",
+  "bank": "production",
+  "language": "Go",
+  "class": "copy-paste-error-names-wrong-function",
+  "category": "error-handling",
+  "trigger": "New sibling branch copies prior error wrap label naming the wrong function",
+  "guard_missing": "Give each branch an error message naming its own operation",
+  "root_cause": "Path-function error branch reuses the ID-function wrap message copied from the sibling branch, misreporting the failing operation.",
+  "example": "Path function error reports generating ID function after copy from ID branch",
+  "fix_example": "Give each branch its own error wrap naming the operation that failed, for example generating Path function.",
+  "trap": "Not a bug when a shared helper deliberately reports the outer operation name.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "hashicorp/pandora",
+    "pr_number": 5169,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sreallymatt (MPL-2.0); verbatim comment not stored. Source: https://github.com/hashicorp/pandora/pull/5169#discussion_r2769806622 at tools/generator-go-sdk/internal/generator/templater_id_parser.go:163.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

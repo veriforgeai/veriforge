@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-fail-closed-cutoff-overwritten-by-reset",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "fail-closed-cutoff-overwritten-by-reset",
+  "category": "data-integrity",
+  "trigger": "later normal log reset overwrites sticky Infinity resetAtByte cutoff with finite size",
+  "guard_missing": "keep Infinity cutoff sticky; track unresolved SDK directories until confirmed idle",
+  "root_cause": "Later normal wallet reset overwrites sticky Infinity resetAtByte cutoff with a finite size",
+  "example": "wallet A teardown timeout sets Infinity, wallet B reset sets finite, late A lines exported",
+  "fix_example": "Keep Infinity cutoff sticky for the process, or block exports until all unresolved directories are idle",
+  "trap": "Every unresolved SDK directory is confirmed idle before a finite cutoff",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "blinkbitcoin/blink-mobile",
+    "pr_number": 4351,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by blink-dev-bot (MIT); verbatim comment not stored. Source: https://github.com/blinkbitcoin/blink-mobile/pull/4351#discussion_r4404988460 at app/self-custodial/diagnostics/sdk-log-files.ts:207.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

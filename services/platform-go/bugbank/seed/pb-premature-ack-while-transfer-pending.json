@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-premature-ack-while-transfer-pending",
+  "bank": "production",
+  "language": "Python",
+  "class": "premature-ack-while-transfer-pending",
+  "category": "concurrency",
+  "trigger": "Timed-out async transfer followed by acknowledgment or buffer release without cancelling DMA",
+  "guard_missing": "Guard cleanup and ACK on completion of the in-flight transfer after timeout",
+  "root_cause": "Timeout stops waiting without cancelling DMA, yet finally unregisters buffers and sends ACK mid-transfer",
+  "example": "After read timeout, finally unregisters memory and sends ACK while RDMA may still touch buffers",
+  "fix_example": "Keep read work handle; skip unregister and ACK until work.is_completed(), draining or closing the transport.",
+  "trap": "When async transfer is guaranteed complete before cleanup runs",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "meta-pytorch/torchft",
+    "pr_number": 410,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by d4l3k (NOASSERTION); verbatim comment not stored. Source: https://github.com/meta-pytorch/torchft/pull/410#discussion_r4849080066 at torchft/checkpointing/dist_transport.py:267.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

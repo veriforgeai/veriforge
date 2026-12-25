@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unsigned-401-recorded-as-refusal",
+  "bank": "production",
+  "language": "Python",
+  "class": "unsigned-401-recorded-as-refusal",
+  "category": "security",
+  "trigger": "A bare 401 response to a request that sent no credentials is recorded as credential refusal",
+  "guard_missing": "Refusal recorded only when the rejected exchange actually carried authentication credentials",
+  "root_cause": "Any 401, including unsigned requests, records credential refusal and invalidates the authenticated acceptance proof",
+  "example": "Unsigned CGI read returns 401 and invalidates the acceptance proof from a working authenticated session",
+  "fix_example": "Record refusal only when rejected request actually carried authentication credentials",
+  "trap": "When the 401 followed a request that sent the judged credential",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "rroller/dahua",
+    "pr_number": 1241,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by rroller (MIT); verbatim comment not stored. Source: https://github.com/rroller/dahua/pull/1241#discussion_r4704831716 at custom_components/dahua/digest.py:339.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

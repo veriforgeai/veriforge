@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-nested-timeout-aborts-shared-parent-task",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "nested-timeout-aborts-shared-parent-task",
+  "category": "concurrency",
+  "trigger": "A timeout helper reuses the enclosing cancellation task and cancels it on expiry",
+  "guard_missing": "Nested timeout needs its own cancel task isolated from the caller",
+  "root_cause": "Timeout helper cancels enclosing cancel task, so a nested timeout aborts the surrounding handler",
+  "example": "One hanging listener times out and silently cancels the surrounding request handler",
+  "fix_example": "Use Promise.race with a timer cleared afterwards, or a separate cancel task per timeout",
+  "trap": "Deliberately propagating cancellation to a child operation you own",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "apify/apify-sdk-js",
+    "pr_number": 827,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by vdusek (Apache-2.0); verbatim comment not stored. Source: https://github.com/apify/apify-sdk-js/pull/827#discussion_r4578144389 at src/actor.ts:1220.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

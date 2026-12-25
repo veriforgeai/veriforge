@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-overlay-check-ignores-subtrack-marks",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "overlay-check-ignores-subtrack-marks",
+  "category": "ui-state",
+  "trigger": "Overlay track checks only the parent mark before choosing the stretchable rendering path",
+  "guard_missing": "Check every resolved subtrack mark against the stretchable mark list",
+  "root_cause": "Stretchable check inspects only parent mark, ignoring subtrack marks that cannot be stretched.",
+  "example": "Overlay with a rect parent and text subtracks enters the stretch renderer and distorts the text",
+  "fix_example": "Check every resolved subtrack mark against the stretchable mark list before enabling stretch rendering.",
+  "trap": "Not a bug when all subtracks share stretchable mark types or stretch is disabled",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "gosling-lang/gosling.js",
+    "pr_number": 1018,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sehilyi (MIT); verbatim comment not stored. Source: https://github.com/gosling-lang/gosling.js/pull/1018#discussion_r1435669065 at src/tracks/gosling-track/gosling-track.ts:1516.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

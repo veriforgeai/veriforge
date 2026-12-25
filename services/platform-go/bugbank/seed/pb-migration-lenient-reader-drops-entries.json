@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-migration-lenient-reader-drops-entries",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "migration-lenient-reader-drops-entries",
+  "category": "data-integrity",
+  "trigger": "Migration sweep uses lenient reader, dropping invalid entries, writes shortened list back",
+  "guard_missing": "Use strict whole-index reader; return incomplete without writing when any element fails",
+  "root_cause": "Lenient reader drops invalid entries; migration writes shortened list back, losing accounts",
+  "example": "Data migration returns ok after silently discarding accounts whose stored records miss a required field",
+  "fix_example": "Use strict whole-index reader; return incomplete without writing when any element fails",
+  "trap": "Not a bug when migration only transforms already validated entries",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "blinkbitcoin/blink-mobile",
+    "pr_number": 4224,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by grimen (MIT); verbatim comment not stored. Source: https://github.com/blinkbitcoin/blink-mobile/pull/4224#discussion_r4429586455 at app/self-custodial/storage/account-index.ts:355.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

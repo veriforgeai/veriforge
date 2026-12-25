@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cors-preflight-shortcircuit-bypasses-body-limit",
+  "bank": "production",
+  "language": "Go",
+  "class": "cors-preflight-shortcircuit-bypasses-body-limit",
+  "category": "security",
+  "trigger": "CORS middleware completes valid preflight early, before a later registered body size limiter.",
+  "guard_missing": "Register body limit before CORS, or explicitly apply limit to preflight requests.",
+  "root_cause": "Body limit middleware registered after CORS, whose preflight short-circuit skips it for OPTIONS requests.",
+  "example": "Oversized OPTIONS preflight receives 204 while body limiter middleware never runs.",
+  "fix_example": "Register body limit before CORS while keeping it after rate and connection limiters.",
+  "trap": "Safe when body limiter is registered before middleware that short-circuits requests.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ton-connect/bridge",
+    "pr_number": 249,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (GPL-3.0); verbatim comment not stored. Source: https://github.com/ton-connect/bridge/pull/249#discussion_r4239605494 at cmd/bridge3/main.go:203.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

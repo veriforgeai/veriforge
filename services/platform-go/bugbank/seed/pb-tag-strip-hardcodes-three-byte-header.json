@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-tag-strip-hardcodes-three-byte-header",
+  "bank": "production",
+  "language": "Go",
+  "class": "tag-strip-hardcodes-three-byte-header",
+  "category": "api-contract",
+  "trigger": "Self-describe tag stripping matches only the three-byte header, leaving five-byte and nine-byte encodings.",
+  "guard_missing": "Decode the tag head at any width and skip only the self-describe tag number.",
+  "root_cause": "Tag stripping matches only the three-byte self-describe header, leaving five-byte and nine-byte forms unstripped.",
+  "example": "A map encoded with a five-byte tagged null fee decodes instead of being rejected as null.",
+  "fix_example": "Parse the tag head at any width and skip only the self-describe tag number.",
+  "trap": "When input is canonicalized so tags always use the shortest encoding.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "blinklabs-io/gouroboros",
+    "pr_number": 3570,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by wcatz (Apache-2.0); verbatim comment not stored. Source: https://github.com/blinklabs-io/gouroboros/pull/3570#discussion_r5024204001 at cbor/map_fields.go:144.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

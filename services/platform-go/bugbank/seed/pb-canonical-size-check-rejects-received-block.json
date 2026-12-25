@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-canonical-size-check-rejects-received-block",
+  "bank": "production",
+  "language": "Go",
+  "class": "canonical-size-check-rejects-received-block",
+  "category": "api-contract",
+  "trigger": "Validation bounds received block by re-encoded canonical size, not received byte count.",
+  "guard_missing": "Measure received byte length when available, using canonical size only as fallback.",
+  "root_cause": "Validation uses re-encoded canonical size, not received bytes, so shorter indefinite-length maps exceed ceiling.",
+  "example": "Indefinite-length map header is one byte shorter; valid block fails size ceiling by one byte.",
+  "fix_example": "Bound received blocks by received byte length, using canonical size only as fallback.",
+  "trap": "When inputs are always canonical or limit intentionally governs canonical encodings.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "blinklabs-io/gouroboros",
+    "pr_number": 3554,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by arepala-uml (Apache-2.0); verbatim comment not stored. Source: https://github.com/blinklabs-io/gouroboros/pull/3554#discussion_r5021332367 at ledger/common/leios_endorser_block.go:165.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

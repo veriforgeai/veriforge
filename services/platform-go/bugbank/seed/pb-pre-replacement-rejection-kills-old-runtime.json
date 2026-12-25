@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-pre-replacement-rejection-kills-old-runtime",
+  "bank": "production",
+  "language": "Rust",
+  "class": "pre-replacement-rejection-kills-old-runtime",
+  "category": "resource-lifecycle",
+  "trigger": "Restart marks replacement begun and clears comms before old kernel admits replacement",
+  "guard_missing": "Keep pre-replacement rejection distinct from replacement failure and preserve old handle",
+  "root_cause": "Restart clears old runtime handle before admission; rejection drops it and kills the kernel.",
+  "example": "Busy rejection during restart drops old runtime handle, killing the still-running kernel process group",
+  "fix_example": "Keep pre-replacement rejection distinct from replacement failure and preserve the old runtime handle.",
+  "trap": "Not a bug when the old kernel was already shut down before rebuilding.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "nteract/nteract",
+    "pr_number": 4482,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by rgbkrk (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/nteract/nteract/pull/4482#discussion_r4328187625 at crates/runtimed/src/requests/launch_kernel.rs:127.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

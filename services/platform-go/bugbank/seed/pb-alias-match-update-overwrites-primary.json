@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-alias-match-update-overwrites-primary",
+  "bank": "production",
+  "language": "Go",
+  "class": "alias-match-update-overwrites-primary",
+  "category": "data-integrity",
+  "trigger": "Record matched through secondary email; update payload echoes matched address as primary email",
+  "guard_missing": "Strip lookup property from updates when record matched an alternate address",
+  "root_cause": "Update payload echoes secondary email matched as lookup value into primary email field.",
+  "example": "Contact matched by secondary email gets that secondary address written into its primary email field",
+  "fix_example": "Strip lookup email property from update properties when match may be alternate address.",
+  "trap": "Not a bug when updates omit lookup property or matched value equals current one",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "estuary/connectors",
+    "pr_number": 6230,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jacobmarble (NOASSERTION); verbatim comment not stored. Source: https://github.com/estuary/connectors/pull/6230#discussion_r5025006926 at materialize-hubspot/transactor.go:289.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

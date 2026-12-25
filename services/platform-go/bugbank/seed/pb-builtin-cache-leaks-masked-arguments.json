@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-builtin-cache-leaks-masked-arguments",
+  "bank": "production",
+  "language": "Go",
+  "class": "builtin-cache-leaks-masked-arguments",
+  "category": "security",
+  "trigger": "policy masks input fields but builtin cache logs raw operands",
+  "guard_missing": "unset or redact builtin cache before logging decision",
+  "root_cause": "NDBCache records raw built-in operands and results in decision log, bypassing policy field masking",
+  "example": "masked file_id still appears in builtin cache key for rand.intn",
+  "fix_example": "Leave NDBCache unset when assessment disabled; log assessment without unrelated built-in operands or results",
+  "trap": "Assessment disabled and decision log is never persisted",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "zalando-incubator/agentic-identity-broker",
+    "pr_number": 679,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jbspeakr (MIT); verbatim comment not stored. Source: https://github.com/zalando-incubator/agentic-identity-broker/pull/679#discussion_r5050324925 at internal/extproc/authorization/authorizer.go:226.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

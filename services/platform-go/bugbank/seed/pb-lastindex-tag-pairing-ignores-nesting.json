@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-lastindex-tag-pairing-ignores-nesting",
+  "bank": "production",
+  "language": "Go",
+  "class": "lastindex-tag-pairing-ignores-nesting",
+  "category": "api-contract",
+  "trigger": "LastIndex pairs final close tag with unrelated earlier open tag",
+  "guard_missing": "Validate matched open close pair nesting and preserved body size",
+  "root_cause": "Trailing reminder extraction pairs the final close tag with any earlier open tag, ignoring nesting and block size.",
+  "example": "Single unmatched close tag makes almost entire reminder-free output become trailing tail",
+  "fix_example": "Require the matched open tag to be nearby and contain no nested close tag before splitting.",
+  "trap": "Not a bug when input contains only complete, well-nested trailing reminder blocks.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "rossoctl/context-guru",
+    "pr_number": 558,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by OsherElhadad (Apache-2.0); verbatim comment not stored. Source: https://github.com/rossoctl/context-guru/pull/558#discussion_r4282236371 at apply/reminder.go:51.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

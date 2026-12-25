@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-continue-skips-reader-registration",
+  "bank": "production",
+  "language": "Go",
+  "class": "continue-skips-reader-registration",
+  "category": "error-handling",
+  "trigger": "Early continue in enrichment block skips chain state reader registration for first chain",
+  "guard_missing": "Register reader once RPC dial succeeds, before any fallible enrichment step",
+  "root_cause": "Enrichment failure continue skips reader registration, leaving primary chain without a reader",
+  "example": "Transient service error at startup leaves primary chain without reader, breaking delegation reads",
+  "fix_example": "Register reader after RPC dial succeeds, before any fallible enrichment step",
+  "trap": "When enrichment failure aborts chain setup before any reader is needed",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "AvaProtocol/EigenLayer-AVS",
+    "pr_number": 852,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by chrisli30 (unknown); verbatim comment not stored. Source: https://github.com/AvaProtocol/EigenLayer-AVS/pull/852#discussion_r4305317857 at aggregator/task_engine.go:212.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

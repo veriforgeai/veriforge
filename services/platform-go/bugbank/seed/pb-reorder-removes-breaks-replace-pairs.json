@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-reorder-removes-breaks-replace-pairs",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "reorder-removes-breaks-replace-pairs",
+  "category": "data-integrity",
+  "trigger": "Diff applies removals after non-removals, splitting adjacent REMOVE and ADD pair",
+  "guard_missing": "Keep replace pairs adjacent or compute indices before reordering operations",
+  "root_cause": "Reordering moves removes after adds, splitting adjacent same-index replace pairs so deletion removes new value.",
+  "example": "Type change at same index removes existing value then adds replacement, deleting with shifted index",
+  "fix_example": "Preserve same-index remove-add pairs as units and reorder only pure index removals.",
+  "trap": "Not a bug when changes contain pure removals and additions with no paired replacement",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ltwlf/json-diff-ts",
+    "pr_number": 407,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/ltwlf/json-diff-ts/pull/407#discussion_r3122128333 at src/jsonAtom.ts:256.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

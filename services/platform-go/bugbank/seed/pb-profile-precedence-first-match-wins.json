@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-profile-precedence-first-match-wins",
+  "bank": "production",
+  "language": "Go",
+  "class": "profile-precedence-first-match-wins",
+  "category": "api-contract",
+  "trigger": "Returning first matching active profile is wrong; later active profiles override earlier ones.",
+  "guard_missing": "Track the last non-empty value across active profiles instead of returning first.",
+  "root_cause": "The resolver returns the first active profile value, but Maven applies later active profiles overriding earlier ones.",
+  "example": "Defaults profile sets deploy repository A, later ci profile sets B, yet resolver returns the earlier.",
+  "fix_example": "Iterate all active profiles and keep the last non-empty value so later profiles win.",
+  "trap": "Not a bug when there is only one active profile.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "jfrog/build-info-go",
+    "pr_number": 408,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by agrasth (Apache-2.0); verbatim comment not stored. Source: https://github.com/jfrog/build-info-go/pull/408#discussion_r3869099928 at flexpack/maven_flexpack.go:1139.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

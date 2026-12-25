@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-empty-string-deserializes-as-enabled-option",
+  "bank": "production",
+  "language": "Rust",
+  "class": "empty-string-deserializes-as-enabled-option",
+  "category": "api-contract",
+  "trigger": "Config field widened from String to Option makes legacy empty string deserialize as Some",
+  "guard_missing": "Normalize empty strings to None during deserialization or migration",
+  "root_cause": "Widening config field from String to Option deserializes legacy empty string as Some, reviving disabled settings.",
+  "example": "Presence bottom_text stored as empty string deserializes Some, enabling disabled presence configs",
+  "fix_example": "Deserialize empty strings to None via custom deserializer or migrate legacy config values during fix.",
+  "trap": "Not a bug when an empty string is intentionally distinct from unset.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Mrmayman/quantumlauncher",
+    "pr_number": 193,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (GPL-3.0); verbatim comment not stored. Source: https://github.com/Mrmayman/quantumlauncher/pull/193#discussion_r3176358861 at quantum_launcher/src/config/discord_rpc.rs:55.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

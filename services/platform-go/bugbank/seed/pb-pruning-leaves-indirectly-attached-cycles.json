@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-pruning-leaves-indirectly-attached-cycles",
+  "bank": "production",
+  "language": "Python",
+  "class": "pruning-leaves-indirectly-attached-cycles",
+  "category": "data-integrity",
+  "trigger": "Pruning by local neighbor checks leaves a cycle attached indirectly to target",
+  "guard_missing": "Enumerate full paths from source to target, rejecting paths via other ligands or residues",
+  "root_cause": "Local neighbor pruning keeps water cycles attached indirectly, not truly bridging ligand to protein",
+  "example": "Water cycle touching protein only through another water survives pruning despite no ligand bridge",
+  "fix_example": "Use full path enumeration from source to target, rejecting paths through other ligands or residues",
+  "trap": "Not a bug when pruning checks full reachability to the target before keeping nodes",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "chemosim-lab/ProLIF",
+    "pr_number": 386,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by cbouy (Apache-2.0); verbatim comment not stored. Source: https://github.com/chemosim-lab/ProLIF/pull/386#discussion_r4833327424 at prolif/exports/to_networkx.py:487.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

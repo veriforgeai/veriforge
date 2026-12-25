@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-visited-state-collapses-edge-kinds",
+  "bank": "production",
+  "language": "Rust",
+  "class": "visited-state-collapses-edge-kinds",
+  "category": "data-integrity",
+  "trigger": "Graph traversal stores one best edge kind per node, skipping revisits with weaker kinds",
+  "guard_missing": "Track visited state per node and edge kind, traverse unseen combinations",
+  "root_cause": "Traversal marks each node once with its strongest dependency kind, skipping later visits that carry weaker kinds.",
+  "example": "Normal dependency visited first blocks build-dependency subtree, misclassifying children as runtime",
+  "fix_example": "Track visited state per node and dependency-kind pair, traversing each unseen combination.",
+  "trap": "Not a bug when node state is unique per node and revisits find nothing new.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "CycloneDX/cyclonedx-rust-cargo",
+    "pr_number": 755,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Shnatsel (Apache-2.0); verbatim comment not stored. Source: https://github.com/CycloneDX/cyclonedx-rust-cargo/pull/755#discussion_r1682511564 at cargo-cyclonedx/src/generator.rs:624.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

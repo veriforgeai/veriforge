@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-download-retry-loop-lacks-attempt-cap",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "download-retry-loop-lacks-attempt-cap",
+  "category": "resource-lifecycle",
+  "trigger": "Download retry do-while repeats while invalidation counter keeps changing, with no cap.",
+  "guard_missing": "Bound retry attempts and fail after a small fixed number.",
+  "root_cause": "Download retry do-while loop has no attempt cap and repeats whenever invalidation counter changes.",
+  "example": "Extender repeatedly triggers file-change notifications, keeping a single download in endless retries.",
+  "fix_example": "Bound retries with a small fixed attempt cap and fail after exhausting it.",
+  "trap": "Safe when retry loop is bounded by a fixed attempt counter.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "zowe/zowe-explorer-vscode",
+    "pr_number": 4663,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by JillieBeanSim (EPL-2.0); verbatim comment not stored. Source: https://github.com/zowe/zowe-explorer-vscode/pull/4663#discussion_r5018143780 at packages/zowe-explorer/src/trees/dataset/DatasetFSProvider.ts:698.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

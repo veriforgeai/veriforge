@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-event-fallback-omitted-for-token-methods",
+  "bank": "production",
+  "language": "Go",
+  "class": "event-fallback-omitted-for-token-methods",
+  "category": "api-contract",
+  "trigger": "Method dispatch skips Transfer and Approval decoding so mint-like calls lose event fields",
+  "guard_missing": "Fall back to contract's own Transfer or Approval events when nothing else matched",
+  "root_cause": "Method dispatch skips Transfer and Approval decoding, so mint-like calls lose event fields",
+  "example": "Mint emits only Transfer, so downstream node reading mint value gets no fields",
+  "fix_example": "Fall back to contract's Transfer or Approval events when no more specific event matched",
+  "trap": "When method emits a more specific event the non-token branch matches",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "AvaProtocol/EigenLayer-AVS",
+    "pr_number": 833,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by chrisli30 (unknown); verbatim comment not stored. Source: https://github.com/AvaProtocol/EigenLayer-AVS/pull/833#discussion_r4255047749 at core/taskengine/vm_runner_contract_write.go:3281.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

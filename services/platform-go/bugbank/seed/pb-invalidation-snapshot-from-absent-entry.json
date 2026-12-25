@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-invalidation-snapshot-from-absent-entry",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "invalidation-snapshot-from-absent-entry",
+  "category": "data-integrity",
+  "trigger": "Entry is absent when download starts, so invalidation count snapshot is undefined",
+  "guard_missing": "Recheck invalidation count after download, including entries created mid-request",
+  "root_cause": "Invalidation count snapshotted from possibly-absent entry is undefined, so mid-download invalidation goes undetected.",
+  "example": "Caching loader snapshots possibly-missing entry version, missing edits made during fetch",
+  "fix_example": "After download, recheck current invalidation count, including newly created entries, before accepting bytes.",
+  "trap": "No entry can be created or invalidated during download window.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "zowe/zowe-explorer-vscode",
+    "pr_number": 4663,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by JillieBeanSim (EPL-2.0); verbatim comment not stored. Source: https://github.com/zowe/zowe-explorer-vscode/pull/4663#discussion_r5018177832 at packages/zowe-explorer/src/trees/dataset/DatasetFSProvider.ts:691.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

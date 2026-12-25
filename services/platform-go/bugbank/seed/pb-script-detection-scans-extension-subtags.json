@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-script-detection-scans-extension-subtags",
+  "bank": "production",
+  "language": "Rust",
+  "class": "script-detection-scans-extension-subtags",
+  "category": "api-contract",
+  "trigger": "Locale script lookup treats any four-letter subtag, including extensions, as script",
+  "guard_missing": "Stop scanning at first singleton extension or private-use subtag",
+  "root_cause": "Script lookup matches four-letter subtags inside extensions or private-use instead of core language-script-region.",
+  "example": "Locale en-a-aaaa misdetects aaaa as script, changing fallback selection",
+  "fix_example": "Stop at first singleton subtag; inspect only core language-script-region segments.",
+  "trap": "When tag is normalized and has no extension or private-use subtags.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "esphome/esphome-desktop",
+    "pr_number": 395,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/esphome/esphome-desktop/pull/395#discussion_r3644387402 at src-tauri/src/i18n/mod.rs:161.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

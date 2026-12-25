@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-eager-version-probe-warns-unnecessarily",
+  "bank": "production",
+  "language": "Python",
+  "class": "eager-version-probe-warns-unnecessarily",
+  "category": "error-handling",
+  "trigger": "Version probe runs before the branch that checks whether it is needed",
+  "guard_missing": "No host-only short-circuit before probing version or warning on probe failure",
+  "root_cause": "Version probe runs before deciding it is needed, so host-only clients spawn CLI and may log spurious warning",
+  "example": "Host-only client spawns version CLI and logs a warning though version is discarded",
+  "fix_example": "Short-circuit when profile is unset, returning host command directly; probe version only inside profile branch",
+  "trap": "When version probe is cheap, silent, and always used",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "databricks/databricks-sdk-py",
+    "pr_number": 1377,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by simonfaltum (Apache-2.0); verbatim comment not stored. Source: https://github.com/databricks/databricks-sdk-py/pull/1377#discussion_r3137758231 at databricks/sdk/credentials_provider.py:1069.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

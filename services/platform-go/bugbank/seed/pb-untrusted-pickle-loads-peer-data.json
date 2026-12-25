@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-untrusted-pickle-loads-peer-data",
+  "bank": "production",
+  "language": "Python",
+  "class": "untrusted-pickle-loads-peer-data",
+  "category": "security",
+  "trigger": "Checkpoint transport unpickles metadata received from a remote peer process",
+  "guard_missing": "Use weights_only=True or validated structured header for peer metadata",
+  "root_cause": "Checkpoint transport unpickles peer-sent metadata with pickle.loads, allowing remote code execution on recovery.",
+  "example": "pickle.loads of peer-sent state-dict layout allows arbitrary code execution during recovery",
+  "fix_example": "Deserialize peer metadata with weights_only=True or structured JSON validated with explicit errors.",
+  "trap": "Not a bug when transport already restricts unpickling to weights_only safe globals",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "meta-pytorch/torchft",
+    "pr_number": 410,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by d4l3k (NOASSERTION); verbatim comment not stored. Source: https://github.com/meta-pytorch/torchft/pull/410#discussion_r4849080101 at torchft/checkpointing/dist_transport.py:186.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

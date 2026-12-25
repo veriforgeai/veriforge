@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-nested-combined-loader-bypasses-distributed-sampler",
+  "bank": "production",
+  "language": "Python",
+  "class": "nested-combined-loader-bypasses-distributed-sampler",
+  "category": "data-integrity",
+  "trigger": "List of nested combined loaders returned to distributed training framework",
+  "guard_missing": "Flatten loaders or attach explicit distributed sampler when distributed",
+  "root_cause": "Nested combined loaders stop framework injecting DistributedSampler into inner loaders, so ranks repeat batches",
+  "example": "Every rank evaluates same validation batches because inner loaders lack sharding",
+  "fix_example": "Flatten to plain DataLoaders in one CombinedLoader or attach explicit DistributedSampler when distributed initializes",
+  "trap": "Single-process training or when explicit DistributedSampler already attached",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "GaTech-RL2/EgoVerse",
+    "pr_number": 659,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by RyanPCo (MIT); verbatim comment not stored. Source: https://github.com/GaTech-RL2/EgoVerse/pull/659#discussion_r4428412931 at egomimic/pl_utils/pl_data_utils.py:135.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

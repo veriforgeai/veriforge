@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-location-updated-between-metadata-and-read",
+  "bank": "production",
+  "language": "Go",
+  "class": "location-updated-between-metadata-and-read",
+  "category": "data-integrity",
+  "trigger": "Sector location replaced between metadata lookup and data read",
+  "guard_missing": "Grace period protecting source volume removed, no identity recheck before read",
+  "root_cause": "Sector location can change between metadata lookup and data read, returning another sector's data",
+  "example": "Concurrent location update returns different sector data silently",
+  "fix_example": "Reload location and retry read when location changes between metadata lookup and read",
+  "trap": "When grace period still protects replaced locations or location is immutable",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "SiaFoundation/hostd",
+    "pr_number": 999,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ChrisSchinnerl (MIT); verbatim comment not stored. Source: https://github.com/SiaFoundation/hostd/pull/999#discussion_r3981067566 at persist/sqlite/sectors.go:254.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

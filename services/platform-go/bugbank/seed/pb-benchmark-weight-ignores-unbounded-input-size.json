@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-benchmark-weight-ignores-unbounded-input-size",
+  "bank": "production",
+  "language": "Rust",
+  "class": "benchmark-weight-ignores-unbounded-input-size",
+  "category": "api-contract",
+  "trigger": "Fixed proposal-decoding weight assumes benchmark size, but stored proposals are unbounded",
+  "guard_missing": "Enforce proposal size bound before charging fixed decode weight",
+  "root_cause": "Fixed decode weight benchmarks 500 calls, but stored proposals are unbounded, under-charging large proposal decoding.",
+  "example": "Fixed gas charge decodes list whose length callers can grow freely",
+  "fix_example": "Enforce a proposal size bound before decoding, or charge weight proportional to stored call count.",
+  "trap": "Not a bug when proposal size or call count is capped before charging weight.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "PolymeshAssociation/Polymesh",
+    "pr_number": 2020,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (GPL-3.0); verbatim comment not stored. Source: https://github.com/PolymeshAssociation/Polymesh/pull/2020#discussion_r4276629709 at pallets/multisig/src/benchmarking.rs:215.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-coalesce-alias-drops-left-key-qualifier",
+  "bank": "production",
+  "language": "Rust",
+  "class": "coalesce-alias-drops-left-key-qualifier",
+  "category": "api-contract",
+  "trigger": "Chained join_asof_using coalesces key and aliases to bare name",
+  "guard_missing": "Alias strips left qualifier breaking qualified lookup and chained joins",
+  "root_cause": "Coalesced key column is aliased to its bare name, stripping the left table qualifier from the schema.",
+  "example": "Qualified column trades.k fails after first join and next join ambiguous",
+  "fix_example": "Project the qualified left key without an alias so qualifier stays and chained joins resolve.",
+  "trap": "Safe when the coalesced key keeps its qualifier or callers use unqualified names.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "apache/datafusion-python",
+    "pr_number": 1869,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by kosiew (Apache-2.0); verbatim comment not stored. Source: https://github.com/apache/datafusion-python/pull/1869#discussion_r4898813247 at crates/core/src/dataframe.rs:486.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

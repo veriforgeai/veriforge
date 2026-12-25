@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-recalc-omits-derived-wallet-metrics",
+  "bank": "production",
+  "language": "Go",
+  "class": "recalc-omits-derived-wallet-metrics",
+  "category": "data-integrity",
+  "trigger": "Metric rebuild after wipe skips wallet balances that later updates subtract",
+  "guard_missing": "Rebuild wallet balance metrics from stored elements during recalculation",
+  "root_cause": "Metric rebuild after wiping stats omits wallet balances, leaving zero balances that later updates subtract.",
+  "example": "Stats recalculation restores counters but not balances, next update panics subtracting missing key",
+  "fix_example": "Rebuild mature and immature wallet balances from stored elements during metric recalculation.",
+  "trap": "Not a bug when wallet metrics are rebuilt elsewhere or never adjusted by subtraction.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "SiaFoundation/hostd",
+    "pr_number": 1068,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/SiaFoundation/hostd/pull/1068#discussion_r4823283256 at persist/sqlite/recalc.go:405.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

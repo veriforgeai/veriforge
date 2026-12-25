@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-first-project-name-misattributes-descriptor",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "first-project-name-misattributes-descriptor",
+  "category": "api-contract",
+  "trigger": "In a multi-project workspace, descriptor gets first project name found, not its nearest.",
+  "guard_missing": "Choose the nearest ancestor setup.py or pyproject.toml by directory.",
+  "root_cause": "Project name comes from first named descriptor found, so a sub-project's requirements file is attributed elsewhere.",
+  "example": "Requirements.txt inside a sub-project is filtered under root project name and gets wrong dependency tree.",
+  "fix_example": "Assign each descriptor the nearest ancestor project file by directory, not the first named match found.",
+  "trap": "Not a bug when workspace contains only one Python project.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "jfrog/jfrog-vscode-extension",
+    "pr_number": 563,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by orto17 (Apache-2.0); verbatim comment not stored. Source: https://github.com/jfrog/jfrog-vscode-extension/pull/563#discussion_r4082634055 at src/main/utils/pypiUtils.ts:311.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

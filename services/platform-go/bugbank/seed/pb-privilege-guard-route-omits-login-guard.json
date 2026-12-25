@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-privilege-guard-route-omits-login-guard",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "privilege-guard-route-omits-login-guard",
+  "category": "security",
+  "trigger": "protected route declares permission guard without auth guard",
+  "guard_missing": "login guard that authenticates before privilege request and preserves return URL",
+  "root_cause": "Privileged route declares only permission guard, so unauthenticated deep links skip login and lose return URL.",
+  "example": "unauthenticated deep link runs privilege check and redirects to default page",
+  "fix_example": "Add login guard alongside the permission guard so unauthenticated users sign in first and return.",
+  "trap": "Not a bug when the permission guard redirects unauthenticated users before requesting privileges.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "GNS3/gns3-web-ui",
+    "pr_number": 1936,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by yueguobin (GPL-3.0); verbatim comment not stored. Source: https://github.com/GNS3/gns3-web-ui/pull/1936#discussion_r4618092410 at src/app/app-routing.module.ts:78.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

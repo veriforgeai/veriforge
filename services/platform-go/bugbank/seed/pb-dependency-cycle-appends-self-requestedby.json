@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-dependency-cycle-appends-self-requestedby",
+  "bank": "production",
+  "language": "Go",
+  "class": "dependency-cycle-appends-self-requestedby",
+  "category": "data-integrity",
+  "trigger": "Cycle traversal appends the pending requester chain without checking the package's own id",
+  "guard_missing": "Skip appending the requester entry when the chain already contains the package id",
+  "root_cause": "Cycle traversal appends pending requester chain without checking whether package id already appears in it.",
+  "example": "A package in a dependency cycle lists its own id inside its RequestedBy chain",
+  "fix_example": "Skip appending requester entry when chain already contains the package's own dependency identifier.",
+  "trap": "Not a bug when the graph is acyclic and requester chains list only upstream packages",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "jfrog/build-info-go",
+    "pr_number": 425,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by agrasth (Apache-2.0); verbatim comment not stored. Source: https://github.com/jfrog/build-info-go/pull/425#discussion_r4014725168 at flexpack/choco/choco_test.go:102.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

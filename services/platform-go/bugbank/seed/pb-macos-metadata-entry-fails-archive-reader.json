@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-macos-metadata-entry-fails-archive-reader",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "macos-metadata-entry-fails-archive-reader",
+  "category": "api-contract",
+  "trigger": "Zip reader accepts __MACOSX metadata entries; XML parser throws and rejects the whole archive",
+  "guard_missing": "Skip macOS resource-fork entries before parsing, matching the import format detection path",
+  "root_cause": "Archive reader parses __MACOSX resource-fork entries, so the XML parser throws and rejects the whole archive.",
+  "example": "Archive containing friend.milxly and __MACOSX/._friend.milxly fails to import",
+  "fix_example": "Skip __MACOSX and dot-underscore entries before parsing, matching the format detection filter.",
+  "trap": "Not a bug for archives that omit macOS resource-fork metadata entries",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "orbat-mapper/orbat-mapper",
+    "pr_number": 1013,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by kjellmf (MIT); verbatim comment not stored. Source: https://github.com/orbat-mapper/orbat-mapper/pull/1013#discussion_r5028182203 at src/lib/milx/read.ts:125.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

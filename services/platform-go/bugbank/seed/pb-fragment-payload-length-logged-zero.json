@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-fragment-payload-length-logged-zero",
+  "bank": "production",
+  "language": "Go",
+  "class": "fragment-payload-length-logged-zero",
+  "category": "api-contract",
+  "trigger": "Non-first IP fragment logged with payload length zero instead of omitted or remaining bytes",
+  "guard_missing": "Omit payload length or compute bytes after IP headers for fragments",
+  "root_cause": "Non-first IP fragments report payload length zero because parse returns nil protocol instead of remaining bytes.",
+  "example": "Logging a truncated IP fragment with payload length 0 while raw length includes the fragment body",
+  "fix_example": "Set payload length to bytes after headers or qlog.OmitLength for non-first fragments.",
+  "trap": "Not a bug when the complete packet's upper-layer payload is genuinely empty",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "quic-go/connect-ip-go",
+    "pr_number": 130,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Diniboy1123 (MIT); verbatim comment not stored. Source: https://github.com/quic-go/connect-ip-go/pull/130#discussion_r4359466573 at qlog.go:105.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

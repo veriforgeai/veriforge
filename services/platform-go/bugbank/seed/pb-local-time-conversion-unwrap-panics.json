@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-local-time-conversion-unwrap-panics",
+  "bank": "production",
+  "language": "Rust",
+  "class": "local-time-conversion-unwrap-panics",
+  "category": "error-handling",
+  "trigger": "Floating or all-day DTSTART converted to local time during DST transitions",
+  "guard_missing": "Result handled with unwrap instead of returning the ambiguity error",
+  "root_cause": "Local-time conversion calls unwrap, so a DTSTART in a DST gap or fold panics instead of returning an error.",
+  "example": "An event starting in the local DST gap panics the library while parsing its recurrence",
+  "fix_example": "Convert with single(), map None or ambiguity to RecurrenceError instead of unwrap in library code.",
+  "trap": "When the local timezone has no DST transitions or input is always UTC",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "hoodie/icalendar",
+    "pr_number": 169,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/hoodie/icalendar/pull/169#discussion_r2998144318 at src/recurrence.rs:46.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

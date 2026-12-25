@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-restart-rebuild-drops-reorg-window-roots",
+  "bank": "production",
+  "language": "Go",
+  "class": "restart-rebuild-drops-reorg-window-roots",
+  "category": "data-integrity",
+  "trigger": "Restart rebuilds sector cache excluding terminal contracts retained for reorg window",
+  "guard_missing": "Load recent resolved and rejected contract roots during cache init",
+  "root_cause": "Restart rebuilds sector roots cache from active contracts only, dropping recently resolved roots inside the reorg window.",
+  "example": "Cache reload keeps only active contracts, so shallow reorg finds no reverted roots",
+  "fix_example": "Load recent terminal contracts' roots during initialization while they remain within the reorg buffer.",
+  "trap": "Not a bug when terminal contracts are always expired before any restart can occur.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "SiaFoundation/hostd",
+    "pr_number": 1009,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/SiaFoundation/hostd/pull/1009#discussion_r4018467471 at host/contracts/manager.go:386.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

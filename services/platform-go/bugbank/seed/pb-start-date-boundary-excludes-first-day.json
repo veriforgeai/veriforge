@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-start-date-boundary-excludes-first-day",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "start-date-boundary-excludes-first-day",
+  "category": "api-contract",
+  "trigger": "Client treats trip as started at midnight of start date, backend allows reopening that day",
+  "guard_missing": "Compare start date with today using the backend rule",
+  "root_cause": "Frontend started-date helper marks trip started from start-date midnight, blocking reopen the backend still permits all day.",
+  "example": "Date-range helper reports started on arrival date while server blocks only next day",
+  "fix_example": "Compare start date against today with the same strict-before rule the backend uses.",
+  "trap": "Not a bug when frontend and backend share one date-range helper.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Couchers-org/couchers",
+    "pr_number": 10383,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by nabramow (MIT); verbatim comment not stored. Source: https://github.com/Couchers-org/couchers/pull/10383#discussion_r4944982266 at app/web/features/publicTrips/PublicTripCard.tsx:207.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

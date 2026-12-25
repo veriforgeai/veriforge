@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-spoofable-source-ip-identifies-caller",
+  "bank": "production",
+  "language": "Go",
+  "class": "spoofable-source-ip-identifies-caller",
+  "category": "security",
+  "trigger": "Caller identity is derived from packet source IP, which any PSK holder can spoof",
+  "guard_missing": "Verify caller identity with an authenticated peer key instead of trusting packet source IP",
+  "root_cause": "Caller identity comes from packet source IP, which any PSK holder can spoof.",
+  "example": "Any PSK holder forges another node's source address to impersonate it during admission checks",
+  "fix_example": "Derive caller identity from the authenticated peer key or TLS certificate instead of packet source.",
+  "trap": "Not a bug when packet source addresses cannot be spoofed, such as authenticated links.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "oakestra/oakestra",
+    "pr_number": 680,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by robertjndw (Apache-2.0); verbatim comment not stored. Source: https://github.com/oakestra/oakestra/pull/680#discussion_r4854088355 at net_manager/resolver/ServiceResolver.go:162.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}
