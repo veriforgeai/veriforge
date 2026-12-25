@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-pacing-timestamp-racy-without-lock",
+  "bank": "production",
+  "language": "Python",
+  "class": "pacing-timestamp-racy-without-lock",
+  "category": "concurrency",
+  "trigger": "Concurrent threads read and update shared last-call timestamp without a lock",
+  "guard_missing": "Serialize pacing check, sleep, and timestamp update with a per-instance lock",
+  "root_cause": "Per-instance last-call timestamp is read and updated without a lock while searches run concurrently via to_thread.",
+  "example": "Two async worker threads both pass the rate limit and fire arXiv requests simultaneously",
+  "fix_example": "Guard the pacing check, sleep and timestamp update with a threading lock or serialize search calls.",
+  "trap": "Not a bug when the searcher is used by one thread or callers serialize access.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "openags/paper-search-mcp",
+    "pr_number": 81,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/openags/paper-search-mcp/pull/81#discussion_r3460120067 at paper_search_mcp/academic_platforms/arxiv.py:33.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

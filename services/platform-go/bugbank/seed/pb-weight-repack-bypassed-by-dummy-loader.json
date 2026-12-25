@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-weight-repack-bypassed-by-dummy-loader",
+  "bank": "production",
+  "language": "Python",
+  "class": "weight-repack-bypassed-by-dummy-loader",
+  "category": "data-integrity",
+  "trigger": "Packed weight conversion runs only in checkpoint loading, skipping alternative loaders",
+  "guard_missing": "Conversion belongs in weight finalization hook covering every loader path",
+  "root_cause": "Packed-weight conversion runs only in checkpoint loader; alternative loaders leave raw uint8 weights",
+  "example": "Raw uint8 packed expert weights reach grouped matmul under dummy load format",
+  "fix_example": "Move conversion into post-load weight finalization hook covering all loaders, guarded against double run",
+  "trap": "No bug when every supported loader invokes the weight conversion routine",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "vllm-project/vllm-ascend",
+    "pr_number": 27306,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Liuchenbing-2026 (Apache-2.0); verbatim comment not stored. Source: https://github.com/vllm-project/vllm-ascend/pull/27306#discussion_r5047199080 at vllm_ascend/models/mistral5/model.py:298.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-empty-resolved-libraries-fall-back-to-all",
+  "bank": "production",
+  "language": "Python",
+  "class": "empty-resolved-libraries-fall-back-to-all",
+  "category": "security",
+  "trigger": "Submitted numeric IDs pass validation but query resolves zero eligible libraries",
+  "guard_missing": "Validate resolved library rows and reject empty results when the picker was used",
+  "root_cause": "Raw submitted IDs pass validation but resolve no eligible libraries, saving an invite whose redemption enables every library",
+  "example": "Stale library id saves invite with no associations, redemption enables every library",
+  "fix_example": "Validate resolved library rows, not raw numeric IDs, rejecting when picker was used but none are eligible",
+  "trap": "Not a bug when an empty library list intentionally means unrestricted access",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "wizarrrr/wizarr",
+    "pr_number": 1355,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by mtthidoteu (MIT); verbatim comment not stored. Source: https://github.com/wizarrrr/wizarr/pull/1355#discussion_r3623857341 at app/services/invites.py:183.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

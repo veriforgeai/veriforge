@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-button-gated-on-unrelated-list-empty",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "button-gated-on-unrelated-list-empty",
+  "category": "ui-state",
+  "trigger": "Action button renders only when an unrelated async list has loaded items",
+  "guard_missing": "Gate on feature flags and connection state, not catalog length",
+  "root_cause": "Button visibility gated on catalog length although the drawer only needs already connected apps.",
+  "example": "Connect via MCP button disappears while app catalog is empty, loading, or failed",
+  "fix_example": "Gate the button on feature flags and connection state, dropping the empty-catalog condition.",
+  "trap": "Buttons whose own action cannot function without the list.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "future-agi/future-agi",
+    "pr_number": 14228,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by cdileep23 (Apache-2.0); verbatim comment not stored. Source: https://github.com/future-agi/future-agi/pull/14228#discussion_r5014790690 at frontend/src/sections/gateway/connectors/IntegrationsSection.jsx:1967.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

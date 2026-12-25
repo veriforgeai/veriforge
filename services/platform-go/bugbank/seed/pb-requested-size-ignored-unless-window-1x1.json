@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-requested-size-ignored-unless-window-1x1",
+  "bank": "production",
+  "language": "Python",
+  "class": "requested-size-ignored-unless-window-1x1",
+  "category": "ui-state",
+  "trigger": "Window geometry above 1x1 skips requested-size hints before setup completes",
+  "guard_missing": "Keep requested-size preferred over geometry until setup is done",
+  "root_cause": "Geometry above 1x1 bypasses requested-size hint, so the hint only applies to 1x1 windows.",
+  "example": "Window 800x600 with requested-size hint 640x480 renders at 800x600 instead of 640x480",
+  "fix_example": "Prefer requested-size over window geometry until setup completes, gating on setup state rather than size.",
+  "trap": "When the window intentionally keeps its own geometry after setup completes.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Xpra-org/xpra",
+    "pr_number": 5074,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by totaam (GPL-2.0); verbatim comment not stored. Source: https://github.com/Xpra-org/xpra/pull/5074#discussion_r4313172275 at xpra/x11/models/window.py:585.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

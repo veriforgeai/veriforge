@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-removed-cascade-leaves-legacy-fk-table",
+  "bank": "production",
+  "language": "Python",
+  "class": "removed-cascade-leaves-legacy-fk-table",
+  "category": "data-integrity",
+  "trigger": "ORM cascade removed but pre-existing child table with restrictive foreign key remains",
+  "guard_missing": "Ship DROP TABLE migration for obsolete child table before deleting",
+  "root_cause": "Dropping ORM cascade without removing legacy FK table makes delete_session fail on summary rows.",
+  "example": "Old short_term_memory_data keeps foreign key to sessions; cascade gone, delete_session fails forever",
+  "fix_example": "Run DROP TABLE IF EXISTS for legacy memory table in migration and document upgrade step.",
+  "trap": "Not a bug on fresh databases or when legacy table was dropped by migration step.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "MemMachine/MemMachine",
+    "pr_number": 2125,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by xiongzubiao (Apache-2.0); verbatim comment not stored. Source: https://github.com/MemMachine/MemMachine/pull/2125#discussion_r5022133334 at packages/server/src/memmachine_server/common/session_manager/session_data_manager_sql_impl.py:100.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

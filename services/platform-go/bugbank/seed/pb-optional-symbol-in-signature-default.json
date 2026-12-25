@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-optional-symbol-in-signature-default",
+  "bank": "production",
+  "language": "Python",
+  "class": "optional-symbol-in-signature-default",
+  "category": "error-handling",
+  "trigger": "Optional import guards symbol, leaving it undefined when package missing",
+  "guard_missing": "Default argument evaluated at definition time must avoid conditionally defined symbols",
+  "root_cause": "Default references BACKEND at definition; symbol exists only if optional import succeeds",
+  "example": "Optional sdk import fails; def f(t=SdkType.AUTO) crashes at import",
+  "fix_example": "Default parameter to None and resolve backend constant inside function after availability check",
+  "trap": "No bug when symbol is unconditional or import already requires it",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "huggingface/optimum",
+    "pr_number": 2385,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by IlyasMoutawwakil (Apache-2.0); verbatim comment not stored. Source: https://github.com/huggingface/optimum/pull/2385#discussion_r2580965083 at optimum/gptq/quantizer.py:750.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

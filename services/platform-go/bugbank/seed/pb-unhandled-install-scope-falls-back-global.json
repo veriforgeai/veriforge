@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unhandled-install-scope-falls-back-global",
+  "bank": "production",
+  "language": "Rust",
+  "class": "unhandled-install-scope-falls-back-global",
+  "category": "error-handling",
+  "trigger": "Installer checks only one scope variant and lets other variants fall through to global install",
+  "guard_missing": "Explicit branch or error for every installation scope variant",
+  "root_cause": "Only user scope is handled; vendor scope silently falls through to the default global gem install.",
+  "example": "Package installer grants user flag only for user scope, then treats vendor scope as global install",
+  "fix_example": "Match every installation scope variant explicitly and return an error for unsupported scopes.",
+  "trap": "Not a bug when the scope enum is validated before install runs.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "jelmer/ognibuild",
+    "pr_number": 763,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jelmer (GPL-2.0); verbatim comment not stored. Source: https://github.com/jelmer/ognibuild/pull/763#discussion_r4951424510 at src/buildsystems/ruby.rs:227.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

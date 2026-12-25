@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-missing-mean-rendered-as-zero",
+  "bank": "production",
+  "language": "Python",
+  "class": "missing-mean-rendered-as-zero",
+  "category": "error-handling",
+  "trigger": "A None mean throughput from an all-failed run is turned into 0.00 by an or-0.0 fallback",
+  "guard_missing": "Render n/a when no pass succeeded instead of a numeric zero",
+  "root_cause": "All-failed run leaves mean throughput None; or-zero fallback prints 0.00 as if measured",
+  "example": "Every pass fails, report prints 0.00 tokens/s as if it were a measured rate",
+  "fix_example": "Render n/a when the mean is missing, matching per-pass cells and JSON output",
+  "trap": "Not a bug when at least one pass succeeded so the mean is numeric",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "PrismML-Eng/Bonsai-demo",
+    "pr_number": 190,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/PrismML-Eng/Bonsai-demo/pull/190#discussion_r4058611312 at scripts/spec_bench/single_prompt_bench.py:258.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

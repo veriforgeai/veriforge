@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unbounded-frame-index-overflows-float-conversion",
+  "bank": "production",
+  "language": "Python",
+  "class": "unbounded-frame-index-overflows-float-conversion",
+  "category": "error-handling",
+  "trigger": "API accepts an unlimited integer start_frame later divided by the stream FPS",
+  "guard_missing": "start_frame has no upper bound and OverflowError escapes unhandled",
+  "root_cause": "Unbounded start_frame lets huge integers overflow float conversion before ffmpeg starts, escaping as a 500.",
+  "example": "Sending a huge start_frame raises OverflowError before ffmpeg starts instead of returning 400",
+  "fix_example": "Upper-bound start_frame to the stream frame count and return a 400 for out-of-range values.",
+  "trap": "Not a bug when the frame index is bounded by the maximum frame count",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "roflcoopter/viseron",
+    "pr_number": 1583,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/roflcoopter/viseron/pull/1583#discussion_r4165017537 at viseron/components/webserver/api/v1/timelapse.py:119.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

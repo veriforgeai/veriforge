@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-code-fetched-before-witness-verified",
+  "bank": "production",
+  "language": "Rust",
+  "class": "code-fetched-before-witness-verified",
+  "category": "security",
+  "trigger": "Backend-only witness anchoring skips proof verification before fetching and caching code hashes",
+  "guard_missing": "Verify witness proof before extracting code hashes or fetching bytecodes",
+  "root_cause": "Backend anchor skips proof verification, so tampered witness code hashes are fetched and cached before rejection.",
+  "example": "Tampered witness causes unverified contract code fetches and repeated retry livelock",
+  "fix_example": "Verify the witness proof before extracting code hashes, fetching bytecodes, or caching any contract data.",
+  "trap": "Not a bug when the backend verifies the witness before any code hashes are consumed.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "megaeth-labs/stateless-validator",
+    "pr_number": 273,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by flyq (Apache-2.0); verbatim comment not stored. Source: https://github.com/megaeth-labs/stateless-validator/pull/273#discussion_r5001634502 at bin/stateless-validator/src/chain_sync.rs:452.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

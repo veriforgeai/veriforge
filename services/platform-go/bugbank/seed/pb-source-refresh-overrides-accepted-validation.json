@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-source-refresh-overrides-accepted-validation",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "source-refresh-overrides-accepted-validation",
+  "category": "data-integrity",
+  "trigger": "Non-compiling edit recomputes derived validation from source, ignoring accepted compiler state",
+  "guard_missing": "Skip overwriting accepted compiler-derived state when source revision unchanged",
+  "root_cause": "Source refresh recomputes validation without compiler state, overwriting accepted facts when revision unchanged",
+  "example": "Comment-only edit reverts validated directive folding and restores stale diagnostic",
+  "fix_example": "Skip source-derived validation overwrite when accepted compiler result matches current input revision",
+  "trap": "Edits always recompile and publish fresh compiler state",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "8f4e/8f4e",
+    "pr_number": 1771,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by irimias57 (MIT); verbatim comment not stored. Source: https://github.com/8f4e/8f4e/pull/1771#discussion_r4964141255 at editor/core/editor-state/src/project/blocks/refreshSourceMetadata.ts:88.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

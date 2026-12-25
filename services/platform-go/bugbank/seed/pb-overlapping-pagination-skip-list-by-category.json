@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-overlapping-pagination-skip-list-by-category",
+  "bank": "production",
+  "language": "Go",
+  "class": "overlapping-pagination-skip-list-by-category",
+  "category": "api-contract",
+  "trigger": "broad pagination scan skips by category instead of served IDs",
+  "guard_missing": "carry per-source cursor and served-ID skip list across pages",
+  "root_cause": "Skip list is built by category, so overlapping queries drop unserved rows that belong to the excluded category.",
+  "example": "two overlapping queries fill one page; excluding priority category drops unserved item 48",
+  "fix_example": "Carry per-source cursors and served-ID skip lists, skipping only IDs already served on earlier pages.",
+  "trap": "Not a bug when sources are disjoint or duplicate rows are acceptable.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "dev.to",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (dev.to); verbatim page text not stored. Source: https://dev.to/konstantinos_chantzis/page-2-is-where-it-breaks-paginating-a-feed-built-from-overlapping-queries-2g4e.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

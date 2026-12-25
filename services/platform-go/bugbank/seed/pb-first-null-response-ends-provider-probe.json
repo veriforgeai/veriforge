@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-first-null-response-ends-provider-probe",
+  "bank": "production",
+  "language": "Rust",
+  "class": "first-null-response-ends-provider-probe",
+  "category": "error-handling",
+  "trigger": "Round-robin lookup treats first provider null as definitive, skipping others",
+  "guard_missing": "Probe each provider once before not-found; rotate past nulls without backoff",
+  "root_cause": "Lookup returns first provider null as definitive without querying remaining providers",
+  "example": "Lagging replica answers null for fresh tip; request fails though primary has it",
+  "fix_example": "Probe every provider once before not-found; rotate past nulls without backoff sleep",
+  "trap": "Single provider configured, or null is authoritative globally consistent answer",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "megaeth-labs/stateless-validator",
+    "pr_number": 267,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Troublor (Apache-2.0); verbatim comment not stored. Source: https://github.com/megaeth-labs/stateless-validator/pull/267#discussion_r4997988716 at crates/stateless-common/src/rpc_client/mod.rs:809.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

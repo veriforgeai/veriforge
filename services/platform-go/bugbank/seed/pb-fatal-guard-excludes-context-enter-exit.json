@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-fatal-guard-excludes-context-enter-exit",
+  "bank": "production",
+  "language": "Python",
+  "class": "fatal-guard-excludes-context-enter-exit",
+  "category": "resource-lifecycle",
+  "trigger": "Exception raised while entering or exiting guarded context manager escapes the guard",
+  "guard_missing": "Place guard around context-manager construction, enter and exit as well",
+  "root_cause": "Fatal-error guard wraps only with-body, so RNG enter/exit exceptions still trigger cleanup on corrupted device.",
+  "example": "fork_rng enter raises fatal device error; cleanup still runs on corrupted device",
+  "fix_example": "Wrap RNG context creation, enter and exit inside fatal guard, placing clear_warmup_state after it.",
+  "trap": "Not a bug when fatal guard already encloses context creation, entry and exit.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ModelTC/LightX2V",
+    "pr_number": 1685,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ReadyDog (Apache-2.0); verbatim comment not stored. Source: https://github.com/ModelTC/LightX2V/pull/1685#discussion_r4520687124 at lightx2v/models/runners/autoregressive_runner.py:147.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

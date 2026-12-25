@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-reused-query-param-changes-identifier",
+  "bank": "production",
+  "language": "Python",
+  "class": "reused-query-param-changes-identifier",
+  "category": "api-contract",
+  "trigger": "Same query parameter switches from code lookup to numeric primary key lookup.",
+  "guard_missing": "Use a distinct parameter name or accept both identifier forms unambiguously.",
+  "root_cause": "Reusing one query parameter switches its meaning from invite code to primary key, so stale links delete an unrelated invitation.",
+  "example": "Stale delete link carrying numeric invite code deletes unrelated invitation row.",
+  "fix_example": "Use a distinct parameter name for ID deletes and keep code-based lookup for legacy links unambiguously.",
+  "trap": "Not a bug when the old and new parameter meanings never coexist with stale clients.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "wizarrrr/wizarr",
+    "pr_number": 1358,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by mtthidoteu (MIT); verbatim comment not stored. Source: https://github.com/wizarrrr/wizarr/pull/1358#discussion_r3623858107 at app/blueprints/admin/routes.py:242.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

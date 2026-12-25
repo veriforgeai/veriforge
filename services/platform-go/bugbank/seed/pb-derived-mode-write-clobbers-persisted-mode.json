@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-derived-mode-write-clobbers-persisted-mode",
+  "bank": "production",
+  "language": "Rust",
+  "class": "derived-mode-write-clobbers-persisted-mode",
+  "category": "data-integrity",
+  "trigger": "Copying permission to storage re-derives and persists a weakened approval mode",
+  "guard_missing": "Persist the copied source mode instead of a mapped derived value",
+  "root_cause": "Calling set_permission re-derives approval mode from mapped Permission and persists weakened value, overwriting copied session mode.",
+  "example": "AlwaysAsk parent maps to write and silently weakens the side thread mode",
+  "fix_example": "Seed only the UI permission cache and avoid persisting a derived mode over the copied source mode.",
+  "trap": "Not a bug when source mode round-trips unchanged through the mapping",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "doveide/dove",
+    "pr_number": 626,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by wizardengineer (Apache-2.0); verbatim comment not stored. Source: https://github.com/doveide/dove/pull/626#discussion_r4960530538 at crates/dove/src/panes/agents_panel/mod.rs:546.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

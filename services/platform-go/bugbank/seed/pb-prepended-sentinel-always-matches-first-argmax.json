@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-prepended-sentinel-always-matches-first-argmax",
+  "bank": "production",
+  "language": "Python",
+  "class": "prepended-sentinel-always-matches-first-argmax",
+  "category": "api-contract",
+  "trigger": "Sentinel prepended before argmax so the first match is always the sentinel",
+  "guard_missing": "Exclude the prepended sentinel element from the argmax search or offset the index",
+  "root_cause": "Prepending an always-true sentinel before argmax makes index zero always chosen, ending the check early",
+  "example": "Checking the first nonzero AR coefficient fails because a leading one makes argmax always return index zero",
+  "fix_example": "Find nonzero indices without the sentinel, or offset the argmax result past the prepended element",
+  "trap": "Not a bug when the prepended value can never tie with searched entries",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Nixtla/statsforecast",
+    "pr_number": 1212,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jmoralez (Apache-2.0); verbatim comment not stored. Source: https://github.com/Nixtla/statsforecast/pull/1212#discussion_r3917687512 at python/statsforecast/arima.py:481.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

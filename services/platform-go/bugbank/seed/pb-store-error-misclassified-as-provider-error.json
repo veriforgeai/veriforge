@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-store-error-misclassified-as-provider-error",
+  "bank": "production",
+  "language": "Python",
+  "class": "store-error-misclassified-as-provider-error",
+  "category": "error-handling",
+  "trigger": "TamperEvidentStoreError at bridged model or host-tool boundary treated as retryable",
+  "guard_missing": "Re-raise store integrity failures as sample failures before generic handling",
+  "root_cause": "Tamper-evident store error caught by generic bridge handler and retried as a provider error instead of failing sample.",
+  "example": "Bridged boundary write fails; scaffold retries, sample scores, eval finishes success",
+  "fix_example": "Add store integrity errors to bridge sample failures and fail the sample at host-tool boundaries too.",
+  "trap": "When store errors are already listed among bridge sample failures",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "UKGovernmentBEIS/inspect_ai",
+    "pr_number": 6668,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by dragonstyle (MIT); verbatim comment not stored. Source: https://github.com/UKGovernmentBEIS/inspect_ai/pull/6668#discussion_r4799574900 at src/inspect_ai/model/_model.py:2240.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

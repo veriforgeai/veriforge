@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-enqueue-time-event-before-display",
+  "bank": "production",
+  "language": "Rust",
+  "class": "enqueue-time-event-before-display",
+  "category": "concurrency",
+  "trigger": "Paired lifecycle event fires when a queued item is pushed, not when displayed",
+  "guard_missing": "Start notification fires before the item reaches the head of the queue",
+  "root_cause": "Message start event fires on enqueue instead of when the line reaches the front.",
+  "example": "Two queued messages emit starts back to back before any display, then both end events arrive",
+  "fix_example": "Emit start when the queued line begins displaying; keep end paired with the shown line.",
+  "trap": "Not a bug when the event describes arrival and consumers expect enqueue ordering.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "lenonk/vana-client",
+    "pr_number": 435,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by lenonk (MIT); verbatim comment not stored. Source: https://github.com/lenonk/vana-client/pull/435#discussion_r4841474695 at crates/vana-client/src/client/event.rs:4839.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

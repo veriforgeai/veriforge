@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-4xx-mapped-valueerror-drops-log-traceback",
+  "bank": "production",
+  "language": "Python",
+  "class": "4xx-mapped-valueerror-drops-log-traceback",
+  "category": "error-handling",
+  "trigger": "ValueError from server code mapped to 422 and logged without exc_info",
+  "guard_missing": "Log exc_info when converting unexpected ValueError to client error",
+  "root_cause": "Handler maps every ValueError to 422 and logs same payload without traceback, losing debug info.",
+  "example": "Handler wraps any ValueError as 422; warning logs message only, losing origin",
+  "fix_example": "Pass exc_info=ex to logger.warning so traceback stays in logs, not response.",
+  "trap": "Not a bug when every ValueError is client input error and traceback is unwanted.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "MemMachine/MemMachine",
+    "pr_number": 2056,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by edwinyyyu (Apache-2.0); verbatim comment not stored. Source: https://github.com/MemMachine/MemMachine/pull/2056#discussion_r4937910252 at packages/server/src/memmachine_server/server/api_v2/exceptions.py:50.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

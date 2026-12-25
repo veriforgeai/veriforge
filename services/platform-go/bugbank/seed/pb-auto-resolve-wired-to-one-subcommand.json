@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-auto-resolve-wired-to-one-subcommand",
+  "bank": "production",
+  "language": "Go",
+  "class": "auto-resolve-wired-to-one-subcommand",
+  "category": "api-contract",
+  "trigger": "Endpoint auto-resolution applied to list path only; siblings still send empty",
+  "guard_missing": "buildAllocationAction for withdraw and cancel never calls resolveEndpoint on empty flag",
+  "root_cause": "Endpoint auto-resolution is wired only into list; withdraw and cancel pass empty endpoint and fail.",
+  "example": "list resolves ledger endpoint while withdraw and cancel siblings fail with missing-endpoint error",
+  "fix_example": "Resolve endpoint when building shared allocation action so withdraw and cancel honor auto-resolution.",
+  "trap": "When sibling commands require an explicitly supplied endpoint",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "bitdynamics-ab/canton-devkit",
+    "pr_number": 297,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by zheli (NOASSERTION); verbatim comment not stored. Source: https://github.com/bitdynamics-ab/canton-devkit/pull/297#discussion_r3707406688 at internal/cli/localnet/token/allocations.go:35.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

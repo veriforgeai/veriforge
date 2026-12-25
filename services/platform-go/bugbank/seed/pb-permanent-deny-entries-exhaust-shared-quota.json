@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-permanent-deny-entries-exhaust-shared-quota",
+  "bank": "production",
+  "language": "Rust",
+  "class": "permanent-deny-entries-exhaust-shared-quota",
+  "category": "resource-lifecycle",
+  "trigger": "Permanent exact disabled entries are never deleted and share a capped table with revocations",
+  "guard_missing": "Prune or bound permanent deny entries or separate their quota from revocations",
+  "root_cause": "Permanent exact disabled entries are never deleted and share the bounded record limit with revocations.",
+  "example": "Dynamic agents add permanent deny entries until shared limit is full; new revocations fail with 507",
+  "fix_example": "Bound or prune deny entries, or give them quota separate from subject revocations.",
+  "trap": "When deny entries are bounded by configuration and removed with the agent",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ProjectZKM/zkm-fleet",
+    "pr_number": 105,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by eigmax (unknown); verbatim comment not stored. Source: https://github.com/ProjectZKM/zkm-fleet/pull/105#discussion_r4655234649 at crates/fleet-proto/src/models.rs:102.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-diagnostics-error-ignored-state-persisted",
+  "bank": "production",
+  "language": "Go",
+  "class": "diagnostics-error-ignored-state-persisted",
+  "category": "error-handling",
+  "trigger": "Map conversion adds an error diagnostic but the handler continues and writes state.",
+  "guard_missing": "Missing Diagnostics.HasError check before persisting values into Terraform state.",
+  "root_cause": "Map conversion records conversion errors in diagnostics, but the handler persists state without checking them.",
+  "example": "A failed map conversion still writes partial variables to state while reporting an error.",
+  "fix_example": "Return early when diagnostics report an error before writing converted values into state.",
+  "trap": "Not a bug when every action path already verifies diagnostics before persisting.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "1Password/terraform-provider-onepassword",
+    "pr_number": 344,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by JillRegan (MIT); verbatim comment not stored. Source: https://github.com/1Password/terraform-provider-onepassword/pull/344#discussion_r2915486665 at internal/provider/onepassword_environment_data_source.go:141.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

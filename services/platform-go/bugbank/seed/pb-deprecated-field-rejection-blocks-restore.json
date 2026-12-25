@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-deprecated-field-rejection-blocks-restore",
+  "bank": "production",
+  "language": "Go",
+  "class": "deprecated-field-rejection-blocks-restore",
+  "category": "api-contract",
+  "trigger": "Schema rejects deprecated fields on create before conversion runs, breaking restores",
+  "guard_missing": "Mutating webhook folds deprecated fields before schema validation on create",
+  "root_cause": "Schema rejects deprecated v1beta1 fields on create before conversion runs, so restored legacy objects fail.",
+  "example": "Backup restore creates old-version object with deprecated field, rejected before conversion migrates",
+  "fix_example": "Fold deprecated fields into provider.config in a mutating webhook before schema validation, or accept on create.",
+  "trap": "Not a bug when deprecated fields are accepted on create path",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "k0rdent/kcm",
+    "pr_number": 3262,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by wahabmk (Apache-2.0); verbatim comment not stored. Source: https://github.com/k0rdent/kcm/pull/3262#discussion_r4950285014 at api/v1beta1/multiclusterservice_types.go:282.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

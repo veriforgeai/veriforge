@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-proxy-swallows-upstream-error-as-502",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "proxy-swallows-upstream-error-as-502",
+  "category": "error-handling",
+  "trigger": "A proxied fetch throws on timeout, DNS, or TLS and the catch hides the cause",
+  "guard_missing": "Log the cause and distinguish timeout with 504 from other failures",
+  "root_cause": "Proxy catch discards the upstream fetch error and returns the same 502 for timeouts, DNS and TLS failures.",
+  "example": "An API route catches fetch errors and returns opaque 502 for timeouts and TLS failures alike",
+  "fix_example": "Log the caught error, return 504 for timeouts and 502 otherwise, exposing the message to clients.",
+  "trap": "Not a bug when the catch logs the cause or maps timeouts to a distinct status.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Open-Earth-Foundation/CityCatalyst",
+    "pr_number": 3514,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by tatimoreira (AGPL-3.0); verbatim comment not stored. Source: https://github.com/Open-Earth-Foundation/CityCatalyst/pull/3514#discussion_r4893229061 at app/src/app/api/v1/city/[city]/crva/[...path]/route.ts:185.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

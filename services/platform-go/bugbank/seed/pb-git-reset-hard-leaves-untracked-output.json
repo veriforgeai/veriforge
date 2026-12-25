@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-git-reset-hard-leaves-untracked-output",
+  "bank": "production",
+  "language": "Go",
+  "class": "git-reset-hard-leaves-untracked-output",
+  "category": "resource-lifecycle",
+  "trigger": "Failed splitting step runs git reset hard, leaving newly created directories untracked in checkout",
+  "guard_missing": "Remove generated untracked paths with a scoped git clean after the reset",
+  "root_cause": "git reset --hard restores tracked files but never removes newly generated untracked output directories.",
+  "example": "Partial conversion leaves old file restored and new directory behind, both later staged together",
+  "fix_example": "After the reset, run a scoped git clean of the generated output directory.",
+  "trap": "Not a bug when generated outputs are already tracked or checkout is discarded entirely",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "aquasecurity/vuln-list-update",
+    "pr_number": 495,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by knqyf263 (Apache-2.0); verbatim comment not stored. Source: https://github.com/aquasecurity/vuln-list-update/pull/495#discussion_r4693093206 at redhat/csaf/vex.go:252.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

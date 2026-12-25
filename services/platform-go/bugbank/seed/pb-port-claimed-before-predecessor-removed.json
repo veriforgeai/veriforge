@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-port-claimed-before-predecessor-removed",
+  "bank": "production",
+  "language": "Go",
+  "class": "port-claimed-before-predecessor-removed",
+  "category": "concurrency",
+  "trigger": "Replacement claims fixed port before removing predecessor still holding reservation",
+  "guard_missing": "Remove existing container first, then claim ports and retry until released",
+  "root_cause": "Replacement claims host port before removing predecessor whose instance still holds reservation",
+  "example": "DCP B replacing DCP A on port 8080 stays pending; A holds reservation",
+  "fix_example": "When replacing, remove old container first, then claim host ports and retry",
+  "trap": "Old container removed before claiming port, or same instance owns claim",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "microsoft/dcp",
+    "pr_number": 159,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sebastienros (MIT); verbatim comment not stored. Source: https://github.com/microsoft/dcp/pull/159#discussion_r5026183209 at controllers/physical_container_controller.go:470.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

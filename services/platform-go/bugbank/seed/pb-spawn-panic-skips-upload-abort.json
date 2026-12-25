@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-spawn-panic-skips-upload-abort",
+  "bank": "production",
+  "language": "Rust",
+  "class": "spawn-panic-skips-upload-abort",
+  "category": "resource-lifecycle",
+  "trigger": "Thread spawn panics under resource limits after multipart upload initiated",
+  "guard_missing": "Use Builder spawn_scoped, join workers, then run abort path",
+  "root_cause": "Spawning a scoped worker panics on thread-creation failure, unwinding past the abort path and orphaning the multipart upload.",
+  "example": "Thread limit exceeded; scope spawn panics, unwinding leaves orphaned multipart upload",
+  "fix_example": "Use Builder spawn_scoped, record spawn errors, join spawned workers, and then run the abort path.",
+  "trap": "When no external upload exists before the spawn succeeds.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "bgpkit/oneio",
+    "pr_number": 87,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/bgpkit/oneio/pull/87#discussion_r4365418081 at src/s3/mod.rs:613.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

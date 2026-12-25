@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-capped-pagination-fails-on-large-collections",
+  "bank": "production",
+  "language": "Go",
+  "class": "capped-pagination-fails-on-large-collections",
+  "category": "error-handling",
+  "trigger": "Whole-collection fetch hits a hard page cap for very large libraries",
+  "guard_missing": "Use a targeted containment query or handle the cap without failing requests",
+  "root_cause": "Whole-collection pagination stops at a fixed page cap, so very large libraries fail every likes lookup.",
+  "example": "A cache loads all 500-item pages up to 100, then returns an error for 50k-item libraries",
+  "fix_example": "Query containment for only the requested URIs instead of downloading and paging the entire collection.",
+  "trap": "Not a bug when collections are guaranteed smaller than the page cap.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "devgianlu/go-librespot",
+    "pr_number": 403,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by devgianlu (GPL-3.0); verbatim comment not stored. Source: https://github.com/devgianlu/go-librespot/pull/403#discussion_r4172715915 at daemon/liked.go:91.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

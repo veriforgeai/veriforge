@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-archive-url-given-to-outer-fs",
+  "bank": "production",
+  "language": "Python",
+  "class": "archive-url-given-to-outer-fs",
+  "category": "api-contract",
+  "trigger": "Header-only read opens a chained archive URL through the outer filesystem",
+  "guard_missing": "Open the member path resolved by url_to_fs, not the full URL",
+  "root_cause": "Chained archive URL passed whole to outer filesystem open, so archive backend sees full URL as member name.",
+  "example": "Header read of zip://run.json::file:///tmp/logs.zip fails for missing item named run.json::file:///tmp/logs.zip",
+  "fix_example": "Open the member path returned by url_to_fs instead of the full URL on outer fs.open.",
+  "trap": "When the URL is a plain path or cache chain with no archive member",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "UKGovernmentBEIS/inspect_ai",
+    "pr_number": 7441,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by dragonstyle (MIT); verbatim comment not stored. Source: https://github.com/UKGovernmentBEIS/inspect_ai/pull/7441#discussion_r5003910980 at src/inspect_ai/log/_recorders/json.py:600.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

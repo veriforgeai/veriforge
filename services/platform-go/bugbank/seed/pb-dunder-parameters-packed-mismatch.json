@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-dunder-parameters-packed-mismatch",
+  "bank": "production",
+  "language": "Python",
+  "class": "dunder-parameters-packed-mismatch",
+  "category": "api-contract",
+  "trigger": "Generic introspection reads __parameters__ on unpacked TypeVarTuple hints",
+  "guard_missing": "Use high-level unpacked typeargs getter instead of raw dunder",
+  "root_cause": "Raw __parameters__ returns type variable tuples packed, so mapping them positionally against unpacked args yields wrong hints.",
+  "example": "TypeVarTuple generic's __parameters__ yields packed tuple, misaligning mapped type arguments",
+  "fix_example": "Use the high-level unpacked type-arguments getter instead of reading the __parameters__ dunder directly.",
+  "trap": "When all type parameters are plain TypeVars, packed and unpacked forms match.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "beartype/beartype",
+    "pr_number": 669,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by leycec (MIT); verbatim comment not stored. Source: https://github.com/beartype/beartype/pull/669#discussion_r3485574202 at beartype/_util/hint/pep/proposal/pep484585/generic/pep484585genget.py:253.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

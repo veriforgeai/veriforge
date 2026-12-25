@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-streaming-error-after-start-returns-success",
+  "bank": "production",
+  "language": "Go",
+  "class": "streaming-error-after-start-returns-success",
+  "category": "error-handling",
+  "trigger": "streaming handler writes partial output then hits error or cancellation",
+  "guard_missing": "error path after response started returns without aborting response",
+  "root_cause": "After the response starts, a write error is discarded, so the handler returns normally and completes a clean 200.",
+  "example": "audio stream fails midway but client receives clean 200 and truncated audio",
+  "fix_example": "On error after headers are sent, abort the response with http.ErrAbortHandler instead of returning normally.",
+  "trap": "Error occurs before any response headers or bytes are sent.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "mutablelogic/go-whisper",
+    "pr_number": 145,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/mutablelogic/go-whisper/pull/145#discussion_r4853762212 at inference/httphandler/speak.go:70.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

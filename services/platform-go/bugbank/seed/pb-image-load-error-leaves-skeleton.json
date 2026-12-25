@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-image-load-error-leaves-skeleton",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "image-load-error-leaves-skeleton",
+  "category": "ui-state",
+  "trigger": "An img element clears its loading placeholder only in onLoad",
+  "guard_missing": "No onError handler clears the loading state on failed load",
+  "root_cause": "Image loading placeholder clears only on load success; a failed image load never resets the loading state.",
+  "example": "A card hides its img until onLoad and keeps showing a skeleton forever when the URL 404s",
+  "fix_example": "Add an onError handler that also clears the loading state, or hide the skeleton when the image fails.",
+  "trap": "Not a bug when CSS fallback or onError on a parent handles failure",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "blueprint-site/blueprint-create",
+    "pr_number": 412,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/blueprint-site/blueprint-create/pull/412#discussion_r2769723187 at src/pages/Addons/AddonCard.tsx:44.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

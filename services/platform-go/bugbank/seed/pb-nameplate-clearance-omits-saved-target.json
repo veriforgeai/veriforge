@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-nameplate-clearance-omits-saved-target",
+  "bank": "production",
+  "language": "Rust",
+  "class": "nameplate-clearance-omits-saved-target",
+  "category": "ui-state",
+  "trigger": "Overlay clearance computed only for selected target, leaving other marked actor covered",
+  "guard_missing": "Apply marker clearance to every visible cursor marker, not pick only",
+  "root_cause": "Marker clearance is computed only for the picked target, so the saved target's nameplate covers its cursor.",
+  "example": "During a target prompt the saved target nameplate covers its own cursor arrow",
+  "fix_example": "Apply marker clearance to every visible cursor marker, including the saved target, not only the pick.",
+  "trap": "Only one actor can ever show both a nameplate and a marker.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "lenonk/vana-client",
+    "pr_number": 404,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by akreao (MIT); verbatim comment not stored. Source: https://github.com/lenonk/vana-client/pull/404#discussion_r4793368456 at crates/vana-client/src/client/mod.rs:2529.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

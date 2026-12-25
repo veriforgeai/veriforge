@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unguarded-close-raises-on-disconnect",
+  "bank": "production",
+  "language": "Python",
+  "class": "unguarded-close-raises-on-disconnect",
+  "category": "error-handling",
+  "trigger": "Websocket close before bridge runs without suppressing disconnect errors",
+  "guard_missing": "Suppress WebSocketDisconnect and RuntimeError at every close site, not only finally.",
+  "root_cause": "Pre-bridge close calls lack disconnect suppression, so a client drop raises WebSocketDisconnect.",
+  "example": "Client aborts during connect timeout; unguarded close raises WebSocketDisconnect out of ASGI handler.",
+  "fix_example": "Wrap every websocket close in a quiet helper suppressing WebSocketDisconnect and RuntimeError, matching the finally block.",
+  "trap": "Not a bug when close already suppresses disconnect errors.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "doronz88/pymobiledevice3",
+    "pr_number": 1893,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by doronz88 (GPL-3.0); verbatim comment not stored. Source: https://github.com/doronz88/pymobiledevice3/pull/1893#discussion_r3890599393 at pymobiledevice3/tunneld/server.py:807.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

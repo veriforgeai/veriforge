@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-secondary-anomaly-not-latched-as-terminal-error",
+  "bank": "production",
+  "language": "Rust",
+  "class": "secondary-anomaly-not-latched-as-terminal-error",
+  "category": "error-handling",
+  "trigger": "Secondary-only send anomaly does not latch an error verdict for attempted onsets",
+  "guard_missing": "Latch error verdict for every attempted anomaly while letting unattempted onsets continue",
+  "root_cause": "Secondary-only send anomaly never latches an error verdict, so completion reports finished despite attempted anomaly.",
+  "example": "Completed count Up-only send with reversed timestamps reports finished despite anomaly",
+  "fix_example": "Latch error verdict for every attempted anomaly while allowing later unattempted onsets to proceed.",
+  "trap": "When the anomaly is proven harmless to count and timing completion",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pumni/Sky-Auto-Player",
+    "pr_number": 667,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by pumni (GPL-3.0); verbatim comment not stored. Source: https://github.com/pumni/Sky-Auto-Player/pull/667#discussion_r4580062118 at rust/crates/sky_player/src/engine/worker/dispatch_loop.rs:658.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

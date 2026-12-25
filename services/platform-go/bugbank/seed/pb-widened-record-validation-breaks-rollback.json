@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-widened-record-validation-breaks-rollback",
+  "bank": "production",
+  "language": "Rust",
+  "class": "widened-record-validation-breaks-rollback",
+  "category": "api-contract",
+  "trigger": "Stored record validation widened to new values without schema version bump",
+  "guard_missing": "No schema bump or forward check when validation accepts new shapes",
+  "root_cause": "Validator accepts wildcard policies without schema bump; older binaries reject stored record",
+  "example": "After storing wildcard record, rollback to older binary fails every write",
+  "fix_example": "Bump schema version when widening accepted values, or keep old validators accepting them",
+  "trap": "Rollback unsupported, or new values already pass old validator",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ProjectZKM/zkm-fleet",
+    "pr_number": 105,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by eigmax (unknown); verbatim comment not stored. Source: https://github.com/ProjectZKM/zkm-fleet/pull/105#discussion_r4655234630 at crates/fleet-proto/src/models.rs:46.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

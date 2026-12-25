@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-scroll-reset-cancels-pending-scroll-to-index",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "scroll-reset-cancels-pending-scroll-to-index",
+  "category": "ui-state",
+  "trigger": "Later scope-change subscription synchronously resets scroll position after focus scroll request",
+  "guard_missing": "Order subscriptions so scroll reset does not override pending scroll-to-index request",
+  "root_cause": "Later scope-change subscription synchronously resets scroll to zero after focus subscription requests scroll-to-index.",
+  "example": "Jump to song on another page scrolls to index then reset effect snaps back to top",
+  "fix_example": "Order subscriptions so focus scroll runs after reset, or skip reset for pending focus request.",
+  "trap": "When scope change and focus request never commit in the same state update",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pumni/Sky-Auto-Player",
+    "pr_number": 561,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by pumni (GPL-3.0); verbatim comment not stored. Source: https://github.com/pumni/Sky-Auto-Player/pull/561#discussion_r4403248740 at desktop/src/components/tracks/TrackTable.tsx:154.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

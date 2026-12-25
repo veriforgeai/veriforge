@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-default-sort-key-bypasses-sort",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "default-sort-key-bypasses-sort",
+  "category": "ui-state",
+  "trigger": "Default sort key selects branch that passes unsorted input to grouping helper",
+  "guard_missing": "Always pass sorted result regardless of selected sort key",
+  "root_cause": "Name sort key passes raw filtered list to grouping, bypassing sorted result and leaving order unsorted.",
+  "example": "Sidebar sort defaults to name but groups receives raw filtered list, so ordering never applies",
+  "fix_example": "Always pass the sorted list to groupTrackers regardless of selected sort key.",
+  "trap": "Not a bug when grouping helper sorts internally or input is already sorted.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ArtemioPadilla/watchboard",
+    "pr_number": 43,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/ArtemioPadilla/watchboard/pull/43#discussion_r3068905575 at src/components/islands/CommandCenter/SidebarPanel.tsx:612.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

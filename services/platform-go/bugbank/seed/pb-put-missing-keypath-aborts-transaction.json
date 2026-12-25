@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-put-missing-keypath-aborts-transaction",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "put-missing-keypath-aborts-transaction",
+  "category": "data-integrity",
+  "trigger": "put() with object missing key path value raises DataError and aborts transaction",
+  "guard_missing": "copy existing key value onto replacement or verify record before put",
+  "root_cause": "put() replaces a record without the store's key path value, raising DataError and aborting sibling writes.",
+  "example": "updating a stored record with a keyless replacement object cancels enclosing transaction and rolls back sibling writes",
+  "fix_example": "Read the existing record and copy its key value into the replacement before calling put.",
+  "trap": "Not a bug when every object passed to put includes the store's key path value.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "msdn.microsoft.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (msdn.microsoft.com); verbatim page text not stored. Source: https://msdn.microsoft.com/library/jj154909(v=vs.85).aspx.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "typescript"
+    ]
+  }
+}

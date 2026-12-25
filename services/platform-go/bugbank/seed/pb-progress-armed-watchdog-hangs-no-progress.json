@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-progress-armed-watchdog-hangs-no-progress",
+  "bank": "production",
+  "language": "Go",
+  "class": "progress-armed-watchdog-hangs-no-progress",
+  "category": "error-handling",
+  "trigger": "Stall watchdog starts only on progress callback, so zero-byte transfer never arms",
+  "guard_missing": "Bound response wait independently of progress callbacks",
+  "root_cause": "The stall watchdog arms only on progress callbacks, so a zero-byte upload whose response never arrives hangs indefinitely.",
+  "example": "Empty file PUT accepted but never answered hangs command indefinitely",
+  "fix_example": "Arm the watchdog when the request is sent, or bound the response wait with an absolute deadline.",
+  "trap": "When the transport itself imposes a request deadline.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "basecamp/fizzy-cli",
+    "pr_number": 238,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/basecamp/fizzy-cli/pull/238#discussion_r4849494046 at internal/commands/uploads.go:47.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

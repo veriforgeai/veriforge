@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-per-replay-buffer-bypasses-pool-accounting",
+  "bank": "production",
+  "language": "Python",
+  "class": "per-replay-buffer-bypasses-pool-accounting",
+  "category": "resource-lifecycle",
+  "trigger": "Each replay allocates fresh pinned host tensor outside bounded pool",
+  "guard_missing": "Charge replay buffers to pool budget; release at replay drain",
+  "root_cause": "Each replay allocates fresh pinned host tensor outside pool and never releases it",
+  "example": "Long profiling keeps every replay pinned seq tensor alive; host memory grows unbounded",
+  "fix_example": "Charge replay host buffers to pinned pool; decode and release when replay copy completes",
+  "trap": "Replay buffers released at drain, or covered by bounded metadata accounting",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "lightseekorg/tokenspeed",
+    "pr_number": 2588,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by lightseek-bot (MIT); verbatim comment not stored. Source: https://github.com/lightseekorg/tokenspeed/pull/2588#discussion_r5046886047 at tokenspeed-kernel/python/tokenspeed_kernel/profile_cupti.py:1496.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

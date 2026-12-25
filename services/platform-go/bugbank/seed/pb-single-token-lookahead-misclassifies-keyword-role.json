@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-single-token-lookahead-misclassifies-keyword-role",
+  "bank": "production",
+  "language": "Go",
+  "class": "single-token-lookahead-misclassifies-keyword-role",
+  "category": "api-contract",
+  "trigger": "Deciding keyword role by next token rejects valid identifiers, accepts invalid operators.",
+  "guard_missing": "Choose meaning from preceding item kind, not only next token.",
+  "root_cause": "EXCEPT role chosen from next token alone, ignoring whether preceding item is asterisk or COLUMNS matcher.",
+  "example": "SELECT * EXCEPT all fails; SELECT 1 EXCEPT SELECT 2 parses as modifier, not set operation.",
+  "fix_example": "Decide EXCEPT role from preceding asterisk or COLUMNS matcher, not the next token.",
+  "trap": "Dialect defines keyword unambiguously or item context is already available.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "AfterShip/clickhouse-sql-parser",
+    "pr_number": 361,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by git-hulk (MIT); verbatim comment not stored. Source: https://github.com/AfterShip/clickhouse-sql-parser/pull/361#discussion_r4825304548 at parser/parser_column.go:1197.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

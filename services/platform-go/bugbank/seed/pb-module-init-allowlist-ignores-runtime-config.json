@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-module-init-allowlist-ignores-runtime-config",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "module-init-allowlist-ignores-runtime-config",
+  "category": "security",
+  "trigger": "Request allowlist frozen at module load while runtime config later adds origin.",
+  "guard_missing": "Compute allowlist per request or update whenever configured origins change.",
+  "root_cause": "Authorized-origin set built once at module load, so later runtime setters ignored and tokens stop.",
+  "example": "Auth header allowlist snapshots URLs at import; dynamically configured server requests lose credentials.",
+  "fix_example": "Evaluate configured service origins per request, or rebuild set whenever config setters run.",
+  "trap": "Not a bug when service URLs are fixed at startup and never change.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "community-exchange-network/komunitin",
+    "pr_number": 1173,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (AGPL-3.0); verbatim comment not stored. Source: https://github.com/community-exchange-network/komunitin/pull/1173#discussion_r4443891250 at app/src/composables/useApiFetch.ts:22.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

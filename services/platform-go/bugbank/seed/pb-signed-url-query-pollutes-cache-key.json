@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-signed-url-query-pollutes-cache-key",
+  "bank": "production",
+  "language": "Go",
+  "class": "signed-url-query-pollutes-cache-key",
+  "category": "data-integrity",
+  "trigger": "Cache key and filename derived from full URL including rotating query signature",
+  "guard_missing": "Take base name from URL path and decide query inclusion in cache key explicitly",
+  "root_cause": "Cache key hashes full URL including rotating query, and filename keeps query so extension is lost.",
+  "example": "Signed chart URL gets new cache entry each rotation and cached filename retains query so not tgz",
+  "fix_example": "Derive filename base from URL path and decide explicitly whether query belongs in cache key.",
+  "trap": "Helm chart URLs are guaranteed stable and never signed or query-bearing",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "meshery/meshkit",
+    "pr_number": 1374,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by pontusringblom (Apache-2.0); verbatim comment not stored. Source: https://github.com/meshery/meshkit/pull/1374#discussion_r5025818076 at utils/kubernetes/apply-helm-chart.go:390.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-custom-log-level-misjudged-by-name",
+  "bank": "production",
+  "language": "Python",
+  "class": "custom-log-level-misjudged-by-name",
+  "category": "api-contract",
+  "trigger": "Log buffering resolves the level name and misses custom numeric levels.",
+  "guard_missing": "Compare numeric level values, not level names, against the buffer threshold.",
+  "root_cause": "Buffering check resolves the custom level's name instead of its number, so unknown names bypass the verbosity threshold.",
+  "example": "logger.log(25, ...) is buffered while logger.info(...) prints immediately.",
+  "fix_example": "Compare the numeric level against the configured verbosity threshold rather than looking up its name.",
+  "trap": "Not a bug when custom levels are registered with names the threshold lookup knows.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "aws-powertools/powertools-lambda-python",
+    "pr_number": 8871,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Manishram-ai (MIT-0); verbatim comment not stored. Source: https://github.com/aws-powertools/powertools-lambda-python/pull/8871#discussion_r4633022197 at aws_lambda_powertools/logging/logger.py:614.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

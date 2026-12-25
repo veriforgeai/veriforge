@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unjoined-goroutine-races-deferred-close",
+  "bank": "production",
+  "language": "Go",
+  "class": "unjoined-goroutine-races-deferred-close",
+  "category": "concurrency",
+  "trigger": "Spawned goroutine is not joined before a deferred close runs in the same function",
+  "guard_missing": "Wait for the goroutine to exit before the deferred close executes",
+  "root_cause": "The spawned goroutine runs past function return while a deferred close restores shared hooks underneath it.",
+  "example": "Cancel test waits on the deferred close, not the goroutine, and restores hooks too early",
+  "fix_example": "Wait for the goroutine to exit, via a done channel, before the deferred close runs.",
+  "trap": "When the function waits for the goroutine before returning.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ansible/receptor",
+    "pr_number": 1649,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by matoval (NOASSERTION); verbatim comment not stored. Source: https://github.com/ansible/receptor/pull/1649#discussion_r4648111734 at pkg/workceptor/remote_work.go:639.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

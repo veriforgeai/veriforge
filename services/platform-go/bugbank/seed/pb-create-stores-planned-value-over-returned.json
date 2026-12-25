@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-create-stores-planned-value-over-returned",
+  "bank": "production",
+  "language": "Go",
+  "class": "create-stores-planned-value-over-returned",
+  "category": "data-integrity",
+  "trigger": "Create adopts existing remote object whose stored field differs from omitted plan field.",
+  "guard_missing": "Reconcile state with resolved API response and error or surface mismatch.",
+  "root_cause": "Create adopts existing remote object but stores planned omitted field instead of server-returned value.",
+  "example": "Linking existing webhook keeps its server severity, but state records omitted field as null.",
+  "fix_example": "Reconcile state with resolved API response, recording returned fields and surfacing any mismatch with plan.",
+  "trap": "Not a bug when API always echoes planned value back on create.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "vercel/terraform-provider-vercel",
+    "pr_number": 624,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Jooliashi (MPL-2.0); verbatim comment not stored. Source: https://github.com/vercel/terraform-provider-vercel/pull/624#discussion_r4183276191 at vercel/resource_alert_rule_slack_notification.go:130.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

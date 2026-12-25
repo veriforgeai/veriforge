@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unchecked-optional-feature-enable",
+  "bank": "production",
+  "language": "Rust",
+  "class": "unchecked-optional-feature-enable",
+  "category": "api-contract",
+  "trigger": "Enabling extension feature bits without querying device support first",
+  "guard_missing": "query supported features and enable only advertised bits",
+  "root_cause": "Descriptor buffer feature bits are enabled unconditionally, so create_device fails when the driver does not advertise capture replay.",
+  "example": "create_device fails feature not present on driver lacking capture replay",
+  "fix_example": "Query supported device features first and enable only the advertised descriptor buffer feature bits.",
+  "trap": "Not a bug when extension presence guarantees all those feature bits.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "hgaiser/pixelforge",
+    "pr_number": 11,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (BSD-2-Clause); verbatim comment not stored. Source: https://github.com/hgaiser/pixelforge/pull/11#discussion_r3195933742 at src/vulkan.rs:494.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-urlparse-hostname-raises-on-unmatched-bracket",
+  "bank": "production",
+  "language": "Python",
+  "class": "urlparse-hostname-raises-on-unmatched-bracket",
+  "category": "error-handling",
+  "trigger": "Host extraction calls urlparse().hostname on saved or logged addresses",
+  "guard_missing": "No ValueError handling when hostname parsing meets unmatched '['",
+  "root_cause": "urlparse().hostname raises ValueError uncaught; one malformed saved address aborts diagnostics report",
+  "example": "Saved address http://[my-server aborts diagnostics report instead of being hidden",
+  "fix_example": "Catch ValueError around hostname parsing, treat address as hostless, still redact original",
+  "trap": "Addresses validated before storage, or parser helper already catches errors",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "music-assistant/server",
+    "pr_number": 9333,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Bot-MArley (Apache-2.0); verbatim comment not stored. Source: https://github.com/music-assistant/server/pull/9333#discussion_r5045241034 at music_assistant/controllers/diagnostics/personal_data.py:187.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

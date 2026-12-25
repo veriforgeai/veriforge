@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unvalidated-pool-size-clamped-to-one",
+  "bank": "production",
+  "language": "Python",
+  "class": "unvalidated-pool-size-clamped-to-one",
+  "category": "api-contract",
+  "trigger": "Qdrant pool_size accepts zero or negative values without a positive lower bound.",
+  "guard_missing": "No gt=0 validation, so the client silently clamps the pool to one connection.",
+  "root_cause": "Pool size accepts zero or negative values, which the client clamps to one connection per worker.",
+  "example": "pool_size: 0 loads and sends every remote Qdrant call through a single connection.",
+  "fix_example": "Reject nonpositive pool sizes with a validation constraint and document what the value limits.",
+  "trap": "Not a bug when the client itself rejects nonpositive pool sizes.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "MemMachine/MemMachine",
+    "pr_number": 1888,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by SUDHANSHUKADAM (Apache-2.0); verbatim comment not stored. Source: https://github.com/MemMachine/MemMachine/pull/1888#discussion_r4951944775 at packages/server/src/memmachine_server/common/configuration/database_conf.py:256.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

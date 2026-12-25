@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-max-float-sentinel-overflows-downstream",
+  "bank": "production",
+  "language": "Python",
+  "class": "max-float-sentinel-overflows-downstream",
+  "category": "data-integrity",
+  "trigger": "Largest finite float sentinel overflows to infinity when divided or scaled",
+  "guard_missing": "Choose sentinel below arithmetic overflow threshold or guard finite-sentinel operations",
+  "root_cause": "Max float sentinel divided or scaled downstream overflows to infinity, propagating non-finite values.",
+  "example": "Objective sentinel at float64 max overflows during information-criterion scaling, warning non-finite",
+  "fix_example": "Use bounded sentinel like 1e100, well below overflow, or guard sentinel arithmetic against non-finite results.",
+  "trap": "Not a bug when sentinel never undergoes arithmetic or scaling.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Nixtla/statsforecast",
+    "pr_number": 1212,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by nasaul (Apache-2.0); verbatim comment not stored. Source: https://github.com/Nixtla/statsforecast/pull/1212#discussion_r3927009921 at python/statsforecast/arima.py:41.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

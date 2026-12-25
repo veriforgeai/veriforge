@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-absent-api-enum-defaults-wrongly",
+  "bank": "production",
+  "language": "Go",
+  "class": "absent-api-enum-defaults-wrongly",
+  "category": "data-integrity",
+  "trigger": "API omits optional enum field and mapper returns valid-looking default instead of null",
+  "guard_missing": "Return null when field absent; infer only documented values",
+  "root_cause": "Mapper defaults omitted visibility to a concrete value, persisting a false classification sent back explicitly",
+  "example": "Legacy env lacks visibility; state records config and later sends it explicitly",
+  "fix_example": "Return null when visibility is omitted and storage type is not sensitive, inferring only documented values",
+  "trap": "Not a bug when the API guarantees visibility is always present in responses",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "vercel/terraform-provider-vercel",
+    "pr_number": 592,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by dglsparsons (MPL-2.0); verbatim comment not stored. Source: https://github.com/vercel/terraform-provider-vercel/pull/592#discussion_r3879571912 at vercel/env_var_visibility.go:66.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-body-read-timeout-mapped-to-internal",
+  "bank": "production",
+  "language": "Rust",
+  "class": "body-read-timeout-mapped-to-internal",
+  "category": "error-handling",
+  "trigger": "Response body read timeout is classified as internal error instead of timeout",
+  "guard_missing": "Map body read timeouts to the timeout error code",
+  "root_cause": "Timeout while reading response body chunks is reported as an internal error instead of a timeout.",
+  "example": "HTTP client reports timeout while reading chunks, handler surfaces internal failure",
+  "fix_example": "Map body-read timeout errors to the timeout error code before converting them to internal errors.",
+  "trap": "Not a bug when transport maps all body-read failures to the same public error.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "fedimint/fedimint-sdk",
+    "pr_number": 459,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by fedimint-bot (MIT); verbatim comment not stored. Source: https://github.com/fedimint/fedimint-sdk/pull/459#discussion_r4252586274 at rust/fedimint-sdk/src/discovery.rs:132.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

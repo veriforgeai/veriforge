@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-push-before-initial-navigation-cancels-pending-route",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "push-before-initial-navigation-cancels-pending-route",
+  "category": "concurrency",
+  "trigger": "router.push runs before initial navigation finishes, cancelling it",
+  "guard_missing": "Await router readiness before pushing so deep-link query survives",
+  "root_cause": "router.push before initial navigation completes cancels it, losing first deep-link request",
+  "example": "Second handoff arrives during page load; first plugin request lost silently",
+  "fix_example": "Await router readiness before first push; queue handoff requests during navigation",
+  "trap": "Not a bug when initial navigation already settled before pushing",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Project-N-E-K-O/N.E.K.O",
+    "pr_number": 4882,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by wehos (Apache-2.0); verbatim comment not stored. Source: https://github.com/Project-N-E-K-O/N.E.K.O/pull/4882#discussion_r5048189060 at frontend/plugin-manager/src/composables/useMarketHandoff.ts:47.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

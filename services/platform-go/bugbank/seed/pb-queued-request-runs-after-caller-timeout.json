@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-queued-request-runs-after-caller-timeout",
+  "bank": "production",
+  "language": "Python",
+  "class": "queued-request-runs-after-caller-timeout",
+  "category": "concurrency",
+  "trigger": "Dependency stalls; requests queue up; clients time out before the server executes queued requests.",
+  "guard_missing": "Drop queued work whose caller deadline has passed before executing it.",
+  "root_cause": "Server dequeues and runs requests whose caller deadline has passed, so stale work blocks fresh requests.",
+  "example": "Worker dequeues and runs a task whose client already gave up, blocking fresh work.",
+  "fix_example": "Attach caller deadlines to queued work and drop expired entries before execution, freeing capacity.",
+  "trap": "Not a bug when queued work must complete regardless of caller timeout.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "dev.to",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (dev.to); verbatim page text not stored. Source: https://dev.to/devrim_ozcay_77596289f06b/i-tested-8-retry-strategies-against-a-10-second-outage-the-fix-was-not-in-the-client-170.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

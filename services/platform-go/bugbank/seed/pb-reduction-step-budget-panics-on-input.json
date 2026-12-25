@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-reduction-step-budget-panics-on-input",
+  "bank": "production",
+  "language": "Rust",
+  "class": "reduction-step-budget-panics-on-input",
+  "category": "error-handling",
+  "trigger": "A valid large term exceeds an evaluator's fixed reduction step budget and aborts",
+  "guard_missing": "no fallback when the reduction step bound is exhausted early",
+  "root_cause": "Normalizing a large valid term exceeds the fixed reduction step budget and panics instead of returning None.",
+  "example": "A block of 600 chained integer bindings makes the normalizer abort instead of returning a result",
+  "fix_example": "Return an optional normal form when the step bound runs out; on None add nothing to the type.",
+  "trap": "Not a bug when the bound is sized for valid inputs or exhaustion returns an error",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cambra-dev/cambra",
+    "pr_number": 1279,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sortalongo (Apache-2.0); verbatim comment not stored. Source: https://github.com/cambra-dev/cambra/pull/1279#discussion_r4968056630 at src/ccl/infer/solver/smt.rs:851.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

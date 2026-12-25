@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-failover-waits-for-all-providers",
+  "bank": "production",
+  "language": "Rust",
+  "class": "failover-waits-for-all-providers",
+  "category": "error-handling",
+  "trigger": "Retry loop returns only after every configured endpoint answers, not one",
+  "guard_missing": "Return once enough providers settle; retry only unresolved ones within deadline",
+  "root_cause": "Probe loop requires every endpoint to settle, so one dead backup blocks return until deadline.",
+  "example": "One backup RPC endpoint down makes startup hang forever after healthy endpoint answers",
+  "fix_example": "Return once a healthy provider settles; retry only unresolved endpoints within the caller's deadline.",
+  "trap": "Callers always pass a deadline and require all endpoints to answer.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "megaeth-labs/stateless-validator",
+    "pr_number": 267,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Troublor (Apache-2.0); verbatim comment not stored. Source: https://github.com/megaeth-labs/stateless-validator/pull/267#discussion_r5031941069 at crates/stateless-common/src/rpc_client/mod.rs:1685.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

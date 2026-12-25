@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-conformance-suite-ignores-forwarding-config",
+  "bank": "production",
+  "language": "Go",
+  "class": "conformance-suite-ignores-forwarding-config",
+  "category": "api-contract",
+  "trigger": "Header test suite always sends auth and cookie headers regardless of jsonData flags",
+  "guard_missing": "Gate test request headers on forwarding config, matching the production server.",
+  "root_cause": "Header conformance suite always sends Authorization, X-Id-Token and Cookie regardless of forwarding configuration flags.",
+  "example": "Correct plugin fails suite because disabled forwarding still delivers bearer and cookie headers",
+  "fix_example": "Attach test headers only when forwarding config enables them, matching production behavior.",
+  "trap": "Not a bug when forwarding is unconditionally enabled for every tested plugin.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "grafana/grafana-plugin-sdk-go",
+    "pr_number": 1897,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by andresmgot (Apache-2.0); verbatim comment not stored. Source: https://github.com/grafana/grafana-plugin-sdk-go/pull/1897#discussion_r4870570081 at backend/headertest/headertest.go:201.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go",
+      "http-header-trust"
+    ]
+  }
+}

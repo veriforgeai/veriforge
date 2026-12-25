@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cited-cell-value-match-ignores-coordinates",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "cited-cell-value-match-ignores-coordinates",
+  "category": "data-integrity",
+  "trigger": "claimed number found anywhere on the page regardless of cited row and column",
+  "guard_missing": "resolve the cited row and column cell before accepting a printed number match",
+  "root_cause": "Amount verification searches the whole page for the printed number instead of resolving the cited row and column cell.",
+  "example": "citing residential scope one returns the commercial scope one number and marks verified",
+  "fix_example": "Locate the cited row and column cell first, then match the full printed number inside that cell.",
+  "trap": "Not a bug when exactly one cell on the page can hold that value.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Open-Earth-Foundation/CityCatalyst",
+    "pr_number": 3527,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by mircorudolph (AGPL-3.0); verbatim comment not stored. Source: https://github.com/Open-Earth-Foundation/CityCatalyst/pull/3527#discussion_r4890909070 at app/src/backend/pdf-extraction/verify-evidence.ts:352.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

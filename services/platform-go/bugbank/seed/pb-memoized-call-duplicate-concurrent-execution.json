@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-memoized-call-duplicate-concurrent-execution",
+  "bank": "production",
+  "language": "Python",
+  "class": "memoized-call-duplicate-concurrent-execution",
+  "category": "concurrency",
+  "trigger": "Concurrent callers invoke a cached function before first result cached",
+  "guard_missing": "No in-flight deduplication around the cached function body",
+  "root_cause": "Cache holds no in-flight entry, so concurrent callers invoke the wrapped function before the first result is stored.",
+  "example": "A @cache-decorated function sends an email; two threads call it simultaneously and both send",
+  "fix_example": "Track in-flight calls per key and make later callers wait for or share the first result.",
+  "trap": "Pure idempotent cached functions where duplicate concurrent computation is harmless.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "docs.pythonlang.net",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (docs.pythonlang.net); verbatim page text not stored. Source: https://docs.pythonlang.net/3.14/library/functools.html.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

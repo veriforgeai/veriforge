@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-retention-count-prunes-referenced-archive",
+  "bank": "production",
+  "language": "Python",
+  "class": "retention-count-prunes-referenced-archive",
+  "category": "data-integrity",
+  "trigger": "Count-based pruning deletes old archives retained versions may still reference",
+  "guard_missing": "No check if pruned archive is referenced by retained versions",
+  "root_cause": "Count-based pruning deletes archives retained Lambda versions still reference, breaking rollbacks",
+  "example": "Retention keeps newest five files, but a rollback snapshot references the sixth-oldest",
+  "fix_example": "Skip pruning any archive referenced by a retained version, and recheck references during rollback",
+  "trap": "No bug if retained versions never reference pruned archives",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "zappa/Zappa",
+    "pr_number": 1488,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by monkut (MIT); verbatim comment not stored. Source: https://github.com/zappa/Zappa/pull/1488#discussion_r4582631744 at zappa/cli.py:3319.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

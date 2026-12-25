@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stale-selected-index-after-reorder",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "stale-selected-index-after-reorder",
+  "category": "ui-state",
+  "trigger": "Refresh retains pinned selected song ordinal while membership order changed under it",
+  "guard_missing": "Bind pinned ordinal to membership revision or resolve selected id before use",
+  "root_cause": "Refresh keeps pinned selected song ordinal although membership reorder shifts rows, so playback resolves wrong song.",
+  "example": "Selected deep row keeps old index after earlier member removal, playing wrong row",
+  "fix_example": "Bind pinned index to membership revision or re-resolve the selected song id before playback.",
+  "trap": "When selection is cleared or re-resolved on every ordering change",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pumni/Sky-Auto-Player",
+    "pr_number": 561,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by pumni (GPL-3.0); verbatim comment not stored. Source: https://github.com/pumni/Sky-Auto-Player/pull/561#discussion_r4399237680 at desktop/src/state/librarySlice.ts:907.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

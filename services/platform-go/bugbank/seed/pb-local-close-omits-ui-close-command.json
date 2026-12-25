@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-local-close-omits-ui-close-command",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "local-close-omits-ui-close-command",
+  "category": "ui-state",
+  "trigger": "Opening a review hits unsupported mode; core closes locally but sends no close query",
+  "guard_missing": "Close command is not emitted when the state machine drops to closed",
+  "root_cause": "Unsupported mode on open closes core-side without sending CloseElementIdReviewQuery, leaving page open with stale rows.",
+  "example": "Core closes review on unsupported mode but page keeps open true and lists rows",
+  "fix_example": "Send CloseElementIdReviewQuery when the core closes review as unsupported during open.",
+  "trap": "Not a bug when the page also receives the state change through another channel.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Miragon/bpmn-modeler",
+    "pr_number": 2347,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by peterhnm (Apache-2.0); verbatim comment not stored. Source: https://github.com/Miragon/bpmn-modeler/pull/2347#discussion_r4599413382 at libs/modeler-core/src/modeler/bpmn/domain/elementIdReview.ts:126.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

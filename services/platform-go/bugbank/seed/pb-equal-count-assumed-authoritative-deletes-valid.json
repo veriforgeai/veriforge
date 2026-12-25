@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-equal-count-assumed-authoritative-deletes-valid",
+  "bank": "production",
+  "language": "Python",
+  "class": "equal-count-assumed-authoritative-deletes-valid",
+  "category": "data-integrity",
+  "trigger": "Equal counts trusted; partial replacement deletes valid items, removals stall",
+  "guard_missing": "Use explicit scan reliability signal separating partial responses from authoritative listings",
+  "root_cause": "Equal counts trusted complete, so partial listings delete valid rows and stall removals",
+  "example": "Partial equal-size listing swaps one entry; sync deletes omitted valid entry",
+  "fix_example": "Use explicit scan reliability signal to decide removals rather than comparing item counts",
+  "trap": "Listing API guarantees complete pages or count changes always signal truncation",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "wizarrrr/wizarr",
+    "pr_number": 1355,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by mtthidoteu (MIT); verbatim comment not stored. Source: https://github.com/wizarrrr/wizarr/pull/1355#discussion_r3623857336 at app/services/media/service.py:350.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

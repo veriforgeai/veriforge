@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-delete-sent-for-unsaved-client-id",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "delete-sent-for-unsaved-client-id",
+  "category": "data-integrity",
+  "trigger": "Removing a newly added unsaved item sends delete with its client UUID",
+  "guard_missing": "No check that the UUID exists on the server before deleting",
+  "root_cause": "New unsaved items get random client UUIDs, so removal emits a delete for an id absent on the server.",
+  "example": "User adds an attribute then removes it before saving; save reports a server error",
+  "fix_example": "Emit a delete change only for saved items; drop changes for newly added entries never persisted.",
+  "trap": "Not a bug when newly added items are saved before they can be removed.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Solvro/web-eventownik-v2",
+    "pr_number": 408,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by maciejkrol18 (AGPL-3.0); verbatim comment not stored. Source: https://github.com/Solvro/web-eventownik-v2/pull/408#discussion_r4037607727 at src/app/dashboard/events/[uuid]/settings/tabs/attributes.tsx:104.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-absolute-url-prefixed-with-base-again",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "absolute-url-prefixed-with-base-again",
+  "category": "api-contract",
+  "trigger": "Server field already holds a full URL but client prefixes base again",
+  "guard_missing": "No check that the value is already an absolute URL",
+  "root_cause": "Client prefixes the photo base URL onto a field that already contains an absolute URL, so fetches fail.",
+  "example": "Photo URL becomes photo-base/http://host/bucket/key and the fetch fails",
+  "fix_example": "Skip the base prefix when the value already parses as an absolute URL.",
+  "trap": "Not a bug when the field always holds a relative storage key.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Solvro/web-eventownik-v2",
+    "pr_number": 430,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by maciejkrol18 (AGPL-3.0); verbatim comment not stored. Source: https://github.com/Solvro/web-eventownik-v2/pull/430#discussion_r4304054378 at src/app/dashboard/events/actions.ts:65.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

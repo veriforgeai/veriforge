@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-outer-parens-break-condition-clause-split",
+  "bank": "production",
+  "language": "Go",
+  "class": "outer-parens-break-condition-clause-split",
+  "category": "api-contract",
+  "trigger": "Parenthesized conjunction makes driver resolution report unsupported condition",
+  "guard_missing": "Strip enclosing parentheses before splitting condition into clauses",
+  "root_cause": "Parser splits conjunctions before stripping enclosing parentheses, so parenthesized expressions hit unsupported error",
+  "example": "Parenthesized supported device selector is rejected while unparenthesized form succeeds",
+  "fix_example": "Strip enclosing parentheses before splitting conjunction clauses, then parse each equality normally",
+  "trap": "Parentheses group OR/AND precedence that grammar rejects",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Gthulhu/Gthulhu",
+    "pr_number": 166,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/Gthulhu/Gthulhu/pull/166#discussion_r4811713299 at api/manager/k8s_adapter/dra_inventory.go:248.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

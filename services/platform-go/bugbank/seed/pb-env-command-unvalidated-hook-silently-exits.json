@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-env-command-unvalidated-hook-silently-exits",
+  "bank": "production",
+  "language": "Python",
+  "class": "env-command-unvalidated-hook-silently-exits",
+  "category": "api-contract",
+  "trigger": "Env-mode install validates placeholders, not scan command; its hook exits silently",
+  "guard_missing": "Reject command values that are not an existing absolute executable.",
+  "root_cause": "Install checks placeholders, never verifies scan command is absolute executable; hook exits silently.",
+  "example": "Installing multi-word scan command succeeds while session-start discovery hook emits no output",
+  "fix_example": "Validate scan command is an absolute existing executable at install; warn loudly on silent hook exits.",
+  "trap": "Hook resolves the command through a shell, not an executable test.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "snyk/agent-scan",
+    "pr_number": 564,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by eugene-eko2000 (Apache-2.0); verbatim comment not stored. Source: https://github.com/snyk/agent-scan/pull/564#discussion_r4710221113 at src/agent_scan/guard.py:370.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

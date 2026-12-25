@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-buzz-removal-deletes-unowned-protests",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "buzz-removal-deletes-unowned-protests",
+  "category": "data-integrity",
+  "trigger": "Removing a player's wrong buzzes also deletes protests attached to other players' buzzes",
+  "guard_missing": "Remove a protest only if the removed buzz carried that protest",
+  "root_cause": "Removing a player's buzzes deletes every protest on those buzzes, including protests the player never made.",
+  "example": "Clearing Alice's wrong buzzes drops Bob's protest on a different tossup",
+  "fix_example": "Remove a protest only when the removed buzz belongs to the protesting player.",
+  "trap": "When protests are stored per player rather than per buzz.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "alopezlago/MODAQ",
+    "pr_number": 429,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by alopezlago (MIT); verbatim comment not stored. Source: https://github.com/alopezlago/MODAQ/pull/429#discussion_r4903150376 at src/state/GameState.ts:656.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

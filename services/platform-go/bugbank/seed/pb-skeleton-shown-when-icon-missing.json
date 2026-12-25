@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-skeleton-shown-when-icon-missing",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "skeleton-shown-when-icon-missing",
+  "category": "ui-state",
+  "trigger": "A loading skeleton is rendered while the image source is falsy",
+  "guard_missing": "The skeleton condition does not check that the icon exists",
+  "root_cause": "Skeleton renders whenever loading is true, but no image exists to load when the icon source is falsy.",
+  "example": "A card shows a skeleton when addon.icon is undefined, so it stays visible forever",
+  "fix_example": "Render the skeleton only when the icon source exists and loading is still true.",
+  "trap": "Not a bug when the placeholder is an intentional empty-state for missing icons",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "blueprint-site/blueprint-create",
+    "pr_number": 412,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/blueprint-site/blueprint-create/pull/412#discussion_r2769723156 at src/pages/Addons/AddonCard.tsx:43.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

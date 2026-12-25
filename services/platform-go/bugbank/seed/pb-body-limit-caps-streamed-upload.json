@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-body-limit-caps-streamed-upload",
+  "bank": "production",
+  "language": "Rust",
+  "class": "body-limit-caps-streamed-upload",
+  "category": "api-contract",
+  "trigger": "Global body-size limit wraps multipart route, capping entire uploaded file",
+  "guard_missing": "Streamed multipart uploads do not exempt whole-request body limit",
+  "root_cause": "Global DefaultBodyLimit caps entire streamed multipart request, rejecting uploads larger than signature field limit.",
+  "example": "Small default body cap rejects file uploads endpoint otherwise accepts at larger sizes",
+  "fix_example": "Disable whole-request limit for multipart streaming; enforce small bound only on signature field.",
+  "trap": "Not a bug when multipart uploads have a separate file-size limit",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "eclipse-opensovd/opensovd-core",
+    "pr_number": 286,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/eclipse-opensovd/opensovd-core/pull/286#discussion_r4669359548 at opensovd-server/src/routes/bulk_data.rs:60.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

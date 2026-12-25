@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-row-action-removed-breaks-list-workflow",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "row-action-removed-breaks-list-workflow",
+  "category": "ui-state",
+  "trigger": "Refactor removes inline copy button from list rows, leaving action only in detail drawer",
+  "guard_missing": "Keep row-level action or update callers and tests expecting it",
+  "root_cause": "Row-level copy button removed from list rows, leaving copy action only in the detail drawer and breaking callers.",
+  "example": "A table row loses its copy-ID button; users must open each row to copy the identifier",
+  "fix_example": "Keep the row-level copy action, or update callers and tests together with the intentional removal.",
+  "trap": "Not a bug when removal is intentional and callers and tests are updated",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "future-agi/future-agi",
+    "pr_number": 14228,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by cdileep23 (Apache-2.0); verbatim comment not stored. Source: https://github.com/future-agi/future-agi/pull/14228#discussion_r5014790751 at frontend/src/sections/gateway/guardrails/logs/TriggeredRequestCards.jsx:48.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

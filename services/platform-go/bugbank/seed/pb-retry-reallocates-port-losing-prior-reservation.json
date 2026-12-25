@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-retry-reallocates-port-losing-prior-reservation",
+  "bank": "production",
+  "language": "Go",
+  "class": "retry-reallocates-port-losing-prior-reservation",
+  "category": "data-integrity",
+  "trigger": "Retry pass claims new port because prior reservation update is lost",
+  "guard_missing": "Persist allocated reserved ports before deferring state update",
+  "root_cause": "Deferred run-info update does nothing before run is registered, so each retry allocates another port.",
+  "example": "Persistent executable waiting on template drains shared port range across retries",
+  "fix_example": "Persist the allocated reserved ports before deferring, or release this pass's claims on transient template failure.",
+  "trap": "Not a bug when run state exists and deferred reservation update persists",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "microsoft/dcp",
+    "pr_number": 159,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sebastienros (MIT); verbatim comment not stored. Source: https://github.com/microsoft/dcp/pull/159#discussion_r5024777561 at controllers/executable_controller.go:410.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

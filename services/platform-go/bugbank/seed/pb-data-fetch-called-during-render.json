@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-data-fetch-called-during-render",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "data-fetch-called-during-render",
+  "category": "ui-state",
+  "trigger": "A component body calls a data-fetch function directly during render",
+  "guard_missing": "No useEffect or query hook defers the fetch to an effect",
+  "root_cause": "Component body calls an async data-fetch function on every render instead of inside an effect or query hook.",
+  "example": "A React component calls fetchItems in its render body, refetching on every re-render",
+  "fix_example": "Move the fetch into useEffect with loading and error state, or a React Query useQuery hook keyed by arguments.",
+  "trap": "Not a bug when the call only constructs a lazy request object",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "blueprint-site/blueprint-create",
+    "pr_number": 417,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/blueprint-site/blueprint-create/pull/417#discussion_r2789832893 at src/pages/Addons/ExpandedAddon/ExpandedAddonCompatibilityAndVersions.tsx:13.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

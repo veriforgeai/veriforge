@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-invalid-config-cached-before-validation",
+  "bank": "production",
+  "language": "Python",
+  "class": "invalid-config-cached-before-validation",
+  "category": "error-handling",
+  "trigger": "logger setLevel stores raw level before validation",
+  "guard_missing": "validate level before saving it into instance state",
+  "root_cause": "The invalid level is cached in instance state before validation raises, so every later read reuses it and fails.",
+  "example": "Setting invalid level raises once then breaks later refreshes using cached value",
+  "fix_example": "Validate the level before assigning it to the cached instance field; assign only after validation succeeds.",
+  "trap": "When validation happens before the cached field is assigned.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "aws-powertools/powertools-lambda-python",
+    "pr_number": 9048,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by bardrop (MIT-0); verbatim comment not stored. Source: https://github.com/aws-powertools/powertools-lambda-python/pull/9048#discussion_r5005864024 at aws_lambda_powertools/logging/logger.py:930.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

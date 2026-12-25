@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-public-duration-config-panics-timestamp-conversion",
+  "bank": "production",
+  "language": "Rust",
+  "class": "public-duration-config-panics-timestamp-conversion",
+  "category": "error-handling",
+  "trigger": "Public config duration converted to timestamp; conversion panics out of range",
+  "guard_missing": "Range check or saturating or checked conversion instead of panicking",
+  "root_cause": "Config duration converts to timestamp without bounds check; Duration::MAX panics reader worker",
+  "example": "Reader converting user-supplied lower timestamp duration Duration::MAX aborts whole process",
+  "fix_example": "Use checked or saturating conversion, returning configuration error on overflow",
+  "trap": "Not a bug when duration internal and provably within timestamp bounds",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "scylladb/scylla-cdc-rust",
+    "pr_number": 150,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/scylladb/scylla-cdc-rust/pull/150#discussion_r3543712229 at scylla-cdc/src/log_reader.rs:126.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

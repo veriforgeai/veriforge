@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-fallback-default-persisted-after-load-failure",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "fallback-default-persisted-after-load-failure",
+  "category": "data-integrity",
+  "trigger": "Settings load fails, fallback currency remains, and an unrelated save persists it over the real value",
+  "guard_missing": "Track load success and block saving until settings have loaded",
+  "root_cause": "Failed settings load leaves fallback currency, which a later unrelated save persists over the real value.",
+  "example": "A failed settings fetch shows USD; toggling a feature then saves USD over the organization's EUR",
+  "fix_example": "Track load success and block saving until settings have loaded; show an error with retry.",
+  "trap": "Fallback matches the stored value or saves are merged server-side.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "lmmendes/attic",
+    "pr_number": 110,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by lmmendes (MIT); verbatim comment not stored. Source: https://github.com/lmmendes/attic/pull/110#discussion_r4304416048 at frontend/app/composables/useOrganizationSettings.ts:17.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

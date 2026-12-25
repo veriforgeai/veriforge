@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-test-only-branch-leaves-production-stub",
+  "bank": "production",
+  "language": "Rust",
+  "class": "test-only-branch-leaves-production-stub",
+  "category": "api-contract",
+  "trigger": "Production non-Windows branch returns unsupported error while only the test branch is implemented",
+  "guard_missing": "Provide real bounded Unix path with cleanup tests for production builds",
+  "root_cause": "Non-Windows production branch is a stub returning unsupported while the test path masks the missing implementation.",
+  "example": "Release recovery on Linux calls to-file capture and fails although tests pass",
+  "fix_example": "Provide real bounded Unix to-file capture with timeout and partial-file cleanup, preserving Windows Job Objects.",
+  "trap": "When the operation is genuinely never used on non-Windows platforms",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "pumni/Sky-Auto-Player",
+    "pr_number": 547,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by pumni (GPL-3.0); verbatim comment not stored. Source: https://github.com/pumni/Sky-Auto-Player/pull/547#discussion_r4377189589 at rust/xtask/src/process.rs:744.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

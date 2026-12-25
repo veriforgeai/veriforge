@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-tar-volume-label-not-skipped",
+  "bank": "production",
+  "language": "Go",
+  "class": "tar-volume-label-not-skipped",
+  "category": "api-contract",
+  "trigger": "Tar extraction skips pax global header but treats volume label metadata entry as unknown file type",
+  "guard_missing": "Skip all archive metadata entry types such as pax global header and volume label",
+  "root_cause": "Tar extraction skips pax global headers but rejects GNU volume label metadata as an unknown entry type.",
+  "example": "GNU tar label archive fails extraction naming V entry the user never added",
+  "fix_example": "Skip all archive metadata entry types, including pax global headers and volume labels.",
+  "trap": "Extractor intentionally rejects all unrecognized tar type flags for safety",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "meshery/meshkit",
+    "pr_number": 1331,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by VanshajPoonia (Apache-2.0); verbatim comment not stored. Source: https://github.com/meshery/meshkit/pull/1331#discussion_r5036287909 at files/sanitization.go:131.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

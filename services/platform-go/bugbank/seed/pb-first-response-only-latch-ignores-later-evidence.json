@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-first-response-only-latch-ignores-later-evidence",
+  "bank": "production",
+  "language": "Python",
+  "class": "first-response-only-latch-ignores-later-evidence",
+  "category": "data-integrity",
+  "trigger": "Speculation latches from only first timed response, ignoring later engaged-counter responses",
+  "guard_missing": "Aggregate speculation evidence across all timed responses before emitting negative warning",
+  "root_cause": "Speculation state latches from first timed response only, ignoring later counter evidence",
+  "example": "First response lacks draft counters; later acceptances ignored, report warns speculation never engaged",
+  "fix_example": "Aggregate evidence across all timed responses, let any True win, defer negative warning",
+  "trap": "Every timed response is inspected, not only the first",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "PrismML-Eng/Bonsai-demo",
+    "pr_number": 190,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/PrismML-Eng/Bonsai-demo/pull/190#discussion_r4058611346 at scripts/spec_bench/spec_bench.py:1824.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

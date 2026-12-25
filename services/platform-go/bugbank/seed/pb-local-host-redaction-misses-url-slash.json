@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-local-host-redaction-misses-url-slash",
+  "bank": "production",
+  "language": "Python",
+  "class": "local-host-redaction-misses-url-slash",
+  "category": "security",
+  "trigger": "Local host names redacted only when not preceded by slash or punctuation in lookbehind.",
+  "guard_missing": "Host pattern does not match names directly following '://' in stream URLs.",
+  "root_cause": "Redaction regex rejects host directly after scheme separator, so stream URLs expose local server name.",
+  "example": "Radio error containing http://alices-nas.local:8000/stream leaves LAN host name visible.",
+  "fix_example": "Allow optional scheme prefix before host patterns so names directly after URL separator are redacted.",
+  "trap": "Hostnames only appear bare without scheme separators in logged error messages.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "music-assistant/server",
+    "pr_number": 9333,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Bot-MArley (Apache-2.0); verbatim comment not stored. Source: https://github.com/music-assistant/server/pull/9333#discussion_r5045241056 at music_assistant/helpers/diagnostics.py:150.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

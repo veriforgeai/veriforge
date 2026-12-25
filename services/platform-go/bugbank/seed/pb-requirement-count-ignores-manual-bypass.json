@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-requirement-count-ignores-manual-bypass",
+  "bank": "production",
+  "language": "Go",
+  "class": "requirement-count-ignores-manual-bypass",
+  "category": "ui-state",
+  "trigger": "Remaining-requirement count ignores manual bypass flag, so message contradicts bypass notice",
+  "guard_missing": "Suppress remaining-requirement line when manual approval bypass is active",
+  "root_cause": "New remaining-approvals message renders outside the manual-bypass conditional, contradicting the bypass notice printed above.",
+  "example": "Label manually approves pull request; status message still prints remaining approvals required",
+  "fix_example": "Wrap the remaining-approvers line in the same manual-bypass condition used by the banner.",
+  "trap": "Not a bug when the bypass branch skips rendering the whole status block.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "jenkins-x/lighthouse",
+    "pr_number": 1635,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/jenkins-x/lighthouse/pull/1635#discussion_r3188853579 at pkg/plugins/approve/approvers/owners.go:675.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

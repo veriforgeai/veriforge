@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unverified-cost-sweep-writes-table",
+  "bank": "production",
+  "language": "Python",
+  "class": "unverified-cost-sweep-writes-table",
+  "category": "data-integrity",
+  "trigger": "Output table is written for a window the cost data never covered",
+  "guard_missing": "No check that some cost width lies above the widest graph below the chosen window",
+  "root_cause": "Offline builder writes the capped table without verifying cost sweep covers the chosen window's graph width.",
+  "example": "Builder derives a window from logs, writes its capped table, and skips that window in the sweep",
+  "fix_example": "Require cost coverage matching the window's widest graph, else emit an uncapped row.",
+  "trap": "Not a bug when missing sweep widths fall back to uncapped rows or refuse.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "lightseekorg/tokenspeed",
+    "pr_number": 5145,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-25T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by lightseek-bot (MIT); verbatim comment not stored. Source: https://github.com/lightseekorg/tokenspeed/pull/5145#discussion_r5046987479 at python/tokenspeed/runtime/execution/drafter/eagle_harness/offline_w.py:317.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}
