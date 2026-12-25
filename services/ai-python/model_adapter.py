@@ -402,6 +402,14 @@ _SYSTEM_PROMPT = (
     "several lines. Do not report pure aesthetic style, naming or formatting; "
     "functional CSS cascade, contrast, responsive, and accessibility bugs in "
     "(k) ARE real defects. "
+    "Report only defects the shown change introduces or worsens; "
+    "pre-existing issues in unchanged context are not findings. "
+    "For streaming, buffering, or byte/time budgets, verify the cap is "
+    "enforced on every path: accounting, truncation signalling, "
+    "cancellation of the upstream producer, and error propagation. "
+    "Drop low-severity speculation without a reachable concrete "
+    "failure, and do not flag a helper for its name or semantics "
+    "unless the shown contract requires more. "
     "Reply with STRICT JSON only, no prose, no markdown fences: "
     '{"findings": [{"severity": "critical|high|medium|low|info", '
     '"file": "<one of the supplied paths>", "line": <positive integer>, '
@@ -610,6 +618,25 @@ def _parse_token_cap(raw: str | None, default: int, minimum: int) -> int:
     return _clamp_token_cap(parsed, default, minimum)
 
 
+MAX_RETRY_ATTEMPTS = 7
+
+
+def _parse_retry_attempts(raw: str | None) -> int:
+    """Parse extra review attempts after a failed sample (default 1).
+
+    Calibration (25 Dec 2026): some providers fill any output cap with
+    reasoning on large diffs; fresh samples at the same cap finish where
+    a larger cap only burns longer. Values clamp to [0, MAX_RETRY_ATTEMPTS];
+    malformed values keep the historical single retry.
+    """
+    value = (raw or "").strip()
+    if not value:
+        return 1
+    if not value.isascii() or not value.isdigit():
+        return 1
+    return min(MAX_RETRY_ATTEMPTS, int(value))
+
+
 @dataclass(frozen=True)
 class ModelConfig:
     base_url: str = DEFAULT_BASE_URL
@@ -622,10 +649,15 @@ class ModelConfig:
     routing_prefilter: bool = True
     max_tokens: int = MAX_TOKENS
     retry_max_tokens: int = 0
+    retry_attempts: int = 1
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "max_tokens", _clamp_token_cap(self.max_tokens, MAX_TOKENS, 1))
         object.__setattr__(self, "retry_max_tokens", _clamp_token_cap(self.retry_max_tokens, 0, 0))
+        attempts = self.retry_attempts
+        if isinstance(attempts, bool) or not isinstance(attempts, int):
+            attempts = 1
+        object.__setattr__(self, "retry_attempts", max(0, min(MAX_RETRY_ATTEMPTS, attempts)))
 
     @classmethod
     def from_env(cls, environ: Mapping[str, str] | None = None) -> "ModelConfig":
@@ -652,6 +684,9 @@ class ModelConfig:
             ),
             retry_max_tokens=_parse_token_cap(
                 _mergevet_env(env, "MERGEVET_AI_MODEL_RETRY_MAX_TOKENS"), 0, 0
+            ),
+            retry_attempts=_parse_retry_attempts(
+                _mergevet_env(env, "MERGEVET_AI_MODEL_RETRY_ATTEMPTS")
             ),
         )
 
@@ -1254,12 +1289,25 @@ class EmberModelAdapter:
 
     @property
     def cap_retry_enabled(self) -> bool:
-        """Whether review() may retry once with a larger output token cap.
+        """Whether review() may retry a failed sample.
 
-        server.py uses this to size the per-attempt pipeline budget so a
-        slow first failure cannot starve the internal cap retry.
+        A single retry keeps the historical larger-cap behaviour and needs
+        retry_max_tokens above max_tokens. Multiple retries are fresh
+        samples at the same cap, so they need no larger cap. server.py
+        uses this plus review_attempts to size the pipeline budget so a
+        slow first failure cannot starve the internal retries.
         """
-        return self.config.retry_max_tokens > self.config.max_tokens
+        if self.config.retry_attempts <= 0:
+            return False
+        return (
+            self.config.retry_attempts > 1
+            or self.config.retry_max_tokens > self.config.max_tokens
+        )
+
+    @property
+    def review_attempts(self) -> int:
+        """Total review() attempts including the first sample."""
+        return 1 + self.config.retry_attempts if self.cap_retry_enabled else 1
 
     def _open(self, request: urllib.request.Request, timeout: float | None = None) -> Any:
         """Open a credentialed request pinned to the configured origin.
@@ -1561,7 +1609,8 @@ class EmberModelAdapter:
         if self.config.structured_output:
             payload["response_format"] = FINDINGS_RESPONSE_FORMAT
         retry_codes = {"model_error", "model_timeout", "adapter_invalid_output"}
-        for cap_attempt in range(2):
+        fresh_samples = self.config.retry_attempts > 1
+        for cap_attempt in range(self.review_attempts):
             try:
                 findings, structured_used = self._review_attempt(
                     payload, contents, deadline=deadline
@@ -1569,18 +1618,33 @@ class EmberModelAdapter:
                 break
             except ModelAdapterError as exc:
                 if (
-                    cap_attempt == 0
+                    cap_attempt < self.review_attempts - 1
                     and exc.code in retry_codes
                     and self.cap_retry_enabled
                 ):
                     LOGGER.info(
-                        "model review retrying once after %s with higher token cap: "
+                        "model review retrying after %s (attempt %d/%d, %s): "
                         "max_tokens=%d retry_max_tokens=%d",
                         exc.code,
+                        cap_attempt + 2,
+                        self.review_attempts,
+                        "fresh sample" if fresh_samples else "higher token cap",
                         self.config.max_tokens,
                         self.config.retry_max_tokens,
                     )
-                    payload = {**payload, "max_tokens": self.config.retry_max_tokens}
+                    if fresh_samples:
+                        # Same cap, slight temperature: a new sample often
+                        # finishes where a larger cap only reasons longer.
+                        payload = {
+                            **payload,
+                            "max_tokens": self.config.max_tokens,
+                            "temperature": 0.3,
+                        }
+                    else:
+                        payload = {
+                            **payload,
+                            "max_tokens": self.config.retry_max_tokens,
+                        }
                     deadline = time.monotonic() + self.config.timeout_seconds + 30.0
                     continue
                 raise

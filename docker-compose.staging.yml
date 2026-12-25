@@ -62,6 +62,7 @@ services:
       # the ai service values.
       VERIFORGE_AI_MODEL_MAX_TOKENS: "${VERIFORGE_AI_MODEL_MAX_TOKENS:-130000}"
       VERIFORGE_AI_MODEL_RETRY_MAX_TOKENS: "${VERIFORGE_AI_MODEL_RETRY_MAX_TOKENS:-0}"
+      VERIFORGE_AI_MODEL_RETRY_ATTEMPTS: "${VERIFORGE_AI_MODEL_RETRY_ATTEMPTS:-1}"
       # Bug-bank dataset directory (webhook-recorded entries, replay input)
       # plus the open-review recording subdirectory. The host path is mounted
       # at the same in-container path so entries survive container restarts
@@ -252,6 +253,7 @@ services:
       # and the per-attempt pipeline wait doubles (capped at 3600 s).
       VERIFORGE_AI_MODEL_MAX_TOKENS: "${VERIFORGE_AI_MODEL_MAX_TOKENS:-130000}"
       VERIFORGE_AI_MODEL_RETRY_MAX_TOKENS: "${VERIFORGE_AI_MODEL_RETRY_MAX_TOKENS:-0}"
+      VERIFORGE_AI_MODEL_RETRY_ATTEMPTS: "${VERIFORGE_AI_MODEL_RETRY_ATTEMPTS:-1}"
       # Fallback model (intended for Muse Spark Contributor). All four are
       # optional and the fallback is inert unless BOTH the name and the key
       # are set; it runs only after primary timeout exhaustion, never as
