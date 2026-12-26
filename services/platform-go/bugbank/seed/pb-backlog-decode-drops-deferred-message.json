@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-backlog-decode-drops-deferred-message",
+  "bank": "production",
+  "language": "Go",
+  "class": "backlog-decode-drops-deferred-message",
+  "category": "api-contract",
+  "trigger": "New message shape fails backlog decode after caller already returned deferred-error",
+  "guard_missing": "Backlog decoder matches wire shape, or decode failure propagates",
+  "root_cause": "Backlog decoder still parses non-PREPREPARE messages as three-field Subject, so four-field ROUND CHANGE fails decode and drops",
+  "example": "Node one height behind silently drops four-field round-change messages, believing they were queued",
+  "fix_example": "Update backlog decoding for four-field message shape, or propagate decode failure instead of dropping",
+  "trap": "Backlog decoder accepts new wire shape, or dropped messages are reported back",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kaiachain/kaia",
+    "pr_number": 1084,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by edwin082 (LGPL-3.0); verbatim comment not stored. Source: https://github.com/kaiachain/kaia/pull/1084#discussion_r4193335392 at consensus/istanbul/core/roundchange.go:135.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

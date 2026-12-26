@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cursor-codes-emitted-to-non-tty",
+  "bank": "production",
+  "language": "Go",
+  "class": "cursor-codes-emitted-to-non-tty",
+  "category": "ui-state",
+  "trigger": "Progress output always writes ANSI cursor-movement sequences even when stderr redirects to a log",
+  "guard_missing": "Emit cursor-control escapes only when the writer is an interactive terminal",
+  "root_cause": "Progress output unconditionally writes ANSI cursor-control escapes to stderr even when redirected to non-terminal logs.",
+  "example": "CLI downloader printing clear-line escapes into CI logs because it never checks whether output is a terminal",
+  "fix_example": "Check whether the writer is a terminal before emitting cursor-control escapes.",
+  "trap": "Not a bug when output is always interactive, or escapes are stripped downstream",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "criteo/command-launcher",
+    "pr_number": 211,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ndrufin-crto (MIT); verbatim comment not stored. Source: https://github.com/criteo/command-launcher/pull/211#discussion_r4482326333 at internal/helper/file-loader.go:78.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-equalfold-accepts-mismatched-pkce-challenge",
+  "bank": "production",
+  "language": "Go",
+  "class": "equalfold-accepts-mismatched-pkce-challenge",
+  "category": "security",
+  "trigger": "PKCE check compares challenges case-insensitively, accepting wrong-case mismatches",
+  "guard_missing": "Compare computed and stored challenges byte-for-byte with exact equality",
+  "root_cause": "EqualFold compares PKCE challenges case-insensitively, accepting case variants that must match exactly.",
+  "example": "Uppercase base64url challenge differing only in letter case passes check, weakening PKCE",
+  "fix_example": "Compare computed and expected challenges with == or ConstantTimeCompare, not EqualFold",
+  "trap": "Compared value documented case-insensitive or normalized to one case first",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "hashicorp/vault-mcp-server",
+    "pr_number": 123,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MPL-2.0); verbatim comment not stored. Source: https://github.com/hashicorp/vault-mcp-server/pull/123#discussion_r3517477975 at pkg/oauth/pkce.go:23.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go",
+      "protocol-spec"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-decode-switch-groups-distinct-wire-type",
+  "bank": "production",
+  "language": "Go",
+  "class": "decode-switch-groups-distinct-wire-type",
+  "category": "api-contract",
+  "trigger": "A switch arm groups two distinct wire types that require different decoding semantics.",
+  "guard_missing": "No separate branch and formatter for the second type matching the reference client.",
+  "root_cause": "Switch arm groups OBJECT with BLOB, so object columns decode through blob branch exposing header bytes",
+  "example": "Object column decoded through the blob branch exposes internal header bytes to callers.",
+  "fix_example": "Split OBJECT into its own switch branch with its own formatter and getter contract",
+  "trap": "When both types genuinely share one wire format and getter contract",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "apache/iotdb-client-go",
+    "pr_number": 175,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by JackieTien97 (Apache-2.0); verbatim comment not stored. Source: https://github.com/apache/iotdb-client-go/pull/175#discussion_r3820930142 at client/rpcdataset.go:545.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

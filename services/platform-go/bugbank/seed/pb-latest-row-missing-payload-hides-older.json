@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-latest-row-missing-payload-hides-older",
+  "bank": "production",
+  "language": "Python",
+  "class": "latest-row-missing-payload-hides-older",
+  "category": "error-handling",
+  "trigger": "latest completed analysis lacks JSON while an older one has it",
+  "guard_missing": "query latest row with non-null payload instead of generic latest",
+  "root_cause": "Export queries latest completed analysis regardless of payload, so a newer JSON-less row masks older JSON.",
+  "example": "export endpoint returns 404 though earlier completed analysis has JSON",
+  "fix_example": "Query the latest completed analysis with non-null document_json for JSON export; keep generic latest for Markdown.",
+  "trap": "Not a bug when only the newest analysis is meant to be exportable.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "scub-france/docling-Studio",
+    "pr_number": 304,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by pjmalandrino (MIT); verbatim comment not stored. Source: https://github.com/scub-france/docling-Studio/pull/304#discussion_r3396295636 at document-parser/api/documents.py:174.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

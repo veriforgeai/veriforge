@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-filtered-cursor-reinterpreted-as-block-boundary",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "filtered-cursor-reinterpreted-as-block-boundary",
+  "category": "api-contract",
+  "trigger": "Cursor exact-match check applies request type filter, so filtered cursor resets to block top",
+  "guard_missing": "Check exact cursor existence independently of the type filter",
+  "root_cause": "Cursor exact-match check applies request type filter, so filtered cursor is reinterpreted as block top.",
+  "example": "Client switches type filter and receives rows newer than its cursor",
+  "fix_example": "Check exact cursor existence independently of type filter; use distinct encoding for block boundaries.",
+  "trap": "When cursor encoding already distinguishes exact positions from block boundaries",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "hirosystems/stacks-blockchain-api",
+    "pr_number": 2737,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (GPL-3.0); verbatim comment not stored. Source: https://github.com/hirosystems/stacks-blockchain-api/pull/2737#discussion_r4445090546 at src/datastore/v3/pg-store-v3.ts:246.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

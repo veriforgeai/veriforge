@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-react-node-stringified-matches-object",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "react-node-stringified-matches-object",
+  "category": "ui-state",
+  "trigger": "Search filter stringifies ReactNode children, turning element labels into object text",
+  "guard_missing": "Only string or number children checked before keyword matching",
+  "root_cause": "Stringifying ReactNode children gives \"[object Object]\" labels matching keyword object, hiding real text",
+  "example": "Select filter converts element labels with String, so searching object matches every option",
+  "fix_example": "Match only string or number children; treat element nodes as having no searchable text",
+  "trap": "Safe when option children are guaranteed plain strings at runtime",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "reaviz/reablocks",
+    "pr_number": 357,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/reaviz/reablocks/pull/357#discussion_r3344076008 at src/form/Select/utils/filter.ts:14.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

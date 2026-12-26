@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unverified-signed-tx-marks-deposited",
+  "bank": "production",
+  "language": "Python",
+  "class": "unverified-signed-tx-marks-deposited",
+  "category": "data-integrity",
+  "trigger": "Any non-empty signed transaction string marks the RTC escrow as locked",
+  "guard_missing": "Verify the signed transaction and submit it on-chain before setting the locked flag",
+  "root_cause": "Escrow marks RTC locked for any non-empty signed_tx string without verifying or submitting it on-chain.",
+  "example": "A seller posts a random transaction string, the escrow shows funded, and the buyer deposits crypto.",
+  "fix_example": "Verify the signed transaction against seller, buyer, amount and nonce, or submit it on-chain before setting locked.",
+  "trap": "Not a bug when the lock flag is set only after confirmed on-chain submission",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Scottcjn/rustchain-bounties",
+    "pr_number": 12706,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by keon0711 (AGPL-3.0); verbatim comment not stored. Source: https://github.com/Scottcjn/rustchain-bounties/pull/12706#discussion_r3330205581 at otc-bridge/app.py:629.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

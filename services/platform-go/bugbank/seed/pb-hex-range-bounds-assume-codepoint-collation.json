@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-hex-range-bounds-assume-codepoint-collation",
+  "bank": "production",
+  "language": "Python",
+  "class": "hex-range-bounds-assume-codepoint-collation",
+  "category": "data-integrity",
+  "trigger": "Range query builds upper bound from next letter while assuming binary collation ordering.",
+  "guard_missing": "Validate hex characters and force binary collation for the range comparison.",
+  "root_cause": "Range bounds padded to 'g' assume binary collation, but locale collations reorder hex characters.",
+  "example": "Prefix range ends at g, but locale collation sorts hex characters in another order.",
+  "fix_example": "Cast the comparison to a binary collation, or validate and compare canonical lowercase hex values.",
+  "trap": "When the database collation is binary or values are validated lowercase hex.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cashubtc/nutshell",
+    "pr_number": 1302,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by callebtc (MIT); verbatim comment not stored. Source: https://github.com/cashubtc/nutshell/pull/1302#discussion_r4865154410 at cashu/mint/crud.py:45.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

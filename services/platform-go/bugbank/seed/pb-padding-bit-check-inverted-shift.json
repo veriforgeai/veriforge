@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-padding-bit-check-inverted-shift",
+  "bank": "production",
+  "language": "Go",
+  "class": "padding-bit-check-inverted-shift",
+  "category": "data-integrity",
+  "trigger": "bitvector padding check shifts by the padding count instead of the valid bit count",
+  "guard_missing": "shift by the valid bit count or mask the guarded padding range explicitly",
+  "root_cause": "Padding check shifts by the padding count instead of the valid-bit count, testing wrong bits.",
+  "example": "trailing non-zero padding bits pass validation because the wrong high bits are inspected",
+  "fix_example": "Shift the last byte by the valid bit count, or mask the padding range explicitly.",
+  "trap": "Committee size is a multiple of eight, so padding is zero",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "atomone-hub/atomone",
+    "pr_number": 370,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by giunatale (Apache-2.0); verbatim comment not stored. Source: https://github.com/atomone-hub/atomone/pull/370#discussion_r4469414308 at modules/spectre/client_state_logic.go:304.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

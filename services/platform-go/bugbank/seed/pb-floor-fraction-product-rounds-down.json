@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-floor-fraction-product-rounds-down",
+  "bank": "production",
+  "language": "Python",
+  "class": "floor-fraction-product-rounds-down",
+  "category": "api-contract",
+  "trigger": "Floored float product of fraction and count used as maximum",
+  "guard_missing": "Roundoff tolerance or nextafter before flooring exact boundary",
+  "root_cause": "Float product 0.58 times 100 yields 57.99999999999999, so floor rejects a bin exactly at the maximum",
+  "example": "max_bin_size 0.58 times 100 floors to 57, rejecting valid bin of 58",
+  "fix_example": "Apply np.nextafter(value, np.inf) before flooring so roundoff does not reject exact limits",
+  "trap": "Integer arithmetic or exact binary fractions with no floating-point roundoff at the boundary",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "guillermo-navas-palencia/optbinning",
+    "pr_number": 429,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/guillermo-navas-palencia/optbinning/pull/429#discussion_r4454785832 at optbinning/binning/binning.py:1083.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

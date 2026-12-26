@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-structured-logger-message-retains-format-verb",
+  "bank": "production",
+  "language": "Go",
+  "class": "structured-logger-message-retains-format-verb",
+  "category": "api-contract",
+  "trigger": "Printf format specifier passed in message argument of key-value structured logger call",
+  "guard_missing": "Strip format verbs or pass key-value attributes instead of format placeholders",
+  "root_cause": "Printf placeholder passed in slog message; key-value logging logs the literal percent-s",
+  "example": "slog.Info with percent-s placeholder and url attribute logs literal percent-s instead of endpoint",
+  "fix_example": "Remove placeholder from message and pass URL as a key-value attribute pair",
+  "trap": "Not a bug when logger actually formats printf-style messages, making placeholder intentional",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "commercetools/telefonistka",
+    "pr_number": 122,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/commercetools/telefonistka/pull/122#discussion_r2527881443 at cmd/telefonistka/bump-version-yaml.go:60. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/commercetools/telefonistka/pull/122#discussion_r2527881428 at internal/pkg/argocd/argocd.go:602.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-migration-drop-outlives-progress-cursor",
+  "bank": "production",
+  "language": "Rust",
+  "class": "migration-drop-outlives-progress-cursor",
+  "category": "data-integrity",
+  "trigger": "Ungated DROP inside version check reruns on later bumps while progress cursors persist.",
+  "guard_missing": "No companion delete of progress rows or gate to the specific migration step.",
+  "root_cause": "Ungated migration drop reruns on each schema bump while progress cursor remains at high water",
+  "example": "A rebuildable projection is wiped on every schema bump but its cursor stays at high water.",
+  "fix_example": "Delete matching projection progress rows in the same migration, or gate drop to one version",
+  "trap": "When the drop is gated to one exact version transition or cursors reset too",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "GenseeAI/gensee-crate",
+    "pr_number": 112,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by yiying-zhang (Apache-2.0); verbatim comment not stored. Source: https://github.com/GenseeAI/gensee-crate/pull/112#discussion_r3944498334 at db/src/sqlite.rs:719.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

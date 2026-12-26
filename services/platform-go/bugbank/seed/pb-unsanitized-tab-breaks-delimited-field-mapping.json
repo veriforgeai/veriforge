@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unsanitized-tab-breaks-delimited-field-mapping",
+  "bank": "production",
+  "language": "Python",
+  "class": "unsanitized-tab-breaks-delimited-field-mapping",
+  "category": "api-contract",
+  "trigger": "Row text containing literal tab characters shifts tab-delimited hidden fields",
+  "guard_missing": "Strip or escape delimiter characters in display text before appending hidden columns",
+  "root_cause": "Embedded tab in row text shifts fzf's tab-delimited hidden fields, loading the wrong request ids.",
+  "example": "Message text with a tab moves hidden request ids so preview opens the wrong record",
+  "fix_example": "Strip or escape tabs in visible text before appending tab-separated hidden columns.",
+  "trap": "Not a bug when fields are escaped or parsed with a delimiter absent from content.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "huggingface/agentcap",
+    "pr_number": 13,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/huggingface/agentcap/pull/13#discussion_r3354728324 at src/agentcap/__main__.py:990.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-plugin-response-keyid-not-validated",
+  "bank": "production",
+  "language": "Go",
+  "class": "plugin-response-keyid-not-validated",
+  "category": "security",
+  "trigger": "Plugin key description response is accepted without checking its keyID matches the requested key",
+  "guard_missing": "Compare the plugin response keyID with the requested keyID and reject mismatches",
+  "root_cause": "DescribeKey response keyID is never compared to the requested keyID before trusting its key spec.",
+  "example": "A misbehaving signing plugin answers DescribeKey for another key, and its spec is used to sign.",
+  "fix_example": "Reject DescribeKey responses whose keyID differs from the requested keyID before decoding the spec.",
+  "trap": "Not a bug when the plugin interface guarantees responses are bound to the requested keyID.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "notaryproject/notation-go",
+    "pr_number": 572,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by shizhMSFT (Apache-2.0); verbatim comment not stored. Source: https://github.com/notaryproject/notation-go/pull/572#discussion_r3176427721 at signer/plugin.go:406.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

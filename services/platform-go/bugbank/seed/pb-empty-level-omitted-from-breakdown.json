@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-empty-level-omitted-from-breakdown",
+  "bank": "production",
+  "language": "Go",
+  "class": "empty-level-omitted-from-breakdown",
+  "category": "data-integrity",
+  "trigger": "Summary breakdown groups findings by level, omitting findings whose level is empty",
+  "guard_missing": "Include ungraded remainder in breakdown so parts account for total count",
+  "root_cause": "Breakdown groups findings by level but omits empty-level ones while the total count includes them.",
+  "example": "Report contains only ungraded finding; summary logs one issue with empty breakdown",
+  "fix_example": "Add an ungraded remainder bucket so breakdown parts sum to the total count.",
+  "trap": "Every finding always carries a non-empty level classification",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ariga/atlas-action",
+    "pr_number": 521,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/ariga/atlas-action/pull/521#discussion_r3879923773 at atlasaction/action.go:1691.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-byte-prefix-sniff-misdecodes-raw-value",
+  "bank": "production",
+  "language": "Rust",
+  "class": "byte-prefix-sniff-misdecodes-raw-value",
+  "category": "api-contract",
+  "trigger": "JSON binary walk inspects first byte of raw FixedString values",
+  "guard_missing": "decode binary payloads only at typed shared-data positions",
+  "root_cause": "JSON binary walk sniffs first byte of raw bytes, decoding FixedString values that resemble compound types as lists.",
+  "example": "FixedString starting with 0x1E is returned as a list instead of bytes",
+  "fix_example": "Decode binary payloads only at typed shared-data positions instead of sniffing the first byte.",
+  "trap": "Not a bug when value position is typed and never sniffed.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ClickHouse/clickhouse-connect",
+    "pr_number": 1489,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by polyglotAI-bot (Apache-2.0); verbatim comment not stored. Source: https://github.com/ClickHouse/clickhouse-connect/pull/1489#discussion_r4958295829 at rust/ch-core-py/src/pyval/ctx.rs:311.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

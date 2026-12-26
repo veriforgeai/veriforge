@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-worker-fanout-exceeds-shared-concurrency-slots",
+  "bank": "production",
+  "language": "Go",
+  "class": "worker-fanout-exceeds-shared-concurrency-slots",
+  "category": "concurrency",
+  "trigger": "One worker per item with fewer shared slots means workers time out waiting for each other",
+  "guard_missing": "Size the worker pool to available slots or start timeout after acquiring",
+  "root_cause": "Timeout starts before acquiring a shared slot, so extra workers expire waiting for each other.",
+  "example": "Tracing four transactions with two slots aborts the last two before they execute, varying per run.",
+  "fix_example": "Acquire the concurrency slot before starting the timeout, or size workers to available slots.",
+  "trap": "Not a bug when workers never outnumber the shared concurrency slots.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kaiachain/kaia",
+    "pr_number": 1078,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ian0371 (LGPL-3.0); verbatim comment not stored. Source: https://github.com/kaiachain/kaia/pull/1078#discussion_r4163860040 at node/cn/tracers/api.go:1067.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

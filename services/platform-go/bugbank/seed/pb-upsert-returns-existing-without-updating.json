@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-upsert-returns-existing-without-updating",
+  "bank": "production",
+  "language": "Rust",
+  "class": "upsert-returns-existing-without-updating",
+  "category": "data-integrity",
+  "trigger": "create-or-update call returns the existing record as soon as a lookup finds one",
+  "guard_missing": "update the existing record with the new title and body before returning",
+  "root_cause": "Create-or-update call returns existing PR number immediately, never updating title, body, or base.",
+  "example": "filing a pull request with a new title leaves the old title unchanged",
+  "fix_example": "When PR exists, update its title, body, and base via edit call before returning number.",
+  "trap": "Not a bug when contract says create only if no record exists.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "tidepool-heavy-industries/exomonad",
+    "pr_number": 899,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/tidepool-heavy-industries/exomonad/pull/899#discussion_r3331142546 at rust/exo-runtime/src/github.rs:35.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

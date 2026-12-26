@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-success-recorded-before-request-succeeds",
+  "bank": "production",
+  "language": "Python",
+  "class": "success-recorded-before-request-succeeds",
+  "category": "error-handling",
+  "trigger": "success recorded right after token refresh, before retried request confirms authentication",
+  "guard_missing": "success is recorded before the authenticated operation actually succeeds",
+  "root_cause": "Success is recorded immediately after token refresh, so a still-failing resubscribe resets the consecutive failure counter",
+  "example": "repeated unauthorized responses keep resetting the consecutive failure counter",
+  "fix_example": "Record success only after the retried subscribe succeeds, not immediately after refreshing the session",
+  "trap": "Refresh success itself is the condition the health counter is meant to track",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "iMicknl/ha-nest-protect",
+    "pr_number": 502,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/iMicknl/ha-nest-protect/pull/502#discussion_r3282076585 at custom_components/nest_protect/__init__.py:314.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

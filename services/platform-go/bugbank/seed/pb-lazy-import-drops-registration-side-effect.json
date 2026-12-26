@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-lazy-import-drops-registration-side-effect",
+  "bank": "production",
+  "language": "Python",
+  "class": "lazy-import-drops-registration-side-effect",
+  "category": "data-integrity",
+  "trigger": "Lazy import drops import-time class registration in global registry",
+  "guard_missing": "Eagerly import registering module, or register classes at package init",
+  "root_cause": "Lazy module drops eager import registering streamer models; registry incomplete, breaking reset_classes",
+  "example": "Lazy loading leaves the streamers module unloaded and reset_classes raises AttributeError after import",
+  "fix_example": "Eagerly import registering module at package init, or register classes explicitly there",
+  "trap": "Safe when nothing relies on import-time registration or registry loads explicitly",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "scikit-hep/uproot",
+    "pr_number": 1863,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ariostas (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/scikit-hep/uproot/pull/1863#discussion_r4830988080 at src/uproot/__init__.py:103.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-error-status-doc-mismatches-endpoint-response",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "error-status-doc-mismatches-endpoint-response",
+  "category": "api-contract",
+  "trigger": "API documentation lists error status that handler never returns for invalid input",
+  "guard_missing": "derive documented error statuses from handler responses or assert parity in tests",
+  "root_cause": "Documented 400 error status mismatches the 422 the restore handler actually returns for validation failures.",
+  "example": "OpenAPI annotation says 400 while validation failures return 422",
+  "fix_example": "Derive documented status codes from handler responses or add parity test asserting invalid input yields documented code.",
+  "trap": "When gateway or middleware remaps handler status to the documented code",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "BoltzExchange/boltz-backend",
+    "pr_number": 1434,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by maybeast (AGPL-3.0); verbatim comment not stored. Source: https://github.com/BoltzExchange/boltz-backend/pull/1434#discussion_r3453721940 at lib/api/v2/routers/SwapRouter.ts:2347.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

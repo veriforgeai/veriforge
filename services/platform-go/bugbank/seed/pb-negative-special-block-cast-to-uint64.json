@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-negative-special-block-cast-to-uint64",
+  "bank": "production",
+  "language": "Go",
+  "class": "negative-special-block-cast-to-uint64",
+  "category": "api-contract",
+  "trigger": "Special block number negative sentinel falls into default unsigned conversion",
+  "guard_missing": "Handle pending block number explicitly before casting to uint64",
+  "root_cause": "PendingBlockNumber falls to default and negative value is cast to uint64, requesting nonexistent huge block.",
+  "example": "Pending block request becomes 18446744073709551615 and lookup fails silently",
+  "fix_example": "Handle PendingBlockNumber explicitly before default conversion, mapping it to latest or a clear error.",
+  "trap": "Not a bug when every negative sentinel has its own switch case before conversion",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "OffchainLabs/go-ethereum",
+    "pr_number": 626,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (LGPL-3.0); verbatim comment not stored. Source: https://github.com/OffchainLabs/go-ethereum/pull/626#discussion_r2835235580 at eth/api_debug.go:537.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

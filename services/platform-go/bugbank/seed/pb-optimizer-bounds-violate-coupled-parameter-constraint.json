@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-optimizer-bounds-violate-coupled-parameter-constraint",
+  "bank": "production",
+  "language": "Python",
+  "class": "optimizer-bounds-violate-coupled-parameter-constraint",
+  "category": "api-contract",
+  "trigger": "Optimizer independently perturbs alpha and beta bounds that include poles",
+  "guard_missing": "Joint validity constraint enforced only in constructor, not search bounds",
+  "root_cause": "Trim optimizers vary alpha and beta independently, generating pole pairs the constructor rejects.",
+  "example": "Trim from pole with finite-difference step builds rejected alpha beta pair",
+  "fix_example": "Constrain beta bounds inside the poles unless alpha stays fixed at zero, or reparameterize the search.",
+  "trap": "When the coupled constraint is separable, so independent box bounds suffice.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "camUrban/PteraSoftware",
+    "pr_number": 302,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/camUrban/PteraSoftware/pull/302#discussion_r3976210556 at pterasoftware/operating_point.py:228.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

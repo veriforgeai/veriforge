@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-rightpad-truncation-masks-oversized-field",
+  "bank": "production",
+  "language": "Go",
+  "class": "rightpad-truncation-masks-oversized-field",
+  "category": "api-contract",
+  "trigger": "Unchecked hash fields let rightPad truncate oversized roots, hiding extra bytes",
+  "guard_missing": "Enforce exact byte length on hash fields before hashing or storing",
+  "root_cause": "Hash field length unchecked; rightPad truncates oversized root, hashing like prefix, passing checks",
+  "example": "A 33-byte state_root hashes like its 32-byte prefix and freezes client consensus state",
+  "fix_example": "Reject fixed-size fields whose byte length differs from required size; rightPad errors on overflow",
+  "trap": "Not a bug when decoded fields are length-validated before hashing",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "atomone-hub/atomone",
+    "pr_number": 370,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by giunatale (Apache-2.0); verbatim comment not stored. Source: https://github.com/atomone-hub/atomone/pull/370#discussion_r4467301642 at modules/spectre/client_state_logic.go:626.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-round-change-retains-certificate-per-round",
+  "bank": "production",
+  "language": "Go",
+  "class": "round-change-retains-certificate-per-round",
+  "category": "resource-lifecycle",
+  "trigger": "Each sender ROUND CHANGE for every future round retains full certificate attachment",
+  "guard_missing": "Store block and proofs once per digest and keep only stripped messages",
+  "root_cause": "Each verified ROUND CHANGE stores its full certificate attachment, retaining one large block copy per sender per round",
+  "example": "One 10 MiB certificate resent for 128 rounds retains over 1 GiB per validator",
+  "fix_example": "Store the block once per digest and proofs once per digest and round; keep only stripped messages",
+  "trap": "Attachments are stripped before storage, or the retained round window is bounded",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kaiachain/kaia",
+    "pr_number": 1084,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ian0371 (LGPL-3.0); verbatim comment not stored. Source: https://github.com/kaiachain/kaia/pull/1084#discussion_r4195451211 at consensus/istanbul/core/roundchange.go:237.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

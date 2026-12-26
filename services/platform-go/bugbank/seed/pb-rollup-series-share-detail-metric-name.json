@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-rollup-series-share-detail-metric-name",
+  "bank": "production",
+  "language": "Go",
+  "class": "rollup-series-share-detail-metric-name",
+  "category": "api-contract",
+  "trigger": "Rollup series use the same metric names as detail series",
+  "guard_missing": "Give rollup series distinct names or a filter group key",
+  "root_cause": "Schema rollup series reuse table metric names and differ only by the absent table tag.",
+  "example": "Summing metric by db adds schema rollup onto table rows, doubling totals",
+  "fix_example": "Prefix rollup series metric names or add a distinguishing filter group key.",
+  "trap": "When sinks carry a group key that distinguishes rollup from detail series.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "block/blip",
+    "pr_number": 186,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by eduardo-landin-mestre (Apache-2.0); verbatim comment not stored. Source: https://github.com/block/blip/pull/186#discussion_r4354080347 at metrics/wait.io.table/table.go:328.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

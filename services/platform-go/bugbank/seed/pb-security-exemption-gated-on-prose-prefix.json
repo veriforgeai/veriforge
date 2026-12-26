@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-security-exemption-gated-on-prose-prefix",
+  "bank": "production",
+  "language": "Rust",
+  "class": "security-exemption-gated-on-prose-prefix",
+  "category": "security",
+  "trigger": "permitting unresolved symlink-vulnerable lexical classification because an alert message starts with a prose prefix",
+  "guard_missing": "a structured evidence flag stamped at record time for the exemption to match",
+  "root_cause": "Security exemption matches an alert message prose prefix with no rule_id constraint.",
+  "example": "editing or translating the message string silently strips the exemption or lets another rule inherit it",
+  "fix_example": "Stamp a structured scratch_adjusted evidence flag at record time and gate the exemption on that boolean.",
+  "trap": "Only for the allow-finding path that suppresses the symlink check.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "GenseeAI/gensee-crate",
+    "pr_number": 112,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by yiying-zhang (Apache-2.0); verbatim comment not stored. Source: https://github.com/GenseeAI/gensee-crate/pull/112#discussion_r3944840642 at crate/gensee-crate-cli/src/main.rs:4078.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-state-file-omitted-when-bbox-unset",
+  "bank": "production",
+  "language": "Python",
+  "class": "state-file-omitted-when-bbox-unset",
+  "category": "data-integrity",
+  "trigger": "State metadata writes only inside the --bbox branch, so global downloads never write it.",
+  "guard_missing": "Write the state file on every download path regardless of whether --bbox was supplied",
+  "root_cause": "State metadata writes only when output and bbox are set, leaving global downloads no state file for checks.",
+  "example": "Global download without --bbox leaves no .state file, so a later check reports 'No state file found'.",
+  "fix_example": "Write the state file whenever output was produced, regardless of any bbox filter.",
+  "trap": "Not a bug when state tracking is intentionally skipped and readers tolerate its absence.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "OvertureMaps/overturemaps-py",
+    "pr_number": 88,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jjcfrancisco (MIT); verbatim comment not stored. Source: https://github.com/OvertureMaps/overturemaps-py/pull/88#discussion_r2858024395 at overturemaps/cli.py:184.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

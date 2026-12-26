@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-numeric-format-specifier-on-none",
+  "bank": "production",
+  "language": "Python",
+  "class": "numeric-format-specifier-on-none",
+  "category": "error-handling",
+  "trigger": "Formatting optional numeric attribute with numeric specifier without None check",
+  "guard_missing": "Check value for None before applying numeric format specifier",
+  "root_cause": "Numeric :f format specifier applied to optional correlation value that is None for categorical or deserialized tables",
+  "example": "Correlation None formatted with :f in summary raises TypeError for categorical targets",
+  "fix_example": "Check for None first and render a not-applicable placeholder instead of applying the :f specifier",
+  "trap": "Correlation is always numeric and never None for supported inputs",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "guillermo-navas-palencia/optbinning",
+    "pr_number": 297,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/guillermo-navas-palencia/optbinning/pull/297#discussion_r4313243118 at optbinning/binning/binning_statistics.py:2059.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-ghost-commenter-dereference-crashes-ignore",
+  "bank": "production",
+  "language": "Python",
+  "class": "ghost-commenter-dereference-crashes-ignore",
+  "category": "error-handling",
+  "trigger": "API returns None user for deleted commenter; comment_user.login access raises AttributeError",
+  "guard_missing": "Guard comment_user against None before reading login, or catch AttributeError",
+  "root_cause": "Deleted commenter yields a None user, so reading comment_user.login raises AttributeError and crashes ignore_comment.",
+  "example": "A ghost commenter on an issue makes ignore_comment crash instead of being skipped",
+  "fix_example": "Guard comment_user for None before reading login, or catch AttributeError and skip the comment.",
+  "trap": "Not a bug when the API client guarantees a non-null user for every comment.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "github-community-projects/issue-metrics",
+    "pr_number": 789,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by zkoppert (MIT); verbatim comment not stored. Source: https://github.com/github-community-projects/issue-metrics/pull/789#discussion_r3530421515 at time_to_first_response.py:125.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-drag-guard-skips-prevent-default",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "drag-guard-skips-prevent-default",
+  "category": "ui-state",
+  "trigger": "early-returning from a dragenter/dragover handler when dataTransfer.types lacks the custom MIME type",
+  "guard_missing": "calling preventDefault() before the type check returns",
+  "root_cause": "Dragover handlers return before preventDefault for foreign drags, so the browser performs default drop navigation.",
+  "example": "dropping a file or link over the view triggers browser navigation instead of being cancelled",
+  "fix_example": "Call preventDefault before returning on non-matching drag types; only skip state updates.",
+  "trap": "Only for drags that do not carry the app own custom MIME type",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "DashAISoftware/dashAI",
+    "pr_number": 683,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/DashAISoftware/dashAI/pull/683#discussion_r3362769372 at DashAI/front/src/components/models/SessionVisualization.jsx:275. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/DashAISoftware/dashAI/pull/683#discussion_r3362769350 at DashAI/front/src/components/models/SessionVisualization.jsx:268. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/DashAISoftware/dashAI/pull/683#discussion_r3362769327 at DashAI/front/src/components/notebooks/notebook/NotebookView.jsx:319. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/DashAISoftware/dashAI/pull/683#discussion_r3362769290 at DashAI/front/src/components/notebooks/notebook/NotebookView.jsx:312.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

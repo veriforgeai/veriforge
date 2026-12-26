@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-goroutine-logs-after-test-returns",
+  "bank": "production",
+  "language": "Go",
+  "class": "goroutine-logs-after-test-returns",
+  "category": "concurrency",
+  "trigger": "Background goroutine logs test failure after test function has returned",
+  "guard_missing": "Wait for helper goroutines or route logs through test-safe channel",
+  "root_cause": "Producer goroutine outlives the test and calls t.Errorf after test completion, causing panic.",
+  "example": "Helper goroutine calls t.Errorf on timeout after test already finished, panicking",
+  "fix_example": "Tie the goroutine to a context cancelled in t.Cleanup and stop logging after cancellation.",
+  "trap": "Not a bug when the goroutine is joined before the test returns and never logs later",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Chaguar/chaguar",
+    "pr_number": 332,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by tock-ibm (Apache-2.0); verbatim comment not stored. Source: https://github.com/Chaguar/chaguar/pull/332#discussion_r4751237735 at integration/test/block_query_client.go:61.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

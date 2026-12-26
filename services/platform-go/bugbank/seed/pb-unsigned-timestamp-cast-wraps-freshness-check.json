@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unsigned-timestamp-cast-wraps-freshness-check",
+  "bank": "production",
+  "language": "Rust",
+  "class": "unsigned-timestamp-cast-wraps-freshness-check",
+  "category": "security",
+  "trigger": "User-controlled unsigned timestamp cast to signed before subtraction can wrap",
+  "guard_missing": "reject timestamps above signed maximum and use saturating arithmetic",
+  "root_cause": "Casting user-controlled u64 timestamp to i64 can wrap negative, so the freshness subtraction overflows or misjudges staleness.",
+  "example": "Huge timestamp casts negative and freshness subtraction overflows or panics",
+  "fix_example": "Reject timestamps above i64 maximum, then compare with abs_diff or checked arithmetic before signature recovery.",
+  "trap": "Not a bug when the timestamp is validated within signed range before arithmetic.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "BoltzExchange/boltz-backend",
+    "pr_number": 1434,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by maybeast (AGPL-3.0); verbatim comment not stored. Source: https://github.com/BoltzExchange/boltz-backend/pull/1434#discussion_r3453807092 at boltzr/src/api/rescue.rs:61.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

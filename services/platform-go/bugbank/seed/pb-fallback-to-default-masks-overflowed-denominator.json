@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-fallback-to-default-masks-overflowed-denominator",
+  "bank": "production",
+  "language": "Rust",
+  "class": "fallback-to-default-masks-overflowed-denominator",
+  "category": "error-handling",
+  "trigger": "Resolution overflows to zero; construction error silently becomes default start time",
+  "guard_missing": "Propagate invalid-time error or reject overflowing resolution",
+  "root_cause": "Resolution overflow wraps pulses-per-measure to zero; failed conversion silently uses track start.",
+  "example": "Huge resolution wraps pulses-per-measure to zero, mapping every pulse to start.",
+  "fix_example": "Propagate construction error with ?, or reject resolutions whose denominator multiply overflows.",
+  "trap": "Not a bug when validated bounds prevent denominator overflow",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "MikuroXina/bms-rs",
+    "pr_number": 285,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by MikuroXina (Apache-2.0); verbatim comment not stored. Source: https://github.com/MikuroXina/bms-rs/pull/285#discussion_r2650183917 at src/bmson/bmson_to_bms.rs:318.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

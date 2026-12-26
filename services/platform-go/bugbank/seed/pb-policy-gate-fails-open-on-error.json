@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-policy-gate-fails-open-on-error",
+  "bank": "production",
+  "language": "Rust",
+  "class": "policy-gate-fails-open-on-error",
+  "category": "error-handling",
+  "trigger": "policy check returns Allow when prerequisite branch or query lookup errors",
+  "guard_missing": "error branch returns Allow instead of Block with diagnostic reason",
+  "root_cause": "Stop hook maps any branch, PR, or review lookup error to Allow, bypassing the PR gate silently.",
+  "example": "Git branch lookup fails during stop hook, gate allows exit though PR review still pending",
+  "fix_example": "Return Block with a diagnostic reason when policy lookups fail instead of defaulting Allow.",
+  "trap": "Not a bug when the hook is advisory only or errors mean no policy applies",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "tidepool-heavy-industries/exomonad",
+    "pr_number": 908,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/tidepool-heavy-industries/exomonad/pull/908#discussion_r3331260492 at rust/exo-policy/src/hooks.rs:111.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

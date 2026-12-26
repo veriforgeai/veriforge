@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-status-1920-misclassified-as-oversized-payload",
+  "bank": "production",
+  "language": "Go",
+  "class": "status-1920-misclassified-as-oversized-payload",
+  "category": "error-handling",
+  "trigger": "Server poll response status 1920 means subscription connection replaced",
+  "guard_missing": "Classify 1920 as retryable connection-replaced error, like Java",
+  "root_cause": "Status 1920 maps to oversized payload instead of connection-replaced, skipping retry recovery.",
+  "example": "Reconnected consumer gets 1920; Poll returns non-retryable payload-exceeded error, skipping recovery",
+  "fix_example": "Map status 1920 to retryable connection-replaced error that triggers provider recovery.",
+  "trap": "Older server versions really use 1920 for oversized payloads",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "apache/iotdb-client-go",
+    "pr_number": 179,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by JackieTien97 (Apache-2.0); verbatim comment not stored. Source: https://github.com/apache/iotdb-client-go/pull/179#discussion_r4609795803 at subscription/consumer/provider.go:46.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go",
+      "protocol-spec"
+    ]
+  }
+}

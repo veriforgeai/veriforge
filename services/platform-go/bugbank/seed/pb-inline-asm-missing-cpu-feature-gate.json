@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-inline-asm-missing-cpu-feature-gate",
+  "bank": "production",
+  "language": "Rust",
+  "class": "inline-asm-missing-cpu-feature-gate",
+  "category": "api-contract",
+  "trigger": "x86_64 inline asm using BMI2 and ADX instructions is gated only on target arch",
+  "guard_missing": "Gate asm on target_feature bmi2 and adx or runtime feature detection",
+  "root_cause": "Inline asm uses BMI2 and ADX instructions gated only on x86_64, crashing older CPUs with illegal instruction.",
+  "example": "A binary built for generic x86_64 executes mulx on an older CPU and crashes with illegal instruction.",
+  "fix_example": "Gate the assembly behind bmi2 and adx target features, or detect them at runtime with a portable fallback.",
+  "trap": "Not a bug when the binary only targets CPUs guaranteed to support these features.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "microsoft/vega-prover",
+    "pr_number": 117,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/microsoft/vega-prover/pull/117#discussion_r3112608815 at src/big_num/limbs.rs:207.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

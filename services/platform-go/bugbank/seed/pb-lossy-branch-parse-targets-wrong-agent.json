@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-lossy-branch-parse-targets-wrong-agent",
+  "bank": "production",
+  "language": "Rust",
+  "class": "lossy-branch-parse-targets-wrong-agent",
+  "category": "api-contract",
+  "trigger": "Merge parses child name from branch's last segment, but sanitization replaces dots",
+  "guard_missing": "Teardown should use the child recorded at spawn, not re-parse sanitized branch names",
+  "root_cause": "Parsing child agent from dot-joined branch name loses sanitized segments, so teardown targets the wrong pane",
+  "example": "Branch feature.worker-1 becomes feature-worker-1, so merge kills an unrelated agent named after the sanitized tail",
+  "fix_example": "Pass the spawned child's recorded AgentName or NodePath to merge and use it for teardown",
+  "trap": "Not a bug when branch names map injectively, or child is stored at spawn",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "tidepool-heavy-industries/exomonad",
+    "pr_number": 930,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/tidepool-heavy-industries/exomonad/pull/930#discussion_r3360026234 at rust/exo-policy/src/tools/merge.rs:40.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

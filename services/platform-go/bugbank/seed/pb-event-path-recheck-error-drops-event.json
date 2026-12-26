@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-event-path-recheck-error-drops-event",
+  "bank": "production",
+  "language": "Python",
+  "class": "event-path-recheck-error-drops-event",
+  "category": "error-handling",
+  "trigger": "Stream event handler performs an unguarded synchronous recheck that can raise.",
+  "guard_missing": "Wrap the recheck call so the event is still processed on failure.",
+  "root_cause": "An unguarded synchronous status recheck on the event path raises, aborting the invoice listener.",
+  "example": "Invoice event triggers backend status RPC; one failure leaves quote unpaid and restarts listener.",
+  "fix_example": "Wrap the recheck call in try/except and fall back to marking from the event.",
+  "trap": "When the recheck is local and cannot raise.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cashubtc/nutshell",
+    "pr_number": 1131,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by osygy (MIT); verbatim comment not stored. Source: https://github.com/cashubtc/nutshell/pull/1131#discussion_r4363166051 at cashu/mint/tasks.py:139.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

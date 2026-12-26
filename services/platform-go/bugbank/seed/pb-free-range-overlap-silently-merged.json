@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-free-range-overlap-silently-merged",
+  "bank": "production",
+  "language": "Python",
+  "class": "free-range-overlap-silently-merged",
+  "category": "data-integrity",
+  "trigger": "releasing bytes already marked free merges silently instead of failing",
+  "guard_missing": "keep overlap check and reject ranges intersecting already-free segments",
+  "root_cause": "release routes through a merge that silently merges overlapping free intervals instead of rejecting double-release.",
+  "example": "double-release of deleted key range no longer raises double-free error",
+  "fix_example": "Keep overlap validation: raise when a released interval intersects an already-free segment; merge only adjacent intervals.",
+  "trap": "Not a bug when released intervals are guaranteed disjoint and non-overlapping.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "scikit-hep/uproot",
+    "pr_number": 1846,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ariostas (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/scikit-hep/uproot/pull/1846#discussion_r4682631908 at src/uproot/writing/_cascade.py:750.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

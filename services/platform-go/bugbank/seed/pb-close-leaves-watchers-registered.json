@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-close-leaves-watchers-registered",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "close-leaves-watchers-registered",
+  "category": "resource-lifecycle",
+  "trigger": "Client keeps active watchers when connection closes or session expires",
+  "guard_missing": "Deregister watchers and release connection handles on close path",
+  "root_cause": "Connection close path does not deregister active watchers, so callbacks and their buffers stay retained and the heap grows",
+  "example": "A ZooKeeper client reconnects repeatedly, yet old watcher callbacks stay registered and heap grows",
+  "fix_example": "On connection close or session expiry, cancel and remove every registered watcher and release its handle",
+  "trap": "Connection teardown explicitly cancels all registered watchers and releases their handles",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "johal.in",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (johal.in); verbatim page text not stored. Source: https://johal.in/postmortem-we-leaked-memory-our-nodejs-25-app.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cache-write-after-finally-masks-error",
+  "bank": "production",
+  "language": "Python",
+  "class": "cache-write-after-finally-masks-error",
+  "category": "error-handling",
+  "trigger": "Cache assignment follows try/finally, but width and height are bound only inside try.",
+  "guard_missing": "Assign cache only on success, or initialize locals before the finally block.",
+  "root_cause": "Cache is assigned after finally while width and height are bound only inside try, raising UnboundLocalError.",
+  "example": "Image.open raises, finally runs, then the cache assignment raises UnboundLocalError and hides the original exception.",
+  "fix_example": "Set the cache in a success-only else path and open the image with a context manager so it closes.",
+  "trap": "Not a bug when every exception path still binds the cached values.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "codingjoe/django-pictures",
+    "pr_number": 287,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (BSD-2-Clause); verbatim comment not stored. Source: https://github.com/codingjoe/django-pictures/pull/287#discussion_r3234353840 at pictures/models.py:215.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

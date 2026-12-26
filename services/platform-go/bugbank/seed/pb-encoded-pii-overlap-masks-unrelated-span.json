@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-encoded-pii-overlap-masks-unrelated-span",
+  "bank": "production",
+  "language": "Python",
+  "class": "encoded-pii-overlap-masks-unrelated-span",
+  "category": "data-integrity",
+  "trigger": "Encoded PII masking uses broad substring overlap, replacing unrelated encoded text adjacent to detected span",
+  "guard_missing": "Associate each replacement with its actual decoded source span",
+  "root_cause": "Encoded PII masking treats any substring overlap as a match, replacing unrelated adjacent encoded text.",
+  "example": "Base64 note text sharing a short substring with nearby encoded email gets replaced by the email placeholder.",
+  "fix_example": "Map each replacement to its exact decoded source span instead of substring overlap.",
+  "trap": "Not a bug when encoded values are identical and share the exact detected span.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "openai/openai-guardrails-python",
+    "pr_number": 112,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by markstuart-oai (MIT); verbatim comment not stored. Source: https://github.com/openai/openai-guardrails-python/pull/112#discussion_r3975508037 at src/guardrails/_base_client.py:379.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

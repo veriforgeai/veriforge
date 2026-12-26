@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-epoch-seconds-accepted-as-milliseconds",
+  "bank": "production",
+  "language": "Rust",
+  "class": "epoch-seconds-accepted-as-milliseconds",
+  "category": "api-contract",
+  "trigger": "Numeric timestamp parsed as milliseconds with no magnitude validation",
+  "guard_missing": "Validate timestamp magnitude or convert values below threshold from seconds",
+  "root_cause": "Bare numeric timestamp is always treated as epoch milliseconds without magnitude check, dating second values in 1970.",
+  "example": "Second-resolution audit timestamp ingested as milliseconds, dated January 1970",
+  "fix_example": "Validate timestamp magnitude; convert values below 10^12 from seconds to milliseconds, or reject them.",
+  "trap": "Not a bug when the input contract explicitly guarantees millisecond epoch values in range",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "GenseeAI/gensee-crate",
+    "pr_number": 111,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by yiying-zhang (Apache-2.0); verbatim comment not stored. Source: https://github.com/GenseeAI/gensee-crate/pull/111#discussion_r3941993701 at crate/gensee-crate-cli/src/cowork.rs:262.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

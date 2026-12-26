@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-legacy-derivation-path-format-breaks-successor",
+  "bank": "production",
+  "language": "Python",
+  "class": "legacy-derivation-path-format-breaks-successor",
+  "category": "api-contract",
+  "trigger": "Rotation picks legacy keyset whose derivation path lacks the current prefix.",
+  "guard_missing": "Normalize derivation path format before deriving successor or skip legacy keysets.",
+  "root_cause": "Rotation selects a legacy keyset whose path lacks the prefix, so successor parsing fails.",
+  "example": "Legacy path ties with current format; successor path fails BIP32 parsing every tick.",
+  "fix_example": "Normalize legacy derivation paths before deriving the successor, or skip legacy keysets during selection.",
+  "trap": "When every keyset uses the current derivation path format.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cashubtc/nutshell",
+    "pr_number": 1058,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by osygy (MIT); verbatim comment not stored. Source: https://github.com/cashubtc/nutshell/pull/1058#discussion_r4352781106 at cashu/mint/keysets.py:140.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

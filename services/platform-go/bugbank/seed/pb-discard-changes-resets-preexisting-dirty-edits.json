@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-discard-changes-resets-preexisting-dirty-edits",
+  "bank": "production",
+  "language": "Go",
+  "class": "discard-changes-resets-preexisting-dirty-edits",
+  "category": "data-integrity",
+  "trigger": "Restack start always passes discard-changes, resetting tracked edits before clean-tree check",
+  "guard_missing": "Refuse restack on dirty checkout or restore edits without destructive switch",
+  "root_cause": "Restack always passes a discard flag, resetting pre-existing tracked edits before the clean-tree check runs.",
+  "example": "Git rebase command discards tracked edits from earlier step before tree-clean validation",
+  "fix_example": "Refuse to run on a dirty checkout, or restore edits without a destructive switch.",
+  "trap": "The job checks out a fresh repository, so the working tree is clean",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ariga/atlas-action",
+    "pr_number": 559,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/ariga/atlas-action/pull/559#discussion_r4763912962 at atlasaction/stack.go:398.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

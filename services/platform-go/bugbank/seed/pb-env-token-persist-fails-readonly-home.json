@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-env-token-persist-fails-readonly-home",
+  "bank": "production",
+  "language": "Python",
+  "class": "env-token-persist-fails-readonly-home",
+  "category": "error-handling",
+  "trigger": "When token comes from env, every client creation rewrites home config file",
+  "guard_missing": "Write failure or read-only home aborts lookup though env token suffices",
+  "root_cause": "Env-var token path unconditionally writes cache file; read-only home makes write raise and aborts client creation.",
+  "example": "Server in read-only container crashes on startup because token cache path is not writable",
+  "fix_example": "Write token cache best-effort in try/except, or skip writing when env token supplied.",
+  "trap": "Not a bug when home config is always writable and writes are tolerated",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "SamMorrowDrums/remarkable-mcp",
+    "pr_number": 105,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/SamMorrowDrums/remarkable-mcp/pull/105#discussion_r3392045821 at remarkable_mcp/api.py:76.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

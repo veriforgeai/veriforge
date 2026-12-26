@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-setup-timeout-resets-stream-health-deadline",
+  "bank": "production",
+  "language": "Python",
+  "class": "setup-timeout-resets-stream-health-deadline",
+  "category": "error-handling",
+  "trigger": "Shared timeout handler records success when earlier setup or auth call times out",
+  "guard_missing": "Record stream health only for timeouts raised inside subscribe await itself",
+  "root_cause": "Broad timeout handler records stream-health success even when setup or auth times out before subscribing.",
+  "example": "Token refresh times out before subscribing, yet health deadline resets and stale entities stay available.",
+  "fix_example": "Record stream health only for subscribe timeout; let setup and persistence timeouts propagate.",
+  "trap": "Not a bug when try block contains only the health-relevant await.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "iMicknl/ha-nest-protect",
+    "pr_number": 646,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/iMicknl/ha-nest-protect/pull/646#discussion_r4243525482 at custom_components/nest_protect/__init__.py:409.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

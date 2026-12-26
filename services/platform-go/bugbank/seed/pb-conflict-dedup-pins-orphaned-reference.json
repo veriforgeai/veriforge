@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-conflict-dedup-pins-orphaned-reference",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "conflict-dedup-pins-orphaned-reference",
+  "category": "data-integrity",
+  "trigger": "Conflict-ignore insert keeps first transaction reference even after orphaning",
+  "guard_missing": "Update reference on canonical sighting, or derive visibility from canonical data",
+  "root_cause": "Conflict-ignore insert keeps first transaction reference, tying later canonical asset to orphaned transaction.",
+  "example": "Asset first seen on orphaned fork stays hidden though canonical transaction emits it",
+  "fix_example": "Upsert to a canonical sighting, or store all sightings and match canonical events",
+  "trap": "First recorded transaction is immutable and guaranteed canonical by construction",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "hirosystems/stacks-blockchain-api",
+    "pr_number": 2688,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (GPL-3.0); verbatim comment not stored. Source: https://github.com/hirosystems/stacks-blockchain-api/pull/2688#discussion_r4050907847 at src/datastore/pg-write-store.ts:3041.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

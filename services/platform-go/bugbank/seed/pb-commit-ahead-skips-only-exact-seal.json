@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-commit-ahead-skips-only-exact-seal",
+  "bank": "production",
+  "language": "Go",
+  "class": "commit-ahead-skips-only-exact-seal",
+  "category": "concurrency",
+  "trigger": "Commit arriving for a future block only marks exact one seal skipped",
+  "guard_missing": "No record marks all earlier unstarted seal numbers as skipped",
+  "root_cause": "Future commit only unblocks current seal and never records later seal numbers as skipped.",
+  "example": "Commit for block five arrives while seal four runs, so seal five still proceeds",
+  "fix_example": "Record sealSkippedNum whenever commit number exceeds current sealNum, not only exact match.",
+  "trap": "Not a bug when commits can only arrive for the currently waiting seal.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kaiachain/kaia",
+    "pr_number": 1091,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by yoomee1313 (LGPL-3.0); verbatim comment not stored. Source: https://github.com/kaiachain/kaia/pull/1091#discussion_r4246191316 at consensus/istanbul/backend/backend.go:365.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

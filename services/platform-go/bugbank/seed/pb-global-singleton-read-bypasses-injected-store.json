@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-global-singleton-read-bypasses-injected-store",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "global-singleton-read-bypasses-injected-store",
+  "category": "data-integrity",
+  "trigger": "Signer reads spend permissions from module global instead of injected store",
+  "guard_missing": "Route every store read through injected store helper bound to this instance",
+  "root_cause": "Signer reads spendPermissions from module-global store, not injected helper, leaking state across instances.",
+  "example": "Two signers with different stores share one account's permission state",
+  "fix_example": "Read spend permissions through this.storeHelpers.spendPermissions.get() to stay scoped to signer's store.",
+  "trap": "Not a bug when singleton is only store and instances intentionally share state.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "base/account-sdk",
+    "pr_number": 188,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by spencerstock (MIT); verbatim comment not stored. Source: https://github.com/base/account-sdk/pull/188#discussion_r3081666787 at packages/account-sdk/src/sign/base-account/Signer.ts:752.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

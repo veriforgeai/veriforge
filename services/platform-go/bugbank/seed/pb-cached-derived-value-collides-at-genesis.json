@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cached-derived-value-collides-at-genesis",
+  "bank": "production",
+  "language": "Go",
+  "class": "cached-derived-value-collides-at-genesis",
+  "category": "data-integrity",
+  "trigger": "Derived source block number equals zero for both block zero and block one",
+  "guard_missing": "Cache only block right after source block and filter other blocks per call",
+  "root_cause": "sourceBlockNum(0) and sourceBlockNum(1) both equal 0, so blocks 0 and 1 share one cached filtered staking set",
+  "example": "Querying staking info at block zero first makes block one reuse its filtered set",
+  "fix_example": "Cache the filtered copy only when num equals source block plus one; filter other blocks per call",
+  "trap": "Derived source block number is injective across queried blocks, so cache entries never collide",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kaiachain/kaia",
+    "pr_number": 1125,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ian0371 (LGPL-3.0); verbatim comment not stored. Source: https://github.com/kaiachain/kaia/pull/1125#discussion_r4468512651 at kaiax/staking/impl/getter.go:97.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

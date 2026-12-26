@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-nil-report-treated-as-empty-stats",
+  "bank": "production",
+  "language": "Go",
+  "class": "nil-report-treated-as-empty-stats",
+  "category": "error-handling",
+  "trigger": "Nil lint report treated as empty report, emitting zero stats and no-findings message",
+  "guard_missing": "Return early when report is nil; emit zeros only for empty non-nil report",
+  "root_cause": "A nil report is treated as empty, emitting zero stats when lint never executed.",
+  "example": "Step with nil lint result overwrites stats from real lint earlier in build",
+  "fix_example": "Return early on a nil report; emit zeros only for an empty non-nil report.",
+  "trap": "The report is non-nil and genuinely contains zero findings",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ariga/atlas-action",
+    "pr_number": 474,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/ariga/atlas-action/pull/474#discussion_r2844820222 at atlasaction/teamcity.go:354.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

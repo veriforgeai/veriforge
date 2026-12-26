@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unknown-flag-treated-as-conflicting-mode",
+  "bank": "production",
+  "language": "Rust",
+  "class": "unknown-flag-treated-as-conflicting-mode",
+  "category": "api-contract",
+  "trigger": "Explicit unknown session mode rejected as conflict with configured mode",
+  "guard_missing": "treat explicit unknown flag as defer to configured policy",
+  "root_cause": "Explicit unknown session-mode flag is treated as conflicting with concrete policy mode and aborts ingestion.",
+  "example": "Ingest script exits after admin sets concrete session mode",
+  "fix_example": "Treat explicit unknown flag as deferring to policy; warn and degrade on policy load failure.",
+  "trap": "Not a bug when unknown literal is documented as a contradictory explicit value.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "GenseeAI/gensee-crate",
+    "pr_number": 111,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by yiying-zhang (Apache-2.0); verbatim comment not stored. Source: https://github.com/GenseeAI/gensee-crate/pull/111#discussion_r3941993709 at crate/gensee-crate-cli/src/cowork.rs:123.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

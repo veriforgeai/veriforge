@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-shared-fallback-id-dedups-sibling-items",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "shared-fallback-id-dedups-sibling-items",
+  "category": "data-integrity",
+  "trigger": "Batch items omit own ids and fall back to the shared parent eventId.",
+  "guard_missing": "Fallback identifier combined with item index when batch holds more than one item",
+  "root_cause": "Items without id or _id share the parent eventId, so downstream deduplication drops every sibling after the first.",
+  "example": "Multi-item donation event assigns parent eventId to all items, downstream deduplication drops all after first",
+  "fix_example": "When several items fall back to eventId, append the item index to make each fallback identifier unique.",
+  "trap": "Not a bug when batches are single-item or every item has its own id.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Satont/twirchat",
+    "pr_number": 347,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Satont (MIT); verbatim comment not stored. Source: https://github.com/Satont/twirchat/pull/347#discussion_r5046261573 at packages/desktop/src/donations/providers.ts:171.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

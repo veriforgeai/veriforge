@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-zip-addlocal-flattens-relative-paths",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "zip-addlocal-flattens-relative-paths",
+  "category": "data-integrity",
+  "trigger": "Archive adds dependent files at root, dropping nested relative paths",
+  "guard_missing": "Archive entry path must preserve directory structure the manifest references",
+  "root_cause": "Dependents added with empty archive directory strip nested relative paths the manifest references.",
+  "example": "Subfolder manifest zips its action file to archive root, breaking relative reference",
+  "fix_example": "Add each dependent under its relative directory, e.g. zip.addLocalFile(absPath, path.dirname(relative)).",
+  "trap": "No bug when dependent files already sit at manifest directory root",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "OfficeDev/Office-Addin-Scripts",
+    "pr_number": 924,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by millerds (MIT); verbatim comment not stored. Source: https://github.com/OfficeDev/Office-Addin-Scripts/pull/924#discussion_r1982381331 at packages/office-addin-manifest/src/export.ts:65.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-state-swapped-before-close-error",
+  "bank": "production",
+  "language": "Go",
+  "class": "state-swapped-before-close-error",
+  "category": "error-handling",
+  "trigger": "Database switch swaps active executor before old executor close can fail",
+  "guard_missing": "Close old executor first, or roll back state and new handle on close failure",
+  "root_cause": "ChangeDatabase swaps Executor and CurrentDB before closing old executor, returns error yet leaves new state active.",
+  "example": "Caller treats switch as failed while client already points at the new database",
+  "fix_example": "Close old executor before swapping active state, or roll back to old executor and close new on failure.",
+  "trap": "Not a bug when callers ignore errors or state always matches returned status.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "balajz/pgxcli",
+    "pr_number": 24,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/balajz/pgxcli/pull/24#discussion_r3035084844 at internal/database/client.go:90.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

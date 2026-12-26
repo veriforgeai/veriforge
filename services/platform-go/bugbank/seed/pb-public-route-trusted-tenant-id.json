@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-public-route-trusted-tenant-id",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "public-route-trusted-tenant-id",
+  "category": "security",
+  "trigger": "Unauthenticated caller supplies tenant and conversation ids to public route",
+  "guard_missing": "Route never authenticates caller or verifies tenant owns the conversation",
+  "root_cause": "Public route trusts caller-supplied tenant and conversation ids without authentication or ownership check",
+  "example": "Public messages endpoint loads rows by body-supplied tenant id with no authentication",
+  "fix_example": "Authenticate caller, derive tenant from session, and verify conversation belongs to that tenant before returning messages",
+  "trap": "Safe when route serves public data no other tenant can read",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ragieai/basechat",
+    "pr_number": 61,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by foobarfighter (MIT); verbatim comment not stored. Source: https://github.com/ragieai/basechat/pull/61#discussion_r2034406458 at app/(shared)/public/conversations/[conversationId]/messages/route.ts:20.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-inventory-match-omits-namespace",
+  "bank": "production",
+  "language": "Go",
+  "class": "inventory-match-omits-namespace",
+  "category": "data-integrity",
+  "trigger": "Existing-artifact inventory lookup matches name and digest only, ignoring namespace",
+  "guard_missing": "Include the artifact namespace in the inventory membership check",
+  "root_cause": "Inventory lookup matches only name and digest, so a same-named artifact in another namespace hides drift.",
+  "example": "Same-named artifact in another namespace satisfies the check and drift change is skipped",
+  "fix_example": "Include the artifact namespace in the inventory membership check so matches stay namespace-scoped.",
+  "trap": "Not a bug when inventory is already scoped to one namespace or names are globally unique.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "fluxcd/source-watcher",
+    "pr_number": 255,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by matheuscscp (Apache-2.0); verbatim comment not stored. Source: https://github.com/fluxcd/source-watcher/pull/255#discussion_r2336250962 at internal/controller/artifactgenerator_drift.go:134.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

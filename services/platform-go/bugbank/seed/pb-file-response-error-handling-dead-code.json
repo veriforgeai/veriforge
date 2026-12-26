@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-file-response-error-handling-dead-code",
+  "bank": "production",
+  "language": "Python",
+  "class": "file-response-error-handling-dead-code",
+  "category": "error-handling",
+  "trigger": "Handler wraps FileResponse construction, which stats lazily on stream, so missing files give 500.",
+  "guard_missing": "Check file exists before constructing FileResponse, or handle missing-file error while streaming.",
+  "root_cause": "FileResponse stats lazily during streaming, so try/except around construction never catches missing file.",
+  "example": "Exporting document whose file is gone yields 500 mid-stream instead of intended 422.",
+  "fix_example": "Check file exists before constructing response and raise intended 404/422 error.",
+  "trap": "Not a bug when framework validates file existence eagerly in its constructor.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "scub-france/docling-Studio",
+    "pr_number": 304,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by pjmalandrino (MIT); verbatim comment not stored. Source: https://github.com/scub-france/docling-Studio/pull/304#discussion_r3396295626 at document-parser/api/documents.py:145.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

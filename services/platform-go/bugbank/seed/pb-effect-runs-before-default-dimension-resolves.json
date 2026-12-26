@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-effect-runs-before-default-dimension-resolves",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "effect-runs-before-default-dimension-resolves",
+  "category": "ui-state",
+  "trigger": "Markers effect fires while dimension null before dimensions load, then re-fetches",
+  "guard_missing": "Defer initial load until dimensions resolve or distinguish undecided from all",
+  "root_cause": "Markers effect depends on dimension and fires while null, before fetch sets default.",
+  "example": "First render requests merged all-dimension markers, then default dimension, causing flicker",
+  "fix_example": "Track dimensions-loaded state and skip marker loading until default dimension resolves or is chosen.",
+  "trap": "No bug if initial dimension is already the fetched default",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Icehunter/dune-admin",
+    "pr_number": 306,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/Icehunter/dune-admin/pull/306#discussion_r3636596165 at web/src/tabs/LiveMapTab/LiveMapTab.tsx:133.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

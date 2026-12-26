@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-new-marker-guard-skips-legacy-generated-entries",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "new-marker-guard-skips-legacy-generated-entries",
+  "category": "data-integrity",
+  "trigger": "Existing plugin-generated entries lack the new marker and are preserved indefinitely",
+  "guard_missing": "Detect legacy generated entries structurally before deciding to preserve them",
+  "root_cause": "Guard checks marker older plugin versions never wrote, keeping legacy generated models stale.",
+  "example": "Config migration preserves old auto-generated items lacking a new marker",
+  "fix_example": "Recognize legacy generated entries structurally, refresh plugin-owned models, preserve only clearly user-authored ones.",
+  "trap": "No bug if legacy entries are user-authored and preservation intended",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Alph4d0g/opencode-omniroute-auth",
+    "pr_number": 25,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Alph4d0g (MIT); verbatim comment not stored. Source: https://github.com/Alph4d0g/opencode-omniroute-auth/pull/25#discussion_r3276266675 at src/plugin.ts:105.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

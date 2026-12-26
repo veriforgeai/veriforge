@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-leaf-field-self-filter-rejected",
+  "bank": "production",
+  "language": "Python",
+  "class": "leaf-field-self-filter-rejected",
+  "category": "api-contract",
+  "trigger": "filter matching a leaf field itself checked only against subfields",
+  "guard_missing": "count field itself as a match when filters accept field",
+  "root_cause": "Filter check consults only subfields, so a leaf field with no subfields rejects every filter.",
+  "example": "leaf field arrays with wildcard filter now raise instead of returning records",
+  "fix_example": "Count the field itself as a match, skipping the check when filters accept it.",
+  "trap": "Not a bug when filters are documented to name only relative nested subfields.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "scikit-hep/uproot",
+    "pr_number": 1849,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ariostas (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/scikit-hep/uproot/pull/1849#discussion_r4697856649 at src/uproot/behaviors/RNTuple.py:1446.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

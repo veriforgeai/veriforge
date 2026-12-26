@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-loop-flag-not-reset-per-iteration",
+  "bank": "production",
+  "language": "Python",
+  "class": "loop-flag-not-reset-per-iteration",
+  "category": "error-handling",
+  "trigger": "Flag set in earlier loop iteration stays true for later iterations",
+  "guard_missing": "Reset per-iteration flag at top of each loop iteration",
+  "root_cause": "stop_issued is set once before the loop and never reset, so later rounds misreport lookup failures as stop-issued",
+  "example": "Second kill round fails during instance lookup but raises stop-already-issued error",
+  "fix_example": "Reset the stop_issued flag at the top of each loop iteration before any stop request is attempted",
+  "trap": "Flag intentionally records whether any stop was ever issued across all iterations",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "krkn-chaos/krkn",
+    "pr_number": 1745,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Daksha1611 (Apache-2.0); verbatim comment not stored. Source: https://github.com/krkn-chaos/krkn/pull/1745#discussion_r4815516265 at krkn/scenario_plugins/node_actions/az_node_scenarios.py:268.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}
