@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-timeout-check-omits-transitional-state",
+  "bank": "production",
+  "language": "Python",
+  "class": "timeout-check-omits-transitional-state",
+  "category": "concurrency",
+  "trigger": "Safety timeout evaluates in-progress condition omitting a sibling transitional state.",
+  "guard_missing": "Include every state where command must still be retried or stopped.",
+  "root_cause": "Timeout check tests only active mode, so go-home transition during failed stop counts complete, not retried.",
+  "example": "Timeout handler emits completion for returning robot instead of retrying stop command.",
+  "fix_example": "Treat active and done transitional work modes as still requiring STOP retry on timeout.",
+  "trap": "Omitted transitional state genuinely means the action already finished.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Python-roborock/python-roborock",
+    "pr_number": 1042,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Lash-L (Apache-2.0); verbatim comment not stored. Source: https://github.com/Python-roborock/python-roborock/pull/1042#discussion_r4653435715 at roborock/devices/traits/b01/q7/goto.py:123.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

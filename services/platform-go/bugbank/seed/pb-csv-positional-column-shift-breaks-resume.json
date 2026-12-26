@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-csv-positional-column-shift-breaks-resume",
+  "bank": "production",
+  "language": "Python",
+  "class": "csv-positional-column-shift-breaks-resume",
+  "category": "api-contract",
+  "trigger": "csv column inserted in writer while reader scripts still index fields by position",
+  "guard_missing": "look up csv columns by header name in every consumer",
+  "root_cause": "Writer inserted a column; shell reader indexes CSV fields by fixed position, misreading columns and breaking resume.",
+  "example": "new column added to scores csv makes shell resume script match wrong rows",
+  "fix_example": "Look up CSV columns by header name instead of fixed positions in every consumer.",
+  "trap": "not a bug when writer and reader share header-driven column lookup",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "qdrant/skills",
+    "pr_number": 205,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by abdonpijpelink (Apache-2.0); verbatim comment not stored. Source: https://github.com/qdrant/skills/pull/205#discussion_r4538863071 at scripts/scoring/judge.py:407.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

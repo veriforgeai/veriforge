@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-id-less-frame-treated-as-notification",
+  "bank": "production",
+  "language": "Go",
+  "class": "id-less-frame-treated-as-notification",
+  "category": "api-contract",
+  "trigger": "Backend or client relays a frame with no id and invalid JSON-RPC shape.",
+  "guard_missing": "Validate notification shape and increment metrics only after successful write.",
+  "root_cause": "Missing id alone classifies frames as notifications, and the counter increments before client delivery.",
+  "example": "Client sends id-less method frame; notification counter rises even if downstream write fails.",
+  "fix_example": "Require notification shape and record the metric only after the client write succeeds.",
+  "trap": "Only validated notifications without ids are ever counted after delivery.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ethereum-optimism/infra",
+    "pr_number": 676,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by zhwrd (MIT); verbatim comment not stored. Source: https://github.com/ethereum-optimism/infra/pull/676#discussion_r3658654503 at proxyd/backend.go:1694.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go",
+      "protocol-spec"
+    ]
+  }
+}

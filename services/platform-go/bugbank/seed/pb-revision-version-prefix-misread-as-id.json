@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-revision-version-prefix-misread-as-id",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "revision-version-prefix-misread-as-id",
+  "category": "api-contract",
+  "trigger": "Revision token id:20 is split on the colon; the literal prefix becomes the node ID.",
+  "guard_missing": "Use the known node id for the path; parse only the revision id from the token.",
+  "root_cause": "Code splits revision token id:20 and uses the type prefix as node ID instead of the page's node id.",
+  "example": "A preview token 'id:20' builds a path under node 'id' instead of the page's real node id.",
+  "fix_example": "Parse only the revision ID after the colon and build the path from the known node ID.",
+  "trap": "Not a bug when the part before the colon is the real node identifier",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "wunderio/next-drupal-starterkit",
+    "pr_number": 250,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by vermario (unknown); verbatim comment not stored. Source: https://github.com/wunderio/next-drupal-starterkit/pull/250#discussion_r1778219682 at next/pages/[...slug].tsx:195.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-template-loaded-item-hashes-missing-pk",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "template-loaded-item-hashes-missing-pk",
+  "category": "data-integrity",
+  "trigger": "Conflict check hashes a primary key field omitted from the loaded field list.",
+  "guard_missing": "Skip the optimistic-lock condition when the loaded object lacks the key.",
+  "root_cause": "Conflict condition hashes a primary key field absent from loaded display fields, yielding undefined hash and bogus conflict.",
+  "example": "Loaded record holds only display fields, so hashing its absent id yields a bogus 409 conflict.",
+  "fix_example": "Skip the optimistic-lock hash condition when the loaded item lacks the key field, like the null case.",
+  "trap": "Not a bug when the loaded item always includes the primary key field.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "LaWebcapsule/d9",
+    "pr_number": 512,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by louisdussarps (GPL-3.0); verbatim comment not stored. Source: https://github.com/LaWebcapsule/d9/pull/512#discussion_r4802838713 at app/src/utils/edit-conflicts.ts:137.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

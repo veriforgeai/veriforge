@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-reuse-path-skips-input-revalidation",
+  "bank": "production",
+  "language": "Python",
+  "class": "reuse-path-skips-input-revalidation",
+  "category": "api-contract",
+  "trigger": "Run reuses prepared directory, skipping weight digest, symlink and allowlist checks.",
+  "guard_missing": "Revalidate work directory contents and weight digest before starting the engine.",
+  "root_cause": "Reuse path gives engine prepared directory without rechecking digest, symlinks or allowed files.",
+  "example": "Swapped symlinked weights or stale shard index changes loaded weights; pin check passes.",
+  "fix_example": "Revalidate work directory contents and actual weight digest against the manifest before starting the engine.",
+  "trap": "Not a bug when fresh directory re-verifies weight digest each run.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "vllm-project/vllm-gr",
+    "pr_number": 1266,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by zhanghanleo10 (Apache-2.0); verbatim comment not stored. Source: https://github.com/vllm-project/vllm-gr/pull/1266#discussion_r5058547267 at benchmarks/minionerec/run.py:310. Merged near-duplicate pattern: Generalized pattern from public PR review comment by zhanghanleo10 (Apache-2.0); verbatim comment not stored. Source: https://github.com/vllm-project/vllm-gr/pull/1266#discussion_r5058837462 at benchmarks/minionerec/run.py:332.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

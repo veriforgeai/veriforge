@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-waitgroup-add-after-closed-check-race",
+  "bank": "production",
+  "language": "Go",
+  "class": "waitgroup-add-after-closed-check-race",
+  "category": "concurrency",
+  "trigger": "Concurrent Close sets closed while Publish adds to WaitGroup after passing closed check",
+  "guard_missing": "atomic state change or synchronization covering closed check and counter increment",
+  "root_cause": "Publish checks closed then adds to WaitGroup without sync; Close can set closed and wait concurrently.",
+  "example": "Publish passes the closed flag check then calls wg.Add(1) while Close already began waiting",
+  "fix_example": "Protect closed check plus waitgroup Add and setting closed with one mutex, then wait.",
+  "trap": "All Publish and Close calls are serialized by a single mutex.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "TencentBlueKing/bkmonitor-datalink",
+    "pr_number": 1680,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by unique0lai (NOASSERTION); verbatim comment not stored. Source: https://github.com/TencentBlueKing/bkmonitor-datalink/pull/1680#discussion_r4944287058 at pkg/libgse/output/gse/gse.go:481.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

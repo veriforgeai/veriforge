@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-empty-file-uses-encrypted-default-key",
+  "bank": "production",
+  "language": "Rust",
+  "class": "empty-file-uses-encrypted-default-key",
+  "category": "data-integrity",
+  "trigger": "Empty non-stub file constructor wraps zero bytes as encrypted content.",
+  "guard_missing": "Empty file needs separate variant, not encrypted content with default key.",
+  "root_cause": "Empty file built as default-key encrypted content; decrypting zero bytes fails.",
+  "example": "empty_file() returns Encrypted with default SymLockedAccessKey, so reads decrypt nothing with invalid key.",
+  "fix_example": "Add separate unencrypted or empty content variant for empty non-stub files instead of default-key encrypted content.",
+  "trap": "Not a bug when empty-file path is never read or decrypted.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "banyancomputer/banyanfs",
+    "pr_number": 27,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sstelfox (Apache-2.0); verbatim comment not stored. Source: https://github.com/banyancomputer/banyanfs/pull/27#discussion_r1617289109 at src/filesystem/nodes/node_data/mod.rs:249.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

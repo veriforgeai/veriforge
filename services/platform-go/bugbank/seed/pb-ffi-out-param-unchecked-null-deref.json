@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-ffi-out-param-unchecked-null-deref",
+  "bank": "production",
+  "language": "Rust",
+  "class": "ffi-out-param-unchecked-null-deref",
+  "category": "error-handling",
+  "trigger": "C FFI entrypoint writes through a caller-supplied out-pointer without a null check",
+  "guard_missing": "null check before dereferencing the caller-supplied mutable out-pointer",
+  "root_cause": "Extern C function dereferences caller-supplied mutable out-pointer without null check, causing undefined behavior.",
+  "example": "extern C create function takes a Header pointer and writes fields without checking null",
+  "fix_example": "Check the out-pointer for null at entry and return an error status before writing any fields.",
+  "trap": "Not a bug when the pointer is validated before the call or cannot be null",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "scalableminds/webknossos-wrap",
+    "pr_number": 15,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by amotta (MIT); verbatim comment not stored. Source: https://github.com/scalableminds/webknossos-wrap/pull/15#discussion_r166432158 at c/src/lib.rs:135.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

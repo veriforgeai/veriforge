@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-overflow-defaults-invalid-result-to-zero",
+  "bank": "production",
+  "language": "Rust",
+  "class": "overflow-defaults-invalid-result-to-zero",
+  "category": "error-handling",
+  "trigger": "Price ratio arithmetic overflows and falls back to a default delta of zero",
+  "guard_missing": "Return no result on overflow instead of a zero delta value",
+  "root_cause": "Overflowing price calculation falls back to zero delta instead of no result, returning invalid value to callers.",
+  "example": "Extreme input values overflow the ratio computation and silently produce a plausible zero change",
+  "fix_example": "Remove unwrap_or so overflow returns None and callers handle the failure explicitly.",
+  "trap": "Not a bug when zero is the documented, meaningful overflow result.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "radixdlt/Ignition",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by iamyulong (Apache-2.0); verbatim comment not stored. Source: https://github.com/radixdlt/Ignition/pull/1#discussion_r1495633965 at libraries/common/src/price.rs:53.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

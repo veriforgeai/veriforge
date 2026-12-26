@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-default-value-change-alters-existing-behavior",
+  "bank": "production",
+  "language": "Python",
+  "class": "default-value-change-alters-existing-behavior",
+  "category": "api-contract",
+  "trigger": "Field default change silently alters timeout for existing configurations relying on it",
+  "guard_missing": "Preserve prior default or explicitly migrate existing configurations",
+  "root_cause": "timeout_per_job default changed from 24h to 12h, silently shortening deadlines for existing executors relying on it.",
+  "example": "Executor built without explicit timeout now times out at twelve hours, not twenty-four",
+  "fix_example": "Restore prior 24h default; new configurations explicitly opt into 12h instead of global change.",
+  "trap": "Not a bug when only new configurations opt into new default",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "NVIDIA-NeMo/Run",
+    "pr_number": 647,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by svcnvidia-nemo-ci (Apache-2.0); verbatim comment not stored. Source: https://github.com/NVIDIA-NeMo/Run/pull/647#discussion_r4279920343 at nemo_run/core/execution/nvcre.py:142.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-tee-unconsumed-branch-buffers-unbounded",
+  "bank": "production",
+  "language": "Go",
+  "class": "tee-unconsumed-branch-buffers-unbounded",
+  "category": "resource-lifecycle",
+  "trigger": "Code calls stream.tee() and reads one branch slower or leaves a branch unread.",
+  "guard_missing": "No bounded buffer or slower-branch backpressure limits queued chunks.",
+  "root_cause": "tee() signals backpressure only at the faster branch's pace, buffering unread chunks in the slower branch without limit.",
+  "example": "Body teed to browser and cache; lagging cache branch makes tee buffer the whole body.",
+  "fix_example": "Avoid tee() for large streams; use a teeing implementation that fully backpressures to the slower branch, or drain both.",
+  "trap": "Not a bug when both branches are drained at similar speed and bounded.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "developer.mozilla.org",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (developer.mozilla.org); verbatim page text not stored. Source: https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream/tee.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

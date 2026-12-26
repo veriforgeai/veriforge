@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-legacy-or-masks-explicit-false",
+  "bank": "production",
+  "language": "Go",
+  "class": "legacy-or-masks-explicit-false",
+  "category": "api-contract",
+  "trigger": "New boolean option combined with OR against legacy enabled flag",
+  "guard_missing": "Prefer new field when present or reject conflicting config",
+  "root_cause": "Combining the deprecated enabled flag with OR lets a stale true value override the new block's explicit false.",
+  "example": "New block enabled false leaves feature enabled while deprecated top-level flag true remains",
+  "fix_example": "When the new block is configured, use its enabled value; otherwise fall back to the deprecated flag.",
+  "trap": "Old flag and new option are always kept consistent by caller.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "FusionAuth/terraform-provider-fusionauth",
+    "pr_number": 355,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/FusionAuth/terraform-provider-fusionauth/pull/355#discussion_r2960937204 at fusionauth/resource_fusionauth_application_helpers.go:101.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

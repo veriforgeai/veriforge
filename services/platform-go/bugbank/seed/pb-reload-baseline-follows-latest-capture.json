@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-reload-baseline-follows-latest-capture",
+  "bank": "production",
+  "language": "Python",
+  "class": "reload-baseline-follows-latest-capture",
+  "category": "data-integrity",
+  "trigger": "Each reload validates routes against latest captured worker state, not startup baseline",
+  "guard_missing": "Snapshot startup shapes and groups once; validate every reload against immutable copy",
+  "root_cause": "Reload snapshots latest captured worker state instead of immutable startup baseline advertised to scheduler",
+  "example": "Route introduced by first reload becomes mandatory on second, failing reload that kept startup routes",
+  "fix_example": "Snapshot startup shapes and groups once, validating every reload against that immutable copy",
+  "trap": "Not a bug when scheduler adopts new route set between reloads",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "vllm-project/vllm-gr",
+    "pr_number": 1300,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by zhanghanleo10 (Apache-2.0); verbatim comment not stored. Source: https://github.com/vllm-project/vllm-gr/pull/1300#discussion_r5058539550 at vllm_gr/platforms/npu/model_runner.py:299.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

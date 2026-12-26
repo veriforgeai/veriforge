@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-mutating-accessor-resets-compared-objective",
+  "bank": "production",
+  "language": "Rust",
+  "class": "mutating-accessor-resets-compared-objective",
+  "category": "data-integrity",
+  "trigger": "Mutating accessor resets cached objective, making None > None compare false",
+  "guard_missing": "Read-only accessor or explicit Some handling before comparing objectives",
+  "root_cause": "Mutating accessor clears cached objective; None > None is false, so only first candidate selects",
+  "example": "Loop calls solution_mut() then compares objectives; branch entered only for first candidate",
+  "fix_example": "Use read-only accessor before comparison, or handle None objectives explicitly, not Option ordering",
+  "trap": "No mutating call before comparison, so cached objectives remain Some",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "mahf-opt/mahf",
+    "pr_number": 194,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Saethox (GPL-3.0); verbatim comment not stored. Source: https://github.com/mahf-opt/mahf/pull/194#discussion_r1320834721 at src/components/swarm.rs:513.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

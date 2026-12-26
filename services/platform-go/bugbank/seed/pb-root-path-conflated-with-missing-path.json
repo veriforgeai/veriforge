@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-root-path-conflated-with-missing-path",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "root-path-conflated-with-missing-path",
+  "category": "api-contract",
+  "trigger": "Endpoint URL ends with slash, so user explicitly targets server root path",
+  "guard_missing": "Distinguish explicit trailing slash from omitted path before appending default",
+  "root_cause": "URL pathname '/' means both omitted path and explicit root, so default path cannot distinguish them.",
+  "example": "Both http://host:4317 and http://host:4317/ yield pathname '/', so default path appends to explicit root",
+  "fix_example": "Detect implicit path by comparing raw URL string with parsed origin before appending default path.",
+  "trap": "Not a bug when convention treats trailing slash on bare host as no path",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "autometrics-dev/autometrics-ts",
+    "pr_number": 126,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by arendjr (MIT); verbatim comment not stored. Source: https://github.com/autometrics-dev/autometrics-ts/pull/126#discussion_r1335623052 at packages/exporter-otlp-http/src/index.ts:90.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

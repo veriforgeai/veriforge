@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-discard-buffered-tail-triggers-blocking-read",
+  "bank": "production",
+  "language": "Go",
+  "class": "discard-buffered-tail-triggers-blocking-read",
+  "category": "concurrency",
+  "trigger": "Discarding buffered tail forces subsequent peek to read underlying stream and stall on paused input.",
+  "guard_missing": "Preserve early return without fresh reads and track observed reader errors separately.",
+  "root_cause": "Discard empties buffered tail, so following Peek refills from underlying stream and blocks on paused input.",
+  "example": "Chunk filling buffer exactly stalls body logging waiting for another chunk that never arrives.",
+  "fix_example": "Check tracked reader errors without consuming the buffered tail or issuing fresh reads.",
+  "trap": "Not a bug when the underlying reader is already drained or at EOF.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "hashicorp/aws-sdk-go-base",
+    "pr_number": 1541,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MPL-2.0); verbatim comment not stored. Source: https://github.com/hashicorp/aws-sdk-go-base/pull/1541#discussion_r4300043328 at logging/http.go:426.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-sizing-helper-ignores-device-tuned-launch",
+  "bank": "production",
+  "language": "Python",
+  "class": "sizing-helper-ignores-device-tuned-launch",
+  "category": "api-contract",
+  "trigger": "Public buffer sizing helper omits device lookup that launch uses for tuning",
+  "guard_missing": "Sizing call does not receive device so tuned tile sizes are ignored",
+  "root_cause": "Public beam_selection_scratch_slots helper ignores device-tuned launch config, allocating 1024 slots where launch requires 4096.",
+  "example": "Three-argument scratch helper returns smaller slot count than tuned kernel expects",
+  "fix_example": "Pass the device to the sizing helper or derive scratch sizing from the same launch config.",
+  "trap": "Not a bug when callers always pass the same device and tuning is off.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "vllm-project/vllm-gr",
+    "pr_number": 1304,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by zhanghanleo10 (Apache-2.0); verbatim comment not stored. Source: https://github.com/vllm-project/vllm-gr/pull/1304#discussion_r5058547128 at vllm_gr/ops/cuda/beam_selection.py:584.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

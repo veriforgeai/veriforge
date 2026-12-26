@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-launcher-guard-omits-sibling-variant",
+  "bank": "production",
+  "language": "Python",
+  "class": "launcher-guard-omits-sibling-variant",
+  "category": "api-contract",
+  "trigger": "One-task-per-node guard enumerates launcher types but omits a string-named variant",
+  "guard_missing": "Apply same one-task-per-node guard to every launcher needing it",
+  "root_cause": "Guard matches only FaultTolerance and Torchrun, omitting slurm_ray, which requires the same topology",
+  "example": "string-named ray launcher still schedules multiple tasks per node, contending for fixed ports",
+  "fix_example": "Apply same ntasks one-task-per-node guard to slurm_ray, rejecting multi-task configs, and add regression test",
+  "trap": "Not a bug for launchers tolerating multiple tasks on one node",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "NVIDIA-NeMo/Run",
+    "pr_number": 589,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by svcnvidia-nemo-ci (Apache-2.0); verbatim comment not stored. Source: https://github.com/NVIDIA-NeMo/Run/pull/589#discussion_r4168354298 at nemo_run/core/execution/slurm.py:747.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

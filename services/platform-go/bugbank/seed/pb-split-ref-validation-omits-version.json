@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-split-ref-validation-omits-version",
+  "bank": "production",
+  "language": "Go",
+  "class": "split-ref-validation-omits-version",
+  "category": "api-contract",
+  "trigger": "Ref split on @; validator gets only the plugin part and never checks the version",
+  "guard_missing": "Validate the full ref with the same validator the installer uses",
+  "root_cause": "Ref split at @ validates only plugin coordinate, leaving version suffix unchecked against installer rules",
+  "example": "a/b@1.0/x passes init and lands in config, then pvtr install refuses it",
+  "fix_example": "Validate the full ref string with the same coordinate validator installer uses",
+  "trap": "Not a bug when init and install route through the same coordinate validator",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "privateerproj/pvtr",
+    "pr_number": 686,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jmeridth (Apache-2.0); verbatim comment not stored. Source: https://github.com/privateerproj/pvtr/pull/686#discussion_r4996795911 at cmd/init.go:159.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

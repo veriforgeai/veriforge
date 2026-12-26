@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-eviction-cleanup-ignores-caller-deadline",
+  "bank": "production",
+  "language": "Go",
+  "class": "eviction-cleanup-ignores-caller-deadline",
+  "category": "concurrency",
+  "trigger": "Pool eviction closes slow session while short-deadline caller waits for capacity.",
+  "guard_missing": "Run eviction cleanup asynchronously or cancel it when caller context ends.",
+  "root_cause": "Eviction closes retired sessions synchronously on detached context, blocking acquisition past caller deadline.",
+  "example": "Short-deadline acquisition stays blocked until retired session termination request completes.",
+  "fix_example": "Run eviction cleanup in background or honor caller context cancellation during session close.",
+  "trap": "Retired session cleanup always finishes within acquiring caller's deadline.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "redpanda-data/ai-sdk-go",
+    "pr_number": 328,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by malinskibeniamin (Apache-2.0); verbatim comment not stored. Source: https://github.com/redpanda-data/ai-sdk-go/pull/328#discussion_r4538266338 at tool/mcp/registry_pool.go:149.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

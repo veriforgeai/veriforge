@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cancel-path-drops-buffered-connection",
+  "bank": "production",
+  "language": "Go",
+  "class": "cancel-path-drops-buffered-connection",
+  "category": "concurrency",
+  "trigger": "Pending entry queues its stream after cancel drains accept, then wait returns.",
+  "guard_missing": "Drain and close buffered connections before the cancelled branch returns.",
+  "root_cause": "Stream queued after cancel drains accept, so the cancelled branch returns without closing it.",
+  "example": "Connection buffered during cancel is never closed, leaking stream and blocking peer Dial.",
+  "fix_example": "Drain and close any buffered stream before returning from the cancelled branch.",
+  "trap": "Stream is queued before cancel drains or every exit closes connection.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "hashicorp/packer-plugin-sdk",
+    "pr_number": 364,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MPL-2.0); verbatim comment not stored. Source: https://github.com/hashicorp/packer-plugin-sdk/pull/364#discussion_r4583826795 at rpc/mux_broker.go:243.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-authored-value-bypasses-invariant-clearing",
+  "bank": "production",
+  "language": "Go",
+  "class": "authored-value-bypasses-invariant-clearing",
+  "category": "api-contract",
+  "trigger": "normalization clears field only when absent; authored conflicting value survives validation",
+  "guard_missing": "validator rejects conflicting field when normalization branch is skipped",
+  "root_cause": "Normalization clears output modality only when unset; authored conflicting value skips it and is never rejected.",
+  "example": "decisions-only entry authored with text output keeps modality despite empty-output contract",
+  "fix_example": "Reject conflicting authored field in validator, or clear it unconditionally for decisions-only entries.",
+  "trap": "not a bug when authored value is legal or validator rejects conflict",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "redpanda-data/ai-sdk-go",
+    "pr_number": 349,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by birdayz (Apache-2.0); verbatim comment not stored. Source: https://github.com/redpanda-data/ai-sdk-go/pull/349#discussion_r4656584218 at catalog/wire_test.go:424.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

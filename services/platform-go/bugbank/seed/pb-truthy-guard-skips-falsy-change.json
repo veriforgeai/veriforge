@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-truthy-guard-skips-falsy-change",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "truthy-guard-skips-falsy-change",
+  "category": "ui-state",
+  "trigger": "Hook records value changes but guards state update with a truthy source check",
+  "guard_missing": "comparison against the previous value instead of a truthiness test",
+  "root_cause": "Effect guards timestamp update with truthiness, so changes to 0, false or undefined are never recorded.",
+  "example": "useLastChanged hides a change from a truthy value to 0 or undefined",
+  "fix_example": "Track previous value and update timestamp whenever the new value differs, including falsy values.",
+  "trap": "Not a bug when the documented source value is always truthy",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "siberiacancode/reactuse",
+    "pr_number": 245,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by debabin (MIT); verbatim comment not stored. Source: https://github.com/siberiacancode/reactuse/pull/245#discussion_r1760656943 at src/hooks/useLastChanged/useLastChanged.ts:32.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

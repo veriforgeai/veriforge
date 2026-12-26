@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unawaited-promise-cancelled-on-serverless-return",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "unawaited-promise-cancelled-on-serverless-return",
+  "category": "concurrency",
+  "trigger": "Serverless handler fires notification promises without awaiting before returning",
+  "guard_missing": "Await calls or use waitUntil so runtime keeps executing",
+  "root_cause": "Fire-and-forget notifications without await are frozen or cancelled after serverless response returns",
+  "example": "GraphQL resolver calls notification sender without await; Vercel freezes before it finishes",
+  "fix_example": "Await notification calls before returning, or pass to waitUntil so runtime keeps them alive",
+  "trap": "Not a bug on long-lived servers where unfinished promises still complete",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "garageScript/c0d3-app",
+    "pr_number": 2997,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by JasirZaeem (MIT); verbatim comment not stored. Source: https://github.com/garageScript/c0d3-app/pull/2997#discussion_r1199389880 at graphql/resolvers/addComment.ts:129.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

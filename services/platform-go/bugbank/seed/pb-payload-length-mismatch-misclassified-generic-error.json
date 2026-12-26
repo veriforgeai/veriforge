@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-payload-length-mismatch-misclassified-generic-error",
+  "bank": "production",
+  "language": "Python",
+  "class": "payload-length-mismatch-misclassified-generic-error",
+  "category": "error-handling",
+  "trigger": "Stored payload shorter than manifest raises generic error, not corruption error.",
+  "guard_missing": "Distinguish bad read requests from confirmed payload damage; report corruption.",
+  "root_cause": "Short payload raises generic store error, not corruption, so scheduler never retires it.",
+  "example": "Replacing b'kk' with b'x' bypasses quarantine, leaving damaged generation published.",
+  "fix_example": "Distinguish bad reads from confirmed size mismatch; return corruption error so damaged generation is retired.",
+  "trap": "Not a bug when read bounds invalid; invalid-request error is correct.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "vllm-project/vllm-gr",
+    "pr_number": 1128,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by zhanghanleo10 (Apache-2.0); verbatim comment not stored. Source: https://github.com/vllm-project/vllm-gr/pull/1128#discussion_r5058923686 at vllm_gr/v1/distributed/kv_transfer/user_store/backends/local_host.py:47.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

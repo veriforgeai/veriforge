@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-core-change-test-plan-omits-dependents",
+  "bank": "production",
+  "language": "Python",
+  "class": "core-change-test-plan-omits-dependents",
+  "category": "error-handling",
+  "trigger": "Core change plans only packages with a core test file, skipping remaining dependents.",
+  "guard_missing": "Plan every package depending on changed core when core files change.",
+  "root_cause": "Core-change detection plans only packages owning core tests, omitting 27 dependent packages that can break.",
+  "example": "Instrumentation change runs four packages while twenty-seven other dependents never run tests.",
+  "fix_example": "When core files change, plan every dependent package, not just those with a core test file.",
+  "trap": "Not a bug when the change touches only one package and its own tests.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "future-agi/traceAI",
+    "pr_number": 274,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by khushalsonawat (Apache-2.0); verbatim comment not stored. Source: https://github.com/future-agi/traceAI/pull/274#discussion_r4314536458 at .github/scripts/python_test_plan.py:209.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

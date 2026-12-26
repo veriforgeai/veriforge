@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-returned-slice-outlives-temporary-string",
+  "bank": "production",
+  "language": "Rust",
+  "class": "returned-slice-outlives-temporary-string",
+  "category": "resource-lifecycle",
+  "trigger": "Function returns a slice built from a temporary String dropped at statement end",
+  "guard_missing": "Own the backing String or keep it alive beyond slice return",
+  "root_cause": "The returned slice borrows a temporary String that is dropped at statement end, leaving the result dangling.",
+  "example": "ABI adapter returns panic message text as the parameter value via temporary slice",
+  "fix_example": "Return the owned string or a Result error variant instead of a slice into a temporary value.",
+  "trap": "Not a bug when the wrapper copies bytes into owned memory.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "hannobraun/fornjot",
+    "pr_number": 1534,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by hannobraun (NOASSERTION); verbatim comment not stored. Source: https://github.com/hannobraun/fornjot/pull/1534#discussion_r1085203595 at crates/fj/src/abi/context.rs:27.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

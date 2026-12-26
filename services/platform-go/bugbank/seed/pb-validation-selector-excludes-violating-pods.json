@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-validation-selector-excludes-violating-pods",
+  "bank": "production",
+  "language": "Go",
+  "class": "validation-selector-excludes-violating-pods",
+  "category": "error-handling",
+  "trigger": "Pod listing uses the same label selector that validation later checks",
+  "guard_missing": "List pods by owner reference, then validate their labels separately",
+  "root_cause": "List uses selector later validated, so mislabelled or unlabelled manager pods never checked",
+  "example": "Health checker misses wrong app labels because pods lacking them are filtered first",
+  "fix_example": "List pods by DaemonSet owner reference, then validate manager pod labels separately",
+  "trap": "Not a bug when discovery intentionally targets only correctly labelled pods",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "longhorn/cli",
+    "pr_number": 634,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/longhorn/cli/pull/634#discussion_r4273871749 at pkg/remote/diagnose/components.go:57.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

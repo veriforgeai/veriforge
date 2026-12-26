@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-config-example-keys-mismatch-fields",
+  "bank": "production",
+  "language": "Rust",
+  "class": "config-example-keys-mismatch-fields",
+  "category": "api-contract",
+  "trigger": "Generated config example comments use keys the parser ignores, leaving settings unset",
+  "guard_missing": "Generate example keys from actual schema fields or validate samples against parser",
+  "root_cause": "Generated config example comments use old proxy key names that parser silently ignores, leaving settings unset",
+  "example": "Uncommenting sample proxy server/user/pass leaves proxy address unset silently",
+  "fix_example": "Derive example keys from actual struct fields and reject or warn on unknown config keys",
+  "trap": "Not a bug when parser rejects unknown keys loudly",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "mimblewimble/mwixnet",
+    "pr_number": 42,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by wiesche89 (Apache-2.0); verbatim comment not stored. Source: https://github.com/mimblewimble/mwixnet/pull/42#discussion_r4471082460 at src/config.rs:491.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

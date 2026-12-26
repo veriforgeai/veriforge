@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-float-pagination-params-truncate",
+  "bank": "production",
+  "language": "Python",
+  "class": "float-pagination-params-truncate",
+  "category": "api-contract",
+  "trigger": "Caller passes a fractional or non-integer pagination limit or offset.",
+  "guard_missing": "Validate integer pagination inputs or reject non-integer values at the schema.",
+  "root_cause": "Float pagination parameters accept fractional values that int conversion silently truncates.",
+  "example": "Caller requests limit 5.5; int cast serves only five results without error.",
+  "fix_example": "Declare pagination fields as validated integers in the schema and reject non-integer values.",
+  "trap": "Callers can only send integer values because the upstream schema restricts the type.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "netboxlabs/netbox-mcp-server",
+    "pr_number": 61,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/netboxlabs/netbox-mcp-server/pull/61#discussion_r2672870378 at src/netbox_mcp_server/server.py:309. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/netboxlabs/netbox-mcp-server/pull/61#discussion_r2672870248 at src/netbox_mcp_server/server.py:529. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/netboxlabs/netbox-mcp-server/pull/123#discussion_r3125139965 at src/netbox_mcp_server/server.py:715. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/netboxlabs/netbox-mcp-server/pull/61#discussion_r2738278837 at src/netbox_mcp_server/server.py:334.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

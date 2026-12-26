@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unbounded-special-token-pair-probe",
+  "bank": "production",
+  "language": "Python",
+  "class": "unbounded-special-token-pair-probe",
+  "category": "resource-lifecycle",
+  "trigger": "Decoder verification enumerates every special-token neighbor pair without any probe call budget",
+  "guard_missing": "cap probe decode calls and cache fallback when budget is exceeded",
+  "root_cause": "Verification builds every special-token neighbor pair and calls decode without a budget, so large tokenizers explode probe work.",
+  "example": "256 added special tokens trigger 132,610 tokenizer.decode calls during one verification",
+  "fix_example": "Cap probe decode calls with a fixed budget; when exceeded, cache a safe fallback result.",
+  "trap": "When tokenizer has few special tokens or verification result is cached",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "vllm-project/vllm-gr",
+    "pr_number": 969,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by zhanghanleo10 (Apache-2.0); verbatim comment not stored. Source: https://github.com/vllm-project/vllm-gr/pull/969#discussion_r5058827774 at vllm_gr/entrypoints/common/detokenization.py:113.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

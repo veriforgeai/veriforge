@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-conflict-digest-canonical-form-mismatch",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "conflict-digest-canonical-form-mismatch",
+  "category": "api-contract",
+  "trigger": "Client hashes loaded nested object; server hashes raw column",
+  "guard_missing": "Resolve related collection and stringify scalar key before conflict hashing",
+  "root_cause": "a2o client hashes nested object, server hashes scalar column, so digests never match",
+  "example": "Removing nested item sends object digest; server expects id string digest, returning 409",
+  "fix_example": "Resolve related collection via one_collection_field, stringify scalar keys before hashing to match server form",
+  "trap": "Not a bug when client and server hash identical serialized values",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "LaWebcapsule/d9",
+    "pr_number": 512,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by louisdussarps (GPL-3.0); verbatim comment not stored. Source: https://github.com/LaWebcapsule/d9/pull/512#discussion_r4802838699 at app/src/utils/edit-conflicts.ts:133.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

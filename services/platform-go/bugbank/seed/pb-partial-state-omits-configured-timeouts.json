@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-partial-state-omits-configured-timeouts",
+  "bank": "production",
+  "language": "Go",
+  "class": "partial-state-omits-configured-timeouts",
+  "category": "data-integrity",
+  "trigger": "Readiness wait fails leaving partial state without configured timeouts block",
+  "guard_missing": "Copy plan timeouts into partial state before polling",
+  "root_cause": "Failed readiness wait saves partial state without configured timeouts, so cleanup Delete uses default timeout.",
+  "example": "Cluster wait times out and later delete uses default timeout",
+  "fix_example": "Persist configured timeouts into partial state alongside id and location before polling readiness.",
+  "trap": "Not a bug when delete always uses fixed default timeouts.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ionos-cloud/terraform-provider-ionoscloud",
+    "pr_number": 1065,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MPL-2.0); verbatim comment not stored. Source: https://github.com/ionos-cloud/terraform-provider-ionoscloud/pull/1065#discussion_r4524841361 at internal/framework/services/pgsqlv2/resource_pg_cluster_v2.go:362. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (MPL-2.0); verbatim comment not stored. Source: https://github.com/ionos-cloud/terraform-provider-ionoscloud/pull/1082#discussion_r4945303625 at internal/framework/services/objectstorage/resource_bucket.go:179.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-index-compare-ignores-variable-case-normalization",
+  "bank": "production",
+  "language": "Python",
+  "class": "index-compare-ignores-variable-case-normalization",
+  "category": "api-contract",
+  "trigger": "Equivalent index expressions differing only in variable name case compare unequal",
+  "guard_missing": "Normalize variable references inside index expressions before comparing them",
+  "root_cause": "String comparison is literal; Robot variables differing in case fail to match overrides",
+  "example": "dict loop using lowercase variable misses override assigning same dict with uppercase variable",
+  "fix_example": "Normalize variable references case-insensitively inside index expressions; keep literal dictionary keys case-sensitive",
+  "trap": "Not a bug when index contents are case-sensitive literal dictionary keys",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "MarketSquare/robotframework-robocop",
+    "pr_number": 2011,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/MarketSquare/robotframework-robocop/pull/2011#discussion_r4869547403 at src/robocop/linter/rules/variables.py:814.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

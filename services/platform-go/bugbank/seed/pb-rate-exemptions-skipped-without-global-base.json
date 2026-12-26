@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-rate-exemptions-skipped-without-global-base",
+  "bank": "production",
+  "language": "Go",
+  "class": "rate-exemptions-skipped-without-global-base",
+  "category": "api-contract",
+  "trigger": "Exemptions compile only with global base rate; alias-only quotas ignore them",
+  "guard_missing": "Compile Origin/User-Agent exemptions whenever any limiter, including alias, is configured",
+  "root_cause": "Exemptions compile only in global-base-positive branch, so alias-only limiters ignore Origin/User-Agent exemptions",
+  "example": "Alias quota of four with exempt Origin still returns 429 on fifth request",
+  "fix_example": "Compile Origin/User-Agent exemptions whenever any limiter, including alias override, is configured",
+  "trap": "Alias limiter intentionally requires the global base rate before exemptions apply",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ethereum-optimism/infra",
+    "pr_number": 798,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by hdcesario-op (MIT); verbatim comment not stored. Source: https://github.com/ethereum-optimism/infra/pull/798#discussion_r4524329618 at proxyd/server.go:1271.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

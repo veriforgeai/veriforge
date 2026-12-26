@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-uniqueness-check-rejects-own-record",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "uniqueness-check-rejects-own-record",
+  "category": "api-contract",
+  "trigger": "Profile update resubmits an unchanged unique field and fails as already taken",
+  "guard_missing": "Uniqueness check does not exclude the record being updated",
+  "root_cause": "Update uniqueness check includes the record being edited, so resubmitting an unchanged unique field reports conflict.",
+  "example": "User only edits display name, yet unchanged username triggers username-already-taken error",
+  "fix_example": "Exclude the current user's ID from the uniqueness lookup, or only validate fields that actually changed.",
+  "trap": "Not a bug when the update endpoint only accepts changed fields or excludes self",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "garageScript/c0d3-app",
+    "pr_number": 2818,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by flacial (MIT); verbatim comment not stored. Source: https://github.com/garageScript/c0d3-app/pull/2818#discussion_r1139546410 at pages/settings/account/index.tsx:1.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

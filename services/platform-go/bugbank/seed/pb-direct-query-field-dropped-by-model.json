@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-direct-query-field-dropped-by-model",
+  "bank": "production",
+  "language": "Python",
+  "class": "direct-query-field-dropped-by-model",
+  "category": "api-contract",
+  "trigger": "Directly querying a newly enumerated property returns fields the response model omits.",
+  "guard_missing": "Response model lacks enum members and discards unknown fields on parse.",
+  "root_cause": "The response model B01Props lacks carpet_turbo and carpet_avoid fields, so from_dict silently drops them when queried directly.",
+  "example": "Querying carpet_turbo directly returns data that from_dict silently discards.",
+  "fix_example": "Add carpet_turbo and carpet_avoid fields to the response model so from_dict preserves directly queried property values.",
+  "trap": "Not a bug when the response model includes every queryable enum member.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Python-roborock/python-roborock",
+    "pr_number": 1040,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Lash-L (Apache-2.0); verbatim comment not stored. Source: https://github.com/Python-roborock/python-roborock/pull/1040#discussion_r4579924687 at roborock/roborock_message.py:342.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

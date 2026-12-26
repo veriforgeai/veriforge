@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-leading-dot-reference-not-expanded",
+  "bank": "production",
+  "language": "Go",
+  "class": "leading-dot-reference-not-expanded",
+  "category": "api-contract",
+  "trigger": "Parser preserves leading dot on absolute identifiers, but rewrite matching expects no dot.",
+  "guard_missing": "Accept optional leading dot in both detection and replacement span calculations.",
+  "root_cause": "Expand and detection match root without optional leading dot, but CEL parser retains dot, leaving reference undeclared.",
+  "example": "Expression using dot-prefixed absolute reference fails startup, though unprefixed form works.",
+  "fix_example": "Recognize optional leading dot for root and include it in replacement span.",
+  "trap": "Parser normalizes absolute identifiers by stripping the leading dot.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "RafPe/kube-oidc-proxy",
+    "pr_number": 227,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/RafPe/kube-oidc-proxy/pull/227#discussion_r4625996066 at pkg/authn/issuervar.go:95.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

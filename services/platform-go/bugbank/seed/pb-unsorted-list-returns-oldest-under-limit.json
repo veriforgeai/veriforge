@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unsorted-list-returns-oldest-under-limit",
+  "bank": "production",
+  "language": "Python",
+  "class": "unsorted-list-returns-oldest-under-limit",
+  "category": "api-contract",
+  "trigger": "List returns registry insertion order instead of documented newest-first before applying limit.",
+  "guard_missing": "Candidates are never sorted descending by checkpoint id before limit filtering.",
+  "root_cause": "List keeps registry insertion order and never sorts checkpoint ids descending before applying the limit.",
+  "example": "Registry written oldest first makes limit=1 return the oldest checkpoint instead of newest.",
+  "fix_example": "Sort candidate checkpoints by checkpoint id descending before applying before and limit filters.",
+  "trap": "Not a bug when the registry guarantees descending order or no limit is applied.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "dapr/python-sdk",
+    "pr_number": 1401,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sicoyle (Apache-2.0); verbatim comment not stored. Source: https://github.com/dapr/python-sdk/pull/1401#discussion_r4986777776 at dapr/ext/langgraph/dapr_checkpointer.py:460.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

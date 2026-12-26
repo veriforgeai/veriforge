@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-dummy-channel-sender-dropped-closes-receiver",
+  "bank": "production",
+  "language": "Rust",
+  "class": "dummy-channel-sender-dropped-closes-receiver",
+  "category": "resource-lifecycle",
+  "trigger": "Disabled path returns freshly created channel receiver and immediately drops its sender.",
+  "guard_missing": "Keep sender alive, return no receiver, or document immediately closed channel.",
+  "root_cause": "Disabled path returns receiver while local sender drops at scope end, immediately closing channel before callers read.",
+  "example": "Disabled component returns event receiver yielding None at once, ending consumer loops.",
+  "fix_example": "Keep sender alive alongside returned receiver, or return no receiver when component disabled.",
+  "trap": "Consumers expect immediate closure when component is disabled.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Obiente/Uppe.",
+    "pr_number": 24,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (AGPL-3.0); verbatim comment not stored. Source: https://github.com/Obiente/Uppe./pull/24#discussion_r2835888133 at apps/service/src/p2p/network.rs:78.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

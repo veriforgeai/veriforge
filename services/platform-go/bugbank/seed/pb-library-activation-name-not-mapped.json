@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-library-activation-name-not-mapped",
+  "bank": "production",
+  "language": "Python",
+  "class": "library-activation-name-not-mapped",
+  "category": "api-contract",
+  "trigger": "Library activation name differs from internal lookup name",
+  "guard_missing": "Map library activation aliases to canonical internal names first",
+  "root_cause": "sklearn names pass unchanged to lookup, so logistic alias fails despite supported equivalent",
+  "example": "sklearn logistic activation rejected although sigmoid is supported internally",
+  "fix_example": "Map library aliases like logistic to canonical names before lookup; explicitly reject unsupported names",
+  "trap": "Not a bug when library and internal activation names match",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Gurobi/gurobi-machinelearning",
+    "pr_number": 473,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/Gurobi/gurobi-machinelearning/pull/473#discussion_r3243100967 at src/gurobi_ml/sklearn/mlpregressor.py:108.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}
