@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-schema-allows-negative-unsigned-index",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "schema-allows-negative-unsigned-index",
+  "category": "api-contract",
+  "trigger": "Path schema accepts negative integers for an identifier whose domain is unsigned",
+  "guard_missing": "Reject negative index values before deriving schedule or querying storage",
+  "root_cause": "Bond index schema accepts negative integers, letting an early chain tip project a bond for an impossible index",
+  "example": "GET /bonds/-1 returns a projected bond although bond indexes are unsigned",
+  "fix_example": "Constrain bond index to non-negative integers in the schema or reject negatives with a 404",
+  "trap": "Negative indexes are valid identifiers or are explicitly rejected downstream",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "hirosystems/stacks-blockchain-api",
+    "pr_number": 2719,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (GPL-3.0); verbatim comment not stored. Source: https://github.com/hirosystems/stacks-blockchain-api/pull/2719#discussion_r4249694084 at src/api/routes/v3/staking-bonds.ts:117.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

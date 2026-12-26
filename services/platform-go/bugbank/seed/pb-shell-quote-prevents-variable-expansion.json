@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-shell-quote-prevents-variable-expansion",
+  "bank": "production",
+  "language": "Python",
+  "class": "shell-quote-prevents-variable-expansion",
+  "category": "api-contract",
+  "trigger": "shlex.quote wraps $PWD so generated bash -lc command keeps it literal",
+  "guard_missing": "Pass unquoted variable or substitute the real working directory",
+  "root_cause": "shlex.quote wraps $PWD in single quotes, so the generated bash command passes a literal $PWD include path",
+  "example": "Syntax check runs with include path literally $PWD and misses project headers",
+  "fix_example": "Leave the $PWD token unquoted, or substitute the real working directory before quoting",
+  "trap": "The quoted string passes through another shell layer that expands the variable later",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "microsoft/RPG-ZeroRepo",
+    "pr_number": 82,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/microsoft/RPG-ZeroRepo/pull/82#discussion_r3473973035 at CoderMind/scripts/code_gen/batch_prompts.py:434.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

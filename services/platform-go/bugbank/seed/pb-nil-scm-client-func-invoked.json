@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-nil-scm-client-func-invoked",
+  "bank": "production",
+  "language": "Go",
+  "class": "nil-scm-client-func-invoked",
+  "category": "error-handling",
+  "trigger": "GitHub custom action passes pull request metadata with nil SCM client",
+  "guard_missing": "API refresh not guarded on nil SCM client before invoking closure",
+  "root_cause": "GitHub PR path invokes scmClient closure without nil check, so no-SCM runs panic before listing plans.",
+  "example": "Run without SCM client panics inside once-wrapped nil function before plan listing",
+  "fix_example": "Guard API refresh with scmClient != nil (or tc.SCMClient != nil); otherwise fall back to event description.",
+  "trap": "GitHub trigger paths always initialize an SCM client.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ariga/atlas-action",
+    "pr_number": 570,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/ariga/atlas-action/pull/570#discussion_r4853281236 at atlasaction/action.go:1455.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

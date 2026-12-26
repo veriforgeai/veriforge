@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-tolist-list-check-misses-0d-array",
+  "bank": "production",
+  "language": "Python",
+  "class": "tolist-list-check-misses-0d-array",
+  "category": "api-contract",
+  "trigger": "Testing tolist() with isinstance list misses a 0-D object array whose single cell holds a list.",
+  "guard_missing": "Check obj.ndim to reject all scalar object arrays instead of inspecting the tolist result.",
+  "root_cause": "Checking whether tolist returns a list misses scalar arrays whose single object cell is itself a list.",
+  "example": "A 0-D object array containing a list subclass is silently loaded back as a plain list.",
+  "fix_example": "Reject all zero-dimensional arrays by checking ndim equals zero before calling tolist.",
+  "trap": "Not a bug when zero-dimensional arrays are rejected earlier or their cells never hold lists.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "skops-dev/skops",
+    "pr_number": 602,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/skops-dev/skops/pull/602#discussion_r5048539869 at skops/io/_numpy.py:41.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

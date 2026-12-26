@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-async-function-annotated-non-promise-return",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "async-function-annotated-non-promise-return",
+  "category": "api-contract",
+  "trigger": "Async function declared return type is inner value instead of a Promise",
+  "guard_missing": "Annotate async functions as Promise of result or let inference derive it",
+  "root_cause": "Async function's explicit return type is a plain object instead of Promise, failing TypeScript type-checking.",
+  "example": "Caller awaiting the function gets a Promise while its type says plain object.",
+  "fix_example": "Annotate the return type as Promise of the object, or remove the annotation and let inference run.",
+  "trap": "Not a bug when the return type is inferred rather than explicitly annotated as Promise.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cyteon/modu",
+    "pr_number": 62,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (unknown); verbatim comment not stored. Source: https://github.com/cyteon/modu/pull/62#discussion_r2969294841 at web/src/lib/tour/data.ts:37.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

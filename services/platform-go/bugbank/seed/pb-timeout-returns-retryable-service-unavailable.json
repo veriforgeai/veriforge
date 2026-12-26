@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-timeout-returns-retryable-service-unavailable",
+  "bank": "production",
+  "language": "Go",
+  "class": "timeout-returns-retryable-service-unavailable",
+  "category": "error-handling",
+  "trigger": "Host readiness timeout returns 503 ServiceUnavailable, prompting clients to retry the wait",
+  "guard_missing": "Return non-retryable InternalError on timeout after cleanup or state check",
+  "root_cause": "Readiness timeout returns 503 ServiceUnavailable, so clients restart a long wait that can never succeed.",
+  "example": "Instance creation times out after its wait window, returns 503, and client starts the long wait again",
+  "fix_example": "Return non-retryable InternalError on timeout once cleanup or the state check has completed.",
+  "trap": "Not a bug when clients treat 503 as terminal or the operation is idempotent.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "google/cloud-android-orchestration",
+    "pr_number": 521,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ser-io (Apache-2.0); verbatim comment not stored. Source: https://github.com/google/cloud-android-orchestration/pull/521#discussion_r3431602441 at pkg/app/instances/helper.go:37.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

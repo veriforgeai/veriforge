@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-list-cast-leaves-numpy-scalars",
+  "bank": "production",
+  "language": "Python",
+  "class": "list-cast-leaves-numpy-scalars",
+  "category": "api-contract",
+  "trigger": "Converting NumPy array with list() before JSON serialization",
+  "guard_missing": "Use tolist or recursive scalar conversion before json.dump",
+  "root_cause": "list() on a NumPy array keeps NumPy scalar elements, so json.dump fails on non-native types",
+  "example": "Categories NumPy array converted with list retains np.int64 and json.dump fails",
+  "fix_example": "Convert with np.asarray(value).tolist() or recursively coerce scalars before calling json.dump",
+  "trap": "Array elements are already plain Python types before serialization",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "guillermo-navas-palencia/optbinning",
+    "pr_number": 389,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/guillermo-navas-palencia/optbinning/pull/389#discussion_r3873387798 at optbinning/binning/continuous_binning.py:1131. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/guillermo-navas-palencia/optbinning/pull/389#discussion_r3873387715 at optbinning/binning/binning.py:1218.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-classname-allowlist-misses-subclass-baskets",
+  "bank": "production",
+  "language": "Python",
+  "class": "classname-allowlist-misses-subclass-baskets",
+  "category": "resource-lifecycle",
+  "trigger": "Deletion frees basket ranges only for exact class names in a tuple, missing subclasses.",
+  "guard_missing": "Match the base class or walk the hierarchy before treating an object as basket-free.",
+  "root_cause": "Hard-coded classname tuple omits subclasses like TNtupleD, so deleting them leaks all basket segments.",
+  "example": "Deleting a TNtupleD from a ROOT file frees only its key and leaks all basket segments.",
+  "fix_example": "Detect tree-basket classes by walking the class hierarchy instead of matching a fixed name tuple.",
+  "trap": "Not a bug when only the listed concrete classes are ever written with baskets.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "scikit-hep/uproot",
+    "pr_number": 1846,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ariostas (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/scikit-hep/uproot/pull/1846#discussion_r4682631918 at src/uproot/writing/writable.py:1706.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

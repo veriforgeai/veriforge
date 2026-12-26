@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-receipt-time-overwritten-on-readmission",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "receipt-time-overwritten-on-readmission",
+  "category": "data-integrity",
+  "trigger": "Receipt timestamp column is overwritten when transaction is revived or restored",
+  "guard_missing": "Persist separate first-receipt time preserved across re-admission",
+  "root_cause": "Stored receipt time is overwritten when dropped transactions revive or restore, distorting first-receipt confirmation wait times",
+  "example": "Transaction dropped and rebroadcast records shorter wait than actual",
+  "fix_example": "Persist a nullable first-receipt timestamp set only by actual mempool ingress and preserved across re-admission",
+  "trap": "Receipt time intentionally tracks latest admission only, not first mempool receipt",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "hirosystems/stacks-blockchain-api",
+    "pr_number": 2711,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (GPL-3.0); verbatim comment not stored. Source: https://github.com/hirosystems/stacks-blockchain-api/pull/2711#discussion_r4212375472 at src/datastore/helpers.ts:1361.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

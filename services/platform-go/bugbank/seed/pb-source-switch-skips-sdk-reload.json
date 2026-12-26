@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-source-switch-skips-sdk-reload",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "source-switch-skips-sdk-reload",
+  "category": "ui-state",
+  "trigger": "Source selection change updates only UI state, never reloading the SDK instance",
+  "guard_missing": "Reload the instance whenever the selected source changes and refresh provider and state together",
+  "root_cause": "Source toggle updates sdkSource state only; loader effect never reruns, leaving old SDK instance active.",
+  "example": "Toggling source keeps old loadedSDK and provider while UI shows new choice; tests hit wrong SDK",
+  "fix_example": "Trigger SDK load and provider refresh in a useEffect keyed on sdkSource, updating state atomically.",
+  "trap": "Loader effect already depends on source state, or instance swaps elsewhere on change.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "base/account-sdk",
+    "pr_number": 217,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by spencerstock (MIT); verbatim comment not stored. Source: https://github.com/base/account-sdk/pull/217#discussion_r2985115086 at examples/testapp/src/pages/e2e-test/index.page.tsx:185.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-clean-stream-end-reconnect-skips-backoff",
+  "bank": "production",
+  "language": "Python",
+  "class": "clean-stream-end-reconnect-skips-backoff",
+  "category": "error-handling",
+  "trigger": "reconnect loop on clean stream end sleeps without growing delay",
+  "guard_missing": "increase reconnect delay each iteration including clean stream closes",
+  "root_cause": "Clean stream-end reconnect sleeps a fixed delay without growing it, causing tight reconnect loop",
+  "example": "account without locks closes stream immediately and client reconnects once a second forever",
+  "fix_example": "Grow reconnect delay exponentially after clean stream end too, resetting delay after each received batch",
+  "trap": "Not a bug when clean stream end only happens after long-lived sessions",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "iMicknl/ha-nest-protect",
+    "pr_number": 511,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by iMicknl (MIT); verbatim comment not stored. Source: https://github.com/iMicknl/ha-nest-protect/pull/511#discussion_r3656014492 at custom_components/nest_protect/pynest/grpc_client.py:491.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

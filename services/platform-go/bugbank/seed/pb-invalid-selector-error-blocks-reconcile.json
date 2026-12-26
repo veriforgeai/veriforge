@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-invalid-selector-error-blocks-reconcile",
+  "bank": "production",
+  "language": "Go",
+  "class": "invalid-selector-error-blocks-reconcile",
+  "category": "error-handling",
+  "trigger": "Invalid user selector fails parsing and returns error to reconcile loop",
+  "guard_missing": "Log invalid selector, treat as empty, skip returning reconcile error",
+  "root_cause": "Unvalidated user selector parse error fails reconcile, stalling stale certificate cleanup",
+  "example": "Malformed selector operator makes reconcile fail and stale certificate cleanup stall",
+  "fix_example": "Log invalid selector, treat it as admitting nothing, return no reconcile error",
+  "trap": "Not a bug if selector is schema-validated or reconcile errors retry",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "gardener/cert-management",
+    "pr_number": 904,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Vincinator (Apache-2.0); verbatim comment not stored. Source: https://github.com/gardener/cert-management/pull/904#discussion_r4844783413 at pkg/controller/source/gateways/gatewayapi/allowedroutes.go:73.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

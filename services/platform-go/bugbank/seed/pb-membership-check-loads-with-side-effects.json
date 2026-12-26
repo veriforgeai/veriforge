@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-membership-check-loads-with-side-effects",
+  "bank": "production",
+  "language": "Python",
+  "class": "membership-check-loads-with-side-effects",
+  "category": "api-contract",
+  "trigger": "contains check with path or cycle loads object via get instead of checking keys",
+  "guard_missing": "Only KeyInFileError caught; load side effects and other errors escape",
+  "root_cause": "Membership check resolves paths by loading objects, so errors escape and side effects register trees.",
+  "example": "Membership test builds and registers tree, changing length and raising TypeError on file-like objects",
+  "fix_example": "Check key existence directory by directory with get_key, without loading or building objects.",
+  "trap": "Not a bug when membership documents loading objects or only plain keys tested",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "scikit-hep/uproot",
+    "pr_number": 1850,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by ariostas (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/scikit-hep/uproot/pull/1850#discussion_r4699145470 at src/uproot/writing/writable.py:689.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

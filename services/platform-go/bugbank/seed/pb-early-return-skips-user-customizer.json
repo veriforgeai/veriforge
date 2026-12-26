@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-early-return-skips-user-customizer",
+  "bank": "production",
+  "language": "Python",
+  "class": "early-return-skips-user-customizer",
+  "category": "api-contract",
+  "trigger": "Early return in generated config skips applying the user customizer hook.",
+  "guard_missing": "Apply user customization before any early-return path in generation.",
+  "root_cause": "Generated no-op rewrite returns early before user customizer runs, dropping user-supplied function code and associations.",
+  "example": "Default no-op rewrite returns early and drops user viewer-request authorization function.",
+  "fix_example": "Apply user customization before any early return, or preserve customized functions and associations when skipping rewrite.",
+  "trap": "Not a bug when the early return happens only after customization already applied.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "stelviodev/stelvio",
+    "pr_number": 354,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sebst (Apache-2.0); verbatim comment not stored. Source: https://github.com/stelviodev/stelvio/pull/354#discussion_r4276570047 at stelvio/aws/cloudfront/origins/base.py:131.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

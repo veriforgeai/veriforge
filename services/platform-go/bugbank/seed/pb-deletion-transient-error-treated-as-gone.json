@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-deletion-transient-error-treated-as-gone",
+  "bank": "production",
+  "language": "Go",
+  "class": "deletion-transient-error-treated-as-gone",
+  "category": "error-handling",
+  "trigger": "When deleting, a transient API error during initialization counts as resource gone",
+  "guard_missing": "Treat only permanent not-found errors as gone; propagate transient errors so deletion retries",
+  "root_cause": "Deletion treats any initialization error as resource gone, skipping cleanup on transient failures.",
+  "example": "API timeout while deleting a resource removes its finalizer without unbinding external resource.",
+  "fix_example": "Propagate transient errors; treat only permanent not-found errors as gone before removing finalizer.",
+  "trap": "Not a bug when error is permanent not-found sentinel confirming resource gone",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "anynines/klutchio",
+    "pr_number": 151,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by haiderShah-HS (Apache-2.0); verbatim comment not stored. Source: https://github.com/anynines/klutchio/pull/151#discussion_r3749194490 at provider-anynines/internal/controller/servicebinding/servicebinding.go:193.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

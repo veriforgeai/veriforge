@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-global-lock-timeout-misread-as-pending",
+  "bank": "production",
+  "language": "Python",
+  "class": "global-lock-timeout-misread-as-pending",
+  "category": "error-handling",
+  "trigger": "Backend with database-wide exclusive locks maps any lock timeout to row contention.",
+  "guard_missing": "Verify the target row is actually locked or restrict mapping to row-level locks.",
+  "root_cause": "Any lock timeout maps to quote pending, though SQLite takes a database-wide exclusive lock.",
+  "example": "SQLite writer lock exhaustion reported as pending quote although the quote is settled.",
+  "fix_example": "Restrict the pending-quote mapping to row-level locks, or verify the locked row first.",
+  "trap": "When the storage engine only ever locks the target row.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cashubtc/nutshell",
+    "pr_number": 1302,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by callebtc (MIT); verbatim comment not stored. Source: https://github.com/cashubtc/nutshell/pull/1302#discussion_r4865154440 at cashu/mint/ledger.py:986.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

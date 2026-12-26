@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-legacy-format-row-rejected-by-model",
+  "bank": "production",
+  "language": "Python",
+  "class": "legacy-format-row-rejected-by-model",
+  "category": "api-contract",
+  "trigger": "Query deliberately matches legacy rows that the reconstruction model rejects as invalid.",
+  "guard_missing": "Normalize legacy encoding before validation or accept both lengths in the model.",
+  "root_cause": "The query deliberately matches legacy 130-character rows that model validation then rejects as invalid.",
+  "example": "Lookup includes 130-character uncompressed keys while the model accepts only 66-character keys.",
+  "fix_example": "Canonicalize the legacy encoding before validation, or accept both key lengths in the model.",
+  "trap": "When legacy uncompressed row formats can no longer exist in the database.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cashubtc/nutshell",
+    "pr_number": 1302,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by callebtc (MIT); verbatim comment not stored. Source: https://github.com/cashubtc/nutshell/pull/1302#discussion_r4865154379 at cashu/mint/crud.py:797.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

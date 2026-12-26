@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-validator-accepts-urls-rejected-by-resolver",
+  "bank": "production",
+  "language": "Python",
+  "class": "validator-accepts-urls-rejected-by-resolver",
+  "category": "api-contract",
+  "trigger": "Validator permits colons and slashes, so URLs, paths and IPv6 pass before DNS fails.",
+  "guard_missing": "Restrict validation to hostnames and IPv4, or parse URLs to extract a hostname.",
+  "root_cause": "Regex allows colons and slashes, so URLs and paths pass validation then fail DNS resolution.",
+  "example": "Target http://example.com/path passes validation and then fails inside socket.gethostbyname.",
+  "fix_example": "Restrict validator to hostnames and IPv4, or parse URLs and resolve the extracted hostname.",
+  "trap": "Not a bug when downstream parses URLs and resolves extracted hostnames, never raw targets.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "santosomar/AI-agents-for-cybersecurity",
+    "pr_number": 98,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/santosomar/AI-agents-for-cybersecurity/pull/98#discussion_r2935996656 at part5_agents_and_tools/crewai_example/vulnerability_management/src/vulnerability_management/tools/custom_tool.py:24.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

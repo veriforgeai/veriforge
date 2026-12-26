@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-hardcoded-platform-error-message-diverges",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "hardcoded-platform-error-message-diverges",
+  "category": "api-contract",
+  "trigger": "Shared abort reason hardcodes one runtime's DOMException message, not platform default",
+  "guard_missing": "no runtime-derived reason; consumers in browsers see a different message string",
+  "root_cause": "Cached AbortError hardcodes one runtime's message; browsers get that text, not their default",
+  "example": "Cached DOMException with Node's abort text returned as reason in Chrome and Firefox",
+  "fix_example": "Derive shared reason by aborting a fresh AbortController and reading signal.reason in the target realm",
+  "trap": "Safe when callers inspect only error name, never message",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "anonrig/router",
+    "pr_number": 177,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by anonrig (MIT); verbatim comment not stored. Source: https://github.com/anonrig/router/pull/177#discussion_r3825738174 at packages/router-core/src/utils.ts:186.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

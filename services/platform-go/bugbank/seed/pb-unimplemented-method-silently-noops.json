@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unimplemented-method-silently-noops",
+  "bank": "production",
+  "language": "Python",
+  "class": "unimplemented-method-silently-noops",
+  "category": "error-handling",
+  "trigger": "Method body replaced with pass instead of raising NotImplementedError",
+  "guard_missing": "No exception or assert signals that the method is unimplemented",
+  "root_cause": "Stub body replaced with pass, so missing subclass override silently no-ops instead of raising.",
+  "example": "Subclass override leaves inherited stub as a silent no-op and callers trust it",
+  "fix_example": "Implement the base method's behaviour, or keep raising an explicit unimplemented error on missing overrides.",
+  "trap": "Not a bug when method is an optional hook whose no-op callers tolerate.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "vitchyr/multiworld",
+    "pr_number": 13,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by vitchyr (NOASSERTION); verbatim comment not stored. Source: https://github.com/vitchyr/multiworld/pull/13#discussion_r208674272 at multiworld/envs/mujoco/sawyer_reach_torque/sawyer_reach_torque_env.py:257.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

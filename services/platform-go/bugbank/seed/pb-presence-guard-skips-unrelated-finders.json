@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-presence-guard-skips-unrelated-finders",
+  "bank": "production",
+  "language": "Python",
+  "class": "presence-guard-skips-unrelated-finders",
+  "category": "api-contract",
+  "trigger": "install() returns early when any finder of the same type is already on sys.meta_path",
+  "guard_missing": "Match existing finders by package identity before skipping installation",
+  "root_cause": "Install skips when any same-type finder is present, so a second editable package never registers its finder.",
+  "example": "Two editable packages in one environment both register finders; the second package's modules fail to import",
+  "fix_example": "Match existing finders by package identity before skipping installation.",
+  "trap": "Not a bug when only one editable package per environment is supported.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "scikit-build/scikit-build-core",
+    "pr_number": 1297,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/scikit-build/scikit-build-core/pull/1297#discussion_r3330270409 at src/scikit_build_core/resources/_editable_redirect.py:439.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

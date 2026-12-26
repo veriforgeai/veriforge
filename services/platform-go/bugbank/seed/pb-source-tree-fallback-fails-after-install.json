@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-source-tree-fallback-fails-after-install",
+  "bank": "production",
+  "language": "Python",
+  "class": "source-tree-fallback-fails-after-install",
+  "category": "error-handling",
+  "trigger": "Unknown platform name falls back to reading path inside source tree",
+  "guard_missing": "Fallback checked only under ImportError, not unknown name, and leaks path",
+  "root_cause": "Unknown platform falls through to source-tree path, raising FileNotFoundError naming internal crates path.",
+  "example": "Installed package raises FileNotFoundError naming crates directory, not unknown-platform error",
+  "fix_example": "Raise domain error naming unknown platform; keep source-tree fallback only for ImportError failures.",
+  "trap": "Not a bug when package runs from source tree or fallback is explicitly guarded",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "netdevops/hier_config",
+    "pr_number": 302,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jtdub (MIT); verbatim comment not stored. Source: https://github.com/netdevops/hier_config/pull/302#discussion_r4055842247 at hier_config/platforms/driver_base.py:222.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-balance-precheck-omits-l1-security-fee",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "balance-precheck-omits-l1-security-fee",
+  "category": "data-integrity",
+  "trigger": "Precheck compares value plus L2 gas only, ignoring the L1 security fee some chains add.",
+  "guard_missing": "Fee helper must include the chain's L1 security fee in the compared total.",
+  "root_cause": "Precheck compares value plus L2 gas only, omitting the L1 security fee on chains that charge it.",
+  "example": "On Base an account covering L2 gas but not the L1 fee passes precheck and still fails submission.",
+  "fix_example": "Include the chain's L1 security fee in the gas cost total compared against balance.",
+  "trap": "Not a bug on chains that do not charge a separate L1 security fee.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "rainbow-me/browser-extension",
+    "pr_number": 2262,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by DanielSinclair (GPL-3.0); verbatim comment not stored. Source: https://github.com/rainbow-me/browser-extension/pull/2262#discussion_r3049295233 at src/core/utils/insufficientFundsError.ts:77.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

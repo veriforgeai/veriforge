@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-clone-inherits-stale-sync-record",
+  "bank": "production",
+  "language": "Rust",
+  "class": "clone-inherits-stale-sync-record",
+  "category": "data-integrity",
+  "trigger": "Copied config inherits sync marker while identity check misses in-place rule mutation",
+  "guard_missing": "Validate sync against content fingerprint or reset inherited sync",
+  "root_cause": "Clone inherits sync record; sync_rules_if_stale checks only object identity, so in-place mutation goes unseen and stale rules render",
+  "example": "Deepcopied router renders old rules after original driver rules were cleared",
+  "fix_example": "Compare a rules fingerprint in sync_rules_if_stale, or do not inherit sync record when cloning.",
+  "trap": "Inherited sync always matches immutable rules.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "netdevops/hier_config",
+    "pr_number": 322,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jtdub (MIT); verbatim comment not stored. Source: https://github.com/netdevops/hier_config/pull/322#discussion_r4876548501 at crates/hier_config_py/src/root.rs:1327.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

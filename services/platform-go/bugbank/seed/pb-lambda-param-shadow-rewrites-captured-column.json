@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-lambda-param-shadow-rewrites-captured-column",
+  "bank": "production",
+  "language": "Python",
+  "class": "lambda-param-shadow-rewrites-captured-column",
+  "category": "api-contract",
+  "trigger": "Lambda rewrite matches parameter names, also rewriting same-named captured columns",
+  "guard_missing": "Mark actual parameter references before building callable, not by name later",
+  "root_cause": "Name matching makes captured columns sharing parameter name into parameter references.",
+  "example": "Parameters left and right compare column left; comparison becomes each element against itself",
+  "fix_example": "Mark parameter references before callable construction instead of matching column names later.",
+  "trap": "Not a bug when no column name matches comparator parameters",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "eakmanrq/sqlframe",
+    "pr_number": 698,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/eakmanrq/sqlframe/pull/698#discussion_r4384843006 at sqlframe/trino/functions.py:29.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

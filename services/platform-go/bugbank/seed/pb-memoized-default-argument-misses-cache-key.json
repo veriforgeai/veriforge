@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-memoized-default-argument-misses-cache-key",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "memoized-default-argument-misses-cache-key",
+  "category": "data-integrity",
+  "trigger": "memoized helper called once with omitted default arg and once with explicit false",
+  "guard_missing": "pass explicit default values so memoization cache keys match across callers",
+  "root_cause": "Caller omits the second argument, so memoization caches undefined separately from explicit false, duplicating work",
+  "example": "React.cache getDidDoc(did) and getDidDoc(did, false) produce separate cache entries",
+  "fix_example": "Pass the explicit default argument false at every call site so memoization keys match",
+  "trap": "Memoizer normalizes default arguments, or the helper accepts only one parameter",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "frontpagefyi/frontpage",
+    "pr_number": 339,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by will-corrigan (MIT); verbatim comment not stored. Source: https://github.com/frontpagefyi/frontpage/pull/339#discussion_r3029280368 at packages/frontpage/lib/data/atproto/did.ts:91.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

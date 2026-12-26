@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-default-source-nil-check-misreads-configured",
+  "bank": "production",
+  "language": "Go",
+  "class": "default-source-nil-check-misreads-configured",
+  "category": "error-handling",
+  "trigger": "Guard checks pointer non-nil; default source is always non-nil and unconfigured",
+  "guard_missing": "Test configured flag set only by valid YAML or database config",
+  "root_cause": "Guard checks only non-nil pointer; default source is non-nil but unconfigured, warning always.",
+  "example": "Every deployment without optional service logs warning because default source is non-nil",
+  "fix_example": "Require non-nil source and IsConfigured() flag; only valid YAML or database config suppresses warning.",
+  "trap": "No bug when unconfigured sources are nil, not default-constructed objects",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Icinga/icingadb",
+    "pr_number": 1220,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by oxzi (GPL-2.0); verbatim comment not stored. Source: https://github.com/Icinga/icingadb/pull/1220#discussion_r4376634810 at cmd/icingadb/main.go:247.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

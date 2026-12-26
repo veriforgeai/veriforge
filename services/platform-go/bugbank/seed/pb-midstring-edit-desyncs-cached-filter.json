@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-midstring-edit-desyncs-cached-filter",
+  "bank": "production",
+  "language": "Rust",
+  "class": "midstring-edit-desyncs-cached-filter",
+  "category": "ui-state",
+  "trigger": "Typing appends to the cached filter string even when the cursor moved into the middle.",
+  "guard_missing": "No recomputation of filter from the input slice between filter start and cursor.",
+  "root_cause": "Character typed mid-input is pushed onto cached filter, so cache no longer mirrors input span",
+  "example": "Moving the cursor backward then typing corrupts the filter mirror of the input range.",
+  "fix_example": "Recompute emoji filter from the input slice between filter start and cursor after each edit",
+  "trap": "When the cursor always remains at the end of the filtered range",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "YetAnotherMechanicusEnjoyer/vimcord",
+    "pr_number": 3,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/YetAnotherMechanicusEnjoyer/vimcord/pull/3#discussion_r2701831651 at src/ui/events.rs:28.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

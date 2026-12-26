@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-failed-rebase-reset-wipes-preexisting-changes",
+  "bank": "production",
+  "language": "Go",
+  "class": "failed-rebase-reset-wipes-preexisting-changes",
+  "category": "data-integrity",
+  "trigger": "Failed single-branch rebase triggers unconditional discard, cleaning pre-existing tracked and untracked changes",
+  "guard_missing": "Check working tree before rebase and restrict recovery to attempt changes",
+  "root_cause": "Failed rebase cleanup runs a hard reset unconditionally, deleting pre-existing tracked and untracked changes.",
+  "example": "Failed merge cleanup runs reset hard, deleting earlier workflow step edits before clean-tree check",
+  "fix_example": "Verify the tree state before recovery and discard only changes created by the rebase attempt.",
+  "trap": "A merge is genuinely in progress, so the discard is safe",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ariga/atlas-action",
+    "pr_number": 559,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/ariga/atlas-action/pull/559#discussion_r4725112667 at atlasaction/stack.go:141.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

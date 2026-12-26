@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-platform-lookup-rejects-cpu-sentinel",
+  "bank": "production",
+  "language": "Python",
+  "class": "platform-lookup-rejects-cpu-sentinel",
+  "category": "api-contract",
+  "trigger": "Device type is a non-platform sentinel such as 'cpu' passed to allocate.",
+  "guard_missing": "Keep registry lookup inside branch for real accelerator types.",
+  "root_cause": "allocate() calls Platform.get_platform(device_type) unconditionally, so the cpu sentinel hits unregistered CPU and raises ValueError",
+  "example": "Allocator maps device type to Ray resource name for every value, including 'cpu'.",
+  "fix_example": "Keep registry lookup inside branch for real accelerator types; map cpu directly to CPU resource.",
+  "trap": "Every caller passes only registered accelerator device types.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "modelscope/twinkle",
+    "pr_number": 477,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/modelscope/twinkle/pull/477#discussion_r4834851398 at twinkle_cs/server/src/twinkle_server/resources/allocation.py:80.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

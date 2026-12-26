@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-fanout-error-despite-peer-success",
+  "bank": "production",
+  "language": "Go",
+  "class": "fanout-error-despite-peer-success",
+  "category": "error-handling",
+  "trigger": "Broadcasting the same transaction to every replicated backend and returning any error",
+  "guard_missing": "Succeed once any backend broadcasts and fail only when all backends fail",
+  "root_cause": "PayFee fans out to every backend and returns any error, even when another backend already broadcast.",
+  "example": "First backend broadcasts the fee transaction and second fails; call returns error",
+  "fix_example": "Broadcast once or succeed when any backend broadcasts successfully; fail only when all backends fail.",
+  "trap": "Not a bug when the fan-out is read-only or every backend must acknowledge.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "decred/dcrstakepool",
+    "pr_number": 625,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by itswisdomagain (NOASSERTION); verbatim comment not stored. Source: https://github.com/decred/dcrstakepool/pull/625#discussion_r425507022 at stakepooldclient/stakepooldclient.go:773.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

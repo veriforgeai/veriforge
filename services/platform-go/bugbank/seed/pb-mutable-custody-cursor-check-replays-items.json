@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-mutable-custody-cursor-check-replays-items",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "mutable-custody-cursor-check-replays-items",
+  "category": "api-contract",
+  "trigger": "Issued cursor position validated against mutable custody rows changes meaning after NFT transfer",
+  "guard_missing": "Validate cursor against immutable canonical receipt event log, not current ownership",
+  "root_cause": "Cursor exact-match checks mutable custody rows; after transfer the row vanishes, so cursor widens and replays items.",
+  "example": "Cursor widens to block top after transfer and replays NFTs already returned",
+  "fix_example": "Validate cursor against immutable canonical receipt event log so position survives ownership changes.",
+  "trap": "When custody rows are append-only and ownership never changes after issue",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "hirosystems/stacks-blockchain-api",
+    "pr_number": 2743,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (GPL-3.0); verbatim comment not stored. Source: https://github.com/hirosystems/stacks-blockchain-api/pull/2743#discussion_r4483510071 at src/datastore/v3/pg-store-v3.ts:731.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

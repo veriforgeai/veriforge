@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-future-timestamp-breaks-unbounded-histogram",
+  "bank": "production",
+  "language": "Python",
+  "class": "future-timestamp-breaks-unbounded-histogram",
+  "category": "api-contract",
+  "trigger": "date histogram query lacks upper bound and data may contain future timestamps",
+  "guard_missing": "no upper time clamp to now when end date is unspecified",
+  "root_cause": "Date histogram without an end date sets no upper bound, so future timestamps explode bucket counts.",
+  "example": "Wrong device clock sends report years ahead; daily chart builds thousands of buckets and errors",
+  "fix_example": "Default the histogram upper bound to the current time when no end date is supplied.",
+  "trap": "Not a bug when ingest rejects future timestamps or queries always pass an explicit end time",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "openwisp/openwisp-monitoring",
+    "pr_number": 868,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by dee077 (NOASSERTION); verbatim comment not stored. Source: https://github.com/openwisp/openwisp-monitoring/pull/868#discussion_r4961857299 at openwisp_monitoring/db/backends/elasticsearch/client.py:1508.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

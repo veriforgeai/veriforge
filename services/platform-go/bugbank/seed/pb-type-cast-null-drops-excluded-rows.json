@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-type-cast-null-drops-excluded-rows",
+  "bank": "production",
+  "language": "Python",
+  "class": "type-cast-null-drops-excluded-rows",
+  "category": "api-contract",
+  "trigger": "Type-guarded cast yields SQL NULL for other types, exclusion filter drops those rows",
+  "guard_missing": "Filter only matches rows whose type matches the compared value",
+  "root_cause": "Type-guarded cast yields SQL NULL for JSON values of other types, so NOT IN drops those rows",
+  "example": "Not-in filter excluding a string drops numeric JSON values that exist",
+  "fix_example": "Preserve values whose type does not match the cast, or compare as text with explicit type checks",
+  "trap": "All compared JSON values share one type, or NULL rows should be excluded anyway",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "langchain-ai/langchain-postgres",
+    "pr_number": 356,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by manch1915 (MIT); verbatim comment not stored. Source: https://github.com/langchain-ai/langchain-postgres/pull/356#discussion_r4978331564 at langchain_postgres/v2/async_vectorstore.py:1310.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-binary-bound-query-skips-limit-clause-check",
+  "bank": "production",
+  "language": "Python",
+  "class": "binary-bound-query-skips-limit-clause-check",
+  "category": "api-contract",
+  "trigger": "Binding a binary parameter yields bytes query, skipping clause checks applied to strings",
+  "guard_missing": "apply limit-clause handling before template and payload are separated",
+  "root_cause": "Binary parameters turn query into bytes, skipping limit-clause handling so LIMIT BY is mistaken for result limit.",
+  "example": "Bound SELECT with LIMIT BY and query limit returns all groups instead of capped rows",
+  "fix_example": "Normalize query text before bytes conversion and apply LIMIT BY-aware cap handling to both representations.",
+  "trap": "When limit handling runs on the decoded SQL regardless of parameter form",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ClickHouse/clickhouse-connect",
+    "pr_number": 1448,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by polyglotAI-bot (Apache-2.0); verbatim comment not stored. Source: https://github.com/ClickHouse/clickhouse-connect/pull/1448#discussion_r4950635234 at clickhouse_connect/driver/client.py:368.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

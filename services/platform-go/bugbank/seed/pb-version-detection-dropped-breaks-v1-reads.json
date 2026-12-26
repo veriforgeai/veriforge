@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-version-detection-dropped-breaks-v1-reads",
+  "bank": "production",
+  "language": "Go",
+  "class": "version-detection-dropped-breaks-v1-reads",
+  "category": "api-contract",
+  "trigger": "Read path always targets version-two API after dropping mount-version detection, breaking version-one mounts",
+  "guard_missing": "Detect mount version before reading and dispatch to the matching version-one or version-two API",
+  "root_cause": "Handler hardcodes KV v2 get after removing mount version detection, so KV v1 mounts fail reads",
+  "example": "A read against a legacy mount returns 404 because the handler hardcodes the v2 API path.",
+  "fix_example": "Detect mount version via sys/mounts with ui fallback and dispatch to KV v1 or v2 read",
+  "trap": "Tool explicitly supports only KV v2 mounts and documents that limitation",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "hashicorp/vault-mcp-server",
+    "pr_number": 123,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MPL-2.0); verbatim comment not stored. Source: https://github.com/hashicorp/vault-mcp-server/pull/123#discussion_r3562116145 at pkg/tools/kv/read_secret.go:72.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

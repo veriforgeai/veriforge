@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-user-typehook-suppresses-reference-resolution",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "user-typehook-suppresses-reference-resolution",
+  "category": "api-contract",
+  "trigger": "User-supplied typeHook replaces default hook that resolves schema references",
+  "guard_missing": "Wrap user typeHook so reference resolution still runs before it",
+  "root_cause": "Default typeHook resolving referred schema references is skipped whenever caller supplies a custom typeHook",
+  "example": "Avro options with both typeHook and referredSchemas skip reference resolution",
+  "fix_example": "Always wrap the user typeHook so reference resolution runs first, then delegate to the user hook",
+  "trap": "References and a custom typeHook are mutually exclusive by documented contract",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "kafkajs/confluent-schema-registry",
+    "pr_number": 197,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Nevon (MIT); verbatim comment not stored. Source: https://github.com/kafkajs/confluent-schema-registry/pull/197#discussion_r828226922 at src/AvroHelper.ts:34.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

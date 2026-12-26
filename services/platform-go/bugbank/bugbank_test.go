@@ -1278,7 +1278,7 @@ func TestEmbeddedSeedEntriesValidAndNoProvenanceInPrompt(t *testing.T) {
 	if err != nil {
 		t.Fatalf("SeedEntries() failed: %v", err)
 	}
-	const wantTotalSeeds = 12309
+	const wantTotalSeeds = 12529
 	if len(seeds) != wantTotalSeeds {
 		t.Fatalf("len(SeedEntries()) = %d, want %d", len(seeds), wantTotalSeeds)
 	}
@@ -1294,10 +1294,10 @@ func TestEmbeddedSeedEntriesValidAndNoProvenanceInPrompt(t *testing.T) {
 	wantLangCounts := map[string]int{
 		"Markdown":   2,
 		"JavaScript": 166,
-		"TypeScript": 3306,
-		"Python":     2501,
-		"Go":         3986,
-		"Rust":       2344,
+		"TypeScript": 3345,
+		"Python":     2593,
+		"Go":         4039,
+		"Rust":       2380,
 		"TOML":       1,
 		"YAML":       3,
 	}
@@ -1439,8 +1439,8 @@ func TestEmbeddedSeedEntriesValidAndNoProvenanceInPrompt(t *testing.T) {
 		}
 	}
 	// Every embedded seed entry is curated after the legacy backfill pass.
-	if curatedCount != 12309 {
-		t.Errorf("curated seed count = %d, want 12309", curatedCount)
+	if curatedCount != 12529 {
+		t.Errorf("curated seed count = %d, want 12529", curatedCount)
 	}
 }
 

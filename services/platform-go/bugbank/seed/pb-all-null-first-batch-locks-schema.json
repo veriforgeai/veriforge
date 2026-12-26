@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-all-null-first-batch-locks-schema",
+  "bank": "production",
+  "language": "Python",
+  "class": "all-null-first-batch-locks-schema",
+  "category": "api-contract",
+  "trigger": "All-null first batch infers Arrow null type so later non-null batches fail cast",
+  "guard_missing": "Declare stable dtypes for optional columns before writing the first batch",
+  "root_cause": "All-null first batch infers Arrow null type, so later non-null rows fail schema cast.",
+  "example": "Captures missing orchestrator metadata lock task_id to null type; later rows raise cast error",
+  "fix_example": "Cast optional columns to explicit stable Arrow types before the first batch initializes the writer schema.",
+  "trap": "Not a bug when writer schema is explicit or inference sees later batch values.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "huggingface/agentcap",
+    "pr_number": 18,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/huggingface/agentcap/pull/18#discussion_r3364074646 at src/agentcap/export.py:213.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-mixed-accessor-crashes-dict-only-helper",
+  "bank": "production",
+  "language": "Python",
+  "class": "mixed-accessor-crashes-dict-only-helper",
+  "category": "api-contract",
+  "trigger": "History mixes SDK message objects and dicts; one helper reads attributes, another calls get().",
+  "guard_missing": "Normalize entries once or use the same dict-or-attribute accessor in every helper.",
+  "root_cause": "History accepts SDK message objects but intent helper calls get(), raising AttributeError and failing open.",
+  "example": "Guardrail analysis of ChatCompletionMessage history raises AttributeError, failing open without blocking.",
+  "fix_example": "Use one dict-or-attribute accessor across history helpers, or normalize entries first.",
+  "trap": "Not a bug when all history entries are dicts or error blocks execution.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "openai/openai-guardrails-python",
+    "pr_number": 135,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by dpiet-oai (MIT); verbatim comment not stored. Source: https://github.com/openai/openai-guardrails-python/pull/135#discussion_r4093457180 at src/guardrails/checks/text/prompt_injection_detection.py:221.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

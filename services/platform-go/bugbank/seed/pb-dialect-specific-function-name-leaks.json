@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-dialect-specific-function-name-leaks",
+  "bank": "production",
+  "language": "Python",
+  "class": "dialect-specific-function-name-leaks",
+  "category": "api-contract",
+  "trigger": "Function built as dialect-specific anonymous call keeps name when rendered elsewhere",
+  "guard_missing": "Keep canonical expression; translate to dialect name only during SQL generation",
+  "root_cause": "ClickHouse path builds anonymous arraySort, so other dialects render the non-canonical name.",
+  "example": "ClickHouse selects array-sort; default Spark output emits camel-case function name.",
+  "fix_example": "Build canonical ArraySort expression and translate to ClickHouse name only during SQL generation.",
+  "trap": "Not a bug when expression always rendered for its creating dialect",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "eakmanrq/sqlframe",
+    "pr_number": 689,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/eakmanrq/sqlframe/pull/689#discussion_r4382077626 at sqlframe/base/functions.py:2665.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

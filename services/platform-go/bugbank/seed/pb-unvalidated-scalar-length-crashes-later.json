@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unvalidated-scalar-length-crashes-later",
+  "bank": "production",
+  "language": "Python",
+  "class": "unvalidated-scalar-length-crashes-later",
+  "category": "api-contract",
+  "trigger": "Model accepts arbitrary-length hex keys without validating exact scalar length.",
+  "guard_missing": "Validate each scalar is exactly 32 bytes at parse time.",
+  "root_cause": "Scalar fields skip length validation; oversized keys construct but crash later at curve operations.",
+  "example": "Oversized key parses then raises IndexError during tweak addition instead of validation error.",
+  "fix_example": "Validate every scalar is exactly 32 bytes at parse time and reject other lengths.",
+  "trap": "When key length is validated before curve operations.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cashubtc/nutshell",
+    "pr_number": 999,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by thesimplekid (MIT); verbatim comment not stored. Source: https://github.com/cashubtc/nutshell/pull/999#discussion_r4216890107 at cashu/core/base.py:170.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

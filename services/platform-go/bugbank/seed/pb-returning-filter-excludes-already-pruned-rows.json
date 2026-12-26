@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-returning-filter-excludes-already-pruned-rows",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "returning-filter-excludes-already-pruned-rows",
+  "category": "data-integrity",
+  "trigger": "Update query filters on old state, omitting previously pruned rows from results",
+  "guard_missing": "Return metadata for all affected transactions regardless of prior prune state",
+  "root_cause": "Update returning only unpruned rows omits transactions already pruned by replace-by-fee, losing confirmation metadata",
+  "example": "Already pruned replaced-by-fee transaction mined in a block lacks receipt metadata",
+  "fix_example": "Return metadata for all block transaction IDs; limit removals and count decrements to transitioned rows",
+  "trap": "Consumers only need rows this update actually transitioned from unpruned state",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "hirosystems/stacks-blockchain-api",
+    "pr_number": 2711,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (GPL-3.0); verbatim comment not stored. Source: https://github.com/hirosystems/stacks-blockchain-api/pull/2711#discussion_r4212375551 at src/datastore/pg-write-store.ts:4419.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

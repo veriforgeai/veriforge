@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-directory-read-error-bypasses-check-gate",
+  "bank": "production",
+  "language": "Rust",
+  "class": "directory-read-error-bypasses-check-gate",
+  "category": "error-handling",
+  "trigger": "Any read_dir error returns Ok, so permission failures silently skip all pre-merge scripts.",
+  "guard_missing": "Ignore only NotFound as no gate; propagate or fail closed on other read errors.",
+  "root_cause": "read_dir error maps to Ok and entry errors are discarded, so an unreadable checks directory passes silently.",
+  "example": "The pre-merge checks directory exists but is unreadable, so submit passes without running required scripts.",
+  "fix_example": "Treat only NotFound as no gate; propagate other read_dir and entry errors to block submit.",
+  "trap": "Not a bug when missing or unreadable checks intentionally mean no gate.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "tidepool-heavy-industries/exomonad",
+    "pr_number": 933,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/tidepool-heavy-industries/exomonad/pull/933#discussion_r3360243627 at rust/exo-policy/src/tools/submit.rs:70. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/tidepool-heavy-industries/exomonad/pull/935#discussion_r3360273496 at rust/exo-policy/src/tools/submit.rs:71.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

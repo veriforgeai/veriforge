@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-inner-transaction-rolls-back-suppressed-exit",
+  "bank": "production",
+  "language": "Python",
+  "class": "inner-transaction-rolls-back-suppressed-exit",
+  "category": "data-integrity",
+  "trigger": "Transaction context nested inside context suppressing zero exit exception",
+  "guard_missing": "Outer context must convert or suppress exit exception before transaction exits",
+  "root_cause": "Inner transaction sees exit exception before command context suppresses it, rolling back.",
+  "example": "with command, transaction(): typer.Exit(0) rolls back before command suppresses it.",
+  "fix_example": "Nest transaction outside command context so suppression precedes commit decision.",
+  "trap": "Not a bug when transaction context wraps suppressing context on outside",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "django-commons/django-typer",
+    "pr_number": 323,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/django-commons/django-typer/pull/323#discussion_r3938400881 at src/django_typer/management/__init__.py:3717.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-inherited-sigterm-handler-swallows-signal",
+  "bank": "production",
+  "language": "Python",
+  "class": "inherited-sigterm-handler-swallows-signal",
+  "category": "concurrency",
+  "trigger": "Forked worker keeps parent SIGTERM handler until initialization resets default",
+  "guard_missing": "Block SIGTERM in parent around fork and restore previous mask",
+  "root_cause": "Forked worker inherits the parent SIGTERM handler until its initializer runs, so an early terminate signal is lost",
+  "example": "Pool terminates a freshly forked worker in the window and worker hangs on queue lock",
+  "fix_example": "Block SIGTERM around forking with pthread_sigmask, restore the previous mask afterwards, and unblock in the worker initializer",
+  "trap": "The child resets signal handlers to default before any signal can arrive",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "lightseekorg/TorchSpec",
+    "pr_number": 236,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by lightseek-bot (MIT); verbatim comment not stored. Source: https://github.com/lightseekorg/TorchSpec/pull/236#discussion_r5034714765 at torchspec/data/dataset.py:569.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

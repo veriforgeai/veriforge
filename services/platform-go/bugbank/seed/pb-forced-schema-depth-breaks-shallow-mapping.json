@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-forced-schema-depth-breaks-shallow-mapping",
+  "bank": "production",
+  "language": "Python",
+  "class": "forced-schema-depth-breaks-shallow-mapping",
+  "category": "api-contract",
+  "trigger": "subclass forces three-part depth for one- or two-part mapping schema",
+  "guard_missing": "derive lookup paths from supplied schema's actual nesting depth",
+  "root_cause": "Subclass forces schema depth three, so one- and two-part mapping paths normalize wrongly and lookups miss",
+  "example": "one-part mapping schema orders fails offline lookup and falls back",
+  "fix_example": "Derive lookup depth from supplied schema's actual table path nesting instead of forcing three",
+  "trap": "Not a bug when every supplied schema uses three-part qualified names",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "eakmanrq/sqlframe",
+    "pr_number": 681,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/eakmanrq/sqlframe/pull/681#discussion_r4379656534 at sqlframe/trino/catalog.py:29.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-eager-expand-all-nodes-freezes-ui",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "eager-expand-all-nodes-freezes-ui",
+  "category": "ui-state",
+  "trigger": "Tree transformer expands every node of a very large UAST instead of first two levels",
+  "guard_missing": "Collapse deep nodes by default and expand lazily when opened",
+  "root_cause": "Tree transformer expands every UAST node instead of two levels, so large source files hang the browser.",
+  "example": "A large source file renders an expanded UAST tree and hangs the browser",
+  "fix_example": "Expand only the first two levels and load deeper nodes lazily when opened.",
+  "trap": "Not a bug when trees are small or expansion is virtualized.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "src-d/gitbase-web",
+    "pr_number": 279,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by smacker (GPL-3.0); verbatim comment not stored. Source: https://github.com/src-d/gitbase-web/pull/279#discussion_r230824981 at frontend/src/components/UASTViewer.js:46.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

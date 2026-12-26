@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-repeated-payments-flag-reopens-settled-quote",
+  "bank": "production",
+  "language": "Python",
+  "class": "repeated-payments-flag-reopens-settled-quote",
+  "category": "data-integrity",
+  "trigger": "Reusable-payments flag disables the amount cap guard for single-use invoice quotes.",
+  "guard_missing": "Restrict the repeated-payments bypass to reusable payment methods only.",
+  "root_cause": "The repeated-payments flag skips the amount cap for single-use quotes, allowing double crediting.",
+  "example": "Internally settled bolt11 quote gets externally paid again and minted twice.",
+  "fix_example": "Apply the repeated-payments bypass only to reusable methods, keeping the cap for single-use invoices.",
+  "trap": "When the payment method is genuinely reusable.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cashubtc/nutshell",
+    "pr_number": 1131,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by osygy (MIT); verbatim comment not stored. Source: https://github.com/cashubtc/nutshell/pull/1131#discussion_r4363029686 at cashu/mint/ledger.py:786.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

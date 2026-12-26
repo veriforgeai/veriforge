@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-sync-update-omits-deprecated-flag-reset",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "sync-update-omits-deprecated-flag-reset",
+  "category": "data-integrity",
+  "trigger": "Sync update writes only rate fields, leaving stale deprecated markers",
+  "guard_missing": "Clearing deprecated, deprecatedAt and deprecatedReason when model reappears",
+  "root_cause": "Update writes only rate fields; reappearing models keep stale deprecated markers, stay filtered.",
+  "example": "Temporarily deprecated model stays hidden after pricing sync finds it again",
+  "fix_example": "Set deprecated false, deprecatedAt and deprecatedReason null in update payload for matched models",
+  "trap": "No bug if sync never deprecates or listings show deprecated rows",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "AIGNE-io/aigne-hub",
+    "pr_number": 528,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by xiaomoziyi (NOASSERTION); verbatim comment not stored. Source: https://github.com/AIGNE-io/aigne-hub/pull/528#discussion_r2957412101 at blocklets/core/api/src/routes/ai-providers.ts:1595.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

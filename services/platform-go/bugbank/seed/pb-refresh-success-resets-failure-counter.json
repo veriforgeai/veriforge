@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-refresh-success-resets-failure-counter",
+  "bank": "production",
+  "language": "Python",
+  "class": "refresh-success-resets-failure-counter",
+  "category": "error-handling",
+  "trigger": "Refresh records success after failure, resetting counter so reauthentication never fires",
+  "guard_missing": "Record success only after real session use, never after token refresh",
+  "root_cause": "Refresh records success immediately after 401 failure, resetting counter so reauthentication never triggers",
+  "example": "Token refresh counts as success, so consecutive 401 failures never reach reauth threshold",
+  "fix_example": "Record success only after a real session call succeeds, never right after token refresh",
+  "trap": "Not a bug when refresh response itself validates authenticated session state",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "iMicknl/ha-nest-protect",
+    "pr_number": 555,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by iMicknl (MIT); verbatim comment not stored. Source: https://github.com/iMicknl/ha-nest-protect/pull/555#discussion_r3655730727 at custom_components/nest_protect/session.py:179.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

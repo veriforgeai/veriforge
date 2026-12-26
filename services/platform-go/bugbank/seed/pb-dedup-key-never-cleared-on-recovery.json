@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-dedup-key-never-cleared-on-recovery",
+  "bank": "production",
+  "language": "Python",
+  "class": "dedup-key-never-cleared-on-recovery",
+  "category": "data-integrity",
+  "trigger": "incident deduplication keyed by rank, pid and timeout type is never cleared when a stall recovers",
+  "guard_missing": "no removal of the reported key when heartbeat or training progress resumes",
+  "root_cause": "Deduplication key built from rank, pid, and timeout type is never removed on recovery, suppressing later incidents",
+  "example": "A rank stalls, recovers without restart, stalls again, and the second incident is never written",
+  "fix_example": "Remove the deduplication key for that rank and pid when heartbeat or training progress resumes",
+  "trap": "Process restarts on recovery, so a fresh pid produces a new deduplication key",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "flagos-ai/FlagScale",
+    "pr_number": 1243,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by zhaoyinglia (Apache-2.0); verbatim comment not stored. Source: https://github.com/flagos-ai/FlagScale/pull/1243#discussion_r3747390562 at flagscale/runner/heartbeat/monitor.py:175.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

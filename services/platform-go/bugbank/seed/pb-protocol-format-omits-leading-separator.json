@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-protocol-format-omits-leading-separator",
+  "bank": "production",
+  "language": "Rust",
+  "class": "protocol-format-omits-leading-separator",
+  "category": "api-contract",
+  "trigger": "Path-like output formats protocol names without a leading slash.",
+  "guard_missing": "Include separator in format string between concatenated segments.",
+  "root_cause": "Format string omits the leading slash, so serialized multiaddr loses the separator before the segment and fails conformance",
+  "example": "Serializing a certhash entry drops the slash before the certhash segment.",
+  "fix_example": "Include the separator in the format string (for example '/{}') between concatenated protocol segments.",
+  "trap": "Segment already carries its own leading separator.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "multiformats/rust-multiaddr",
+    "pr_number": 60,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by mxinden (NOASSERTION); verbatim comment not stored. Source: https://github.com/multiformats/rust-multiaddr/pull/60#discussion_r1003822322 at src/protocol.rs:567.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust",
+      "protocol-spec"
+    ]
+  }
+}

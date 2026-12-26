@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-lexical-recheck-diverges-from-resolved-verdict",
+  "bank": "production",
+  "language": "Rust",
+  "class": "lexical-recheck-diverges-from-resolved-verdict",
+  "category": "data-integrity",
+  "trigger": "Display classifier re-derives path lexically after enforcement resolved symlink",
+  "guard_missing": "persist resolved verdict from evaluation and reuse it for display",
+  "root_cause": "Display classifier re-derives path lexically after enforcement resolved symlinks, so recorded alerts hide where enforcement actually alerted.",
+  "example": "Write through /tmp symlink hidden as routine while enforcement alerts",
+  "fix_example": "Persist the eval-time resolved path or verdict in alert evidence and classify from it.",
+  "trap": "Not a bug when both classifier and enforcement resolve symlinks identically.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "GenseeAI/gensee-crate",
+    "pr_number": 112,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by yiying-zhang (Apache-2.0); verbatim comment not stored. Source: https://github.com/GenseeAI/gensee-crate/pull/112#discussion_r3943949385 at crate/gensee-crate-rules/src/policy.rs:1136.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

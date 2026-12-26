@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-nil-logger-falls-back-to-default",
+  "bank": "production",
+  "language": "Go",
+  "class": "nil-logger-falls-back-to-default",
+  "category": "api-contract",
+  "trigger": "Nil logger option documented to disable logging emits default output",
+  "guard_missing": "Return a no-op logger when the option is nil",
+  "root_cause": "The logger accessor returns the global default logger when nil, despite documented disabling.",
+  "example": "Caller passes nil logger expecting silence but gets stderr debug logs",
+  "fix_example": "Return a no-op logger when the configured logger is nil.",
+  "trap": "When documentation says nil selects the global default logger.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "balajz/pgxcli",
+    "pr_number": 2,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/balajz/pgxcli/pull/2#discussion_r2835924238 at internal/completer/completer.go:32.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

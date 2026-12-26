@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-missing-stop-time-skips-bucket-fill",
+  "bank": "production",
+  "language": "Python",
+  "class": "missing-stop-time-skips-bucket-fill",
+  "category": "data-integrity",
+  "trigger": "Range query without stop time never fills empty buckets, misaligning values and breaking export.",
+  "guard_missing": "Default missing stop to current time and bucket-align results like other charts.",
+  "root_cause": "Default query supplies no stop time, skipping bucket-fill; empty buckets omit, values misalign, CSV export fails",
+  "example": "Default-range chart returns only reported points while timestamp axis includes every interval.",
+  "fix_example": "Default missing stop to current time and fill empty buckets so series aligns with other charts.",
+  "trap": "Every query supplies an explicit stop bound.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "openwisp/openwisp-monitoring",
+    "pr_number": 868,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by dee077 (NOASSERTION); verbatim comment not stored. Source: https://github.com/openwisp/openwisp-monitoring/pull/868#discussion_r4961857306 at openwisp_monitoring/db/backends/influxdb2/client.py:1087.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

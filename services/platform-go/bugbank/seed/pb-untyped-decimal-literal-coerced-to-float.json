@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-untyped-decimal-literal-coerced-to-float",
+  "bank": "production",
+  "language": "Python",
+  "class": "untyped-decimal-literal-coerced-to-float",
+  "category": "api-contract",
+  "trigger": "Composite key Decimal formatted unquoted in GoogleSQL IN list",
+  "guard_missing": "cast decimal literals to NUMERIC or BIGNUMERIC when compiling",
+  "root_cause": "Decimal composite keys formatted as unquoted literals parse as FLOAT64 or fail as oversized INT64 in GoogleSQL.",
+  "example": "Decimal key filter compares as float and drops exact match",
+  "fix_example": "Emit decimal values as typed NUMERIC or BIGNUMERIC literals for BigQuery and Spanner filters.",
+  "trap": "Not a bug for integer-only keys or queries tolerant of float rounding.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "GoogleCloudPlatform/professional-services-data-validator",
+    "pr_number": 1927,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by cofin (Apache-2.0); verbatim comment not stored. Source: https://github.com/GoogleCloudPlatform/professional-services-data-validator/pull/1927#discussion_r4772398651 at data_validation/query_builder/query_builder.py:282.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

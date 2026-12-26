@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-event-loop-blocked-sigterm-handler-starved",
+  "bank": "production",
+  "language": "Go",
+  "class": "event-loop-blocked-sigterm-handler-starved",
+  "category": "concurrency",
+  "trigger": "SIGTERM handler on event loop starved while a task blocks loop with sync sleep",
+  "guard_missing": "Plain signal handler and watchdog thread independent of event loop",
+  "root_cause": "Event-loop signal handler never runs while task blocks loop with synchronous sleep; SIGTERM shutdown never starts",
+  "example": "Worker awaits briefly then calls time.sleep(30); SIGTERM arrives and shutdown waits until SIGKILL",
+  "fix_example": "Register the SIGTERM handler with plain signal.signal and start a watchdog thread independent of the event loop",
+  "trap": "Every task yields at awaits or blocks only briefly, keeping event loop responsive",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "async-concurrency.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (async-concurrency.com); verbatim page text not stored. Source: https://async-concurrency.com/resilience-cancellation-error-handling/graceful-shutdown-and-signals/enforcing-a-hard-shutdown-deadline/.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

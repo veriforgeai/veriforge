@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cross-identifier-lookup-uses-wrong-field",
+  "bank": "production",
+  "language": "Python",
+  "class": "cross-identifier-lookup-uses-wrong-field",
+  "category": "api-contract",
+  "trigger": "Record discovered by one identifier, then related lookup sends that identifier where another key expected",
+  "guard_missing": "Map directory record to its explicit agent name field before trust lookup",
+  "root_cause": "Beacon directory identifier is passed to the AgentFolio trust lookup instead of the record's agent_name field.",
+  "example": "Found beacon bcn_1 queried as agent name bcn_1 instead of its agent_name field, trust lookup misses",
+  "fix_example": "Look up trust with the record's agent_name field after directory discovery, never the raw identifier.",
+  "trap": "Directory records share one identifier used by both lookups",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Scottcjn/rustchain-bounties",
+    "pr_number": 12717,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by keon0711 (AGPL-3.0); verbatim comment not stored. Source: https://github.com/Scottcjn/rustchain-bounties/pull/12717#discussion_r3330204622 at integrations/rustchain-mcp/rustchain_mcp/server.py:97.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

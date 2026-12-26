@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-auth-prefix-unmatched-nil-deref",
+  "bank": "production",
+  "language": "Go",
+  "class": "auth-prefix-unmatched-nil-deref",
+  "category": "error-handling",
+  "trigger": "Authorization header matches neither expected auth prefix leaves user nil",
+  "guard_missing": "Reject unrecognized auth header or guard nil user before logging",
+  "root_cause": "Unrecognized Authorization prefix leaves err nil and user nil; code dereferences user.ID, causing panic.",
+  "example": "Request with lowercase bearer prefix leaves user nil and panics when accessing ID",
+  "fix_example": "Reject unsupported Authorization header with error, or nil-check user before logging user.ID.",
+  "trap": "Middleware already rejects or guards nil user before logging.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "decred/dcrstakepool",
+    "pr_number": 514,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by JoeGruffins (NOASSERTION); verbatim comment not stored. Source: https://github.com/decred/dcrstakepool/pull/514#discussion_r394067021 at system/middleware.go:78.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

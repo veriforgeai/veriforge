@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-zero-block-time-skips-burn-fallback",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "zero-block-time-skips-burn-fallback",
+  "category": "api-contract",
+  "trigger": "Legacy zero block_time bypasses burn_block_time fallback in new raw-row serializers",
+  "guard_missing": "Apply shared zero-time fallback in every block details and summary serializer",
+  "root_cause": "New raw-row serializers use block.block_time directly, skipping burn_block_time fallback for zero-time rows.",
+  "example": "New block endpoints return 1970 timestamps while existing endpoints show burn time",
+  "fix_example": "Apply block_time || burn_block_time fallback in shared serializer for details and summaries.",
+  "trap": "When serializer normalizes block_time first or rows never contain zero.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "hirosystems/stacks-blockchain-api",
+    "pr_number": 2718,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (GPL-3.0); verbatim comment not stored. Source: https://github.com/hirosystems/stacks-blockchain-api/pull/2718#discussion_r4327722163 at src/api/serializers/v3/blocks.ts:27.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

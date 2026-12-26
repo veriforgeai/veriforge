@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-lazy-threadlocal-init-overwrite-race",
+  "bank": "production",
+  "language": "Python",
+  "class": "lazy-threadlocal-init-overwrite-race",
+  "category": "concurrency",
+  "trigger": "Two threads lazily create threading.local attribute on shared instance concurrently",
+  "guard_missing": "Initialize threading.local under lock or at construction",
+  "root_cause": "Check-then-assign creates threading.local without lock, so two threads can overwrite each other's local state.",
+  "example": "Concurrent command execution overwrites another thread's local state losing its value",
+  "fix_example": "Create _executing_state threading.local at construction or under a lock before assigning value.",
+  "trap": "Command instance never shared across threads, so no concurrent initialization.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "django-commons/django-typer",
+    "pr_number": 328,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/django-commons/django-typer/pull/328#discussion_r3940911242 at src/django_typer/management/__init__.py:3463.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

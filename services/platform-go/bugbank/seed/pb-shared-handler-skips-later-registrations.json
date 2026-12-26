@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-shared-handler-skips-later-registrations",
+  "bank": "production",
+  "language": "Python",
+  "class": "shared-handler-skips-later-registrations",
+  "category": "error-handling",
+  "trigger": "First function registration raises collision exception caught by shared handler",
+  "guard_missing": "Handle each registration collision separately so later registrations still run",
+  "root_cause": "Shared exception handler catches SOUNDEX registration collision and skips subsequent xxhash64 create_function call.",
+  "example": "Existing SOUNDEX causes InvalidInputException and xxhash64 function is never registered",
+  "fix_example": "Wrap each create_function registration in its own try/except so collision handling cannot skip later functions.",
+  "trap": "Each registration has its own handler, or SOUNDEX collision never raises.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "eakmanrq/sqlframe",
+    "pr_number": 772,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/eakmanrq/sqlframe/pull/772#discussion_r5003634004 at sqlframe/duckdb/session.py:96.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

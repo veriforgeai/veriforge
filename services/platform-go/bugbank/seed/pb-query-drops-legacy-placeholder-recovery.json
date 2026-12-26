@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-query-drops-legacy-placeholder-recovery",
+  "bank": "production",
+  "language": "Rust",
+  "class": "query-drops-legacy-placeholder-recovery",
+  "category": "ui-state",
+  "trigger": "Rewriting root-prompts SELECT omits CASE substituting stored placeholder with recovered prompt",
+  "guard_missing": "Keep placeholder-substitution CASE in every projection displaying the prompt",
+  "root_cause": "Rewritten SELECT omits placeholder-substitution CASE, so rows show literal Background activity text.",
+  "example": "Legacy Background activity request shows literal placeholder in dashboard and detail views",
+  "fix_example": "Re-add placeholder-substitution CASE to projection or centralize prompt rendering in one query.",
+  "trap": "Only placeholder rows lacking a group's recovered prompt",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "GenseeAI/gensee-crate",
+    "pr_number": 112,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by yiying-zhang (Apache-2.0); verbatim comment not stored. Source: https://github.com/GenseeAI/gensee-crate/pull/112#discussion_r3943949389 at crate/gensee-crate-store/src/lib.rs:5723.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

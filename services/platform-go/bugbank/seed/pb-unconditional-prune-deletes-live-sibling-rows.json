@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unconditional-prune-deletes-live-sibling-rows",
+  "bank": "production",
+  "language": "Rust",
+  "class": "unconditional-prune-deletes-live-sibling-rows",
+  "category": "data-integrity",
+  "trigger": "Refresh under a second policy key deletes all rows from other policy keys",
+  "guard_missing": "Prune only generations proven stale or retain most recent generations",
+  "root_cause": "Prune deletes rows of every other policy_key without checking whether those keys are stale.",
+  "example": "Dashboard and CLI policy contexts erase each other's classifications on every refresh",
+  "fix_example": "Prune only generations proven stale, or retain most recent generation per policy key.",
+  "trap": "Not a bug when only one policy key is ever active concurrently",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "GenseeAI/gensee-crate",
+    "pr_number": 112,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by yiying-zhang (Apache-2.0); verbatim comment not stored. Source: https://github.com/GenseeAI/gensee-crate/pull/112#discussion_r3944840635 at crate/gensee-crate-store/src/lib.rs:453.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

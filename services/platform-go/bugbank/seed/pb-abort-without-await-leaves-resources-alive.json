@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-abort-without-await-leaves-resources-alive",
+  "bank": "production",
+  "language": "Rust",
+  "class": "abort-without-await-leaves-resources-alive",
+  "category": "concurrency",
+  "trigger": "Server abort signals cancellation but returns without awaiting task before cleanup",
+  "guard_missing": "Await aborted JoinHandle before dropping captured environment and resources",
+  "root_cause": "abort signals cancellation, returning before task drops captured Arc resources, making cleanup non-deterministic",
+  "example": "Runner starts next file while previous worker subprocess stays alive after abort returns",
+  "fix_example": "Await aborted JoinHandle in abort() before releasing captured environment and resources",
+  "trap": "Not a bug when nondeterministic cleanup is fine or resources unshared",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "stepflow-ai/stepflow",
+    "pr_number": 880,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/stepflow-ai/stepflow/pull/880#discussion_r3034415237 at stepflow-rs/crates/stepflow-server/src/startup.rs:234.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

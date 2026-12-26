@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stream-read-ignores-closed-sink",
+  "bank": "production",
+  "language": "Rust",
+  "class": "stream-read-ignores-closed-sink",
+  "category": "concurrency",
+  "trigger": "Handler awaits client message without selecting on closed sink channel",
+  "guard_missing": "Select chunk_tx.closed() and stream.message() so finished parser ends handler",
+  "root_cause": "Handler awaits stream without selecting on closed sink channel; finished parser leaves blocked.",
+  "example": "Parser finishes, other task keeps channel open; handler hangs awaiting client message.",
+  "fix_example": "Select sink channel closed() future against stream.message(), returning when channel closes.",
+  "trap": "Not a bug when sink closing always ends client stream",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "chatnoir-eu/chatnoir-resiliparse",
+    "pr_number": 58,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by phoerious (Apache-2.0); verbatim comment not stored. Source: https://github.com/chatnoir-eu/chatnoir-resiliparse/pull/58#discussion_r4005442930 at fastwarc-grpc/src/warc_service.rs:152.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

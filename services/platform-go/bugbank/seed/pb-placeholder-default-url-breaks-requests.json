@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-placeholder-default-url-breaks-requests",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "placeholder-default-url-breaks-requests",
+  "category": "api-contract",
+  "trigger": "Default parameter falls back to an example placeholder domain that cannot serve requests",
+  "guard_missing": "Default must be a working endpoint or the parameter must be required",
+  "root_cause": "SDK default parameter falls back to an example placeholder domain, so callers without override issue failing requests.",
+  "example": "SDK helper defaulting to an example.invalid host so every call without an override fails",
+  "fix_example": "Use a working default endpoint or make the parameter required with clear error.",
+  "trap": "Not a bug when the placeholder is only used in tests or documentation",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "base/account-sdk",
+    "pr_number": 217,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by spencerstock (MIT); verbatim comment not stored. Source: https://github.com/base/account-sdk/pull/217#discussion_r2984813203 at packages/account-sdk/src/interface/payment/getPaymentStatus.ts:62.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

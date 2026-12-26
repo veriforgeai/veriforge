@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-accepted-key-types-wider-than-verifier",
+  "bank": "production",
+  "language": "Go",
+  "class": "accepted-key-types-wider-than-verifier",
+  "category": "api-contract",
+  "trigger": "Key-ID helper accepts any marshalable key while signature verifier supports only ECDSA and ML-DSA",
+  "guard_missing": "Restrict accepted key types to the set the signature verifier actually supports",
+  "root_cause": "Key-ID helper accepts RSA and Ed25519 keys the signature verifier rejects, failing later at signing.",
+  "example": "Node with RSA key completes transport handshake then fails on first signature at wrong layer",
+  "fix_example": "Restrict both key-ID helpers to an explicit ECDSA and ML-DSA public key switch.",
+  "trap": "Not a bug when verifier accepts the same key types the identifier helper accepts.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "hyperledger-labs/fabric-smart-client",
+    "pr_number": 2823,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by SaidAltury-ibm (Apache-2.0); verbatim comment not stored. Source: https://github.com/hyperledger-labs/fabric-smart-client/pull/2823#discussion_r4782085815 at platform/view/services/comm/host/websocket/pki.go:28.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-sparse-array-count-iteration-skips-later-items",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "sparse-array-count-iteration-skips-later-items",
+  "category": "ui-state",
+  "trigger": "Null hole in controller array inflates prefix check and later entries are skipped",
+  "guard_missing": "iterate entries directly instead of slicing by connected count",
+  "root_cause": "Slicing the sparse gamepad array by connected count stops before later indices after a null hole.",
+  "example": "Four devices with second disconnected, loop over first three indices misses fourth",
+  "fix_example": "Iterate the gamepad array entries directly and skip null holes instead of slicing by count.",
+  "trap": "Not a bug when the array is dense or null slots appear only at the tail.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Autodesk/synthesis",
+    "pr_number": 1436,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by PepperLola (Apache-2.0); verbatim comment not stored. Source: https://github.com/Autodesk/synthesis/pull/1436#discussion_r3824170279 at fission/src/ui/panels/configuring/initial-config/InputSchemeSelection.tsx:144.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-shell-quote-skip-misses-deferred-expansion",
+  "bank": "production",
+  "language": "Rust",
+  "class": "shell-quote-skip-misses-deferred-expansion",
+  "category": "security",
+  "trigger": "Quote-skipping static check misses $ and backticks inside shell wrappers",
+  "guard_missing": "Rejecting quoted $ or backticks inside bash -c and interpreter wrappers",
+  "root_cause": "Static check skips quoted text, missing deferred $ and backtick expansion in wrappers.",
+  "example": "bash -c 'cat $CREDS_FILE' marked static, though child shell expands it at replay",
+  "fix_example": "Reject $ and backticks inside quotes when argv invokes a shell or interpreter wrapper.",
+  "trap": "Only interpreter-wrapped commands whose quoted expansion does not move finding path",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "GenseeAI/gensee-crate",
+    "pr_number": 112,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by yiying-zhang (Apache-2.0); verbatim comment not stored. Source: https://github.com/GenseeAI/gensee-crate/pull/112#discussion_r3943949378 at crate/gensee-crate-cli/src/approval_memory.rs:79.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stale-trigger-retires-wrong-keyset",
+  "bank": "production",
+  "language": "Python",
+  "class": "stale-trigger-retires-wrong-keyset",
+  "category": "data-integrity",
+  "trigger": "With multiple active keysets the stale one triggers rotation while highest-counter retires.",
+  "guard_missing": "Deactivate the triggering stale keyset or rotate only from highest counter.",
+  "root_cause": "The stale keyset triggers rotation while the highest-counter keyset is retired, so the trigger persists.",
+  "example": "Stale keyset stays active, creating a new keyset every rotation tick.",
+  "fix_example": "Deactivate the keyset that triggered rotation, or only rotate from the highest-counter keyset.",
+  "trap": "When each unit has exactly one active keyset.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cashubtc/nutshell",
+    "pr_number": 1058,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by osygy (MIT); verbatim comment not stored. Source: https://github.com/cashubtc/nutshell/pull/1058#discussion_r4352757116 at cashu/mint/keysets.py:123.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

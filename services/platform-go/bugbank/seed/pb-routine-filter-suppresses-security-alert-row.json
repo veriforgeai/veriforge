@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-routine-filter-suppresses-security-alert-row",
+  "bank": "production",
+  "language": "Rust",
+  "class": "routine-filter-suppresses-security-alert-row",
+  "category": "security",
+  "trigger": "Mutation of unclassified workspace file classified routine, alert row never persisted",
+  "guard_missing": "Persist alert row regardless, or require trusted-actor and signing check",
+  "root_cause": "Routine-unmatched filter skips persisting hook_bypass_file_mutation alerts for workspace writes without actor or signing check",
+  "example": "Un-hooked child process rewrites repo source file and no tamper alert is recorded",
+  "fix_example": "Suppress only dashboard display while still persisting alert row, or require trusted-actor verification",
+  "trap": "Not a bug where routine writes are trusted and audited by another durable store",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "GenseeAI/gensee-crate",
+    "pr_number": 112,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by yiying-zhang (Apache-2.0); verbatim comment not stored. Source: https://github.com/GenseeAI/gensee-crate/pull/112#discussion_r3943083218 at crate/gensee-crate-cli/src/main.rs:4434.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}
