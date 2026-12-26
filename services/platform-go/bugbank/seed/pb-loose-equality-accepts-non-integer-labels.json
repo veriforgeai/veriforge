@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-loose-equality-accepts-non-integer-labels",
+  "bank": "production",
+  "language": "Python",
+  "class": "loose-equality-accepts-non-integer-labels",
+  "category": "api-contract",
+  "trigger": "A numeric equality check validates row labels, so 0.0 and False compare equal to row 0.",
+  "guard_missing": "Require the label's exact type to be int before comparing it to the row index.",
+  "root_cause": "Numeric equality accepts float or bool row labels equal to index, skipping label validation.",
+  "example": "A reference row labelled False passes as row 0, so the split check skips the history digest.",
+  "fix_example": "Require type(label) is int before comparing the reference row label to its index.",
+  "trap": "Not a bug when the label is already verified as an exact integer elsewhere",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "vllm-project/vllm-gr",
+    "pr_number": 1266,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by zhanghanleo10 (Apache-2.0); verbatim comment not stored. Source: https://github.com/vllm-project/vllm-gr/pull/1266#discussion_r5058837468 at benchmarks/minionerec/compare.py:70.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

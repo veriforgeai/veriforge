@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-cluster-rename-breaks-staged-code-mount",
+  "bank": "production",
+  "language": "Python",
+  "class": "cluster-rename-breaks-staged-code-mount",
+  "category": "api-contract",
+  "trigger": "Starting a cluster job when the effective cluster name differs from the job name.",
+  "guard_missing": "Derive the staging root from the same cluster directory path that is mounted.",
+  "root_cause": "Code staged under job-name directory while renamed cluster mounts only cluster-name directory, so container workdir is unavailable.",
+  "example": "Code staged under the job-name directory is missing from the container mount for the renamed cluster.",
+  "fix_example": "Derive staging root from junction of job_dir and effective cluster name, same path the cluster mounts.",
+  "trap": "Not a bug when cluster name always equals job name",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "NVIDIA-NeMo/Run",
+    "pr_number": 641,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by svcnvidia-nemo-ci (Apache-2.0); verbatim comment not stored. Source: https://github.com/NVIDIA-NeMo/Run/pull/641#discussion_r4193477687 at nemo_run/run/ray/slurm.py:1382.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

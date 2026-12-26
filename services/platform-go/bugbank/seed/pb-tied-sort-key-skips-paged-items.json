@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-tied-sort-key-skips-paged-items",
+  "bank": "production",
+  "language": "Python",
+  "class": "tied-sort-key-skips-paged-items",
+  "category": "data-integrity",
+  "trigger": "Skip-paginated deletion ordered by non-unique key reorders tied items",
+  "guard_missing": "Add unique tiebreaker to sort, or re-query until none remain",
+  "root_cause": "Tied sort keys reorder across skip pages, deleting duplicates while silently missing other matching chunks",
+  "example": "Chunks sharing chunk_ordinal swap pages; duplicates deleted, others missed, failed_keys stays empty",
+  "fix_example": "Order by unique tiebreaker like document_ordinal plus chunk_ordinal, or re-query until no matches remain",
+  "trap": "Not a bug when sort key is unique within every filtered result set",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "dapr/python-sdk",
+    "pr_number": 1430,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sicoyle (Apache-2.0); verbatim comment not stored. Source: https://github.com/dapr/python-sdk/pull/1430#discussion_r5029791303 at dapr/ext/rag/vector_stores/azure_ai_search.py:344.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

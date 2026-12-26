@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-basic-auth-sent-with-format-ignoring-it",
+  "bank": "production",
+  "language": "Go",
+  "class": "basic-auth-sent-with-format-ignoring-it",
+  "category": "security",
+  "trigger": "Webhook format not consuming basic auth leaves username/password in headers",
+  "guard_missing": "Reject or strip basic auth options for formats not supporting them",
+  "root_cause": "Telegram format accepts username/password; shared sender attaches Authorization header to its requests",
+  "example": "Telegram accepts username and password, sending an Authorization header to api.telegram.org",
+  "fix_example": "Reject username and password for telegram format, or strip Authorization header for formats not consuming it",
+  "trap": "The target endpoint explicitly documents and consumes basic auth credentials",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "blinklabs-io/adder",
+    "pr_number": 1022,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by wcatz (Apache-2.0); verbatim comment not stored. Source: https://github.com/blinklabs-io/adder/pull/1022#discussion_r4994015124 at output/webhook/plugin.go:80.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-error-returned-without-recording-detail",
+  "bank": "production",
+  "language": "Rust",
+  "class": "error-returned-without-recording-detail",
+  "category": "error-handling",
+  "trigger": "Parser returns error sentinel without registering error details on the input",
+  "guard_missing": "No alternate error recorded before returning the generic error value",
+  "root_cause": "TryFoldl returns Err sentinel without recording the error on input, so top-level error unwrap panics.",
+  "example": "Combinator breaks with empty error while top-level parser unwraps recorded error info",
+  "fix_example": "Record the folder error via inp.add_alt_err before returning Err, or always return Ok and record it.",
+  "trap": "Not a bug when the combinator records an add_alt_err detail before returning Err.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "zesterer/chumsky",
+    "pr_number": 806,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by zesterer (MIT); verbatim comment not stored. Source: https://github.com/zesterer/chumsky/pull/806#discussion_r2106300050 at src/combinator.rs:583.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

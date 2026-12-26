@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-wrapped-output-sum-bypasses-balance-check",
+  "bank": "production",
+  "language": "Rust",
+  "class": "wrapped-output-sum-bypasses-balance-check",
+  "category": "data-integrity",
+  "trigger": "Unchecked amount sum wraps so output total equals input despite overflow",
+  "guard_missing": "Checked addition or overflow detection on input and output sums",
+  "root_cause": "u64 sum of outputs wraps silently, so overflowing total can equal input and pass balance check",
+  "example": "Input ten, outputs U64_MAX and eleven wrap to ten and pass validation",
+  "fix_example": "Use checked_add or u128 accumulation and reject inputs whose sums overflow u64",
+  "trap": "Not a bug when sums use checked or arbitrary-precision arithmetic",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "maidsafe/sn_dbc",
+    "pr_number": 280,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by grumbach (BSD-3-Clause); verbatim comment not stored. Source: https://github.com/maidsafe/sn_dbc/pull/280#discussion_r1246342712 at src/transaction/mod.rs:108.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

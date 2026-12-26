@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-teardown-nulls-shared-lock-during-await",
+  "bank": "production",
+  "language": "Python",
+  "class": "teardown-nulls-shared-lock-during-await",
+  "category": "concurrency",
+  "trigger": "aclose sets shared lock attribute to None while another coroutine awaits it",
+  "guard_missing": "Concurrent callers use captured local client and lock, not self attributes",
+  "root_cause": "aclose sets shared lock and client attributes to None while another coroutine has awaited and later enters lock.",
+  "example": "A put waits on saves, aclose nulls lock, then async with self._async_lock raises TypeError.",
+  "fix_example": "Return client and lock from _get_async_client and keep local references for each async call's duration.",
+  "trap": "Not a bug when aclose cannot interleave with async callers by contract",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "dapr/python-sdk",
+    "pr_number": 1401,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sicoyle (Apache-2.0); verbatim comment not stored. Source: https://github.com/dapr/python-sdk/pull/1401#discussion_r4983948808 at dapr/ext/langgraph/dapr_checkpointer.py:166.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

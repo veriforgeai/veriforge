@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-bounded-channel-hides-task-population-go",
+  "bank": "production",
+  "language": "Go",
+  "class": "bounded-channel-hides-task-population",
+  "category": "resource-lifecycle",
+  "trigger": "Spawns one task per record to await a bounded channel send",
+  "guard_missing": "No admission cap before spawning unbounded per-record tasks",
+  "root_cause": "A bounded channel only blocks its sender; spawning one task per record leaves unbounded suspended tasks holding payloads under overload.",
+  "example": "Handler spawns per-record task; full channel leaves suspended tasks holding payloads until OOM",
+  "fix_example": "Bound admitted in-flight work with a semaphore or permit before spawning, so overload rejects or waits earlier.",
+  "trap": "Not a bug when producer concurrency is bounded by a semaphore or caller admission.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "aaronstovall.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (aaronstovall.com); verbatim page text not stored. Source: https://aaronstovall.com/blog/building-backpressure-into-a-rust-telemetry-collector/. Merged near-duplicate pattern: Generalized pattern from public documentation case study (aaronstovall.com); verbatim page text not stored. Source: https://aaronstovall.com/blog/building-backpressure-into-a-rust-telemetry-collector.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "go"
+    ]
+  }
+}

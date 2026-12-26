@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-kwargs-body-key-leaks-into-query-params",
+  "bank": "production",
+  "language": "Python",
+  "class": "kwargs-body-key-leaks-into-query-params",
+  "category": "api-contract",
+  "trigger": "Optional kwarg read via kwargs.get stays in kwargs which is also forwarded as HTTP params",
+  "guard_missing": "Body key read with get stays in kwargs; pop it or copy kwargs before removing",
+  "root_cause": "data key read with kwargs.get remains in kwargs, so it is sent as query param and body",
+  "example": "Create meeting with data=payload sends data both as query params and as request body",
+  "fix_example": "Pop data from a copy of kwargs before using it as query params or request body",
+  "trap": "Not a bug when the key is popped or params come from a filtered copy",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "prschmid/zoomus",
+    "pr_number": 26,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by prschmid (NOASSERTION); verbatim comment not stored. Source: https://github.com/prschmid/zoomus/pull/26#discussion_r329821031 at zoomus/components/meeting.py:57.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

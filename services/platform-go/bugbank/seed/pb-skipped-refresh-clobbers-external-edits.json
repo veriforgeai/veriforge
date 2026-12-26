@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-skipped-refresh-clobbers-external-edits",
+  "bank": "production",
+  "language": "Python",
+  "class": "skipped-refresh-clobbers-external-edits",
+  "category": "data-integrity",
+  "trigger": "A full-table write merges from a cached copy populated only once and never refreshed.",
+  "guard_missing": "Refresh the table immediately before merging and writing.",
+  "root_cause": "Write replaces whole room table from cached modes loaded once, skipping refresh, erasing external edits and map switches.",
+  "example": "Cached room modes are written whole, erasing changes made in another client since loading.",
+  "fix_example": "Refresh the table inside write lock immediately before merging and writing the full replacement.",
+  "trap": "The write is partial, or the server merges fields instead of replacing the whole table.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Python-roborock/python-roborock",
+    "pr_number": 1050,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Lash-L (Apache-2.0); verbatim comment not stored. Source: https://github.com/Python-roborock/python-roborock/pull/1050#discussion_r4658871030 at roborock/devices/traits/v1/customize_clean_mode.py:174.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

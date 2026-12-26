@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-config-writer-drops-uncommented-fields",
+  "bank": "production",
+  "language": "Rust",
+  "class": "config-writer-drops-uncommented-fields",
+  "category": "data-integrity",
+  "trigger": "Config serializer only emits lines having a comment entry, silently dropping all other fields",
+  "guard_missing": "Emit every serialized field and append comments only when available",
+  "root_cause": "Serializer emits only fields with comment entries, silently dropping uncommented settings such as proxy address",
+  "example": "Proxy address and allowed_port vanish on config round trip because they lack comments",
+  "fix_example": "Emit every serialized TOML line and prepend comments only when one exists for key",
+  "trap": "Not a bug when writer is documentation-only and never used to persist",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "mimblewimble/mwixnet",
+    "pr_number": 42,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by wiesche89 (Apache-2.0); verbatim comment not stored. Source: https://github.com/mimblewimble/mwixnet/pull/42#discussion_r4471082430 at src/config.rs:456.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

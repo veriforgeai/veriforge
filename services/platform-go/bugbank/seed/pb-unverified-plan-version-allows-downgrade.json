@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unverified-plan-version-allows-downgrade",
+  "bank": "production",
+  "language": "Go",
+  "class": "unverified-plan-version-allows-downgrade",
+  "category": "data-integrity",
+  "trigger": "Apply trusts plan's declared current version without checking manifest.",
+  "guard_missing": "Plan version and directness never compared with manifest at base commit.",
+  "root_cause": "Apply trusts the plan's declared current version without comparing it with base manifest, permitting downgrades.",
+  "example": "Plan naming older current version downgrades already newer direct dependency pin.",
+  "fix_example": "Compare each plan update's current version and directness against base manifest, rejecting mismatches before applying.",
+  "trap": "Not a bug when plans are generated internally and never accepted from command line.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Azure/ARO-HCP",
+    "pr_number": 8744,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by redhat-chai-bot (Apache-2.0); verbatim comment not stored. Source: https://github.com/Azure/ARO-HCP/pull/8744#discussion_r5049712498 at tooling/depctl/internal/dependabot/go_update.go:143.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-label-threshold-misreads-nonbinary-values",
+  "bank": "production",
+  "language": "Python",
+  "class": "label-threshold-misreads-nonbinary-values",
+  "category": "data-integrity",
+  "trigger": "Binary label tensor compared with > 0.5 though labels include non-0/1 values.",
+  "guard_missing": "Compare exact label equality and mask sentinel values separately.",
+  "root_cause": "Predictions are thresholded at 0.5 while labels match only exactly to 1, so non-binary dense labels are misclassified.",
+  "example": "Dense labels with sentinel or count values become ones under threshold comparison.",
+  "fix_example": "Compare labels consistently, thresholding labels same way or asserting they are strictly binary before building targets.",
+  "trap": "Not a bug when labels are guaranteed strictly 0/1 and validated upstream.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "GlobalFishingWatch/vessel-classification",
+    "pr_number": 89,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by bitsofbits (Apache-2.0); verbatim comment not stored. Source: https://github.com/GlobalFishingWatch/vessel-classification/pull/89#discussion_r89350180 at classification/classification/objectives.py:None.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

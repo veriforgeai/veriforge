@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-thread-local-override-set-before-apply",
+  "bank": "production",
+  "language": "Python",
+  "class": "thread-local-override-set-before-apply",
+  "category": "concurrency",
+  "trigger": "Thread-local routing override recorded before applying routing to the connection",
+  "guard_missing": "Store the override only after routing is applied successfully",
+  "root_cause": "Thread-local routing override is stored before routing is applied, so a failed apply leaves reconnect using the wrong cluster.",
+  "example": "If applying headers throws, the stale override stays and a later reconnect uses the wrong cluster",
+  "fix_example": "Record the override only after apply_routing succeeds on the connection.",
+  "trap": "Not a bug when failure clears the thread-local on the error path.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "starburstdata/dbt-trino",
+    "pr_number": 526,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by damian3031 (Apache-2.0); verbatim comment not stored. Source: https://github.com/starburstdata/dbt-trino/pull/526#discussion_r4026020788 at dbt/adapters/trino/connections.py:723.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

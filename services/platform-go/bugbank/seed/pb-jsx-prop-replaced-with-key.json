@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-jsx-prop-replaced-with-key",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "jsx-prop-replaced-with-key",
+  "category": "api-contract",
+  "trigger": "Component prop replaced by React key attribute so the child receives undefined",
+  "guard_missing": "Keep the component's expected prop alongside the key attribute",
+  "root_cause": "Adding React key replaced required id prop, so Pill receives undefined id and build fails.",
+  "example": "Pill is rendered with key only while its build requires an id prop",
+  "fix_example": "Keep both key and id props on Pill: key={id} id={tag.id} tagName={tagName}.",
+  "trap": "Component has no required id prop and key is the only change needed.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "aadeshkulkarni/figuringout",
+    "pr_number": 167,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by aadeshkulkarni (MIT); verbatim comment not stored. Source: https://github.com/aadeshkulkarni/figuringout/pull/167#discussion_r1637541249 at frontend/src/components/BlogCard.tsx:49.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-merge-validation-checks-first-participant-only",
+  "bank": "production",
+  "language": "Python",
+  "class": "merge-validation-checks-first-participant-only",
+  "category": "api-contract",
+  "trigger": "Constructor rejects an option combination, but merge validates only some participants",
+  "guard_missing": "Validate every merged component, or propagate each component's incompatible field",
+  "root_cause": "Merge checks heterogeneous only on first executor and copies ntasks_per_node, dropping others' counts",
+  "example": "Executor with total tasks passes merged second behind heterogeneous one, losing count",
+  "fix_example": "Validate every merge participant, or propagate each component's total task count",
+  "trap": "All merged executors validated, or the incompatible option propagated during merge",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "NVIDIA-NeMo/Run",
+    "pr_number": 589,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by svcnvidia-nemo-ci (Apache-2.0); verbatim comment not stored. Source: https://github.com/NVIDIA-NeMo/Run/pull/589#discussion_r4167960890 at nemo_run/core/execution/slurm.py:447.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

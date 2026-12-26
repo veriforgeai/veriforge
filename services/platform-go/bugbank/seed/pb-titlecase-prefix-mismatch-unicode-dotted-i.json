@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-titlecase-prefix-mismatch-unicode-dotted-i",
+  "bank": "production",
+  "language": "Python",
+  "class": "titlecase-prefix-mismatch-unicode-dotted-i",
+  "category": "api-contract",
+  "trigger": "Title-casing keyword prefixes fails on Turkish dotted I characters",
+  "guard_missing": "Use Unicode-aware case-insensitive matching instead of title-casing names",
+  "root_cause": "title() folding differs from Unicode case-insensitive matching for Turkish dotted I, skipping calls",
+  "example": "With Turkish enabled, uppercase dotted-I keyword call skipped since title() adds combining dots",
+  "fix_example": "Match keyword prefixes with Unicode-aware re.IGNORECASE normalization instead of title-casing",
+  "trap": "Not a bug for ASCII keywords whose title-case form matches prefix",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "MarketSquare/robotframework-robocop",
+    "pr_number": 1999,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/MarketSquare/robotframework-robocop/pull/1999#discussion_r4652903686 at src/robocop/linter/rules/naming.py:899.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

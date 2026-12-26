@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-unbounded-module-level-append-growth",
+  "bank": "production",
+  "language": "Python",
+  "class": "unbounded-module-level-append-growth",
+  "category": "resource-lifecycle",
+  "trigger": "Every request appends to a module-level list or cache with no size bound or expiry",
+  "guard_missing": "No size cap, TTL, or eviction is applied to the module-level collection",
+  "root_cause": "Every request appends to a module-level collection with no size cap or expiry, so memory grows for process lifetime.",
+  "example": "A daemon appends each incoming request to a global audit list; memory grows for the whole process lifetime",
+  "fix_example": "Use a bounded structure such as deque(maxlen=N) or a TTL cache instead of a plain growing list.",
+  "trap": "Not a bug when the collection is bounded, cleared per request, or evicted.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "mukulkadel.com",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (mukulkadel.com); verbatim page text not stored. Source: https://mukulkadel.com/python-memory-leaks-debugging.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "python"
+    ]
+  }
+}

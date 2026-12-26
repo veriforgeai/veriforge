@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-close-client-during-inflight-call",
+  "bank": "production",
+  "language": "Python",
+  "class": "close-client-during-inflight-call",
+  "category": "concurrency",
+  "trigger": "Concurrent aclose closes shared async client while another call holds it mid-request.",
+  "guard_missing": "No reference count or lock wait before closing the client in aclose.",
+  "root_cause": "aclose awaits client.close without waiting for in-flight aget_tuple/aput_writes calls using that same client.",
+  "example": "A read grabbed the client, then aclose closed its channel, so remaining requests fail.",
+  "fix_example": "Have aclose take the client lock and wait for in-flight calls before closing, or document no concurrent aclose.",
+  "trap": "Not a bug if aclose is documented to require no concurrent calls and callers comply.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "dapr/python-sdk",
+    "pr_number": 1401,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sicoyle (Apache-2.0); verbatim comment not stored. Source: https://github.com/dapr/python-sdk/pull/1401#discussion_r4986777779 at dapr/ext/langgraph/dapr_checkpointer.py:134.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

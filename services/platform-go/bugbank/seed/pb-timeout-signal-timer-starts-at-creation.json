@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-timeout-signal-timer-starts-at-creation",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "timeout-signal-timer-starts-at-creation",
+  "category": "concurrency",
+  "trigger": "deadline signal created ahead of the operation it guards starts timer at creation",
+  "guard_missing": "create the timeout signal next to the operation it guards",
+  "root_cause": "A timeout signal starts counting down at creation, so a deadline made before earlier work expires the guarded operation early.",
+  "example": "A request creates one deadline before retries, so later attempts inherit an already-shrinking budget",
+  "fix_example": "Create the timeout signal immediately next to the guarded operation, not before retries or earlier steps.",
+  "trap": "Not a bug when the signal is created immediately before the guarded call.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "butil.bitplatform.dev",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (butil.bitplatform.dev); verbatim page text not stored. Source: https://butil.bitplatform.dev/abort-controller.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "typescript"
+    ]
+  }
+}

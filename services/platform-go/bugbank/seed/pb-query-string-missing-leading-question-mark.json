@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-query-string-missing-leading-question-mark",
+  "bank": "production",
+  "language": "Rust",
+  "class": "query-string-missing-leading-question-mark",
+  "category": "api-contract",
+  "trigger": "Query string built by joining parameters without leading question mark delimiter",
+  "guard_missing": "Guard ensuring query string starts with question mark before use",
+  "root_cause": "Query string is built by joining parameters without a leading question mark, forming malformed URLs.",
+  "example": "URL assembled as endpoint plus concatenated name=value pairs lacking question mark",
+  "fix_example": "Route query construction through the shared helper that prefixes the question mark.",
+  "trap": "When helper adds question mark or URL template already includes it.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Baseflow/stellar-rust-sdk",
+    "pr_number": 43,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by tluijken (MIT); verbatim comment not stored. Source: https://github.com/Baseflow/stellar-rust-sdk/pull/43#discussion_r1535350831 at src/liquidity_pools/all_liquidity_pools_request.rs:234.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

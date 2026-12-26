@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-undefined-and-length-conjunction-always-false",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "undefined-and-length-conjunction-always-false",
+  "category": "error-handling",
+  "trigger": "A guard checks a value is undefined AND its length is zero.",
+  "guard_missing": "Use a disjunction so the absence and zero-length cases are both handled.",
+  "root_cause": "Undefined check combined with length check via && is always false and throws when value undefined.",
+  "example": "A telemetry cache check using undefined conjunction with length is either throwing or always false.",
+  "fix_example": "Replace && with || and guard the length check: value == null || value.length === 0.",
+  "trap": "Both operands are booleans, so && cannot short-circuit a throwing length access.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "alexa/ask-toolkit-for-vscode",
+    "pr_number": 109,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by nikhilym (Apache-2.0); verbatim comment not stored. Source: https://github.com/alexa/ask-toolkit-for-vscode/pull/109#discussion_r602431113 at src/runtime/lib/telemetry/index.ts:227.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

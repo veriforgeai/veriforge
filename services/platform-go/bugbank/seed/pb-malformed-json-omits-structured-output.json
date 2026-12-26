@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "pb-malformed-json-omits-structured-output",
+  "bank": "production",
+  "language": "Go",
+  "class": "malformed-json-omits-structured-output",
+  "category": "api-contract",
+  "trigger": "Upstream returns malformed JSON or null for a tool with an output schema.",
+  "guard_missing": "Return a tool error for non-object responses instead of a text-only fallback.",
+  "root_cause": "Malformed or null upstream JSON falls back to text-only success, omitting required structured content.",
+  "example": "Schema-declared tool receives invalid JSON; result omits structuredContent and validation skips nil.",
+  "fix_example": "Return a tool error when decoding yields non-object instead of a text-only fallback.",
+  "trap": "Upstream always returns a valid JSON object for schema-declared tools.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "bitrise-io/bitrise-mcp",
+    "pr_number": 76,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/bitrise-io/bitrise-mcp/pull/76#discussion_r4061609276 at internal/tool/releasemanagement/result.go:18.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go",
+      "protocol-spec"
+    ]
+  }
+}

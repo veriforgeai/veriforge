@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-go-tool-command-inherits-go111module-off",
+  "bank": "production",
+  "language": "Go",
+  "class": "go-tool-command-inherits-go111module-off",
+  "category": "api-contract",
+  "trigger": "Go commands inherited from user environment run with GO111MODULE off",
+  "guard_missing": "Force GO111MODULE on for module-aware child commands",
+  "root_cause": "Child go commands inherit GO111MODULE=off from user environment, breaking module-mode path@version execution",
+  "example": "Binding generator invokes go run under GO111MODULE off and fails unexpectedly",
+  "fix_example": "Set GO111MODULE=on in cmd.Env for go mod download and go run invocations",
+  "trap": "Not a bug when commands run inside modules or force module mode",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "microsoft/go-crypto-winnative",
+    "pr_number": 205,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MIT); verbatim comment not stored. Source: https://github.com/microsoft/go-crypto-winnative/pull/205#discussion_r3842147764 at cmd/mkwinmd/main.go:36.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

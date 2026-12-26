@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-library-deferred-cleanup-prints-to-stdout",
+  "bank": "production",
+  "language": "Go",
+  "class": "library-deferred-cleanup-prints-to-stdout",
+  "category": "api-contract",
+  "trigger": "Library deferred cleanup prints close failure to stdout, corrupting protocol streams",
+  "guard_missing": "Silently ignore close failure or return it instead of printing",
+  "root_cause": "Deferred cleanup prints close error to stdout, corrupting streams used as protocol data",
+  "example": "Caller using stdout for protocol sees library error line injected into its output",
+  "fix_example": "Silently ignore close failure or return it; never print library diagnostics to stdout or stderr",
+  "trap": "Not a bug when executable entry point explicitly reports cleanup errors",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "intel/memtierd",
+    "pr_number": 46,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by askervin (Apache-2.0); verbatim comment not stored. Source: https://github.com/intel/memtierd/pull/46#discussion_r1440161870 at pkg/memtier/addrrange.go:207.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

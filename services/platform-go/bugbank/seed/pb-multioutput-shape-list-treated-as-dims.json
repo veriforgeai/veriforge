@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-multioutput-shape-list-treated-as-dims",
+  "bank": "production",
+  "language": "Python",
+  "class": "multioutput-shape-list-treated-as-dims",
+  "category": "api-contract",
+  "trigger": "multi-output model exposes a list of shapes indexed as one output dimension",
+  "guard_missing": "validate output_shape is a rank-2 tuple with an integer last dimension",
+  "root_cause": "Taking output_shape[-1] assumes a flat shape tuple; multi-output models return a list, yielding a tuple where an integer is expected.",
+  "example": "Keras multi-output model returns list of shapes; [-1] yields a tuple instead of channel count",
+  "fix_example": "Validate output_shape is a rank-2 tuple ending in an integer, raising a clear model error otherwise.",
+  "trap": "Not a bug for single-output models whose static output_shape is a tuple.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Gurobi/gurobi-machinelearning",
+    "pr_number": 488,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (Apache-2.0); verbatim comment not stored. Source: https://github.com/Gurobi/gurobi-machinelearning/pull/488#discussion_r3143482776 at src/gurobi_ml/keras/keras.py:100.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

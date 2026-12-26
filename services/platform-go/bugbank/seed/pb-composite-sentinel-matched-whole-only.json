@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-composite-sentinel-matched-whole-only",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "composite-sentinel-matched-whole-only",
+  "category": "api-contract",
+  "trigger": "Docker image comparison checks the full `<none>:<none>` string only.",
+  "guard_missing": "Neither repository name nor tag is checked separately for `<none>`.",
+  "root_cause": "The dangling-image filter matches only the exact <none>:<none> string, so images with one sentinel part pass as real images.",
+  "example": "An image like `repo:<none>` or `<none>:tag` passes as a real image.",
+  "fix_example": "Reject any image whose name starts with <none>: or tag ends with :<none>, keeping the preexisting-image check.",
+  "trap": "Not a bug when dangling images always contain both sentinel parts.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ScribeMD/docker-cache",
+    "pr_number": 789,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Kurt-von-Laven (MIT); verbatim comment not stored. Source: https://github.com/ScribeMD/docker-cache/pull/789#discussion_r1517621389 at src/docker.ts:46.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

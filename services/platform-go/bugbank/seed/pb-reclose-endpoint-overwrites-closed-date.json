@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-reclose-endpoint-overwrites-closed-date",
+  "bank": "production",
+  "language": "Python",
+  "class": "reclose-endpoint-overwrites-closed-date",
+  "category": "data-integrity",
+  "trigger": "Posting to a ticket-close endpoint for a ticket that is already closed.",
+  "guard_missing": "Reject or short-circuit close requests when the ticket already has a closed date.",
+  "root_cause": "Close endpoint never checks ticket is still open, so a crafted POST overwrites closed_date and moves stage again.",
+  "example": "Crafted POST moves a closed ticket to another closing stage and overwrites its closed_date.",
+  "fix_example": "In the close controller, if ticket.closed is already set, reject or redirect without updating stage or date.",
+  "trap": "Not a bug when close transitions are guarded in the model layer",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "OCA/helpdesk",
+    "pr_number": 1132,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by cristina-hidalgo-tecnativa (AGPL-3.0); verbatim comment not stored. Source: https://github.com/OCA/helpdesk/pull/1132#discussion_r4388690122 at helpdesk_mgmt/controllers/main.py:25.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

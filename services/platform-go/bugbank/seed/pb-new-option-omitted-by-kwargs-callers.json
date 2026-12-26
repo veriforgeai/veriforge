@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-new-option-omitted-by-kwargs-callers",
+  "bank": "production",
+  "language": "Python",
+  "class": "new-option-omitted-by-kwargs-callers",
+  "category": "api-contract",
+  "trigger": "New destination field added to a helper whose callers list fields as kwargs",
+  "guard_missing": "Pass the new field at every caller or centralize the field list",
+  "root_cause": "New expired redirect URL option flows through for_link but is omitted by five keyword-argument callers, sampling wrong URLs.",
+  "example": "A new URL field reaches matching code but five enumeration call sites never pass it",
+  "fix_example": "Pass the new field at every caller or centralize the destination field list.",
+  "trap": "Not a bug when those callers never handle that field type.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "spoo-me/spoo",
+    "pr_number": 350,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Zingzy (AGPL-3.0); verbatim comment not stored. Source: https://github.com/spoo-me/spoo/pull/350#discussion_r3933101800 at shared/url_utils.py:119.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

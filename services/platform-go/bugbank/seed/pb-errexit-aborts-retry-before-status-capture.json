@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-errexit-aborts-retry-before-status-capture",
+  "bank": "production",
+  "language": "Python",
+  "class": "errexit-aborts-retry-before-status-capture",
+  "category": "error-handling",
+  "trigger": "A retry loop runs under `set -e` and invokes the failing command without a conditional.",
+  "guard_missing": "Capture exit status in a conditional or disable errexit around the command.",
+  "root_cause": "Generated script enables set -e; failing command exits shell before exit status captured and retry runs.",
+  "example": "Bash exits on the first failed attempt, so the code recording the exit code never runs.",
+  "fix_example": "Run command inside a conditional or temporarily disable errexit while capturing its exit status for retry.",
+  "trap": "The script does not enable errexit, or the command already runs in a conditional.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "NVIDIA-NeMo/Run",
+    "pr_number": 579,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by svcnvidia-nemo-ci (Apache-2.0); verbatim comment not stored. Source: https://github.com/NVIDIA-NeMo/Run/pull/579#discussion_r4167991223 at nemo_run/core/execution/nvcre.py:673.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

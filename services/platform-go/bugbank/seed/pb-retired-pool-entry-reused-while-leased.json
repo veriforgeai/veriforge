@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-retired-pool-entry-reused-while-leased",
+  "bank": "production",
+  "language": "Go",
+  "class": "retired-pool-entry-reused-while-leased",
+  "category": "concurrency",
+  "trigger": "Retired pool entry stays map-visible and acquire returns it while an old lease is still active",
+  "guard_missing": "acquire does not skip or replace entries marked retired before handing them out",
+  "root_cause": "Acquire returns a retired pool entry while an existing lease holds it, instead of skipping or replacing it.",
+  "example": "MCP session pool hands dead session to new callers until last lease releases",
+  "fix_example": "Before returning an entry, skip entries marked retired and open a fresh session for the partition.",
+  "trap": "When no caller holds an active lease, retired entry is removed immediately",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "redpanda-data/ai-sdk-go",
+    "pr_number": 328,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by adamwownysz-redpanda (Apache-2.0); verbatim comment not stored. Source: https://github.com/redpanda-data/ai-sdk-go/pull/328#discussion_r4548676859 at tool/mcp/registry_pool.go:95.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

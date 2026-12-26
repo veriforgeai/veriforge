@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-validation-failure-mislabeled-as-engine-error",
+  "bank": "production",
+  "language": "Python",
+  "class": "validation-failure-mislabeled-as-engine-error",
+  "category": "error-handling",
+  "trigger": "Pre-dispatch version or shape validation failure maps to generic engine error",
+  "guard_missing": "Route caller-correctable validation failures through admission error class before dispatch",
+  "root_cause": "Pre-dispatch validation failure raised as generic engine error instead of admission error",
+  "example": "Queued reader with conflicting history digest raises engine error; post-publish path raises validation error",
+  "fix_example": "Route caller-correctable validation failures through admission error class before dispatch",
+  "trap": "Not a bug when generic engine error is documented public validation exception",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "vllm-project/vllm-gr",
+    "pr_number": 1194,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by zhanghanleo10 (Apache-2.0); verbatim comment not stored. Source: https://github.com/vllm-project/vllm-gr/pull/1194#discussion_r5058551181 at vllm_gr/v1/core/sched/beam_async_scheduler.py:620.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

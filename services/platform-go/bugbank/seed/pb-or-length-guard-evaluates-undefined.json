@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-or-length-guard-evaluates-undefined",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "or-length-guard-evaluates-undefined",
+  "category": "error-handling",
+  "trigger": "Condition uses identifier OR identifier.length; falsy or missing identifier dereferences length",
+  "guard_missing": "Test identifier truthiness alone or optional-chain its length access",
+  "root_cause": "Guard uses OR instead of AND, so any truthy id passes while a falsy undefined value dereferences length and throws.",
+  "example": "Undefined collection id reaches guard; length access throws TypeError instead of taking fallback",
+  "fix_example": "Use AND short-circuit or optional chaining so length is read only when the identifier is a defined string.",
+  "trap": "Not a bug when the identifier is guaranteed a defined non-null string.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "etesync/etesync-notes",
+    "pr_number": 84,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by tasn (NOASSERTION); verbatim comment not stored. Source: https://github.com/etesync/etesync-notes/pull/84#discussion_r552153681 at src/screens/CollectionEditScreen.tsx:117.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

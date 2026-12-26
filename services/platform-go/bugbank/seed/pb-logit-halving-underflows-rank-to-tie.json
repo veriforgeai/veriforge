@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-logit-halving-underflows-rank-to-tie",
+  "bank": "production",
+  "language": "Python",
+  "class": "logit-halving-underflows-rank-to-tie",
+  "category": "data-integrity",
+  "trigger": "Scaling FP32 ranking logits by half before Top-K collapses distinct tiny values into ties",
+  "guard_missing": "preserve ordering of subnormal logits or compare original values",
+  "root_cause": "Halving FP32 logits before Top-K rounds subnormal values to zero, turning distinct logits into ties and selecting wrong token.",
+  "example": "Two logits at 0 and 2^-149 both halve to zero, so wrong token selected",
+  "fix_example": "Rank on original logits, or scale without rounding subnormals together, preserving strict order before Top-K.",
+  "trap": "Only when smallest FP32 logits fall below normal range",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "vllm-project/vllm-gr",
+    "pr_number": 1253,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by candanzg (Apache-2.0); verbatim comment not stored. Source: https://github.com/vllm-project/vllm-gr/pull/1253#discussion_r5058990404 at vllm_gr/platforms/npu/ops/catalog_scoring.py:23.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

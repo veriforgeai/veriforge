@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-custom-client-skips-retry-after-parse",
+  "bank": "production",
+  "language": "Go",
+  "class": "custom-client-skips-retry-after-parse",
+  "category": "error-handling",
+  "trigger": "Requests using caller-supplied HTTP client ignore retry delay from error responses",
+  "guard_missing": "Parse retry delay from error body on both owned and supplied clients",
+  "root_cause": "Telegram retry_after parsing is guarded by owned-client check, so custom HTTP clients ignore rate-limit delay.",
+  "example": "Rate-limited webhook delivered through custom HTTP client retries immediately instead of waiting",
+  "fix_example": "Parse retry_after from response body for Telegram 429 responses regardless of whether HTTP client is supplied.",
+  "trap": "Not a bug when caller-supplied client already implements its own rate-limit backoff",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "blinklabs-io/adder",
+    "pr_number": 1022,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by wcatz (Apache-2.0); verbatim comment not stored. Source: https://github.com/blinklabs-io/adder/pull/1022#discussion_r4994015116 at output/webhook/webhook.go:697.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

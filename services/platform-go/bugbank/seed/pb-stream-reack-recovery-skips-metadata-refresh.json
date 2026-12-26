@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-stream-reack-recovery-skips-metadata-refresh",
+  "bank": "production",
+  "language": "Go",
+  "class": "stream-reack-recovery-skips-metadata-refresh",
+  "category": "data-integrity",
+  "trigger": "recovery via stream re-ack skips handshake leaving cached server metadata stale",
+  "guard_missing": "re-run discovery and record handshake before signalling recovery",
+  "root_cause": "Stream re-ack signals recovery without a new handshake, leaving cached server info stale.",
+  "example": "backend redeploys new icon; reconnecting client keeps serving old icon from cached server info",
+  "fix_example": "Re-run discovery and record the handshake before signalling session recovery on stream re-ack.",
+  "trap": "Not a bug when recovery always runs a fresh handshake and discovery.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "giantswarm/muster",
+    "pr_number": 1851,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by marians (Apache-2.0); verbatim comment not stored. Source: https://github.com/giantswarm/muster/pull/1851#discussion_r4553215824 at internal/aggregator/catalogue_freshness.go:83.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

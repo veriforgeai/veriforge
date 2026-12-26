@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-overhead-multiplier-applies-to-one-term",
+  "bank": "production",
+  "language": "Rust",
+  "class": "overhead-multiplier-applies-to-one-term",
+  "category": "data-integrity",
+  "trigger": "Size formula multiplies only nonce, not summed nonce plus tag overhead.",
+  "guard_missing": "Parenthesize summed per-chunk overhead before multiplying by the chunk count.",
+  "root_cause": "Per-chunk tag overhead subtracted once instead of per chunk, overstating standard encrypted capacity.",
+  "example": "STANDARD_ENCRYPTED_SIZE uses 64*nonce + tag, not 64*(nonce+tag).",
+  "fix_example": "Parenthesize summed sizes: capacity - chunk_count * (Nonce::size() + Tag::size()).",
+  "trap": "Not a bug when multiplier is one; both forms match.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "banyancomputer/banyanfs",
+    "pr_number": 26,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by jscatena88 (Apache-2.0); verbatim comment not stored. Source: https://github.com/banyancomputer/banyanfs/pull/26#discussion_r1603921829 at src/codec/data_storage/data_block.rs:31.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

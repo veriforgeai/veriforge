@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-escaping-misses-block-syntax-after-hardbreak",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "escaping-misses-block-syntax-after-hardbreak",
+  "category": "api-contract",
+  "trigger": "markdown escaping checks line starts but a hard break starts a new line",
+  "guard_missing": "treat text after hard break as line start when escaping block syntax",
+  "root_cause": "Escaping checks only overall line starts, so block syntax after a hard break is stored unescaped.",
+  "example": "typed pipe row after Shift+Enter is saved unescaped and renders as a table on reload",
+  "fix_example": "Treat text following a hard break as a line start and escape block-syntax markers there too.",
+  "trap": "Not a bug when the hard break remains inside a code span or literal block.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "LaWebcapsule/d9",
+    "pr_number": 524,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by sofiachakir (GPL-3.0); verbatim comment not stored. Source: https://github.com/LaWebcapsule/d9/pull/524#discussion_r4720693544 at app/src/interfaces/input-rich-text-md/rich/extensions.ts:20.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

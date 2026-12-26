@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-template-executed-with-nil-data-context",
+  "bank": "production",
+  "language": "Go",
+  "class": "template-executed-with-nil-data-context",
+  "category": "api-contract",
+  "trigger": "Go template rendered with nil data while template references struct fields.",
+  "guard_missing": "Pass the target struct as Execute data argument instead of nil.",
+  "root_cause": "Template executes with nil data context, so templates referencing struct fields evaluate empty or fail",
+  "example": "Template reads .ObjectMeta.Name but Execute receives nil, leaving expected fields empty.",
+  "fix_example": "Pass the database struct as Execute data argument so templates can reference fields",
+  "trap": "Not a bug when template only invokes registered funcs and never uses dot",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "openeverest/openeverest-operator",
+    "pr_number": 922,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by recharte (Apache-2.0); verbatim comment not stored. Source: https://github.com/openeverest/openeverest-operator/pull/922#discussion_r2737168810 at internal/controller/everest/common/helper.go:699.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

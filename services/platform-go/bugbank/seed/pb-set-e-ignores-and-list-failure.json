@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-set-e-ignores-and-list-failure",
+  "bank": "production",
+  "language": "Python",
+  "class": "set-e-ignores-and-list-failure",
+  "category": "error-handling",
+  "trigger": "set -e script chains cleanup with && then semicolon, so failed cleanup does not abort",
+  "guard_missing": "Cleanup failure must abort before archive extraction rather than continuing",
+  "root_cause": "Failed cleanup sits in a non-final && list position, so set -e continues to extraction.",
+  "example": "Shell reset command deletes a directory; undeletable entry makes rm fail, yet extraction proceeds over stale files",
+  "fix_example": "Make cleanup failure fatal with separate rm and mkdir commands under set -e.",
+  "trap": "Not a bug if every command is chained with && and set -e aborts.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "NVIDIA-NeMo/Run",
+    "pr_number": 640,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by svcnvidia-nemo-ci (Apache-2.0); verbatim comment not stored. Source: https://github.com/NVIDIA-NeMo/Run/pull/640#discussion_r4172018299 at nemo_run/core/execution/lepton.py:139.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

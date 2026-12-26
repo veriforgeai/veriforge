@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-config-write-resets-defaults",
+  "bank": "production",
+  "language": "Rust",
+  "class": "config-write-resets-defaults",
+  "category": "data-integrity",
+  "trigger": "Config write rebuilds tor settings from defaults, discarding loaded backend, timeouts and bridge options",
+  "guard_missing": "Persist the existing tor config object instead of constructing a fresh default",
+  "root_cause": "write_config rebuilds tor config from defaults instead of persisting loaded tor settings",
+  "example": "Saving server config resets custom timeout and bridge settings to defaults",
+  "fix_example": "Serialize existing server_config.tor field directly rather than constructing a default tor config",
+  "trap": "Not a bug when defaults are intended after an explicit reset",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "mimblewimble/mwixnet",
+    "pr_number": 42,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by wiesche89 (Apache-2.0); verbatim comment not stored. Source: https://github.com/mimblewimble/mwixnet/pull/42#discussion_r4471082419 at src/config.rs:514.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

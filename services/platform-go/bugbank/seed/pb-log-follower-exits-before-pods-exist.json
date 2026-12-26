@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-log-follower-exits-before-pods-exist",
+  "bank": "production",
+  "language": "Python",
+  "class": "log-follower-exits-before-pods-exist",
+  "category": "error-handling",
+  "trigger": "Single follow-log command exits with EOF when no workload pods match yet.",
+  "guard_missing": "Retry attachment while workload is nonterminal and reattach when pods are replaced.",
+  "root_cause": "Single follow-log command exits on EOF when no pods match yet; stderr discarded and iterator ends permanently.",
+  "example": "Queued GPU job gets no streamed logs because log follower gave up before pods were created.",
+  "fix_example": "Retry log attachment while workload is nonterminal and reattach when pods are replaced, reporting stderr errors.",
+  "trap": "Not a bug when workload is already terminal or pods are guaranteed to exist.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "NVIDIA-NeMo/Run",
+    "pr_number": 579,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by svcnvidia-nemo-ci (Apache-2.0); verbatim comment not stored. Source: https://github.com/NVIDIA-NeMo/Run/pull/579#discussion_r4169829752 at nemo_run/core/execution/nvcre.py:517.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

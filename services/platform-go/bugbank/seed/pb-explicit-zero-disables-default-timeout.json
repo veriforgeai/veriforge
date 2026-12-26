@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-explicit-zero-disables-default-timeout",
+  "bank": "production",
+  "language": "Go",
+  "class": "explicit-zero-disables-default-timeout",
+  "category": "api-contract",
+  "trigger": "A zero configured timeout is passed to the constructor, overriding the wrapper's default call timeout.",
+  "guard_missing": "Apply the timeout option only when configured above zero or keep the fallback.",
+  "root_cause": "Unconditional WithCallTimeout(0) option overrides constructor default, leaving calls without per-call timeouts",
+  "example": "Passing WithCallTimeout(0) makes RPC calls hang forever because the ten-second default is replaced.",
+  "fix_example": "Pass timeout option only when configured value exceeds zero, preserving the default otherwise",
+  "trap": "Zero explicitly means no timeout and caller accepts unbounded calls.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "ethereum-optimism/infra",
+    "pr_number": 815,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by falcorocks (MIT); verbatim comment not stored. Source: https://github.com/ethereum-optimism/infra/pull/815#discussion_r4697401187 at op-conductor-mon/pkg/metrics/opconductor_client/conductor.go:36.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

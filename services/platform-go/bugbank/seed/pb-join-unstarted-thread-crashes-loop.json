@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-join-unstarted-thread-crashes-loop",
+  "bank": "production",
+  "language": "Python",
+  "class": "join-unstarted-thread-crashes-loop",
+  "category": "concurrency",
+  "trigger": "Thread start fails on reconnect, then cleanup joins a thread that never started.",
+  "guard_missing": "Track thread start state and skip join when unstarted.",
+  "root_cause": "Start-failure handler joins a thread that never started, raising an error that kills the run loop.",
+  "example": "Thread creation raises, disconnect joins unstarted thread and raises RuntimeError, killing run loop.",
+  "fix_example": "Track whether the reader thread started and skip joining when start failed.",
+  "trap": "The thread is always started before any code can join it.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "dapr/python-sdk",
+    "pr_number": 1419,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by javier-aliaga (Apache-2.0); verbatim comment not stored. Source: https://github.com/dapr/python-sdk/pull/1419#discussion_r5016271743 at dapr/ext/workflow/_durabletask/worker.py:1491.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

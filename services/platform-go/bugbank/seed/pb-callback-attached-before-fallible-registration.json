@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-callback-attached-before-fallible-registration",
+  "bank": "production",
+  "language": "Go",
+  "class": "callback-attached-before-fallible-registration",
+  "category": "resource-lifecycle",
+  "trigger": "Recovery callback attached to client before registry registration may fail",
+  "guard_missing": "Register first, or detach observer when registration returns an error",
+  "root_cause": "Observer attached before registration; failure leaves callback firing side effects for unregistered server",
+  "example": "Observer fires and triggers side effects for a server never registered",
+  "fix_example": "Attach observer only after registration succeeds, or clear handler on registration error",
+  "trap": "Not a bug when registration failure cannot leave the callback attached",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "giantswarm/muster",
+    "pr_number": 1851,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by marians (Apache-2.0); verbatim comment not stored. Source: https://github.com/giantswarm/muster/pull/1851#discussion_r4553217002 at internal/aggregator/catalogue_freshness.go:79.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

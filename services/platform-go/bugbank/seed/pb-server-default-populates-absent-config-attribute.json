@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-server-default-populates-absent-config-attribute",
+  "bank": "production",
+  "language": "Go",
+  "class": "server-default-populates-absent-config-attribute",
+  "category": "data-integrity",
+  "trigger": "Read fills optional computed attribute config never set using server default",
+  "guard_missing": "Assign only when configured value known and non-null, else null",
+  "root_cause": "Unconditional upstream default populates attribute absent from Terraform config, causing refresh drift",
+  "example": "Terraform provider Read stores server-returned boolean default for omitted optional attribute",
+  "fix_example": "Assign data_checks only when known and non-null in config; otherwise store null",
+  "trap": "Not a bug when attribute always configured in Terraform state",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "fivetran/terraform-provider-fivetran",
+    "pr_number": 642,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by fivetran-renat-sh (Apache-2.0); verbatim comment not stored. Source: https://github.com/fivetran/terraform-provider-fivetran/pull/642#discussion_r4207693109 at fivetran/framework/core/model/connector.go:229.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

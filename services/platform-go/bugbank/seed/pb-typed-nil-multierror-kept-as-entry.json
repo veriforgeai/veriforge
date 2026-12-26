@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-typed-nil-multierror-kept-as-entry",
+  "bank": "production",
+  "language": "Go",
+  "class": "typed-nil-multierror-kept-as-entry",
+  "category": "error-handling",
+  "trigger": "Typed-nil MultiError in variadic errors falls through to append branch",
+  "guard_missing": "Skip matched typed-nil multi-errors before the append branch",
+  "root_cause": "Typed-nil multi-error fails nil check and falls to append branch, adding nil entry",
+  "example": "MultiErrorAppend with typed-nil argument yields one nil error entry",
+  "fix_example": "Separate type match from nil check and skip matched typed-nil multi-errors before appending",
+  "trap": "Not a bug when callers can never pass typed-nil concrete errors.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "hashicorp/packer-plugin-sdk",
+    "pr_number": 363,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by Copilot (MPL-2.0); verbatim comment not stored. Source: https://github.com/hashicorp/packer-plugin-sdk/pull/363#discussion_r4547830528 at packer/multi_error.go:52. Merged near-duplicate pattern: Generalized pattern from public PR review comment by Copilot (MPL-2.0); verbatim comment not stored. Source: https://github.com/hashicorp/packer-plugin-sdk/pull/363#discussion_r4547830458 at packer/multi_error.go:37.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

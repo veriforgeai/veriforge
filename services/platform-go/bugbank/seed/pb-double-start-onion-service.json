@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-double-start-onion-service",
+  "bank": "production",
+  "language": "Rust",
+  "class": "double-start-onion-service",
+  "category": "resource-lifecycle",
+  "trigger": "Client constructor starts onion service that caller also starts, failing on already started",
+  "guard_missing": "Start the service once centrally or make start calls idempotent",
+  "root_cause": "MixClient constructor starts onion service that caller starts again, so intermediate mixer fails already started",
+  "example": "Intermediate mixer errors with already started; standalone swap server never starts service",
+  "fix_example": "Start onion service once centrally per server role, or make start idempotent",
+  "trap": "Not a bug when start is idempotent or only one owner calls it",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "mimblewimble/mwixnet",
+    "pr_number": 42,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by wiesche89 (Apache-2.0); verbatim comment not stored. Source: https://github.com/mimblewimble/mwixnet/pull/42#discussion_r4471082400 at src/mix_client.rs:76.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "rust"
+    ]
+  }
+}

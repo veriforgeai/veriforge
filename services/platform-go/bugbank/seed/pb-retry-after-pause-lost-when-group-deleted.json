@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-retry-after-pause-lost-when-group-deleted",
+  "bank": "production",
+  "language": "Go",
+  "class": "retry-after-pause-lost-when-group-deleted",
+  "category": "data-integrity",
+  "trigger": "Removing last destination or customer deletes group, discarding pending Retry-After pause",
+  "guard_missing": "Retain the provider pause until its Retry-After expiry, with bounded state",
+  "root_cause": "Releasing last reference deletes group, discarding pending pause; re-added destinations send immediately",
+  "example": "Re-adding destination after reload creates fresh group, skipping pause",
+  "fix_example": "Retain provider pause until Retry-After expiry after group removal, with bounded state",
+  "trap": "Removing destination intentionally clears all provider rate-limit state for it",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "blinklabs-io/adder",
+    "pr_number": 973,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by wolf31o2 (Apache-2.0); verbatim comment not stored. Source: https://github.com/blinklabs-io/adder/pull/973#discussion_r4575908797 at managed/reload.go:241.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "go"
+    ]
+  }
+}

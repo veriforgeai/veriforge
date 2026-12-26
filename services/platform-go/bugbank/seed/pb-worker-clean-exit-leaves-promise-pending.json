@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-worker-clean-exit-leaves-promise-pending",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "worker-clean-exit-leaves-promise-pending",
+  "category": "concurrency",
+  "trigger": "A worker wrapper resolves only on a posted message and rejects only non-zero exits",
+  "guard_missing": "Exit handler never rejects or resolves on a clean exit without a message",
+  "root_cause": "Exit handler rejects only non-zero codes, so a worker exiting cleanly without posting leaves the awaiting promise pending.",
+  "example": "A worker that finishes without calling postMessage leaves the awaiting caller pending forever",
+  "fix_example": "In the exit handler, reject when no result was delivered, including code zero exits.",
+  "trap": "Not a bug when the worker always posts a result before exiting.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "nodejs.org",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (nodejs.org); verbatim page text not stored. Source: https://nodejs.org/download/release/v24.8.0/docs/api/worker_threads.html.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "typescript"
+    ]
+  }
+}

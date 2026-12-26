@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-trait-cache-holds-unpicklable-closure",
+  "bank": "production",
+  "language": "Python",
+  "class": "trait-cache-holds-unpicklable-closure",
+  "category": "data-integrity",
+  "trigger": "Caching a trait object whose RPC channel retains a local closure for pickling.",
+  "guard_missing": "Cache only plain copies of serializable fields, not live trait instances.",
+  "root_cause": "Saving the live trait stores an unpicklable RPC closure, so pickling raises after the cache file is truncated.",
+  "example": "Pickling cached device features fails on a local closure and leaves the cache file empty.",
+  "fix_example": "Cache a plain copy of serializable fields, and serialize before truncating the cache file.",
+  "trap": "Not a bug when cached values hold only plain serializable data fields.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "Python-roborock/python-roborock",
+    "pr_number": 1100,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by infy1995 (Apache-2.0); verbatim comment not stored. Source: https://github.com/Python-roborock/python-roborock/pull/1100#discussion_r4810404545 at roborock/devices/traits/v1/device_features.py:112.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

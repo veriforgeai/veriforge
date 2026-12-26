@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-memory-validation-probe-omits-later-peak",
+  "bank": "production",
+  "language": "Python",
+  "class": "memory-validation-probe-omits-later-peak",
+  "category": "resource-lifecycle",
+  "trigger": "Preflight memory probe stops at selection, missing later beam-stage peak.",
+  "guard_missing": "Measure peak through full sample stage, including advance_beams.",
+  "root_cause": "Probe stops at selection; logits, candidates live through beam sort, missing peak.",
+  "example": "Tight budget passes check, then next batch fails; sort stage adds 12 MiB.",
+  "fix_example": "Measure peak across full sample stage with logits and candidates live; reject lower budgets.",
+  "trap": "Not a bug when later stages allocate no memory beyond probe.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "vllm-project/vllm-gr",
+    "pr_number": 1253,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by candanzg (Apache-2.0); verbatim comment not stored. Source: https://github.com/vllm-project/vllm-gr/pull/1253#discussion_r5058990401 at vllm_gr/platforms/npu/ops/warmup.py:229.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

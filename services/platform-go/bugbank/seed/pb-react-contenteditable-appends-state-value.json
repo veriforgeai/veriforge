@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-react-contenteditable-appends-state-value",
+  "bank": "production",
+  "language": "TypeScript",
+  "class": "react-contenteditable-appends-state-value",
+  "category": "ui-state",
+  "trigger": "contentEditable element renders React state as its child text",
+  "guard_missing": "No controlled input or sync from DOM mutation before re-render",
+  "root_cause": "React renders state as contentEditable child without syncing DOM edits, so re-render appends stale state to user text.",
+  "example": "Editing a contentEditable span whose React child is the page number duplicates the old text.",
+  "fix_example": "Use a controlled input or sync contentEditable from DOM mutations before updating state, rather than rendering state as child.",
+  "trap": "contentEditable stays uncontrolled and is never re-rendered from state.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "cardano-foundation/cardano-explorer-app",
+    "pr_number": 280,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by DominikGuzei (Apache-2.0); verbatim comment not stored. Source: https://github.com/cardano-foundation/cardano-explorer-app/pull/280#discussion_r397729801 at source/widgets/browsing/Pagination.tsx:52.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "typescript"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-validation-misses-token-id-logprob-field",
+  "bank": "production",
+  "language": "Python",
+  "class": "validation-misses-token-id-logprob-field",
+  "category": "api-contract",
+  "trigger": "Caller sets token-specific logprob ids while leaving logprobs unset",
+  "guard_missing": "Unsupported-feature check tests only logprobs fields, not token id lists",
+  "root_cause": "Unsupported-sampling validation checks only logprobs fields, ignoring token-id logprob lists, so requests proceed and silently return no scores.",
+  "example": "Request asks logprobs for listed token ids and runs with silently empty scores",
+  "fix_example": "Reject requests when num_logprobs or prompt_logprob_token_ids is set, before forward, and test both cases.",
+  "trap": "Not a bug when the platform supports token-specific logprob requests.",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "vllm-project/vllm-gr",
+    "pr_number": 1291,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by zhanghanleo10 (Apache-2.0); verbatim comment not stored. Source: https://github.com/vllm-project/vllm-gr/pull/1291#discussion_r5058542117 at vllm_gr/platforms/npu/thinking.py:40.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}

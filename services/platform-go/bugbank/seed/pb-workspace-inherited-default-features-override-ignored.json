@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-workspace-inherited-default-features-override-ignored",
+  "bank": "production",
+  "language": "Rust",
+  "class": "workspace-inherited-default-features-override-ignored",
+  "category": "api-contract",
+  "trigger": "Member sets default-features=false on inherited workspace dependency in pre-2024 edition.",
+  "guard_missing": "Use 2024 edition or drop the ignored member override.",
+  "root_cause": "In pre-2024 editions Cargo ignores a member's default-features=false when the workspace dependency does not disable defaults.",
+  "example": "Crate disables defaults on inherited dependency, but Cargo silently keeps them enabled.",
+  "fix_example": "Use edition 2024 with Cargo 1.99+, or set default-features=false in the workspace dependency declaration.",
+  "trap": "Not a bug when the workspace dependency itself sets default-features=false.",
+  "provenance": {
+    "source": "public-docs-case-study",
+    "repository": "doc.rust-lang.org",
+    "pr_number": 1,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public documentation case study (doc.rust-lang.org); verbatim page text not stored. Source: https://doc.rust-lang.org/edition-guide/rust-2024/cargo-inherited-default-features.html.",
+    "held_out": false,
+    "tags": [
+      "public-docs",
+      "rust"
+    ]
+  }
+}

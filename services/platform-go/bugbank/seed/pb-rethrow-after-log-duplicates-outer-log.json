@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "pb-rethrow-after-log-duplicates-outer-log",
+  "bank": "production",
+  "language": "Python",
+  "class": "rethrow-after-log-duplicates-outer-log",
+  "category": "error-handling",
+  "trigger": "inner exception handler logs message and re-raises, outer handler logs traceback again",
+  "guard_missing": "log at one layer only or suppress already-logged traceback",
+  "root_cause": "Inner handler logs failure and re-raises; outer handler logs full traceback again, duplicating every connection error.",
+  "example": "connection helper logs refused error before rethrow, caller logs full traceback again",
+  "fix_example": "Remove inner per-error logging, or mark exception logged before rethrow so outer handler skips duplicate traceback.",
+  "trap": "not a bug when exception is final-handled locally and never logged upstream",
+  "provenance": {
+    "source": "public-github-pr-review-comment",
+    "repository": "permitio/fastapi_websocket_rpc",
+    "pr_number": 32,
+    "adjudicated_by": "manual-excerpt-review",
+    "adjudicated_at": "2026-12-26T00:00:00Z",
+    "note": "Generalized pattern from public PR review comment by roekatz (MIT); verbatim comment not stored. Source: https://github.com/permitio/fastapi_websocket_rpc/pull/32#discussion_r1437075523 at fastapi_websocket_rpc/websocket_rpc_client.py:290.",
+    "held_out": false,
+    "tags": [
+      "public-pr-review",
+      "python"
+    ]
+  }
+}
